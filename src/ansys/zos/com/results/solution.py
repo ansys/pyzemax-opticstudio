@@ -1,0 +1,52 @@
+from .output import Output
+
+
+class Solution:
+    """A wrapper around multiple :class:`.Output` (or output-like) objects.
+
+    This provides a convenient interface through which results from several analysis
+    executions can be accessed, serialized, and plotted. If a `key` was provided to
+    an :class:`.Output` when performing the analysis run call, then the corresponding
+    output can be obtained from the solution via ``solution[key]``.
+
+    A typical pattern with this class is to inform an :class:`.Analysis` instance
+    to use a solution via :meth:`.Analysis.use_solution`. All :class:`.Output` objects,
+    generated via calls to :meth:`.Analysis.run`, will then be stored in the solution
+    object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
+    """
+    def __init__(self):
+        self.__outputs : list[Output] = []
+        self.__aliases = {}
+
+    def __getitem__(self, key):
+        try:
+            return self.__aliases.get(key) or self.__outputs[int(key)]
+        except IndexError:
+            raise KeyError(
+                f"Could not find an Output object corresponding to key / index: {key}"
+            )
+
+    def append(self, output : Output):
+        self.__outputs.append(output)
+        if output.key:
+            self.__aliases[output.key] = output
+
+    def plot_series(self, fig=None, **kwargs):
+        """Plots all 1D type data, across all the child outputs, on a single figure."""
+        import matplotlib.pyplot as plt
+
+        if fig is None:
+            fig = plt.figure()
+
+        for out in self.__outputs:
+            out.plot_series(fig=fig, **kwargs)
+
+        return fig
+
+    def plot_grids(self, **kwargs):
+        """Plots all 2D type data, across all the child outputs, on multiple image plot figures."""
+        figs = []
+        for out in self.__outputs:
+            figs.extend(out.plot_grids(**kwargs))
+        
+        return figs
