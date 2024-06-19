@@ -1,3 +1,5 @@
+"""Logic associated with holding and performing convenient actions on multiple outputs."""
+
 from .output import Output
 
 
@@ -14,25 +16,27 @@ class Solution:
     generated via calls to :meth:`.Analysis.run`, will then be stored in the solution
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
     """
+
     def __init__(self):
-        self.__outputs : list[Output] = []
+        """Construct the solution."""
+        self.__outputs: list[Output] = []
         self.__aliases = {}
 
     def __getitem__(self, key):
+        """Retrieve the :class:`.Output` object by key or index."""
         try:
             return self.__aliases.get(key) or self.__outputs[int(key)]
         except IndexError:
-            raise KeyError(
-                f"Could not find an Output object corresponding to key / index: {key}"
-            )
+            raise KeyError(f"Could not find an Output object corresponding to key / index: {key}")
 
-    def append(self, output : Output):
+    def append(self, output: Output):
+        """Add the specified `output` object to this solution."""
         self.__outputs.append(output)
         if output.key:
             self.__aliases[output.key] = output
 
     def plot_series(self, fig=None, **kwargs):
-        """Plots all 1D type data, across all the child outputs, on a single figure."""
+        """Plot all 1D type data, across all the child outputs, on a single figure."""
         import matplotlib.pyplot as plt
 
         if fig is None:
@@ -44,9 +48,9 @@ class Solution:
         return fig
 
     def plot_grids(self, **kwargs):
-        """Plots all 2D type data, across all the child outputs, on multiple image plot figures."""
+        """Plot all 2D type data, across all the child outputs, on multiple image plot figures."""
         figs = []
         for out in self.__outputs:
             figs.extend(out.plot_grids(**kwargs))
-        
+
         return figs

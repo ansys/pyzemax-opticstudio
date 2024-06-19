@@ -1,3 +1,5 @@
+"""Holds the version string of PyZOS."""
+
 try:
     import importlib.metadata as importlib_metadata
 except ModuleNotFoundError:

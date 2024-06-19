@@ -1,3 +1,5 @@
+"""Base analysis object and associated logic."""
+
 from contextlib import contextmanager
 import os
 import warnings
@@ -31,7 +33,9 @@ class Analysis:
       - :attr:`.Analysis.COM_analysis` --- gets the COM API analysis object.
       - :attr:`.Analysis.COM_settings` --- gets the COM API settings object.
     """
-    def __init__(self, analysis_type, settings_aliases : dict = None):
+
+    def __init__(self, analysis_type, settings_aliases: dict = None):
+        """Construct the analysis."""
         if isinstance(analysis_type, str):
             try:
                 analysis_type = getattr(AnalysisType, analysis_type)
@@ -61,45 +65,58 @@ class Analysis:
         self.__solution = None
 
     def __del__(self):
+        """Close the underlying analysis on deletion."""
         self.close()
 
     def __enter__(self):
+        """Context-manager entry point, returns this instance."""
         return self
 
     def __exit__(self, *exc):
+        """Context-manager exit point, closes the analysis."""
         self.close()
 
     @property
     def analysis_type(self):
+        """The analysis type."""
         return self.__analysis_type
 
     @property
     def COM_analysis(self):
+        """The underlying ZOS-API analysis object."""
         return self.__COM_analysis
 
     @property
     def COM_settings(self):
+        """The underlying ZOS-API analysis settings object."""
         return self.__COM_settings
 
     @property
     def locked_settings(self):
+        """Names of the settings which are currently locked."""
         return self.__locked_settings.copy()
 
     @property
     def settings_aliases(self):
+        """Dict of aliases for setting names."""
         return self.__settings_aliases.copy()
 
     @property
     def solution(self):
+        """The :class:`.Solution` object associated with the analysis.
+
+        If not ``None``, then any calls to :meth:`.Analysis.run` on this analysis
+        will result in the returned output being appended to the solution.
+        """
         return self.__solution
 
-    def __update_settings(self, cfg_file : str, **kwargs):
+    def __update_settings(self, cfg_file: str, **kwargs):
         def _validate_name(com_name: str):
             if not com_name:
                 return com_name
 
             # Ensure name is in PascalCasing format
-            return com_name[0].upper() + ('' if len(com_name) == 1 else com_name[1:])
+            return com_name[0].upper() + ("" if len(com_name) == 1 else com_name[1:])
 
         if cfg_file:
             if not cfg_file.casefold().endswith(".cfg"):
@@ -153,9 +170,11 @@ class Analysis:
                             # "marshall" the value into the correct type for the setting.
                             else:
                                 if isinstance(value, str):
-                                    setattr(self.COM_settings, COM_name, getattr(setting_type, value))
+                                    setattr(
+                                        self.COM_settings, COM_name, getattr(setting_type, value)
+                                    )
                                 else:
-                                    if hasattr(value, "value"): # value is enum-like
+                                    if hasattr(value, "value"):  # value is enum-like
                                         value = value.value
                                     setattr(self.COM_settings, COM_name, setting_type(value))
                 except:
@@ -169,15 +188,16 @@ class Analysis:
         return prev_values
 
     def close(self):
-        """Closes the underlying analysis, cleaning up any resources it holds."""
+        """Close the underlying analysis, cleaning up any resources it holds."""
         if self.__is_valid:
             self.COM_analysis.Close()
 
         self.__is_valid = False
 
-    def get(self, key : str = None):
-        """Gets the value of the setting specified by the name `key` or, if this argument
-        is None, returns a dict of all the setting names and values.
+    def get(self, key: str = None):
+        """Get the value of the setting specified by the name `key`.
+
+        If `key` is None, returns a dict of all the setting names and values.
 
         The `key` can be either the full name of the setting as defined in the API, or
         an alias if it exists in :attr:`.Analysis.settings_aliases`.
@@ -246,7 +266,7 @@ class Analysis:
         self.__settings_aliases.update(**kwargs)
 
     def run(self, key=None, label=None, **kwargs):
-        """Executes the analysis using settings specified via keyword arguments.
+        """Execute the analysis using settings specified via keyword arguments.
 
         Parameters
         ----------
@@ -283,9 +303,8 @@ class Analysis:
 
         return output
 
-    def settings(self, cfg_file : str=None, lock=False, **kwargs) -> dict[str]:
-        """Specify values for the settings of the analysis, returning a dict
-        of all the current setting values after any updates to these values.
+    def settings(self, cfg_file: str = None, lock=False, **kwargs) -> dict[str]:
+        """Specify / retrieve values for the settings of the analysis.
 
         If the path to a .cfg file is given (via the argument `cfg_file`), then the settings
         are loaded from this file first. Then, any settings specified via keyword arguments
@@ -320,7 +339,7 @@ class Analysis:
         return self.get()
 
     @contextmanager
-    def temp_settings(self, cfg_file : str=None, lock=False, **kwargs):
+    def temp_settings(self, cfg_file: str = None, lock=False, **kwargs):
         """Use temporary settings in a context managed scope.
 
         See Also
@@ -350,7 +369,9 @@ class Analysis:
                     case "Field":
                         self.COM_settings.Field.SetFieldNumber(value.GetFieldNumber())
                     case "Wavelength":
-                        self.COM_settings.Wavelength.SetWavelengthNumber(value.GetWavelengthNumber())
+                        self.COM_settings.Wavelength.SetWavelengthNumber(
+                            value.GetWavelengthNumber()
+                        )
                     case _:
                         setattr(self.COM_settings, name, value)
 
@@ -377,9 +398,8 @@ class Analysis:
                         f"currently locked settings are: {', '.join(self.locked_settings)}"
                     )
 
-    def use_solution(self, solution : Solution = None):
-        """Tells the analysis to store the outputs from any ensuing :meth:`.Analysis.run` call
-        in the specified :class:`.Solution` instance.
+    def use_solution(self, solution: Solution = None):
+        """Tells the analysis to store any outputs in the specified :class:`.Solution` instance.
 
         If no object is specified then a new :class:`.Solution` instance is created.
 
@@ -408,7 +428,7 @@ def _get_lock_names(lock, named_settings):
     if type(lock) == bool:
         to_lock = named_settings
     elif isinstance(lock, str):
-        to_lock = (lock, )
+        to_lock = (lock,)
     else:
         to_lock = lock
 

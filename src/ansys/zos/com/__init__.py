@@ -1,3 +1,5 @@
+"""A package wrapping the Ansys Zemax OpticStudio API (ZOS-API)."""
+
 try:
     from .__version__ import __version__
 except ImportError:
@@ -10,6 +12,6 @@ from .session import _ZOSSession
 # execution of current Python kernel
 _SESSION = _ZOSSession()
 
-from .launcher import launch_zos, close_zos
 from . import analysis
 from .enums.analyses import AnalysisType
+from .launcher import close_zos, launch_zos

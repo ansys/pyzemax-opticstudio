@@ -7,9 +7,8 @@ from .. import _SESSION
 from ..enums.analyses import AnalysisType
 
 
-def getsettingsinterface(analysis_type : AnalysisType) -> Any:
-    """Retrieves the COM Interface class type corresponding to the
-    specified analysis.
+def getsettingsinterface(analysis_type: AnalysisType) -> Any:
+    """Retrieve the COM Interface class type corresponding to the specified analysis.
 
     Parameters
     ----------
@@ -24,12 +23,7 @@ def getsettingsinterface(analysis_type : AnalysisType) -> Any:
     name = analysis_type.name
 
     try:
-        COM_typeinfo = next(
-            filter(
-                lambda t: t.Name == f"IAS_{name}",
-                _SESSION.COM_defined_types
-            )
-        )
+        COM_typeinfo = next(filter(lambda t: t.Name == f"IAS_{name}", _SESSION.COM_defined_types))
     except StopIteration:
         raise RuntimeError(
             f"Could not find the settings interface symbol: IAS_{name} "
@@ -38,13 +32,14 @@ def getsettingsinterface(analysis_type : AnalysisType) -> Any:
 
     try:
         return reduce(getattr, COM_typeinfo.FullName.split("."), _SESSION.zos)
-    except AttributeError: # this should never happen, but check anyway
+    except AttributeError:  # this should never happen, but check anyway
         raise RuntimeError(
             f"Found settings interface symbol 'IAS_{name}', but could "
             "not access the type from the determined namespace."
         )
 
-_DEFAULT_SETTING_ALIASES = { # some common setting names
+
+_DEFAULT_SETTING_ALIASES = {  # some common setting names
     "obj": "ObjectNumber",
     "face": "FaceNumber",
     "wave": "Wavelength",
@@ -62,7 +57,7 @@ _DEFAULT_SETTING_ALIASES = { # some common setting names
     "check_aper": "CheckApertures",
 }
 
-_SETTING_ALIASES = { # specific setting aliases for individual analyses
+_SETTING_ALIASES = {  # specific setting aliases for individual analyses
     # TODO (sjr) There are a lot of analyses, so there could be loads of entries in
     #            this dict. Given this, it may  be better to switch to loading some
     #            .json or .yml file (or similar) which contains these aliases. The file
@@ -81,14 +76,28 @@ _SETTING_ALIASES = { # specific setting aliases for individual analyses
     }
 }
 
-def getsettingsaliases(analysis_type : AnalysisType = None):
-    """Gets a dict of pre-defined alias : COM setting name mappings for the specified
-    analysis type. These include the default aliases, you can get these default aliases
-    by calling this function with no argument."""
+
+def getsettingsaliases(analysis_type: AnalysisType = None):
+    """Get a dict of pre-defined alias : COM setting name mappings for the specified analysis type.
+
+    These include the default aliases, you can get these default aliases
+    by calling this function with no argument.
+
+    Parameters
+    ----------
+    analysis_type : :class:`.AnalysisType`
+        The type of analysis to retrieve the settings interface for.
+
+    Returns
+    -------
+    aliases : dict[str, str]
+        Pre-defined aliases of setting names for the specified analysis.
+    """
     return _DEFAULT_SETTING_ALIASES | _SETTING_ALIASES.get(analysis_type, dict())
 
+
 def getsettingnames(COM_settings):
-    """Gets the COM names of the settings associated with the given COM settings object.
+    """Get the COM names of the settings associated with the given COM settings object.
 
     Parameters
     ----------
@@ -101,6 +110,5 @@ def getsettingnames(COM_settings):
         The names of all the settings associated with the COM settings object.
     """
     return tuple(
-        m for m in dir(COM_settings)
-        if m[0].isupper() and not callable(getattr(COM_settings, m))
+        m for m in dir(COM_settings) if m[0].isupper() and not callable(getattr(COM_settings, m))
     )

@@ -1,19 +1,25 @@
-import clr
+"""Logic relating to the creation of a connection to the ZOS-API."""
+
 import importlib
 import os
 import warnings
 import winreg
 
-# NOTE (sjr) This file must not eagerly import any modules which themselves
-#            eagerly import the SESSION singleton instantiated in __init__.py
+import clr
 
 from .zos import ZOS
 
+# NOTE (sjr) This file must not eagerly import any modules which themselves
+#            eagerly import the SESSION singleton instantiated in __init__.py
+
 
 class _ZOSSession:
-    """A singleton class initialized on import of pyzos. This enables a connection to 
-    the .NET API to be opened and closed, as well as holding a reference to the current
-    ZOS (wrapper around the OpticStudio instance) object."""
+    """A singleton class initialized on import of pyzos.
+
+    This enables a connection to the .NET API to be opened and closed, as well as holding
+    a reference to the current ZOS (wrapper around the OpticStudio instance) object.
+    """
+
     def __init__(self):
         self.__net_helper_path = None
 
@@ -24,7 +30,7 @@ class _ZOSSession:
         #            not given) of these as keys. Then a method for getting a ZOS instance
         #            by its name should be provided, as well as a function to get the "current"
         #            object (similar to the plt.gca, plt.gcf functions matplotlib defines).
-        self.__zos = None # The ZOS object
+        self.__zos = None  # The ZOS object
         self.__defined_types = tuple()
 
     def __del__(self):
@@ -42,19 +48,21 @@ class _ZOSSession:
 
     @property
     def zos(self) -> ZOS:
-        """The ZOS object associated with the session, this will be `None`
-        if :attr:`._ZOSSession.active` is False."""
+        """The :class:`.ZOS` object associated with the session.
+
+        This will be `None` if :attr:`._ZOSSession.active` is False.
+        """
         return self.__zos
 
-    def __load_defined_types(self, interfaces_path : str):
+    def __load_defined_types(self, interfaces_path: str):
         clr.AddReference("System.Reflection")
         Reflection = importlib.import_module("System.Reflection")
 
         interfaces_ref = Reflection.Assembly.LoadFile(interfaces_path)
         self.__defined_types = tuple(interfaces_ref.DefinedTypes)
 
-    def open(self, dll_path : str = None) -> ZOS:
-        """Opens a connection to the ZOS-API."""
+    def open(self, dll_path: str = None) -> ZOS:
+        """Open a connection to the ZOS-API."""
         if dll_path:
             dll_path = os.path.normpath(os.path.abspath(dll_path))
             net_helper_path = os.path.join(os.sep, dll_path, "ZOSAPI_NetHelper.dll")
@@ -64,15 +72,11 @@ class _ZOSSession:
                 winreg.ConnectRegistry(None, winreg.HKEY_CURRENT_USER),
                 r"Software\Zemax",
                 reserved=0,
-                access=winreg.KEY_READ
+                access=winreg.KEY_READ,
             )
             zemax_data_path, _ = winreg.QueryValueEx(hkey, "ZemaxRoot")
             net_helper_path = os.path.normpath(
-                os.path.join(
-                    os.sep,
-                    zemax_data_path,
-                    "ZOS-API/Libraries/ZOSAPI_NetHelper.dll"
-                )
+                os.path.join(os.sep, zemax_data_path, "ZOS-API/Libraries/ZOSAPI_NetHelper.dll")
             )
             winreg.CloseKey(hkey)
 
@@ -121,7 +125,7 @@ class _ZOSSession:
             self.__defined_types = tuple()
 
 
-def _check_dll_file_exists(path : str, explicit_dll : bool):
+def _check_dll_file_exists(path: str, explicit_dll: bool):
     if not os.path.isfile(path):
         if explicit_dll:
             suggest = "ensure the dll_path argument was set correctly."

@@ -1,16 +1,19 @@
+"""Wrappers around the OpticStudio instance."""
+
 import os
 
 from .enums.analyses import AnalysisType
 
 
 class ZOS:
-    """The main point of interaction, this class represents the OpticStudio instance
-    as a Python wrapper.
+    """The main point of interaction, this class represents the OpticStudio instance as a Python wrapper.
 
     Construction of this object occurs automatically when calling :func:`.launch_zos`. Manual
     instantiation of classes of this type should never be required nor desired.
     """
+
     def __init__(self, ZOSAPI):
+        """Construct the ZOS instance."""
         self.__ZOSAPI = ZOSAPI
 
         # Create the initial connection class
@@ -30,12 +33,15 @@ class ZOS:
             raise RuntimeError("Unable to acquire Primary system")
 
     def __del__(self):
+        """Shuts down the ZOS application on deletion."""
         self._shutdown()
 
     def __enter__(self):
+        """Context-manager entry point, returns this instance."""
         return self
 
     def __exit__(self, *exc):
+        """Context-manager exit point, closes connection to application."""
         from .launcher import close_zos
 
         close_zos()
@@ -85,7 +91,7 @@ class ZOS:
 
         self.__TheConnection = None
 
-    def load_file(self, filename : str):
+    def load_file(self, filename: str):
         """Load a lens system (.zmx) file.
 
         Parameters
@@ -112,9 +118,8 @@ class ZOS:
         if not self.TheSystem.LoadFile(filename, False):
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
 
-    def load_sample_file(self, filename : str):
-        """Load a lens system (.zmx) file from the Zemax/Samples directory (or any sub-directory
-        of this).
+    def load_sample_file(self, filename: str):
+        """Load a lens system (.zmx) file from the Zemax/Samples directory (or any sub-directory of this).
 
         Parameters
         ----------
@@ -143,7 +148,7 @@ class ZOS:
         filename = os.path.join(self.TheApplication.SamplesDir, filename)
         self.load_file(filename)
 
-    def make_analysis(self, analysis_type : AnalysisType, **kwargs):
+    def make_analysis(self, analysis_type: AnalysisType, **kwargs):
         """Construct an analysis object of the specified :enum:`.AnalysisType`.
 
         Use :meth:`.Analysis.close` to close the returned :class:`.Analysis` object
@@ -180,9 +185,8 @@ class ZOS:
 
         return Analysis(analysis_type, **kwargs)
 
-    def run_analysis(self, analysis_type : AnalysisType, analysis_opts : dict = None, **kwargs):
-        """Executes a new analysis of the specified :enum:`.AnalysisType`, with settings
-        specified via keyword arguments.
+    def run_analysis(self, analysis_type: AnalysisType, analysis_opts: dict = None, **kwargs):
+        """Execute a new analysis of the specified :enum:`.AnalysisType`, with settings given via keyword arguments.
 
         Returns
         -------

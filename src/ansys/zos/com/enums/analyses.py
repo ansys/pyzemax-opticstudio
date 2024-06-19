@@ -1,4 +1,6 @@
-from enum import auto, Enum
+"""Enums for analysis types."""
+
+from enum import Enum, auto
 
 
 # TODO (sjr) The literals of this enum could just be dynamically created when establishing
@@ -10,6 +12,7 @@ class AnalysisType(Enum):
     The names and values of all instances of this enum match those of the corresponding
     ``AnalysisIDM`` enum symbol in the ZOS-API itself.
     """
+
     # NOTE (sjr) The values here must be equal to the corresponding AnalysisIDM
     #            values (in OpticStudio/ZAASInterfaces/Analysis/I_Analyses.cs)
     RayFan = 0

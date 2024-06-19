@@ -1,3 +1,5 @@
+"""Functions for launching the application and creating necessary wrapper objects."""
+
 from pathlib import Path
 import warnings
 
@@ -5,8 +7,8 @@ from . import _SESSION
 
 
 # TODO (sjr) Add an interactive / graphical optional arg here, for launching ZOS as an Interactive Application
-def launch_zos(dll_path : str = None, load : str = None):
-    """Launches a ZOS instance from the local machine.
+def launch_zos(dll_path: str = None, load: str = None):
+    """Launch a ZOS instance from the local machine.
 
     Use :func:`.close_zos` to close the connection to the application, and clean
     up the session cache. Alternatively, call this function in a context-managed
@@ -61,6 +63,7 @@ def launch_zos(dll_path : str = None, load : str = None):
             zos.load_file(load)
 
     return zos
+
 
 def close_zos():
     """Shuts down the current connection to the ZOS application."""
