@@ -46,6 +46,7 @@ _DEFAULT_SETTING_ALIASES = {  # some common setting names
     "sampling": "SampleSize",
     "pupil_sampling": "PupilSampleSize",
     "image_sampling": "ImageSampleSize",
+    "show_diff_lim": "ShowDiffractionLimit",
     "max_freq": "MaximumFrequency",
     "use_pol": "UsePolarization",
     "ray_density": "RayDensity",

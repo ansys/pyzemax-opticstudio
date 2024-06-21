@@ -12,7 +12,7 @@ class DataColumnMeta:
     """Metadata on data series columns."""
 
     index: int
-    label: str
+    label: str = None
     dtype: np.dtype = np.dtype(float)
     primary: bool = False  # Is it the primary data column for the series
     autoplot_ignore: bool = False  # Should auto-plot ignore this column
@@ -21,13 +21,17 @@ class DataColumnMeta:
 
 _DATA_COLUMN_MAPPER = {
     AnalysisType.NSCSurfaceSag: {
-        "z": DataColumnMeta(index=0, label="Sag", primary=True),
-        "x": DataColumnMeta(index=1, label="X-Coordinates", autoplot_ignore=True),
-        "y": DataColumnMeta(index=2, label="Y-Coordinates", autoplot_ignore=True),
+        "z": DataColumnMeta(index=0, primary=True),
+        "x": DataColumnMeta(index=1, autoplot_ignore=True),
+        "y": DataColumnMeta(index=2, autoplot_ignore=True),
     },
     AnalysisType.FftMtf: {
-        "tan": DataColumnMeta(index=0, label="Tangential MTF"),
-        "sag": DataColumnMeta(index=1, label="Sagittal MTF"),
+        "tan": DataColumnMeta(index=0),
+        "sag": DataColumnMeta(index=1),
+    },
+    AnalysisType.RelativeIllumination: {
+        "ri": DataColumnMeta(index=0, primary=True, autoplot_yaxis=0),
+        "f#": DataColumnMeta(index=1, autoplot_yaxis=1),
     },
 }
 

@@ -1,19 +1,14 @@
 """Objects holding the results from analyses."""
 
+import warnings
+
 from ..enums.analyses import AnalysisType
 from ..utilities.data_mapping import get_result_column_mappings
 from .containers import DataGrid, DataSeries
 
 
-class Output:
-    """Represents all the data outputs from the execution of an analysis.
-
-    This holds any :class:`.DataSeries`, :class:`.DataGrid` instances which result from
-    the output of the analysis.
-
-    One should never need to instantiate an ``Output`` instance directly, they will be created
-    and returned when running an analysis (e.g., via :meth:`.Analysis.run`).
-    """
+class BaseOutput:
+    """Base class for storing analysis results."""
 
     def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
         """Construct the output."""
@@ -26,29 +21,20 @@ class Output:
         self.__label = str(label) if label else None
 
         self.__COM_results = COM_results
-        if self.__COM_results.DataGrids:
-            self.__grid_data = tuple(DataGrid(grid) for grid in self.__COM_results.DataGrids)
-        else:
-            self.__grid_data = ()
-
-        if self.__COM_results.DataSeries:
-            self.__series_data = tuple(
-                DataSeries(series, self) for series in self.__COM_results.DataSeries
-            )
-        else:
-            self.__series_data = ()
-
-        self.__column_metadata = get_result_column_mappings(analysis_type)
+        self.__analysis_type = analysis_type
 
     @property
-    def COM_results(self):
-        """The underlying ZOS-API results object."""
+    def analysis_type(self):
+        """The analysis type which produced this output."""
+        return self.__analysis_type
+
+    @property
+    def COMResults(self):
+        """The underlying ZOS-API results object.
+
+        Type: ``ZOSAPI.Analysis.Data.IAR_``
+        """
         return self.__COM_results
-
-    @property
-    def grids(self) -> tuple[DataGrid]:
-        """A tuple consisting of all :class:`.DataGrid` objects produced from the results."""
-        return self.__grid_data
 
     @property
     def key(self):
@@ -60,44 +46,46 @@ class Output:
         """The label that was given to the output object on creation."""
         return self.__label
 
-    @property
-    def series(self) -> tuple[DataSeries]:
-        """A tuple consisting of all :class:`.DataSeries` objects produced from the results."""
-        return self.__series_data
+
+class MultiSeriesOutput(BaseOutput):
+    """Output specialization for analysis results holding multiple :class:`.DataSeries`."""
+
+    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+        """Construct the output."""
+        super().__init__(COM_results, analysis_type, key, label)
+
+        # TODO (sjr) Change this to dict[<Something>, DataSeries], where <Something> is an
+        #            object (string?) identifying the individual series. E.g., this will often
+        #            be a Field or Wavelength. Will probably need some meta-data map of analysis
+        #            type to map to whatever this key type should be.
+        self._series = tuple(DataSeries(series, self) for series in self.COMResults.DataSeries)
+
+        # TODO (sjr) Given above, might merge this with some more general analysis results metadata
+        #            type - including info other than the data column metadata.
+        self.__column_metadata = get_result_column_mappings(self.analysis_type)
 
     @property
     def column_metadata(self):
         """A dict mapping names of results data entries to the meta-data associated with these."""
         return self.__column_metadata
 
-    def get(self, index=0):
-        """Get the data container(s) at the specified index, defaulting to the first container.
+    @property
+    def series(self) -> tuple[DataSeries]:
+        """A tuple consisting of all :class:`.DataSeries` objects produced from the results."""
+        return self._series
 
-        If this output object stores both data series and grids, then a tuple of the corresponding
-        :class:`.DataSeries` and :class:`.DataGrid` instances at the ``index`` are returned, respectively.
+    def get(self, key) -> DataSeries:
+        """Get the :class:`.DataSeries` for the given `key` (can also be an index)."""
+        try:
+            key = int(key)
+        except ValueError:
+            # TODO (sjr) Here is where we can try converting to the ID type
+            raise NotImplementedError()
 
-        Otherwise, just the series or grid instance is returned (depending on what this output
-        object stores).
+        return self.series[key]
 
-        For many analyses, one can typically just call this method with no argument specified to get the
-        data container from the analysis execution.
-        """
-        dline = dgrid = None
-        if index < len(self.series):
-            dline = self.series[index]
-        if index < len(self.grids):
-            dgrid = self.grids[index]
-
-        if dline and dgrid:
-            return dline, dgrid
-
-        if dline:
-            return dline
-
-        return dgrid
-
-    def plot_series(self, fig=None, **kwargs):
-        """Automated plotting for all data-series, i.e. all entries in :attr:`.Output.series`.
+    def plot(self, fig=None, **kwargs):
+        """Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
 
         Parameters
         ----------
@@ -119,13 +107,61 @@ class Output:
         if fig is None:
             fig = plt.figure()
 
-        for series in self.series:
-            series.plot(fig, **kwargs)
+        for series in self._series:
+            series.plot(fig, show_title=False, **kwargs)
 
         return fig
 
-    def plot_grids(self, **kwargs):
-        """Automated plotting for all data-grids, i.e. all entries in :attr:`.Output.grids`.
+
+class SingleSeriesOutput(MultiSeriesOutput):
+    """Output specialization for analysis results holding a single :class:`.DataSeries`."""
+
+    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+        """Construct the output."""
+        super().__init__(COM_results, analysis_type, key, label)
+
+    @property
+    def series(self) -> DataSeries:
+        """The :class:`.DataSeries` object produced from the results."""
+        return self._series[0]
+
+    def get(self, key=None) -> DataSeries:
+        """Get the :class:`.DataSeries`."""
+        if key is not None:
+            warnings.warn("Keys / indices passed to SingleSeriesOutput.get will be ignored.")
+        return self.series
+
+
+class MultiGridOutput(BaseOutput):
+    """Output specialization for analysis results holding multiple :class:`.DataGrid`."""
+
+    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+        """Construct the output."""
+        super().__init__(COM_results, analysis_type, key, label)
+
+        # TODO (sjr) Change this to dict[<Something>, DataGrid], where <Something> is an
+        #            object (string?) identifying the individual grid. E.g., this will often
+        #            be a Field or Wavelength. Will probably need some meta-data map of analysis
+        #            type to map to whatever this key type should be.
+        self._grids = tuple(DataGrid(series, self) for series in self.COMResults.DataGrids)
+
+    @property
+    def grids(self) -> tuple[DataGrid]:
+        """A tuple consisting of all :class:`.DataSeries` objects produced from the results."""
+        return self._grids
+
+    def get(self, key) -> DataGrid:
+        """Get the :class:`.DataGrid` for the given `key` (can also be an index)."""
+        try:
+            key = int(key)
+        except ValueError:
+            # TODO (sjr) Here is where we can try converting to the ID type
+            raise NotImplementedError()
+
+        return self.grids[key]
+
+    def plot(self, **kwargs):
+        """Automated plotting for all data-grids, i.e. all entries in :attr:`.MultiGridOutput.grids`.
 
         Parameters
         ----------
@@ -137,10 +173,80 @@ class Output:
         figs : list[:class:`matplotlib.Figure`]
             The figure handles on which the plotting took place.
         """
-        kwargs.setdefault("label", self.label)
-
         figs = []
-        for grid in self.grids:
+        for grid in self._grids:
             figs.append(grid.plot(**kwargs))
 
         return figs
+
+
+class SingleGridOutput(MultiGridOutput):
+    """Output specialization for analysis results holding a single :class:`.DataGrid`."""
+
+    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+        """Construct the output."""
+        super().__init__(COM_results, analysis_type, key, label)
+
+    @property
+    def grid(self) -> DataGrid:
+        """The :class:`.DataSeries` object produced from the results."""
+        return self._grids[0]
+
+    def get(self, key=None) -> DataGrid:
+        """Get the :class:`.DataGrid`."""
+        if key is not None:
+            warnings.warn("Keys / indices passed to SingleGridOutput.get will be ignored.")
+        return self.grid
+
+
+def make_output(COM_results, analysis_type: AnalysisType, key=None, label=None):
+    """Construct the appropriate output specialization based on the data `COM_results` holds.
+
+    This should never need to be called manually, :meth:`.Analysis.run` will call this to automatically
+    determine the correct output object to make on completion of the analysis execution.
+    """
+    args = (COM_results, analysis_type, key, label)
+    num_data = {
+        "series": int(COM_results.NumberOfDataSeries),
+        "grids": int(COM_results.NumberOfDataGrids),
+        "series_rgb": int(COM_results.NumberOfDataSeriesRgb),
+        "grids_rgb": int(COM_results.NumberOfDataGridsRgb),
+        "scatter": int(COM_results.NumberOfDataScatterPoints),
+        "scatter_rgb": int(COM_results.NumberOfDataScatterPointsRgb),
+        "ray_data": int(COM_results.NumberOfRayData),
+        "crit_ray_data": 1 if COM_results.CriticalRayData is not None else 0,
+        "path_an_data": 1 if COM_results.PathAnalysisData is not None else 0,
+        "spot_data": 1 if COM_results.SpotData is not None else 0,
+        "nsc_single_trace_data": 1 if COM_results.NSCSingleRayTraceData is not None else 0,
+    }
+
+    # TODO (sjr) When this is more complete, can convert this into a for-loop over the keys of num_data
+    #            and a sequence of Output types for reduced duplication of logic.
+    if n_series := num_data.pop("series"):
+        if any(num_data.values()):
+            warnings.warn(
+                f"Found results with {n_series}, but with other data included. No specialization "
+                "yet exists for such an output, so a Series type output will be used. You can then "
+                "access any other, non-series, data via the COMResults property."
+            )
+        if n_series > 1:
+            return MultiSeriesOutput(*args)
+        return SingleSeriesOutput(*args)
+    if n_grids := num_data.pop("grids"):
+        if any(num_data.values()):
+            warnings.warn(
+                f"Found results with {n_grids}, but with other data included. No specialization "
+                "yet exists for such an output, so a Grid type output will be used. You can then "
+                "access any other, non-grid, data via the COMResults property."
+            )
+        if n_grids > 1:
+            return MultiGridOutput(*args)
+        return SingleGridOutput(*args)
+
+    # TODO (sjr) Implement other specializations and handle here
+
+    warnings.warn(
+        "An output specialization for results with the number of data properties shown "
+        f"below does not yet exist. Defaulting to a BaseOutput object.\n{num_data}"
+    )
+    return BaseOutput(*args)

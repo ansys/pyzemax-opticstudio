@@ -6,7 +6,7 @@ import warnings
 
 from . import _SESSION
 from .enums.analyses import AnalysisType
-from .results import Output, Solution
+from .results import Solution, make_output
 from .utilities import com
 
 
@@ -48,13 +48,13 @@ class Analysis:
         self.__analysis_type = AnalysisType(analysis_type)
         # Get the AnalysisIDM enum corresponding to analysis_type
         COM_idm = _SESSION.zos.ZOSAPI.Analysis.AnalysisIDM(self.analysis_type.value)
-        self.__COM_analysis = _SESSION.zos.TheSystem.Analyses.New_Analysis(COM_idm)
+        self.__COM_analysis = _SESSION.zos.TheSystem.Analyses.New_Analysis_SettingsFirst(COM_idm)
 
         # and also the COM interface type
         self.__COM_settings = com.getsettingsinterface(self.analysis_type)(
-            self.COM_analysis.GetSettings()
+            self.COMAnalysis.GetSettings()
         )
-        self.__COM_setting_names = com.getsettingnames(self.COM_settings)
+        self.__COM_setting_names = com.getsettingnames(self.COMSettings)
 
         self.__settings_aliases = com.getsettingsaliases(self.analysis_type)
         if settings_aliases:
@@ -82,12 +82,12 @@ class Analysis:
         return self.__analysis_type
 
     @property
-    def COM_analysis(self):
+    def COMAnalysis(self):
         """The underlying ZOS-API analysis object."""
         return self.__COM_analysis
 
     @property
-    def COM_settings(self):
+    def COMSettings(self):
         """The underlying ZOS-API analysis settings object."""
         return self.__COM_settings
 
@@ -126,7 +126,7 @@ class Analysis:
             if not os.path.isfile(cfg_file):
                 raise FileNotFoundError(f"The file '{cfg_file}' could not be found.")
 
-            if not self.COM_settings.LoadFrom(cfg_file):
+            if not self.COMSettings.LoadFrom(cfg_file):
                 raise RuntimeError(f"The file '{cfg_file}' could not be loaded.")
 
         prev_values = {}
@@ -138,7 +138,7 @@ class Analysis:
                     warnings.warn(f"The setting '{name}' is locked and will not be updated.")
                     continue
 
-                setting_value = getattr(self.COM_settings, COM_name)
+                setting_value = getattr(self.COMSettings, COM_name)
                 setting_type = type(setting_value)
                 # cache the current value
                 # TODO (sjr) May need to copy setting_value here
@@ -147,36 +147,42 @@ class Analysis:
                     match COM_name:
                         case "Surface":
                             if isinstance(value, str) and value.casefold() == "image":
-                                self.COM_settings.Surface.UseImageSurface()
+                                self.COMSettings.Surface.UseImageSurface()
                             else:
-                                self.COM_settings.Surface.SetSurfaceNumber(int(value))
+                                self.COMSettings.Surface.SetSurfaceNumber(int(value))
                         case "Detector":
-                            self.COM_settings.Detector.SetDetectorNumber(int(value))
+                            self.COMSettings.Detector.SetDetectorNumber(int(value))
                         case "Field":
                             if isinstance(value, str) and value.casefold() == "all":
-                                self.COM_settings.Field.UseAllFields()
+                                self.COMSettings.Field.UseAllFields()
                             else:
-                                self.COM_settings.Field.SetFieldNumber(int(value))
+                                self.COMSettings.Field.SetFieldNumber(int(value))
                         case "Wavelength":
                             if isinstance(value, str) and value.casefold() == "all":
-                                self.COM_settings.Wavelength.UseAllWavelengths()
+                                self.COMSettings.Wavelength.UseAllWavelengths()
                             else:
-                                self.COM_settings.Wavelength.SetWavelengthNumber(int(value))
+                                self.COMSettings.Wavelength.SetWavelengthNumber(int(value))
                         case _:
                             if type(value) == setting_type:
-                                setattr(self.COM_settings, COM_name, value)
+                                setattr(self.COMSettings, COM_name, value)
                             # The setting type is often an enum from the COM module, so our
                             # value will likely be of a different type. Here we attempt to
                             # "marshall" the value into the correct type for the setting.
                             else:
                                 if isinstance(value, str):
+                                    if COM_name == "SampleSize" or COM_name == "Sampling":
+                                        if not value.startswith("S_"):
+                                            value = f"S_{value}"
+
                                     setattr(
-                                        self.COM_settings, COM_name, getattr(setting_type, value)
+                                        self.COMSettings,
+                                        COM_name,
+                                        getattr(setting_type, value.strip()),
                                     )
                                 else:
                                     if hasattr(value, "value"):  # value is enum-like
                                         value = value.value
-                                    setattr(self.COM_settings, COM_name, setting_type(value))
+                                    setattr(self.COMSettings, COM_name, setting_type(value))
                 except:
                     raise ValueError(f"Invalid value '{value}' for setting '{name}'.")
             else:
@@ -190,7 +196,7 @@ class Analysis:
     def close(self):
         """Close the underlying analysis, cleaning up any resources it holds."""
         if self.__is_valid:
-            self.COM_analysis.Close()
+            self.COMAnalysis.Close()
 
         self.__is_valid = False
 
@@ -225,7 +231,7 @@ class Analysis:
         """
         if key is None:
             sd = {
-                COM_name: getattr(self.COM_settings, COM_name)
+                COM_name: getattr(self.COMSettings, COM_name)
                 for COM_name in self.__COM_setting_names
             }
             for alias, COM_name in self.__settings_aliases.items():
@@ -241,7 +247,7 @@ class Analysis:
                 "for this analysis, or no alias has been created for this name."
             )
 
-        return getattr(self.COM_settings, COM_name)
+        return getattr(self.COMSettings, COM_name)
 
     def lock_settings(self, *args):
         """Lock a combination of settings.
@@ -295,9 +301,17 @@ class Analysis:
             An object containing the results from the analysis execution.
         """
         with self.temp_settings(lock=True, **kwargs):
-            self.COM_analysis.ApplyAndWaitForCompletion()
+            self.COMAnalysis.ApplyAndWaitForCompletion()
 
-        output = Output(self.COM_analysis.GetResults(), self.analysis_type, key, label)
+        COM_results = self.COMAnalysis.GetResults()
+        # TODO (sjr) If COM_results has messages, report them via the logger here once
+        #            logging support is added, e.g.:
+        # if COM_results.NumberOfMessages:
+        #     LOGGER.warn("Analysis execution resulted in the following messages:")
+        #     for msg in COM_results.Messages:
+        #         LOGGER.warn(msg.Text)
+
+        output = make_output(COM_results, self.analysis_type, key, label)
         if self.__solution:
             self.__solution.append(output)
 
@@ -363,17 +377,15 @@ class Analysis:
             for name, value in prev_values.items():
                 match name:
                     case "Surface":
-                        self.COM_settings.Surface.SetSurfaceNumber(value.GetSurfaceNumber())
+                        self.COMSettings.Surface.SetSurfaceNumber(value.GetSurfaceNumber())
                     case "Detector":
-                        self.COM_settings.Detector.SetDetectorNumber(value.GetDetectorNumber())
+                        self.COMSettings.Detector.SetDetectorNumber(value.GetDetectorNumber())
                     case "Field":
-                        self.COM_settings.Field.SetFieldNumber(value.GetFieldNumber())
+                        self.COMSettings.Field.SetFieldNumber(value.GetFieldNumber())
                     case "Wavelength":
-                        self.COM_settings.Wavelength.SetWavelengthNumber(
-                            value.GetWavelengthNumber()
-                        )
+                        self.COMSettings.Wavelength.SetWavelengthNumber(value.GetWavelengthNumber())
                     case _:
-                        setattr(self.COM_settings, name, value)
+                        setattr(self.COMSettings, name, value)
 
     def unlock_settings(self, *args):
         """Unlock a combination of settings.

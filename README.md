@@ -184,13 +184,6 @@ by how much effort it would take to implement each (in ascending order):
   will likely involve loading the correct COM type, getting the settings interface, and so on, they may be able to share a common
   base with the existing `Analysis` wrapper implementation.
 
-* Support for multiple simultaneous ZOS instances. Currently only one ZOS instance is allowed during a single
-  run-time, but support for more (simply via `TheConnection.CreateNewApplication`) could be added. This would
-  require some back-end refactoring, as the `TheConnection` itself is established in `ZOS.__init__` - so this
-  should probably be moved to `_ZOSSession.open`, and then `TheConnection` would be passed as an argument to
-  `ZOS.__init__`. It would also require keeping a cache  (probably a dict of instance IDs mapping to their `ZOS` objects)
-  of `ZOS` instances in `_ZOSSession` instead of just a single object.
-
 * Leverage the plethora of optimization routines available in the Python world to try out some neatly interfaced optimizers (limiting
   factor here may be calls to the underlying API, so this could end up being non-viable speed-wise).
 

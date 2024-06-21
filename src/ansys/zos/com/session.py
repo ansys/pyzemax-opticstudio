@@ -22,14 +22,6 @@ class _ZOSSession:
 
     def __init__(self):
         self.__net_helper_path = None
-
-        # TODO (sjr) If / when adding support for multiple simultaneous ZOS instances, the
-        #            self.__zos field should be changed to something like:
-        #                self.__zos: dict[str, ZOS] = {}
-        #            i.e. a cache of ZOS instances with user-defined names (auto-generated if
-        #            not given) of these as keys. Then a method for getting a ZOS instance
-        #            by its name should be provided, as well as a function to get the "current"
-        #            object (similar to the plt.gca, plt.gcf functions matplotlib defines).
         self.__zos = None  # The ZOS object
         self.__defined_types = tuple()
 

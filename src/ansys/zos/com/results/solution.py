@@ -1,6 +1,6 @@
 """Logic associated with holding and performing convenient actions on multiple outputs."""
 
-from .output import Output
+from .output import BaseOutput, MultiGridOutput, MultiSeriesOutput
 
 
 class Solution:
@@ -19,7 +19,7 @@ class Solution:
 
     def __init__(self):
         """Construct the solution."""
-        self.__outputs: list[Output] = []
+        self.__outputs: list[BaseOutput] = []
         self.__aliases = {}
 
     def __getitem__(self, key):
@@ -29,7 +29,7 @@ class Solution:
         except IndexError:
             raise KeyError(f"Could not find an Output object corresponding to key / index: {key}")
 
-    def append(self, output: Output):
+    def append(self, output: BaseOutput):
         """Add the specified `output` object to this solution."""
         self.__outputs.append(output)
         if output.key:
@@ -42,15 +42,15 @@ class Solution:
         if fig is None:
             fig = plt.figure()
 
-        for out in self.__outputs:
-            out.plot_series(fig=fig, **kwargs)
+        for out in filter(lambda x: isinstance(x, MultiSeriesOutput), self.__outputs):
+            out.plot(fig=fig, **kwargs)
 
         return fig
 
     def plot_grids(self, **kwargs):
         """Plot all 2D type data, across all the child outputs, on multiple image plot figures."""
         figs = []
-        for out in self.__outputs:
-            figs.extend(out.plot_grids(**kwargs))
+        for out in filter(lambda x: isinstance(x, MultiGridOutput), self.__outputs):
+            figs.extend(out.plot(**kwargs))
 
         return figs
