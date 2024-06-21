@@ -52,6 +52,8 @@ repos:
   rev: v4.4.0
   hooks:
   - id: check-merge-conflict
+  - id: check-yaml
+  - id: end-of-file-fixer
   - id: trailing-whitespace
 
 - repo: https://github.com/python-jsonschema/check-jsonschema
