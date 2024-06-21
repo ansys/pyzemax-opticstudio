@@ -1,10 +1,13 @@
 """Objects holding the results from analyses."""
 
+import logging
 import warnings
 
 from ..enums.analyses import AnalysisType
 from ..utilities.data_mapping import get_result_column_mappings
 from .containers import DataGrid, DataSeries
+
+logger = logging.getLogger(__name__)
 
 
 class BaseOutput:
@@ -224,20 +227,22 @@ def make_output(COM_results, analysis_type: AnalysisType, key=None, label=None):
     #            and a sequence of Output types for reduced duplication of logic.
     if n_series := num_data.pop("series"):
         if any(num_data.values()):
-            warnings.warn(
-                f"Found results with {n_series}, but with other data included. No specialization "
+            logger.warn(
+                "Found results with %d series, but with other data included. No specialization "
                 "yet exists for such an output, so a Series type output will be used. You can then "
-                "access any other, non-series, data via the COMResults property."
+                "access any other, non-series, data via the COMResults property.",
+                n_series,
             )
         if n_series > 1:
             return MultiSeriesOutput(*args)
         return SingleSeriesOutput(*args)
     if n_grids := num_data.pop("grids"):
         if any(num_data.values()):
-            warnings.warn(
-                f"Found results with {n_grids}, but with other data included. No specialization "
+            logger.warn(
+                "Found results with %d grids, but with other data included. No specialization "
                 "yet exists for such an output, so a Grid type output will be used. You can then "
-                "access any other, non-grid, data via the COMResults property."
+                "access any other, non-grid, data via the COMResults property.",
+                n_grids,
             )
         if n_grids > 1:
             return MultiGridOutput(*args)
@@ -245,8 +250,9 @@ def make_output(COM_results, analysis_type: AnalysisType, key=None, label=None):
 
     # TODO (sjr) Implement other specializations and handle here
 
-    warnings.warn(
+    logger.warn(
         "An output specialization for results with the number of data properties shown "
-        f"below does not yet exist. Defaulting to a BaseOutput object.\n{num_data}"
+        "below does not yet exist. Defaulting to a BaseOutput object.\n%s",
+        num_data,
     )
     return BaseOutput(*args)

@@ -1,12 +1,14 @@
 """Classes wrapping data containers of the underlying ZOS-API."""
 
+import logging
 import numbers
-import warnings
 import weakref
 
 import numpy as np
 
 from ..utilities.misc import is_iterable
+
+logger = logging.getLogger(__name__)
 
 # NOTE (sjr) It is important, in the classes below, for us to copy as much info as possible from
 #            the COM object to this Python object, such that the latter can still be used (as part
@@ -184,7 +186,9 @@ class DataSeries:
         )
         # TODO (sjr) This silently ignores any strings in ignore which are invalid, add
         #            prior step to notify of these
-        ignore = filter(lambda x: not isinstance(x, str), (convert_to_index(x) for x in ignore))
+        ignore = tuple(
+            filter(lambda x: not isinstance(x, str), (convert_to_index(x) for x in ignore))
+        )
 
         # Let's make sure the primary column (if there is one) is the first trace to be plotted
         column_metadata = sorted(
@@ -234,8 +238,9 @@ class DataSeries:
 
                 plt.sca(ax1)
         else:
-            warnings.warn(
-                "No column metadata are defined yet for this analysis, defaulting to dumb plotting"
+            logger.warn(
+                "No column metadata are defined yet for analyses of type %s, defaulting to dumb plotting",
+                output.analysis_type.name,
             )
             for i in range(self.num_series):
                 y = self.y[:, i]

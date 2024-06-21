@@ -1,6 +1,10 @@
 """Logic associated with holding and performing convenient actions on multiple outputs."""
 
+import logging
+
 from .output import BaseOutput, MultiGridOutput, MultiSeriesOutput
+
+logger = logging.getLogger(__name__)
 
 
 class Solution:
@@ -17,8 +21,9 @@ class Solution:
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
     """
 
-    def __init__(self):
+    def __init__(self, name: str):
         """Construct the solution."""
+        self.__name = name
         self.__outputs: list[BaseOutput] = []
         self.__aliases = {}
 
@@ -29,9 +34,15 @@ class Solution:
         except IndexError:
             raise KeyError(f"Could not find an Output object corresponding to key / index: {key}")
 
+    @property
+    def name(self):
+        """Name of the solution."""
+        return self.__name
+
     def append(self, output: BaseOutput):
         """Add the specified `output` object to this solution."""
         self.__outputs.append(output)
+        logger.info("Added an output to solution %s", self.name)
         if output.key:
             self.__aliases[output.key] = output
 
@@ -45,12 +56,16 @@ class Solution:
         for out in filter(lambda x: isinstance(x, MultiSeriesOutput), self.__outputs):
             out.plot(fig=fig, **kwargs)
 
+        plt.title(self.name)
         return fig
 
     def plot_grids(self, **kwargs):
         """Plot all 2D type data, across all the child outputs, on multiple image plot figures."""
+        import matplotlib.pyplot as plt
+
         figs = []
         for out in filter(lambda x: isinstance(x, MultiGridOutput), self.__outputs):
             figs.extend(out.plot(**kwargs))
+            plt.title(self.name)
 
         return figs

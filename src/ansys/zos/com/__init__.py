@@ -5,6 +5,10 @@ try:
 except ImportError:
     __version__ = "?.?.?"
 
+import logging
+
+LOGGER = logging.getLogger(__package__)
+LOGGER.addHandler(logging.NullHandler())
 
 from .session import _ZOSSession
 
@@ -14,4 +18,5 @@ _SESSION = _ZOSSession()
 
 from . import analysis
 from .enums.analyses import AnalysisType
+from .env import configure
 from .launcher import close_zos, launch_zos

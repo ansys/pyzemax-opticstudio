@@ -1,6 +1,7 @@
 """Logic relating to the creation of a connection to the ZOS-API."""
 
 import importlib
+import logging
 import os
 import warnings
 import winreg
@@ -11,6 +12,8 @@ from .zos import ZOS
 
 # NOTE (sjr) This file must not eagerly import any modules which themselves
 #            eagerly import the SESSION singleton instantiated in __init__.py
+
+logger = logging.getLogger(__name__)
 
 
 class _ZOSSession:
@@ -55,6 +58,7 @@ class _ZOSSession:
 
     def open(self, dll_path: str = None) -> ZOS:
         """Open a connection to the ZOS-API."""
+        logger.info("Attempting to open connection to ZOS-API.")
         if dll_path:
             dll_path = os.path.normpath(os.path.abspath(dll_path))
             net_helper_path = os.path.join(os.sep, dll_path, "ZOSAPI_NetHelper.dll")
@@ -80,9 +84,11 @@ class _ZOSSession:
                 "first launch during the same Python kernel run-time."
             )
         self.__net_helper_path = net_helper_path
+        logger.debug("Using NetHelper path: %s", self.__net_helper_path)
 
-        clr.AddReference(net_helper_path)
+        clr.AddReference(self.__net_helper_path)
         ZOSAPI_NetHelper = importlib.import_module("ZOSAPI_NetHelper")
+        logger.debug("Successfully imported ZOSAPI_NetHelper module.")
 
         # Find the installed version of OpticStudio and determine the ZOS root directory
         if dll_path:
@@ -98,20 +104,26 @@ class _ZOSSession:
         zosapi_interfaces_path = os.path.join(os.sep, api_path, "ZOSAPI_Interfaces.dll")
         _check_dll_file_exists(zosapi_interfaces_path, dll_path is not None)
 
+        logger.debug("Using ZOS-API DLL path: %s", zosapi_path)
         clr.AddReference(zosapi_path)
         clr.AddReference(zosapi_interfaces_path)
         ZOSAPI = importlib.import_module("ZOSAPI")
+        logger.debug("Successfully imported ZOSAPI module.")
 
         self.__load_defined_types(zosapi_interfaces_path)
 
+        # TODO (sjr) Might make more sense to move the self.__TheConnection = self.ZOSAPI.ZOSAPI_Connection()
+        #            part from ZOS constructor here?
         # Make the ZOS instance
         self.__zos = ZOS(ZOSAPI)
+        logger.info("Successfully connected to ZOS-API.")
         return self.zos
 
     def close(self):
         if not self.active:
             warnings.warn("Skipping attempt to close an API connection which was already closed.")
         else:
+            logger.info("Closing connection to ZOS-API.")
             self.zos._shutdown()
             self.__zos = None
             self.__defined_types = tuple()

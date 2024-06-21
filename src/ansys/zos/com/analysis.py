@@ -1,13 +1,17 @@
 """Base analysis object and associated logic."""
 
 from contextlib import contextmanager
+import logging
 import os
+import time
 import warnings
 
 from . import _SESSION
 from .enums.analyses import AnalysisType
 from .results import Solution, make_output
 from .utilities import com
+
+logger = logging.getLogger(__name__)
 
 
 class Analysis:
@@ -301,15 +305,19 @@ class Analysis:
             An object containing the results from the analysis execution.
         """
         with self.temp_settings(lock=True, **kwargs):
+            logger.info("Running a %s analysis.", self.analysis_type.name)
+            # TODO (sjr) Add some pretty-printing for settings
+            logger.debug("With the following settings: %s", self.settings())
+            start = time.time()
             self.COMAnalysis.ApplyAndWaitForCompletion()
+            end = time.time()
+            logger.info("Analysis completed in %s s", end - start)
 
         COM_results = self.COMAnalysis.GetResults()
-        # TODO (sjr) If COM_results has messages, report them via the logger here once
-        #            logging support is added, e.g.:
-        # if COM_results.NumberOfMessages:
-        #     LOGGER.warn("Analysis execution resulted in the following messages:")
-        #     for msg in COM_results.Messages:
-        #         LOGGER.warn(msg.Text)
+        if COM_results.NumberOfMessages:
+            logger.error("Analysis execution resulted in the following messages:")
+            for msg in COM_results.Messages:
+                logger.error(msg.Text)
 
         output = make_output(COM_results, self.analysis_type, key, label)
         if self.__solution:
@@ -410,7 +418,7 @@ class Analysis:
                         f"currently locked settings are: {', '.join(self.locked_settings)}"
                     )
 
-    def use_solution(self, solution: Solution = None):
+    def use_solution(self, solution: Solution = None, name: str = None):
         """Tells the analysis to store any outputs in the specified :class:`.Solution` instance.
 
         If no object is specified then a new :class:`.Solution` instance is created.
@@ -427,12 +435,21 @@ class Analysis:
             The solution object to be used by this analysis.
         """
         if solution is None:
-            solution = Solution()
+            if name is None:
+                name = f"{self.analysis_type.name}"
+            solution = Solution(name)
+        else:
+            if name is not None:
+                warnings.warn(
+                    "Ignoring 'name' arg passed to use_solution as this is only used "
+                    "if no 'solution' object is passed to this method."
+                )
 
         if self.solution:
-            warnings.warn("Replacing the existing solution object handle kept by the analysis.")
+            logger.warn("Replacing the existing solution object handle kept by the analysis.")
 
         self.__solution = solution
+        logger.info("Associated solution %s with the analysis.", self.solution.name)
         return self.solution
 
 
