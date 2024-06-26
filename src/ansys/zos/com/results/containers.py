@@ -200,7 +200,7 @@ class DataSeries:
             key=lambda cm: (-cm.primary, cm.index),
         )
 
-        naxes = 1 + max(cm.autoplot_yaxis for cm in column_metadata)
+        naxes = 1 + (max(cm.autoplot_yaxis for cm in column_metadata) if column_metadata else 0)
         if naxes > 2:  # TODO (sjr) Need to plot on sub-plots if this is the case
             raise NotImplementedError()
 

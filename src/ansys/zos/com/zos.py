@@ -2,6 +2,7 @@
 
 import logging
 import os
+import time
 
 from .enums.analyses import AnalysisType
 
@@ -22,8 +23,13 @@ class ZOS:
 
         if _SESSION.connection_type == _ZOSConnectionType.Standalone:
             logger.info("Launching a new OpticStudio application instance.")
+            start = time.time()
             self.__TheApplication = _SESSION.TheConnection.CreateNewApplication()
-            logger.info("Successfully launched a new OpticStudio application instance.")
+            end = time.time()
+            logger.info(
+                "Successfully launched a new OpticStudio application instance in %.3f s",
+                end - start,
+            )
         elif _SESSION.connection_type == _ZOSConnectionType.Interactive:
             zemax_id = 0 if not instance_id else int(instance_id)
             if zemax_id:

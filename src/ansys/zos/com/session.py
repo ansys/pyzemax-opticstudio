@@ -4,6 +4,7 @@ import enum
 import importlib
 import logging
 import os
+import time
 import warnings
 import winreg
 
@@ -85,6 +86,7 @@ class _ZOSSession:
 
     def open(self, is_standalone: bool, dll_path: str = None, instance_id: int = None) -> ZOS:
         """Open a connection to the ZOS-API."""
+        start = time.time()
         logger.info("Attempting to open connection to ZOS-API.")
         if dll_path:
             dll_path = os.path.normpath(os.path.abspath(dll_path))
@@ -143,7 +145,8 @@ class _ZOSSession:
         self.__conn_type = (
             _ZOSConnectionType.Standalone if is_standalone else _ZOSConnectionType.Interactive
         )
-        logger.info("Successfully connected to ZOS-API.")
+        end = time.time()
+        logger.info("Successfully connected to ZOS-API in %.3f s", end - start)
 
         self.__load_defined_types(zosapi_interfaces_path)
 

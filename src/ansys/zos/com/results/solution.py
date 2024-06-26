@@ -42,9 +42,11 @@ class Solution:
     def append(self, output: BaseOutput):
         """Add the specified `output` object to this solution."""
         self.__outputs.append(output)
-        logger.info("Added an output to solution %s", self.name)
         if output.key:
             self.__aliases[output.key] = output
+            logger.info("Added an output (key: '%s') to solution \"%s\"", output.key, self.name)
+        else:
+            logger.info('Added an output to solution "%s"', self.name)
 
     def plot_series(self, fig=None, **kwargs):
         """Plot all 1D type data, across all the child outputs, on a single figure."""

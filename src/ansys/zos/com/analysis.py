@@ -311,7 +311,7 @@ class Analysis:
             start = time.time()
             self.COMAnalysis.ApplyAndWaitForCompletion()
             end = time.time()
-            logger.info("Analysis completed in %s s", end - start)
+            logger.info("Analysis completed in %.3f s", end - start)
 
         COM_results = self.COMAnalysis.GetResults()
         if COM_results.NumberOfMessages:
@@ -449,7 +449,7 @@ class Analysis:
             logger.warn("Replacing the existing solution object handle kept by the analysis.")
 
         self.__solution = solution
-        logger.info("Associated solution %s with the analysis.", self.solution.name)
+        logger.info('Associated solution "%s" with the analysis.', self.solution.name)
         return self.solution
 
 
