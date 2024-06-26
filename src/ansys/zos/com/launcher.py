@@ -6,13 +6,17 @@ import warnings
 from . import _SESSION
 
 
-# TODO (sjr) Add an interactive / graphical optional arg here, for launching ZOS as an Interactive Application
 def launch_zos(dll_path: str = None, load: str = None):
-    """Launch a ZOS instance from the local machine.
+    """Launch a new Ansys Zemax OpticStudio instance from the local machine.
 
-    Use :func:`.close_zos` to close the connection to the application, and clean
-    up the session cache. Alternatively, call this function in a context-managed
-    scope to release these resources automatically:
+    This function will first establish a connection to the ZOS-API, loading the relevant
+    DLLs as modules, then it will launch a new OpticStudio application instance. If you
+    want to connect to an existing, running OpticStudio instance then you should use the
+    :func:`.link_zos` function instead.
+
+    Use :func:`.close_zos`, after calling this, to close the application, the connection
+    to the ZOS-API, and clean up the session cache. Alternatively, call this function in a
+    context-managed scope to handle this resource management automatically:
 
     .. code:: python
 
@@ -54,7 +58,7 @@ def launch_zos(dll_path: str = None, load: str = None):
             "attempting to launch another."
         )
 
-    zos = _SESSION.open(dll_path)
+    zos = _SESSION.open(is_standalone=True, dll_path=dll_path)
     if load:
         parts = Path(load).parts
         if parts[0] == "Samples":
@@ -65,8 +69,70 @@ def launch_zos(dll_path: str = None, load: str = None):
     return zos
 
 
+def link_zos(dll_path: str = None, instance_id: int = None):
+    """Connect to a running Ansys Zemax OpticStudio instance on the local machine.
+
+    This function will first establish a connection to the ZOS-API, loading the relevant
+    DLLs as modules, then it will connect to an existing, running OpticStudio application
+    instance. If you want to launch a new OpticStudio instance then you should use the
+    :func:`.launch_zos` function instead.
+
+    Use :func:`.close_zos`, after calling this to close the connection to the ZOS-API, and
+    clean up the session cache. Alternatively, call this function in a context-managed scope
+    to handle this resource management automatically:
+
+    .. code:: python
+
+        import ansys.zos.core as pyzos
+
+        with pyzos.link_zos() as zos:
+            # Perform tasks with zos...
+
+        # The API connection will automatically be closed here (on exit from the with block), but
+        # the OpticStudio application will remain open
+
+    Parameters
+    ----------
+    dll_path : str | None
+        An optional override path to use for loading the necessary API DLLs. If not
+        given then these DLLs will be loaded from the users' Zemax Data root directory.
+        This path must be an absolute path.
+
+    instance_id : int | None
+        Optional OpticStudio instance number to connect to. Defaults to `None` such that
+        a connection will attempt to be established with any available instance.
+
+    Returns
+    -------
+    zos : :class:`.ZOS`
+        The currently active ZOS object.
+
+    Raises
+    ------
+    ex_r : RuntimeError
+        If a session is already active, or if the OpticStudio executable folder could not be found.
+
+    ex_f : FileNotFoundError
+        If one or more of the API DLL(s) could not be located.
+    """
+    if _SESSION.active:
+        raise RuntimeError(
+            "A session is already active, and must be closed via pyzos.close_zos(), before "
+            "attempting to launch another."
+        )
+
+    zos = _SESSION.open(is_standalone=False, dll_path=dll_path, instance_id=instance_id)
+    return zos
+
+
 def close_zos():
-    """Shuts down the current connection to the ZOS application."""
+    """Shuts down the current connection to the ZOS application.
+
+    If the connection was established via :func:`.launch_zos` (i.e., a new standalone application
+    instance), then this will close the application before shutting down the API connection. Otherwise,
+    if the connection was made via :func:`.link_zos` (i.e., linking to an already running OpticStudio
+    instance), the application will remain open and this will just close the API connection.
+    """
     if not _SESSION.active:
         warnings.warn("The session is currently inactive, nothing to shutdown.")
     else:

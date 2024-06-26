@@ -19,4 +19,4 @@ _SESSION = _ZOSSession()
 from . import analysis
 from .enums.analyses import AnalysisType
 from .env import configure
-from .launcher import close_zos, launch_zos
+from .launcher import close_zos, launch_zos, link_zos

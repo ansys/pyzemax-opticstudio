@@ -1,5 +1,6 @@
 """Logic relating to the creation of a connection to the ZOS-API."""
 
+import enum
 import importlib
 import logging
 import os
@@ -16,6 +17,14 @@ from .zos import ZOS
 logger = logging.getLogger(__name__)
 
 
+class _ZOSConnectionType(enum.Enum):
+    """Mode of connection to OpticStudio."""
+
+    NotConnected = 0
+    Standalone = 1
+    Interactive = 2
+
+
 class _ZOSSession:
     """A singleton class initialized on import of pyzos.
 
@@ -25,6 +34,9 @@ class _ZOSSession:
 
     def __init__(self):
         self.__net_helper_path = None
+        self.__TheConnection = None  # ZOS-API connection object
+        self.__conn_type = _ZOSConnectionType.NotConnected
+        self.__ZOSAPI = None
         self.__zos = None  # The ZOS object
         self.__defined_types = tuple()
 
@@ -37,9 +49,19 @@ class _ZOSSession:
         return self.zos is not None
 
     @property
+    def connection_type(self):
+        """Mode of connection to the API."""
+        return self.__conn_type
+
+    @property
     def COM_defined_types(self):
         """Type info for all the types exposed by the ZOSAPI_Interfaces assembly."""
         return self.__defined_types
+
+    @property
+    def TheConnection(self):
+        """A reference to the underlying `ZOSAPI_Connection` object."""
+        return self.__TheConnection
 
     @property
     def zos(self) -> ZOS:
@@ -49,6 +71,11 @@ class _ZOSSession:
         """
         return self.__zos
 
+    @property
+    def ZOSAPI(self):
+        """A handle to the underlying `ZOSAPI` namespace."""
+        return self.__ZOSAPI
+
     def __load_defined_types(self, interfaces_path: str):
         clr.AddReference("System.Reflection")
         Reflection = importlib.import_module("System.Reflection")
@@ -56,7 +83,7 @@ class _ZOSSession:
         interfaces_ref = Reflection.Assembly.LoadFile(interfaces_path)
         self.__defined_types = tuple(interfaces_ref.DefinedTypes)
 
-    def open(self, dll_path: str = None) -> ZOS:
+    def open(self, is_standalone: bool, dll_path: str = None, instance_id: int = None) -> ZOS:
         """Open a connection to the ZOS-API."""
         logger.info("Attempting to open connection to ZOS-API.")
         if dll_path:
@@ -107,16 +134,21 @@ class _ZOSSession:
         logger.debug("Using ZOS-API DLL path: %s", zosapi_path)
         clr.AddReference(zosapi_path)
         clr.AddReference(zosapi_interfaces_path)
-        ZOSAPI = importlib.import_module("ZOSAPI")
+        self.__ZOSAPI = importlib.import_module("ZOSAPI")
         logger.debug("Successfully imported ZOSAPI module.")
+
+        self.__TheConnection = self.ZOSAPI.ZOSAPI_Connection()
+        if self.TheConnection is None:
+            raise RuntimeError("Unable to initialize .NET connection to ZOSAPI")
+        self.__conn_type = (
+            _ZOSConnectionType.Standalone if is_standalone else _ZOSConnectionType.Interactive
+        )
+        logger.info("Successfully connected to ZOS-API.")
 
         self.__load_defined_types(zosapi_interfaces_path)
 
-        # TODO (sjr) Might make more sense to move the self.__TheConnection = self.ZOSAPI.ZOSAPI_Connection()
-        #            part from ZOS constructor here?
         # Make the ZOS instance
-        self.__zos = ZOS(ZOSAPI)
-        logger.info("Successfully connected to ZOS-API.")
+        self.__zos = ZOS(instance_id=instance_id)
         return self.zos
 
     def close(self):
@@ -124,9 +156,12 @@ class _ZOSSession:
             warnings.warn("Skipping attempt to close an API connection which was already closed.")
         else:
             logger.info("Closing connection to ZOS-API.")
-            self.zos._shutdown()
+            if self.zos:
+                self.zos._shutdown()
             self.__zos = None
             self.__defined_types = tuple()
+            self.__TheConnection = None
+            logger.info("Successfully closed connection to ZOS-API.")
 
 
 def _check_dll_file_exists(path: str, explicit_dll: bool):

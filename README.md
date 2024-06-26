@@ -59,9 +59,9 @@ release tag is pushed to any repository that eventually contains this project.
 
 ## Running the examples
 
-The `examples` directory contains Jupyter notebook files; along with `.zmx` files. To run these notebooks you will
-need to have the relevant packages installed --- these are defined in the `dev` dependencies group of the `pyproject.toml`
-file, so they should already be installed for you when you ran `poetry install --with tests,doc,dev` earlier on.
+The `examples` directory contains Jupyter notebook files. To run these notebooks you will need to have the relevant
+packages installed --- these are defined in the `dev` dependencies group of the `pyproject.toml` file, so they should
+have already been installed for you when you ran `poetry install --with tests,doc,dev` earlier on.
 
 When you open any of the example notebooks, you should ensure that the selected kernel corresponds to the virtual
 environment created by Poetry. If you do not see this kernel as an option, then run:
@@ -81,13 +81,26 @@ The following import alias is used for all examples shown here:
 import ansys.zos.com as pyzos
 ```
 
+### Setting up environment settings
+
+After importing, you will typically want to call:
+
+```python
+pyzos.configure()
+```
+
+to set-up some useful environment defaults. Currently this just sets up the logging to use
+`logging.INFO` as the level (but can be changed with relevant arg to `configure`) and sets
+a default format for the log message entries. In the future this function will probably also
+set up some other useful things like using a custom (PyAnsys) style-sheet for `matplotlib`.
+
 ### Launching
 
 To launch ZOS in Standalone Application mode:
 
 ```python
 zos = pyzos.launch_zos() # Use default (installation) path for DLLs
-zos = pyzos.launch_zos(dll_path="path/to/ZOSAPI_DLLs") # Specify an override path for these
+zos = pyzos.launch_zos(dll_path="path/to/ZOSAPI_DLLs") # Or, specify an override path for these
 
 # We can close the application with
 pyzos.close_zos()
@@ -96,6 +109,20 @@ pyzos.close_zos()
 # Launch ZOS within a managed block, automatically closing the application (and connection
 # to it) on exit from the context
 with pyzos.launch_zos() as zos:
+    # Do stuff with zos...
+```
+
+Alternatively, you can connect to an OpticStudio instance which is already running (i.e.,
+Interactive Application mode) via the `pyzos.link_zos` function:
+
+```python
+zos = pyzos.link_zos() # Again, can specify dll_path override to this
+
+# And, as before, close the API connection (but not the application this time) with
+pyzos.close_zos()
+
+# Context-managed support for this also works:
+with pyzos.link_zos() as zos:
     # Do stuff with zos...
 ```
 
@@ -140,21 +167,22 @@ with zos.make_analysis(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
     out_y = rel_im_an.run(scan_type="Plus_Y")
 ```
 
-See `examples/PyZOS_simple_example.ipynb` for a more complete, and interactive, picture of how
-one can interact with the analysis settings; including usage of `Analysis.temp_settings`, locking
-of settings, and the `Solution` object.
+See the notebooks in `examples/` for more complete workflows of interacting with the PyZOS analysis
+framework; including usage of `Analysis.temp_settings`, locking settings, and using `Solution` objects
+to store multiple output results.
 
 ## Accessing the underlying API
 
-Where possible, you should use the wrappers implemented in this package, however access to the underlying COM
-API constructs is of course still possible. For example, you can get a handle to the `IOpticalSystem` object via `ZOS.TheSystem`:
+Where possible, you should use the wrappers implemented in this package (once they are implemented), however access
+to the underlying COM API constructs is of course still possible. For example, you can get a handle to the
+`IOpticalSystem` object via `ZOS.TheSystem`:
 
 ```python
 zos = pyzos.launch_zos()
-zos.load_file("lenses.zos")
+zos.load_file("lenses.zmx")
 
 TheSystem = zos.TheSystem # access the IOpticalSystem
-ZOSAPI = zos.ZOSAPI # access the underlying API namespace
+ZOSAPI = zos.ZOSAPI # access the underlying ZOSAPI namespace
 ```
 
 In general, any property, attribute or method (of any object in PyZOS) which is in `PascalCase` formatting refers
@@ -167,9 +195,6 @@ If further development of this prototype package is approved in the future, then
 for what should / could be added or changed. Note that there are a few `# TODO (sjr)` comments scattered
 throughout the code, so you can also refer to these for more details. The list below is sorted roughly
 by how much effort it would take to implement each (in ascending order):
-
-* Add an `interactive` / `graphical` optional flag to `launch_zos`, defaulting to `False` so that ZOS is launched in Standalone
-  Application mode by default. This should just require only a couple of changes / additions to `_ZOSSession.open`.
 
 * Improvements to `Output` and `Solution` classes. There are lots of potential enhancements to make to these classes, including
   automatic plotting of grid data (via `plt.imshow`, and / or `plt.contour` and its variations), aliasing the columns

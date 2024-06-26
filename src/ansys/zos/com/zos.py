@@ -1,8 +1,11 @@
 """Wrappers around the OpticStudio instance."""
 
+import logging
 import os
 
 from .enums.analyses import AnalysisType
+
+logger = logging.getLogger(__name__)
 
 
 class ZOS:
@@ -12,25 +15,39 @@ class ZOS:
     instantiation of classes of this type should never be required nor desired.
     """
 
-    def __init__(self, ZOSAPI):
+    def __init__(self, instance_id=None):
         """Construct the ZOS instance."""
-        self.__ZOSAPI = ZOSAPI
+        from . import _SESSION
+        from .session import _ZOSConnectionType
 
-        # Create the initial connection class
-        self.__TheConnection = self.ZOSAPI.ZOSAPI_Connection()
-        if self.TheConnection is None:
-            raise RuntimeError("Unable to initialize .NET connection to ZOSAPI")
+        if _SESSION.connection_type == _ZOSConnectionType.Standalone:
+            logger.info("Launching a new OpticStudio application instance.")
+            self.__TheApplication = _SESSION.TheConnection.CreateNewApplication()
+            logger.info("Successfully launched a new OpticStudio application instance.")
+        elif _SESSION.connection_type == _ZOSConnectionType.Interactive:
+            zemax_id = 0 if not instance_id else int(instance_id)
+            if zemax_id:
+                logger.info("Connecting to running OpticStudio application instance %d", zemax_id)
+            else:
+                logger.info("Connecting to first available OpticStudio application instance")
+            self.__TheApplication = _SESSION.TheConnection.ConnectAsExtension(zemax_id)
+            logger.info("Successfully established connection to OpticStudio instance.")
+        else:  # shouldn't happen but check anyway
+            raise RuntimeError(
+                "Connection to API is not open! Make sure you create a connection with "
+                "the recommended launch_zos and / or link_zos functions, rather than "
+                "trying to instantiate a ZOS object manually."
+            )
 
-        self.__TheApplication = self.TheConnection.CreateNewApplication()
         if self.TheApplication is None:
-            raise RuntimeError("Unable to acquire ZOSAPI application")
+            raise RuntimeError("Unable to acquire ZOS-API application!")
 
         if not self.TheApplication.IsValidLicenseForAPI:
-            raise RuntimeError("License is not valid for ZOSAPI use")
+            raise RuntimeError("License is not valid for ZOS-API use!")
 
         self.__TheSystem = self.TheApplication.PrimarySystem
         if self.TheSystem is None:
-            raise RuntimeError("Unable to acquire Primary system")
+            raise RuntimeError("Unable to acquire Primary System!")
 
     def __del__(self):
         """Shuts down the ZOS application on deletion."""
@@ -69,11 +86,6 @@ class ZOS:
         return self.__TheApplication
 
     @property
-    def TheConnection(self):
-        """A reference to the underlying `ZOSAPI_Connection` object."""
-        return self.__TheConnection
-
-    @property
     def TheSystem(self):
         """A reference to the underlying `IOpticalSystem` object."""
         return self.__TheSystem
@@ -81,15 +93,22 @@ class ZOS:
     @property
     def ZOSAPI(self):
         """A handle to the underlying `ZOSAPI` namespace."""
-        return self.__ZOSAPI
+        from . import _SESSION
+
+        return _SESSION.ZOSAPI
 
     def _shutdown(self):
-        if self.TheApplication is not None:
-            self.TheApplication.CloseApplication()
-            self.__TheApplication = None
-            self.__TheSystem = None
+        from . import _SESSION
+        from .session import _ZOSConnectionType
 
-        self.__TheConnection = None
+        if _SESSION.connection_type == _ZOSConnectionType.Standalone:
+            if self.TheApplication is not None:
+                logger.info("Closing the OpticStudio application instance.")
+                self.TheApplication.CloseApplication()
+                logger.info("Successfully closed the OpticStudio application instance.")
+            self.__TheApplication = None
+
+        self.__TheSystem = None
 
     def load_file(self, filename: str):
         """Load a lens system (.zmx) file.
