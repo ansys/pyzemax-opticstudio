@@ -1,6 +1,7 @@
 """Optical system wrapper classes."""
 
 import abc
+from collections.abc import Callable
 import logging
 import numbers
 import os
@@ -10,6 +11,9 @@ import warnings
 from .enums import SurfaceType
 from .surfaces import Surface, SurfaceData
 from .surfaces.tools import wrap_surface
+from .sysdata import NsqSystemData, SeqSystemData
+from .sysdata.field import Field
+from .sysdata.wavelength import Wavelength
 
 logger = logging.getLogger(__name__)
 
@@ -40,9 +44,40 @@ class OpticalSystem(abc.ABC):
         return not self.is_seq
 
     @property
+    def primary_wavelength(self) -> Wavelength:
+        """Get the primary wavelength object."""
+        return self.system_data.wavelengths.primary
+
+    @property
+    @abc.abstractmethod
+    def system_data(self) -> SeqSystemData | NsqSystemData:
+        """Get the wrapped system explorer data."""
+        pass
+
+    @property
     def TheSystem(self):
         """A reference to the underlying `IOpticalSystem` object."""
         return self.__TheSystem
+
+    def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]):
+        """Get the :class:`.Wavelength` object pointed to by key.
+
+        Parameters
+        ----------
+        key : str | int | Callable[[Wavelength], bool]
+            The alias name, wave number, or a unary predicate. If the latter is used, this
+            function must take a single :class:`.Wavelength` instance and return a bool - the
+            result is such that the first wavelength for which this predicate is true is returned.
+
+        Returns
+        -------
+        wave : :class:`.Wavelength`
+            The wavelength object.
+        """
+        if callable(key):
+            return next(filter(key, self.system_data.wavelengths), None)
+
+        return self.system_data.wavelengths[key]
 
     def save(self, filename: str = None):
         """Save the current system.
@@ -105,6 +140,8 @@ class SeqSystem(OpticalSystem):
         """Construct the sequential system."""
         super().__init__(TheSystem)
 
+        self.__sysdata = SeqSystemData(self.TheSystem.SystemData)
+
     def __getitem__(self, key: str | int) -> Surface:
         """Access a surface by its LDE number, aliased name, or comment."""
         if isinstance(key, str):
@@ -122,6 +159,10 @@ class SeqSystem(OpticalSystem):
         """Enable iterable support via a generator over all surfaces."""
         for i in range(self.num_surfaces):
             yield self[i]
+
+    def __len__(self):
+        """Get the number of surfaces in the system."""
+        return self.num_surfaces
 
     def __str__(self) -> str:
         """Make a string representation of all surfaces in the system, in order."""
@@ -159,6 +200,11 @@ class SeqSystem(OpticalSystem):
     def stop_surface(self) -> Surface:
         """Get the Stop surface."""
         return next(filter(lambda s: s.is_stop, self))
+
+    @property
+    def system_data(self) -> SeqSystemData:
+        """Get the wrapped system explorer data."""
+        return self.__sysdata
 
     @property
     def LDE(self):
@@ -209,7 +255,7 @@ class SeqSystem(OpticalSystem):
         return wrap_surface(LDERow).setdata(data, **kwargs)
 
     def alias_surface(self, key: str, surface: Surface | int):
-        """Set an alias / key for the specified surface number.
+        """Set an alias / key for the specified surface.
 
         This method enables convenient access to any surface via a dict-like
         interface to this class.
@@ -239,6 +285,26 @@ class SeqSystem(OpticalSystem):
         logger.info("Surface number %d can now be aliased with: '%s'", surface.number, key)
         self._aliases[key] = surface
 
+    def get_field(self, key: str | int | Callable[[Field], bool]):
+        """Get the :class:`.Field` object pointed to by key.
+
+        Parameters
+        ----------
+        key : str | int | Callable[[Field], bool]
+            The alias name, field number, or a unary predicate. If the latter is used, this
+            function must take a single :class:`.Field` instance and return a bool - the
+            result is such that the first field for which this predicate is true is returned.
+
+        Returns
+        -------
+        field : :class:`.Field`
+            The field object.
+        """
+        if callable(key):
+            return next(filter(key, self.system_data.fields), None)
+
+        return self.system_data.fields[key]
+
     def insert_surface(
         self, index: int, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs
     ):
@@ -266,6 +332,9 @@ class SeqSystem(OpticalSystem):
         surface : :class:`.Surface`
             The surface which was inserted.
         """
+        if index < 0 or index >= self.num_surfaces:
+            raise ValueError(f"Index {index} is not in surface range [0, {self.num_surfaces})")
+
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
         surf_type = surf_type or (data.surf_type if data else None)
@@ -316,10 +385,17 @@ class NsqSystem(OpticalSystem):
         """Construct the non-sequential optical system."""
         super().__init__(TheSystem)
 
+        self.__sysdata = NsqSystemData(self.TheSystem.SystemData)
+
     @property
     def num_objects(self):
         """Number of objects in the system."""
         return int(self.NCE.NumberOfObjects)
+
+    @property
+    def system_data(self) -> NsqSystemData:
+        """Get the wrapped system explorer data."""
+        return self.__sysdata
 
     @property
     def NCE(self):

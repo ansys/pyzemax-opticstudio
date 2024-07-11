@@ -9,6 +9,9 @@ import warnings
 from . import _SESSION
 from .enums.analyses import AnalysisType
 from .results import Solution, make_output
+from .surfaces import Surface
+from .sysdata.field import Field
+from .sysdata.wavelength import Wavelength
 from .utilities import com
 
 logger = logging.getLogger(__name__)
@@ -152,6 +155,8 @@ class Analysis:
                         case "Surface":
                             if isinstance(value, str) and value.casefold() == "image":
                                 self.COMSettings.Surface.UseImageSurface()
+                            elif isinstance(value, Surface):
+                                self.COMSettings.Surface.SetSurfaceNumber(value.number)
                             else:
                                 self.COMSettings.Surface.SetSurfaceNumber(int(value))
                         case "Detector":
@@ -159,11 +164,15 @@ class Analysis:
                         case "Field":
                             if isinstance(value, str) and value.casefold() == "all":
                                 self.COMSettings.Field.UseAllFields()
+                            elif isinstance(value, Field):
+                                self.COMSettings.Field.SetFieldNumber(value.number)
                             else:
                                 self.COMSettings.Field.SetFieldNumber(int(value))
                         case "Wavelength":
                             if isinstance(value, str) and value.casefold() == "all":
                                 self.COMSettings.Wavelength.UseAllWavelengths()
+                            elif isinstance(value, Wavelength):
+                                self.COMSettings.Wavelength.SetWavelengthNumber(value.number)
                             else:
                                 self.COMSettings.Wavelength.SetWavelengthNumber(int(value))
                         case _:

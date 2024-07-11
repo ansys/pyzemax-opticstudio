@@ -1,0 +1,313 @@
+"""System wavelength data classes."""
+
+import logging
+import numbers
+import warnings
+
+import numpy as np
+
+logger = logging.getLogger(__name__)
+
+
+class Wavelength:
+    """A wrapped system explorer wavelength instance."""
+
+    def __init__(self, TheWavelength):
+        """Construct from underlying `IWavelength` object."""
+        self.__TheWavelength = TheWavelength
+
+    def __str__(self):
+        """Make a string representation of the wavelength data."""
+        special = ""
+        if self.is_primary:
+            special = ", PRIMARY"
+        elif not self.is_active:
+            special = ", INACTIVE"
+
+        return f"""Wavelength {self.number}{special}:
+    Value  : {self.value}
+    Weight : {self.weight}"""
+
+    @property
+    def is_active(self):
+        """Whether the wavelength is currently enabled."""
+        return bool(self.TheWavelength.IsActive)
+
+    @property
+    def is_primary(self):
+        """Whether this is the primary wavelength."""
+        return bool(self.TheWavelength.IsPrimary)
+
+    @property
+    def number(self):
+        """Number of the wavelength in the system explorer."""
+        return int(self.TheWavelength.WavelengthNumber)
+
+    # TODO (sjr) Again, value will probably be better off being a pint.Quantity
+    #            when I get round to adding parameter + unit support
+
+    @property
+    def value(self):
+        """Value of the wavelength."""
+        return float(self.TheWavelength.Wavelength)
+
+    @value.setter
+    def value(self, value: float):
+        self.TheWavelength.Wavelength = float(value)
+
+    @property
+    def weight(self):
+        """Weight value associated with the wavelength."""
+        return float(self.TheWavelength.Weight)
+
+    @weight.setter
+    def weight(self, value: float):
+        self.TheWavelength.Weight = float(value)
+
+    @property
+    def TheWavelength(self):
+        """The underlying wavelength object.
+
+        Type: ``ZOSAPI.SystemData.IWavelength``
+        """
+        return self.__TheWavelength
+
+    def make_primary(self):
+        """Set this wavelength as the primary one."""
+        self.TheWavelength.MakePrimary()
+        if self.is_primary:
+            logger.info("Wavelength number %d is now the primary wavelength", self.number)
+        return self.is_primary
+
+
+class SystemWavelengths:
+    """A wrapper around the system explorer wavelengths data."""
+
+    def __init__(self, TheWavelengths):
+        """Construct the system wavelengths wrapper."""
+        self.__TheWavelengths = TheWavelengths
+        self.__aliases: dict[str, Wavelength] = {}
+
+    def __getitem__(self, key: str | int) -> Wavelength:
+        """Access a wavelength by its number, or aliased name."""
+        return self.__aliases.get(key) or Wavelength(self.TheWavelengths.GetWavelength(int(key)))
+
+    def __iter__(self):
+        """Enable iterable support via a generator over all wavelengths."""
+        for i in range(1, self.num + 1):
+            yield self[i]
+
+    def __len__(self):
+        """Get the number of wavelengths."""
+        return self.num
+
+    def __str__(self):
+        """Make a string representation of all the wavelength data."""
+        s = f"Wavelength data, {self.num} wavelengths"
+        for wave in self:
+            s += "\n\n"
+            # Check if this wavelength has an alias name...
+            if a := next(
+                filter(lambda x: x[1].number == wave.number, self.__aliases.items()), None
+            ):
+                # ... and prepend it in ["<alias>"] format if so
+                s += f'["{a[0]}"] '
+            s += str(wave)
+        return s
+
+    @property
+    def aliases(self):
+        """Get a dict mapping wavelength aliases to their :class:`.Wavelength` objects."""
+        return self.__aliases.copy()
+
+    @property
+    def maximum(self):
+        """Get the wavelength object with the maximum wavelength value."""
+        return max(self, key=lambda x: x.value)
+
+    @property
+    def minimum(self):
+        """Get the wavelength object with the minimum wavelength value."""
+        return min(self, key=lambda x: x.value)
+
+    @property
+    def num(self):
+        """Get the number of wavelengths currently defined in the system."""
+        return int(self.TheWavelengths.NumberOfWavelengths)
+
+    @property
+    def primary(self):
+        """Get the primary wavelength."""
+        return next((wave for wave in self if wave.is_primary))
+
+    @property
+    def TheWavelengths(self):
+        """A reference to the underlying `IWavelengths` object.
+
+        Type: ``ZOSAPI.SystemData.IWavelengths``
+        """
+        return self.__TheWavelengths
+
+    def add(self, wavelength: float, weight: float = 1.0, key: str = None):
+        """Append a new wavelength to the system data.
+
+        Parameters
+        ----------
+        wavelength : float
+            The wavelength value.
+
+        weight : float, optional
+            Optional weight.
+
+        key : str, optional
+            Optional alias / key to assign to the wavelength.
+
+        Returns
+        -------
+        wave : :class:`.Wavelength`
+            The wavelength which was added.
+        """
+        if TheWave := self.TheWavelengths.AddWavelength(wavelength, weight):
+            wave = Wavelength(TheWave)
+            if key:
+                self.alias(key, wave)
+
+            logger.info("Added a new wavelength to the system: %s", wave)
+            return wave
+
+        raise RuntimeError("Could not add another wavelength, maximum supported numbed reached.")
+
+    def alias(self, key: str, wavelength: Wavelength | int):
+        """Set an alias / key for the specified wavelength.
+
+        This method enables convenient access to any wavelength via a dict-like
+        interface to this class.
+
+        Parameters
+        ----------
+        key : str
+            Alias name to use as a key for looking up the wavelength.
+
+        wavelength : :class:`.Wavelength` | int
+            The wavelength, or number of the wavelength, to associate with the key.
+        """
+        if isinstance(wavelength, numbers.Integral):
+            if wavelength < 1 or wavelength > self.num:
+                raise ValueError(f"Wavelength number {wavelength} is not in range [1, {self.num}]")
+
+            wavelength = self[wavelength]
+
+        if wave := self.__aliases.get(key):
+            warnings.warn(
+                f"Key '{key}' currently aliases wavelength number {wave.number}, "
+                f"replacing this with wavelength number {wavelength.number}."
+            )
+
+        logger.info("Wavelength number %d can now be aliased with: '%s'", wavelength.number, key)
+        self.__aliases[key] = wavelength
+
+    def asarray(self, exclude_inactive: bool = False):
+        """Make an array of all wavelength values with their weights.
+
+        The shape of the returned array will be ``(len(wavelengths), 2)`` where ``wavelengths``
+        is this object. Correspondingly, the first column contains all the wavelengths whilst
+        the second column consists of the associated weights.
+
+        Parameters
+        ----------
+        exclude_inactive: bool, optional; default = False
+            Whether to exclude any wavelength, weight pairs for inactive wavelengths. If this is
+            set to True, then the shape of the returned array will be ``(len(wavelengths) - n, 2)``
+            where ``n`` is the number of inactive wavelengths.
+
+        Returns
+        -------
+        arr : :class:`numpy.ndarray`
+            An array of shape ``(len(wavelengths), 2)`` holding the wavelength and weight
+            values for each wavelength defined in the system.
+        """
+        n_active = sum(wave.is_active for wave in self) if exclude_inactive else self.num
+        arr = np.zeros((n_active, 2))
+        offset = 0
+        for i, wave in enumerate(self):
+            if exclude_inactive and not wave.is_active:
+                offset += 1
+                continue
+
+            arr[i - offset] = wave.value, wave.weight
+
+        return arr
+
+    def gauss_quad(self, min_wave: float, max_wave: float, num_steps: int = 6):
+        """Generate a new set of wavelengths based on a Gaussian Quadrature method.
+
+        Parameters
+        ----------
+        min_wave : float
+            Starting wavelength.
+
+        max_wave : float
+            Ending wavelength.
+
+        num_steps : int, optional; default = 6
+            Total number of wavelengths, must be one of: (2, 4, 6, 8, 10, 12).
+
+        Returns
+        -------
+        flag : bool
+            True if successful, false otherwise.
+        """
+        from .. import _SESSION
+
+        if max_wave <= min_wave:
+            raise ValueError(f"max_wave argument must be greater than min_wave argument")
+
+        valid_steps = (2, 4, 6, 8, 10, 12)
+        if num_steps not in valid_steps:
+            raise ValueError(f"num_steps argument must be one of: {valid_steps}")
+
+        self.__aliases.clear()
+        steps = getattr(_SESSION.ZOSAPI.SystemData.QuadratureSteps, f"S{num_steps}")
+        return bool(self.TheWavelengths.GaussianQuadrature(min_wave, max_wave, steps))
+
+    def remove(self, wavelength: Wavelength | int):
+        """Remove a wavelength from the system data.
+
+        Parameters
+        ----------
+        wavelength : :class:`.Wavelength` | int
+            The wavelength, or number of the wavelength, to remove.
+
+        Returns
+        -------
+        data : tuple[float, float]
+            The wavelength and weight values of the removed wavelength.
+        """
+        # TODO (sjr) Might need to check if the wavelength to be removed is primary?
+        if self.num < 2:
+            raise RuntimeError("Only one wavelength is present, it cannot be removed!")
+
+        if isinstance(wavelength, Wavelength):
+            wavelength = wavelength.number
+
+        if wavelength < 1 or wavelength > self.num:
+            raise ValueError(f"Wavelength number {wavelength} is not in range [1, {self.num}]")
+
+        for k, _ in filter(lambda x: x[1].number == wavelength, self.__aliases.items()):
+            self.__aliases.pop(k)
+
+        wave = self[wavelength]
+        value, weight = wave.value, wave.weight
+        self.TheWavelengths.RemoveWavelength(wavelength)
+        return value, weight
+
+    # TODO (sjr) Might be worth making a Pythonic enum for the WavelengthPreset and allowing that here too
+    def select_preset(self, preset: str):
+        """Replace all system wavelengths with a preset definition."""
+        from .. import _SESSION
+
+        preset = getattr(_SESSION.ZOSAPI.SystemData.WavelengthPreset, preset)
+        self.__aliases.clear()
+        # TODO (sjr) Opportunities for improvement here, e.g., set aliases automatically
+        #            based on which preset was selected.
+        return bool(self.TheWavelengths.SelectWavelengthPreset(preset))

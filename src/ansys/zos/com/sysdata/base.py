@@ -1,0 +1,27 @@
+"""Common system explorer data wrappers."""
+
+import abc
+
+from .wavelength import SystemWavelengths
+
+
+class SystemData(abc.ABC):
+    """Base class for wrapped system explorer data."""
+
+    def __init__(self, TheSystemData):
+        """Construct from the underlying `SystemData`."""
+        self.__TheData = TheSystemData
+        self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths)
+
+    @property
+    def wavelengths(self) -> SystemWavelengths:
+        """Get the system wavelengths object."""
+        return self.__wavelengths
+
+    @property
+    def TheData(self):
+        """The underlying system data object.
+
+        Type: ``ZOSAPI.SystemData.ISystemData``
+        """
+        return self.__TheData
