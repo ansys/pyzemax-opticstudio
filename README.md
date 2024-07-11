@@ -129,15 +129,58 @@ with pyzos.link_zos() as zos:
 ### Load a `.zmx` file
 
 ```python
-zos.load_file("lenses.zmx") # Load a file from the current working directory
-zos.load_file("path/to/lens_file") # Load a file specifying an absolute path
+zos.load("lenses.zmx") # Load a file from the current working directory
+zos.load("path/to/lens_file") # Load a file specifying an absolute path
 ```
 
 A convenience method for loading sample files also exists:
 
 ```python
 # Loads the file <ZemaxData>/Samples/Sequential/Objectives/Doublet.zmx
-zos.load_sample_file("Sequential/Objectives/Doublet.zmx")
+zos.load_sample("Sequential/Objectives/Doublet.zmx")
+```
+
+### Accessing the optical system
+
+An instance of a class wrapping the optical system is accessed via the `ZOS.optical_system` property. This will
+return a `SeqSystem` object if the system is in sequential mode, or a `NsqSystem` object if it is in non-sequential
+mode.
+
+```python
+opsys = zos.optical_system
+
+# This class has string representation support, so the below can be used to
+# get a convenient, compact report on all the surface data:
+print(opsys)
+
+# It also has [] operator support, so you can get a surface (for a SeqSystem)
+# by its number, comment, or by a user-defined alias:
+second_surface = opsys[1] # surface number
+rear_surface = opsys["back of lens"] # by a comment string
+opsys.alias_surface("A1", 5) # alias 6th surface with a key...
+# ... can now access this with:
+A1 = opsys["A1"]
+```
+
+The optical system class is iterable, allowing for powerful Pythonic style programming:
+
+```python
+for surf in opsys:
+    # Iterate over each surface in the system
+
+# Allows for rich filtering, e.g.:
+
+# find the first curved surface in the system
+first_lens = next((surf for surf in opsys if not surf.is_flat))
+
+# get a list of all surfaces with positive radii of curvature
+conc_lenses = [surf for surf in zos.optical_system if surf.radius > 0 and not surf.is_flat]
+
+# make a list of all surfaces with no material, sorted by increasing thickness
+asc_gaps = sorted(
+    filter(lambda surf: not surf.has_material, zos.optical_system),
+    key=lambda surf: surf.thickness
+)
 ```
 
 ### Running an analysis
@@ -179,7 +222,7 @@ to the underlying COM API constructs is of course still possible. For example, y
 
 ```python
 zos = pyzos.launch_zos()
-zos.load_file("lenses.zmx")
+zos.load("lenses.zmx")
 
 TheSystem = zos.TheSystem # access the IOpticalSystem
 ZOSAPI = zos.ZOSAPI # access the underlying ZOSAPI namespace
@@ -200,10 +243,6 @@ by how much effort it would take to implement each (in ascending order):
   automatic plotting of grid data (via `plt.imshow`, and / or `plt.contour` and its variations), aliasing the columns
   of `DataSeries.__ydata` with names of the data they represent (will require some analysis specific code), serialisation of
   these objects, and so on.
-
-* Add `System`, `SeqSystem`, and `NsqSystem` classes. The latter two should act as wrappers around the primary editors of
-  the optical system; whilst `System` would be the abstract base class from which they both derive. These classes should
-  provide lots of convenience methods for accessing / modifying the optical system.
 
 * Similarly to the current `Analysis` wrapper, implement wrappers for Tools, Optimization, and Tolerancing features. As these
   will likely involve loading the correct COM type, getting the settings interface, and so on, they may be able to share a common

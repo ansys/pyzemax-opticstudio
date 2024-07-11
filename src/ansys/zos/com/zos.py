@@ -5,6 +5,7 @@ import os
 import time
 
 from .enums.analyses import AnalysisType
+from .opsys import make_optical_system
 
 logger = logging.getLogger(__name__)
 
@@ -51,9 +52,13 @@ class ZOS:
         if not self.TheApplication.IsValidLicenseForAPI:
             raise RuntimeError("License is not valid for ZOS-API use!")
 
-        self.__TheSystem = self.TheApplication.PrimarySystem
-        if self.TheSystem is None:
+        logger.debug("%s", self)
+
+        TheSystem = self.TheApplication.PrimarySystem
+        if TheSystem is None:
             raise RuntimeError("Unable to acquire Primary System!")
+
+        self.__opsys = make_optical_system(TheSystem)
 
     def __del__(self):
         """Shuts down the ZOS application on deletion."""
@@ -69,22 +74,27 @@ class ZOS:
 
         close_zos()
 
-    # TODO (sjr) Add a system property which should retrieve a Python wrapper around the
-    #            primary editor of the optical system. E.g. it would return either a
-    #            SeqSystem or NsqSystem instance, both of which should inherit from some base
-    #            System class for common behaviour. Through this system property, the user
-    #            can then, e.g., get the surface at a specified index, add and remove surfaces,
-    #            and so on.
+    def __str__(self) -> str:
+        """Make a string of meta-data associated with the running OpticStudio instance."""
+        from . import _SESSION
+
+        App = self.TheApplication
+        return f"""Ansys Zemax OpticStudio (connected in {_SESSION.connection_type.name} mode)
+    Version                 : {App.ZOSMajorVersion}R{App.ZOSMinorVersion}.0{App.ZOSSPVersion}
+    License Status          : {str(App.LicenseStatus)}
+    Is Subscription License : {App.IsSubscriptionLicense}
+    Expiration Date         : {App.ExpirationYear}/{App.ExpirationMonth:0>2d}/{App.ExpirationDay:0>2d}
+    Program Directory       : {App.ProgramDir}
+    Data Directory          : {App.ZemaxDataDir}"""
 
     @property
-    def is_sequential(self) -> bool:
-        """Whether the system mode is sequential."""
-        return self.TheSystem.Mode == self.ZOSAPI.SystemType.Sequential
+    def optical_system(self):
+        """The optical system wrapper object.
 
-    @property
-    def is_nonsequential(self) -> bool:
-        """Whether the system mode is non-sequential."""
-        return self.TheSystem.Mode == self.ZOSAPI.SystemType.NonSequential
+        This will be a :class:`.SeqSystem` instance if the system mode is
+        sequential, otherwise it will be a :class:`.NsqSystem` object.
+        """
+        return self.__opsys
 
     @property
     def TheApplication(self):
@@ -94,7 +104,7 @@ class ZOS:
     @property
     def TheSystem(self):
         """A reference to the underlying `IOpticalSystem` object."""
-        return self.__TheSystem
+        return self.optical_system.TheSystem
 
     @property
     def ZOSAPI(self):
@@ -114,9 +124,9 @@ class ZOS:
                 logger.info("Successfully closed the OpticStudio application instance.")
             self.__TheApplication = None
 
-        self.__TheSystem = None
+        self.__opsys = None
 
-    def load_file(self, filename: str):
+    def load(self, filename: str):
         """Load a lens system (.zmx) file.
 
         Parameters
@@ -140,10 +150,14 @@ class ZOS:
         if not os.path.isfile(filename):
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
+        prev_mode = int(self.TheSystem.Mode)
         if not self.TheSystem.LoadFile(filename, False):
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
 
-    def load_sample_file(self, filename: str):
+        if int(self.TheSystem.Mode) != prev_mode:
+            self.__opsys = make_optical_system(self.TheSystem)
+
+    def load_sample(self, filename: str):
         """Load a lens system (.zmx) file from the Zemax/Samples directory (or any sub-directory of this).
 
         Parameters
@@ -171,7 +185,7 @@ class ZOS:
             zos.load_sample_file("Sequential/Objectives/Doublet.zmx")
         """
         filename = os.path.join(self.TheApplication.SamplesDir, filename)
-        self.load_file(filename)
+        self.load(filename)
 
     def make_analysis(self, analysis_type: AnalysisType, **kwargs):
         """Construct an analysis object of the specified :enum:`.AnalysisType`.
@@ -222,3 +236,14 @@ class ZOS:
             analysis_opts = {}
 
         return self.make_analysis(analysis_type, **analysis_opts).run(**kwargs)
+
+    def save(self, filename: str = None):
+        """Save the current system.
+
+        Parameters
+        ----------
+        filename : str, optional
+            The name of the file (if in current working directory), or path to it, to save the system
+            to. If not specified then the current :attr:`.ZOS.optical_system.filepath` will be used.
+        """
+        self.optical_system.save(filename)

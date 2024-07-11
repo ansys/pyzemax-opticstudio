@@ -1,0 +1,340 @@
+"""Optical system wrapper classes."""
+
+import abc
+import logging
+import numbers
+import os
+from pathlib import Path
+import warnings
+
+from .enums import SurfaceType
+from .surfaces import Surface, SurfaceData
+from .surfaces.tools import wrap_surface
+
+logger = logging.getLogger(__name__)
+
+
+class OpticalSystem(abc.ABC):
+    """Abstract base class for optical systems."""
+
+    def __init__(self, TheSystem):
+        """Construct the system."""
+        self.__TheSystem = TheSystem
+        self._aliases: dict[str, Surface] = {}
+
+    @property
+    def filepath(self):
+        """Path to the current file associated with the optical system."""
+        return Path(self.TheSystem.SystemFile)
+
+    @property
+    def is_seq(self):
+        """Whether the system is in sequential mode."""
+        from . import _SESSION
+
+        return self.TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential
+
+    @property
+    def is_nsq(self):
+        """Whether the system is in non-sequential mode."""
+        return not self.is_seq
+
+    @property
+    def TheSystem(self):
+        """A reference to the underlying `IOpticalSystem` object."""
+        return self.__TheSystem
+
+    def save(self, filename: str = None):
+        """Save the current system.
+
+        Parameters
+        ----------
+        filename : str, optional
+            The name of the file (if in current working directory), or path to it, to save the system
+            to. If not specified then the current :attr:`.OpticalSystem.filepath` will be used.
+        """
+        if filename:
+            self.TheSystem.SaveAs(os.path.normpath(os.path.abspath(filename)))
+        else:
+            self.TheSystem.Save()
+
+
+class SeqSystem(OpticalSystem):
+    """A sequential optical system.
+
+    Surfaces can be accessed via the subscript-operator ``[]`` using both list and dict type indexing
+    patterns. Passing an integer to this will get the surface by its number (i.e., index) in the underlying
+    lens data editor. Alternatively, one can pass a string to access a surface by "alias" or by the comment
+    value in the editor. The alias string can be set via this class, using :meth:`.SeqSystem.alias_surface`.
+    Some example patterns for getting surfaces follow:
+
+    .. code:: python
+
+        opsys = zos.optical_system
+
+        opsys[3] # gets the 4th surface (index = 3)
+        opsys["second lens back surf"] # gets a surface by possible Comment
+
+        # Set an alias name for a surface, in this case the second surface in the system
+        opsys.alias_surface("first_lens", 1)
+        opsys["first_lens"] # now you can access this with the alias
+
+        # Convenience properties also exist for accessing the key surfaces:
+        opsys.object_surface # gets the OBJECT surface
+        opsys.stop_surface   # gets the STOP surface
+        opsys.image_surface  # gets the IMAGE surface
+
+    This class supports iteration via generator expressions, such that looping over an instance of this
+    class will yield each surface object in-turn. This then allows complex filtering and other related
+    Pythonic patterns. For example, if you wanted a list of all non-flat surfaces which have positive radius
+    of curvature you could simply do:
+
+    .. code:: python
+
+        conc_lenses = [surf for surf in zos.optical_system if surf.radius > 0 and not surf.is_flat]
+
+        # You can also combine with other functions such as sort, e.g. here we can easily get a list of
+        # all the surfaces representing gaps between lenses, sorted in order of ascending thickness
+        asc_gaps = sorted(
+            filter(lambda surf: not surf.has_material, zos.optical_system),
+            key=lambda surf: surf.thickness
+        )
+    """
+
+    def __init__(self, TheSystem):
+        """Construct the sequential system."""
+        super().__init__(TheSystem)
+
+    def __getitem__(self, key: str | int) -> Surface:
+        """Access a surface by its LDE number, aliased name, or comment."""
+        if isinstance(key, str):
+            if sk := self._aliases.get(key):
+                return sk
+
+            try:
+                return next(filter(lambda s: s.comment == key, self))
+            except StopIteration:
+                raise KeyError(f"Could not find any surface with alias / comment: {key}")
+
+        return wrap_surface(self.LDE.GetSurfaceAt(int(key)))
+
+    def __iter__(self):
+        """Enable iterable support via a generator over all surfaces."""
+        for i in range(self.num_surfaces):
+            yield self[i]
+
+    def __str__(self) -> str:
+        """Make a string representation of all surfaces in the system, in order."""
+        s = f"Sequential system, {self.num_surfaces} surfaces"
+        for surf in self:
+            s += "\n\n"
+            # Check if this surface has an alias name...
+            if a := next(filter(lambda x: x[1].number == surf.number, self._aliases.items()), None):
+                # ... and prepend it in ["<alias>"] format if so
+                s += f'["{a[0]}"] '
+            s += str(surf)
+        return s
+
+    @property
+    def image_surface(self) -> Surface:
+        """Get the Image surface."""
+        return self[self.num_surfaces - 1]
+
+    @property
+    def last_surface(self) -> Surface:
+        """Get the surface immediately before the Image surface."""
+        return self[self.num_surfaces - 2]
+
+    @property
+    def num_surfaces(self) -> int:
+        """Number of surfaces in the system."""
+        return int(self.LDE.NumberOfSurfaces)
+
+    @property
+    def object_surface(self) -> Surface:
+        """Get the Object surface."""
+        return self[0]
+
+    @property
+    def stop_surface(self) -> Surface:
+        """Get the Stop surface."""
+        return next(filter(lambda s: s.is_stop, self))
+
+    @property
+    def LDE(self):
+        """The underlying Lens Data Editor object.
+
+        Type: ``ZOSAPI.Editors.LDE.ILensDataEditor``
+        """
+        return self.TheSystem.LDE
+
+    # TODO (sjr) This doesn't really need to be a method of this class, move somewhere else?
+    def _change_LDERow_type(self, LDERow, surf_type: SurfaceType):
+        if surf_type.value != int(LDERow.Type):
+            LDERow.ChangeType(LDERow.GetSurfaceTypeSettings(type(LDERow.Type)(surf_type.value)))
+
+    def add_surface(self, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs):
+        """Append a new surface at the end of the optical system.
+
+        Parameters
+        ----------
+        surf_type : :class:`.SurfaceType`
+            Optional type of surface to add. Use this alongside the relevant `kwargs` to
+            add a specific surface.
+
+        data : :class:`.SurfaceData`
+            Optional surface specific data. Specifying this will change the added surface
+            type to correspond to the type associated with the surface data. This is an
+            alternative to giving `surf_type` and `kwargs`.
+
+        kwargs : Keyword Arguments
+            Keyword arguments to use alongside the specified `surf_type` for setting
+            surface specific data for the added surface.
+
+        Returns
+        -------
+        surface : :class:`.Surface`
+            The surface which was added.
+        """
+        if surf_type and data:
+            raise ValueError("Cannot specify both 'surf_type' and 'data'!")
+        surf_type = surf_type or (data.surf_type if data else None)
+
+        LDERow = self.LDE.AddSurface()
+        if surf_type:
+            self._change_LDERow_type(LDERow, surf_type)
+
+        surf_type = surf_type or SurfaceType.Standard
+        logger.info("Added a new %s surface at the end of the optical system.", surf_type.name)
+        return wrap_surface(LDERow).setdata(data, **kwargs)
+
+    def alias_surface(self, key: str, surface: Surface | int):
+        """Set an alias / key for the specified surface number.
+
+        This method enables convenient access to any surface via a dict-like
+        interface to this class.
+
+        Parameters
+        ----------
+        key : str
+            Alias name to use as a key for looking up the surface in the future.
+
+        surface : :class:`.Surface` | int
+            The surface, or number of the surface, to associate with the key.
+        """
+        if isinstance(surface, numbers.Integral):
+            if surface < 0 or surface >= self.num_surfaces:
+                raise ValueError(
+                    f"Surface number {surface} is not in range [0, {self.num_surfaces})"
+                )
+
+            surface = self[surface]
+
+        if surf := self._aliases.get(key):
+            warnings.warn(
+                f"Key '{key}' currently aliases surface number {surf.number}, "
+                f"replacing this with surface number {surface.number}."
+            )
+
+        logger.info("Surface number %d can now be aliased with: '%s'", surface.number, key)
+        self._aliases[key] = surface
+
+    def insert_surface(
+        self, index: int, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs
+    ):
+        """Insert a new surface at the specified index of the optical system.
+
+        Parameters
+        ----------
+        index : int
+            Surface number at which to insert the new surface.
+
+        surf_type : :class:`.SurfaceType`
+            Optional type of surface to add. Use this alongside the relevant `kwargs` to
+            add a specific surface.
+
+        data : :class:`.SurfaceData`
+            Optional surface specific data. Specifying this will change the inserted surface
+            type to correspond to the type associated with the surface data.
+
+        kwargs : Keyword Arguments
+            Keyword arguments to use alongside the specified `surf_type` for setting
+            surface specific data for the added surface.
+
+        Returns
+        -------
+        surface : :class:`.Surface`
+            The surface which was inserted.
+        """
+        if surf_type and data:
+            raise ValueError("Cannot specify both 'surf_type' and 'data'!")
+        surf_type = surf_type or (data.surf_type if data else None)
+
+        LDERow = self.LDE.InsertNewSurfaceAt(index)
+        if surf_type:
+            self._change_LDERow_type(LDERow, surf_type)
+
+        surf_type = surf_type or SurfaceType.Standard
+        logger.info(
+            "Inserted a new %s surface at index %d of the optical system.", surf_type.name, index
+        )
+        return wrap_surface(LDERow).setdata(data, **kwargs)
+
+    def remove_surface(self, surface: Surface | int) -> SurfaceData:
+        """Remove a surface from the system.
+
+        Parameters
+        ----------
+        surface : :class:`.Surface` | int
+            The surface, or number of the surface, to remove.
+
+        Returns
+        -------
+        data : :class:`.SurfaceData`
+            The data associated with the removed surface if it was removed
+            successfully, otherwise None.
+        """
+        if isinstance(surface, Surface):
+            surface = surface.number
+
+        if surface < 0 or surface >= self.num_surfaces:
+            raise ValueError(f"Surface number {surface} is not in range [0, {self.num_surfaces})")
+
+        for k, _ in filter(lambda x: x[1].number == surface, self._aliases.items()):
+            self._aliases.pop(k)
+
+        data = self[surface].getdata()
+        return data if self.LDE.RemoveSurfaceAt(surface) else None
+
+
+# TODO (sjr) This is just barebones atm, obviously lots to do here but will wait until SeqSystem is
+#            mostly done as will likely have a better idea of how NsqSystem can be implemented then.
+class NsqSystem(OpticalSystem):
+    """A non-sequential optical system."""
+
+    def __init__(self, TheSystem):
+        """Construct the non-sequential optical system."""
+        super().__init__(TheSystem)
+
+    @property
+    def num_objects(self):
+        """Number of objects in the system."""
+        return int(self.NCE.NumberOfObjects)
+
+    @property
+    def NCE(self):
+        """The underlying Non-Sequential Component Editor object.
+
+        Type: ``ZOSAPI.Editors.NCE.INonSeqEditor``
+        """
+        return self.TheSystem.NCE
+
+
+def make_optical_system(TheSystem):
+    """Construct the appropriate :class:`.OpticalSystem` derivative."""
+    from . import _SESSION
+
+    if TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential:
+        return SeqSystem(TheSystem)
+
+    return NsqSystem(TheSystem)

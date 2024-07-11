@@ -1,4 +1,12 @@
-"""Miscellaneous utility functions."""
+"""Miscellaneous utility functions and classes."""
+
+
+class classproperty(property):
+    """Decorator for defining class-level properties."""
+
+    def __get__(self, _, owner_cls):
+        """Return instance attribute."""
+        return self.fget(owner_cls)
 
 
 def is_iterable(obj):

@@ -62,9 +62,9 @@ def launch_zos(dll_path: str = None, load: str = None):
     if load:
         parts = Path(load).parts
         if parts[0] == "Samples":
-            zos.load_sample_file(str(Path(*parts[1:])))
+            zos.load_sample(str(Path(*parts[1:])))
         else:
-            zos.load_file(load)
+            zos.load(load)
 
     return zos
 
