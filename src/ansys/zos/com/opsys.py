@@ -287,6 +287,9 @@ class SeqSystem(OpticalSystem):
     def add_surface(self, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs):
         """Append a new surface at the end of the optical system.
 
+        If neither `surf_type` nor `data` are specified, then the surface type of the added
+        surface will default to a :class:`.Standard` surface.
+
         Parameters
         ----------
         surf_type : :class:`.SurfaceType`
@@ -425,6 +428,9 @@ class SeqSystem(OpticalSystem):
         self, index: int, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs
     ):
         """Insert a new surface at the specified index of the optical system.
+
+        If neither `surf_type` nor `data` are specified, then the surface type of the inserted
+        surface will default to a :class:`.Standard` surface.
 
         Parameters
         ----------

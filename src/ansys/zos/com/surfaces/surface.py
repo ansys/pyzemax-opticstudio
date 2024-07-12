@@ -5,39 +5,74 @@ from dataclasses import dataclass, fields
 import math
 import warnings
 
+from .. import Quantity
 from ..enums import SurfaceType
+from ..parameter.base import Parameter
+from ..parameter.radius import ConicParameter, RadiusOfCurvParameter
+from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
+from ..parameter.tce import TCEParameter
+from ..parameter.thickness import ThicknessParameter
 from ..utilities.misc import classproperty
+from ..utilities.units import lens_quantity
 
 
 # TODO (sjr) Should consider making attributes frozen? That might make it easier when changing the
 #            fields to Parameter objects.
-@dataclass
+@dataclass(init=False, frozen=True)
 class SurfaceData(abc.ABC):
     """Data common to all sequential surfaces."""
 
-    chip_zone: float = 0.0
-    clear_sdia: float = 0.0
+    chip_zone: Quantity = Quantity(0.0, "mm")
+    clear_sdia: Quantity = Quantity(0.0, "mm")
     coating: str = ""
     comment: str = ""
     conic: float = 0.0
     material: str = ""
-    mech_sdia: float = 0.0
-    radius: float = math.inf
+    mech_sdia: Quantity = Quantity(0.0, "mm")
+    radius: Quantity = Quantity(math.inf, "mm")
     tce: float = 0.0
-    thickness: float = 0.0
+    thickness: Quantity = Quantity(0.0, "mm")
 
     _surf_type = SurfaceType.Standard
+
+    def __init__(
+        self,
+        chip_zone: Quantity | float | str = 0.0,
+        clear_sdia: Quantity | float | str = 0.0,
+        coating: str = "",
+        comment: str = "",
+        conic: float = 0.0,
+        material: str = "",
+        mech_sdia: Quantity | float | str = 0.0,
+        radius: Quantity | float | str = 0.0,
+        tce: float = 0.0,
+        thickness: Quantity | float | str = 0.0,
+    ):
+        """Construct the surface data."""
+        # Note: have to use use object.__setattr__ here to bypass immutability
+        #       otherwise enforced by using frozen=True in dataclass declaration
+        object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
+        object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
+        object.__setattr__(self, "coating", coating)
+        object.__setattr__(self, "comment", comment)
+        object.__setattr__(self, "conic", conic)
+        object.__setattr__(self, "material", material)
+        object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
+        object.__setattr__(self, "radius", lens_quantity(radius))
+        object.__setattr__(self, "tce", tce)
+        object.__setattr__(self, "thickness", lens_quantity(thickness))
 
     def __str__(self) -> str:
         """Make a string representation of the surface data."""
         return f"""{self.surf_type.name}
     Comment     : {self.comment}
-    Radius      : {self.radius}
-    Thickness   : {self.thickness}
+    Radius      : {self.radius:~P}
+    Thickness   : {self.thickness:~P}
     Material    : {self.material}
     Coating     : {self.coating}
-    Clear SDIA  : {self.clear_sdia}
-    Mech  SDIA  : {self.mech_sdia}
+    Clear SDIA  : {self.clear_sdia:~P}
+    Mech  SDIA  : {self.mech_sdia:~P}
+    Chip Zone   : {self.chip_zone:~P}
     Conic       : {self.conic}
     TCE         : {self.tce}"""
 
@@ -56,14 +91,18 @@ class Surface(abc.ABC):
         """Construct the surface from the underlying ``ILDERow`` object."""
         self.__LDERow = LDERow
 
+        self.__chip_zone = ChipZoneParameter(self.LDERow.ChipZoneCell)
+        self.__clear_sdia = ClearSDIAParameter(self.LDERow.SemiDiameterCell)
+        self.__conic = ConicParameter(self.LDERow.ConicCell)
+        self.__mech_sdia = MechSDIAParameter(self.LDERow.MechanicalSemiDiameterCell)
+        self.__radius = RadiusOfCurvParameter(self.LDERow.RadiusCell)
+        self.__tce = TCEParameter(self.LDERow.TCECell)
+        self.__thickness = ThicknessParameter(self.LDERow.ThicknessCell)
+
     # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
     #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)
 
     # TODO (sjr) Need to figure out how to neatly implement changing the surface type
-
-    # TODO (sjr) Will probably end up changing some of these properties to return a Parameter
-    #            instance. This would be a new class which encapsulates the value, units, and
-    #            solve type of the property.
 
     def __str__(self):
         """Make a string representation of the surface, containing associated surface data."""
@@ -78,22 +117,22 @@ class Surface(abc.ABC):
         return f"Surface {self.number}{special}: {str(self.getdata())}"
 
     @property
-    def chip_zone(self):
+    def chip_zone(self) -> ChipZoneParameter:
         """Chip zone value."""
-        return float(self.LDERow.ChipZone)
+        return self.__chip_zone
 
     @chip_zone.setter
-    def chip_zone(self, value: float):
-        self.LDERow.ChipZone = float(value)
+    def chip_zone(self, value: float | Quantity | str):
+        self.__chip_zone.value = value
 
     @property
-    def clear_sdia(self):
+    def clear_sdia(self) -> ClearSDIAParameter:
         """Clear semi-diameter of the surface."""
-        return float(self.LDERow.SemiDiameter)
+        return self.__clear_sdia
 
     @clear_sdia.setter
-    def clear_sdia(self, value: float):
-        self.LDERow.SemiDiameter = float(value)
+    def clear_sdia(self, value: float | Quantity | str):
+        self.__clear_sdia.value = value
 
     # TODO (sjr) Coating, and material, should probably be some specialized Parameter types with
     #            pre-filled available lists of options, rather than being an arbitrary string
@@ -117,13 +156,13 @@ class Surface(abc.ABC):
         self.LDERow.Comment = str(value)
 
     @property
-    def conic(self):
+    def conic(self) -> ConicParameter:
         """Conic constant value."""
-        return float(self.LDERow.Conic)
+        return self.__conic
 
     @conic.setter
-    def conic(self, value: float):
-        self.LDERow.Conic = float(value)
+    def conic(self, value: float | Quantity):
+        self.__conic.value = value
 
     @property
     def has_coating(self):
@@ -138,7 +177,7 @@ class Surface(abc.ABC):
     @property
     def is_flat(self):
         """Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`)."""
-        return math.isinf(self.radius)
+        return math.isinf(self.radius.value.m)
 
     @property
     def is_ignored(self):
@@ -170,13 +209,13 @@ class Surface(abc.ABC):
         self.LDERow.Material = str(value)
 
     @property
-    def mech_sdia(self):
+    def mech_sdia(self) -> MechSDIAParameter:
         """Mechanical semi-diameter of the surface."""
-        return float(self.LDERow.MechanicalSemiDiameter)
+        return self.__mech_sdia
 
     @mech_sdia.setter
-    def mech_sdia(self, value: float):
-        self.LDERow.MechanicalSemiDiameter = float(value)
+    def mech_sdia(self, value: float | Quantity | str):
+        self.__mech_sdia.value = value
 
     @property
     def number(self):
@@ -184,13 +223,13 @@ class Surface(abc.ABC):
         return int(self.LDERow.SurfaceNumber)
 
     @property
-    def radius(self):
+    def radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the surface."""
-        return float(self.LDERow.Radius)
+        return self.__radius
 
     @radius.setter
-    def radius(self, value: float):
-        self.LDERow.Radius = float(value)
+    def radius(self, value: float | Quantity | str):
+        self.__radius.value = value
 
     @property
     def surf_id(self):
@@ -203,22 +242,22 @@ class Surface(abc.ABC):
         return self.data_class_type.surf_type
 
     @property
-    def tce(self):
+    def tce(self) -> TCEParameter:
         """TCE value."""
-        return float(self.LDERow.TCE)
+        return self.__tce
 
     @tce.setter
     def tce(self, value: float):
-        self.LDERow.TCE = float(value)
+        self.__tce.value = value
 
     @property
-    def thickness(self):
+    def thickness(self) -> ThicknessParameter:
         """Thickness of the surface."""
-        return float(self.LDERow.Thickness)
+        return self.__thickness
 
     @thickness.setter
-    def thickness(self, value: float):
-        self.LDERow.Thickness = float(value)
+    def thickness(self, value: float | Quantity | str):
+        self.__thickness.value = value
 
     @property
     def LDERow(self):
@@ -240,6 +279,14 @@ class Surface(abc.ABC):
         """Set the surface material to mirror."""
         self.material = "MIRROR"
 
+    def remove_coating(self):
+        """Remove the coating applied to the surface."""
+        self.coating = ""
+
+    def remove_material(self):
+        """Remove the material applied to the surface."""
+        self.material = ""
+
     def set_as_stop(self):
         """Set this surface to be the stop surface."""
         if self.is_stop:
@@ -258,10 +305,14 @@ class Surface(abc.ABC):
         data : :class:`.SurfaceData`
             The derived surface data object specific to this surface type.
         """
-        data = self.data_class_type()
-        for field in fields(data):
-            setattr(data, field.name, getattr(self, field.name))
-        return data
+        kwargs = {}
+        for field in fields(self.data_class_type()):
+            member = getattr(self, field.name)
+            if isinstance(member, Parameter):
+                kwargs[field.name] = member.value
+            else:
+                kwargs[field.name] = member
+        return self.data_class_type(**kwargs)
 
     def setdata(self, data: SurfaceData = None, **kwargs):
         """Assign values to multiple properties in one call.

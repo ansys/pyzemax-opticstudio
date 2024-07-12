@@ -1,0 +1,73 @@
+"""Base parameter types."""
+
+import abc
+
+from .. import Quantity
+from ..utilities.units import lens_quantity
+
+
+class Parameter(abc.ABC):
+    """Abstract base class for a parameter of an optical system."""
+
+    def __init__(self, TheCell):
+        """Construct from the underlying editor cell object."""
+        self.__TheCell = TheCell
+
+    @property
+    @abc.abstractmethod
+    def value(self) -> Quantity:
+        """Get and set the :class:`pint.Quantity` representing the value."""
+        pass
+
+    @value.setter
+    @abc.abstractmethod
+    def value(self, value):
+        pass
+
+    @property
+    def TheCell(self):
+        """The underlying editor cell object.
+
+        Type: ``ZOSAPI.Editors.IEditorCell``
+        """
+        return self.__TheCell
+
+
+class DimensionlessFloatParameter(Parameter):
+    """Specialization of :class:`.Parameter` for a dimensionless floating-point parameter."""
+
+    def __init__(self, TheCell):
+        """Construct from the underlying editor cell object."""
+        super().__init__(TheCell)
+
+    @property
+    def value(self) -> Quantity:
+        """Get and set the :class:`pint.Quantity` representing the value."""
+        return Quantity(float(self.TheCell.DoubleValue))
+
+    @value.setter
+    def value(self, value: float | Quantity):
+        if isinstance(value, Quantity):
+            if not value.dimensionless:
+                raise ValueError()
+
+            value = value.m
+
+        self.TheCell.DoubleValue = float(value)
+
+
+class LensQuantityParameter(Parameter):
+    """Specialization of :class:`.Parameter` for a parameter with lens units."""
+
+    def __init__(self, TheCell):
+        """Construct from the underlying editor cell object."""
+        super().__init__(TheCell)
+
+    @property
+    def value(self) -> Quantity:
+        """Get and set the :class:`pint.Quantity` representing the value."""
+        return lens_quantity(float(self.TheCell.DoubleValue))
+
+    @value.setter
+    def value(self, value: float | Quantity | str):
+        self.TheCell.DoubleValue = float(lens_quantity(value).m)

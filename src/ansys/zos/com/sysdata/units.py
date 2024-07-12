@@ -21,7 +21,7 @@ class SystemUnits:
         from .. import _SESSION
 
         ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSystemUnits
-        match int(self.TheUnits.LensUnits):
+        match self.TheUnits.LensUnits:
             case ZSU.Millimeters:
                 return Unit("mm")
             case ZSU.Centimeters:

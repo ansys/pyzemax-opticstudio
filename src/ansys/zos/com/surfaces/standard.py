@@ -9,7 +9,7 @@ from .surface import Surface, SurfaceData
 #       below are kept purposefully minimal.
 
 
-@dataclass
+@dataclass(init=False, frozen=True)
 class StandardData(SurfaceData):
     """Data associated with a sequential standard lens surface."""
 
