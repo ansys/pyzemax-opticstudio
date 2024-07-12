@@ -9,6 +9,7 @@ from pathlib import Path
 import warnings
 
 from .enums import SurfaceType
+from .enums.apertures import SystemApertureType
 from .enums.fields import FieldType
 from .surfaces import Surface, SurfaceData
 from .surfaces.tools import wrap_surface
@@ -187,6 +188,32 @@ class SeqSystem(OpticalSystem):
                 s += f'["{a[0]}"] '
             s += str(surf)
         return s
+
+    @property
+    def aperture_type(self) -> SystemApertureType:
+        """Get and set the aperture type definition for this system.
+
+        This is a short-hand for :attr:`.SystemAperture.aper_type`, which is
+        accessed in long-form via ``opsys.system_data.aperture.aper_type``.
+        """
+        return self.system_data.aperture.aper_type
+
+    @aperture_type.setter
+    def aperture_type(self, value: SystemApertureType | str):
+        self.system_data.aperture.aper_type = value
+
+    @property
+    def aperture_value(self) -> float:
+        """Get and set the system aperture value for this system.
+
+        This is a short-hand for :attr:`.SystemAperture.value`, which is
+        accessed in long-form via ``opsys.system_data.aperture.value``.
+        """
+        return self.system_data.aperture.value
+
+    @aperture_value.setter
+    def aperture_value(self, value: float):
+        self.system_data.aperture.value = value
 
     @property
     def field_type(self) -> FieldType:

@@ -1,5 +1,6 @@
 """System explorer data wrappers for sequential mode."""
 
+from .aperture import SystemAperture
 from .base import SystemData
 from .field import SystemFields
 
@@ -11,6 +12,12 @@ class SeqSystemData(SystemData):
         """Construct from the underlying `SystemData`."""
         super().__init__(TheSystemData)
         self.__fields = SystemFields(self.TheData.Fields)
+        self.__aperture = SeqSystemData(self.TheData.Aperture)
+
+    @property
+    def aperture(self) -> SystemAperture:
+        """Get the system aperture object."""
+        return self.__aperture
 
     @property
     def fields(self) -> SystemFields:
