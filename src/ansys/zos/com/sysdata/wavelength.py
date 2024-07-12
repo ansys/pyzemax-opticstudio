@@ -1,5 +1,6 @@
 """System wavelength data classes."""
 
+from collections.abc import Callable
 import logging
 import numbers
 import warnings
@@ -16,7 +17,7 @@ class Wavelength:
         """Construct from underlying `IWavelength` object."""
         self.__TheWavelength = TheWavelength
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of the wavelength data."""
         special = ""
         if self.is_primary:
@@ -29,17 +30,17 @@ class Wavelength:
     Weight : {self.weight}"""
 
     @property
-    def is_active(self):
+    def is_active(self) -> bool:
         """Whether the wavelength is currently enabled."""
         return bool(self.TheWavelength.IsActive)
 
     @property
-    def is_primary(self):
+    def is_primary(self) -> bool:
         """Whether this is the primary wavelength."""
         return bool(self.TheWavelength.IsPrimary)
 
     @property
-    def number(self):
+    def number(self) -> int:
         """Number of the wavelength in the system explorer."""
         return int(self.TheWavelength.WavelengthNumber)
 
@@ -47,7 +48,7 @@ class Wavelength:
     #            when I get round to adding parameter + unit support
 
     @property
-    def value(self):
+    def value(self) -> float:
         """Value of the wavelength."""
         return float(self.TheWavelength.Wavelength)
 
@@ -56,7 +57,7 @@ class Wavelength:
         self.TheWavelength.Wavelength = float(value)
 
     @property
-    def weight(self):
+    def weight(self) -> float:
         """Weight value associated with the wavelength."""
         return float(self.TheWavelength.Weight)
 
@@ -72,7 +73,7 @@ class Wavelength:
         """
         return self.__TheWavelength
 
-    def make_primary(self):
+    def make_primary(self) -> bool:
         """Set this wavelength as the primary one."""
         self.TheWavelength.MakePrimary()
         if self.is_primary:
@@ -90,18 +91,29 @@ class SystemWavelengths:
 
     def __getitem__(self, key: str | int) -> Wavelength:
         """Access a wavelength by its number, or aliased name."""
-        return self.__aliases.get(key) or Wavelength(self.TheWavelengths.GetWavelength(int(key)))
+        if isinstance(key, str):
+            return self.__aliases[key]
+
+        try:
+            key = int(key)
+        except ValueError:
+            raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
+
+        if key < 1 or key < self.num:
+            raise ValueError(f"Index {key} is not in field range [1, {self.num}]")
+
+        return Wavelength(self.TheWavelengths.GetWavelength(key))
 
     def __iter__(self):
         """Enable iterable support via a generator over all wavelengths."""
         for i in range(1, self.num + 1):
             yield self[i]
 
-    def __len__(self):
+    def __len__(self) -> int:
         """Get the number of wavelengths."""
         return self.num
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of all the wavelength data."""
         s = f"Wavelength data, {self.num} wavelengths"
         for wave in self:
@@ -121,22 +133,22 @@ class SystemWavelengths:
         return self.__aliases.copy()
 
     @property
-    def maximum(self):
+    def maximum(self) -> Wavelength:
         """Get the wavelength object with the maximum wavelength value."""
         return max(self, key=lambda x: x.value)
 
     @property
-    def minimum(self):
+    def minimum(self) -> Wavelength:
         """Get the wavelength object with the minimum wavelength value."""
         return min(self, key=lambda x: x.value)
 
     @property
-    def num(self):
+    def num(self) -> int:
         """Get the number of wavelengths currently defined in the system."""
         return int(self.TheWavelengths.NumberOfWavelengths)
 
     @property
-    def primary(self):
+    def primary(self) -> Wavelength:
         """Get the primary wavelength."""
         return next((wave for wave in self if wave.is_primary))
 
@@ -148,7 +160,7 @@ class SystemWavelengths:
         """
         return self.__TheWavelengths
 
-    def add(self, wavelength: float, weight: float = 1.0, key: str = None):
+    def add(self, wavelength: float, weight: float = 1.0, key: str = None) -> Wavelength:
         """Append a new wavelength to the system data.
 
         Parameters
@@ -238,7 +250,35 @@ class SystemWavelengths:
 
         return arr
 
-    def gauss_quad(self, min_wave: float, max_wave: float, num_steps: int = 6):
+    def find(self, predicate: Callable[[Wavelength], bool]) -> Wavelength | None:
+        """Find the first wavelength for which the unary `predicate` returns true.
+
+        This is functionally equivalent to:
+
+        .. code:: python
+
+            waves = opsys.system_data.wavelengths
+            wavelength = next((wave for wave in waves if predicate(wave)), None)
+
+        Parameters
+        ----------
+        predicate : Callable[[Wavelength], bool]
+            A unary predicate, taking a single :class:`.Wavelength` instance and returning
+            a bool value.
+
+        Returns
+        -------
+        wave : :class:`.Wavelength`
+            The wavelength object, or ``None`` if `predicate` was false for all wavelengths.
+        """
+        if not callable(predicate):
+            raise TypeError(
+                "The predicate must be a unary function taking Wavelength and returning bool"
+            )
+
+        return next(filter(predicate, self), None)
+
+    def gauss_quad(self, min_wave: float, max_wave: float, num_steps: int = 6) -> bool:
         """Generate a new set of wavelengths based on a Gaussian Quadrature method.
 
         Parameters
@@ -270,7 +310,31 @@ class SystemWavelengths:
         steps = getattr(_SESSION.ZOSAPI.SystemData.QuadratureSteps, f"S{num_steps}")
         return bool(self.TheWavelengths.GaussianQuadrature(min_wave, max_wave, steps))
 
-    def remove(self, wavelength: Wavelength | int):
+    def get(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
+        """Get a wavelength by its alias, number, or by a unary predicate.
+
+        This is an alternative to using the ``[]`` operator, where (like a dict) this method
+        will return ``None`` if `key` is invalid rather than raising an exception.
+
+        Parameters
+        ----------
+        key : str | int | Callable[[Wavelength], bool]
+            The alias name, wavelength number, or a unary predicate. If the latter is used, the
+            function call will be equivalent to :meth:`.SystemFields.find`.
+
+        Returns
+        -------
+        wave : :class:`.Wavelength`
+            The wavelength object, or ``None`` if `key` was invalid.
+        """
+        if callable(key):
+            return self.find(key)
+        try:
+            return self[key]
+        except:
+            return None
+
+    def remove(self, wavelength: Wavelength | int) -> tuple[float, float]:
         """Remove a wavelength from the system data.
 
         Parameters
@@ -302,7 +366,7 @@ class SystemWavelengths:
         return value, weight
 
     # TODO (sjr) Might be worth making a Pythonic enum for the WavelengthPreset and allowing that here too
-    def select_preset(self, preset: str):
+    def select_preset(self, preset: str) -> bool:
         """Replace all system wavelengths with a preset definition."""
         from .. import _SESSION
 

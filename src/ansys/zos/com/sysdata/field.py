@@ -1,6 +1,6 @@
 """System field data classes."""
 
-
+from collections.abc import Callable
 import logging
 import numbers
 import warnings
@@ -21,7 +21,7 @@ class Field:
         """Construct from underlying `IField` object."""
         self.__TheField = TheField
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of the field data."""
         special = "" if self.is_active else ", INACTIVE"
 
@@ -37,7 +37,7 @@ class Field:
     TAN    : {self.tan}"""
 
     @property
-    def comment(self):
+    def comment(self) -> str:
         """Comment label given to the field."""
         return str(self.TheField.Comment)
 
@@ -46,17 +46,17 @@ class Field:
         self.TheField.Comment = str(value)
 
     @property
-    def is_active(self):
+    def is_active(self) -> bool:
         """Whether the wavelength is currently enabled."""
         return bool(self.TheField.IsActive)
 
     @property
-    def number(self):
+    def number(self) -> int:
         """Number of the field in the system explorer."""
         return int(self.TheField.FieldNumber)
 
     @property
-    def vdx(self):
+    def vdx(self) -> float:
         """Value of vignetting factor VDX."""
         return float(self.TheField.VDX)
 
@@ -65,7 +65,7 @@ class Field:
         self.TheField.VDX = float(value)
 
     @property
-    def vdy(self):
+    def vdy(self) -> float:
         """Value of vignetting factor VDY."""
         return float(self.TheField.VDY)
 
@@ -74,7 +74,7 @@ class Field:
         self.TheField.VDY = float(value)
 
     @property
-    def vcx(self):
+    def vcx(self) -> float:
         """Value of vignetting factor VCX."""
         return float(self.TheField.VCX)
 
@@ -83,7 +83,7 @@ class Field:
         self.TheField.VCX = float(value)
 
     @property
-    def vcy(self):
+    def vcy(self) -> float:
         """Value of vignetting factor VCY."""
         return float(self.TheField.VCY)
 
@@ -92,7 +92,7 @@ class Field:
         self.TheField.VCY = float(value)
 
     @property
-    def van(self):
+    def van(self) -> float:
         """Value of vignetting factor VAN."""
         return float(self.TheField.VAN)
 
@@ -101,7 +101,7 @@ class Field:
         self.TheField.VAN = float(value)
 
     @property
-    def tan(self):
+    def tan(self) -> float:
         """Value of vignetting factor TAN."""
         return float(self.TheField.TAN)
 
@@ -110,7 +110,7 @@ class Field:
         self.TheField.TAN = float(value)
 
     @property
-    def weight(self):
+    def weight(self) -> float:
         """Weight value associated with the field."""
         return float(self.TheField.Weight)
 
@@ -119,7 +119,7 @@ class Field:
         self.TheField.Weight = float(value)
 
     @property
-    def x(self):
+    def x(self) -> float:
         """The x-value of the field."""
         return float(self.TheField.X)
 
@@ -128,7 +128,7 @@ class Field:
         self.TheField.X = float(value)
 
     @property
-    def y(self):
+    def y(self) -> float:
         """The x-value of the field."""
         return float(self.TheField.Y)
 
@@ -163,23 +163,36 @@ class SystemFields:
 
     def __getitem__(self, key: str | int) -> Field:
         """Access a field by its number, or aliased name."""
-        return self.__aliases.get(key) or Field(self.TheFields.GetField(int(key)))
+        if isinstance(key, str):
+            return self.__aliases[key]
+
+        try:
+            key = int(key)
+        except ValueError:
+            raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
+
+        if key < 1 or key < self.num:
+            raise ValueError(f"Index {key} is not in field range [1, {self.num}]")
+
+        return Field(self.TheFields.GetField(key))
 
     def __iter__(self):
         """Enable iterable support via a generator over all fields."""
         for i in range(1, self.num + 1):
             yield self[i]
 
-    def __len__(self):
+    def __len__(self) -> int:
         """Get the number of fields."""
         return self.num
 
     def __str__(self):
         """Make a string representation of all the field data."""
-        s = f"Field data, {self.num} fields"
+        s = f"""Field data, {self.num} fields
+Field Type    : {self.field_type.name}
+Normalization : {self.norm.name}"""
         for field in self:
             s += "\n\n"
-            # Check if this wavelength has an alias name...
+            # Check if this field has an alias name...
             if a := next(
                 filter(lambda x: x[1].number == field.number, self.__aliases.items()), None
             ):
@@ -209,37 +222,37 @@ class SystemFields:
         self.TheFields.SetFieldType(_SESSION.ZOSAPI.SystemData.FieldType(value.value))
 
     @property
-    def maximum_mag(self):
+    def maximum_mag(self) -> Field:
         """Get the field object with the maximum field magnitude."""
         return max(self, key=lambda f: f.x * f.x + f.y * f.y)
 
     @property
-    def minimum_mag(self):
+    def minimum_mag(self) -> Field:
         """Get the wavelength object with the minimum field magnitude."""
         return min(self, key=lambda f: f.x * f.x + f.y * f.y)
 
     @property
-    def maximum_x(self):
+    def maximum_x(self) -> Field:
         """Get the field object with the maximum field x-value."""
         return max(self, key=lambda f: f.x)
 
     @property
-    def minimum_x(self):
+    def minimum_x(self) -> Field:
         """Get the wavelength object with the minimum field x-value."""
         return min(self, key=lambda f: f.x)
 
     @property
-    def maximum_y(self):
+    def maximum_y(self) -> Field:
         """Get the field object with the maximum field y-value."""
         return max(self, key=lambda f: f.y)
 
     @property
-    def minimum_y(self):
+    def minimum_y(self) -> Field:
         """Get the wavelength object with the minimum field y-value."""
         return min(self, key=lambda f: f.y)
 
     @property
-    def norm(self):
+    def norm(self) -> FieldNormType:
         """Get and set the field normalization type used by all fields."""
         return FieldNormType(int(self.TheFields.Normalization))
 
@@ -256,7 +269,7 @@ class SystemFields:
         )
 
     @property
-    def num(self):
+    def num(self) -> int:
         """Get the number of fields currently defined in the system."""
         return int(self.TheFields.NumberOfFields)
 
@@ -280,7 +293,7 @@ class SystemFields:
         van: float = 0.0,
         tan: float = 0.0,
         key: str = None,
-    ):
+    ) -> Field:
         """Append a new field to the system data.
 
         Parameters
@@ -388,6 +401,58 @@ class SystemFields:
         """Clear all vignetting factors for each field."""
         self.TheFields.ClearVignetting()
 
+    def find(self, predicate: Callable[[Field], bool]) -> Field | None:
+        """Find the first field for which the unary `predicate` returns true.
+
+        This is functionally equivalent to:
+
+        .. code:: python
+
+            fields = opsys.system_data.fields
+            field = next((fld for fld in fields if predicate(fld)), None)
+
+        Parameters
+        ----------
+        predicate : Callable[[Field], bool]
+            A unary predicate, taking a single :class:`.Field` instance and returning
+            a bool value.
+
+        Returns
+        -------
+        field : :class:`.Field`
+            The field object, or ``None`` if `predicate` was false for all fields.
+        """
+        if not callable(predicate):
+            raise TypeError(
+                "The predicate must be a unary function taking Field and returning bool"
+            )
+
+        return next(filter(predicate, self), None)
+
+    def get(self, key: str | int | Callable[[Field], bool]) -> Field | None:
+        """Get a field by its alias, number, or by a unary predicate.
+
+        This is an alternative to using the ``[]`` operator, where (like a dict) this method
+        will return ``None`` if `key` is invalid rather than raising an exception.
+
+        Parameters
+        ----------
+        key : str | int | Callable[[Field], bool]
+            The alias name, field number, or a unary predicate. If the latter is used, the
+            function call will be equivalent to :meth:`.SystemFields.find`.
+
+        Returns
+        -------
+        field : :class:`.Field`
+            The field object, or ``None`` if `key` was invalid.
+        """
+        if callable(key):
+            return self.find(key)
+        try:
+            return self[key]
+        except:
+            return None
+
     def insert(
         self,
         index: int,
@@ -401,7 +466,7 @@ class SystemFields:
         van: float = 0.0,
         tan: float = 0.0,
         key: str = None,
-    ):
+    ) -> Field:
         """Insert a new field to the system data at the specified `index`.
 
         Parameters
@@ -448,7 +513,7 @@ class SystemFields:
 
         raise RuntimeError("Could not add another field, maximum supported numbed reached.")
 
-    def make_equal_area(self, num: int, maximum: float):
+    def make_equal_area(self, num: int, maximum: float) -> bool:
         """Replace the existing system fields with new fields spread over an equal area."""
         if num < 1:
             raise ValueError("num argument must be a positive integer")
@@ -456,7 +521,7 @@ class SystemFields:
         self.__aliases.clear()
         return bool(self.TheFields.MakeEqualAreaFields(num, maximum))
 
-    def remove(self, field: Field | int):
+    def remove(self, field: Field | int) -> tuple[float, float, float]:
         """Remove a field from the system data.
 
         Parameters

@@ -9,6 +9,7 @@ from pathlib import Path
 import warnings
 
 from .enums import SurfaceType
+from .enums.fields import FieldType
 from .surfaces import Surface, SurfaceData
 from .surfaces.tools import wrap_surface
 from .sysdata import NsqSystemData, SeqSystemData
@@ -45,7 +46,11 @@ class OpticalSystem(abc.ABC):
 
     @property
     def primary_wavelength(self) -> Wavelength:
-        """Get the primary wavelength object."""
+        """Get the primary wavelength object.
+
+        This is a short-hand for :attr:`.SystemWavelengths.primary`, which is
+        accessed in long-form via ``opsys.system_data.wavelengths.primary``.
+        """
         return self.system_data.wavelengths.primary
 
     @property
@@ -59,8 +64,10 @@ class OpticalSystem(abc.ABC):
         """A reference to the underlying `IOpticalSystem` object."""
         return self.__TheSystem
 
-    def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]):
+    def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
+
+        Exactly equivalent to ``opsys.system_data.wavelengths.get(key)``.
 
         Parameters
         ----------
@@ -72,12 +79,9 @@ class OpticalSystem(abc.ABC):
         Returns
         -------
         wave : :class:`.Wavelength`
-            The wavelength object.
+            The wavelength object, or ``None`` if `key` was invalid.
         """
-        if callable(key):
-            return next(filter(key, self.system_data.wavelengths), None)
-
-        return self.system_data.wavelengths[key]
+        return self.system_data.wavelengths.get(key)
 
     def save(self, filename: str = None):
         """Save the current system.
@@ -153,7 +157,15 @@ class SeqSystem(OpticalSystem):
             except StopIteration:
                 raise KeyError(f"Could not find any surface with alias / comment: {key}")
 
-        return wrap_surface(self.LDE.GetSurfaceAt(int(key)))
+        try:
+            key = int(key)
+        except ValueError:
+            raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
+
+        if key < 0 or key >= self.num_surfaces:
+            raise ValueError(f"Index {key} is not in surface range [0, {self.num_surfaces})")
+
+        return wrap_surface(self.LDE.GetSurfaceAt(key))
 
     def __iter__(self):
         """Enable iterable support via a generator over all surfaces."""
@@ -175,6 +187,19 @@ class SeqSystem(OpticalSystem):
                 s += f'["{a[0]}"] '
             s += str(surf)
         return s
+
+    @property
+    def field_type(self) -> FieldType:
+        """Get and set the field type definition used by all fields in this system.
+
+        This is a short-hand for :attr:`.SystemFields.field_type`, which is
+        accessed in long-form via ``opsys.system_data.fields.field_type``.
+        """
+        return self.system_data.fields.field_type
+
+    @field_type.setter
+    def field_type(self, value: FieldType | str):
+        self.system_data.fields.field_type = value
 
     @property
     def image_surface(self) -> Surface:
@@ -285,8 +310,62 @@ class SeqSystem(OpticalSystem):
         logger.info("Surface number %d can now be aliased with: '%s'", surface.number, key)
         self._aliases[key] = surface
 
-    def get_field(self, key: str | int | Callable[[Field], bool]):
+    def find(self, predicate: Callable[[Surface], bool]) -> Surface | None:
+        """Find the first surface for which the unary `predicate` returns true.
+
+        This is functionally equivalent to:
+
+        .. code:: python
+
+            opsys = zos.optical_system
+            surf = next((surf for surf in opsys if predicate(surf)), None)
+
+        Parameters
+        ----------
+        predicate : Callable[[Surface], bool]
+            A unary predicate, taking a single :class:`.Surface` instance and returning
+            a bool value.
+
+        Returns
+        -------
+        surface : :class:`.Surface`
+            The surface object, or ``None`` if `predicate` was false for all surfaces.
+        """
+        if not callable(predicate):
+            raise TypeError(
+                "The predicate must be a unary function taking Surface and returning bool"
+            )
+
+        return next(filter(predicate, self), None)
+
+    def get(self, key: str | int | Callable[[Surface], bool]) -> Surface | None:
+        """Get a surface by its alias, number, comment, or by a unary predicate.
+
+        This is an alternative to using the ``[]`` operator, where (like a dict) this method
+        will return ``None`` if `key` is invalid rather than raising an exception.
+
+        Parameters
+        ----------
+        key : str | int | Callable[[Surface], bool]
+            The alias name, surface number, surface comment, or a unary predicate. If the latter
+            is used, the function call will be equivalent to :meth:`.SeqSystem.find`.
+
+        Returns
+        -------
+        surface : :class:`.Surface`
+            The surface object, or ``None`` if `key` was invalid.
+        """
+        if callable(key):
+            return self.find(key)
+        try:
+            return self[key]
+        except:
+            return None
+
+    def get_field(self, key: str | int | Callable[[Field], bool]) -> Field | None:
         """Get the :class:`.Field` object pointed to by key.
+
+        Exactly equivalent to ``opsys.system_data.fields.get(key)``.
 
         Parameters
         ----------
@@ -298,12 +377,9 @@ class SeqSystem(OpticalSystem):
         Returns
         -------
         field : :class:`.Field`
-            The field object.
+            The field object, or ``None`` if `key` was invalid.
         """
-        if callable(key):
-            return next(filter(key, self.system_data.fields), None)
-
-        return self.system_data.fields[key]
+        return self.system_data.fields.get(key)
 
     def insert_surface(
         self, index: int, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs
