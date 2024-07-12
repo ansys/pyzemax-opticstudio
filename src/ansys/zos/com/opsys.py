@@ -239,6 +239,19 @@ class SeqSystem(OpticalSystem):
         return self[self.num_surfaces - 2]
 
     @property
+    def lens_units(self):
+        """Get and set the lens units used by this system.
+
+        This is a short-hand for :attr:`.SystemUnits.lens_units`, which is
+        accessed in long-form via ``opsys.system_data.units.lens_units``.
+        """
+        return self.system_data.units.lens_units
+
+    @lens_units.setter
+    def lens_units(self, value):
+        self.system_data.units.lens_units = value
+
+    @property
     def num_surfaces(self) -> int:
         """Number of surfaces in the system."""
         return int(self.LDE.NumberOfSurfaces)

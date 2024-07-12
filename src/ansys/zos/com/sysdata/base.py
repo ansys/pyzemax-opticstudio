@@ -13,6 +13,10 @@ class SystemData(abc.ABC):
         self.__TheData = TheSystemData
         self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths)
 
+    def __str__(self) -> str:
+        """Make a string representation of the system explorer data."""
+        return "System Explorer Data:\n\n" + str(self.wavelengths)
+
     @property
     def wavelengths(self) -> SystemWavelengths:
         """Get the system wavelengths object."""

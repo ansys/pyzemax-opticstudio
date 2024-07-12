@@ -171,7 +171,7 @@ class SystemFields:
         except ValueError:
             raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
 
-        if key < 1 or key < self.num:
+        if key < 1 or key > self.num:
             raise ValueError(f"Index {key} is not in field range [1, {self.num}]")
 
         return Field(self.TheFields.GetField(key))
@@ -491,7 +491,7 @@ Normalization : {self.norm.name}"""
         field : :class:`.Field`
             The field which was added.
         """
-        if index < 1 or index < self.num:
+        if index < 1 or index > self.num:
             raise ValueError(f"Index {index} is not in field range [1, {self.num}]")
 
         if TheField := self.TheFields.InsertField(index):

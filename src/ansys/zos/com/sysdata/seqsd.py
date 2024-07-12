@@ -3,6 +3,7 @@
 from .aperture import SystemAperture
 from .base import SystemData
 from .field import SystemFields
+from .units import SystemUnits
 
 
 class SeqSystemData(SystemData):
@@ -12,7 +13,15 @@ class SeqSystemData(SystemData):
         """Construct from the underlying `SystemData`."""
         super().__init__(TheSystemData)
         self.__fields = SystemFields(self.TheData.Fields)
-        self.__aperture = SeqSystemData(self.TheData.Aperture)
+        self.__aperture = SystemAperture(self.TheData.Aperture)
+        self.__units = SystemUnits(self.TheData.Units)
+
+    def __str__(self) -> str:
+        """Make a string representation of the sequential system explorer data."""
+        s = super().__str__() + "\n\n"
+        data = (self.aperture, self.fields, self.units)
+        s += "\n\n".join((str(d) for d in data))
+        return s
 
     @property
     def aperture(self) -> SystemAperture:
@@ -23,3 +32,8 @@ class SeqSystemData(SystemData):
     def fields(self) -> SystemFields:
         """Get the system fields object."""
         return self.__fields
+
+    @property
+    def units(self) -> SystemUnits:
+        """Get the system units object."""
+        return self.__units

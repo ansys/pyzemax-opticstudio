@@ -52,7 +52,7 @@ class ZOS:
         if not self.TheApplication.IsValidLicenseForAPI:
             raise RuntimeError("License is not valid for ZOS-API use!")
 
-        logger.debug("%s", self)
+        logger.info("%s", self)
 
         TheSystem = self.TheApplication.PrimarySystem
         if TheSystem is None:

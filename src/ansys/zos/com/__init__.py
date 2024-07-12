@@ -10,6 +10,13 @@ import logging
 LOGGER = logging.getLogger(__package__)
 LOGGER.addHandler(logging.NullHandler())
 
+import pint as _pint
+
+ureg = _pint.UnitRegistry(cache_folder=":auto:")
+_pint.set_application_registry(ureg)
+Quantity = ureg.Quantity
+Unit = ureg.Unit
+
 from .session import _ZOSSession
 
 # Make the session to be referenced during

@@ -7,6 +7,9 @@ import warnings
 
 import numpy as np
 
+from .. import Quantity
+from ..utilities.units import to_quantity
+
 logger = logging.getLogger(__name__)
 
 
@@ -26,7 +29,7 @@ class Wavelength:
             special = ", INACTIVE"
 
         return f"""Wavelength {self.number}{special}:
-    Value  : {self.value}
+    Value  : {self.value:~P}
     Weight : {self.weight}"""
 
     @property
@@ -44,17 +47,14 @@ class Wavelength:
         """Number of the wavelength in the system explorer."""
         return int(self.TheWavelength.WavelengthNumber)
 
-    # TODO (sjr) Again, value will probably be better off being a pint.Quantity
-    #            when I get round to adding parameter + unit support
-
     @property
-    def value(self) -> float:
+    def value(self) -> Quantity:
         """Value of the wavelength."""
-        return float(self.TheWavelength.Wavelength)
+        return to_quantity(float(self.TheWavelength.Wavelength), "um")
 
     @value.setter
-    def value(self, value: float):
-        self.TheWavelength.Wavelength = float(value)
+    def value(self, value: float | Quantity | str):
+        self.TheWavelength.Wavelength = float(to_quantity(value, "um").m)
 
     @property
     def weight(self) -> float:
@@ -99,7 +99,7 @@ class SystemWavelengths:
         except ValueError:
             raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
 
-        if key < 1 or key < self.num:
+        if key < 1 or key > self.num:
             raise ValueError(f"Index {key} is not in field range [1, {self.num}]")
 
         return Wavelength(self.TheWavelengths.GetWavelength(key))
@@ -218,8 +218,8 @@ class SystemWavelengths:
         logger.info("Wavelength number %d can now be aliased with: '%s'", wavelength.number, key)
         self.__aliases[key] = wavelength
 
-    def asarray(self, exclude_inactive: bool = False):
-        """Make an array of all wavelength values with their weights.
+    def asarray(self, units="um", exclude_inactive: bool = False):
+        """Make an array of all wavelength values, in specified `units`, with their weights.
 
         The shape of the returned array will be ``(len(wavelengths), 2)`` where ``wavelengths``
         is this object. Correspondingly, the first column contains all the wavelengths whilst
@@ -246,7 +246,7 @@ class SystemWavelengths:
                 offset += 1
                 continue
 
-            arr[i - offset] = wave.value, wave.weight
+            arr[i - offset] = wave.value.to(units).m, wave.weight
 
         return arr
 
@@ -334,7 +334,7 @@ class SystemWavelengths:
         except:
             return None
 
-    def remove(self, wavelength: Wavelength | int) -> tuple[float, float]:
+    def remove(self, wavelength: Wavelength | int) -> tuple[Quantity, float]:
         """Remove a wavelength from the system data.
 
         Parameters
@@ -344,7 +344,7 @@ class SystemWavelengths:
 
         Returns
         -------
-        data : tuple[float, float]
+        data : tuple[Quantity, float]
             The wavelength and weight values of the removed wavelength.
         """
         # TODO (sjr) Might need to check if the wavelength to be removed is primary?

@@ -1,6 +1,8 @@
 """System explorer aperture data classes."""
 
+from .. import Quantity
 from ..enums.apertures import ApodizationType, SystemApertureType
+from ..utilities.units import lens_quantity
 
 
 class SystemAperture:
@@ -13,6 +15,16 @@ class SystemAperture:
     # TODO (sjr) Implement handling of the GCRS property of ISDApertureData, needs more thought
 
     # TODO (sjr) Implement handling of the various flags of ISDApertureData
+
+    def __str__(self) -> str:
+        """Make a string representation of the system aperture data."""
+        return f"""Aperture data
+    Aperture Type      : {self.aper_type.name}
+    Aperture Value     : {self.value:~P}
+    Apodization Type   : {self.apodization_type.name}
+    Apodization Factor : {self.apodization_factor}
+    SDIA Margin        : {self.sdia_margin}
+    SDIA Margin %      : {self.sdia_margin_pct}%"""
 
     @property
     def aper_type(self) -> SystemApertureType:
@@ -54,13 +66,13 @@ class SystemAperture:
         )
 
     @property
-    def sdia_margin(self) -> float:
+    def sdia_margin(self) -> Quantity:
         """Get and set the semi-diameter margin value."""
-        return float(self.TheAperture.SemiDiameterMargin)
+        return lens_quantity(float(self.TheAperture.SemiDiameterMargin))
 
     @sdia_margin.setter
-    def sdia_margin(self, value: float):
-        self.TheAperture.SemiDiameterMargin = float(value)
+    def sdia_margin(self, value: float | Quantity | str):
+        self.TheAperture.SemiDiameterMargin = float(lens_quantity(value).m)
 
     @property
     def sdia_margin_pct(self) -> float:
@@ -71,15 +83,14 @@ class SystemAperture:
     def sdia_margin_pct(self, value: float):
         self.TheAperture.SemiDiameterMarginPct = float(value)
 
-    # TODO (sjr) Will probably change this to a pint.Quantity again when units support added
     @property
-    def value(self) -> float:
+    def value(self) -> Quantity:
         """Get and set the system aperture value."""
-        return float(self.TheAperture.ApertureValue)
+        return lens_quantity(float(self.TheAperture.ApertureValue))
 
     @value.setter
-    def value(self, value: float):
-        self.TheAperture.ApertureValue = float(value)
+    def value(self, value: float | Quantity | str):
+        self.TheAperture.ApertureValue = float(lens_quantity(value).m)
 
     @property
     def TheAperture(self):
