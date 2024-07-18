@@ -4,6 +4,7 @@ import abc
 from dataclasses import dataclass, fields
 import math
 import warnings
+import weakref
 
 from .. import Quantity
 from ..enums import SurfaceType
@@ -12,12 +13,10 @@ from ..parameter.radius import ConicParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
-from ..utilities.misc import classproperty
-from ..utilities.units import lens_quantity
+from ..utilities.misc import classproperty, get_key
+from ..utilities.units import dimensionless_quantity, lens_quantity
 
 
-# TODO (sjr) Should consider making attributes frozen? That might make it easier when changing the
-#            fields to Parameter objects.
 @dataclass(init=False, frozen=True)
 class SurfaceData(abc.ABC):
     """Data common to all sequential surfaces."""
@@ -26,11 +25,11 @@ class SurfaceData(abc.ABC):
     clear_sdia: Quantity = Quantity(0.0, "mm")
     coating: str = ""
     comment: str = ""
-    conic: float = 0.0
+    conic: Quantity = Quantity(0.0)
     material: str = ""
     mech_sdia: Quantity = Quantity(0.0, "mm")
     radius: Quantity = Quantity(math.inf, "mm")
-    tce: float = 0.0
+    tce: Quantity = Quantity(0.0)
     thickness: Quantity = Quantity(0.0, "mm")
 
     _surf_type = SurfaceType.Standard
@@ -41,11 +40,11 @@ class SurfaceData(abc.ABC):
         clear_sdia: Quantity | float | str = 0.0,
         coating: str = "",
         comment: str = "",
-        conic: float = 0.0,
+        conic: Quantity | float = 0.0,
         material: str = "",
         mech_sdia: Quantity | float | str = 0.0,
         radius: Quantity | float | str = 0.0,
-        tce: float = 0.0,
+        tce: Quantity | float = 0.0,
         thickness: Quantity | float | str = 0.0,
     ):
         """Construct the surface data."""
@@ -55,11 +54,11 @@ class SurfaceData(abc.ABC):
         object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
         object.__setattr__(self, "coating", coating)
         object.__setattr__(self, "comment", comment)
-        object.__setattr__(self, "conic", conic)
+        object.__setattr__(self, "conic", dimensionless_quantity(conic))
         object.__setattr__(self, "material", material)
         object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
         object.__setattr__(self, "radius", lens_quantity(radius))
-        object.__setattr__(self, "tce", tce)
+        object.__setattr__(self, "tce", dimensionless_quantity(tce))
         object.__setattr__(self, "thickness", lens_quantity(thickness))
 
     def __str__(self) -> str:
@@ -73,8 +72,8 @@ class SurfaceData(abc.ABC):
     Clear SDIA  : {self.clear_sdia:~P}
     Mech  SDIA  : {self.mech_sdia:~P}
     Chip Zone   : {self.chip_zone:~P}
-    Conic       : {self.conic}
-    TCE         : {self.tce}"""
+    Conic       : {self.conic:~P}
+    TCE         : {self.tce:~P}"""
 
     @classproperty
     def surf_type(cls) -> SurfaceType:
@@ -87,7 +86,7 @@ class Surface(abc.ABC):
 
     data_class_type = SurfaceData
 
-    def __init__(self, LDERow):
+    def __init__(self, LDERow, opsys):
         """Construct the surface from the underlying ``ILDERow`` object."""
         self.__LDERow = LDERow
 
@@ -98,6 +97,8 @@ class Surface(abc.ABC):
         self.__radius = RadiusOfCurvParameter(self.LDERow.RadiusCell)
         self.__tce = TCEParameter(self.LDERow.TCECell)
         self.__thickness = ThicknessParameter(self.LDERow.ThicknessCell)
+
+        self.__opsys = weakref.ref(opsys)
 
     # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
     #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)
@@ -177,7 +178,7 @@ class Surface(abc.ABC):
     @property
     def is_flat(self):
         """Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`)."""
-        return math.isinf(self.radius.value.m)
+        return math.isinf(self.radius)
 
     @property
     def is_ignored(self):
@@ -216,6 +217,25 @@ class Surface(abc.ABC):
     @mech_sdia.setter
     def mech_sdia(self, value: float | Quantity | str):
         self.__mech_sdia.value = value
+
+    @property
+    def name(self) -> str:
+        """Name of the surface.
+
+        This will either be the alias defined in the owning :class:`.SeqSystem` or, if
+        no alias has been defined, then it will be ``"S<n>"`` where ``n`` is the surface
+        number as given by :attr:`.Surface.number`.
+        """
+        from ..opsys import SeqSystem
+
+        owner: SeqSystem = self.__opsys()
+        if owner is None:
+            raise RuntimeError()
+
+        return (
+            get_key(owner._aliases, lambda surf: surf is self or surf.number == self.number)
+            or f"S{self.number}"
+        )
 
     @property
     def number(self):

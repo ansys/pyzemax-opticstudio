@@ -5,10 +5,10 @@ try:
 except ImportError:
     __version__ = "?.?.?"
 
-import logging
+import logging as _logging
 
-LOGGER = logging.getLogger(__package__)
-LOGGER.addHandler(logging.NullHandler())
+LOGGER = _logging.getLogger(__package__)
+LOGGER.addHandler(_logging.NullHandler())
 
 import pint as _pint
 
@@ -23,7 +23,12 @@ from .session import _ZOSSession
 # execution of current Python kernel
 _SESSION = _ZOSSession()
 
-from . import analysis
+# Import the objects & functions which should be conveniently exposed
+# to the user, such that they can be accessed via pyzos.<name>
+from . import surfaces
 from .enums.analyses import AnalysisType
+from .enums.apertures import ApodizationType, SystemApertureType
+from .enums.fields import FieldNormType, FieldType
+from .enums.surfaces import SurfaceType
 from .env import configure
 from .launcher import close_zos, launch_zos, link_zos

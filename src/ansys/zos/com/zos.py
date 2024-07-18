@@ -5,6 +5,7 @@ import logging
 import numbers
 import os
 import time
+from typing import Any
 
 import numpy as np
 
@@ -257,11 +258,11 @@ class ZOS:
 
     def scan_param(
         self,
+        func: Callable[[Quantity], Any],
         param: Parameter,
-        func: Callable[[Quantity], None],
         a: float | Quantity | str,
         b: float | Quantity | str,
-        num: int = 51,
+        num: int = 50,
     ):
         """Scan the specified parameter, calling `func` at each step.
 
@@ -276,11 +277,11 @@ class ZOS:
 
         Parameters
         ----------
+        func : Callable[[Quantity], Any]
+            A unary function to call at each step, taking the value of the parameter as its sole argument.
+
         param : :class:`.Parameter`
             A parameter of the system to vary.
-
-        func : Callable[[Quantity], None]
-            A unary function to call at each step, taking the value of the parameter as its sole argument.
 
         a : float | :class:`pint.Quantity` | str
             Start value for `param`.
@@ -288,8 +289,13 @@ class ZOS:
         a : float | :class:`pint.Quantity` | str
             Final value for `param`.
 
-        num : int
+        num : int, optional; default = 50
             Number of steps.
+
+        Returns
+        -------
+        results : list
+            A list of all the return values from the `func` calls.
         """
         if not callable(func):
             raise TypeError("func must be a unary function taking a single Quantity as an argument")
@@ -299,18 +305,21 @@ class ZOS:
         initial = param.value
         a = to_quantity(a, param.value.u)
         b = to_quantity(b, param.value.u)
+        results = []
         try:
             for x in np.linspace(a, b, num):
                 param.value = x
-                func(x)
+                results.append(func(x))
         finally:
             # Reset once we're done with the scan
             param.value = initial
 
+        return results
+
     def scan_param_delta(
         self,
+        func: Callable[[Quantity], Any],
         param: Parameter,
-        func: Callable[[Quantity], None],
         a: float | Quantity | str,
         b: float | Quantity | str = None,
         num: int = 51,
@@ -330,11 +339,11 @@ class ZOS:
 
         Parameters
         ----------
+        func : Callable[[Quantity], Any]
+            A unary function to call at each step, taking the value of the parameter as its sole argument.
+
         param : :class:`.Parameter`
             A parameter of the system to vary.
-
-        func : Callable[[Quantity], None]
-            A unary function to call at each step, taking the value of the parameter as its sole argument.
 
         a : float | :class:`pint.Quantity` | str
             Value subtracted from the initial `param` value to give the minimum scan value.
@@ -345,6 +354,11 @@ class ZOS:
 
         num : int
             Number of steps.
+
+        Returns
+        -------
+        results : list | None
+            A list of all the return values from the `func` calls.
         """
         if not callable(func):
             raise TypeError("func must be a unary function taking a single Quantity as an argument")
@@ -357,10 +371,13 @@ class ZOS:
         initial = param.value
         a = to_quantity(a, param.value.u)
         b = to_quantity(b, param.value.u)
+        results = []
         try:
             for x in np.linspace(param.value - a, param.value + b, num):
                 param.value = x
-                func(x)
+                results.append(func(x))
         finally:
             # Reset once we're done with the scan
             param.value = initial
+
+        return results

@@ -5,6 +5,33 @@ import numbers
 from .. import Quantity, Unit
 
 
+def dimensionless_quantity(value: Quantity | numbers.Number) -> Quantity:
+    """Make a :class:`pint.Quantity` instance with no units.
+
+    This will raise a ``ValueError`` if the value passed in is a non-dimensionless
+    quantity, or converts to a non-dimensionless quantity.
+
+    Parameters
+    ----------
+    value : :class:`pint.Quantity` | float | int
+        The value to convert to a dimensionless quantity.
+
+    Returns
+    -------
+    q : :class:`pint.Quantity`
+        Quantity converted from `value`.
+    """
+    if isinstance(value, Quantity):
+        q = value
+    else:
+        q = Quantity(value)
+
+    if not q.dimensionless:
+        raise ValueError("Expected dimensionless quantity!")
+
+    return q
+
+
 def get_lens_units() -> Unit:
     """Get the system lens units associated with the current optical system.
 

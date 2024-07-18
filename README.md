@@ -165,13 +165,17 @@ A1 = opsys["A1"]
 The optical system class is iterable, allowing for powerful Pythonic style programming:
 
 ```python
-for surf in opsys:
-    # Iterate over each surface in the system
+for surf in opsys: # Iterate over each surface in the system
+    # do something with the surface, e,g. flatten all Standard surfaces:
+    if surf.surf_type == pyzos.SurfaceType.Standard:
+        surf.flatten()
 
 # Allows for rich filtering, e.g.:
 
 # find the first curved surface in the system
 first_lens = next((surf for surf in opsys if not surf.is_flat))
+# (could also do this with find method:)
+first_lens = opsys.find(lambda surf: not surf.is_flat)
 
 # get a list of all surfaces with positive radii of curvature
 conc_lenses = [surf for surf in zos.optical_system if surf.radius > 0 and not surf.is_flat]

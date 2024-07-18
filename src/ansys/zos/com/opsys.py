@@ -16,6 +16,7 @@ from .surfaces.tools import wrap_surface
 from .sysdata import NsqSystemData, SeqSystemData
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
+from .utilities.misc import get_key
 
 logger = logging.getLogger(__name__)
 
@@ -166,7 +167,7 @@ class SeqSystem(OpticalSystem):
         if key < 0 or key >= self.num_surfaces:
             raise ValueError(f"Index {key} is not in surface range [0, {self.num_surfaces})")
 
-        return wrap_surface(self.LDE.GetSurfaceAt(key))
+        return wrap_surface(self.LDE.GetSurfaceAt(key), self)
 
     def __iter__(self):
         """Enable iterable support via a generator over all surfaces."""
@@ -183,9 +184,9 @@ class SeqSystem(OpticalSystem):
         for surf in self:
             s += "\n\n"
             # Check if this surface has an alias name...
-            if a := next(filter(lambda x: x[1].number == surf.number, self._aliases.items()), None):
+            if alias := get_key(self._aliases, lambda s: s.number == surf.number):
                 # ... and prepend it in ["<alias>"] format if so
-                s += f'["{a[0]}"] '
+                s += f'["{alias}"] '
             s += str(surf)
         return s
 
@@ -284,7 +285,13 @@ class SeqSystem(OpticalSystem):
         if surf_type.value != int(LDERow.Type):
             LDERow.ChangeType(LDERow.GetSurfaceTypeSettings(type(LDERow.Type)(surf_type.value)))
 
-    def add_surface(self, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs):
+    def add_surface(
+        self,
+        surf_type: SurfaceType | str = None,
+        data: SurfaceData = None,
+        key: str = None,
+        **kwargs,
+    ):
         """Append a new surface at the end of the optical system.
 
         If neither `surf_type` nor `data` are specified, then the surface type of the added
@@ -292,7 +299,7 @@ class SeqSystem(OpticalSystem):
 
         Parameters
         ----------
-        surf_type : :class:`.SurfaceType`
+        surf_type : :class:`.SurfaceType` | str
             Optional type of surface to add. Use this alongside the relevant `kwargs` to
             add a specific surface.
 
@@ -300,6 +307,9 @@ class SeqSystem(OpticalSystem):
             Optional surface specific data. Specifying this will change the added surface
             type to correspond to the type associated with the surface data. This is an
             alternative to giving `surf_type` and `kwargs`.
+
+        key : str, optional
+            Optional alias / key to assign to the surface.
 
         kwargs : Keyword Arguments
             Keyword arguments to use alongside the specified `surf_type` for setting
@@ -309,6 +319,47 @@ class SeqSystem(OpticalSystem):
         -------
         surface : :class:`.Surface`
             The surface which was added.
+
+        Examples
+        --------
+        Add a Standard surface with default values:
+
+        .. code:: python
+
+            surf = opsys.add_surface()
+
+            # giving a key will also automatically alias the new surface:
+            opsys.add_surface(key="S")
+            surf = opsys["S"]
+
+        Add a Standard surface with radius and thickness overridden:
+
+        .. code:: python
+
+            # 1. via kwargs:
+            surf = opsys.add_surface(radius=10, thickness=2.5)
+            # 2. via Data object (can be more convenient as the <Type>Data classes
+            #    implicitly "know" what fields the surface has, so will auto-complete):
+            surf = opsys.add_surface(data=pyzos.surfaces.StandardData(radius=10, thickness=2.5))
+
+            # can also specify appropriate units for any parameter:
+            surf = opsys.add_surface(radius="5.5 cm", thickness="1 in")
+
+        Add a surface with the same data (a copy) of an existing surface:
+
+        .. code:: python
+
+            # here "S_front" is an alias to an existing surface in the system
+            surf = opsys.add_surface(data=opsys["S_front"].getdata())
+
+        For all of the above, one can also easily modify the added surface after
+        it has been appended to the system:
+
+        .. code:: python
+
+            surf = opsys.add_surface()
+            surf.radius = -33
+            surf.conic = 0.1
         """
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
@@ -316,11 +367,17 @@ class SeqSystem(OpticalSystem):
 
         LDERow = self.LDE.AddSurface()
         if surf_type:
+            if isinstance(surf_type, str):
+                surf_type = getattr(SurfaceType, surf_type)
             self._change_LDERow_type(LDERow, surf_type)
 
         surf_type = surf_type or SurfaceType.Standard
         logger.info("Added a new %s surface at the end of the optical system.", surf_type.name)
-        return wrap_surface(LDERow).setdata(data, **kwargs)
+        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
+        if key:
+            self.alias_surface(key, surf)
+
+        return surf
 
     def alias_surface(self, key: str, surface: Surface | int):
         """Set an alias / key for the specified surface.
@@ -335,6 +392,18 @@ class SeqSystem(OpticalSystem):
 
         surface : :class:`.Surface` | int
             The surface, or number of the surface, to associate with the key.
+
+        Examples
+        --------
+        Alias the first non-flat surface:
+
+        .. code:: python
+
+            opsys.alias("first_lens", opsys.find(lambda surf: not surf.is_flat))
+            # can now access this surface with:
+            fl_surf = opsys["first_lens"]
+            # or
+            fl_surf = opsys.get("first_lens")
         """
         if isinstance(surface, numbers.Integral):
             if surface < 0 or surface >= self.num_surfaces:
@@ -373,6 +442,26 @@ class SeqSystem(OpticalSystem):
         -------
         surface : :class:`.Surface`
             The surface object, or ``None`` if `predicate` was false for all surfaces.
+
+        Examples
+        --------
+        Find the first non-flat surface:
+
+        .. code:: python
+
+            first_lens = opsys.find(lambda surf: not surf.is_flat)
+
+        Get the first surface which is not a Standard surface:
+
+        .. code:: python
+
+            first_non_std = opsys.find(lambda surf: surf.surf_type != pyzos.SurfaceType.Standard)
+
+        First surface with a positive radius of curvature, which has an applied material:
+
+        .. code:: python
+
+            surf = opsys.find(lambda surf: surf.radius.value > 0 and surf.has_material)
         """
         if not callable(predicate):
             raise TypeError(
@@ -425,7 +514,12 @@ class SeqSystem(OpticalSystem):
         return self.system_data.fields.get(key)
 
     def insert_surface(
-        self, index: int, surf_type: SurfaceType = None, data: SurfaceData = None, **kwargs
+        self,
+        index: int,
+        surf_type: SurfaceType | str = None,
+        data: SurfaceData = None,
+        key: str = None,
+        **kwargs,
     ):
         """Insert a new surface at the specified index of the optical system.
 
@@ -437,13 +531,16 @@ class SeqSystem(OpticalSystem):
         index : int
             Surface number at which to insert the new surface.
 
-        surf_type : :class:`.SurfaceType`
+        surf_type : :class:`.SurfaceType` | str
             Optional type of surface to add. Use this alongside the relevant `kwargs` to
             add a specific surface.
 
         data : :class:`.SurfaceData`
             Optional surface specific data. Specifying this will change the inserted surface
             type to correspond to the type associated with the surface data.
+
+        key : str, optional
+            Optional alias / key to assign to the surface.
 
         kwargs : Keyword Arguments
             Keyword arguments to use alongside the specified `surf_type` for setting
@@ -463,13 +560,19 @@ class SeqSystem(OpticalSystem):
 
         LDERow = self.LDE.InsertNewSurfaceAt(index)
         if surf_type:
+            if isinstance(surf_type, str):
+                surf_type = getattr(SurfaceType, surf_type)
             self._change_LDERow_type(LDERow, surf_type)
 
         surf_type = surf_type or SurfaceType.Standard
         logger.info(
             "Inserted a new %s surface at index %d of the optical system.", surf_type.name, index
         )
-        return wrap_surface(LDERow).setdata(data, **kwargs)
+        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
+        if key:
+            self.alias_surface(key, surf)
+
+        return surf
 
     def remove_surface(self, surface: Surface | int) -> SurfaceData:
         """Remove a surface from the system.
@@ -491,7 +594,7 @@ class SeqSystem(OpticalSystem):
         if surface < 0 or surface >= self.num_surfaces:
             raise ValueError(f"Surface number {surface} is not in range [0, {self.num_surfaces})")
 
-        for k, _ in filter(lambda x: x[1].number == surface, self._aliases.items()):
+        while k := get_key(self._aliases, lambda s: s.number == surface):
             self._aliases.pop(k)
 
         data = self[surface].getdata()

@@ -8,6 +8,7 @@ import warnings
 import numpy as np
 
 from ..enums.fields import FieldNormType, FieldType
+from ..utilities.misc import get_key
 
 logger = logging.getLogger(__name__)
 
@@ -193,11 +194,9 @@ Normalization : {self.norm.name}"""
         for field in self:
             s += "\n\n"
             # Check if this field has an alias name...
-            if a := next(
-                filter(lambda x: x[1].number == field.number, self.__aliases.items()), None
-            ):
+            if alias := get_key(self.__aliases, lambda f: f.number == field.number):
                 # ... and prepend it in ["<alias>"] format if so
-                s += f'["{a[0]}"] '
+                s += f'["{alias}"] '
             s += str(field)
         return s
 

@@ -8,6 +8,7 @@ import warnings
 import numpy as np
 
 from .. import Quantity
+from ..utilities.misc import get_key
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
@@ -119,11 +120,9 @@ class SystemWavelengths:
         for wave in self:
             s += "\n\n"
             # Check if this wavelength has an alias name...
-            if a := next(
-                filter(lambda x: x[1].number == wave.number, self.__aliases.items()), None
-            ):
+            if alias := get_key(self.__aliases, lambda w: w.number == wave.number):
                 # ... and prepend it in ["<alias>"] format if so
-                s += f'["{a[0]}"] '
+                s += f'["{alias}"] '
             s += str(wave)
         return s
 

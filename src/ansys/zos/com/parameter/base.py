@@ -6,12 +6,19 @@ from .. import Quantity
 from ..utilities.units import lens_quantity
 
 
+# TODO (sjr) Might need to make another derived class NumericParameter, and just have Parameter
+#            wrap the Cell. Then can have CatalogParameter / StrParameter for things like
+#            coatings, materials.
 class Parameter(abc.ABC):
     """Abstract base class for a parameter of an optical system."""
 
     def __init__(self, TheCell):
         """Construct from the underlying editor cell object."""
         self.__TheCell = TheCell
+
+    def __float__(self):
+        """Convert the parameter value magnitude to a float."""
+        return float(self.value.m)
 
     @property
     @abc.abstractmethod
