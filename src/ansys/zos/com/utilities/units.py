@@ -32,8 +32,14 @@ def dimensionless_quantity(value: Quantity | numbers.Number) -> Quantity:
     return q
 
 
-def get_lens_units() -> Unit:
-    """Get the system lens units associated with the current optical system.
+def get_lens_units(opsys=None) -> Unit:
+    """Get the system lens units associated with the optical system.
+
+    Parameters
+    ----------
+    opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        The optical system to open the analysis on. If not given then this will default
+        to the primary system as given by :attr:`.ZOS.optical_system`.
 
     Returns
     -------
@@ -42,10 +48,13 @@ def get_lens_units() -> Unit:
     """
     from .. import _SESSION
 
-    return _SESSION.zos.optical_system.lens_units
+    if opsys is None:
+        opsys = _SESSION.zos.optical_system
+
+    return opsys.lens_units
 
 
-def lens_quantity(value: Quantity | numbers.Number | str) -> Quantity:
+def lens_quantity(value: Quantity | numbers.Number | str, opsys=None) -> Quantity:
     """Make a :class:`pint.Quantity` instance with units equal to the system lens units.
 
     Parameters
@@ -53,12 +62,16 @@ def lens_quantity(value: Quantity | numbers.Number | str) -> Quantity:
     value : :class:`pint.Quantity` | float | int | str
         The value to convert to a quantity with lens units.
 
+    opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        The optical system to open the analysis on. If not given then this will default
+        to the primary system as given by :attr:`.ZOS.optical_system`.
+
     Returns
     -------
     q : :class:`pint.Quantity`
         Quantity converted from `value`, in lens units.
     """
-    return to_quantity(value, get_lens_units())
+    return to_quantity(value, get_lens_units(opsys))
 
 
 def to_quantity(value: Quantity | numbers.Number | str, units) -> Quantity:

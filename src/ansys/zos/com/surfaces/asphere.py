@@ -1,0 +1,208 @@
+"""Aspheric surface types and associated logic."""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from .. import Quantity
+from ..enums import SurfaceType
+from ..parameter.asphere_coeff import AsphereCoeffParameter
+from ..utilities.units import get_lens_units, to_quantity
+from .surface import Surface, SurfaceData
+
+
+@dataclass(init=False, frozen=True)
+class EvenAsphereData(SurfaceData):
+    """Data associated with a Even Aspheric lens surface."""
+
+    a1: Quantity = Quantity(0.0, "mm**-1")
+    a2: Quantity = Quantity(0.0, "mm**-3")
+    a3: Quantity = Quantity(0.0, "mm**-5")
+    a4: Quantity = Quantity(0.0, "mm**-7")
+    a5: Quantity = Quantity(0.0, "mm**-9")
+    a6: Quantity = Quantity(0.0, "mm**-11")
+    a7: Quantity = Quantity(0.0, "mm**-13")
+    a8: Quantity = Quantity(0.0, "mm**-15")
+
+    _surf_type = SurfaceType.EvenAspheric
+
+    def __init__(
+        self,
+        chip_zone: Quantity | float | str = 0.0,
+        clear_sdia: Quantity | float | str = 0.0,
+        coating: str = "",
+        comment: str = "",
+        conic: Quantity | float = 0.0,
+        material: str = "",
+        mech_sdia: Quantity | float | str = 0.0,
+        radius: Quantity | float | str = 0.0,
+        tce: Quantity | float = 0.0,
+        thickness: Quantity | float | str = 0.0,
+        a1: Quantity | float = 0.0,
+        a2: Quantity | float = 0.0,
+        a3: Quantity | float = 0.0,
+        a4: Quantity | float = 0.0,
+        a5: Quantity | float = 0.0,
+        a6: Quantity | float = 0.0,
+        a7: Quantity | float = 0.0,
+        a8: Quantity | float = 0.0,
+    ):
+        """Construct the even aspheric surface data."""
+        super().__init__(
+            chip_zone,
+            clear_sdia,
+            coating,
+            comment,
+            conic,
+            material,
+            mech_sdia,
+            radius,
+            tce,
+            thickness,
+        )
+        object.__setattr__(self, "a1", to_quantity(a1, get_lens_units() ** -1))
+        object.__setattr__(self, "a2", to_quantity(a2, get_lens_units() ** -3))
+        object.__setattr__(self, "a3", to_quantity(a3, get_lens_units() ** -5))
+        object.__setattr__(self, "a4", to_quantity(a4, get_lens_units() ** -7))
+        object.__setattr__(self, "a5", to_quantity(a5, get_lens_units() ** -9))
+        object.__setattr__(self, "a6", to_quantity(a6, get_lens_units() ** -11))
+        object.__setattr__(self, "a7", to_quantity(a7, get_lens_units() ** -13))
+        object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
+
+    def __str__(self) -> str:
+        """Make a string representation of the surface data."""
+        return (
+            super().__str__()
+            + f"""
+    Alpha 1 (r^2)  : {self.a1:~P}
+    Alpha 2 (r^4)  : {self.a2:~P}
+    Alpha 3 (r^6)  : {self.a3:~P}
+    Alpha 4 (r^8)  : {self.a4:~P}
+    Alpha 5 (r^10) : {self.a5:~P}
+    Alpha 6 (r^12) : {self.a6:~P}
+    Alpha 7 (r^14) : {self.a7:~P}
+    Alpha 8 (r^16) : {self.a8:~P}"""
+        )
+
+
+class EvenAsphere(Surface):
+    """A sequential even aspheric surface type."""
+
+    data_class_type = EvenAsphereData
+
+    def __init__(self, LDERow, opsys):
+        """Construct the even asphere surface from the underlying ``ILDERow`` object."""
+        from .. import _SESSION
+
+        super().__init__(LDERow, opsys)
+
+        Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceEvenAspheric(self.TheLDERow.SurfaceData)
+        self.__a1 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(2), 2)
+        self.__a2 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(4), 4)
+        self.__a3 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(6), 6)
+        self.__a4 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(8), 8)
+        self.__a5 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(10), 10)
+        self.__a6 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(12), 12)
+        self.__a7 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(14), 14)
+        self.__a8 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(16), 16)
+
+    @property
+    def a1(self) -> AsphereCoeffParameter:
+        """First aspheric coefficient, for :math:`r^2` term."""
+        return self.__a1
+
+    @a1.setter
+    def a1(self, value: float | Quantity | str):
+        self.__a1.value = value
+
+    @property
+    def a2(self) -> AsphereCoeffParameter:
+        """Second aspheric coefficient, for :math:`r^2` term."""
+        return self.__a2
+
+    @a2.setter
+    def a2(self, value: float | Quantity | str):
+        self.__a2.value = value
+
+    @property
+    def a3(self) -> AsphereCoeffParameter:
+        """Third aspheric coefficient, for :math:`r^2` term."""
+        return self.__a3
+
+    @a3.setter
+    def a3(self, value: float | Quantity | str):
+        self.__a3.value = value
+
+    @property
+    def a4(self) -> AsphereCoeffParameter:
+        """Fourth aspheric coefficient, for :math:`r^2` term."""
+        return self.__a4
+
+    @a4.setter
+    def a4(self, value: float | Quantity | str):
+        self.__a4.value = value
+
+    @property
+    def a5(self) -> AsphereCoeffParameter:
+        """Fifth aspheric coefficient, for :math:`r^2` term."""
+        return self.__a5
+
+    @a5.setter
+    def a5(self, value: float | Quantity | str):
+        self.__a5.value = value
+
+    @property
+    def a6(self) -> AsphereCoeffParameter:
+        """Sixth aspheric coefficient, for :math:`r^2` term."""
+        return self.__a6
+
+    @a6.setter
+    def a6(self, value: float | Quantity | str):
+        self.__a6.value = value
+
+    @property
+    def a7(self) -> AsphereCoeffParameter:
+        """Seventh aspheric coefficient, for :math:`r^2` term."""
+        return self.__a7
+
+    @a7.setter
+    def a7(self, value: float | Quantity | str):
+        self.__a7.value = value
+
+    @property
+    def a8(self) -> AsphereCoeffParameter:
+        """Eighth aspheric coefficient, for :math:`r^2` term."""
+        return self.__a8
+
+    @a8.setter
+    def a8(self, value: float | Quantity | str):
+        self.__a8.value = value
+
+    @property
+    def has_nonzero_terms(self) -> bool:
+        """Whether any of the aspheric terms are non-zero."""
+        return np.any(self.coeffs_asarray_values() != 0)
+
+    # TODO (sjr) Maybe just make this a property as it will be an array of
+    #            references to each aspheric coefficient parameter
+    def coeffs_asarray(self):
+        """Make a :class:`numpy.ndarray` of references to each aspheric term."""
+        return np.array(
+            [self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8], copy=False
+        )
+
+    def coeffs_asarray_values(self):
+        """Make a :class:`numpy.ndarray` of the current *values* of each aspheric term."""
+        return np.array(
+            [
+                float(self.a1),
+                float(self.a2),
+                float(self.a3),
+                float(self.a4),
+                float(self.a5),
+                float(self.a6),
+                float(self.a7),
+                float(self.a8),
+            ],
+            dtype=np.float64,
+        )
