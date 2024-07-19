@@ -23,16 +23,16 @@ class DataSeries:
     column vector, if the analysis which produced this object only generates a single 1D array of results.
     """
 
-    def __init__(self, COM_series, output):
+    def __init__(self, TheSeries, output):
         """Construct the series."""
-        self.__COM_series = COM_series
-        self.__xdata = np.array(self.COMSeries.XData.Data)
-        self.__ydata = np.array(self.COMSeries.YData.Data)
-        self.__num_series = int(self.COMSeries.NumSeries)
-        self.__xlabel = str(self.COMSeries.XLabel)
-        self.__ylabel = str(output.COMResults.MetaData.FeatureDescription)
-        self.__name = str(self.COMSeries.Description)
-        self.__series_labels = tuple(str(label) for label in self.COMSeries.SeriesLabels)
+        self.__TheSeries = TheSeries
+        self.__xdata = np.array(self.TheSeries.XData.Data)
+        self.__ydata = np.array(self.TheSeries.YData.Data)
+        self.__num_series = int(self.TheSeries.NumSeries)
+        self.__xlabel = str(self.TheSeries.XLabel)
+        self.__ylabel = str(output.TheResults.MetaData.FeatureDescription)
+        self.__name = str(self.TheSeries.Description)
+        self.__series_labels = tuple(str(label) for label in self.TheSeries.SeriesLabels)
         self.__output_ref = weakref.ref(output)
 
     def __getitem__(self, key: str | int):
@@ -60,12 +60,12 @@ class DataSeries:
         return self.y[:, key]
 
     @property
-    def COMSeries(self):
+    def TheSeries(self):
         """The underlying ZOS-API series data object.
 
         Type: ``ZOSAPI.Analysis.Data.IAR_DataSeries``
         """
-        return self.__COM_series
+        return self.__TheSeries
 
     @property
     def description(self):
@@ -264,33 +264,33 @@ class DataSeries:
 class DataGrid:
     """Data container for grid results."""
 
-    def __init__(self, COM_grid, output):
+    def __init__(self, TheGrid, output):
         """Construct the grid."""
-        self.__COM_grid = COM_grid
-        self.__values = np.array(self.COMGrid.Values)
+        self.__TheGrid = TheGrid
+        self.__values = np.array(self.TheGrid.Values)
 
-        self.__dx = float(self.COMGrid.Dx)
-        self.__dy = float(self.COMGrid.Dy)
-        self.__nx = int(self.COMGrid.Nx)
-        self.__ny = int(self.COMGrid.Ny)
-        self.__xmin = float(self.COMGrid.MinX)
+        self.__dx = float(self.TheGrid.Dx)
+        self.__dy = float(self.TheGrid.Dy)
+        self.__nx = int(self.TheGrid.Nx)
+        self.__ny = int(self.TheGrid.Ny)
+        self.__xmin = float(self.TheGrid.MinX)
         self.__xmax = self.xmin + (self.nx - 1) * self.dx
-        self.__ymin = float(self.COMGrid.MinY)
+        self.__ymin = float(self.TheGrid.MinY)
         self.__ymax = self.ymin + (self.ny - 1) * self.dy
 
-        self.__xlabel = str(self.COMGrid.XLabel)
-        self.__ylabel = str(self.COMGrid.YLabel)
-        self.__zlabel = str(output.COMResults.MetaData.FeatureDescription)
-        self.__name = str(self.COMGrid.Description)
+        self.__xlabel = str(self.TheGrid.XLabel)
+        self.__ylabel = str(self.TheGrid.YLabel)
+        self.__zlabel = str(output.TheResults.MetaData.FeatureDescription)
+        self.__name = str(self.TheGrid.Description)
         self.__output_ref = weakref.ref(output)
 
     @property
-    def COMGrid(self):
+    def TheGrid(self):
         """The underlying ZOS-API grid data object.
 
         Type: ``ZOSAPI.Analysis.Data.IAR_DataGrid``
         """
-        return self.__COM_grid
+        return self.__TheGrid
 
     @property
     def description(self):

@@ -396,6 +396,10 @@ Normalization : {self.norm.name}"""
 
         return arr
 
+    def clear_aliases(self):
+        """Remove all field aliases."""
+        self.__aliases.clear()
+
     def clear_vignetting(self):
         """Clear all vignetting factors for each field."""
         self.TheFields.ClearVignetting()

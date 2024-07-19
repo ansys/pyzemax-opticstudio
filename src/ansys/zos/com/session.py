@@ -61,7 +61,10 @@ class _ZOSSession:
 
     @property
     def TheConnection(self):
-        """A reference to the underlying `ZOSAPI_Connection` object."""
+        """A reference to the underlying connection object.
+
+        Type: ``ZOSAPI.IZOSAPI_Connection``
+        """
         return self.__TheConnection
 
     @property
@@ -74,7 +77,10 @@ class _ZOSSession:
 
     @property
     def ZOSAPI(self):
-        """A handle to the underlying `ZOSAPI` namespace."""
+        """A handle to the underlying `ZOSAPI` namespace / module.
+
+        Type: ``ZOSAPI``
+        """
         return self.__ZOSAPI
 
     def __load_defined_types(self, interfaces_path: str):

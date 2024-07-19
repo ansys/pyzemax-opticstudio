@@ -249,6 +249,10 @@ class SystemWavelengths:
 
         return arr
 
+    def clear_aliases(self):
+        """Remove all wavelength aliases."""
+        self.__aliases.clear()
+
     def find(self, predicate: Callable[[Wavelength], bool]) -> Wavelength | None:
         """Find the first wavelength for which the unary `predicate` returns true.
 

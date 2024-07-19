@@ -11,7 +11,7 @@ import numpy as np
 
 from . import Quantity
 from .enums.analyses import AnalysisType
-from .opsys import make_optical_system
+from .opsys import NsqSystem, SeqSystem, make_optical_system
 from .parameter.base import Parameter
 from .utilities.units import to_quantity
 
@@ -106,17 +106,26 @@ class ZOS:
 
     @property
     def TheApplication(self):
-        """A reference to the underlying `IZOSAPI_Application` object."""
+        """A reference to the underlying application object.
+
+        Type: ``ZOSAPI.IZOSAPI_Application``
+        """
         return self.__TheApplication
 
     @property
     def TheSystem(self):
-        """A reference to the underlying `IOpticalSystem` object."""
+        """A reference to the underlying optical system object.
+
+        Type: ``ZOSAPI.IOpticalSystem``
+        """
         return self.optical_system.TheSystem
 
     @property
     def ZOSAPI(self):
-        """A handle to the underlying `ZOSAPI` namespace."""
+        """A handle to the underlying `ZOSAPI` namespace / module.
+
+        Type: ``ZOSAPI``
+        """
         from . import _SESSION
 
         return _SESSION.ZOSAPI
@@ -195,7 +204,7 @@ class ZOS:
         filename = os.path.join(self.TheApplication.SamplesDir, filename)
         self.load(filename)
 
-    def make_analysis(self, analysis_type: AnalysisType, **kwargs):
+    def make_analysis(self, analysis_type: AnalysisType, opsys: SeqSystem | NsqSystem = None):
         """Construct an analysis object of the specified :enum:`.AnalysisType`.
 
         Use :meth:`.Analysis.close` to close the returned :class:`.Analysis` object
@@ -220,8 +229,9 @@ class ZOS:
             The type of analysis to create, either as an enum instance of :class:`.AnalysisType` or
             a string corresponding to the name of one of these instances.
 
-        kwargs : dict
-            Keyword arguments to pass for initialization of the analysis.
+        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+            The optical system to open the analysis on. If not given then this will default
+            to the primary system as given by :attr:`.ZOS.optical_system`.
 
         Returns
         -------
@@ -230,20 +240,55 @@ class ZOS:
         """
         from .analysis import Analysis
 
-        return Analysis(analysis_type, **kwargs)
+        return Analysis(analysis_type, opsys=opsys)
 
-    def run_analysis(self, analysis_type: AnalysisType, analysis_opts: dict = None, **kwargs):
+    def run_analysis(
+        self, analysis_type: AnalysisType, opsys: SeqSystem | NsqSystem = None, **kwargs
+    ):
         """Execute a new analysis of the specified :enum:`.AnalysisType`, with settings given via keyword arguments.
+
+        Parameters
+        ----------
+        analysis_type : (:class:`.AnalysisType` | str)
+            The type of analysis to run, either as an enum instance of :class:`.AnalysisType` or
+            a string corresponding to the name of one of these instances.
+
+        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+            The optical system to run the analysis on. If not given then this will default
+            to the primary system as given by :attr:`.ZOS.optical_system`.
 
         Returns
         -------
-        out : :class:`.Output`
+        out : :class:`.BaseOutput`
             An object containing the results from the analysis execution.
-        """
-        if not analysis_opts:
-            analysis_opts = {}
 
-        return self.make_analysis(analysis_type, **analysis_opts).run(**kwargs)
+        Examples
+        --------
+        Run a FFT-MTF analysis, using only the primary wavelength and on-axis field:
+
+        .. code:: python
+
+            opsys = zos.primary_system
+            on_ax_fld = opsys.get_field(lambda f: f.x == 0 and f.y == 0)
+            assert on_ax_fld is not None
+
+            fft_out = zos.run_analysis("FftMtf", wave=opsys.primary_wavelength, field=on_ax_fld)
+
+        Same as above, but run it on a copy of the system and for all fields this time:
+
+        .. code:: python
+
+            from copy import deepcopy
+
+            opsys_c = deepcopy(opsys)
+            for surf in opsys_c: # Do something with the copy...
+                if not surf.is_flat:
+                    # e.g. (random example), divide each non-flat surface thickness by its radius of curvature
+                    surf.thickness /= surf.radius
+
+            fft_out = zos.run_analysis("FftMtf", opsys_c, wave=opsys_c.primary_wavelength, field="all")
+        """
+        return self.make_analysis(analysis_type, opsys=opsys).run(**kwargs)
 
     def save(self, filename: str = None):
         """Save the current system.

@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 class BaseOutput:
     """Base class for storing analysis results."""
 
-    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, key=None, label=None):
         """Construct the output."""
         if key is None and label:
             key = label
@@ -23,7 +23,7 @@ class BaseOutput:
         self.__key = key
         self.__label = str(label) if label else None
 
-        self.__COM_results = COM_results
+        self.__TheResults = TheResults
         self.__analysis_type = analysis_type
 
     @property
@@ -32,12 +32,12 @@ class BaseOutput:
         return self.__analysis_type
 
     @property
-    def COMResults(self):
+    def TheResults(self):
         """The underlying ZOS-API results object.
 
         Type: ``ZOSAPI.Analysis.Data.IAR_``
         """
-        return self.__COM_results
+        return self.__TheResults
 
     @property
     def key(self):
@@ -53,15 +53,15 @@ class BaseOutput:
 class MultiSeriesOutput(BaseOutput):
     """Output specialization for analysis results holding multiple :class:`.DataSeries`."""
 
-    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, key=None, label=None):
         """Construct the output."""
-        super().__init__(COM_results, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, key, label)
 
         # TODO (sjr) Change this to dict[<Something>, DataSeries], where <Something> is an
         #            object (string?) identifying the individual series. E.g., this will often
         #            be a Field or Wavelength. Will probably need some meta-data map of analysis
         #            type to map to whatever this key type should be.
-        self._series = tuple(DataSeries(series, self) for series in self.COMResults.DataSeries)
+        self._series = tuple(DataSeries(series, self) for series in self.TheResults.DataSeries)
 
         # TODO (sjr) Given above, might merge this with some more general analysis results metadata
         #            type - including info other than the data column metadata.
@@ -119,9 +119,9 @@ class MultiSeriesOutput(BaseOutput):
 class SingleSeriesOutput(MultiSeriesOutput):
     """Output specialization for analysis results holding a single :class:`.DataSeries`."""
 
-    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, key=None, label=None):
         """Construct the output."""
-        super().__init__(COM_results, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, key, label)
 
     @property
     def series(self) -> DataSeries:
@@ -138,15 +138,15 @@ class SingleSeriesOutput(MultiSeriesOutput):
 class MultiGridOutput(BaseOutput):
     """Output specialization for analysis results holding multiple :class:`.DataGrid`."""
 
-    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, key=None, label=None):
         """Construct the output."""
-        super().__init__(COM_results, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, key, label)
 
         # TODO (sjr) Change this to dict[<Something>, DataGrid], where <Something> is an
         #            object (string?) identifying the individual grid. E.g., this will often
         #            be a Field or Wavelength. Will probably need some meta-data map of analysis
         #            type to map to whatever this key type should be.
-        self._grids = tuple(DataGrid(series, self) for series in self.COMResults.DataGrids)
+        self._grids = tuple(DataGrid(series, self) for series in self.TheResults.DataGrids)
 
     @property
     def grids(self) -> tuple[DataGrid]:
@@ -186,9 +186,9 @@ class MultiGridOutput(BaseOutput):
 class SingleGridOutput(MultiGridOutput):
     """Output specialization for analysis results holding a single :class:`.DataGrid`."""
 
-    def __init__(self, COM_results, analysis_type: AnalysisType, key=None, label=None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, key=None, label=None):
         """Construct the output."""
-        super().__init__(COM_results, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, key, label)
 
     @property
     def grid(self) -> DataGrid:
@@ -202,25 +202,25 @@ class SingleGridOutput(MultiGridOutput):
         return self.grid
 
 
-def make_output(COM_results, analysis_type: AnalysisType, key=None, label=None):
-    """Construct the appropriate output specialization based on the data `COM_results` holds.
+def make_output(TheResults, analysis_type: AnalysisType, key=None, label=None):
+    """Construct the appropriate output specialization based on the data `TheResults` holds.
 
     This should never need to be called manually, :meth:`.Analysis.run` will call this to automatically
     determine the correct output object to make on completion of the analysis execution.
     """
-    args = (COM_results, analysis_type, key, label)
+    args = (TheResults, analysis_type, key, label)
     num_data = {
-        "series": int(COM_results.NumberOfDataSeries),
-        "grids": int(COM_results.NumberOfDataGrids),
-        "series_rgb": int(COM_results.NumberOfDataSeriesRgb),
-        "grids_rgb": int(COM_results.NumberOfDataGridsRgb),
-        "scatter": int(COM_results.NumberOfDataScatterPoints),
-        "scatter_rgb": int(COM_results.NumberOfDataScatterPointsRgb),
-        "ray_data": int(COM_results.NumberOfRayData),
-        "crit_ray_data": 1 if COM_results.CriticalRayData is not None else 0,
-        "path_an_data": 1 if COM_results.PathAnalysisData is not None else 0,
-        "spot_data": 1 if COM_results.SpotData is not None else 0,
-        "nsc_single_trace_data": 1 if COM_results.NSCSingleRayTraceData is not None else 0,
+        "series": int(TheResults.NumberOfDataSeries),
+        "grids": int(TheResults.NumberOfDataGrids),
+        "series_rgb": int(TheResults.NumberOfDataSeriesRgb),
+        "grids_rgb": int(TheResults.NumberOfDataGridsRgb),
+        "scatter": int(TheResults.NumberOfDataScatterPoints),
+        "scatter_rgb": int(TheResults.NumberOfDataScatterPointsRgb),
+        "ray_data": int(TheResults.NumberOfRayData),
+        "crit_ray_data": 1 if TheResults.CriticalRayData is not None else 0,
+        "path_an_data": 1 if TheResults.PathAnalysisData is not None else 0,
+        "spot_data": 1 if TheResults.SpotData is not None else 0,
+        "nsc_single_trace_data": 1 if TheResults.NSCSingleRayTraceData is not None else 0,
     }
 
     # TODO (sjr) When this is more complete, can convert this into a for-loop over the keys of num_data
@@ -230,7 +230,7 @@ def make_output(COM_results, analysis_type: AnalysisType, key=None, label=None):
             logger.warn(
                 "Found results with %d series, but with other data included. No specialization "
                 "yet exists for such an output, so a Series type output will be used. You can then "
-                "access any other, non-series, data via the COMResults property.",
+                "access any other, non-series, data via the TheResults property.",
                 n_series,
             )
         if n_series > 1:
@@ -241,7 +241,7 @@ def make_output(COM_results, analysis_type: AnalysisType, key=None, label=None):
             logger.warn(
                 "Found results with %d grids, but with other data included. No specialization "
                 "yet exists for such an output, so a Grid type output will be used. You can then "
-                "access any other, non-grid, data via the COMResults property.",
+                "access any other, non-grid, data via the TheResults property.",
                 n_grids,
             )
         if n_grids > 1:

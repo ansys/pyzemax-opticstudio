@@ -90,13 +90,13 @@ class Surface(abc.ABC):
         """Construct the surface from the underlying ``ILDERow`` object."""
         self.__LDERow = LDERow
 
-        self.__chip_zone = ChipZoneParameter(self.LDERow.ChipZoneCell)
-        self.__clear_sdia = ClearSDIAParameter(self.LDERow.SemiDiameterCell)
-        self.__conic = ConicParameter(self.LDERow.ConicCell)
-        self.__mech_sdia = MechSDIAParameter(self.LDERow.MechanicalSemiDiameterCell)
-        self.__radius = RadiusOfCurvParameter(self.LDERow.RadiusCell)
-        self.__tce = TCEParameter(self.LDERow.TCECell)
-        self.__thickness = ThicknessParameter(self.LDERow.ThicknessCell)
+        self.__chip_zone = ChipZoneParameter(self.TheLDERow.ChipZoneCell)
+        self.__clear_sdia = ClearSDIAParameter(self.TheLDERow.SemiDiameterCell)
+        self.__conic = ConicParameter(self.TheLDERow.ConicCell)
+        self.__mech_sdia = MechSDIAParameter(self.TheLDERow.MechanicalSemiDiameterCell)
+        self.__radius = RadiusOfCurvParameter(self.TheLDERow.RadiusCell)
+        self.__tce = TCEParameter(self.TheLDERow.TCECell)
+        self.__thickness = ThicknessParameter(self.TheLDERow.ThicknessCell)
 
         self.__opsys = weakref.ref(opsys)
 
@@ -141,20 +141,20 @@ class Surface(abc.ABC):
     @property
     def coating(self):
         """Coating applied to the surface."""
-        return str(self.LDERow.Comment)
+        return str(self.TheLDERow.Comment)
 
     @coating.setter
     def coating(self, value: str):
-        self.LDERow.Coating = str(value)
+        self.TheLDERow.Coating = str(value)
 
     @property
     def comment(self):
         """Comment label given to the surface."""
-        return str(self.LDERow.Comment)
+        return str(self.TheLDERow.Comment)
 
     @comment.setter
     def comment(self, value: str):
-        self.LDERow.Comment = str(value)
+        self.TheLDERow.Comment = str(value)
 
     @property
     def conic(self) -> ConicParameter:
@@ -183,31 +183,31 @@ class Surface(abc.ABC):
     @property
     def is_ignored(self):
         """Whether the surface is currently being ignored."""
-        return bool(self.LDERow.TypeData.IgnoreSurface)
+        return bool(self.TheLDERow.TypeData.IgnoreSurface)
 
     @property
     def is_image(self):
         """Whether this is the image surface."""
-        return bool(self.LDERow.IsImage)
+        return bool(self.TheLDERow.IsImage)
 
     @property
     def is_object(self):
         """Whether this is the object surface."""
-        return bool(self.LDERow.IsObject)
+        return bool(self.TheLDERow.IsObject)
 
     @property
     def is_stop(self):
         """Whether this is the stop surface."""
-        return bool(self.LDERow.IsStop)
+        return bool(self.TheLDERow.IsStop)
 
     @property
     def material(self):
         """Material applied to the surface."""
-        return str(self.LDERow.Material)
+        return str(self.TheLDERow.Material)
 
     @material.setter
     def material(self, value: str):
-        self.LDERow.Material = str(value)
+        self.TheLDERow.Material = str(value)
 
     @property
     def mech_sdia(self) -> MechSDIAParameter:
@@ -240,7 +240,7 @@ class Surface(abc.ABC):
     @property
     def number(self):
         """Number of the surface in the underlying Lens Data Editor."""
-        return int(self.LDERow.SurfaceNumber)
+        return int(self.TheLDERow.SurfaceNumber)
 
     @property
     def radius(self) -> RadiusOfCurvParameter:
@@ -254,12 +254,14 @@ class Surface(abc.ABC):
     @property
     def surf_id(self):
         """Integer ID value."""
-        return int(self.LDERow.SurfaceId)
+        return int(self.TheLDERow.SurfaceId)
 
     @property
     def surf_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
-        return self.data_class_type.surf_type
+        return SurfaceType(int(self.TheLDERow.Type))
+        # Note: once all wrappers implemented, can just do this instead:
+        # return self.data_class_type.surf_type
 
     @property
     def tce(self) -> TCEParameter:
@@ -280,7 +282,7 @@ class Surface(abc.ABC):
         self.__thickness.value = value
 
     @property
-    def LDERow(self):
+    def TheLDERow(self):
         """The underlying LDE row object.
 
         Type: ``ZOSAPI.Editors.LDE.ILDERow``
@@ -293,7 +295,7 @@ class Surface(abc.ABC):
 
     def ignore(self):
         """Ignore this surface."""
-        self.LDERow.TypeData.IgnoreSurface = True
+        self.TheLDERow.TypeData.IgnoreSurface = True
 
     def make_mirror(self):
         """Set the surface material to mirror."""
@@ -312,10 +314,10 @@ class Surface(abc.ABC):
         if self.is_stop:
             warnings.warn("This surface is already the stop surface.")
         else:
-            if not self.LDERow.TypeData.CanBeStop:
+            if not self.TheLDERow.TypeData.CanBeStop:
                 raise RuntimeError(f"Surface number {self.number} cannot be the stop surface!")
 
-            self.LDERow.IsStop = True
+            self.TheLDERow.IsStop = True
 
     def getdata(self) -> SurfaceData:
         """Get a copy of the data associated with the surface.

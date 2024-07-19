@@ -27,8 +27,7 @@ class Analysis:
     from the execution.
 
     Each analysis has a pre-defined set of setting name aliases for convenience; see
-    :attr:`.Analysis.settings_aliases`. Additional aliases can be registered through
-    the `settings_aliases` argument on construction of this object, or by calling
+    :attr:`.Analysis.settings_aliases`. Additional aliases can be registered by calling
     :meth:`.Analysis.register_aliases`.
 
     Analysis instances are, preferably, to be created via the :meth:`.ZOS.make_analyis`
@@ -41,8 +40,10 @@ class Analysis:
       - :attr:`.Analysis.COM_settings` --- gets the COM API settings object.
     """
 
-    def __init__(self, analysis_type, settings_aliases: dict = None):
+    def __init__(self, analysis_type, opsys=None):
         """Construct the analysis."""
+        from .opsys import OpticalSystem
+
         if isinstance(analysis_type, str):
             try:
                 analysis_type = getattr(AnalysisType, analysis_type)
@@ -55,17 +56,22 @@ class Analysis:
         self.__analysis_type = AnalysisType(analysis_type)
         # Get the AnalysisIDM enum corresponding to analysis_type
         COM_idm = _SESSION.zos.ZOSAPI.Analysis.AnalysisIDM(self.analysis_type.value)
-        self.__COM_analysis = _SESSION.zos.TheSystem.Analyses.New_Analysis_SettingsFirst(COM_idm)
+
+        if opsys:  # Use a specified optical system
+            if not isinstance(opsys, OpticalSystem):
+                raise TypeError("Expected opsys argument to be of type OpticalSystem.")
+            TheSystem = opsys.TheSystem
+        else:  # Default to the primary system
+            TheSystem = _SESSION.zos.optical_system.TheSystem
+        self.__TheAnalysis = TheSystem.Analyses.New_Analysis_SettingsFirst(COM_idm)
 
         # and also the COM interface type
-        self.__COM_settings = com.getsettingsinterface(self.analysis_type)(
-            self.COMAnalysis.GetSettings()
+        self.__TheSettings = com.getsettingsinterface(self.analysis_type)(
+            self.TheAnalysis.GetSettings()
         )
-        self.__COM_setting_names = com.getsettingnames(self.COMSettings)
+        self.__COM_setting_names = com.getsettingnames(self.TheSettings)
 
         self.__settings_aliases = com.getsettingsaliases(self.analysis_type)
-        if settings_aliases:
-            self.__settings_aliases.update(settings_aliases)
 
         self.__locked_settings = set()
         self.__is_valid = True
@@ -89,14 +95,20 @@ class Analysis:
         return self.__analysis_type
 
     @property
-    def COMAnalysis(self):
-        """The underlying ZOS-API analysis object."""
-        return self.__COM_analysis
+    def TheAnalysis(self):
+        """The underlying ZOS-API analysis object.
+
+        Type: ``ZOSAPI.Analysis.IA_``
+        """
+        return self.__TheAnalysis
 
     @property
-    def COMSettings(self):
-        """The underlying ZOS-API analysis settings object."""
-        return self.__COM_settings
+    def TheSettings(self):
+        """The underlying ZOS-API analysis settings object.
+
+        Type: Derivative of base ``ZOSAPI.Analysis.Settings.IAS_``
+        """
+        return self.__TheSettings
 
     @property
     def locked_settings(self):
@@ -133,7 +145,7 @@ class Analysis:
             if not os.path.isfile(cfg_file):
                 raise FileNotFoundError(f"The file '{cfg_file}' could not be found.")
 
-            if not self.COMSettings.LoadFrom(cfg_file):
+            if not self.TheSettings.LoadFrom(cfg_file):
                 raise RuntimeError(f"The file '{cfg_file}' could not be loaded.")
 
         prev_values = {}
@@ -145,7 +157,7 @@ class Analysis:
                     warnings.warn(f"The setting '{name}' is locked and will not be updated.")
                     continue
 
-                setting_value = getattr(self.COMSettings, COM_name)
+                setting_value = getattr(self.TheSettings, COM_name)
                 setting_type = type(setting_value)
                 # cache the current value
                 # TODO (sjr) May need to copy setting_value here
@@ -154,30 +166,30 @@ class Analysis:
                     match COM_name:
                         case "Surface":
                             if isinstance(value, str) and value.casefold() == "image":
-                                self.COMSettings.Surface.UseImageSurface()
+                                self.TheSettings.Surface.UseImageSurface()
                             elif isinstance(value, Surface):
-                                self.COMSettings.Surface.SetSurfaceNumber(value.number)
+                                self.TheSettings.Surface.SetSurfaceNumber(value.number)
                             else:
-                                self.COMSettings.Surface.SetSurfaceNumber(int(value))
+                                self.TheSettings.Surface.SetSurfaceNumber(int(value))
                         case "Detector":
-                            self.COMSettings.Detector.SetDetectorNumber(int(value))
+                            self.TheSettings.Detector.SetDetectorNumber(int(value))
                         case "Field":
                             if isinstance(value, str) and value.casefold() == "all":
-                                self.COMSettings.Field.UseAllFields()
+                                self.TheSettings.Field.UseAllFields()
                             elif isinstance(value, Field):
-                                self.COMSettings.Field.SetFieldNumber(value.number)
+                                self.TheSettings.Field.SetFieldNumber(value.number)
                             else:
-                                self.COMSettings.Field.SetFieldNumber(int(value))
+                                self.TheSettings.Field.SetFieldNumber(int(value))
                         case "Wavelength":
                             if isinstance(value, str) and value.casefold() == "all":
-                                self.COMSettings.Wavelength.UseAllWavelengths()
+                                self.TheSettings.Wavelength.UseAllWavelengths()
                             elif isinstance(value, Wavelength):
-                                self.COMSettings.Wavelength.SetWavelengthNumber(value.number)
+                                self.TheSettings.Wavelength.SetWavelengthNumber(value.number)
                             else:
-                                self.COMSettings.Wavelength.SetWavelengthNumber(int(value))
+                                self.TheSettings.Wavelength.SetWavelengthNumber(int(value))
                         case _:
                             if type(value) == setting_type:
-                                setattr(self.COMSettings, COM_name, value)
+                                setattr(self.TheSettings, COM_name, value)
                             # The setting type is often an enum from the COM module, so our
                             # value will likely be of a different type. Here we attempt to
                             # "marshall" the value into the correct type for the setting.
@@ -188,14 +200,14 @@ class Analysis:
                                             value = f"S_{value}"
 
                                     setattr(
-                                        self.COMSettings,
+                                        self.TheSettings,
                                         COM_name,
                                         getattr(setting_type, value.strip()),
                                     )
                                 else:
                                     if hasattr(value, "value"):  # value is enum-like
                                         value = value.value
-                                    setattr(self.COMSettings, COM_name, setting_type(value))
+                                    setattr(self.TheSettings, COM_name, setting_type(value))
                 except:
                     raise ValueError(f"Invalid value '{value}' for setting '{name}'.")
             else:
@@ -209,7 +221,7 @@ class Analysis:
     def close(self):
         """Close the underlying analysis, cleaning up any resources it holds."""
         if self.__is_valid:
-            self.COMAnalysis.Close()
+            self.TheAnalysis.Close()
 
         self.__is_valid = False
 
@@ -244,7 +256,7 @@ class Analysis:
         """
         if key is None:
             sd = {
-                COM_name: getattr(self.COMSettings, COM_name)
+                COM_name: getattr(self.TheSettings, COM_name)
                 for COM_name in self.__COM_setting_names
             }
             for alias, COM_name in self.__settings_aliases.items():
@@ -260,7 +272,7 @@ class Analysis:
                 "for this analysis, or no alias has been created for this name."
             )
 
-        return getattr(self.COMSettings, COM_name)
+        return getattr(self.TheSettings, COM_name)
 
     def lock_settings(self, *args):
         """Lock a combination of settings.
@@ -318,17 +330,17 @@ class Analysis:
             # TODO (sjr) Add some pretty-printing for settings
             logger.debug("With the following settings: %s", self.settings())
             start = time.time()
-            self.COMAnalysis.ApplyAndWaitForCompletion()
+            self.TheAnalysis.ApplyAndWaitForCompletion()
             end = time.time()
             logger.info("Analysis completed in %.3f s", end - start)
 
-        COM_results = self.COMAnalysis.GetResults()
-        if COM_results.NumberOfMessages:
+        TheResults = self.TheAnalysis.GetResults()
+        if TheResults.NumberOfMessages:
             logger.error("Analysis execution resulted in the following messages:")
-            for msg in COM_results.Messages:
+            for msg in TheResults.Messages:
                 logger.error(msg.Text)
 
-        output = make_output(COM_results, self.analysis_type, key, label)
+        output = make_output(TheResults, self.analysis_type, key, label)
         if self.__solution:
             self.__solution.append(output)
 
@@ -394,15 +406,15 @@ class Analysis:
             for name, value in prev_values.items():
                 match name:
                     case "Surface":
-                        self.COMSettings.Surface.SetSurfaceNumber(value.GetSurfaceNumber())
+                        self.TheSettings.Surface.SetSurfaceNumber(value.GetSurfaceNumber())
                     case "Detector":
-                        self.COMSettings.Detector.SetDetectorNumber(value.GetDetectorNumber())
+                        self.TheSettings.Detector.SetDetectorNumber(value.GetDetectorNumber())
                     case "Field":
-                        self.COMSettings.Field.SetFieldNumber(value.GetFieldNumber())
+                        self.TheSettings.Field.SetFieldNumber(value.GetFieldNumber())
                     case "Wavelength":
-                        self.COMSettings.Wavelength.SetWavelengthNumber(value.GetWavelengthNumber())
+                        self.TheSettings.Wavelength.SetWavelengthNumber(value.GetWavelengthNumber())
                     case _:
-                        setattr(self.COMSettings, name, value)
+                        setattr(self.TheSettings, name, value)
 
     def unlock_settings(self, *args):
         """Unlock a combination of settings.

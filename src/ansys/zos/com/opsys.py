@@ -2,6 +2,7 @@
 
 import abc
 from collections.abc import Callable
+from copy import deepcopy
 import logging
 import numbers
 import os
@@ -27,7 +28,25 @@ class OpticalSystem(abc.ABC):
     def __init__(self, TheSystem):
         """Construct the system."""
         self.__TheSystem = TheSystem
-        self._aliases: dict[str, Surface] = {}
+
+    def __copy__(self):
+        """Raise an error informing that shallow copying is not permitted."""
+        raise RuntimeError(
+            "Optical systems cannot be *shallow* copied. To create a deep-copy "
+            "of the system you can use the method opsys.make_copy()."
+        )
+
+    def __deepcopy__(self, memo):
+        """Make a deep-copy of the optical system."""
+        copy_sys = type(self)(self.TheSystem.CopySystem())
+        memo[id(self)] = copy_sys
+        # TODO (sjr) Handle the copying of all aliases, including in the SystemData
+        #            objects. Could be quite tricky.
+        logger.warn(
+            "Copying of aliases has not yet been implemented. The copied system "
+            "will, currently, have no aliases defined."
+        )
+        return copy_sys
 
     @property
     def filepath(self):
@@ -63,7 +82,10 @@ class OpticalSystem(abc.ABC):
 
     @property
     def TheSystem(self):
-        """A reference to the underlying `IOpticalSystem` object."""
+        """A reference to the underlying `IOpticalSystem` object.
+
+        Type: ``ZOSAPI.IOpticalSystem``
+        """
         return self.__TheSystem
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
@@ -84,6 +106,16 @@ class OpticalSystem(abc.ABC):
             The wavelength object, or ``None`` if `key` was invalid.
         """
         return self.system_data.wavelengths.get(key)
+
+    def make_copy(self):
+        """Create a deep-copy of the optical system.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+            The copy of this system.
+        """
+        return deepcopy(self)
 
     def save(self, filename: str = None):
         """Save the current system.
@@ -145,6 +177,7 @@ class SeqSystem(OpticalSystem):
     def __init__(self, TheSystem):
         """Construct the sequential system."""
         super().__init__(TheSystem)
+        self._aliases: dict[str, Surface] = {}
 
         self.__sysdata = SeqSystemData(self.TheSystem.SystemData)
 
@@ -421,6 +454,10 @@ class SeqSystem(OpticalSystem):
 
         logger.info("Surface number %d can now be aliased with: '%s'", surface.number, key)
         self._aliases[key] = surface
+
+    def clear_aliases(self):
+        """Remove all surface aliases."""
+        self._aliases.clear()
 
     def find(self, predicate: Callable[[Surface], bool]) -> Surface | None:
         """Find the first surface for which the unary `predicate` returns true.
