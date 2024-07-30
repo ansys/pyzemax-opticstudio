@@ -4,15 +4,15 @@ from contextlib import contextmanager
 import logging
 import os
 import time
+from typing import Iterable
 import warnings
 
-from . import _SESSION
-from .enums.analyses import AnalysisType
-from .results import Solution, make_output
-from .surfaces import Surface
-from .sysdata.field import Field
-from .sysdata.wavelength import Wavelength
-from .utilities import com
+from ..enums.analyses import AnalysisType
+from ..results import Solution, make_output
+from ..surfaces import Surface
+from ..sysdata.field import Field
+from ..sysdata.wavelength import Wavelength
+from ..utilities import com
 
 logger = logging.getLogger(__name__)
 
@@ -27,22 +27,34 @@ class Analysis:
     from the execution.
 
     Each analysis has a pre-defined set of setting name aliases for convenience; see
-    :attr:`.Analysis.settings_aliases`. Additional aliases can be registered by calling
-    :meth:`.Analysis.register_aliases`.
-
-    Analysis instances are, preferably, to be created via the :meth:`.ZOS.make_analyis`
-    and :meth:`.ZOS.make_managed_analyis` methods; using the :class:`.ZOS` object that
-    was instantiated via a launch call. Direct instantiation is not recommended.
-
-    Access the underlying ZOS-API types via:
-
-      - :attr:`.Analysis.COM_analysis` --- gets the COM API analysis object.
-      - :attr:`.Analysis.COM_settings` --- gets the COM API settings object.
+    :attr:`.Analysis.settings_aliases`.
     """
+
+    _setting_aliases = (
+        {  # some common setting names shared by multiple analysis settings interfaces
+            "surf": "Surface",
+            "obj": "ObjectNumber",
+            "face": "FaceNumber",
+            "field": "Field",
+            "wave": "Wavelength",
+            "sampling": "SampleSize",
+            "pupil_sampling": "PupilSampleSize",
+            "image_sampling": "ImageSampleSize",
+            "use_pol": "UsePolarization",
+            "ray_density": "RayDensity",
+            "field_density": "FieldDensity",
+            "scan_type": "ScanType",
+            "remove_tilt": "RemoveTilt",
+            "num_rays": "NumberOfRays",
+            "num_pixels": "NumberOfPixels",
+            "check_aper": "CheckApertures",
+        }
+    )
 
     def __init__(self, analysis_type, opsys=None):
         """Construct the analysis."""
-        from .opsys import OpticalSystem
+        from .. import _SESSION
+        from ..opsys import OpticalSystem
 
         if isinstance(analysis_type, str):
             try:
@@ -70,8 +82,6 @@ class Analysis:
             self.TheAnalysis.GetSettings()
         )
         self.__COM_setting_names = com.getsettingnames(self.TheSettings)
-
-        self.__settings_aliases = com.getsettingsaliases(self.analysis_type)
 
         self.__locked_settings = set()
         self.__is_valid = True
@@ -118,7 +128,7 @@ class Analysis:
     @property
     def settings_aliases(self):
         """Dict of aliases for setting names."""
-        return self.__settings_aliases.copy()
+        return self._setting_aliases.copy()
 
     @property
     def solution(self):
@@ -151,7 +161,7 @@ class Analysis:
         prev_values = {}
         for name, value in kwargs.items():
             # Grab the name as it appears in the COM settings
-            COM_name = _validate_name(self.__settings_aliases.get(name) or name)
+            COM_name = _validate_name(self._setting_aliases.get(name) or name)
             if COM_name in self.__COM_setting_names:
                 if COM_name in self.__locked_settings:
                     warnings.warn(f"The setting '{name}' is locked and will not be updated.")
@@ -244,13 +254,13 @@ class Analysis:
 
         Parameters
         ----------
-        key : (str | None)
+        key : str | None
             The name / alias of the setting value to retrieve, or not specified to
             obtain all the setting names and values as a dict.
 
         Returns
         -------
-        value : (Any | dict[str, Any])
+        value : Any | dict[str, Any]
             The value of the specified setting name if `key` was given, otherwise
             a dict of all the setting name (and alias) to value mappings.
         """
@@ -259,13 +269,13 @@ class Analysis:
                 COM_name: getattr(self.TheSettings, COM_name)
                 for COM_name in self.__COM_setting_names
             }
-            for alias, COM_name in self.__settings_aliases.items():
+            for alias, COM_name in self._setting_aliases.items():
                 if COM_name in sd:
                     sd[alias] = sd[COM_name]
 
             return sd
 
-        COM_name = self.__settings_aliases.get(key, key)
+        COM_name = self._setting_aliases.get(key, key)
         if COM_name not in self.__COM_setting_names:
             raise KeyError(
                 f"The argument '{key}' does not correspond to a valid setting "
@@ -288,32 +298,35 @@ class Analysis:
         if not args:
             sn = self.__COM_setting_names
         else:
-            sn = tuple(self.__settings_aliases.get(arg) or arg for arg in args)
+            sn = tuple(self._setting_aliases.get(arg) or arg for arg in args)
 
         self.__locked_settings.update(sn)
 
-    def register_aliases(self, **kwargs):
-        """Register new settings names aliases via keyword arguments."""
-        self.__settings_aliases.update(**kwargs)
-
-    def run(self, key=None, label=None, **kwargs):
+    def run(self, key: str = None, label: str = None, **kwargs):
         """Execute the analysis using settings specified via keyword arguments.
+
+        Any settings specified here will be reset to their values prior to this method call
+        on completion. To keep setting values, use the :meth:`.Analysis.settings` method.
 
         Parameters
         ----------
-        key : (str | None)
+        key : str | None
             An optional key to assign to the :class:`.Output` object generated from
             this run call. This can be used to conveniently access the results when
             storing the outputs in a :class:`.Solution` instance. If this is not
             specified, but ``label`` is, then the ``key`` will be set equal to the
             ``label``.
 
-        label : (str | None)
+            Default: None
+
+        label : str | None
             An optional label to assign to the :class:`.Output` object generated from
             this run call. If the output is stored in a :class:`.Solution` instance,
             then this label is grabbed when performing the automated plotting from that
             object. If this is not specified, but ``key`` is, then the ``label`` will
             be set equal to the ``key``.
+
+            Default: None
 
         kwargs : dict
             The settings to use for this analysis execution, specified as keyword
@@ -346,7 +359,9 @@ class Analysis:
 
         return output
 
-    def settings(self, cfg_file: str = None, lock=False, **kwargs) -> dict[str]:
+    def settings(
+        self, cfg_file: str = None, lock: bool | str | Iterable[str] = False, **kwargs
+    ) -> dict[str]:
         """Specify / retrieve values for the settings of the analysis.
 
         If the path to a .cfg file is given (via the argument `cfg_file`), then the settings
@@ -356,12 +371,16 @@ class Analysis:
 
         Parameters
         ----------
-        cfg_file : (str | None)
+        cfg_file : str | None
             An optional .cfg file to load settings from.
 
-        lock : (bool | str | Iterable[str]), optional
+            Default: None
+
+        lock : bool | str | Iterable[str]
             Optional flag, setting name or sequence of setting names to lock. If this is set
             to ``True``, then all the settings specified via ``kwargs`` will be locked.
+
+            Default: False
 
         kwargs : dict
             The names and value of the settings to set, specified as keyword arguments. These
@@ -429,7 +448,7 @@ class Analysis:
             self.__locked_settings.clear()
         else:
             for arg in args:
-                name = self.__settings_aliases.get(arg)
+                name = self._setting_aliases.get(arg)
                 sname = name if name else arg
                 try:
                     self.__locked_settings.remove(sname)

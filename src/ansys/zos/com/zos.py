@@ -10,8 +10,8 @@ from typing import Any
 import numpy as np
 
 from . import Quantity
-from .enums.analyses import AnalysisType
-from .opsys import NsqSystem, SeqSystem, make_optical_system
+from .analyses import NscAnalyses, SeqAnalyses
+from .opsys import make_optical_system
 from .parameter.base import Parameter
 from .utilities.units import to_quantity
 
@@ -96,6 +96,11 @@ class ZOS:
     Data Directory          : {App.ZemaxDataDir}"""
 
     @property
+    def analyses(self):
+        """An interface to open and run analyses."""
+        return SeqAnalyses if self.optical_system.is_seq else NscAnalyses
+
+    @property
     def optical_system(self):
         """The optical system wrapper object.
 
@@ -111,14 +116,6 @@ class ZOS:
         Type: ``ZOSAPI.IZOSAPI_Application``
         """
         return self.__TheApplication
-
-    @property
-    def TheSystem(self):
-        """A reference to the underlying optical system object.
-
-        Type: ``ZOSAPI.IOpticalSystem``
-        """
-        return self.optical_system.TheSystem
 
     @property
     def ZOSAPI(self):
@@ -144,7 +141,7 @@ class ZOS:
         self.__opsys = None
 
     def load(self, filename: str):
-        """Load a lens system (.zmx) file.
+        """Load a lens system (.zmx) file into the primary optical system :attr:`.ZOS.optical_system`.
 
         Parameters
         ----------
@@ -167,12 +164,12 @@ class ZOS:
         if not os.path.isfile(filename):
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
-        prev_mode = int(self.TheSystem.Mode)
-        if not self.TheSystem.LoadFile(filename, False):
+        prev_mode = int(self.optical_system.TheSystem.Mode)
+        if not self.optical_system.TheSystem.LoadFile(filename, False):
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
 
-        if int(self.TheSystem.Mode) != prev_mode:
-            self.__opsys = make_optical_system(self.TheSystem)
+        if int(self.optical_system.TheSystem.Mode) != prev_mode:
+            self.__opsys = make_optical_system(self.optical_system.TheSystem)
 
     def load_sample(self, filename: str):
         """Load a lens system (.zmx) file from the Zemax/Samples directory (or any sub-directory of this).
@@ -199,96 +196,10 @@ class ZOS:
             import ansys.zos.core as pyzos
 
             zos = pyzos.launch_zos()
-            zos.load_sample_file("Sequential/Objectives/Doublet.zmx")
+            zos.load_sample("Sequential/Objectives/Doublet.zmx")
         """
         filename = os.path.join(self.TheApplication.SamplesDir, filename)
         self.load(filename)
-
-    def make_analysis(self, analysis_type: AnalysisType, opsys: SeqSystem | NsqSystem = None):
-        """Construct an analysis object of the specified :enum:`.AnalysisType`.
-
-        Use :meth:`.Analysis.close` to close the returned :class:`.Analysis` object
-        once you are finished with it. Alternatively, call this method in a
-        context-managed scope to do this automatically:
-
-        .. code:: python
-
-            import ansys.zos.core as pyzos
-
-            with pyzos.launch_zos(load_sample="Sequential/Objective/Double Gauss 28 degree field") as zos:
-                with zos.make_analysis("OpticalPathFan") as ray_fan:
-                    out_x = ray_fan.run(sagittal="Aberration_X")
-                    out_y = ray_fan.run(sagittal="Aberration_Y")
-
-                # The Ray Fan analysis will be automatically closed here (on
-                # exit from the with block)
-
-        Parameters
-        ----------
-        analysis_type : (:class:`.AnalysisType` | str)
-            The type of analysis to create, either as an enum instance of :class:`.AnalysisType` or
-            a string corresponding to the name of one of these instances.
-
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
-            The optical system to open the analysis on. If not given then this will default
-            to the primary system as given by :attr:`.ZOS.optical_system`.
-
-        Returns
-        -------
-        analysis : :class:`.Analysis`
-            The newly instantiated analysis object.
-        """
-        from .analysis import Analysis
-
-        return Analysis(analysis_type, opsys=opsys)
-
-    def run_analysis(
-        self, analysis_type: AnalysisType, opsys: SeqSystem | NsqSystem = None, **kwargs
-    ):
-        """Execute a new analysis of the specified :enum:`.AnalysisType`, with settings given via keyword arguments.
-
-        Parameters
-        ----------
-        analysis_type : (:class:`.AnalysisType` | str)
-            The type of analysis to run, either as an enum instance of :class:`.AnalysisType` or
-            a string corresponding to the name of one of these instances.
-
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
-            The optical system to run the analysis on. If not given then this will default
-            to the primary system as given by :attr:`.ZOS.optical_system`.
-
-        Returns
-        -------
-        out : :class:`.BaseOutput`
-            An object containing the results from the analysis execution.
-
-        Examples
-        --------
-        Run a FFT-MTF analysis, using only the primary wavelength and on-axis field:
-
-        .. code:: python
-
-            opsys = zos.primary_system
-            on_ax_fld = opsys.get_field(lambda f: f.x == 0 and f.y == 0)
-            assert on_ax_fld is not None
-
-            fft_out = zos.run_analysis("FftMtf", wave=opsys.primary_wavelength, field=on_ax_fld)
-
-        Same as above, but run it on a copy of the system and for all fields this time:
-
-        .. code:: python
-
-            from copy import deepcopy
-
-            opsys_c = deepcopy(opsys)
-            for surf in opsys_c: # Do something with the copy...
-                if not surf.is_flat:
-                    # e.g. (random example), divide each non-flat surface thickness by its radius of curvature
-                    surf.thickness /= surf.radius
-
-            fft_out = zos.run_analysis("FftMtf", opsys_c, wave=opsys_c.primary_wavelength, field="all")
-        """
-        return self.make_analysis(analysis_type, opsys=opsys).run(**kwargs)
 
     def save(self, filename: str = None):
         """Save the current system.

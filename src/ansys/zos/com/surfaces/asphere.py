@@ -181,18 +181,17 @@ class EvenAsphere(Surface):
     @property
     def has_nonzero_terms(self) -> bool:
         """Whether any of the aspheric terms are non-zero."""
-        return np.any(self.coeffs_asarray_values() != 0)
+        return np.any(self.get_coeff_values() != 0)
 
-    # TODO (sjr) Maybe just make this a property as it will be an array of
-    #            references to each aspheric coefficient parameter
-    def coeffs_asarray(self):
-        """Make a :class:`numpy.ndarray` of references to each aspheric term."""
+    @property
+    def coeffs(self):
+        """A :class:`numpy.ndarray` of references to each aspheric term."""
         return np.array(
             [self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8], copy=False
         )
 
-    def coeffs_asarray_values(self):
-        """Make a :class:`numpy.ndarray` of the current *values* of each aspheric term."""
+    def get_coeff_values(self):
+        """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
         return np.array(
             [
                 float(self.a1),
