@@ -16,9 +16,49 @@ class Parameter(abc.ABC):
         """Construct from the underlying editor cell object."""
         self.__TheCell = TheCell
 
+    def __str__(self):
+        """Make a string representation of the parameter."""
+        # TODO (sjr) Improve this, include the name of the parameter
+        return f"{self.value:~P}"
+
     def __float__(self):
         """Convert the parameter value magnitude to a float."""
         return float(self.value.m)
+
+    # TODO (sjr) Need to be careful with units handling for these special
+    #            methods. Have to ensure self.value cannot change units.
+
+    def __iadd__(self, other: Quantity | float | int):
+        """Add a value to the parameter."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        self.value += other
+        return self
+
+    def __isub__(self, other: Quantity | float | int):
+        """Subtract a value from the parameter."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        self.value -= other
+        return self
+
+    def __imul__(self, other: Quantity | float | int):
+        """Multiply the parameter by a value."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        self.value *= other
+        return self
+
+    def __itruediv__(self, other: Quantity | float | int):
+        """Divide the parameter by a value."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        self.value /= other
+        return self
 
     @property
     @abc.abstractmethod

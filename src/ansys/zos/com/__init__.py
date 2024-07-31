@@ -25,7 +25,7 @@ _SESSION = _ZOSSession()
 
 # Import the objects & functions which should be conveniently exposed
 # to the user, such that they can be accessed via pyzos.<name>
-from . import analyses, surfaces, utilities
+from . import analyses, parameter, surfaces, utilities
 from .enums.analyses import AnalysisType
 from .enums.apertures import ApodizationType, SystemApertureType
 from .enums.fields import FieldNormType, FieldType

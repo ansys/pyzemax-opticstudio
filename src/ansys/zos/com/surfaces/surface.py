@@ -324,13 +324,33 @@ class Surface(abc.ABC):
             self.__class__ = get_surface_class(new_type)
             self._init_params()
 
+    def enable(self):
+        """Enable this surface."""
+        if not self.TheLDERow.TypeData.IgnoreSurface:
+            warnings.warn(f"Surface {self.name} is already enabled")
+        else:
+            self.TheLDERow.TypeData.IgnoreSurface = False
+
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
         self.radius = math.inf
 
+    def get_params(self) -> tuple[Parameter]:
+        """Get a tuple containing all the :class:`.Parameter` objects owned by this surface.
+
+        Returns
+        -------
+        params : tuple[:class:`.Parameter`]
+            All the :class:`.Parameter` instances associated with this surface.
+        """
+        return tuple(p for p in self.__dict__.values() if isinstance(p, Parameter))
+
     def ignore(self):
         """Ignore this surface."""
-        self.TheLDERow.TypeData.IgnoreSurface = True
+        if self.TheLDERow.TypeData.IgnoreSurface:
+            warnings.warn(f"Surface {self.name} is already being ignored")
+        else:
+            self.TheLDERow.TypeData.IgnoreSurface = True
 
     def make_mirror(self):
         """Set the surface material to mirror."""
