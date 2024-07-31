@@ -3,7 +3,7 @@
 import logging
 
 from ..enums import SurfaceType
-from .asphere import EvenAsphere
+from .asphere import EvenAsphere, OddAsphere
 from .standard import Standard
 
 logger = logging.getLogger(__name__)
@@ -16,6 +16,8 @@ def get_surface_class(surf_type: SurfaceType):
             return Standard
         case SurfaceType.EvenAspheric:
             return EvenAsphere
+        case SurfaceType.OddAsphere:
+            return OddAsphere
         case _:
             raise NotImplementedError(f"Wrapper class for {surf_type} not yet implemented")
 
@@ -29,6 +31,8 @@ def wrap_surface(LDERow, opsys):
             return Standard(LDERow, opsys)
         case SurfaceType.EvenAspheric:
             return EvenAsphere(LDERow, opsys)
+        case SurfaceType.OddAsphere:
+            return OddAsphere(LDERow, opsys)
         case _:
             logger.warn(
                 "Wrapper class for %s not yet implemented, returning a Standard surface "
