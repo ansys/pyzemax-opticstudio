@@ -6,6 +6,8 @@ import math
 import warnings
 import weakref
 
+import numpy as np
+
 from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.base import Parameter
@@ -100,10 +102,14 @@ class Surface(abc.ABC):
 
         self.__opsys = weakref.ref(opsys)
 
+        self._init_params()
+
+    @abc.abstractmethod
+    def _init_params(self):
+        pass
+
     # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
     #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)
-
-    # TODO (sjr) Need to figure out how to neatly implement changing the surface type
 
     def __str__(self):
         """Make a string representation of the surface, containing associated surface data."""
@@ -289,6 +295,35 @@ class Surface(abc.ABC):
         """
         return self.__LDERow
 
+    def change_type(self, new_type: SurfaceType | str):
+        """Change the surface type of this surface.
+
+        .. note::
+
+            This will dynamically change the class of the instance to the type corresponding
+            to the new surface type. For example, if ``surf`` is a :class:`.Standard` instance,
+            and you call ``surf.change_type(pyzos.SurfaceType.EvenAspheric)`` then ``surf`` will
+            become a :class:`.EvenAsphere` instance on completion of the call.
+
+        Parameters
+        ----------
+        new_type : :class:`.SurfaceType` | str
+            The surface type to change to.
+        """
+        from .tools import get_surface_class
+
+        if isinstance(new_type, str):
+            new_type = getattr(SurfaceType, new_type)
+
+        if self.surf_type == new_type:
+            warnings.warn(f"Surface {self.name} is already of type {new_type.name}")
+        else:
+            self.TheLDERow.ChangeType(
+                self.TheLDERow.GetSurfaceTypeSettings(type(self.TheLDERow.Type)(new_type.value))
+            )
+            self.__class__ = get_surface_class(new_type)
+            self._init_params()
+
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
         self.radius = math.inf
@@ -308,6 +343,53 @@ class Surface(abc.ABC):
     def remove_material(self):
         """Remove the material applied to the surface."""
         self.material = ""
+
+    def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
+        """Sag of the surface, as measured from the vertex along the local z-axis.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
+            X coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
+            array of returned sag values.
+
+        y : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
+            Y coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
+            array of returned sag values.
+
+        Returns
+        -------
+        z : :class:`pint.Quantity`
+            The sag value(s) as a quantity in lens units.
+        """
+        x = lens_quantity(x).m
+        y = lens_quantity(y).m
+        r2 = x**2 + y**2
+        R = float(self.radius)
+        k = float(self.conic)
+        return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))))
+
+    def sag_map(self, nx: int, ny: int) -> Quantity:
+        """Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.
+
+        Parameters
+        ----------
+        nx : int
+            Resolution of grid in x-direction.
+
+        ny : int
+            Resolution of grid in y-direction.
+
+        Returns
+        -------
+        Z : :class:`pint.Quantity`
+            A quantity with a :class:`numpy.ndarray` magnitude of shape ``(nx, ny)``, in lens units.
+        """
+        if nx <= 0 or ny <= 0:
+            raise ValueError("nx, ny arguments must be positive integers")
+        sd = float(self.clear_sdia)
+        X, Y = np.mgrid[-sd : sd : nx * 1j, -sd : sd : ny * 1j]
+        return self.sag(X, Y)
 
     def set_as_stop(self):
         """Set this surface to be the stop surface."""

@@ -7,7 +7,7 @@ import numpy as np
 from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.asphere_coeff import AsphereCoeffParameter
-from ..utilities.units import get_lens_units, to_quantity
+from ..utilities.units import get_lens_units, lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
 
 
@@ -90,11 +90,8 @@ class EvenAsphere(Surface):
 
     data_class_type = EvenAsphereData
 
-    def __init__(self, LDERow, opsys):
-        """Construct the even asphere surface from the underlying ``ILDERow`` object."""
+    def _init_params(self):
         from .. import _SESSION
-
-        super().__init__(LDERow, opsys)
 
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceEvenAspheric(self.TheLDERow.SurfaceData)
         self.__a1 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(2), 2)
@@ -117,7 +114,7 @@ class EvenAsphere(Surface):
 
     @property
     def a2(self) -> AsphereCoeffParameter:
-        """Second aspheric coefficient, for :math:`r^2` term."""
+        """Second aspheric coefficient, for :math:`r^4` term."""
         return self.__a2
 
     @a2.setter
@@ -126,7 +123,7 @@ class EvenAsphere(Surface):
 
     @property
     def a3(self) -> AsphereCoeffParameter:
-        """Third aspheric coefficient, for :math:`r^2` term."""
+        """Third aspheric coefficient, for :math:`r^6` term."""
         return self.__a3
 
     @a3.setter
@@ -135,7 +132,7 @@ class EvenAsphere(Surface):
 
     @property
     def a4(self) -> AsphereCoeffParameter:
-        """Fourth aspheric coefficient, for :math:`r^2` term."""
+        """Fourth aspheric coefficient, for :math:`r^8` term."""
         return self.__a4
 
     @a4.setter
@@ -144,7 +141,7 @@ class EvenAsphere(Surface):
 
     @property
     def a5(self) -> AsphereCoeffParameter:
-        """Fifth aspheric coefficient, for :math:`r^2` term."""
+        """Fifth aspheric coefficient, for :math:`r^10` term."""
         return self.__a5
 
     @a5.setter
@@ -153,7 +150,7 @@ class EvenAsphere(Surface):
 
     @property
     def a6(self) -> AsphereCoeffParameter:
-        """Sixth aspheric coefficient, for :math:`r^2` term."""
+        """Sixth aspheric coefficient, for :math:`r^12` term."""
         return self.__a6
 
     @a6.setter
@@ -162,7 +159,7 @@ class EvenAsphere(Surface):
 
     @property
     def a7(self) -> AsphereCoeffParameter:
-        """Seventh aspheric coefficient, for :math:`r^2` term."""
+        """Seventh aspheric coefficient, for :math:`r^14` term."""
         return self.__a7
 
     @a7.setter
@@ -171,7 +168,7 @@ class EvenAsphere(Surface):
 
     @property
     def a8(self) -> AsphereCoeffParameter:
-        """Eighth aspheric coefficient, for :math:`r^2` term."""
+        """Eighth aspheric coefficient, for :math:`r^16` term."""
         return self.__a8
 
     @a8.setter
@@ -205,3 +202,30 @@ class EvenAsphere(Surface):
             ],
             dtype=np.float64,
         )
+
+    def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
+        """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
+            X coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
+            array of returned sag values.
+
+        y : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
+            Y coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
+            array of returned sag values.
+
+        Returns
+        -------
+        z : :class:`pint.Quantity`
+            The sag value(s) as a quantity in lens units.
+        """
+        x = lens_quantity(x).m
+        y = lens_quantity(y).m
+        r2 = x**2 + y**2
+
+        z = super().sag(x, y).m
+        for i, a in enumerate(self.get_coeff_values()):
+            z += a * r2**i
+        return lens_quantity(z)

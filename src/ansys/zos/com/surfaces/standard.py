@@ -20,3 +20,6 @@ class Standard(Surface):
     """A sequential standard lens surface type."""
 
     data_class_type = StandardData
+
+    def _init_params(self):
+        pass

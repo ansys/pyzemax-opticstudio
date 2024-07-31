@@ -9,8 +9,12 @@ fully-fledged PyZOS package*.
 
 ## Installation
 
-Those with access to this source code should follow the steps below for installing PyZOS in local
-editable mode. Note that you will need a minimum Python version of 3.10 to install this package.
+### Pre-requisites
+
+- A minimum Python version of 3.10
+- Ansys Zemax OpticStudio with a license that supports ZOS-API usage
+
+### Steps
 
 1. Install the dependency-management package [Poetry](https://python-poetry.org/). Instructions for the
    recommended ways of installing this can be found in the [official documentation here](https://python-poetry.org/docs/#installation).
@@ -52,10 +56,10 @@ editable mode. Note that you will need a minimum Python version of 3.10 to insta
 
     If this succeeds, then you should be ready to start using PyZOS!
 
-If this package is eventually made available to end-users, then it should be added to PyPI so that they can
+*Note: If this package is eventually made available to end-users, then it should be added to PyPI so that they can
 just do `pip install ansys-zos-com` to install it. This process would, of course, all be automated (as with
 the other PyAnsys packages) via Github Actions so that, e.g., new versions are uploaded to PyPI when a new
-release tag is pushed to any repository that eventually contains this project.
+release tag is pushed to this repository.*
 
 ## Running the examples
 
@@ -178,13 +182,25 @@ first_lens = next((surf for surf in opsys if not surf.is_flat))
 first_lens = opsys.find(lambda surf: not surf.is_flat)
 
 # get a list of all surfaces with positive radii of curvature
-conc_lenses = [surf for surf in zos.optical_system if surf.radius > 0 and not surf.is_flat]
+conc_lenses = [surf for surf in opsys if surf.radius > 0 and not surf.is_flat]
 
 # make a list of all surfaces with no material, sorted by increasing thickness
 asc_gaps = sorted(
-    filter(lambda surf: not surf.has_material, zos.optical_system),
+    filter(lambda surf: not surf.has_material, opsys),
     key=lambda surf: surf.thickness
 )
+```
+
+### Changing a surface type
+
+One can easily change the type of a sequential surface with the `Surface.change_type` method. For example:
+
+```python
+first_lens.change_type(pyzos.SurfaceType.EvenAspheric)
+
+# The first_lens object will now be of type EvenAsphere, so we can
+# use it as expected - e.g., get all the aspheric coefficients:
+first_lens_asph_terms = first_lens.coeffs # np.array of the parameters
 ```
 
 ### Running an analysis
@@ -193,7 +209,7 @@ Convenient way to open an analysis, run it once with a given set of settings, th
 
 ```python
 # Run the FFT Surface MTF analysis on Field 2
-out = zos.run_analysis("FftSurfaceMtf", field=2)
+out = zos.analyses.run("FftSurfaceMtf", field=2)
 
 # Can then access data (as NumPy arrays) via, e.g:
 mtf_data = out.get().Z # the MTF results (2D array)
@@ -204,7 +220,7 @@ Make a managed analysis, run it with different settings:
 
 ```python
 # Open the analysis, and automatically close it on exit from the context-managed block
-with zos.make_analysis(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
+with zos.analyses.open(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
     # These settings will be used in any subsequent use of rel_im_an,
     # except for if they are overridden in a run call or otherwise
     rel_im_an.settings(ray_density=25, field_density=30)
@@ -212,6 +228,26 @@ with zos.make_analysis(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
     # Two different executions of the analysis with different settings
     out_x = rel_im_an.run(scan_type="Plus_X")
     out_y = rel_im_an.run(scan_type="Plus_Y")
+```
+
+If the analysis type has a specialized wrapper class implemented (WIP), then you can use the
+relevant method to get a more tailored API for that analysis, e.g.:
+
+```python
+# Open a FFT-MTF analysis
+with zos.analyses.open_fft_mtf() as mtf_an:
+    # set some common settings to be used for below executions, these are explicitly
+    # named arguments in the settings method for this class instead of just being kwargs
+    mtf_an.settings(wave=opsys.primary_wavelength, sampling="512x512")
+
+    # this analysis object also has implicit knowledge of the underlying
+    # settings, so can access / set these via properties, e.g.:
+    mtf_an.use_pol = True
+
+    # run the analysis individually on each system field:
+    mtf_results = {}
+    for fld in opsys.system_data.fields:
+        mtf_results[fld] = mtf_an.run(field=fld)
 ```
 
 See the notebooks in `examples/` for more complete workflows of interacting with the PyZOS analysis
@@ -232,28 +268,6 @@ TheSystem = zos.TheSystem # access the IOpticalSystem
 ZOSAPI = zos.ZOSAPI # access the underlying ZOSAPI namespace
 ```
 
-In general, any property, attribute or method (of any object in PyZOS) which is in `PascalCase` formatting refers
-to an object / namespace from the underlying COM API. All other members will stick to the typical `snake_case`
-Pythonic formatting.
-
-## Ideas for future
-
-If further development of this prototype package is approved in the future, then below are a few ideas
-for what should / could be added or changed. Note that there are a few `# TODO (sjr)` comments scattered
-throughout the code, so you can also refer to these for more details. The list below is sorted roughly
-by how much effort it would take to implement each (in ascending order):
-
-* Improvements to `Output` and `Solution` classes. There are lots of potential enhancements to make to these classes, including
-  automatic plotting of grid data (via `plt.imshow`, and / or `plt.contour` and its variations), aliasing the columns
-  of `DataSeries.__ydata` with names of the data they represent (will require some analysis specific code), serialisation of
-  these objects, and so on.
-
-* Similarly to the current `Analysis` wrapper, implement wrappers for Tools, Optimization, and Tolerancing features. As these
-  will likely involve loading the correct COM type, getting the settings interface, and so on, they may be able to share a common
-  base with the existing `Analysis` wrapper implementation.
-
-* Leverage the plethora of optimization routines available in the Python world to try out some neatly interfaced optimizers (limiting
-  factor here may be calls to the underlying API, so this could end up being non-viable speed-wise).
-
-This is only a brief list of potential improvements, there would obviously be a lot of additions required to
-get this package in a state where it wraps most of the COM API in a nice Pythonic way.
+In general, any property, attribute or method (of any object in PyZOS) which is in `PascalCase` formatting, and
+is named in the style `The<Thing>`, refers to an object / namespace from the underlying COM API. All other members
+will stick to the typical `snake_case` Pythonic formatting.

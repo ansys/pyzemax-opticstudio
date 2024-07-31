@@ -313,8 +313,8 @@ class SeqSystem(OpticalSystem):
         """
         return self.TheSystem.LDE
 
-    # TODO (sjr) This doesn't really need to be a method of this class, move somewhere else?
-    def _change_LDERow_type(self, LDERow, surf_type: SurfaceType):
+    @staticmethod
+    def _change_LDERow_type(LDERow, surf_type: SurfaceType):
         if surf_type.value != int(LDERow.Type):
             LDERow.ChangeType(LDERow.GetSurfaceTypeSettings(type(LDERow.Type)(surf_type.value)))
 

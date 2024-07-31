@@ -9,6 +9,17 @@ from .standard import Standard
 logger = logging.getLogger(__name__)
 
 
+def get_surface_class(surf_type: SurfaceType):
+    """Get the derived :class:`.Surface` type corresponding to `surf_type`."""
+    match surf_type:
+        case SurfaceType.Standard:
+            return Standard
+        case SurfaceType.EvenAspheric:
+            return EvenAsphere
+        case _:
+            raise NotImplementedError(f"Wrapper class for {surf_type} not yet implemented")
+
+
 # TODO (sjr) This is really only for internal use, so maybe better to have this as some
 #            hidden function in opsys.py or something.
 def wrap_surface(LDERow, opsys):
