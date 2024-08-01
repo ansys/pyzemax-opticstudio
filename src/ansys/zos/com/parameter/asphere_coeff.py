@@ -9,9 +9,9 @@ from .base import Parameter
 class AsphereCoeffParameter(Parameter):
     """An aspheric surface coefficient type parameter."""
 
-    def __init__(self, TheCell, radial_order: int):
+    def __init__(self, TheCell, radial_order: int, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell)
+        super().__init__(TheCell, enabled=enabled)
         self.__order = radial_order
         # Asphere coefficients must have units <lens_units>^{1 - n} where
         # n is the corresponding order of the radial term, in order for

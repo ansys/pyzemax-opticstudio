@@ -1,25 +1,85 @@
 """Base parameter types."""
 
 import abc
+from functools import wraps
+import math
+import warnings
 
 from .. import Quantity
 from ..utilities.units import lens_quantity
 
 
+def onget_make_nan_if_disabled(prop):
+    """Decorate parameter value getters to check if parameter is disabled."""
+
+    @wraps(prop)
+    def wrapper(self):
+        value = prop(self)
+        if not self.is_enabled:
+            if isinstance(value, Quantity):
+                value = Quantity(math.nan, value.units)
+            elif isinstance(value, str):
+                value = ""
+            else:
+                raise TypeError(f"Received unexpected type '{type(value)}' from parameter value")
+        return value
+
+    return wrapper
+
+
+def onset_warn_if_disabled(prop):
+    """Decorate parameter value setters to check if parameter is disabled."""
+
+    @wraps(prop)
+    def wrapper(self, value):
+        if not self.is_enabled:
+            # TODO (sjr) Need to include info about what the parameter is and which
+            #            surface owns it here. Should get that for free once I've
+            #            properly implemented a name property for Parameter class.
+            warnings.warn(f"Parameter is disabled, value setter has no effect.")
+        else:
+            return prop(self, value)
+
+    return wrapper
+
+
+class CheckEnabledParamDecorator(abc.ABCMeta):
+    """Decorator specific to :class:`.Parameter` for handling get / set of disabled parameters."""
+
+    def __init__(cls, name, bases, dct):
+        """Construct the decorator meta-class."""
+        super().__init__(name, bases, dct)
+        for attr_name, attr_value in dct.items():
+            if isinstance(attr_value, property) and attr_name == "value":
+                # Here we do some python magic to automatically wrap the value getter / setter
+                # of target class with the specific decorators. This will ensure that these
+                # decorator functions always get called in any derived class of target when
+                # the value property is called.
+                getter = onget_make_nan_if_disabled(attr_value.fget)
+                setter = onset_warn_if_disabled(attr_value.fset)
+                decorated_property = property(getter, setter, attr_value.fdel, attr_value.__doc__)
+                setattr(cls, attr_name, decorated_property)
+
+
 # TODO (sjr) Might need to make another derived class NumericParameter, and just have Parameter
 #            wrap the Cell. Then can have CatalogParameter / StrParameter for things like
 #            coatings, materials.
-class Parameter(abc.ABC):
+class Parameter(metaclass=CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
 
-    def __init__(self, TheCell):
+    def __init__(self, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         self.__TheCell = TheCell
+        self.__enabled = enabled
+
+    def __hash__(self):
+        """Hash value for the parameter, guaranteed to be unique for each instance."""
+        return id(self)
 
     def __str__(self):
         """Make a string representation of the parameter."""
-        # TODO (sjr) Improve this, include the name of the parameter
-        return f"{self.value:~P}"
+        special = " [DISABLED]" if not self.is_enabled else ""
+        return f"{self.name} : {self.value:~P}{special}"
 
     def __float__(self):
         """Convert the parameter value magnitude to a float."""
@@ -60,6 +120,60 @@ class Parameter(abc.ABC):
         self.value /= other
         return self
 
+    # TODO (sjr) Re-evaluate whether we want these comparator methods defined for Parameter. We cannot
+    #            implement a similar __eq__ method which compares self.value == other, as two objects
+    #            which compare equal *must* have the same hash value - this won't be the case for this
+    #            class as we want unique hash values for each Parameter instance to avoid issues. It may
+    #            just be better to remove these comparators and document to user that any parameter value
+    #            comparison should be done via getting the value property of the parameter.
+
+    def __lt__(self, other: Quantity | float | int) -> bool:
+        """Whether the value of this parameter is less than `other`."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        return self.value < other
+
+    def __le__(self, other: Quantity | float | int) -> bool:
+        """Whether the value of this parameter is less than or equal to `other`."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        return self.value <= other
+
+    def __gt__(self, other: Quantity | float | int) -> bool:
+        """Whether the value of this parameter is greater than `other`."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        return self.value > other
+
+    def __ge__(self, other: Quantity | float | int) -> bool:
+        """Whether the value of this parameter is greater than or equal to `other`."""
+        if hasattr(other, "value"):
+            other = other.value
+
+        return self.value >= other
+
+    @property
+    def is_enabled(self) -> bool:
+        """Whether the parameter is enabled.
+
+        This will be false for a parameter of a surface which is not used, such
+        as the radius parameter of a :class:`.CoordinateBreak` type surface.
+
+        Disabled parameters will always store ``NaN`` in the value magnitude, and
+        attempting to set the parameter value will result in a warning with no
+        other side-effects.
+        """
+        return self.__enabled
+
+    @property
+    def name(self) -> str:
+        """Name of the parameter."""
+        # TODO (sjr) Improve this, should also prepend with name of the owning surface
+        return str(self.TheCell.Header)
+
     @property
     @abc.abstractmethod
     def value(self) -> Quantity:
@@ -83,9 +197,9 @@ class Parameter(abc.ABC):
 class DimensionlessFloatParameter(Parameter):
     """Specialization of :class:`.Parameter` for a dimensionless floating-point parameter."""
 
-    def __init__(self, TheCell):
+    def __init__(self, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell)
+        super().__init__(TheCell, enabled=enabled)
 
     @property
     def value(self) -> Quantity:
@@ -106,9 +220,9 @@ class DimensionlessFloatParameter(Parameter):
 class LensQuantityParameter(Parameter):
     """Specialization of :class:`.Parameter` for a parameter with lens units."""
 
-    def __init__(self, TheCell):
+    def __init__(self, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell)
+        super().__init__(TheCell, enabled=enabled)
 
     @property
     def value(self) -> Quantity:

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum
+import math
 
 import numpy as np
 
@@ -38,7 +39,6 @@ class CoordinateBreakData(SurfaceData):
 
     def __init__(
         self,
-        tce: Quantity | float = 0.0,
         thickness: Quantity | float | str = 0.0,
         xdec: Quantity | float | str = 0.0,
         ydec: Quantity | float | str = 0.0,
@@ -55,8 +55,8 @@ class CoordinateBreakData(SurfaceData):
             conic=0,
             material="",
             mech_sdia=0,
-            radius=0,
-            tce=tce,
+            radius=math.inf,
+            tce=0,
             thickness=thickness,
         )
         object.__setattr__(self, "xdec", lens_quantity(xdec))
@@ -97,6 +97,7 @@ class CoordinateBreak(Surface):
                 "material",
                 "mech_sdia",
                 "radius",
+                "tce",
             ),
         )
 

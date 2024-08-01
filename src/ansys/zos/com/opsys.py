@@ -204,9 +204,18 @@ class SeqSystem(OpticalSystem):
 
         return wrap_surface(self.LDE.GetSurfaceAt(key), self)
 
+    def __delitem__(self, key: str | int):
+        """Remove a surface from the system by its LDE number, aliased name, or comment."""
+        self.remove_surface(self[key])
+
     def __iter__(self):
         """Enable iterable support via a generator over all surfaces."""
         for i in range(self.num_surfaces):
+            yield self[i]
+
+    def __reversed__(self):
+        """Enable iterable support via a generator over all surfaces in reverse order."""
+        for i in range(self.num_surfaces - 1, -1, -1):
             yield self[i]
 
     def __len__(self):
@@ -615,6 +624,21 @@ class SeqSystem(OpticalSystem):
 
     def remove_surface(self, surface: Surface | int) -> SurfaceData:
         """Remove a surface from the system.
+
+        .. hint::
+
+            You can also use the ``del`` statement on the system to remove a surface. For
+            example:
+
+            .. code:: python
+
+                del opsys[5]
+                # is equivalent to
+                opsys.remove_surface(5)
+
+                del opsys["rear"]
+                # is equivalent to
+                opsys.remove_surface(opsys["rear"])
 
         Parameters
         ----------

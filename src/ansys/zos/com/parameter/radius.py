@@ -7,15 +7,15 @@ from .base import DimensionlessFloatParameter, LensQuantityParameter
 class RadiusOfCurvParameter(LensQuantityParameter):
     """A radius of curvature type parameter."""
 
-    def __init__(self, TheCell):
+    def __init__(self, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell)
+        super().__init__(TheCell, enabled=enabled)
 
 
 # TODO (sjr) Define the available solve types for this class
 class ConicParameter(DimensionlessFloatParameter):
     """A conic constant type parameter."""
 
-    def __init__(self, TheCell):
+    def __init__(self, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell)
+        super().__init__(TheCell, enabled=enabled)

@@ -7,6 +7,6 @@ from .base import LensQuantityParameter
 class ThicknessParameter(LensQuantityParameter):
     """A surface thickness type parameter."""
 
-    def __init__(self, TheCell):
+    def __init__(self, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell)
+        super().__init__(TheCell, enabled=enabled)
