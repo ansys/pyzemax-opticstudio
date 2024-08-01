@@ -1,6 +1,7 @@
 """Aspheric surface types and associated logic."""
 
 from dataclasses import dataclass
+import math
 
 import numpy as np
 
@@ -31,28 +32,26 @@ class EvenAsphereData(SurfaceData):
         chip_zone: Quantity | float | str = 0.0,
         clear_sdia: Quantity | float | str = 0.0,
         coating: str = "",
-        comment: str = "",
         conic: Quantity | float = 0.0,
         material: str = "",
         mech_sdia: Quantity | float | str = 0.0,
-        radius: Quantity | float | str = 0.0,
+        radius: Quantity | float | str = math.inf,
         tce: Quantity | float = 0.0,
         thickness: Quantity | float | str = 0.0,
-        a1: Quantity | float = 0.0,
-        a2: Quantity | float = 0.0,
-        a3: Quantity | float = 0.0,
-        a4: Quantity | float = 0.0,
-        a5: Quantity | float = 0.0,
-        a6: Quantity | float = 0.0,
-        a7: Quantity | float = 0.0,
-        a8: Quantity | float = 0.0,
+        a1: Quantity | float | str = 0.0,
+        a2: Quantity | float | str = 0.0,
+        a3: Quantity | float | str = 0.0,
+        a4: Quantity | float | str = 0.0,
+        a5: Quantity | float | str = 0.0,
+        a6: Quantity | float | str = 0.0,
+        a7: Quantity | float | str = 0.0,
+        a8: Quantity | float | str = 0.0,
     ):
         """Construct the even aspheric surface data."""
         super().__init__(
             chip_zone,
             clear_sdia,
             coating,
-            comment,
             conic,
             material,
             mech_sdia,
@@ -251,28 +250,26 @@ class OddAsphereData(SurfaceData):
         chip_zone: Quantity | float | str = 0.0,
         clear_sdia: Quantity | float | str = 0.0,
         coating: str = "",
-        comment: str = "",
         conic: Quantity | float = 0.0,
         material: str = "",
         mech_sdia: Quantity | float | str = 0.0,
-        radius: Quantity | float | str = 0.0,
+        radius: Quantity | float | str = math.inf,
         tce: Quantity | float = 0.0,
         thickness: Quantity | float | str = 0.0,
-        a1: Quantity | float = 0.0,
-        a2: Quantity | float = 0.0,
-        a3: Quantity | float = 0.0,
-        a4: Quantity | float = 0.0,
-        a5: Quantity | float = 0.0,
-        a6: Quantity | float = 0.0,
-        a7: Quantity | float = 0.0,
-        a8: Quantity | float = 0.0,
+        a1: Quantity | float | str = 0.0,
+        a2: Quantity | float | str = 0.0,
+        a3: Quantity | float | str = 0.0,
+        a4: Quantity | float | str = 0.0,
+        a5: Quantity | float | str = 0.0,
+        a6: Quantity | float | str = 0.0,
+        a7: Quantity | float | str = 0.0,
+        a8: Quantity | float | str = 0.0,
     ):
         """Construct the odd aspheric surface data."""
         super().__init__(
             chip_zone,
             clear_sdia,
             coating,
-            comment,
             conic,
             material,
             mech_sdia,

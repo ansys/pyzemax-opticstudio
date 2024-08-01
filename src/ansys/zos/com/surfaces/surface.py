@@ -2,6 +2,7 @@
 
 import abc
 from dataclasses import dataclass, fields
+from functools import wraps
 import math
 import warnings
 import weakref
@@ -19,6 +20,40 @@ from ..utilities.misc import classproperty, get_key
 from ..utilities.units import dimensionless_quantity, lens_quantity
 
 
+def onget_warn_if_disabled(prop):
+    """Decorate surface parameter property getters to check if parameter is disabled."""
+
+    @wraps(prop)
+    def wrapper(self):
+        name = prop.__name__
+        if name in self._disabled_params:
+            warnings.warn(
+                f"Parameter '{name}' is disabled for {self.surf_type.name} surfaces, "
+                f"{type(self).__name__}.{name} will always return None."
+            )
+            return None
+        return prop(self)
+
+    return wrapper
+
+
+def onset_warn_if_disabled(prop):
+    """Decorate surface parameter property setters to check if parameter is disabled."""
+
+    @wraps(prop)
+    def wrapper(self, value):
+        name = prop.__name__
+        if name in self._disabled_params:
+            warnings.warn(
+                f"Parameter '{name}' is disabled for {self.surf_type.name} surfaces, "
+                f"setting {type(self).__name__}.{name} has no effect."
+            )
+        else:
+            return prop(self, value)
+
+    return wrapper
+
+
 @dataclass(init=False, frozen=True)
 class SurfaceData(abc.ABC):
     """Data common to all sequential surfaces."""
@@ -26,7 +61,6 @@ class SurfaceData(abc.ABC):
     chip_zone: Quantity = Quantity(0.0, "mm")
     clear_sdia: Quantity = Quantity(0.0, "mm")
     coating: str = ""
-    comment: str = ""
     conic: Quantity = Quantity(0.0)
     material: str = ""
     mech_sdia: Quantity = Quantity(0.0, "mm")
@@ -41,11 +75,10 @@ class SurfaceData(abc.ABC):
         chip_zone: Quantity | float | str = 0.0,
         clear_sdia: Quantity | float | str = 0.0,
         coating: str = "",
-        comment: str = "",
         conic: Quantity | float = 0.0,
         material: str = "",
         mech_sdia: Quantity | float | str = 0.0,
-        radius: Quantity | float | str = 0.0,
+        radius: Quantity | float | str = math.inf,
         tce: Quantity | float = 0.0,
         thickness: Quantity | float | str = 0.0,
     ):
@@ -55,7 +88,6 @@ class SurfaceData(abc.ABC):
         object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
         object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
         object.__setattr__(self, "coating", coating)
-        object.__setattr__(self, "comment", comment)
         object.__setattr__(self, "conic", dimensionless_quantity(conic))
         object.__setattr__(self, "material", material)
         object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
@@ -66,7 +98,6 @@ class SurfaceData(abc.ABC):
     def __str__(self) -> str:
         """Make a string representation of the surface data."""
         return f"""{self.surf_type.name}
-    Comment     : {self.comment}
     Radius      : {self.radius:~P}
     Thickness   : {self.thickness:~P}
     Material    : {self.material}
@@ -88,9 +119,11 @@ class Surface(abc.ABC):
 
     data_class_type = SurfaceData
 
-    def __init__(self, LDERow, opsys):
+    def __init__(self, LDERow, opsys, disable_params: tuple[str] = None):
         """Construct the surface from the underlying ``ILDERow`` object."""
         self.__LDERow = LDERow
+
+        self._disabled_params = disable_params if disable_params else ()
 
         self.__chip_zone = ChipZoneParameter(self.TheLDERow.ChipZoneCell)
         self.__clear_sdia = ClearSDIAParameter(self.TheLDERow.SemiDiameterCell)
@@ -120,24 +153,43 @@ class Surface(abc.ABC):
             special = ", STOP"
         elif self.is_image:
             special = ", IMAGE"
+        comment = ""
+        if self.comment:
+            comment = f' ("{self.comment}")'
 
-        return f"Surface {self.number}{special}: {str(self.getdata())}"
+        return f"Surface {self.number}{special}{comment}: {str(self.getdata())}"
+
+    def _warn_get_disabled_param(self, name):
+        warnings.warn(
+            f"Parameter '{name}' is disabled for {self.surf_type.name} surfaces, "
+            f"{type(self).__name__}.{name} will always return None."
+        )
+
+    def _warn_set_disabled_param(self, name):
+        warnings.warn(
+            f"Parameter '{name}' is disabled for {self.surf_type.name} surfaces, "
+            f"setting {type(self).__name__}.{name} has no effect."
+        )
 
     @property
+    @onget_warn_if_disabled
     def chip_zone(self) -> ChipZoneParameter:
         """Chip zone value."""
         return self.__chip_zone
 
     @chip_zone.setter
+    @onset_warn_if_disabled
     def chip_zone(self, value: float | Quantity | str):
         self.__chip_zone.value = value
 
     @property
+    @onget_warn_if_disabled
     def clear_sdia(self) -> ClearSDIAParameter:
         """Clear semi-diameter of the surface."""
         return self.__clear_sdia
 
     @clear_sdia.setter
+    @onset_warn_if_disabled
     def clear_sdia(self, value: float | Quantity | str):
         self.__clear_sdia.value = value
 
@@ -145,11 +197,13 @@ class Surface(abc.ABC):
     #            pre-filled available lists of options, rather than being an arbitrary string
 
     @property
+    @onget_warn_if_disabled
     def coating(self):
         """Coating applied to the surface."""
-        return str(self.TheLDERow.Comment)
+        return str(self.TheLDERow.Coating)
 
     @coating.setter
+    @onset_warn_if_disabled
     def coating(self, value: str):
         self.TheLDERow.Coating = str(value)
 
@@ -163,28 +217,30 @@ class Surface(abc.ABC):
         self.TheLDERow.Comment = str(value)
 
     @property
+    @onget_warn_if_disabled
     def conic(self) -> ConicParameter:
         """Conic constant value."""
         return self.__conic
 
     @conic.setter
+    @onset_warn_if_disabled
     def conic(self, value: float | Quantity):
         self.__conic.value = value
 
     @property
     def has_coating(self):
         """Whether a coating has been applied to the surface."""
-        return self.coating != ""
+        return self.coating is not None and self.coating != ""
 
     @property
     def has_material(self):
         """Whether a material has been applied to the surface."""
-        return self.material != ""
+        return self.material is not None and self.material != ""
 
     @property
     def is_flat(self):
         """Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`)."""
-        return math.isinf(self.radius)
+        return self.radius is None or math.isinf(self.radius)
 
     @property
     def is_ignored(self):
@@ -207,20 +263,24 @@ class Surface(abc.ABC):
         return bool(self.TheLDERow.IsStop)
 
     @property
+    @onget_warn_if_disabled
     def material(self):
         """Material applied to the surface."""
         return str(self.TheLDERow.Material)
 
     @material.setter
+    @onset_warn_if_disabled
     def material(self, value: str):
         self.TheLDERow.Material = str(value)
 
     @property
+    @onget_warn_if_disabled
     def mech_sdia(self) -> MechSDIAParameter:
         """Mechanical semi-diameter of the surface."""
         return self.__mech_sdia
 
     @mech_sdia.setter
+    @onset_warn_if_disabled
     def mech_sdia(self, value: float | Quantity | str):
         self.__mech_sdia.value = value
 
@@ -249,11 +309,13 @@ class Surface(abc.ABC):
         return int(self.TheLDERow.SurfaceNumber)
 
     @property
+    @onget_warn_if_disabled
     def radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the surface."""
         return self.__radius
 
     @radius.setter
+    @onset_warn_if_disabled
     def radius(self, value: float | Quantity | str):
         self.__radius.value = value
 
@@ -270,20 +332,24 @@ class Surface(abc.ABC):
         # return self.data_class_type.surf_type
 
     @property
+    @onget_warn_if_disabled
     def tce(self) -> TCEParameter:
         """TCE value."""
         return self.__tce
 
     @tce.setter
+    @onset_warn_if_disabled
     def tce(self, value: float):
         self.__tce.value = value
 
     @property
+    @onget_warn_if_disabled
     def thickness(self) -> ThicknessParameter:
         """Thickness of the surface."""
         return self.__thickness
 
     @thickness.setter
+    @onset_warn_if_disabled
     def thickness(self, value: float | Quantity | str):
         self.__thickness.value = value
 
@@ -431,6 +497,9 @@ class Surface(abc.ABC):
         """
         kwargs = {}
         for field in fields(self.data_class_type()):
+            if field.name in self._disabled_params:
+                continue
+
             member = getattr(self, field.name)
             if isinstance(member, Parameter):
                 kwargs[field.name] = member.value
@@ -456,6 +525,9 @@ class Surface(abc.ABC):
         """
         if data is not None:
             for field in fields(data):
+                if field.name in self._disabled_params:
+                    continue
+
                 if field.name in kwargs:
                     warnings.warn(
                         f"{field.name} given in both 'data' and 'kwargs', the entry of the "
