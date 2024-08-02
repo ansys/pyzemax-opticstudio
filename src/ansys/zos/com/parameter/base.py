@@ -4,6 +4,7 @@ import abc
 from functools import wraps
 import math
 import warnings
+import weakref
 
 from .. import Quantity
 from ..utilities.units import lens_quantity
@@ -66,8 +67,9 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
 class Parameter(metaclass=CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
 
-    def __init__(self, TheCell, enabled: bool = True):
+    def __init__(self, owning_surface, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
+        self._owner = weakref.ref(owning_surface)
         self.__TheCell = TheCell
         self.__enabled = enabled
 

@@ -1,19 +1,78 @@
 """Actions to perform on parameters of a system."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 import numbers
 from typing import Any
 
 import numpy as np
 
 from .. import Quantity
-from ..parameter.base import Parameter
+from ..parameter.base import NumericParameter, Parameter
 from ..utilities.units import to_quantity
+
+
+def cycle_param(
+    func: Callable[[str | Quantity], Any],
+    param: Parameter,
+    values: Iterable[str | Quantity],
+):
+    """Cycle through an iterable of `values`, setting `param` and calling `func` at each step.
+
+    .. hint::
+
+        If you want to scan over a range of values of a numeric parameter of a system, with
+        linearly-spaced steps, then you should instead use :func:`.scan_param`.
+
+        This function is more intended for parameters such as :class:`.MaterialParameter`,
+        whereby you can then cycle through a sequence of materials and run `func` with the
+        parameter set to each material in-turn.
+
+    The given `param` is set to each value in `values` in-turn, with the unary function `func`
+    being called on each iteration. This must be a function which takes a single argument (see
+    parameters block below for the type this should be) - this argument will be the value of
+    the parameter at each step.
+
+    The initial value for `param` will be restored on completion, including if an exception
+    is thrown during the scan.
+
+    Parameters
+    ----------
+    func : Callable[[str | Quantity], Any]
+        A unary function to call at each step. The type of the argument must correspond to
+        the type of the :attr:`.Parameter.value` of `param`.
+
+    param : :class:`.Parameter`
+        A parameter of the system to vary.
+
+    values : Iterable[str | Quantity]
+        The values to cycle through.
+
+    Returns
+    -------
+    results : list
+        A list of all the return values from the `func` calls.
+    """
+    if not isinstance(param, Parameter):
+        raise TypeError("param must be a Parameter object")
+    if not callable(func):
+        type_str = "Quantity" if isinstance(param, NumericParameter) else "str"
+        raise TypeError(f"func must be a unary function taking a {type_str} as an argument")
+
+    initial = param.value
+    results = []
+    try:
+        for x in values:
+            param.value = x
+            results.append(func(param.value))
+    finally:
+        param.value = initial
+
+    return results
 
 
 def scan_param(
     func: Callable[[Quantity], Any],
-    param: Parameter,
+    param: NumericParameter,
     a: float | Quantity | str,
     b: float | Quantity | str,
     num: int = 50,
@@ -34,7 +93,7 @@ def scan_param(
     func : Callable[[Quantity], Any]
         A unary function to call at each step, taking the value of the parameter as its sole argument.
 
-    param : :class:`.Parameter`
+    param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
     a : float | :class:`pint.Quantity` | str
@@ -57,8 +116,8 @@ def scan_param(
         raise TypeError("func must be a unary function taking a single Quantity as an argument")
     if not isinstance(num, numbers.Integral) or num < 1:
         raise ValueError("num must be a positive integer")
-    if not isinstance(param, Parameter):
-        raise TypeError("param must be a Parameter object")
+    if not isinstance(param, NumericParameter):
+        raise TypeError("param must be a NumericParameter object")
 
     initial = param.value
     a = to_quantity(a, param.value.u)
@@ -77,7 +136,7 @@ def scan_param(
 
 def scan_param_delta(
     func: Callable[[Quantity], Any],
-    param: Parameter,
+    param: NumericParameter,
     a: float | Quantity | str,
     b: float | Quantity | str = None,
     num: int = 51,
@@ -100,7 +159,7 @@ def scan_param_delta(
     func : Callable[[Quantity], Any]
         A unary function to call at each step, taking the value of the parameter as its sole argument.
 
-    param : :class:`.Parameter`
+    param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
     a : float | :class:`pint.Quantity` | str
@@ -124,8 +183,8 @@ def scan_param_delta(
         raise TypeError("func must be a unary function taking a single Quantity as an argument")
     if not isinstance(num, numbers.Integral) or num < 1:
         raise ValueError("num must be a positive integer")
-    if not isinstance(param, Parameter):
-        raise TypeError("param must be a Parameter object")
+    if not isinstance(param, NumericParameter):
+        raise TypeError("param must be a NumericParameter object")
 
     if b is None:  # do a symmetric scan
         b = a

@@ -93,14 +93,14 @@ class EvenAsphere(Surface):
         from .. import _SESSION
 
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceEvenAspheric(self.TheLDERow.SurfaceData)
-        self.__a1 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(2), 2)
-        self.__a2 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(4), 4)
-        self.__a3 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(6), 6)
-        self.__a4 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(8), 8)
-        self.__a5 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(10), 10)
-        self.__a6 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(12), 12)
-        self.__a7 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(14), 14)
-        self.__a8 = AsphereCoeffParameter(Data.NthEvenOrderTermCell(16), 16)
+        self.__a1 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(2), 2)
+        self.__a2 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(4), 4)
+        self.__a3 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(6), 6)
+        self.__a4 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(8), 8)
+        self.__a5 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(10), 10)
+        self.__a6 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(12), 12)
+        self.__a7 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(14), 14)
+        self.__a8 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(16), 16)
 
     @property
     def a1(self) -> AsphereCoeffParameter:
@@ -311,14 +311,14 @@ class OddAsphere(Surface):
         from .. import _SESSION
 
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceOddAsphere(self.TheLDERow.SurfaceData)
-        self.__a1 = AsphereCoeffParameter(Data.NthOrderTermCell(1), 1)
-        self.__a2 = AsphereCoeffParameter(Data.NthOrderTermCell(2), 2)
-        self.__a3 = AsphereCoeffParameter(Data.NthOrderTermCell(3), 3)
-        self.__a4 = AsphereCoeffParameter(Data.NthOrderTermCell(4), 4)
-        self.__a5 = AsphereCoeffParameter(Data.NthOrderTermCell(5), 5)
-        self.__a6 = AsphereCoeffParameter(Data.NthOrderTermCell(6), 6)
-        self.__a7 = AsphereCoeffParameter(Data.NthOrderTermCell(7), 7)
-        self.__a8 = AsphereCoeffParameter(Data.NthOrderTermCell(8), 8)
+        self.__a1 = AsphereCoeffParameter(self, Data.NthOrderTermCell(1), 1)
+        self.__a2 = AsphereCoeffParameter(self, Data.NthOrderTermCell(2), 2)
+        self.__a3 = AsphereCoeffParameter(self, Data.NthOrderTermCell(3), 3)
+        self.__a4 = AsphereCoeffParameter(self, Data.NthOrderTermCell(4), 4)
+        self.__a5 = AsphereCoeffParameter(self, Data.NthOrderTermCell(5), 5)
+        self.__a6 = AsphereCoeffParameter(self, Data.NthOrderTermCell(6), 6)
+        self.__a7 = AsphereCoeffParameter(self, Data.NthOrderTermCell(7), 7)
+        self.__a8 = AsphereCoeffParameter(self, Data.NthOrderTermCell(8), 8)
 
     @property
     def a1(self) -> AsphereCoeffParameter:

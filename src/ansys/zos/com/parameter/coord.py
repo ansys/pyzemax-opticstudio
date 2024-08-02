@@ -9,18 +9,18 @@ from .base import LensQuantityParameter, NumericParameter
 class DecenterParameter(LensQuantityParameter):
     """A decenter type parameter."""
 
-    def __init__(self, TheCell, enabled: bool = True):
+    def __init__(self, surf, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell, enabled=enabled)
+        super().__init__(surf, TheCell, enabled=enabled)
 
 
 # TODO (sjr) Define the available solve types for this class
 class TiltParameter(NumericParameter):
     """A tilt angle type parameter."""
 
-    def __init__(self, TheCell, enabled: bool = True):
+    def __init__(self, surf, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell, enabled=enabled)
+        super().__init__(surf, TheCell, enabled=enabled)
 
     @property
     def value(self) -> Quantity:

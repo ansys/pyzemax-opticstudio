@@ -13,6 +13,7 @@ from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.base import Parameter
 from ..parameter.coating import CoatingParameter
+from ..parameter.material import MaterialParameter
 from ..parameter.radius import ConicParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
@@ -106,24 +107,15 @@ class Surface(abc.ABC):
         self._disabled_params = disable_params if disable_params else ()
 
         dp = self._disabled_params
-        self.__chip_zone = ChipZoneParameter(
-            self.TheLDERow.ChipZoneCell, enabled="chip_zone" not in dp
-        )
-        self.__clear_sdia = ClearSDIAParameter(
-            self.TheLDERow.SemiDiameterCell, enabled="clear_sdia" not in dp
-        )
-        self.__coating = CoatingParameter(
-            self.TheLDERow.CoatingCell, self.TheLDERow.CoatingData, enabled="coating" not in dp
-        )
-        self.__conic = ConicParameter(self.TheLDERow.ConicCell, enabled="conic" not in dp)
-        self.__mech_sdia = MechSDIAParameter(
-            self.TheLDERow.MechanicalSemiDiameterCell, enabled="mech_sdia" not in dp
-        )
-        self.__radius = RadiusOfCurvParameter(self.TheLDERow.RadiusCell, enabled="radius" not in dp)
-        self.__tce = TCEParameter(self.TheLDERow.TCECell, enabled="tce" not in dp)
-        self.__thickness = ThicknessParameter(
-            self.TheLDERow.ThicknessCell, enabled="thickness" not in dp
-        )
+        self.__chip_zone = ChipZoneParameter(self, enabled="chip_zone" not in dp)
+        self.__clear_sdia = ClearSDIAParameter(self, enabled="clear_sdia" not in dp)
+        self.__coating = CoatingParameter(self, enabled="coating" not in dp)
+        self.__conic = ConicParameter(self, enabled="conic" not in dp)
+        self.__material = MaterialParameter(self, enabled="material" not in dp)
+        self.__mech_sdia = MechSDIAParameter(self, enabled="mech_sdia" not in dp)
+        self.__radius = RadiusOfCurvParameter(self, enabled="radius" not in dp)
+        self.__tce = TCEParameter(self, enabled="tce" not in dp)
+        self.__thickness = ThicknessParameter(self, enabled="thickness" not in dp)
 
         self.__opsys = weakref.ref(opsys)
 
@@ -180,9 +172,6 @@ class Surface(abc.ABC):
     @clear_sdia.setter
     def clear_sdia(self, value: float | Quantity | str):
         self.__clear_sdia.value = value
-
-    # TODO (sjr) Coating, and material, should probably be some specialized Parameter types with
-    #            pre-filled available lists of options, rather than being an arbitrary string
 
     @property
     def coating(self) -> CoatingParameter:
@@ -247,13 +236,13 @@ class Surface(abc.ABC):
         return bool(self.TheLDERow.IsStop)
 
     @property
-    def material(self):
+    def material(self) -> MaterialParameter:
         """Material applied to the surface."""
-        return str(self.TheLDERow.Material)
+        return self.__material
 
     @material.setter
     def material(self, value: str):
-        self.TheLDERow.Material = str(value)
+        self.__material.value = value
 
     @property
     def mech_sdia(self) -> MechSDIAParameter:
@@ -287,6 +276,11 @@ class Surface(abc.ABC):
     def number(self):
         """Number of the surface in the underlying Lens Data Editor."""
         return int(self.TheLDERow.SurfaceNumber)
+
+    @property
+    def opsys(self):
+        """The :class:`.SeqSystem` which owns this surface."""
+        return self.__opsys()
 
     @property
     def radius(self) -> RadiusOfCurvParameter:
@@ -402,7 +396,7 @@ class Surface(abc.ABC):
 
     def remove_material(self):
         """Remove the material applied to the surface."""
-        self.material = ""
+        self.material.clear()
 
     def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
         """Sag of the surface, as measured from the vertex along the local z-axis.

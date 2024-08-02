@@ -2,6 +2,7 @@
 
 import abc
 
+from .materials import MaterialCatalogs
 from .wavelength import SystemWavelengths
 
 
@@ -11,11 +12,20 @@ class SystemData(abc.ABC):
     def __init__(self, TheSystemData):
         """Construct from the underlying `SystemData`."""
         self.__TheData = TheSystemData
+        self.__materials = MaterialCatalogs(self.TheData.MaterialCatalogs)
         self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths)
 
     def __str__(self) -> str:
         """Make a string representation of the system explorer data."""
-        return "System Explorer Data:\n\n" + str(self.wavelengths)
+        s = "System Explorer Data:\n\n"
+        data = (self.material_catalogs, self.wavelengths)
+        s += "\n\n".join((str(d) for d in data))
+        return s
+
+    @property
+    def material_catalogs(self) -> MaterialCatalogs:
+        """Get the material catalogs object."""
+        return self.__materials
 
     @property
     def wavelengths(self) -> SystemWavelengths:

@@ -1,15 +1,17 @@
 """Coating parameter classes."""
 
+import difflib
+
 from .base import Parameter
 
 
 class CoatingParameter(Parameter):
     """A coating type parameter."""
 
-    def __init__(self, TheCell, TheCoatingData, enabled: bool = True):
+    def __init__(self, surf, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(TheCell, enabled)
-        self.__TheCoatingData = TheCoatingData
+        super().__init__(surf, surf.TheLDERow.CoatingCell, enabled)
+        self.__TheCoatingData = surf.TheLDERow.CoatingData
 
     def __bool__(self) -> bool:
         """Check if a coating has been applied."""
@@ -36,14 +38,21 @@ class CoatingParameter(Parameter):
 
     @value.setter
     def value(self, value: str):
-        if not self.value:
+        if not value:
             self.clear()
         else:
-            if value not in self.get_available():
-                raise ValueError(
-                    f"Coating name '{value}' is invalid. Use the method coating.get_available "
-                    "to see which coatings can be used, where coating is this parameter object."
-                )
+            available = self.get_available()
+            if value not in available:
+                msg = f"Coating name '{value}' is invalid."
+                if close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
+                    msg += " Did you mean "
+                    if len(close_matches) > 1:
+                        msg += "any of: "
+                    msg += " or ".join(f"'{match}'" for match in close_matches)
+                    msg += "?"
+                msg += "\n\nUse the method coating.get_available to see which coatings can be used."
+                raise ValueError(msg)
+
             self.TheCoatingData.Coating = str(value)
 
     def clear(self):
