@@ -9,40 +9,6 @@ from .. import Quantity
 from ..utilities.units import lens_quantity
 
 
-def onget_make_nan_if_disabled(prop):
-    """Decorate parameter value getters to check if parameter is disabled."""
-
-    @wraps(prop)
-    def wrapper(self):
-        value = prop(self)
-        if not self.is_enabled:
-            if isinstance(value, Quantity):
-                value = Quantity(math.nan, value.units)
-            elif isinstance(value, str):
-                value = ""
-            else:
-                raise TypeError(f"Received unexpected type '{type(value)}' from parameter value")
-        return value
-
-    return wrapper
-
-
-def onset_warn_if_disabled(prop):
-    """Decorate parameter value setters to check if parameter is disabled."""
-
-    @wraps(prop)
-    def wrapper(self, value):
-        if not self.is_enabled:
-            # TODO (sjr) Need to include info about what the parameter is and which
-            #            surface owns it here. Should get that for free once I've
-            #            properly implemented a name property for Parameter class.
-            warnings.warn(f"Parameter is disabled, value setter has no effect.")
-        else:
-            return prop(self, value)
-
-    return wrapper
-
-
 class CheckEnabledParamDecorator(abc.ABCMeta):
     """Decorator specific to :class:`.Parameter` for handling get / set of disabled parameters."""
 
@@ -55,15 +21,48 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
                 # of target class with the specific decorators. This will ensure that these
                 # decorator functions always get called in any derived class of target when
                 # the value property is called.
-                getter = onget_make_nan_if_disabled(attr_value.fget)
-                setter = onset_warn_if_disabled(attr_value.fset)
+                getter = cls.onget_invalidate_if_disabled(attr_value.fget)
+                setter = cls.onset_warn_if_disabled(attr_value.fset)
                 decorated_property = property(getter, setter, attr_value.fdel, attr_value.__doc__)
                 setattr(cls, attr_name, decorated_property)
 
+    @staticmethod
+    def onget_invalidate_if_disabled(prop):
+        """Decorate parameter value getters to check if parameter is disabled."""
 
-# TODO (sjr) Might need to make another derived class NumericParameter, and just have Parameter
-#            wrap the Cell. Then can have CatalogParameter / StrParameter for things like
-#            coatings, materials.
+        @wraps(prop)
+        def wrapper(param):
+            value = prop(param)
+            if not param.is_enabled:
+                if isinstance(value, Quantity):
+                    value = Quantity(math.nan, value.units)
+                elif isinstance(value, str):
+                    value = ""
+                else:
+                    raise TypeError(
+                        f"Received unexpected type '{type(value)}' from parameter value"
+                    )
+            return value
+
+        return wrapper
+
+    @staticmethod
+    def onset_warn_if_disabled(prop):
+        """Decorate parameter value setters to check if parameter is disabled."""
+
+        @wraps(prop)
+        def wrapper(param, value):
+            if not param.is_enabled:
+                # TODO (sjr) Need to include info about what the parameter is and which
+                #            surface owns it here. Should get that for free once I've
+                #            properly implemented a name property for Parameter class.
+                warnings.warn(f"Parameter is disabled, value setter has no effect.")
+            else:
+                return prop(param, value)
+
+        return wrapper
+
+
 class Parameter(metaclass=CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
 
@@ -79,7 +78,51 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
     def __str__(self):
         """Make a string representation of the parameter."""
         special = " [DISABLED]" if not self.is_enabled else ""
-        return f"{self.name} : {self.value:~P}{special}"
+        value = self.value
+        value_str = f"{value:~P}" if isinstance(value, Quantity) else str(value)
+        return f"{self.name} : {value_str}{special}"
+
+    @property
+    def is_enabled(self) -> bool:
+        """Whether the parameter is enabled.
+
+        This will be false for a parameter of a surface which is not used, such
+        as the radius parameter of a :class:`.CoordinateBreak` type surface.
+
+        Disabled parameters will always store ``NaN`` in the value magnitude, and
+        attempting to set the parameter value will result in a warning with no
+        other side-effects.
+        """
+        return self.__enabled
+
+    @property
+    def name(self) -> str:
+        """Name of the parameter."""
+        # TODO (sjr) Improve this, should also prepend with name of the owning surface
+        return str(self.TheCell.Header)
+
+    @property
+    @abc.abstractmethod
+    def value(self) -> Quantity | str:
+        """Get and set the value of the parameter."""
+        pass
+
+    @value.setter
+    @abc.abstractmethod
+    def value(self, value: Quantity | str):
+        pass
+
+    @property
+    def TheCell(self):
+        """The underlying editor cell object.
+
+        Type: ``ZOSAPI.Editors.IEditorCell``
+        """
+        return self.__TheCell
+
+
+class NumericParameter(Parameter):
+    """Abstract base class for a numeric parameter of an optical system."""
 
     def __float__(self):
         """Convert the parameter value magnitude to a float."""
@@ -155,51 +198,9 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
 
         return self.value >= other
 
-    @property
-    def is_enabled(self) -> bool:
-        """Whether the parameter is enabled.
 
-        This will be false for a parameter of a surface which is not used, such
-        as the radius parameter of a :class:`.CoordinateBreak` type surface.
-
-        Disabled parameters will always store ``NaN`` in the value magnitude, and
-        attempting to set the parameter value will result in a warning with no
-        other side-effects.
-        """
-        return self.__enabled
-
-    @property
-    def name(self) -> str:
-        """Name of the parameter."""
-        # TODO (sjr) Improve this, should also prepend with name of the owning surface
-        return str(self.TheCell.Header)
-
-    @property
-    @abc.abstractmethod
-    def value(self) -> Quantity:
-        """Get and set the :class:`pint.Quantity` representing the value."""
-        pass
-
-    @value.setter
-    @abc.abstractmethod
-    def value(self, value):
-        pass
-
-    @property
-    def TheCell(self):
-        """The underlying editor cell object.
-
-        Type: ``ZOSAPI.Editors.IEditorCell``
-        """
-        return self.__TheCell
-
-
-class DimensionlessFloatParameter(Parameter):
-    """Specialization of :class:`.Parameter` for a dimensionless floating-point parameter."""
-
-    def __init__(self, TheCell, enabled: bool = True):
-        """Construct from the underlying editor cell object."""
-        super().__init__(TheCell, enabled=enabled)
+class DimensionlessFloatParameter(NumericParameter):
+    """Specialization of :class:`.NumericParameter` for a dimensionless floating-point parameter."""
 
     @property
     def value(self) -> Quantity:
@@ -217,12 +218,8 @@ class DimensionlessFloatParameter(Parameter):
         self.TheCell.DoubleValue = float(value)
 
 
-class LensQuantityParameter(Parameter):
-    """Specialization of :class:`.Parameter` for a parameter with lens units."""
-
-    def __init__(self, TheCell, enabled: bool = True):
-        """Construct from the underlying editor cell object."""
-        super().__init__(TheCell, enabled=enabled)
+class LensQuantityParameter(NumericParameter):
+    """Specialization of :class:`.NumericParameter` for a parameter with lens units."""
 
     @property
     def value(self) -> Quantity:

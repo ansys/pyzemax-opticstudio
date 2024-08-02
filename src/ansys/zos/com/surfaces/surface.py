@@ -12,6 +12,7 @@ import numpy as np
 from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.base import Parameter
+from ..parameter.coating import CoatingParameter
 from ..parameter.radius import ConicParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
@@ -111,6 +112,9 @@ class Surface(abc.ABC):
         self.__clear_sdia = ClearSDIAParameter(
             self.TheLDERow.SemiDiameterCell, enabled="clear_sdia" not in dp
         )
+        self.__coating = CoatingParameter(
+            self.TheLDERow.CoatingCell, self.TheLDERow.CoatingData, enabled="coating" not in dp
+        )
         self.__conic = ConicParameter(self.TheLDERow.ConicCell, enabled="conic" not in dp)
         self.__mech_sdia = MechSDIAParameter(
             self.TheLDERow.MechanicalSemiDiameterCell, enabled="mech_sdia" not in dp
@@ -181,13 +185,13 @@ class Surface(abc.ABC):
     #            pre-filled available lists of options, rather than being an arbitrary string
 
     @property
-    def coating(self):
+    def coating(self) -> CoatingParameter:
         """Coating applied to the surface."""
-        return str(self.TheLDERow.Coating)
+        return self.__coating
 
     @coating.setter
     def coating(self, value: str):
-        self.TheLDERow.Coating = str(value)
+        self.__coating.value = value
 
     @property
     def comment(self):
@@ -210,17 +214,17 @@ class Surface(abc.ABC):
     @property
     def has_coating(self):
         """Whether a coating has been applied to the surface."""
-        return self.coating is not None and self.coating != ""
+        return bool(self.coating)
 
     @property
     def has_material(self):
         """Whether a material has been applied to the surface."""
-        return self.material is not None and self.material != ""
+        return bool(self.material)
 
     @property
     def is_flat(self):
         """Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`)."""
-        return self.radius is None or math.isinf(self.radius)
+        return not self.radius.is_enabled or math.isinf(self.radius)
 
     @property
     def is_ignored(self):
@@ -394,7 +398,7 @@ class Surface(abc.ABC):
 
     def remove_coating(self):
         """Remove the coating applied to the surface."""
-        self.coating = ""
+        self.coating.clear()
 
     def remove_material(self):
         """Remove the material applied to the surface."""

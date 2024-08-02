@@ -2,7 +2,7 @@
 
 from .. import Quantity
 from ..utilities.units import to_quantity
-from .base import LensQuantityParameter, Parameter
+from .base import LensQuantityParameter, NumericParameter
 
 
 # TODO (sjr) Define the available solve types for this class
@@ -15,7 +15,7 @@ class DecenterParameter(LensQuantityParameter):
 
 
 # TODO (sjr) Define the available solve types for this class
-class TiltParameter(Parameter):
+class TiltParameter(NumericParameter):
     """A tilt angle type parameter."""
 
     def __init__(self, TheCell, enabled: bool = True):

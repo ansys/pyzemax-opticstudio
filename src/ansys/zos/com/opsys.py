@@ -716,7 +716,10 @@ class SeqSystem(OpticalSystem):
             yield
         finally:
             for p, v in initial_param_values.items():
-                p.value = v
+                # Setting the value may force lens update, so only reset
+                # the parameters which were actually changed
+                if p.value != v:
+                    p.value = v
 
 
 # TODO (sjr) This is just barebones atm, obviously lots to do here but will wait until SeqSystem is

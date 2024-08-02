@@ -2,11 +2,11 @@
 
 from .. import Quantity
 from ..utilities.units import get_lens_units, to_quantity
-from .base import Parameter
+from .base import NumericParameter
 
 
 # TODO (sjr) Define the available solve types for this class
-class AsphereCoeffParameter(Parameter):
+class AsphereCoeffParameter(NumericParameter):
     """An aspheric surface coefficient type parameter."""
 
     def __init__(self, TheCell, radial_order: int, enabled: bool = True):
