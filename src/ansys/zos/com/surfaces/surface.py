@@ -18,6 +18,7 @@ from ..parameter.radius import ConicParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
+from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import classproperty, get_key
 from ..utilities.units import dimensionless_quantity, lens_quantity
 
@@ -322,6 +323,7 @@ class Surface(abc.ABC):
         self.__thickness.value = value
 
     @property
+    @raise_if_disconnected
     def TheLDERow(self):
         """The underlying LDE row object.
 

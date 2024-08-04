@@ -2,6 +2,7 @@
 
 import difflib
 
+from ..utilities.com import raise_if_disconnected
 from .base import Parameter
 
 
@@ -21,6 +22,7 @@ class CoatingParameter(Parameter):
     #            be quite tricky to wrap up neatly, so will leave to a later date.
 
     @property
+    @raise_if_disconnected
     def TheCoatingData(self):
         """The underlying surface coating data object.
 

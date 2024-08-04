@@ -4,6 +4,7 @@ import logging
 import warnings
 
 from ..enums.analyses import AnalysisType
+from ..utilities.com import raise_if_disconnected
 from ..utilities.data_mapping import get_result_column_mappings
 from .containers import DataGrid, DataSeries
 
@@ -32,6 +33,7 @@ class BaseOutput:
         return self.__analysis_type
 
     @property
+    @raise_if_disconnected
     def TheResults(self):
         """The underlying ZOS-API results object.
 

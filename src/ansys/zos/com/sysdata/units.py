@@ -1,6 +1,7 @@
 """System explorer units data classes."""
 
 from .. import Unit
+from ..utilities.com import raise_if_disconnected
 
 
 class SystemUnits:
@@ -58,6 +59,7 @@ class SystemUnits:
                 )
 
     @property
+    @raise_if_disconnected
     def TheUnits(self):
         """A reference to the underlying units data object.
 

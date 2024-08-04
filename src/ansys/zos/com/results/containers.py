@@ -6,6 +6,7 @@ import weakref
 
 import numpy as np
 
+from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import is_iterable
 
 logger = logging.getLogger(__name__)
@@ -60,6 +61,7 @@ class DataSeries:
         return self.y[:, key]
 
     @property
+    @raise_if_disconnected
     def TheSeries(self):
         """The underlying ZOS-API series data object.
 
@@ -285,6 +287,7 @@ class DataGrid:
         self.__output_ref = weakref.ref(output)
 
     @property
+    @raise_if_disconnected
     def TheGrid(self):
         """The underlying ZOS-API grid data object.
 

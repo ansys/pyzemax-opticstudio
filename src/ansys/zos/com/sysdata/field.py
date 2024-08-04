@@ -8,6 +8,7 @@ import warnings
 import numpy as np
 
 from ..enums.fields import FieldNormType, FieldType
+from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import get_key
 
 logger = logging.getLogger(__name__)
@@ -138,6 +139,7 @@ class Field:
         self.TheField.Y = float(value)
 
     @property
+    @raise_if_disconnected
     def TheField(self):
         """The underlying field object.
 
@@ -273,6 +275,7 @@ Normalization : {self.norm.name}"""
         return int(self.TheFields.NumberOfFields)
 
     @property
+    @raise_if_disconnected
     def TheFields(self):
         """A reference to the underlying `IFields` object.
 

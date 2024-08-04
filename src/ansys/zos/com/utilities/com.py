@@ -1,6 +1,6 @@
 """Helper functions for dealing with conversions to / from COM API types and objects."""
 
-from functools import reduce
+from functools import reduce, wraps
 from typing import Any
 
 from ..enums.analyses import AnalysisType
@@ -56,3 +56,19 @@ def getsettingnames(COM_settings):
     return tuple(
         m for m in dir(COM_settings) if m[0].isupper() and not callable(getattr(COM_settings, m))
     )
+
+
+def raise_if_disconnected(prop):
+    """Raise error when accessing ZOS-API type or object if connection is not open."""
+
+    @wraps(prop)
+    def wrapper(param):
+        from .. import _SESSION
+
+        if not _SESSION.active and not _SESSION.attempting_connection:
+            raise RuntimeError(
+                "Not connected to ZOS-API! Cannot access any ZOS-API types or objects."
+            )
+        return prop(param)
+
+    return wrapper

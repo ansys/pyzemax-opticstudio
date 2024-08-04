@@ -19,6 +19,7 @@ from .surfaces.tools import wrap_surface
 from .sysdata import NsqSystemData, SeqSystemData
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
+from .utilities.com import raise_if_disconnected
 from .utilities.misc import get_key
 
 logger = logging.getLogger(__name__)
@@ -83,6 +84,7 @@ class OpticalSystem(abc.ABC):
         pass
 
     @property
+    @raise_if_disconnected
     def TheSystem(self):
         """A reference to the underlying `IOpticalSystem` object.
 
@@ -317,6 +319,7 @@ class SeqSystem(OpticalSystem):
         return self.__sysdata
 
     @property
+    @raise_if_disconnected
     def LDE(self):
         """The underlying Lens Data Editor object.
 
@@ -744,6 +747,7 @@ class NsqSystem(OpticalSystem):
         return self.__sysdata
 
     @property
+    @raise_if_disconnected
     def NCE(self):
         """The underlying Non-Sequential Component Editor object.
 

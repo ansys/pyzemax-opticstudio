@@ -8,6 +8,7 @@ import warnings
 import numpy as np
 
 from .. import Quantity
+from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import get_key
 from ..utilities.units import to_quantity
 
@@ -67,6 +68,7 @@ class Wavelength:
         self.TheWavelength.Weight = float(value)
 
     @property
+    @raise_if_disconnected
     def TheWavelength(self):
         """The underlying wavelength object.
 
@@ -152,6 +154,7 @@ class SystemWavelengths:
         return next((wave for wave in self if wave.is_primary))
 
     @property
+    @raise_if_disconnected
     def TheWavelengths(self):
         """A reference to the underlying `IWavelengths` object.
 

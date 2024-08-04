@@ -105,6 +105,7 @@ class Analysis:
         return self.__analysis_type
 
     @property
+    @com.raise_if_disconnected
     def TheAnalysis(self):
         """The underlying ZOS-API analysis object.
 
@@ -113,6 +114,7 @@ class Analysis:
         return self.__TheAnalysis
 
     @property
+    @com.raise_if_disconnected
     def TheSettings(self):
         """The underlying ZOS-API analysis settings object.
 

@@ -6,6 +6,7 @@ import time
 
 from .analyses import NscAnalyses, SeqAnalyses
 from .opsys import make_optical_system
+from .utilities.com import raise_if_disconnected
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +103,7 @@ class ZOS:
         return self.__opsys
 
     @property
+    @raise_if_disconnected
     def TheApplication(self):
         """A reference to the underlying application object.
 

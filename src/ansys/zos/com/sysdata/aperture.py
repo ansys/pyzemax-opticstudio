@@ -2,6 +2,7 @@
 
 from .. import Quantity
 from ..enums.apertures import ApodizationType, SystemApertureType
+from ..utilities.com import raise_if_disconnected
 from ..utilities.units import lens_quantity
 
 
@@ -93,6 +94,7 @@ class SystemAperture:
         self.TheAperture.ApertureValue = float(lens_quantity(value).m)
 
     @property
+    @raise_if_disconnected
     def TheAperture(self):
         """A reference to the underlying aperture data object.
 

@@ -2,6 +2,7 @@
 
 import abc
 
+from ..utilities.com import raise_if_disconnected
 from .materials import MaterialCatalogs
 from .wavelength import SystemWavelengths
 
@@ -33,6 +34,7 @@ class SystemData(abc.ABC):
         return self.__wavelengths
 
     @property
+    @raise_if_disconnected
     def TheData(self):
         """The underlying system data object.
 

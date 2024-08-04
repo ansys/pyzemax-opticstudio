@@ -7,6 +7,7 @@ import warnings
 import weakref
 
 from .. import Quantity
+from ..utilities.com import raise_if_disconnected
 from ..utilities.units import lens_quantity
 
 
@@ -115,6 +116,7 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
         pass
 
     @property
+    @raise_if_disconnected
     def TheCell(self):
         """The underlying editor cell object.
 

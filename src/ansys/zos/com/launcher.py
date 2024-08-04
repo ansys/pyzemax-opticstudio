@@ -29,12 +29,12 @@ def launch_zos(dll_path: str = None, load: str = None):
 
     Parameters
     ----------
-    dll_path : (str | None)
+    dll_path : str | None
         An optional override path to use for loading the necessary API DLLs. If not
         given then these DLLs will be loaded from the users' Zemax Data root directory.
         This path must be an absolute path.
 
-    load : (str | None)
+    load : str | None
         An optional path to a lens file (``.zmx``) to load immediately after opening the
         application. If the root directory of this path is "Samples", then the corresponding
         file will be automatically loaded from your Zemax/Samples directory.
@@ -69,7 +69,7 @@ def launch_zos(dll_path: str = None, load: str = None):
     return zos
 
 
-def link_zos(dll_path: str = None, instance_id: int = None):
+def link_zos(dll_path: str = None, load: str = None, instance_id: int = None):
     """Connect to a running Ansys Zemax OpticStudio instance on the local machine.
 
     This function will first establish a connection to the ZOS-API, loading the relevant
@@ -98,6 +98,11 @@ def link_zos(dll_path: str = None, instance_id: int = None):
         given then these DLLs will be loaded from the users' Zemax Data root directory.
         This path must be an absolute path.
 
+    load : str | None
+        An optional path to a lens file (``.zmx``) to load immediately after connecting to the
+        application. If the root directory of this path is "Samples", then the corresponding
+        file will be automatically loaded from your Zemax/Samples directory.
+
     instance_id : int | None
         Optional OpticStudio instance number to connect to. Defaults to `None` such that
         a connection will attempt to be established with any available instance.
@@ -122,6 +127,13 @@ def link_zos(dll_path: str = None, instance_id: int = None):
         )
 
     zos = _SESSION.open(is_standalone=False, dll_path=dll_path, instance_id=instance_id)
+    if load:
+        parts = Path(load).parts
+        if parts[0] == "Samples":
+            zos.load_sample(str(Path(*parts[1:])))
+        else:
+            zos.load(load)
+
     return zos
 
 

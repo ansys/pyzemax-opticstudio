@@ -4,6 +4,7 @@ import logging
 import numbers
 import weakref
 
+from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import get_key
 
 logger = logging.getLogger(__name__)
@@ -156,6 +157,7 @@ class MaterialCatalogs:
         )
 
     @property
+    @raise_if_disconnected
     def TheMaterialCatalogs(self):
         """A reference to the underlying material catalogs data object.
 
