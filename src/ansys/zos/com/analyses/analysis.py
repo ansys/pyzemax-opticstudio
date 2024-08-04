@@ -3,7 +3,6 @@
 from contextlib import contextmanager
 import logging
 import os
-import time
 from typing import Iterable
 import warnings
 
@@ -13,6 +12,7 @@ from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..utilities import com
+from ..utilities.misc import timed_op
 
 logger = logging.getLogger(__name__)
 
@@ -340,14 +340,17 @@ class Analysis:
         out : :class:`.Output`
             An object containing the results from the analysis execution.
         """
+        from .. import _SESSION
+
         with self.temp_settings(lock=True, **kwargs):
             logger.info("Running a %s analysis.", self.analysis_type.name)
             # TODO (sjr) Add some pretty-printing for settings
             logger.debug("With the following settings: %s", self.settings())
-            start = time.time()
-            self.TheAnalysis.ApplyAndWaitForCompletion()
-            end = time.time()
-            logger.info("Analysis completed in %.3f s", end - start)
+
+            dur, status = timed_op(lambda: self.TheAnalysis.ApplyAndWaitForCompletion())
+            if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
+                raise RuntimeError(f"Analysis execution failed with message: {status.Text}")
+            logger.info(f"{self.analysis_type.name} analysis completed in {dur:.3f~#P}")
 
         TheResults = self.TheAnalysis.GetResults()
         if TheResults.NumberOfMessages:

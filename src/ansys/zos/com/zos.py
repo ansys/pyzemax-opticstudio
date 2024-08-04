@@ -2,11 +2,11 @@
 
 import logging
 import os
-import time
 
 from .analyses import NscAnalyses, SeqAnalyses
 from .opsys import make_optical_system
 from .utilities.com import raise_if_disconnected
+from .utilities.misc import timed_op
 
 logger = logging.getLogger(__name__)
 
@@ -25,12 +25,11 @@ class ZOS:
 
         if _SESSION.connection_type == _ZOSConnectionType.Standalone:
             logger.info("Launching a new OpticStudio application instance.")
-            start = time.time()
-            self.__TheApplication = _SESSION.TheConnection.CreateNewApplication()
-            end = time.time()
+            dur, self.__TheApplication = timed_op(
+                lambda: _SESSION.TheConnection.CreateNewApplication()
+            )
             logger.info(
-                "Successfully launched a new OpticStudio application instance in %.3f s",
-                end - start,
+                f"Successfully launched new OpticStudio application instance in {dur:.3f~#P}"
             )
         elif _SESSION.connection_type == _ZOSConnectionType.Interactive:
             zemax_id = 0 if not instance_id else int(instance_id)
@@ -159,8 +158,11 @@ class ZOS:
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
         prev_mode = int(self.optical_system.TheSystem.Mode)
-        if not self.optical_system.TheSystem.LoadFile(filename, False):
+        logger.info("Loading the lens file: %s", filename)
+        dur, success = timed_op(lambda: self.optical_system.TheSystem.LoadFile(filename, False))
+        if not success:
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
+        logger.info(f"Lens file loaded in {dur:.3f~#P}")
 
         if int(self.optical_system.TheSystem.Mode) != prev_mode:
             self.__opsys = make_optical_system(self.optical_system.TheSystem)

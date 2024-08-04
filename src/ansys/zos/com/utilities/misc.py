@@ -1,7 +1,10 @@
 """Miscellaneous utility functions and classes."""
 
 from collections.abc import Callable
+import time
 from typing import Any
+
+from .. import Quantity
 
 
 class classproperty(property):
@@ -59,3 +62,29 @@ def is_iterable(obj):
         return False
     else:
         return not isinstance(obj, str)
+
+
+def timed_op(func: Callable, **kwargs) -> tuple[Quantity, Any]:
+    """Call a function and return how long it took to execute in seconds.
+
+    Parameters
+    ----------
+    func : Callable
+        A function to execute and time.
+
+    kwargs : Keyword Arguments
+        Optional keyword arguments to forward to `func`.
+
+    Returns
+    -------
+    timed_result : tuple[:class:`pint.Quantity`, Any]
+        The time, in seconds, to execute `func`, and the return value of this function call.
+    """
+    if not callable(func):
+        raise TypeError("func must be a callable object")
+
+    start = time.time()
+    result = func(**kwargs)
+    end = time.time()
+
+    return Quantity(end - start, "s"), result

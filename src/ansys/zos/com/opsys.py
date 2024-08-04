@@ -20,7 +20,7 @@ from .sysdata import NsqSystemData, SeqSystemData
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
 from .utilities.com import raise_if_disconnected
-from .utilities.misc import get_key
+from .utilities.misc import get_key, timed_op
 
 logger = logging.getLogger(__name__)
 
@@ -131,9 +131,14 @@ class OpticalSystem(abc.ABC):
             to. If not specified then the current :attr:`.OpticalSystem.filepath` will be used.
         """
         if filename:
-            self.TheSystem.SaveAs(os.path.normpath(os.path.abspath(filename)))
+            func = lambda: self.TheSystem.SaveAs(os.path.normpath(os.path.abspath(filename)))
         else:
-            self.TheSystem.Save()
+            filename = self.filepath
+            func = lambda: self.TheSystem.Save()
+
+        logger.info("Saving the system to the file: %s", filename)
+        dur, _ = timed_op(func)
+        logger.info(f"Save completed in {dur:.3f~#P}")
 
 
 class SeqSystem(OpticalSystem):
@@ -721,7 +726,8 @@ class SeqSystem(OpticalSystem):
             for p, v in initial_param_values.items():
                 # Setting the value may force lens update, so only reset
                 # the parameters which were actually changed
-                if p.value != v:
+                if p.is_enabled and p.value != v:
+                    logger.debug("Resetting parameter %s to original value %s", p, v)
                     p.value = v
 
 
