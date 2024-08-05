@@ -39,7 +39,7 @@ def get_lens_units(opsys=None) -> Unit:
     ----------
     opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
         The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.optical_system`.
+        to the primary system as given by :attr:`.ZOS.primary_system`.
 
     Returns
     -------
@@ -49,7 +49,7 @@ def get_lens_units(opsys=None) -> Unit:
     from .. import _SESSION
 
     if opsys is None:
-        opsys = _SESSION.zos.optical_system
+        opsys = _SESSION.zos.primary_system
 
     return opsys.lens_units
 
@@ -64,7 +64,7 @@ def lens_quantity(value: Quantity | numbers.Number | str, opsys=None) -> Quantit
 
     opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
         The optical system to open the analysis on. If not given then this will default
-        to the primary system as given by :attr:`.ZOS.optical_system`.
+        to the primary system as given by :attr:`.ZOS.primary_system`.
 
     Returns
     -------

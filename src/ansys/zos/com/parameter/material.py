@@ -23,7 +23,7 @@ class MaterialParameter(Parameter):
         """Get the :class:`.MaterialCatalog` which owns the current material value."""
         if not self.value:
             return None
-        return self._owner().opsys.system_data.material_catalogs.find_catalog(
+        return self.owner.opsys.system_data.material_catalogs.find_catalog(
             self.value, active_only=True
         )
 
@@ -44,7 +44,7 @@ class MaterialParameter(Parameter):
             if value not in available:
                 from ..opsys import OpticalSystem
 
-                opsys: OpticalSystem = self._owner().opsys
+                opsys: OpticalSystem = self.owner.opsys
 
                 msg = f"Material name '{value}' is invalid."
                 if cat := opsys.system_data.material_catalogs.find_catalog(value):
@@ -85,10 +85,8 @@ class MaterialParameter(Parameter):
             The names of all available materials.
         """
         from ..opsys import OpticalSystem
-        from ..surfaces.surface import Surface
 
-        surf: Surface = self._owner()
-        opsys: OpticalSystem = surf.opsys
+        opsys: OpticalSystem = self.owner.opsys
 
         active_cats = opsys.system_data.material_catalogs.active
         return tuple(chain.from_iterable(active_cats.values()))

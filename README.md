@@ -146,12 +146,12 @@ zos.load_sample("Sequential/Objectives/Doublet.zmx")
 
 ### Accessing the optical system
 
-An instance of a class wrapping the optical system is accessed via the `ZOS.optical_system` property. This will
+An instance of a class wrapping the optical system is accessed via the `ZOS.primary_system` property. This will
 return a `SeqSystem` object if the system is in sequential mode, or a `NsqSystem` object if it is in non-sequential
 mode.
 
 ```python
-opsys = zos.optical_system
+opsys = zos.primary_system
 
 # This class has string representation support, so the below can be used to
 # get a convenient, compact report on all the surface data:

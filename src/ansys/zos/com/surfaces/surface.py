@@ -18,7 +18,7 @@ from ..parameter.radius import ConicParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import classproperty, get_key
 from ..utilities.units import dimensionless_quantity, lens_quantity
 
@@ -142,6 +142,9 @@ class Surface(abc.ABC):
         if self.comment:
             comment = f' ("{self.comment}")'
 
+        # TODO (sjr) Add self.opsys.name to this string to identify which system owns this surface,
+        #            *but* only do that if this wasn't called from opsys.__str__ as it would be too
+        #            verbose otherwise. May need to use inspect module for handling this.
         return f"Surface {self.number}{special}{comment}: {str(self.getdata())}"
 
     def _warn_get_disabled_param(self, name):
@@ -262,14 +265,8 @@ class Surface(abc.ABC):
         no alias has been defined, then it will be ``"S<n>"`` where ``n`` is the surface
         number as given by :attr:`.Surface.number`.
         """
-        from ..opsys import SeqSystem
-
-        owner: SeqSystem = self.__opsys()
-        if owner is None:
-            raise RuntimeError()
-
         return (
-            get_key(owner._aliases, lambda surf: surf is self or surf.number == self.number)
+            get_key(self.opsys._aliases, lambda surf: surf is self or surf.number == self.number)
             or f"S{self.number}"
         )
 
@@ -279,6 +276,7 @@ class Surface(abc.ABC):
         return int(self.TheLDERow.SurfaceNumber)
 
     @property
+    @raise_if_owner_destroyed("system", "surface")
     def opsys(self):
         """The :class:`.SeqSystem` which owns this surface."""
         return self.__opsys()
@@ -418,12 +416,13 @@ class Surface(abc.ABC):
         z : :class:`pint.Quantity`
             The sag value(s) as a quantity in lens units.
         """
-        x = lens_quantity(x).m
-        y = lens_quantity(y).m
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
         r2 = x**2 + y**2
         R = float(self.radius)
         k = float(self.conic)
-        return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))))
+        return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))), opsys=opsys)
 
     def sag_map(self, nx: int, ny: int) -> Quantity:
         """Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.

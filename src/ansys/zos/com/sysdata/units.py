@@ -1,6 +1,6 @@
 """System explorer units data classes."""
 
-from .. import Unit
+from .. import Unit, ureg
 from ..utilities.com import raise_if_disconnected
 
 
@@ -44,13 +44,13 @@ class SystemUnits:
         ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSystemUnits
         # TODO (sjr) Do we need to run the Scale Lens tool after setting this?
         match value:
-            case Unit("mm"):
+            case ureg.mm:
                 self.TheUnits.LensUnits = ZSU.Millimeters
-            case Unit("cm"):
+            case ureg.cm:
                 self.TheUnits.LensUnits = ZSU.Centimeters
-            case Unit("in"):
+            case ureg.inch:
                 self.TheUnits.LensUnits = ZSU.Inches
-            case Unit("m"):
+            case ureg.m:
                 self.TheUnits.LensUnits = ZSU.Meters
             case _:
                 raise ValueError(

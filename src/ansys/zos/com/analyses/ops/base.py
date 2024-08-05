@@ -41,7 +41,7 @@ class Analyses:
 
         opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
             The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.optical_system`.
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
 
         Returns
         -------
@@ -69,7 +69,7 @@ class Analyses:
 
         opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
             The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.optical_system`.
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
 
         kwargs : Keyword Arguments
             Settings to pass to the analysis before execution.
@@ -85,7 +85,7 @@ class Analyses:
 
         .. code:: python
 
-            opsys = zos.optical_system
+            opsys = zos.primary_system
             on_ax_fld = opsys.get_field(lambda f: f.x == 0 and f.y == 0)
             assert on_ax_fld is not None
 

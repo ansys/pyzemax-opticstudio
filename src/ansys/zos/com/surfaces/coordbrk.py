@@ -196,6 +196,7 @@ class CoordinateBreak(Surface):
         z : :class:`pint.Quantity`
             The sag value(s) as a quantity in lens units. These will always be zero for this surface type.
         """
-        x = lens_quantity(x).m
-        y = lens_quantity(y).m
-        return lens_quantity(0.0 * (x + y))
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
+        return lens_quantity(0.0 * (x + y), opsys=opsys)

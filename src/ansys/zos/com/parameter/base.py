@@ -7,7 +7,7 @@ import warnings
 import weakref
 
 from .. import Quantity
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.units import lens_quantity
 
 
@@ -70,7 +70,7 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
 
     def __init__(self, owning_surface, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        self._owner = weakref.ref(owning_surface)
+        self.__owner = weakref.ref(owning_surface)
         self.__TheCell = TheCell
         self.__enabled = enabled
 
@@ -103,6 +103,13 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
         """Name of the parameter."""
         # TODO (sjr) Improve this, should also prepend with name of the owning surface
         return str(self.TheCell.Header)
+
+    # TODO (sjr) Update docstrings to include auto-link to NSC object base class once implemented
+    @property
+    @raise_if_owner_destroyed("surface", "parameter")
+    def owner(self):
+        """The :class:`.Surface` or NSC object which owns this parameter."""
+        return self.__owner()
 
     @property
     @abc.abstractmethod
@@ -228,8 +235,8 @@ class LensQuantityParameter(NumericParameter):
     @property
     def value(self) -> Quantity:
         """Get and set the :class:`pint.Quantity` representing the value."""
-        return lens_quantity(float(self.TheCell.DoubleValue))
+        return lens_quantity(float(self.TheCell.DoubleValue), opsys=self.owner.opsys)
 
     @value.setter
     def value(self, value: float | Quantity | str):
-        self.TheCell.DoubleValue = float(lens_quantity(value).m)
+        self.TheCell.DoubleValue = float(lens_quantity(value, opsys=self.owner.opsys).m)

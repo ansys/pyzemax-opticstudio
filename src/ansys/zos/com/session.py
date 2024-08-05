@@ -10,6 +10,7 @@ import winreg
 
 import clr
 
+from . import Quantity
 from .utilities.com import raise_if_disconnected
 from .zos import ZOS
 
@@ -164,8 +165,8 @@ class _ZOSSession:
             self.__conn_type = (
                 _ZOSConnectionType.Standalone if is_standalone else _ZOSConnectionType.Interactive
             )
-            end = time.time()
-            logger.info("Successfully connected to ZOS-API in %.3f s", end - start)
+            dur = Quantity(time.time() - start, "s")
+            logger.info(f"Successfully connected to ZOS-API in {dur:.3f~#P}")
 
             self.__load_defined_types(zosapi_interfaces_path)
 

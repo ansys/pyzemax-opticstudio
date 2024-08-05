@@ -5,6 +5,7 @@ import logging
 import os
 from typing import Iterable
 import warnings
+import weakref
 
 from ..enums.analyses import AnalysisType
 from ..results import Solution, make_output
@@ -72,16 +73,17 @@ class Analysis:
         if opsys:  # Use a specified optical system
             if not isinstance(opsys, OpticalSystem):
                 raise TypeError("Expected opsys argument to be of type OpticalSystem.")
-            TheSystem = opsys.TheSystem
         else:  # Default to the primary system
-            TheSystem = _SESSION.zos.optical_system.TheSystem
-        self.__TheAnalysis = TheSystem.Analyses.New_Analysis_SettingsFirst(COM_idm)
+            opsys = _SESSION.zos.primary_system
+        self.__TheAnalysis = opsys.TheSystem.Analyses.New_Analysis_SettingsFirst(COM_idm)
 
         # and also the COM interface type
         self.__TheSettings = com.getsettingsinterface(self.analysis_type)(
             self.TheAnalysis.GetSettings()
         )
         self.__COM_setting_names = com.getsettingnames(self.TheSettings)
+
+        self.__opsys = weakref.ref(opsys)
 
         self.__locked_settings = set()
         self.__is_valid = True
@@ -105,6 +107,31 @@ class Analysis:
         return self.__analysis_type
 
     @property
+    def locked_settings(self):
+        """Names of the settings which are currently locked."""
+        return self.__locked_settings.copy()
+
+    @property
+    @com.raise_if_owner_destroyed("system", "analysis")
+    def opsys(self):
+        """The :class:`.OpticalSystem` associated with this analysis."""
+        return self.__opsys()
+
+    @property
+    def settings_aliases(self):
+        """Dict of aliases for setting names."""
+        return self._setting_aliases.copy()
+
+    @property
+    def solution(self):
+        """The :class:`.Solution` object associated with the analysis.
+
+        If not ``None``, then any calls to :meth:`.Analysis.run` on this analysis
+        will result in the returned output being appended to the solution.
+        """
+        return self.__solution
+
+    @property
     @com.raise_if_disconnected
     def TheAnalysis(self):
         """The underlying ZOS-API analysis object.
@@ -121,25 +148,6 @@ class Analysis:
         Type: Derivative of base ``ZOSAPI.Analysis.Settings.IAS_``
         """
         return self.__TheSettings
-
-    @property
-    def locked_settings(self):
-        """Names of the settings which are currently locked."""
-        return self.__locked_settings.copy()
-
-    @property
-    def settings_aliases(self):
-        """Dict of aliases for setting names."""
-        return self._setting_aliases.copy()
-
-    @property
-    def solution(self):
-        """The :class:`.Solution` object associated with the analysis.
-
-        If not ``None``, then any calls to :meth:`.Analysis.run` on this analysis
-        will result in the returned output being appended to the solution.
-        """
-        return self.__solution
 
     def __update_settings(self, cfg_file: str, **kwargs):
         def _validate_name(com_name: str):
@@ -342,21 +350,39 @@ class Analysis:
         """
         from .. import _SESSION
 
+        opsys_name = self.opsys.name
         with self.temp_settings(lock=True, **kwargs):
-            logger.info("Running a %s analysis.", self.analysis_type.name)
+            logger.info("Running a %s analysis on system '%s'", self.analysis_type.name, opsys_name)
             # TODO (sjr) Add some pretty-printing for settings
             logger.debug("With the following settings: %s", self.settings())
 
             dur, status = timed_op(lambda: self.TheAnalysis.ApplyAndWaitForCompletion())
             if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
-                raise RuntimeError(f"Analysis execution failed with message: {status.Text}")
-            logger.info(f"{self.analysis_type.name} analysis completed in {dur:.3f~#P}")
+                raise RuntimeError(
+                    f"Execution of {self.analysis_type.name} analysis, on system '{opsys_name}', "
+                    f"failed with message: {status.Text}"
+                )
+            logger.info(
+                f"{self.analysis_type.name} analysis on system '{opsys_name}' completed in {dur:.3f~#P}"
+            )
 
         TheResults = self.TheAnalysis.GetResults()
-        if TheResults.NumberOfMessages:
-            logger.error("Analysis execution resulted in the following messages:")
-            for msg in TheResults.Messages:
-                logger.error(msg.Text)
+        if n_msg := TheResults.NumberOfMessages:
+            messages = TheResults.Messages
+            if n_msg == 1:
+                logger.error(
+                    "%s analysis execution, on system '%s', resulted in the message:\n\t%s",
+                    self.analysis_type.name,
+                    opsys_name,
+                    messages[0].Text,
+                )
+            else:
+                logger.error(
+                    "%s analysis execution, on system '%s', resulted in the following messages:\n%s",
+                    self.analysis_type.name,
+                    opsys_name,
+                    "\t\n".join(f"{i + 1}. {msg.Text}" for i, msg in messages),
+                )
 
         output = make_output(TheResults, self.analysis_type, key, label)
         if self.__solution:

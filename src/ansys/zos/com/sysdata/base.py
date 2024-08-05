@@ -1,8 +1,9 @@
 """Common system explorer data wrappers."""
 
 import abc
+import weakref
 
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from .materials import MaterialCatalogs
 from .wavelength import SystemWavelengths
 
@@ -10,11 +11,13 @@ from .wavelength import SystemWavelengths
 class SystemData(abc.ABC):
     """Base class for wrapped system explorer data."""
 
-    def __init__(self, TheSystemData):
+    def __init__(self, TheSystemData, opsys):
         """Construct from the underlying `SystemData`."""
         self.__TheData = TheSystemData
         self.__materials = MaterialCatalogs(self.TheData.MaterialCatalogs)
         self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths)
+
+        self.__opsys = weakref.ref(opsys)
 
     def __str__(self) -> str:
         """Make a string representation of the system explorer data."""
@@ -27,6 +30,12 @@ class SystemData(abc.ABC):
     def material_catalogs(self) -> MaterialCatalogs:
         """Get the material catalogs object."""
         return self.__materials
+
+    @property
+    @raise_if_owner_destroyed("system", "data")
+    def opsys(self):
+        """The :class:`.OpticalSystem` which owns this system data object."""
+        return self.__opsys()
 
     @property
     def wavelengths(self) -> SystemWavelengths:

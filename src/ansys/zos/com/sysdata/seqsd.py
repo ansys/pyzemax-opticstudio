@@ -9,9 +9,9 @@ from .units import SystemUnits
 class SeqSystemData(SystemData):
     """Sequential mode specific system explorer wrapper."""
 
-    def __init__(self, TheSystemData):
+    def __init__(self, TheSystemData, opsys):
         """Construct from the underlying `SystemData`."""
-        super().__init__(TheSystemData)
+        super().__init__(TheSystemData, opsys)
         self.__fields = SystemFields(self.TheData.Fields)
         self.__aperture = SystemAperture(self.TheData.Aperture)
         self.__units = SystemUnits(self.TheData.Units)

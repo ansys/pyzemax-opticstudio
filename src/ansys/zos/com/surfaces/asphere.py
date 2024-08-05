@@ -220,14 +220,15 @@ class EvenAsphere(Surface):
         z : :class:`pint.Quantity`
             The sag value(s) as a quantity in lens units.
         """
-        x = lens_quantity(x).m
-        y = lens_quantity(y).m
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
         r2 = x**2 + y**2
 
         z = super().sag(x, y).m
         for i, a in enumerate(self.get_coeff_values()):
             z += a * r2 ** (i + 1)
-        return lens_quantity(z)
+        return lens_quantity(z, opsys=opsys)
 
 
 @dataclass(init=False, frozen=True)
@@ -438,11 +439,12 @@ class OddAsphere(Surface):
         z : :class:`pint.Quantity`
             The sag value(s) as a quantity in lens units.
         """
-        x = lens_quantity(x).m
-        y = lens_quantity(y).m
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
         r = np.sqrt(x**2 + y**2)
 
         z = super().sag(x, y).m
         for i, a in enumerate(self.get_coeff_values()):
             z += a * r ** (i + 1)
-        return lens_quantity(z)
+        return lens_quantity(z, opsys=opsys)

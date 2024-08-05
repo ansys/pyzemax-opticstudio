@@ -19,7 +19,7 @@ class SeqAnalyses(Analyses):
         ----------
         opsys : :class:`.SeqSystem`
             The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.optical_system`.
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
 
         Returns
         -------
@@ -32,7 +32,7 @@ class SeqAnalyses(Analyses):
 
         .. code:: python
 
-            opsys = zos.optical_system
+            opsys = zos.primary_system
             with zos.analyses.open_fft_mtf() as mtf_an:
                 # set some "global" settings for the analysis, to be commonly used
                 # for each execution below (unless overridden)
@@ -66,7 +66,7 @@ class SeqAnalyses(Analyses):
         ----------
         opsys : :class:`.SeqSystem`
             The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.optical_system`.
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
 
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`

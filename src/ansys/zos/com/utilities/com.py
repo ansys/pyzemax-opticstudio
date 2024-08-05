@@ -72,3 +72,21 @@ def raise_if_disconnected(prop):
         return prop(param)
 
     return wrapper
+
+
+def raise_if_owner_destroyed(owner_type_name: str, self_type_name: str):
+    """Raise error when accessing an "owner" type property when owner deleted."""
+
+    def decorator(prop):
+        def wrapper(*args, **kwargs):
+            owner = prop(*args, **kwargs)
+            if owner is None:
+                raise RuntimeError(
+                    f"The {owner_type_name} which owns this {self_type_name} has been deleted! "
+                    f"This may be a bug, open a report at: https://github.com/ansys-internal/pyzos-com/issues"
+                )
+            return owner
+
+        return wrapper
+
+    return decorator

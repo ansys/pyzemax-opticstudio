@@ -31,6 +31,7 @@ class OpticalSystem(abc.ABC):
     def __init__(self, TheSystem):
         """Construct the system."""
         self.__TheSystem = TheSystem
+        self.__ncopies: int = 0
 
     def __copy__(self):
         """Raise an error informing that shallow copying is not permitted."""
@@ -42,6 +43,9 @@ class OpticalSystem(abc.ABC):
     def __deepcopy__(self, memo):
         """Make a deep-copy of the optical system."""
         copy_sys = type(self)(self.TheSystem.CopySystem())
+        self.__ncopies += 1
+        copy_sys.name = f"{self.name} Copy {self.__ncopies}"
+        logger.info("Created optical system copy: %s", copy_sys.name)
         memo[id(self)] = copy_sys
         # TODO (sjr) Handle the copying of all aliases, including in the SystemData
         #            objects. Could be quite tricky.
@@ -50,6 +54,13 @@ class OpticalSystem(abc.ABC):
             "will, currently, have no aliases defined."
         )
         return copy_sys
+
+    def __str__(self) -> str:
+        """Make a string representation of the system."""
+        special = "(Primary) " if self.is_primary else ""
+        stype = "Sequential" if self.is_seq else "Non-sequential"
+        holds = "surfaces" if self.is_seq else "objects"
+        return f"{special}{stype} system '{self.name}', {len(self)} {holds}"
 
     @property
     def filepath(self):
@@ -64,9 +75,50 @@ class OpticalSystem(abc.ABC):
         return self.TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential
 
     @property
+    def is_primary(self) -> bool:
+        """Whether this optical system is the primary one.
+
+        Equivalent to: ``opsys is zos.primary_system``.
+        """
+        from . import _SESSION
+
+        return self is _SESSION.zos.primary_system
+
+    @property
     def is_nsq(self):
         """Whether the system is in non-sequential mode."""
         return not self.is_seq
+
+    @property
+    def name(self) -> str:
+        """Name of the optical system.
+
+        This can be used to access any open optical system through :meth:`.ZOS.get_system`.
+        """
+        return str(self.TheSystem.SystemName)
+
+    @name.setter
+    def name(self, value: str):
+        from . import _SESSION
+
+        curr_name = self.name
+        new_name = str(value)
+        if new_name == curr_name:
+            logger.warn("System is already named '%s', doing nothing", curr_name)
+        else:
+            systems = _SESSION.zos._systems
+
+            if exist_sys := systems.get(new_name):
+                if exist_sys is not self:
+                    raise ValueError(
+                        f"A system named '{new_name}' already exists, system names must be unique"
+                    )
+
+            if curr_name in systems:
+                del systems[curr_name]
+
+            self.TheSystem.SystemName = new_name
+            systems[new_name] = self
 
     @property
     def primary_wavelength(self) -> Wavelength:
@@ -111,15 +163,27 @@ class OpticalSystem(abc.ABC):
         """
         return self.system_data.wavelengths.get(key)
 
-    def make_copy(self):
+    def make_copy(self, name: str = None):
         """Create a deep-copy of the optical system.
+
+        Parameters
+        ----------
+        name : str
+            Optional name to assign to the copy. If not given, then this will default
+            to ``"<opsys.name> Copy <N>"`` where ``opsys`` is this system and ``N`` is
+            1 + the number of copies of ``opsys`` already made so far.
 
         Returns
         -------
         opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
             The copy of this system.
         """
-        return deepcopy(self)
+        copy_sys = deepcopy(self)
+        if name:
+            copy_sys.name = name
+            logger.info("Optical system copy name updated to: %s", copy_sys.name)
+
+        return copy_sys
 
     def save(self, filename: str = None):
         """Save the current system.
@@ -131,14 +195,21 @@ class OpticalSystem(abc.ABC):
             to. If not specified then the current :attr:`.OpticalSystem.filepath` will be used.
         """
         if filename:
-            func = lambda: self.TheSystem.SaveAs(os.path.normpath(os.path.abspath(filename)))
+            filename = os.path.normpath(os.path.abspath(filename))
+            func = lambda: self.TheSystem.SaveAs(filename)
+            mtime = 0.0
         else:
             filename = self.filepath
             func = lambda: self.TheSystem.Save()
+            mtime = os.path.getmtime(filename)
 
-        logger.info("Saving the system to the file: %s", filename)
+        logger.info("Saving the system '%s' to the file: %s", self.name, filename)
         dur, _ = timed_op(func)
-        logger.info(f"Save completed in {dur:.3f~#P}")
+        mtime_end = os.path.getmtime(filename)
+        if mtime_end > mtime:
+            logger.info(f"Save completed in {dur:.3f~#P}")
+        else:
+            logger.error("Save on system '%s' was unsuccessful!", self.name)
 
 
 class SeqSystem(OpticalSystem):
@@ -152,7 +223,7 @@ class SeqSystem(OpticalSystem):
 
     .. code:: python
 
-        opsys = zos.optical_system
+        opsys = zos.primary_system
 
         opsys[3] # gets the 4th surface (index = 3)
         opsys["second lens back surf"] # gets a surface by possible Comment
@@ -173,12 +244,12 @@ class SeqSystem(OpticalSystem):
 
     .. code:: python
 
-        conc_lenses = [surf for surf in zos.optical_system if surf.radius > 0 and not surf.is_flat]
+        conc_lenses = [surf for surf in zos.primary_system if surf.radius > 0 and not surf.is_flat]
 
         # You can also combine with other functions such as sort, e.g. here we can easily get a list of
         # all the surfaces representing gaps between lenses, sorted in order of ascending thickness
         asc_gaps = sorted(
-            filter(lambda surf: not surf.has_material, zos.optical_system),
+            filter(lambda surf: not surf.has_material, zos.primary_system),
             key=lambda surf: surf.thickness
         )
     """
@@ -187,8 +258,12 @@ class SeqSystem(OpticalSystem):
         """Construct the sequential system."""
         super().__init__(TheSystem)
         self._aliases: dict[str, Surface] = {}
+        # Keep a cache of Surface objects which will be populated on-demand. This keeps these surface
+        # objects alive (required for, e.g., parameter owner references to work properly), but avoids
+        # us needing to store a "parallel" list of all surfaces on which we would need to do book-keeping.
+        self.__surface_cache: list[Surface] = []
 
-        self.__sysdata = SeqSystemData(self.TheSystem.SystemData)
+        self.__sysdata = SeqSystemData(self.TheSystem.SystemData, self)
 
     def __getitem__(self, key: str | int) -> Surface:
         """Access a surface by its LDE number, aliased name, or comment."""
@@ -209,7 +284,12 @@ class SeqSystem(OpticalSystem):
         if key < 0 or key >= self.num_surfaces:
             raise ValueError(f"Index {key} is not in surface range [0, {self.num_surfaces})")
 
-        return wrap_surface(self.LDE.GetSurfaceAt(key), self)
+        if cached_surf := next((surf for surf in self.__surface_cache if surf.number == key), None):
+            return cached_surf
+
+        surf = wrap_surface(self.LDE.GetSurfaceAt(key), self)
+        self.__surface_cache.append(surf)
+        return surf
 
     def __delitem__(self, key: str | int):
         """Remove a surface from the system by its LDE number, aliased name, or comment."""
@@ -225,13 +305,13 @@ class SeqSystem(OpticalSystem):
         for i in range(self.num_surfaces - 1, -1, -1):
             yield self[i]
 
-    def __len__(self):
+    def __len__(self) -> int:
         """Get the number of surfaces in the system."""
         return self.num_surfaces
 
     def __str__(self) -> str:
         """Make a string representation of all surfaces in the system, in order."""
-        s = f"Sequential system, {self.num_surfaces} surfaces"
+        s = super().__str__()
         for surf in self:
             s += "\n\n"
             # Check if this surface has an alias name...
@@ -314,9 +394,9 @@ class SeqSystem(OpticalSystem):
         return self[0]
 
     @property
-    def stop_surface(self) -> Surface:
+    def stop_surface(self) -> Surface | None:
         """Get the Stop surface."""
-        return next(filter(lambda s: s.is_stop, self))
+        return next(filter(lambda s: s.is_stop, self), None)
 
     @property
     def system_data(self) -> SeqSystemData:
@@ -424,7 +504,7 @@ class SeqSystem(OpticalSystem):
             self._change_LDERow_type(LDERow, surf_type)
 
         surf_type = surf_type or SurfaceType.Standard
-        logger.info("Added a new %s surface at the end of the optical system.", surf_type.name)
+        logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
         if key:
             self.alias_surface(key, surf)
@@ -471,8 +551,13 @@ class SeqSystem(OpticalSystem):
                 f"replacing this with surface number {surface.number}."
             )
 
-        logger.info("Surface number %d can now be aliased with: '%s'", surface.number, key)
         self._aliases[key] = surface
+        logger.info(
+            "Surface number %d can now be aliased with: '%s' in system '%s'",
+            surface.number,
+            key,
+            self.name,
+        )
 
     def clear_aliases(self):
         """Remove all surface aliases."""
@@ -485,7 +570,7 @@ class SeqSystem(OpticalSystem):
 
         .. code:: python
 
-            opsys = zos.optical_system
+            opsys = zos.primary_system
             surf = next((surf for surf in opsys if predicate(surf)), None)
 
         Parameters
@@ -622,7 +707,7 @@ class SeqSystem(OpticalSystem):
 
         surf_type = surf_type or SurfaceType.Standard
         logger.info(
-            "Inserted a new %s surface at index %d of the optical system.", surf_type.name, index
+            "Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name
         )
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
         if key:
@@ -667,6 +752,10 @@ class SeqSystem(OpticalSystem):
 
         while k := get_key(self._aliases, lambda s: s.number == surface):
             self._aliases.pop(k)
+
+        self.__surface_cache.remove(
+            next((surf for surf in self.__surface_cache if surf.number == surface))
+        )
 
         data = self[surface].getdata()
         return data if self.LDE.RemoveSurfaceAt(surface) else None
@@ -740,11 +829,15 @@ class NsqSystem(OpticalSystem):
         """Construct the non-sequential optical system."""
         super().__init__(TheSystem)
 
-        self.__sysdata = NsqSystemData(self.TheSystem.SystemData)
+        self.__sysdata = NsqSystemData(self.TheSystem.SystemData, self)
+
+    def __len__(self) -> int:
+        """Get the number of NSC objects in the system."""
+        return self.num_objects
 
     @property
     def num_objects(self):
-        """Number of objects in the system."""
+        """Number of NSC objects in the system."""
         return int(self.NCE.NumberOfObjects)
 
     @property
@@ -762,11 +855,15 @@ class NsqSystem(OpticalSystem):
         return self.TheSystem.NCE
 
 
-def make_optical_system(TheSystem):
-    """Construct the appropriate :class:`.OpticalSystem` derivative."""
+def _wrap_primary_system(TheSystem, is_zos_constructed: bool = True):
     from . import _SESSION
 
     if TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential:
-        return SeqSystem(TheSystem)
+        opsys = SeqSystem(TheSystem)
+    else:
+        opsys = NsqSystem(TheSystem)
 
-    return NsqSystem(TheSystem)
+    if is_zos_constructed and not opsys.name:
+        opsys.name = "primary"
+
+    return opsys

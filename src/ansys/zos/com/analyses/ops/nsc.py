@@ -17,7 +17,7 @@ class NscAnalyses(Analyses):
         ----------
         opsys : :class:`.SeqSystem`
             The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.optical_system`.
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
 
         Returns
         -------
@@ -30,7 +30,7 @@ class NscAnalyses(Analyses):
 
         .. code:: python
 
-            opsys = zos.optical_system
+            opsys = zos.primary_system
             with zos.analyses.open_nsc_surface_sag() as nsc_sag_an:
                 # set some "global" settings for the analysis, to be commonly used
                 # for each execution below (unless overridden)
@@ -80,7 +80,7 @@ class NscAnalyses(Analyses):
         ----------
         opsys : :class:`.NsqSystem`
             The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.optical_system`.
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
 
         obj : int
             Object number.

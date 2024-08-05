@@ -16,7 +16,7 @@ class AsphereCoeffParameter(NumericParameter):
         # Asphere coefficients must have units <lens_units>^{1 - n} where
         # n is the corresponding order of the radial term, in order for
         # the coeff * r^n to have units equal to <lens_units>
-        self.__units = get_lens_units() ** (1 - self.__order)
+        self.__units = get_lens_units(self.owner.opsys) ** (1 - self.__order)
 
     @property
     def order(self) -> int:
