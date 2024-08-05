@@ -1,6 +1,7 @@
 """Base parameter types."""
 
 import abc
+from contextlib import contextmanager
 from functools import wraps
 import math
 import warnings
@@ -101,8 +102,7 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
     @property
     def name(self) -> str:
         """Name of the parameter."""
-        # TODO (sjr) Improve this, should also prepend with name of the owning surface
-        return str(self.TheCell.Header)
+        return f"{self.owner.name} {str(self.TheCell.Header)}"
 
     # TODO (sjr) Update docstrings to include auto-link to NSC object base class once implemented
     @property
@@ -130,6 +130,47 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
         Type: ``ZOSAPI.Editors.IEditorCell``
         """
         return self.__TheCell
+
+    @contextmanager
+    def temp_value(self, value: Quantity | str = None):
+        """Use temporary values for the parameter in a context-managed scope.
+
+        Any changes to the parameter inside the context block will be reversed (to its initial
+        value) on exit from the scope. Use :meth:`.SeqSystem.temp_params` for temporarily
+        modifying multiple parameters of a system in a context-managed block.
+
+        Parameters
+        ----------
+        value : :class:`pint.Quantity` | str
+            New value to set the parameter to temporarily. You can also just modify the parameter
+            inside the context block as usual, so you don't have to specify a value on calling
+            this method.
+
+            Default: None, such that no change is yet made to the parameter.
+
+        Examples
+        --------
+        Temporarily change the thickness of a lens:
+
+        .. code:: python
+
+            front = opsys["front"]
+            with front.thickness.temp_value(2.0):
+                # Do some calculations...
+
+                # Can also further modify this parameter in the block, it will still
+                # get reset to its initial value on exit from the scope
+                front.thickness = "3 inch"
+
+            # Value of front.thickness reset now
+        """
+        initial = self.value
+        try:
+            if value:
+                self.value = value
+            yield
+        finally:
+            self.value = initial
 
 
 class NumericParameter(Parameter):

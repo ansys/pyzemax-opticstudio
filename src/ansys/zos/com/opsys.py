@@ -804,8 +804,8 @@ class SeqSystem(OpticalSystem):
                 # Re-compute the sag values with new, temporary lens parameters
                 Z2 = lens.sag_map(257, 257)
         """
+        initial_param_values: dict[Parameter] = {}
         try:
-            initial_param_values: dict[Parameter] = {}
             for surf in self:
                 for p in surf.get_params():
                     initial_param_values[p] = p.value
