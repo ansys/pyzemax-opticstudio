@@ -72,7 +72,7 @@ class NscSurfaceSagAnalysis(Analysis):
     @property
     def offset(self) -> Quantity:
         """Offset to apply to all sag data values as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("offset"))
+        return lens_quantity(self.get("offset"), opsys=self.opsys)
 
     @offset.setter
     def offset(self, value: Quantity | float):
@@ -81,7 +81,7 @@ class NscSurfaceSagAnalysis(Analysis):
     @property
     def width(self) -> Quantity:
         """Width of the sampling grid as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("width"))
+        return lens_quantity(self.get("width"), opsys=self.opsys)
 
     @width.setter
     def width(self, value: Quantity | float):
@@ -99,7 +99,7 @@ class NscSurfaceSagAnalysis(Analysis):
     @property
     def xdec(self) -> Quantity:
         """Decenter in x of the sampling grid as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("xdec"))
+        return lens_quantity(self.get("xdec"), opsys=self.opsys)
 
     @xdec.setter
     def xdec(self, value: Quantity | float):
@@ -108,7 +108,7 @@ class NscSurfaceSagAnalysis(Analysis):
     @property
     def ydec(self) -> Quantity:
         """Decenter in y of the sampling grid as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("ydec"))
+        return lens_quantity(self.get("ydec"), opsys=self.opsys)
 
     @ydec.setter
     def ydec(self, value: Quantity | float):
@@ -257,6 +257,7 @@ class NscSurfaceSagAnalysis(Analysis):
                 )
             return value
 
+        opsys = self.opsys
         kwargs = {}
         if obj is not None:
             kwargs["obj"] = obj
@@ -267,15 +268,15 @@ class NscSurfaceSagAnalysis(Analysis):
         if mode is not None:
             kwargs["mode"] = _validate_mode(mode)
         if offset is not None:
-            kwargs["offset"] = lens_quantity(offset).m
+            kwargs["offset"] = lens_quantity(offset, opsys=opsys).m
         if width is not None:
-            kwargs["width"] = lens_quantity(width).m
+            kwargs["width"] = lens_quantity(width, opsys=opsys).m
         if rotation is not None:
             kwargs["rotation"] = to_quantity(rotation, "degrees").m
         if xdec is not None:
-            kwargs["xdec"] = lens_quantity(xdec).m
+            kwargs["xdec"] = lens_quantity(xdec, opsys=opsys).m
         if ydec is not None:
-            kwargs["ydec"] = lens_quantity(ydec).m
+            kwargs["ydec"] = lens_quantity(ydec, opsys=opsys).m
         if keep_tilt is not None:
             kwargs["keep_tilt"] = keep_tilt
         if remove is not None:

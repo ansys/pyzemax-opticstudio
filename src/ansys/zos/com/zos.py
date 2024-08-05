@@ -63,7 +63,10 @@ class ZOS:
 
     def __del__(self):
         """Shuts down the ZOS application on deletion."""
-        self._shutdown()
+        try:
+            self._shutdown()
+        except TypeError:  # already deleted, so things could already be None
+            pass
 
     def __enter__(self):
         """Context-manager entry point, returns this instance."""
