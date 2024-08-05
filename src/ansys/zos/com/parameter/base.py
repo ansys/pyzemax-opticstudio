@@ -9,6 +9,7 @@ import weakref
 
 from .. import Quantity
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
 
 
@@ -276,8 +277,8 @@ class LensQuantityParameter(NumericParameter):
     @property
     def value(self) -> Quantity:
         """Get and set the :class:`pint.Quantity` representing the value."""
-        return lens_quantity(float(self.TheCell.DoubleValue), opsys=self.owner.opsys)
+        return lens_quantity(float(self.TheCell.DoubleValue), opsys=get_owning_opsys(self))
 
     @value.setter
     def value(self, value: float | Quantity | str):
-        self.TheCell.DoubleValue = float(lens_quantity(value, opsys=self.owner.opsys).m)
+        self.TheCell.DoubleValue = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)

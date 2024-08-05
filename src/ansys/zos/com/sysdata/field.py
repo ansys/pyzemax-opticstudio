@@ -4,12 +4,14 @@ from collections.abc import Callable
 import logging
 import numbers
 import warnings
+import weakref
 
 import numpy as np
 
 from ..enums.fields import FieldNormType, FieldType
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import get_key
+from ..utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)
 
@@ -19,9 +21,10 @@ logger = logging.getLogger(__name__)
 class Field:
     """A wrapped system explorer field instance."""
 
-    def __init__(self, TheField):
+    def __init__(self, TheField, owner):
         """Construct from underlying `IField` object."""
         self.__TheField = TheField
+        self.__owner = weakref.ref(owner)
 
     def __str__(self) -> str:
         """Make a string representation of the field data."""
@@ -56,6 +59,12 @@ class Field:
     def number(self) -> int:
         """Number of the field in the system explorer."""
         return int(self.TheField.FieldNumber)
+
+    @property
+    @raise_if_owner_destroyed("system field data", "field")
+    def owner(self):
+        """The :class:`.SystemFields` instance which owns this field."""
+        return self.__owner()
 
     @property
     def vdx(self) -> float:
@@ -159,10 +168,12 @@ class Field:
 class SystemFields:
     """A wrapper around the system explorer field data."""
 
-    def __init__(self, TheFields):
+    def __init__(self, TheFields, owner):
         """Construct the system fields wrapper."""
         self.__TheFields = TheFields
         self.__aliases: dict[str, Field] = {}
+
+        self.__owner = weakref.ref(owner)
 
     def __getitem__(self, key: str | int) -> Field:
         """Access a field by its number, or aliased name."""
@@ -177,7 +188,7 @@ class SystemFields:
         if key < 1 or key > self.num:
             raise ValueError(f"Index {key} is not in field range [1, {self.num}]")
 
-        return Field(self.TheFields.GetField(key))
+        return Field(self.TheFields.GetField(key), self)
 
     def __iter__(self):
         """Enable iterable support via a generator over all fields."""
@@ -275,6 +286,12 @@ Normalization : {self.norm.name}"""
         return int(self.TheFields.NumberOfFields)
 
     @property
+    @raise_if_owner_destroyed("system data", "field data")
+    def owner(self):
+        """The :class:`.SeqSystemData` instance which owns these field data."""
+        return self.__owner()
+
+    @property
     @raise_if_disconnected
     def TheFields(self):
         """A reference to the underlying `IFields` object.
@@ -318,7 +335,7 @@ Normalization : {self.norm.name}"""
             The field which was added.
         """
         if TheField := self.TheFields.AddField(x, y, weight):
-            field = Field(TheField)
+            field = Field(TheField, self)
             field.vdx = vdx
             field.vdy = vdy
             field.vcx = vcx
@@ -328,10 +345,17 @@ Normalization : {self.norm.name}"""
             if key:
                 self.alias(key, field)
 
-            logger.info("Added a new field to the system: %s", field)
+            logger.info(
+                "Added a new field to system '%s'. Field info: %s",
+                get_owning_opsys(self).name,
+                field,
+            )
             return field
 
-        raise RuntimeError("Could not add another field, maximum supported numbed reached.")
+        raise RuntimeError(
+            f"Could not add another field to system '{get_owning_opsys(self).name}', "
+            f"maximum supported number ({self.num}) reached."
+        )
 
     def alias(self, key: str, field: Field | int):
         """Set an alias / key for the specified field.
@@ -362,7 +386,12 @@ Normalization : {self.norm.name}"""
                 f"replacing this with field number {field.number}."
             )
 
-        logger.info("Field number %d can now be aliased with: '%s'", field.number, key)
+        logger.info(
+            "Field number %d can now be aliased with: '%s' in data of system '%s'",
+            field.number,
+            key,
+            get_owning_opsys(self).name,
+        )
         self.__aliases[key] = field
 
     def asarray(self, exclude_inactive: bool = False, include_vign_fac: bool = True):
@@ -504,7 +533,7 @@ Normalization : {self.norm.name}"""
             raise ValueError(f"Index {index} is not in field range [1, {self.num}]")
 
         if TheField := self.TheFields.InsertField(index):
-            field = Field(TheField)
+            field = Field(TheField, self)
             field.x = x
             field.y = y
             field.weight = weight
@@ -517,7 +546,12 @@ Normalization : {self.norm.name}"""
             if key:
                 self.alias(key, field)
 
-            logger.info("Inserted a new field to the system at index %d: %s", index, field)
+            logger.info(
+                "Inserted a new field to system '%s' at index %d. Field info: %s",
+                get_owning_opsys(self).name,
+                index,
+                field,
+            )
             return field
 
         raise RuntimeError("Could not add another field, maximum supported numbed reached.")

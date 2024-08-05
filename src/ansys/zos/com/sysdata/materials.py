@@ -4,8 +4,9 @@ import logging
 import numbers
 import weakref
 
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import get_key
+from ..utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ class MaterialCatalog:
     @property
     def is_active(self) -> bool:
         """Whether this catalog is active, that is if it has been added to the system."""
-        return bool(self.__owner().TheMaterialCatalogs.IsCatalogInUse(self.name))
+        return bool(self.owner.TheMaterialCatalogs.IsCatalogInUse(self.name))
 
     @property
     def name(self) -> str:
@@ -64,37 +65,69 @@ class MaterialCatalog:
         return self.__name
 
     @property
+    @raise_if_owner_destroyed("material catalogs data", "catalog")
+    def owner(self):
+        """The :class:`.MaterialCatalogs` instance which owns this catalog."""
+        return self.__owner()
+
+    @property
     def materials(self) -> tuple[str]:
         """Get a tuple of all the material names defined in the catalog."""
-        return tuple(self.__owner().TheMaterialCatalogs.GetMaterialsInCatalog(self.name))
+        return tuple(self.owner.TheMaterialCatalogs.GetMaterialsInCatalog(self.name))
 
     def activate(self):
         """Activate this catalog, adding it to the system."""
+        opsys_name = get_owning_opsys(self).name
         if self.is_active:
-            logger.warn("Material catalog '%s' is already in use", self.name)
+            logger.warn(
+                "Material catalog '%s' is already in use in system '%s'", self.name, opsys_name
+            )
         else:
-            if self.__owner().TheMaterialCatalogs.AddCatalog(self.name):
-                logger.info("Material catalog '%s' is now in use", self.name)
+            if self.owner.TheMaterialCatalogs.AddCatalog(self.name):
+                logger.info(
+                    "Material catalog '%s' is now in use in system '%s'", self.name, opsys_name
+                )
             else:
-                logger.warn("Failed to activate material catalog '%s'!", self.name)
+                logger.warn(
+                    "Failed to activate material catalog '%s' in system '%s'!",
+                    self.name,
+                    opsys_name,
+                )
 
     def deactivate(self):
         """Deactivate this catalog, removing it from the system."""
+        opsys_name = get_owning_opsys(self).name
         if not self.is_active:
-            logger.warn("Material catalog '%s' is already deactivated", self.name)
+            logger.warn(
+                "Material catalog '%s' is already deactivated in system '%s'",
+                self.name,
+                opsys_name,
+            )
         else:
-            if self.__owner().TheMaterialCatalogs.RemoveCatalog(self.name):
-                logger.info("Material catalog '%s' has been deactivated", self.name)
+            if self.owner.TheMaterialCatalogs.RemoveCatalog(self.name):
+                logger.info(
+                    "Material catalog '%s' has been deactivated in system '%s'",
+                    self.name,
+                    opsys_name,
+                )
+
+                if not self.owner.num_active:
+                    logger.warn("There are now no material catalogs active, this may cause issues.")
             else:
-                logger.warn("Failed to deactivate material catalog '%s'!", self.name)
+                logger.warn(
+                    "Failed to deactivate material catalog '%s' in system '%s'!",
+                    self.name,
+                    opsys_name,
+                )
 
 
 class MaterialCatalogs:
     """System material catalog data."""
 
-    def __init__(self, TheMaterialCatalogs):
+    def __init__(self, TheMaterialCatalogs, owner):
         """Construct from the underlying material catalogs data object."""
         self.__TheMaterialCatalogs = TheMaterialCatalogs
+        self.__owner = weakref.ref(owner)
 
     def __getitem__(self, key: str) -> MaterialCatalog:
         """Retrieve a :class:`.MaterialCatalog` by name."""
@@ -155,6 +188,17 @@ class MaterialCatalogs:
             for name in self.TheMaterialCatalogs.GetAvailableCatalogs()
             if name and not self.TheMaterialCatalogs.IsCatalogInUse(name)
         )
+
+    @property
+    def num_active(self) -> int:
+        """The number of currently activated material catalogs."""
+        return len(self.active_names)
+
+    @property
+    @raise_if_owner_destroyed("system data", "catalog data")
+    def owner(self):
+        """The :class:`.SystemData` instance which owns these catalog data."""
+        return self.__owner()
 
     @property
     @raise_if_disconnected
@@ -227,3 +271,20 @@ class MaterialCatalogs:
             return self[name]
         except KeyError:
             return default
+
+    def replace(self, old_catalog: str, new_catalog: str):
+        """Replace an active catalog with another catalog.
+
+        This is functionally equivalent to calling :meth:`.MaterialCatalogs.activate` with
+        `new_catalog`, followed by calling :meth:`.MaterialCatalogs.deactivate` with `old_catalog`.
+
+        Parameters
+        ----------
+        old_catalog: str
+            Active catalog to deactivate.
+
+        new_catalog: str
+            Inactive catalog to activate.
+        """
+        self.activate(new_catalog)
+        self.deactivate(old_catalog)

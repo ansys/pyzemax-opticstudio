@@ -14,6 +14,7 @@ from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..utilities import com
 from ..utilities.misc import timed_op
+from ..utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)
 
@@ -204,7 +205,7 @@ class Analysis:
                                 else:
                                     SurfaceSettings.SetSurfaceNumber(opsys[value].number)
                             elif isinstance(value, Surface):
-                                if value.opsys is not opsys:
+                                if get_owning_opsys(value) is not opsys:
                                     raise ValueError(
                                         f"Surface {value} is associated with a different optical "
                                         "system to the analysis!"
@@ -223,7 +224,11 @@ class Analysis:
                                 else:
                                     FieldSettings.SetFieldNumber(fields[value].number)
                             elif isinstance(value, Field):
-                                # TODO (sjr) Check that value.opsys is opsys
+                                if get_owning_opsys(value) is not opsys:
+                                    raise ValueError(
+                                        f"Field {value} is associated with a different optical "
+                                        "system to the analysis!"
+                                    )
                                 FieldSettings.SetFieldNumber(value.number)
                             else:
                                 FieldSettings.SetFieldNumber(int(value))
@@ -235,7 +240,11 @@ class Analysis:
                                 else:
                                     WaveSettings.SetWavelengthNumber(waves[value].number)
                             elif isinstance(value, Wavelength):
-                                # TODO (sjr) Check that value.opsys is opsys
+                                if get_owning_opsys(value) is not opsys:
+                                    raise ValueError(
+                                        f"Wavelength {value} is associated with a different optical "
+                                        "system to the analysis!"
+                                    )
                                 WaveSettings.SetWavelengthNumber(value.number)
                             else:
                                 WaveSettings.SetWavelengthNumber(int(value))

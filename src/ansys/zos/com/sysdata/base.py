@@ -5,6 +5,7 @@ import weakref
 
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from .materials import MaterialCatalogs
+from .units import SystemUnits
 from .wavelength import SystemWavelengths
 
 
@@ -14,8 +15,9 @@ class SystemData(abc.ABC):
     def __init__(self, TheSystemData, opsys):
         """Construct from the underlying `SystemData`."""
         self.__TheData = TheSystemData
-        self.__materials = MaterialCatalogs(self.TheData.MaterialCatalogs)
-        self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths)
+        self.__materials = MaterialCatalogs(self.TheData.MaterialCatalogs, self)
+        self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths, self)
+        self.__units = SystemUnits(self.TheData.Units, self)
 
         self.__opsys = weakref.ref(opsys)
 
@@ -41,6 +43,11 @@ class SystemData(abc.ABC):
     def wavelengths(self) -> SystemWavelengths:
         """Get the system wavelengths object."""
         return self.__wavelengths
+
+    @property
+    def units(self) -> SystemUnits:
+        """Get the system units object."""
+        return self.__units
 
     @property
     @raise_if_disconnected

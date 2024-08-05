@@ -1,15 +1,22 @@
 """System explorer units data classes."""
 
+import logging
+import weakref
+
 from .. import Unit, ureg
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.refs import get_owning_opsys
+
+logger = logging.getLogger(__name__)
 
 
 class SystemUnits:
     """A wrapper around the system explorer units data."""
 
-    def __init__(self, TheUnits):
+    def __init__(self, TheUnits, owner):
         """Construct the system units data wrapper."""
         self.__TheUnits = TheUnits
+        self.__owner = weakref.ref(owner)
 
     def __str__(self) -> str:
         """Make a string representation of the system units data."""
@@ -41,6 +48,10 @@ class SystemUnits:
         if isinstance(value, str):
             value = Unit(value)
 
+        opsys_name = get_owning_opsys(self).name
+        if value == self.lens_units:
+            logger.warn("System '%s' already has lens units '%s'", opsys_name, value)
+
         ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSystemUnits
         # TODO (sjr) Do we need to run the Scale Lens tool after setting this?
         match value:
@@ -57,6 +68,14 @@ class SystemUnits:
                     f"Invalid value '{value}' for lens units, must be one of: "
                     "(mm, cm, inches, meters)"
                 )
+
+        logger.info("System '%s' is now using lens units: %s", opsys_name, self.lens_units)
+
+    @property
+    @raise_if_owner_destroyed("system data", "units data")
+    def owner(self):
+        """The :class:`.SystemData` which owns this units data object."""
+        return self.__owner()
 
     @property
     @raise_if_disconnected

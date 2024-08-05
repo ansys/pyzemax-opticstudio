@@ -4,6 +4,7 @@ import difflib
 from itertools import chain
 
 from ..sysdata.materials import MaterialCatalog
+from ..utilities.refs import get_owning_opsys
 from .base import Parameter
 
 
@@ -23,7 +24,7 @@ class MaterialParameter(Parameter):
         """Get the :class:`.MaterialCatalog` which owns the current material value."""
         if not self.value:
             return None
-        return self.owner.opsys.system_data.material_catalogs.find_catalog(
+        return get_owning_opsys(self).system_data.material_catalogs.find_catalog(
             self.value, active_only=True
         )
 
@@ -42,12 +43,8 @@ class MaterialParameter(Parameter):
         else:
             available = self.get_available()
             if value not in available:
-                from ..opsys import OpticalSystem
-
-                opsys: OpticalSystem = self.owner.opsys
-
                 msg = f"Material name '{value}' is invalid."
-                if cat := opsys.system_data.material_catalogs.find_catalog(value):
+                if cat := get_owning_opsys(self).system_data.material_catalogs.find_catalog(value):
                     msg += (
                         f" But this material exists in the inactive catalog '{cat.name}', activate "
                         f"this via `opsys.system_data.material_catalogs.activate({cat.name})`, "
@@ -84,9 +81,5 @@ class MaterialParameter(Parameter):
         materials : tuple[str]
             The names of all available materials.
         """
-        from ..opsys import OpticalSystem
-
-        opsys: OpticalSystem = self.owner.opsys
-
-        active_cats = opsys.system_data.material_catalogs.active
+        active_cats = get_owning_opsys(self).system_data.material_catalogs.active
         return tuple(chain.from_iterable(active_cats.values()))

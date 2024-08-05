@@ -182,9 +182,7 @@ class EvenAsphere(Surface):
     @property
     def coeffs(self):
         """A :class:`numpy.ndarray` of references to each aspheric term."""
-        return np.array(
-            [self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8], copy=False
-        )
+        return np.array([self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8])
 
     def get_coeff_values(self):
         """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
@@ -402,7 +400,7 @@ class OddAsphere(Surface):
     def coeffs(self):
         """A :class:`numpy.ndarray` of references to each aspheric term."""
         return np.array(
-            [self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8], copy=False
+            [self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8],
         )
 
     def get_coeff_values(self):

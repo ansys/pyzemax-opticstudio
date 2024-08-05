@@ -1,17 +1,21 @@
 """System explorer aperture data classes."""
 
+import weakref
+
 from .. import Quantity
 from ..enums.apertures import ApodizationType, SystemApertureType
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
 
 
 class SystemAperture:
     """A wrapper around the system explorer aperture data."""
 
-    def __init__(self, TheAperture):
+    def __init__(self, TheAperture, owner):
         """Construct the system aperture data wrapper."""
         self.__TheAperture = TheAperture
+        self.__owner = weakref.ref(owner)
 
     # TODO (sjr) Implement handling of the GCRS property of ISDApertureData, needs more thought
 
@@ -67,13 +71,23 @@ class SystemAperture:
         )
 
     @property
+    @raise_if_owner_destroyed("system data", "aperture data")
+    def owner(self):
+        """The :class:`.SeqSystemData` which owns this aperture data object."""
+        return self.__owner()
+
+    @property
     def sdia_margin(self) -> Quantity:
         """Get and set the semi-diameter margin value."""
-        return lens_quantity(float(self.TheAperture.SemiDiameterMargin))
+        return lens_quantity(
+            float(self.TheAperture.SemiDiameterMargin), opsys=get_owning_opsys(self)
+        )
 
     @sdia_margin.setter
     def sdia_margin(self, value: float | Quantity | str):
-        self.TheAperture.SemiDiameterMargin = float(lens_quantity(value).m)
+        self.TheAperture.SemiDiameterMargin = float(
+            lens_quantity(value, opsys=get_owning_opsys(self)).m
+        )
 
     @property
     def sdia_margin_pct(self) -> float:
@@ -87,11 +101,11 @@ class SystemAperture:
     @property
     def value(self) -> Quantity:
         """Get and set the system aperture value."""
-        return lens_quantity(float(self.TheAperture.ApertureValue))
+        return lens_quantity(float(self.TheAperture.ApertureValue), opsys=get_owning_opsys(self))
 
     @value.setter
     def value(self, value: float | Quantity | str):
-        self.TheAperture.ApertureValue = float(lens_quantity(value).m)
+        self.TheAperture.ApertureValue = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
 
     @property
     @raise_if_disconnected

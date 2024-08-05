@@ -4,12 +4,14 @@ from collections.abc import Callable
 import logging
 import numbers
 import warnings
+import weakref
 
 import numpy as np
 
 from .. import Quantity
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import get_key
+from ..utilities.refs import get_owning_opsys
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
@@ -18,9 +20,10 @@ logger = logging.getLogger(__name__)
 class Wavelength:
     """A wrapped system explorer wavelength instance."""
 
-    def __init__(self, TheWavelength):
+    def __init__(self, TheWavelength, owner):
         """Construct from underlying `IWavelength` object."""
         self.__TheWavelength = TheWavelength
+        self.__owner = weakref.ref(owner)
 
     def __str__(self) -> str:
         """Make a string representation of the wavelength data."""
@@ -48,6 +51,12 @@ class Wavelength:
     def number(self) -> int:
         """Number of the wavelength in the system explorer."""
         return int(self.TheWavelength.WavelengthNumber)
+
+    @property
+    @raise_if_owner_destroyed("system wavelength data", "wavelength")
+    def owner(self):
+        """The :class:`.SystemWavelengths` instance which owns this wavelength."""
+        return self.__owner()
 
     @property
     def value(self) -> Quantity:
@@ -78,19 +87,40 @@ class Wavelength:
 
     def make_primary(self) -> bool:
         """Set this wavelength as the primary one."""
-        self.TheWavelength.MakePrimary()
+        opsys_name = get_owning_opsys(self).name
         if self.is_primary:
-            logger.info("Wavelength number %d is now the primary wavelength", self.number)
+            logger.warn(
+                "Wavelength number %d is already the primary wavelength in system '%s'",
+                self.number,
+                opsys_name,
+            )
+        else:
+            self.TheWavelength.MakePrimary()
+            if self.is_primary:
+                logger.info(
+                    "Wavelength number %d is now the primary wavelength in system '%s'",
+                    self.number,
+                    opsys_name,
+                )
+            else:
+                logger.error(
+                    "Failed to make wavelength number %d the primary one in system '%s'",
+                    self.number,
+                    opsys_name,
+                )
+
         return self.is_primary
 
 
 class SystemWavelengths:
     """A wrapper around the system explorer wavelengths data."""
 
-    def __init__(self, TheWavelengths):
+    def __init__(self, TheWavelengths, owner):
         """Construct the system wavelengths wrapper."""
         self.__TheWavelengths = TheWavelengths
         self.__aliases: dict[str, Wavelength] = {}
+
+        self.__owner = weakref.ref(owner)
 
     def __getitem__(self, key: str | int) -> Wavelength:
         """Access a wavelength by its number, or aliased name."""
@@ -103,9 +133,9 @@ class SystemWavelengths:
             raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
 
         if key < 1 or key > self.num:
-            raise ValueError(f"Index {key} is not in field range [1, {self.num}]")
+            raise ValueError(f"Index {key} is not in wavlength range [1, {self.num}]")
 
-        return Wavelength(self.TheWavelengths.GetWavelength(key))
+        return Wavelength(self.TheWavelengths.GetWavelength(key), self)
 
     def __iter__(self):
         """Enable iterable support via a generator over all wavelengths."""
@@ -149,6 +179,12 @@ class SystemWavelengths:
         return int(self.TheWavelengths.NumberOfWavelengths)
 
     @property
+    @raise_if_owner_destroyed("system data", "wavelength data")
+    def owner(self):
+        """The :class:`.SystemData` instance which owns these wavelength data."""
+        return self.__owner()
+
+    @property
     def primary(self) -> Wavelength:
         """Get the primary wavelength."""
         return next((wave for wave in self if wave.is_primary))
@@ -182,14 +218,21 @@ class SystemWavelengths:
             The wavelength which was added.
         """
         if TheWave := self.TheWavelengths.AddWavelength(wavelength, weight):
-            wave = Wavelength(TheWave)
+            wave = Wavelength(TheWave, self)
             if key:
                 self.alias(key, wave)
 
-            logger.info("Added a new wavelength to the system: %s", wave)
+            logger.info(
+                "Added a new wavelength to system '%s'. Wavelength info: %s",
+                get_owning_opsys(self).name,
+                wave,
+            )
             return wave
 
-        raise RuntimeError("Could not add another wavelength, maximum supported numbed reached.")
+        raise RuntimeError(
+            f"Could not add another wavelength to system '{get_owning_opsys(self).name}', "
+            f"maximum supported number ({self.num}) reached."
+        )
 
     def alias(self, key: str, wavelength: Wavelength | int):
         """Set an alias / key for the specified wavelength.
@@ -220,7 +263,12 @@ class SystemWavelengths:
                 f"replacing this with wavelength number {wavelength.number}."
             )
 
-        logger.info("Wavelength number %d can now be aliased with: '%s'", wavelength.number, key)
+        logger.info(
+            "Wavelength number %d can now be aliased with: '%s' in data of system '%s'",
+            wavelength.number,
+            key,
+            get_owning_opsys(self).name,
+        )
         self.__aliases[key] = wavelength
 
     def asarray(self, units="um", exclude_inactive: bool = False):
