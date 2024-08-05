@@ -68,9 +68,15 @@ class Analysis:
 
         self.__analysis_type = AnalysisType(analysis_type)
         # Get the AnalysisIDM enum corresponding to analysis_type
-        COM_idm = _SESSION.zos.ZOSAPI.Analysis.AnalysisIDM(self.analysis_type.value)
+        COM_idm = _SESSION.ZOSAPI.Analysis.AnalysisIDM(self.analysis_type.value)
 
         if opsys:  # Use a specified optical system
+            if isinstance(opsys, str):
+                opsys_name = opsys
+                opsys = _SESSION.zos.get_system(opsys_name)
+                if opsys is None:
+                    raise ValueError(f"No optical system of name '{opsys_name}' exists!")
+
             if not isinstance(opsys, OpticalSystem):
                 raise TypeError("Expected opsys argument to be of type OpticalSystem.")
         else:  # Default to the primary system
@@ -168,6 +174,8 @@ class Analysis:
             if not self.TheSettings.LoadFrom(cfg_file):
                 raise RuntimeError(f"The file '{cfg_file}' could not be loaded.")
 
+        opsys = self.opsys
+        waves = opsys.system_data.wavelengths
         prev_values = {}
         for name, value in kwargs.items():
             # Grab the name as it appears in the COM settings
@@ -185,28 +193,52 @@ class Analysis:
                 try:
                     match COM_name:
                         case "Surface":
-                            if isinstance(value, str) and value.casefold() == "image":
-                                self.TheSettings.Surface.UseImageSurface()
+                            SurfaceSettings = self.TheSettings.Surface
+                            if isinstance(value, str):
+                                if value.casefold() == "image":
+                                    SurfaceSettings.UseImageSurface()
+                                elif value.casefold() == "stop":
+                                    SurfaceSettings.SetSurfaceNumber(opsys.stop_surface.number)
+                                elif value.casefold() == "object":
+                                    SurfaceSettings.SetSurfaceNumber(opsys.object_surface.number)
+                                else:
+                                    SurfaceSettings.SetSurfaceNumber(opsys[value].number)
                             elif isinstance(value, Surface):
-                                self.TheSettings.Surface.SetSurfaceNumber(value.number)
+                                if value.opsys is not opsys:
+                                    raise ValueError(
+                                        f"Surface {value} is associated with a different optical "
+                                        "system to the analysis!"
+                                    )
+                                SurfaceSettings.SetSurfaceNumber(value.number)
                             else:
-                                self.TheSettings.Surface.SetSurfaceNumber(int(value))
+                                SurfaceSettings.SetSurfaceNumber(int(value))
                         case "Detector":
                             self.TheSettings.Detector.SetDetectorNumber(int(value))
                         case "Field":
-                            if isinstance(value, str) and value.casefold() == "all":
-                                self.TheSettings.Field.UseAllFields()
+                            fields = opsys.system_data.fields
+                            FieldSettings = self.TheSettings.Field
+                            if isinstance(value, str):
+                                if value.casefold() == "all":
+                                    FieldSettings.UseAllFields()
+                                else:
+                                    FieldSettings.SetFieldNumber(fields[value].number)
                             elif isinstance(value, Field):
-                                self.TheSettings.Field.SetFieldNumber(value.number)
+                                # TODO (sjr) Check that value.opsys is opsys
+                                FieldSettings.SetFieldNumber(value.number)
                             else:
-                                self.TheSettings.Field.SetFieldNumber(int(value))
+                                FieldSettings.SetFieldNumber(int(value))
                         case "Wavelength":
-                            if isinstance(value, str) and value.casefold() == "all":
-                                self.TheSettings.Wavelength.UseAllWavelengths()
+                            WaveSettings = self.TheSettings.Wavelength
+                            if isinstance(value, str):
+                                if value.casefold() == "all":
+                                    WaveSettings.UseAllWavelengths()
+                                else:
+                                    WaveSettings.SetWavelengthNumber(waves[value].number)
                             elif isinstance(value, Wavelength):
-                                self.TheSettings.Wavelength.SetWavelengthNumber(value.number)
+                                # TODO (sjr) Check that value.opsys is opsys
+                                WaveSettings.SetWavelengthNumber(value.number)
                             else:
-                                self.TheSettings.Wavelength.SetWavelengthNumber(int(value))
+                                WaveSettings.SetWavelengthNumber(int(value))
                         case _:
                             if type(value) == setting_type:
                                 setattr(self.TheSettings, COM_name, value)

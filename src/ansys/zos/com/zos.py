@@ -3,7 +3,7 @@
 import logging
 import os
 
-from .analyses import NscAnalyses, SeqAnalyses
+from .analyses.ops import AnalysesInterface
 from .opsys import NsqSystem, SeqSystem, _wrap_primary_system
 from .utilities.com import raise_if_disconnected
 from .utilities.misc import timed_op
@@ -90,8 +90,8 @@ class ZOS:
 
     @property
     def analyses(self):
-        """An interface to open and run analyses."""
-        return SeqAnalyses if self.primary_system.is_seq else NscAnalyses
+        """An interface to open and run analyses on any existing optical system."""
+        return AnalysesInterface
 
     @property
     def primary_system(self) -> SeqSystem | NsqSystem:

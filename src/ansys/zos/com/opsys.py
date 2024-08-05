@@ -63,6 +63,12 @@ class OpticalSystem(abc.ABC):
         return f"{special}{stype} system '{self.name}', {len(self)} {holds}"
 
     @property
+    @abc.abstractmethod
+    def analyses(self):
+        """An interface to open and run analyses on the optical system."""
+        pass
+
+    @property
     def filepath(self):
         """Path to the current file associated with the optical system."""
         return Path(self.TheSystem.SystemFile)
@@ -254,6 +260,8 @@ class SeqSystem(OpticalSystem):
         )
     """
 
+    __reserved_surf_names = ("object", "stop", "image")
+
     def __init__(self, TheSystem):
         """Construct the sequential system."""
         super().__init__(TheSystem)
@@ -268,13 +276,23 @@ class SeqSystem(OpticalSystem):
     def __getitem__(self, key: str | int) -> Surface:
         """Access a surface by its LDE number, aliased name, or comment."""
         if isinstance(key, str):
+            key_cf = key.casefold()
+            if key_cf == "object":
+                return self.object_surface
+            if key_cf == "stop":
+                return self.stop_surface
+            if key_cf == "image":
+                return self.image_surface
+
             if sk := self._aliases.get(key):
                 return sk
 
             try:
                 return next(filter(lambda s: s.comment == key, self))
             except StopIteration:
-                raise KeyError(f"Could not find any surface with alias / comment: {key}")
+                raise KeyError(
+                    f"Could not find any surface with alias / comment '{key}' in system '{self.name}'"
+                )
 
         try:
             key = int(key)
@@ -320,6 +338,13 @@ class SeqSystem(OpticalSystem):
                 s += f'["{alias}"] '
             s += str(surf)
         return s
+
+    @property
+    def analyses(self):
+        """An interface to open and run sequential analyses on the optical system."""
+        from .analyses import SeqAnalyses
+
+        return SeqAnalyses
 
     @property
     def aperture_type(self) -> SystemApertureType:
@@ -537,6 +562,12 @@ class SeqSystem(OpticalSystem):
             # or
             fl_surf = opsys.get("first_lens")
         """
+        if key.casefold() in self.__reserved_surf_names:
+            raise ValueError(
+                "Cannot use any of the following reserved names for surface "
+                f"aliases: {', '.join(self.__reserved_surf_names)}"
+            )
+
         if isinstance(surface, numbers.Integral):
             if surface < 0 or surface >= self.num_surfaces:
                 raise ValueError(
@@ -834,6 +865,13 @@ class NsqSystem(OpticalSystem):
     def __len__(self) -> int:
         """Get the number of NSC objects in the system."""
         return self.num_objects
+
+    @property
+    def analyses(self):
+        """An interface to open and run non-sequential analyses on the optical system."""
+        from .analyses import NscAnalyses
+
+        return NscAnalyses
 
     @property
     def num_objects(self):

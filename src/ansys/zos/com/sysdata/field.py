@@ -347,6 +347,9 @@ Normalization : {self.norm.name}"""
         field : :class:`.Field` | int
             The field, or number of the field, to associate with the key.
         """
+        if key.casefold() == "all":
+            raise ValueError(f"Cannot use reserved name '{key}' for field aliases")
+
         if isinstance(field, numbers.Integral):
             if field < 1 or field > self.num:
                 raise ValueError(f"Field number {field} is not in range [1, {self.num}]")

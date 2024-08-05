@@ -213,19 +213,21 @@ class FftMtfAnalysis(Analysis):
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string.
+            to the surface number, or a string corresponding to a surface alias / name.
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.surf` is used.
 
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string.
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.field` is used.
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string.
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.wave` is used.
 
@@ -312,26 +314,28 @@ class FftMtfAnalysis(Analysis):
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string.
+            to the surface number, or a string corresponding to a surface alias / name.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string.
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string.
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        mtftype : str
+        mtf_type : str
             Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
 
             Default: None, meaning this setting will not updated (unless it is modified
@@ -419,26 +423,28 @@ class FftMtfAnalysis(Analysis):
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string.
+            to the surface number, or a string  corresponding to a surface alias / name.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string.
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string.
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        mtftype : str
+        mtf_type : str
             Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
 
             Default: None, meaning this setting will not updated (unless it is modified

@@ -205,6 +205,9 @@ class SystemWavelengths:
         wavelength : :class:`.Wavelength` | int
             The wavelength, or number of the wavelength, to associate with the key.
         """
+        if key.casefold() == "all":
+            raise ValueError(f"Cannot use reserved name '{key}' for wavelength aliases")
+
         if isinstance(wavelength, numbers.Integral):
             if wavelength < 1 or wavelength > self.num:
                 raise ValueError(f"Wavelength number {wavelength} is not in range [1, {self.num}]")

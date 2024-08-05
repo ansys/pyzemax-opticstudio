@@ -235,7 +235,7 @@ relevant method to get a more tailored API for that analysis, e.g.:
 
 ```python
 # Open a FFT-MTF analysis
-with zos.analyses.open_fft_mtf() as mtf_an:
+with opsys.analyses.open_fft_mtf() as mtf_an:
     # set some common settings to be used for below executions, these are explicitly
     # named arguments in the settings method for this class instead of just being kwargs
     mtf_an.settings(wave=opsys.primary_wavelength, sampling="512x512")
