@@ -76,7 +76,7 @@ def scan_param(
     a: float | Quantity | str,
     b: float | Quantity | str,
     num: int = 50,
-):
+) -> tuple[Quantity, list]:
     """Scan the specified parameter, calling `func` at each step.
 
     The given `param` is varied from ``[a, b]``, in `num` steps.
@@ -109,8 +109,9 @@ def scan_param(
 
     Returns
     -------
-    results : list
-        A list of all the return values from the `func` calls.
+    results : tuple[:class:`pint.Quantity`, list]
+        The array of scan values as a :class:`pint.Quantity` and a list of all the return values from
+        the `func` calls, respectively.
     """
     if not callable(func):
         raise TypeError("func must be a unary function taking a single Quantity as an argument")
@@ -122,16 +123,17 @@ def scan_param(
     initial = param.value
     a = to_quantity(a, param.value.u)
     b = to_quantity(b, param.value.u)
+    x_arr = Quantity(np.linspace(a.m, b.m, num), param.value.u)
     results = []
     try:
-        for x in np.linspace(a, b, num):
+        for x in x_arr:
             param.value = x
             results.append(func(x))
     finally:
         # Reset once we're done with the scan
         param.value = initial
 
-    return results
+    return x_arr, results
 
 
 def scan_param_delta(
@@ -140,7 +142,7 @@ def scan_param_delta(
     a: float | Quantity | str,
     b: float | Quantity | str = None,
     num: int = 51,
-):
+) -> tuple[Quantity, list]:
     """Scan the specified parameter, deviated from its current value, calling `func` at each step.
 
     The given `param` is varied from ``[x - a, x + b]``, in `num` steps, where ``x`` is the current
@@ -176,8 +178,9 @@ def scan_param_delta(
 
     Returns
     -------
-    results : list
-        A list of all the return values from the `func` calls.
+    results : tuple[:class:`pint.Quantity`, list]
+        The array of scan values as a :class:`pint.Quantity` and a list of all the return values from
+        the `func` calls, respectively.
     """
     if not callable(func):
         raise TypeError("func must be a unary function taking a single Quantity as an argument")
@@ -192,13 +195,14 @@ def scan_param_delta(
     initial = param.value
     a = to_quantity(a, param.value.u)
     b = to_quantity(b, param.value.u)
+    x_arr = Quantity(np.linspace(param.value.m - a.m, param.value.m + b.m, num), param.value.u)
     results = []
     try:
-        for x in np.linspace(param.value - a, param.value + b, num):
+        for x in x_arr:
             param.value = x
             results.append(func(x))
     finally:
         # Reset once we're done with the scan
         param.value = initial
 
-    return results
+    return x_arr, results
