@@ -25,7 +25,7 @@ class SurfaceType(Enum):
     CoordinateBreak = auto()
     CubicSpline = auto()
     CylinderFrensel = auto()
-    CylinderFresnel = (CylinderFrensel,)
+    CylinderFresnel = CylinderFrensel
     Data = auto()
     DiffractionGrating = auto()
     EllipticalGrating1 = auto()

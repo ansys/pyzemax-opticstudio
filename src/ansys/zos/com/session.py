@@ -40,11 +40,13 @@ class _ZOSSession:
         self.__TheConnection = None  # ZOS-API connection object
         self.__conn_type = _ZOSConnectionType.NotConnected
         self.__attempting_connection = False
+        self.__is_being_deleted = False
         self.__ZOSAPI = None
         self.__zos = None  # The ZOS object
         self.__defined_types = tuple()
 
     def __del__(self):
+        self.__is_being_deleted = True
         self.close()
 
     @property
@@ -179,7 +181,10 @@ class _ZOSSession:
 
     def close(self):
         if not self.active:
-            warnings.warn("Skipping attempt to close an API connection which was already closed.")
+            if not self.__is_being_deleted:
+                warnings.warn(
+                    "Skipping attempt to close an API connection which was already closed."
+                )
         else:
             logger.info("Closing connection to ZOS-API.")
             if self.zos:
