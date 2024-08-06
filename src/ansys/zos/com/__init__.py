@@ -30,5 +30,5 @@ from .enums.analyses import AnalysisType
 from .enums.apertures import ApodizationType, SystemApertureType
 from .enums.fields import FieldNormType, FieldType
 from .enums.surfaces import SurfaceType
-from .env import configure
+from .env import configure, temp_log_level
 from .launcher import close_zos, launch_zos, link_zos

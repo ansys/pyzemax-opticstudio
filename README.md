@@ -56,10 +56,13 @@ fully-fledged PyZOS package*.
 
     If this succeeds, then you should be ready to start using PyZOS!
 
-*Note: If this package is eventually made available to end-users, then it should be added to PyPI so that they can
-just do `pip install ansys-zos-com` to install it. This process would, of course, all be automated (as with
-the other PyAnsys packages) via Github Actions so that, e.g., new versions are uploaded to PyPI when a new
-release tag is pushed to this repository.*
+### How it would work for users
+
+If this package is approved, and made available to end-users, then it will be added to PyPI so that they can
+simply run `pip install ansys-zos-com` to install it.
+
+The process of building and uploading the package to PyPI will be automated via GitHub Actions (see other PyAnsys
+packages for possible details that we could copy for this process).
 
 ## Running the examples
 

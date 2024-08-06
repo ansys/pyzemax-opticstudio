@@ -1,5 +1,6 @@
 """Control environment settings for PyZOS."""
 
+from contextlib import contextmanager
 import logging
 
 
@@ -78,3 +79,29 @@ def configure(log_level=logging.INFO, log_format="[%(levelname)s] (%(name)s): %(
         logger.addHandler(_JupyterColorHandler(log_format))
     else:
         logging.basicConfig(level=log_level, format=log_format)
+
+
+@contextmanager
+def temp_log_level(level: int | str, logger_name: str = None):
+    """Context manager to temporarily change the logging level of a logger.
+
+    Parameters
+    ----------
+    level : int | str
+        Temporary log level to change to. Use a constant from the :mod:`logging` module,
+        e.g. ``logging.WARN``, or a string corresponding to one of these (e.g. "WARN").
+
+    logger_name : str
+        Name of the logger to change.
+
+        Default: None, such that the root logger is used.
+    """
+    logger = logging.getLogger(logger_name)
+    prev_level = logger.getEffectiveLevel()
+    if isinstance(level, str):
+        level = getattr(logging, level)
+    logger.setLevel(level)
+    try:
+        yield
+    finally:
+        logger.setLevel(prev_level)
