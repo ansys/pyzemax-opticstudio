@@ -14,13 +14,13 @@ from ..enums import SurfaceType
 from ..parameter.base import Parameter
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
-from ..parameter.radius import ConicParameter, RadiusOfCurvParameter
+from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import classproperty, get_key
-from ..utilities.units import dimensionless_quantity, lens_quantity
+from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 
 
 @dataclass(init=False, frozen=True)
@@ -31,6 +31,7 @@ class SurfaceData(abc.ABC):
     clear_sdia: Quantity = Quantity(0.0, "mm")
     coating: str = ""
     conic: Quantity = Quantity(0.0)
+    curv: Quantity = Quantity(0.0, "1/mm")
     material: str = ""
     mech_sdia: Quantity = Quantity(0.0, "mm")
     radius: Quantity = Quantity(math.inf, "mm")
@@ -45,6 +46,7 @@ class SurfaceData(abc.ABC):
         clear_sdia: Quantity | float | str = 0.0,
         coating: str = "",
         conic: Quantity | float = 0.0,
+        curv: Quantity | float | str = 0.0,
         material: str = "",
         mech_sdia: Quantity | float | str = 0.0,
         radius: Quantity | float | str = math.inf,
@@ -52,15 +54,23 @@ class SurfaceData(abc.ABC):
         thickness: Quantity | float | str = 0.0,
     ):
         """Construct the surface data."""
+        curv = to_quantity(curv, 1 / get_lens_units())
+        radius = lens_quantity(radius)
+
+        if curv.m != 0 and not math.isinf(radius.m):
+            raise ValueError("Cannot specify both curv and radius arguments!")
+        using_curv = curv.m != 0
+
         # Note: have to use use object.__setattr__ here to bypass immutability
         #       otherwise enforced by using frozen=True in dataclass declaration
         object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
         object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
         object.__setattr__(self, "coating", coating)
         object.__setattr__(self, "conic", dimensionless_quantity(conic))
+        object.__setattr__(self, "curv", curv if using_curv else 1 / radius)
         object.__setattr__(self, "material", material)
         object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
-        object.__setattr__(self, "radius", lens_quantity(radius))
+        object.__setattr__(self, "radius", radius if not using_curv else 1 / curv)
         object.__setattr__(self, "tce", dimensionless_quantity(tce))
         object.__setattr__(self, "thickness", lens_quantity(thickness))
 
@@ -68,6 +78,7 @@ class SurfaceData(abc.ABC):
         """Make a string representation of the surface data."""
         return f"""{self.surf_type.name}
     Radius      : {self.radius:~P}
+    Curvature   : {self.curv:~P}
     Thickness   : {self.thickness:~P}
     Material    : {self.material}
     Coating     : {self.coating}
@@ -115,6 +126,7 @@ class Surface(abc.ABC):
         self.__material = MaterialParameter(self, enabled="material" not in dp)
         self.__mech_sdia = MechSDIAParameter(self, enabled="mech_sdia" not in dp)
         self.__radius = RadiusOfCurvParameter(self, enabled="radius" not in dp)
+        self.__curvature = CurvatureParameter(self, enabled=self.radius.is_enabled)
         self.__tce = TCEParameter(self, enabled="tce" not in dp)
         self.__thickness = ThicknessParameter(self, enabled="thickness" not in dp)
 
@@ -203,6 +215,28 @@ class Surface(abc.ABC):
     @conic.setter
     def conic(self, value: float | Quantity):
         self.__conic.value = value
+
+    @property
+    def curv(self) -> CurvatureParameter:
+        """Curvature (reciprocal of radius of curvature) of the surface.
+
+        .. note::
+
+            This is an "auxiliary" parameter, as there is no underlying cell in the
+            LDE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
+            of this parameter is the same as for the :attr:`.Surface.radius` (i.e., the
+            radius cell). The :attr:`.CurvatureParameter.value` property will apply the
+            reciprocal to the value of the underlying cell to get / set the radius from
+            the curvature.
+
+            In short, this parameter exists as a convenient way for you to work with
+            curvatures instead of radius of curvatures if you so desire.
+        """
+        return self.__curvature
+
+    @curv.setter
+    def curv(self, value: float | Quantity | str):
+        self.__curvature.value = value
 
     @property
     def has_coating(self):
@@ -466,7 +500,7 @@ class Surface(abc.ABC):
         """
         kwargs = {}
         for field in fields(self.data_class_type()):
-            if field.name in self._disabled_params:
+            if field.name in self._disabled_params or field.name == "curv":
                 continue
 
             member = getattr(self, field.name)
