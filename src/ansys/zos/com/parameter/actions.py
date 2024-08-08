@@ -1,6 +1,7 @@
 """Actions to perform on parameters of a system."""
 
 from collections.abc import Callable, Iterable
+import logging
 import numbers
 from typing import Any
 
@@ -9,6 +10,8 @@ import numpy as np
 from .. import Quantity
 from ..parameter.base import NumericParameter, Parameter
 from ..utilities.units import to_quantity
+
+logger = logging.getLogger(__name__)
 
 
 def cycle_param(
@@ -58,14 +61,12 @@ def cycle_param(
         type_str = "Quantity" if isinstance(param, NumericParameter) else "str"
         raise TypeError(f"func must be a unary function taking a {type_str} as an argument")
 
-    initial = param.value
+    logger.info("Parameter '%s' to be cycled through values: %s", param, values)
     results = []
-    try:
+    with param.temp_value():
         for x in values:
             param.value = x
             results.append(func(param.value))
-    finally:
-        param.value = initial
 
     return results
 
@@ -120,18 +121,15 @@ def scan_param(
     if not isinstance(param, NumericParameter):
         raise TypeError("param must be a NumericParameter object")
 
-    initial = param.value
     a = to_quantity(a, param.value.u)
     b = to_quantity(b, param.value.u)
+    logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
     x_arr = Quantity(np.linspace(a.m, b.m, num), param.value.u)
     results = []
-    try:
+    with param.temp_value():
         for x in x_arr:
             param.value = x
             results.append(func(x))
-    finally:
-        # Reset once we're done with the scan
-        param.value = initial
 
     return x_arr, results
 
@@ -182,27 +180,12 @@ def scan_param_delta(
         The array of scan values as a :class:`pint.Quantity` and a list of all the return values from
         the `func` calls, respectively.
     """
-    if not callable(func):
-        raise TypeError("func must be a unary function taking a single Quantity as an argument")
-    if not isinstance(num, numbers.Integral) or num < 1:
-        raise ValueError("num must be a positive integer")
     if not isinstance(param, NumericParameter):
         raise TypeError("param must be a NumericParameter object")
 
     if b is None:  # do a symmetric scan
         b = a
 
-    initial = param.value
     a = to_quantity(a, param.value.u)
     b = to_quantity(b, param.value.u)
-    x_arr = Quantity(np.linspace(param.value.m - a.m, param.value.m + b.m, num), param.value.u)
-    results = []
-    try:
-        for x in x_arr:
-            param.value = x
-            results.append(func(x))
-    finally:
-        # Reset once we're done with the scan
-        param.value = initial
-
-    return x_arr, results
+    return scan_param(func, param, param.value - a, param.value + b, num)

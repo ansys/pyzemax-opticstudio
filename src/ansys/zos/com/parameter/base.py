@@ -3,6 +3,7 @@
 import abc
 from contextlib import contextmanager
 from functools import wraps
+import logging
 import math
 import warnings
 import weakref
@@ -11,6 +12,8 @@ from .. import Quantity
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
+
+logger = logging.getLogger(__name__)
 
 
 class CheckEnabledParamDecorator(abc.ABCMeta):
@@ -172,6 +175,7 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
             yield
         finally:
             self.value = initial
+            logger.debug("Reset parameter: %s", self)
 
 
 class NumericParameter(Parameter):
