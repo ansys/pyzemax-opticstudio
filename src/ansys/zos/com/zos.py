@@ -104,7 +104,7 @@ class ZOS:
         sequential, otherwise it will be a :class:`.NsqSystem` object.
         """
         opsys = self.__opsys
-        if not opsys.name:  # make sure the system has a name assigned to it
+        if opsys is not None and not opsys.name:  # make sure the system has a name assigned to it
             opsys.name = "primary"
         return opsys
 
@@ -144,6 +144,7 @@ class ZOS:
             self.__TheApplication = None
 
         self.__opsys = None
+        self._systems.clear()
 
     def get_system(self, name: str) -> SeqSystem | NsqSystem | None:
         """Get the optical system with the specified `name`."""
@@ -215,6 +216,52 @@ class ZOS:
         """
         filename = os.path.join(self.TheApplication.SamplesDir, filename)
         self.load(filename)
+
+    def load_new_system(self, filename: str, name: str = None) -> SeqSystem | NsqSystem:
+        """Load a lens system (.zmx) file into a new optical system.
+
+        Parameters
+        ----------
+        filename : str
+            The name of the lens file (if in current working directory), or path to it. This
+            path can include directories in either Windows or *nix form.
+
+        name : str
+            Name to assign to the optical system. This will allow you to retrieve
+            the system from this class via :meth:`.ZOS.get_system`.
+
+            Default: None, such that the underlying name of the loaded system is used.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+            The newly loaded optical system. You can also access this system using
+            its name via :meth:`.ZOS.get_system`.
+        """
+        from . import _SESSION
+
+        if not filename.casefold().endswith((".zmx", ".zos")):
+            filename += ".zmx"
+
+        filename = os.path.normpath(os.path.abspath(filename))
+        if not os.path.isfile(filename):
+            raise FileNotFoundError(f"The file '{filename}' could not be found.")
+
+        logger.info("Loading the lens file '%s' into a new system.", filename)
+        dur, TheSystem = timed_op(lambda: self.TheApplication.LoadNewSystem(filename))
+        if TheSystem is None:
+            raise RuntimeError(f"The file '{filename}' could not be loaded into a new system.")
+
+        if TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential:
+            opsys = SeqSystem(TheSystem)
+        else:
+            opsys = NsqSystem(TheSystem)
+
+        if name:
+            opsys.name = name
+
+        logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
+        return self._systems.setdefault(opsys.name, self)
 
     def make_new_system(self, mode: str, name: str) -> SeqSystem | NsqSystem:
         """Construct a new empty optical system in the specified mode.
