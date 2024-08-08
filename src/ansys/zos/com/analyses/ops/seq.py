@@ -1,5 +1,6 @@
 """Sequential analysis launchers and executors."""
 
+from ... import Quantity
 from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
@@ -57,7 +58,7 @@ class SeqAnalyses(Analyses):
         sampling: str = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-        max_freq: float = None,
+        max_freq: Quantity | float = None,
     ):
         """Execute a new FFT-MTF analysis with the specified settings.
 
@@ -112,8 +113,10 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : float
-            The maximum frequency. If not given then this will be determined automatically.
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
 
             Default: None, such that this is determined automatically.
 

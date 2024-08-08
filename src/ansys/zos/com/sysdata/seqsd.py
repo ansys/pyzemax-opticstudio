@@ -30,3 +30,8 @@ class SeqSystemData(SystemData):
     def fields(self) -> SystemFields:
         """Get the system fields object."""
         return self.__fields
+
+    @property
+    def is_afocal(self) -> bool:
+        """Whether the system is in afocal imaging mode."""
+        return bool(self.aperture.TheAperture.AFocalImageSpace)

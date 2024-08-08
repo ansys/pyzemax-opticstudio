@@ -3,11 +3,13 @@
 from contextlib import contextmanager
 from typing import Iterable
 
+from .. import Quantity
 from ..enums.analyses import AnalysisType
 from ..results.output import MultiSeriesOutput, SingleSeriesOutput
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
+from ..utilities.units import to_quantity
 from .analysis import Analysis
 
 
@@ -90,15 +92,13 @@ class FftMtfAnalysis(Analysis):
     def use_pol(self, value: bool):
         self.settings(use_pol=value)
 
-    # TODO (sjr) Should also support Quantity for max_freq, with automatic conversion to
-    #            the MTF Units defined in system data
     @property
-    def max_freq(self) -> float:
+    def max_freq(self) -> Quantity:
         """The maximum frequency."""
         return self.get("max_freq")
 
     @max_freq.setter
-    def max_freq(self, value: float):
+    def max_freq(self, value: Quantity | float):
         self.settings(max_freq=value)
 
     def __make_kwargs(
@@ -110,7 +110,7 @@ class FftMtfAnalysis(Analysis):
         sampling: str = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
-        max_freq: float = None,
+        max_freq: Quantity | float = None,
     ):
         """Validate and pre-process kwargs to pass to base methods."""
 
@@ -155,6 +155,7 @@ class FftMtfAnalysis(Analysis):
                 raise ValueError("max_freq cannot be negative!")
             return value
 
+        opsys = self.opsys
         kwargs = {}
         if surf is not None:
             kwargs["surf"] = surf
@@ -171,7 +172,9 @@ class FftMtfAnalysis(Analysis):
         if use_pol is not None:
             kwargs["use_pol"] = use_pol
         if max_freq is not None:
-            kwargs["max_freq"] = _validate_maxfreq(max_freq)
+            kwargs["max_freq"] = _validate_maxfreq(
+                to_quantity(max_freq, opsys.system_data.units.mtf_units).m
+            )
 
         return kwargs
 
@@ -186,7 +189,7 @@ class FftMtfAnalysis(Analysis):
         sampling: str = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
-        max_freq: float = None,
+        max_freq: Quantity | float = None,
     ) -> MultiSeriesOutput | SingleSeriesOutput:
         """Execute the FFT-MTF analysis with the specified settings.
 
@@ -252,8 +255,10 @@ class FftMtfAnalysis(Analysis):
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.use_pol` is used.
 
-        max_freq : float
-            The maximum frequency. If not given then this will be determined automatically.
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.max_freq` is used.
 
@@ -290,7 +295,7 @@ class FftMtfAnalysis(Analysis):
         sampling: str = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
-        max_freq: float = None,
+        max_freq: Quantity | float = None,
     ) -> dict[str]:
         """Specify / retrieve values for the FFT-MTF analysis settings.
 
@@ -360,8 +365,10 @@ class FftMtfAnalysis(Analysis):
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        max_freq : float
-            The maximum frequency. If not given then this will be determined automatically.
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
@@ -399,7 +406,7 @@ class FftMtfAnalysis(Analysis):
         sampling: str = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
-        max_freq: float = None,
+        max_freq: Quantity | float = None,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -469,8 +476,10 @@ class FftMtfAnalysis(Analysis):
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        max_freq : float
-            The maximum frequency. If not given then this will be determined automatically.
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically.  If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
 
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).

@@ -24,6 +24,68 @@ class SystemUnits:
     Lens Units : {self.lens_units:~P}"""
 
     @property
+    def afocal_units(self) -> Unit:
+        """Get and set the afocal imaging mode units."""
+        from .. import _SESSION
+
+        opsys = get_owning_opsys(self)
+        if not getattr(opsys.system_data, "is_afocal", False):
+            logger.warn("System '%s' is not in afocal imaging mode.", opsys.name)
+
+        ZAU = _SESSION.ZOSAPI.SystemData.ZemaxAfocalModeUnits
+        match self.TheUnits.AfocalModeUnits:
+            case ZAU.Microradians:
+                return Unit("urad")
+            case ZAU.Milliradians:
+                return Unit("mrad")
+            case ZAU.Radians:
+                return Unit("rad")
+            case ZAU.ArcSeconds:
+                return Unit("arcsec")
+            case ZAU.ArcMinutes:
+                return Unit("arcmin")
+            case ZAU.Degrees:
+                return Unit("deg")
+
+        return Unit("urad")
+
+    @afocal_units.setter
+    def afocal_units(self, value: Unit | str):
+        from .. import _SESSION
+
+        opsys = get_owning_opsys(self)
+        if not getattr(opsys.system_data, "is_afocal", False):
+            logger.warn("System '%s' is not in afocal imaging mode.", opsys.name)
+
+        if isinstance(value, str):
+            value = Unit(value)
+
+        if value == self.afocal_units:
+            logger.warn("System '%s' already has afocal mode units '%s'", opsys.name, value)
+
+        ZAU = _SESSION.ZOSAPI.SystemData.ZemaxAfocalModeUnits
+        match value:
+            case ureg.urad:
+                self.TheUnits.AfocalModeUnits = ZAU.Microradians
+            case ureg.mrad:
+                self.TheUnits.AfocalModeUnits = ZAU.Milliradians
+            case ureg.rad:
+                self.TheUnits.AfocalModeUnits = ZAU.Radians
+            case ureg.arcsec:
+                self.TheUnits.AfocalModeUnits = ZAU.ArcSeconds
+            case ureg.arcmin:
+                self.TheUnits.AfocalModeUnits = ZAU.ArcMinutes
+            case ureg.degrees:
+                self.TheUnits.AfocalModeUnits = ZAU.Degrees
+            case _:
+                raise ValueError(
+                    f"Invalid value '{value}' for afocal mode units, must be one of: "
+                    "(urad, mrad, rad, arcsec, arcmin, deg)"
+                )
+
+        logger.info("System '%s' is now using afocal mode units: %s", opsys.name, self.lens_units)
+
+    @property
     def lens_units(self) -> Unit:
         """Get and set the system lens units."""
         from .. import _SESSION
@@ -70,6 +132,61 @@ class SystemUnits:
                 )
 
         logger.info("System '%s' is now using lens units: %s", opsys_name, self.lens_units)
+
+    @property
+    def mtf_units(self) -> Unit:
+        """Get and set the system MTF units."""
+        from .. import _SESSION
+
+        # Check if the optical system is in afocal imaging mode (set False as
+        # default here as non-seq systems do not have this property)
+        if getattr(get_owning_opsys(self).system_data, "is_afocal", False):
+            return 1 / self.afocal_units
+
+        ZMU = _SESSION.ZOSAPI.SystemData.ZemaxMTFUnits
+        match self.TheUnits.MTFUnits:
+            case ZMU.CyclesPerMillimeter:
+                return Unit("1/mm")
+            case ZMU.CyclesPerMilliradian:
+                return Unit("1/mrad")
+
+        return Unit("1/mm")
+
+    @mtf_units.setter
+    def mtf_units(self, value: Unit | str):
+        from .. import _SESSION
+
+        opsys = get_owning_opsys(self)
+        if getattr(opsys.system_data, "is_afocal", False):
+            logger.error(
+                "Cannot set MTF units when system is in afocal imaging mode. The MTF "
+                "units will always be the inverse of afocal_units, i.e: %s",
+                self.mtf_units,
+            )
+        else:
+            if isinstance(value, str):
+                # In pint "cycles" translates to "turns" which has units of radians,
+                # that's not what we want here as it is a spatial frequency with units
+                # of 1/<length> that we need. So if given str has cycles prefix, remove it.
+                value = Unit(value.removeprefix("cycles"))
+
+            opsys_name = get_owning_opsys(self).name
+            if value == self.mtf_units:
+                logger.warn("System '%s' already has MTF units '%s'", opsys_name, value)
+
+            ZMU = _SESSION.ZOSAPI.SystemData.ZemaxMTFUnits
+            match str(value):
+                case "1/mm":
+                    self.TheUnits.MTFUnits = ZMU.CyclesPerMillimeter
+                case "1/mrad":
+                    self.TheUnits.MTFUnits = ZMU.CyclesPerMilliradian
+                case _:
+                    raise ValueError(
+                        f"Invalid value '{value}' for MTF units, must be one of: "
+                        "(1/mm, 1/mrad) or (cycles/mm, cycles/mrad)"
+                    )
+
+            logger.info("System '%s' is now using MTF units: %s", opsys_name, self.mtf_units)
 
     @property
     @raise_if_owner_destroyed("system data", "units data")
