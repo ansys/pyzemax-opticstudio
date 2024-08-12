@@ -1,0 +1,142 @@
+"""NSC ray database reader tool related classes."""
+
+from contextlib import contextmanager
+from pathlib import Path
+
+from ..enums.tools import ToolType
+from ..results.zrd import ZRDResultsReader
+from ..utilities.settings import _generate_settings
+from .tool import Tool
+
+
+class RayDatabaseReaderTool(Tool):
+    """A non-sequential ZRD file reader tool."""
+
+    _setting_aliases = {
+        **Tool._setting_aliases,
+        **{
+            "zrd_file": "ZRDFile",
+            "ray_filter": "Filter",
+        },
+    }
+    _nonread_settings = ("zrd_file",)
+
+    def __init__(self, opsys=None):
+        """Construct the tool."""
+        super().__init__(ToolType.RayDatabaseReader, opsys)
+        self.__zrd_file = Path(self.opsys.filepath).with_suffix(".ZRD")
+
+    @property
+    def zrd_file(self) -> Path:
+        """The ZRD file to read from."""
+        return self.__zrd_file
+
+    @zrd_file.setter
+    def zrd_file(self, value: str | Path):
+        self.settings(zrd_file=value)
+
+    @property
+    def ray_filter(self) -> str:
+        """A filter to apply to the ray trees."""
+        return self.get("ray_filter")
+
+    @ray_filter.setter
+    def ray_filter(self, value: str):
+        self.settings(ray_filter=value)
+
+    def _validate_zrd_file(self, value):
+        if isinstance(value, str) and value.casefold() == "default":
+            value = self.opsys.filepath
+
+        filepath = Path(value).with_suffix(".ZRD").resolve()
+        if not filepath.is_file():
+            raise FileNotFoundError(f"The file '{filepath}' could not be found.")
+
+        return str(filepath)
+
+    def __make_kwargs(self, zrd_file: str | Path = None, ray_filter: str = None):
+        """Validate and pre-process kwargs to pass to base methods."""
+        return _generate_settings(
+            zrd_file=(zrd_file, self._validate_zrd_file), ray_filter=ray_filter
+        )
+
+    def run(self, zrd_file: str | Path = None, ray_filter: str = None):
+        """Execute the ray database reader with the specified settings.
+
+        Any settings specified here will be reset to their values prior to this method call
+        on completion. To keep setting values, use the :meth:`.RayDatabaseReaderTool.settings`
+        method, or the corresponding properties of this class.
+
+        Parameters
+        ----------
+        zrd_file : str | Path
+            The ZRD file to read rays from. Setting this to "default" will result in an attempt
+            to read from a ZRD file with the same name as the lens file in the same directory.
+
+            Default: None, such that the current value as given by :attr:`.RayDatabaseReaderTool.zrd_file` is used.
+
+        ray_filter : str
+            Optional filter to apply to the read ray trees.
+
+            Default: None, such that the current value as given by :attr:`.RayDatabaseReaderTool.ray_filter` is used.
+
+        Returns
+        -------
+        reader : :class:`.ZRDResultsReader`
+            A results object with generator-based iterator support over rays and their segments.
+        """
+        with super().temp_settings(**self.__make_kwargs(zrd_file=zrd_file, ray_filter=ray_filter)):
+            self._base_run_block()
+
+        return ZRDResultsReader(self.TheTool.GetResults())
+
+    def settings(self, zrd_file: str | Path = None, ray_filter: str = None) -> dict[str]:
+        """Specify / retrieve values for the Ray Database Reader settings.
+
+        Parameters
+        ----------
+        zrd_file : str | Path
+            The ZRD file to read rays from.
+
+            Default: None, meaning this setting will not updated.
+
+        ray_filter : str
+            Optional filter to apply to the read ray trees.
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        values : dict[str, Any]
+            A dict of all the setting names and their corresponding values. Includes aliases
+            as keys.
+        """
+        s = super().settings(**self.__make_kwargs(zrd_file=zrd_file, ray_filter=ray_filter))
+        if zrd_file is not None:
+            self.__zrd_file = self._validate_zrd_file(zrd_file)
+        return s
+
+    @contextmanager
+    def temp_settings(self, zrd_file: str | Path = None, ray_filter: str = None):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        zrd_file : str | Path
+            The ZRD file to read rays from.
+
+            Default: None, meaning this setting will not updated.
+
+        ray_filter : str
+            Optional filter to apply to the read ray trees.
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        values : dict[str, Any]
+            A dict of all the setting names and their corresponding values. Includes aliases
+            as keys.
+        """
+        with super().temp_settings(**self.__make_kwargs(zrd_file=zrd_file, ray_filter=ray_filter)):
+            yield

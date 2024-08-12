@@ -40,7 +40,7 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
         )
 
 
-def getsettingnames(COM_settings):
+def getsettingnames(COM_settings, unreadable=None):
     """Get the COM names of the settings associated with the given COM settings object.
 
     Parameters
@@ -53,8 +53,13 @@ def getsettingnames(COM_settings):
     names : tuple[str]
         The names of all the settings associated with the COM settings object.
     """
+    if not unreadable:
+        unreadable = ()
+
     return tuple(
-        m for m in dir(COM_settings) if m[0].isupper() and not callable(getattr(COM_settings, m))
+        m
+        for m in dir(COM_settings)
+        if m not in unreadable and m[0].isupper() and not callable(getattr(COM_settings, m))
     )
 
 

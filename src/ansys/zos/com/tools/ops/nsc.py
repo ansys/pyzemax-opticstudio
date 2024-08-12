@@ -3,6 +3,7 @@
 from ...opsys import NsqSystem
 from ..arghelpers import SourceFileOption, ZRDFileOption
 from ..nsc_ray_trace import NscRayTraceTool, NscRayTraceZRDOutput
+from ..zrd_reader import RayDatabaseReaderTool
 from .base import Tools
 
 
@@ -157,3 +158,23 @@ class NscTools(Tools):
             pathfile=pathfile,
             ray_filter=ray_filter,
         )
+
+    @staticmethod
+    def open_zrd_reader(opsys: NsqSystem = None):
+        """Open a new ray database reader tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NsqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.NscRayTraceTool`
+            The newly instantiated tool object.
+        """
+        return RayDatabaseReaderTool(opsys)

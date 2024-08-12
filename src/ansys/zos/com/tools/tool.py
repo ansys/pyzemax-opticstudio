@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 import logging
+from pathlib import Path
 import weakref
 
 from ..enums.tools import ToolType
@@ -20,6 +21,7 @@ class Tool:
     """A representation of a tool from the ZOS-API."""
 
     _setting_aliases: dict[str, str] = {}
+    _nonread_settings: tuple[str] = ()
 
     def __init__(self, tool_type: ToolType | str, opsys=None):
         """Construct the tool."""
@@ -38,13 +40,21 @@ class Tool:
                 if opsys is None:
                     raise ValueError(f"No optical system of name '{opsys_name}' exists!")
 
+            # TODO (sjr) Need to add checks to ensure that opsys is correct derived type
+            #            of OpticalSystem for the tool
             if not isinstance(opsys, OpticalSystem):
                 raise TypeError("Expected opsys argument to be of type OpticalSystem.")
         else:  # Default to the primary system
             opsys = _SESSION.zos.primary_system
 
         self.__TheTool = getattr(opsys.TheSystem.Tools, f"Open{self.tool_type.name}")()
-        self.__COM_setting_names = com.getsettingnames(self.TheTool)
+        if not self.TheTool:
+            raise RuntimeError(
+                f"Unable to open a new '{self.tool_type.name}' instance. Ensure you have closed "
+                "any other tools which may be blocking this one before continuing."
+            )
+        com_unreadable = tuple(self._setting_aliases[name] for name in self._nonread_settings)
+        self.__COM_setting_names = com.getsettingnames(self.TheTool, com_unreadable)
 
         self.__opsys = weakref.ref(opsys)
 
@@ -70,16 +80,23 @@ class Tool:
             # Ensure name is in PascalCasing format
             return com_name[0].upper() + ("" if len(com_name) == 1 else com_name[1:])
 
+        com_unreadable = tuple(self._setting_aliases[name] for name in self._nonread_settings)
         prev_values = {}
         for name, value in kwargs.items():
             COM_name = _validate_name(self._setting_aliases.get(name) or name)
-            if COM_name not in self.__COM_setting_names:
+            if COM_name not in com_unreadable and COM_name not in self.__COM_setting_names:
                 raise KeyError(
                     f"The argument '{name}', with COM conversion '{COM_name}', does not correspond to "
                     "a valid setting for this tool, or no alias has been created for this name."
                 )
 
-            setting_value = getattr(self.TheTool, COM_name)
+            if COM_name in com_unreadable:
+                setting_value = getattr(self, name)
+            else:
+                setting_value = getattr(self.TheTool, COM_name)
+            if isinstance(setting_value, Path):
+                setting_value = str(setting_value)
+
             setting_type = type(setting_value)
             prev_values[COM_name] = setting_value
             try:
@@ -173,8 +190,14 @@ class Tool:
             for alias, COM_name in self._setting_aliases.items():
                 if COM_name in sd:
                     sd[alias] = sd[COM_name]
+                else:
+                    if alias in self._nonread_settings:
+                        sd[alias] = getattr(self, alias)
 
             return sd
+
+        if key in self._nonread_settings:
+            return getattr(self, key)
 
         COM_name = self._setting_aliases.get(key, key)
         if COM_name not in self.__COM_setting_names:
@@ -188,7 +211,7 @@ class Tool:
     def _base_run_block(self):
         opsys_name = self.opsys.name
         logger.info("Running a %s on system '%s'", self.tool_type.name, opsys_name)
-        logger.info("With the following settings: %s", self.settings())
+        logger.debug("With the following settings: %s", self.settings())
 
         dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
         if not success:
