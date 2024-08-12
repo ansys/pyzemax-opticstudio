@@ -57,7 +57,9 @@ class Analyses:
         return Analysis(analysis_type, opsys=opsys)
 
     @classmethod
-    def run(cls, analysis_type: AnalysisType, opsys: SeqSystem | NsqSystem | str = None, **kwargs):
+    def run(
+        cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NsqSystem | str = None, **kwargs
+    ):
         """Execute a new analysis of the specified type, with settings given via keyword arguments.
 
         .. note::

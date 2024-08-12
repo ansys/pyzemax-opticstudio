@@ -5,6 +5,7 @@ import os
 
 from .analyses.ops import AnalysesInterface
 from .opsys import NsqSystem, SeqSystem, _wrap_primary_system
+from .tools.ops import ToolsInterface
 from .utilities.com import raise_if_disconnected
 from .utilities.misc import timed_op
 
@@ -112,6 +113,11 @@ class ZOS:
     def optical_systems(self) -> dict[str, SeqSystem | NsqSystem]:
         """A dict of each optical system name mapping to the :class:`.OpticalSystem` itself."""
         return self._systems.copy()
+
+    @property
+    def tools(self):
+        """An interface to open and run tools on any existing optical system."""
+        return ToolsInterface
 
     @property
     @raise_if_disconnected

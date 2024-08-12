@@ -1,6 +1,7 @@
 """Miscellaneous utility functions and classes."""
 
 from collections.abc import Callable
+import os
 import time
 from typing import Any
 
@@ -62,6 +63,23 @@ def is_iterable(obj):
         return False
     else:
         return not isinstance(obj, str)
+
+
+def has_path(file: str):
+    """Check if an input string has a path component before the filename.
+
+    Parameters
+    ----------
+    file : str
+        An input filename / filepath. Note this doesn't have to exist.
+
+    Returns
+    -------
+    flag : bool
+        True if `file` has a path component, False otherwise.
+    """
+    head, _ = os.path.split(file)
+    return head != ""
 
 
 def timed_op(func: Callable, **kwargs) -> tuple[Quantity, Any]:

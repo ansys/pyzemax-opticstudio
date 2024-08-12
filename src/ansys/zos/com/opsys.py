@@ -155,6 +155,12 @@ class OpticalSystem(abc.ABC):
         pass
 
     @property
+    @abc.abstractmethod
+    def tools(self):
+        """An interface to open and run tools on the optical system."""
+        pass
+
+    @property
     @raise_if_disconnected
     def TheSystem(self):
         """A reference to the underlying `IOpticalSystem` object.
@@ -427,6 +433,11 @@ class SeqSystem(OpticalSystem):
     def system_data(self) -> SeqSystemData:
         """Get the wrapped system explorer data."""
         return self.__sysdata
+
+    @property
+    def tools(self):
+        """An interface to open and run sequential tools on the optical system."""
+        raise NotImplementedError()
 
     @property
     @raise_if_disconnected
@@ -882,6 +893,13 @@ class NsqSystem(OpticalSystem):
     def system_data(self) -> NsqSystemData:
         """Get the wrapped system explorer data."""
         return self.__sysdata
+
+    @property
+    def tools(self):
+        """An interface to open and run non-sequential tools on the optical system."""
+        from .tools import NscTools
+
+        return NscTools
 
     @property
     @raise_if_disconnected

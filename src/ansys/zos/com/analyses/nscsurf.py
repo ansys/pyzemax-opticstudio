@@ -6,6 +6,7 @@ import warnings
 
 from .. import Quantity
 from ..enums.analyses import AnalysisType
+from ..utilities.settings import _generate_settings
 from ..utilities.units import lens_quantity, to_quantity
 from .analysis import Analysis
 
@@ -129,6 +130,7 @@ class NscSurfaceSagAnalysis(Analysis):
 
         When setting, this can be any of:
 
+        - ``False`` / "None": switches off removal option.
         - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
         - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion identified
         via `bfs_option`.
@@ -138,7 +140,7 @@ class NscSurfaceSagAnalysis(Analysis):
         return str(self.get("remove"))
 
     @remove.setter
-    def remove(self, value: str):
+    def remove(self, value: str | bool):
         self.settings(remove=value)
 
     @property
@@ -225,6 +227,9 @@ class NscSurfaceSagAnalysis(Analysis):
             return value
 
         def _validate_remove(value):
+            if not value or value.casefold() == "none":
+                return "None"
+
             aliases = {
                 "base": "BaseROC",
                 "bfs": "BestFitSphere",
@@ -238,7 +243,7 @@ class NscSurfaceSagAnalysis(Analysis):
             if value not in expect:
                 raise ValueError(
                     f"remove must be one of: {expect}, or one of the "
-                    f"aliases to these: {aliases.keys()}"
+                    f"aliases to these: {aliases.keys()}, or False"
                 )
             return value
 
@@ -258,43 +263,36 @@ class NscSurfaceSagAnalysis(Analysis):
             return value
 
         opsys = self.opsys
-        kwargs = {}
-        if obj is not None:
-            kwargs["obj"] = obj
-        if face is not None:
-            kwargs["face"] = face
-        if sampling is not None:
-            kwargs["sampling"] = _validate_sampling(sampling)
-        if mode is not None:
-            kwargs["mode"] = _validate_mode(mode)
-        if offset is not None:
-            kwargs["offset"] = lens_quantity(offset, opsys=opsys).m
-        if width is not None:
-            kwargs["width"] = lens_quantity(width, opsys=opsys).m
-        if rotation is not None:
-            kwargs["rotation"] = to_quantity(rotation, "degrees").m
-        if xdec is not None:
-            kwargs["xdec"] = lens_quantity(xdec, opsys=opsys).m
-        if ydec is not None:
-            kwargs["ydec"] = lens_quantity(ydec, opsys=opsys).m
-        if keep_tilt is not None:
-            kwargs["keep_tilt"] = keep_tilt
-        if remove is not None:
-            if keep_tilt and remove != "None":
+
+        kwargs = _generate_settings(
+            obj=obj,
+            face=face,
+            sampling=(sampling, _validate_sampling),
+            mode=(mode, _validate_mode),
+            offset=lens_quantity(offset, opsys=opsys).m if offset is not None else None,
+            width=lens_quantity(width, opsys=opsys).m if width is not None else None,
+            rotation=to_quantity(rotation, "degrees").m if rotation is not None else None,
+            xdec=lens_quantity(xdec, opsys=opsys).m if xdec is not None else None,
+            ydec=lens_quantity(ydec, opsys=opsys).m if ydec is not None else None,
+            keep_tilt=keep_tilt,
+            remove=(remove, _validate_remove),
+            bfs_option=(bfs_option, _validate_bfsoption),
+            bfs_reverse=bfs_reverse,
+            keep_zrd=keep_zrd,
+        )
+
+        if kwargs.get("keep_tilt"):
+            if kwargs.get("remove", "None") != "None":
                 raise ValueError("remove cannot be specified when keep_tilt is True")
-            kwargs["remove"] = _validate_remove(remove)
-        if bfs_option is not None:
-            if "BestFitSphere" not in (self.remove, kwargs.get("remove")):
-                raise ValueError('bfs_option can only be specified when remove="bfs"')
-            kwargs["bfs_option"] = _validate_bfsoption(bfs_option)
-        if bfs_reverse is not None:
+
+            self.remove = False
+        if kwargs.get("bfs_option") and "BestFitSphere" not in (self.remove, kwargs.get("remove")):
+            raise ValueError('bfs_option can only be specified when remove="bfs"')
+        if kwargs.get("bfs_reverse"):
             if "BestFitSphere" not in (self.remove, kwargs.get("remove")):
                 raise ValueError('bfs_option can only be specified when remove="bfs"')
             if "MinimumVolume" not in (self.bfs_option, kwargs.get("bfs_option")):
                 warnings.warn("Ignoring bfs_reverse as bfs_option is not minimum volume")
-            kwargs["bfs_reverse"] = bfs_reverse
-        if keep_zrd is not None:
-            kwargs["keep_zrd"] = keep_zrd
 
         return kwargs
 
@@ -395,9 +393,10 @@ class NscSurfaceSagAnalysis(Analysis):
 
             Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.keep_tilt` is used.
 
-        remove : str
+        remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
 
+            - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
             identified via `bfs_option`.
@@ -556,9 +555,10 @@ class NscSurfaceSagAnalysis(Analysis):
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        remove : str
+        remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
 
+            - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
             identified via `bfs_option`.
@@ -723,9 +723,10 @@ class NscSurfaceSagAnalysis(Analysis):
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        remove : str
+        remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
 
+            - ``False`` / "None": switches off removal option.
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
             - "bfs": removes the sag values of a sphere fitted to the selected object face, using the criterion
             identified via `bfs_option`.

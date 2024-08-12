@@ -9,6 +9,7 @@ from ..results.output import MultiSeriesOutput, SingleSeriesOutput
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
+from ..utilities.settings import _generate_settings
 from ..utilities.units import to_quantity
 from .analysis import Analysis
 
@@ -30,27 +31,27 @@ class FftMtfAnalysis(Analysis):
         super().__init__(AnalysisType.FftMtf, opsys)
 
     @property
-    def surf(self) -> int:
+    def surf(self) -> Surface:
         """Surface at which MTF is evaluated."""
-        return self.get("surf").GetSurfaceNumber()
+        return self.opsys[self.get("surf").GetSurfaceNumber()]
 
     @surf.setter
     def surf(self, value: Surface | int | str):
         self.settings(surf=value)
 
     @property
-    def field(self) -> int:
-        """Field number used in the calculation."""
-        return self.get("field").GetFieldNumber()
+    def field(self) -> Field:
+        """Field used in the calculation."""
+        return self.opsys.get_field(self.get("field").GetFieldNumber())
 
     @field.setter
     def field(self, value: Wavelength | int | str):
         self.settings(field=value)
 
     @property
-    def wave(self) -> int:
-        """Wavelength number used in the calculation."""
-        return self.get("wave").GetWavelengthNumber()
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.opsys.get_wavelength(self.get("wave").GetWavelengthNumber())
 
     @wave.setter
     def wave(self, value: Wavelength | int | str):
@@ -156,27 +157,19 @@ class FftMtfAnalysis(Analysis):
             return value
 
         opsys = self.opsys
-        kwargs = {}
-        if surf is not None:
-            kwargs["surf"] = surf
-        if field is not None:
-            kwargs["field"] = field
-        if wave is not None:
-            kwargs["wave"] = wave
-        if mtf_type is not None:
-            kwargs["mtf_type"] = _validate_mtftype(mtf_type)
-        if sampling is not None:
-            kwargs["sampling"] = _validate_sampling(sampling)
-        if show_diff_lim is not None:
-            kwargs["show_diff_lim"] = show_diff_lim
-        if use_pol is not None:
-            kwargs["use_pol"] = use_pol
         if max_freq is not None:
-            kwargs["max_freq"] = _validate_maxfreq(
-                to_quantity(max_freq, opsys.system_data.units.mtf_units).m
-            )
+            max_freq = to_quantity(max_freq, opsys.system_data.units.mtf_units).m
 
-        return kwargs
+        return _generate_settings(
+            surf=surf,
+            field=field,
+            wave=wave,
+            mtf_type=(mtf_type, _validate_mtftype),
+            sampling=(sampling, _validate_sampling),
+            show_diff_lim=show_diff_lim,
+            use_pol=use_pol,
+            max_freq=(max_freq, _validate_maxfreq),
+        )
 
     def run(
         self,

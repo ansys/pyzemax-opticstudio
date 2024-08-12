@@ -1,0 +1,78 @@
+"""Classes and functions which can be used with making arguments to specific tools."""
+
+from dataclasses import dataclass
+from pathlib import Path
+import re
+import warnings
+
+from ..enums.files import ZRDFormatType
+from ..utilities.misc import has_path
+
+
+@dataclass(init=False)
+class ZRDFileOption:
+    """Dataclass representing a ZRD file output to be used with :class:`.NscRayTraceTool`."""
+
+    filename: str
+    format_type: ZRDFormatType
+
+    def __init__(
+        self, filename: str = None, format_type: ZRDFormatType = ZRDFormatType.CompressedFullData
+    ):
+        """Construct from optional filename and format type of ZRD data."""
+        if filename:
+            if has_path(filename):
+                raise ValueError()
+
+            filename = Path(filename).with_suffix(".ZRD").name
+
+        self.filename = filename
+        self.format_type = format_type
+
+
+@dataclass(init=False)
+class SourceFileOption:
+    """Dataclass representing a source file output to be used with :class:`.NscRayTraceTool`."""
+
+    filename: str
+    # TODO (sjr) Probably change this to type NscObject base wrapper once implemented?
+    object_num: int
+
+    _default_fmt = ".tm25ray"
+
+    def __init__(self, filename: str, object_num: int):
+        """Construct from filename and object number to save rays at."""
+        if has_path(filename):
+            raise ValueError()
+
+        self.object_num = object_num
+        if ext := Path(filename).suffix:
+            expect = (".dat", ".sdf", ".tm25ray")
+            if ext.casefold() not in expect:
+                if ext.casefold() == ".zrd":
+                    msg = "Invalid type for file, use ZRDFileOption for ZRD file arguments"
+                else:
+                    msg = f"Invalid file extension '{ext}', expected one of {expect}"
+                raise ValueError(msg)
+        else:
+            filename = Path(filename).with_suffix(self._default_fmt)
+
+        file_obj_num = self.extract_object_num(filename)
+        if file_obj_num is None:
+            filename = f"{self.object_num}-{filename}"
+        else:
+            if file_obj_num != self.object_num:
+                warnings.warn(
+                    f"Filename is in source file format with object number {file_obj_num}, "
+                    f"which is different to object_num arg ({self.object_num}). The latter "
+                    "will be ignored, and filename kept as original name."
+                )
+
+        self.filename = filename
+
+    @staticmethod
+    def extract_object_num(filename: str):
+        """Extract the object number, at which rays are saved, from the filename string."""
+        if m := re.match(r"^(\d+)-", filename):
+            return int(m.group(1))
+        return None

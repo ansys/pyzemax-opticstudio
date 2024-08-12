@@ -156,7 +156,7 @@ class Analysis:
         """
         return self.__TheSettings
 
-    def __update_settings(self, cfg_file: str, **kwargs):
+    def __update_settings(self, cfg_file: str, **kwargs) -> dict[str]:
         def _validate_name(com_name: str):
             if not com_name:
                 return com_name
@@ -379,7 +379,7 @@ class Analysis:
 
             Default: None
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             The settings to use for this analysis execution, specified as keyword
             arguments. Note: a settings .cfg file can also be specified here via
             the name `cfg_file`.
@@ -454,7 +454,7 @@ class Analysis:
 
             Default: False
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             The names and value of the settings to set, specified as keyword arguments. These
             take priority over settings loaded from the `cfg_file` (if any).
 
@@ -480,6 +480,7 @@ class Analysis:
         --------
         :meth:`.Analysis.settings`
         """
+        prev_values = {}
         try:
             # Store the current setting values
             prev_values = self.__update_settings(cfg_file, **kwargs)
