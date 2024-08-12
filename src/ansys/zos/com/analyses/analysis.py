@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 import logging
-import os
+from pathlib import Path
 from typing import Iterable
 import warnings
 import weakref
@@ -156,7 +156,7 @@ class Analysis:
         """
         return self.__TheSettings
 
-    def __update_settings(self, cfg_file: str, **kwargs) -> dict[str]:
+    def __update_settings(self, cfg_file: str | Path, **kwargs) -> dict[str]:
         def _validate_name(com_name: str):
             if not com_name:
                 return com_name
@@ -165,11 +165,8 @@ class Analysis:
             return com_name[0].upper() + ("" if len(com_name) == 1 else com_name[1:])
 
         if cfg_file:
-            if not cfg_file.casefold().endswith(".cfg"):
-                cfg_file += ".cfg"
-
-            cfg_file = os.path.normpath(os.path.abspath(cfg_file))
-            if not os.path.isfile(cfg_file):
+            cfg_file = Path(cfg_file).with_suffix(".cfg").resolve()
+            if not cfg_file.is_file():
                 raise FileNotFoundError(f"The file '{cfg_file}' could not be found.")
 
             if not self.TheSettings.LoadFrom(cfg_file):
@@ -432,7 +429,7 @@ class Analysis:
         return output
 
     def settings(
-        self, cfg_file: str = None, lock: bool | str | Iterable[str] = False, **kwargs
+        self, cfg_file: str | Path = None, lock: bool | str | Iterable[str] = False, **kwargs
     ) -> dict[str]:
         """Specify / retrieve values for the settings of the analysis.
 
@@ -473,7 +470,7 @@ class Analysis:
         return self.get()
 
     @contextmanager
-    def temp_settings(self, cfg_file: str = None, lock=False, **kwargs):
+    def temp_settings(self, cfg_file: str | Path = None, lock=False, **kwargs):
         """Use temporary settings in a context managed scope.
 
         See Also

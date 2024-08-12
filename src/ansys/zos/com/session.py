@@ -3,7 +3,7 @@
 import enum
 import importlib
 import logging
-import os
+from pathlib import Path
 import time
 import warnings
 import winreg
@@ -95,22 +95,24 @@ class _ZOSSession:
         """
         return self.__ZOSAPI
 
-    def __load_defined_types(self, interfaces_path: str):
+    def __load_defined_types(self, interfaces_path: Path):
         clr.AddReference("System.Reflection")
         Reflection = importlib.import_module("System.Reflection")
 
-        interfaces_ref = Reflection.Assembly.LoadFile(interfaces_path)
+        interfaces_ref = Reflection.Assembly.LoadFile(str(interfaces_path))
         self.__defined_types = tuple(interfaces_ref.DefinedTypes)
 
-    def open(self, is_standalone: bool, dll_path: str = None, instance_id: int = None) -> ZOS:
+    def open(
+        self, is_standalone: bool, dll_path: str | Path = None, instance_id: int = None
+    ) -> ZOS:
         """Open a connection to the ZOS-API."""
         try:
             self.__attempting_connection = True
             start = time.time()
             logger.info("Attempting to open connection to ZOS-API.")
             if dll_path:
-                dll_path = os.path.normpath(os.path.abspath(dll_path))
-                net_helper_path = os.path.join(os.sep, dll_path, "ZOSAPI_NetHelper.dll")
+                dll_path = Path(dll_path).resolve()
+                net_helper_path = dll_path / "ZOSAPI_NetHelper.dll"
             else:
                 # Attempt to determine location of default ZOSAPI_NetHelper.dll automatically
                 hkey = winreg.OpenKey(
@@ -120,9 +122,7 @@ class _ZOSSession:
                     access=winreg.KEY_READ,
                 )
                 zemax_data_path, _ = winreg.QueryValueEx(hkey, "ZemaxRoot")
-                net_helper_path = os.path.normpath(
-                    os.path.join(os.sep, zemax_data_path, "ZOS-API/Libraries/ZOSAPI_NetHelper.dll")
-                )
+                net_helper_path = Path(zemax_data_path) / "ZOS-API/Libraries/ZOSAPI_NetHelper.dll"
                 winreg.CloseKey(hkey)
 
             # Some sanity checks on the DLLs attempting to be loaded
@@ -135,7 +135,7 @@ class _ZOSSession:
             self.__net_helper_path = net_helper_path
             logger.debug("Using NetHelper path: %s", self.__net_helper_path)
 
-            clr.AddReference(self.__net_helper_path)
+            clr.AddReference(str(self.__net_helper_path))
             ZOSAPI_NetHelper = importlib.import_module("ZOSAPI_NetHelper")
             logger.debug("Successfully imported ZOSAPI_NetHelper module.")
 
@@ -143,21 +143,21 @@ class _ZOSSession:
             if dll_path:
                 api_path = dll_path
             elif ZOSAPI_NetHelper.ZOSAPI_Initializer.Initialize():
-                api_path = ZOSAPI_NetHelper.ZOSAPI_Initializer.GetZemaxDirectory()
+                api_path = Path(ZOSAPI_NetHelper.ZOSAPI_Initializer.GetZemaxDirectory())
             else:
                 raise RuntimeError(
                     "Unable to locate Ansys Zemax OpticStudio! Try specifying an explicit dll_path."
                 )
 
-            zosapi_path = os.path.join(os.sep, api_path, "ZOSAPI.dll")
+            zosapi_path = api_path / "ZOSAPI.dll"
             _check_dll_file_exists(zosapi_path, dll_path is not None)
 
-            zosapi_interfaces_path = os.path.join(os.sep, api_path, "ZOSAPI_Interfaces.dll")
+            zosapi_interfaces_path = api_path / "ZOSAPI_Interfaces.dll"
             _check_dll_file_exists(zosapi_interfaces_path, dll_path is not None)
 
             logger.debug("Using ZOS-API DLL path: %s", zosapi_path)
-            clr.AddReference(zosapi_path)
-            clr.AddReference(zosapi_interfaces_path)
+            clr.AddReference(str(zosapi_path))
+            clr.AddReference(str(zosapi_interfaces_path))
             self.__ZOSAPI = importlib.import_module("ZOSAPI")
             logger.debug("Successfully imported ZOSAPI module.")
 
@@ -195,12 +195,11 @@ class _ZOSSession:
             logger.info("Successfully closed connection to ZOS-API.")
 
 
-def _check_dll_file_exists(path: str, explicit_dll: bool):
-    if not os.path.isfile(path):
+def _check_dll_file_exists(path: Path, explicit_dll: bool):
+    if not path.is_file():
         if explicit_dll:
             suggest = "ensure the dll_path argument was set correctly."
         else:
             suggest = "try specifying an explicit dll_path."
 
-        _, dll_name = os.path.split(path)
-        raise FileNotFoundError(f"Could not locate {dll_name}, " + suggest)
+        raise FileNotFoundError(f"Could not locate {path.name}, " + suggest)

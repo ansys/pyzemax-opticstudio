@@ -1,7 +1,7 @@
 """Wrappers around the OpticStudio instance."""
 
 import logging
-import os
+from pathlib import Path
 
 from .analyses.ops import AnalysesInterface
 from .opsys import NsqSystem, SeqSystem, _wrap_primary_system
@@ -156,12 +156,12 @@ class ZOS:
         """Get the optical system with the specified `name`."""
         return self._systems.get(name)
 
-    def load(self, filename: str):
+    def load(self, filename: str | Path):
         """Load a lens system (.zmx) file into the primary optical system :attr:`.ZOS.primary_system`.
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
@@ -173,17 +173,16 @@ class ZOS:
         ex_r : RuntimeError
             If the specified file could not be loaded.
         """
-        if not filename.casefold().endswith((".zmx", ".zos")):
-            filename += ".zmx"
-
-        filename = os.path.normpath(os.path.abspath(filename))
-        if not os.path.isfile(filename):
+        filename = Path(filename).with_suffix(".zmx").resolve()
+        if not filename.is_file():
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
         prev_name = self.primary_system.name
         prev_mode = int(self.primary_system.TheSystem.Mode)
         logger.info("Loading the lens file: %s", filename)
-        dur, success = timed_op(lambda: self.primary_system.TheSystem.LoadFile(filename, False))
+        dur, success = timed_op(
+            lambda: self.primary_system.TheSystem.LoadFile(str(filename), False)
+        )
         if not success:
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
         logger.info(f"Lens file loaded in {dur:.3f~#P}")
@@ -220,10 +219,9 @@ class ZOS:
             zos = pyzos.launch_zos()
             zos.load_sample("Sequential/Objectives/Doublet.zmx")
         """
-        filename = os.path.join(self.TheApplication.SamplesDir, filename)
-        self.load(filename)
+        self.load(Path(self.TheApplication.SamplesDir) / filename)
 
-    def load_new_system(self, filename: str, name: str = None) -> SeqSystem | NsqSystem:
+    def load_new_system(self, filename: str | Path, name: str = None) -> SeqSystem | NsqSystem:
         """Load a lens system (.zmx) file into a new optical system.
 
         Parameters
@@ -246,15 +244,12 @@ class ZOS:
         """
         from . import _SESSION
 
-        if not filename.casefold().endswith((".zmx", ".zos")):
-            filename += ".zmx"
-
-        filename = os.path.normpath(os.path.abspath(filename))
-        if not os.path.isfile(filename):
+        filename = Path(filename).with_suffix(".zmx").resolve()
+        if not filename.is_file():
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
         logger.info("Loading the lens file '%s' into a new system.", filename)
-        dur, TheSystem = timed_op(lambda: self.TheApplication.LoadNewSystem(filename))
+        dur, TheSystem = timed_op(lambda: self.TheApplication.LoadNewSystem(str(filename)))
         if TheSystem is None:
             raise RuntimeError(f"The file '{filename}' could not be loaded into a new system.")
 

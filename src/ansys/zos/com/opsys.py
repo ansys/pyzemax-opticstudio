@@ -210,18 +210,22 @@ class OpticalSystem(abc.ABC):
 
         return copy_sys
 
-    def save(self, filename: str = None):
+    def save(self, filename: str | Path = None):
         """Save the current system.
 
         Parameters
         ----------
-        filename : str, optional
+        filename : str | Path
             The name of the file (if in current working directory), or path to it, to save the system
-            to. If not specified then the current :attr:`.OpticalSystem.filepath` will be used.
+            to.
+
+            Default: None, such that the current :attr:`.OpticalSystem.filepath` will be used.
         """
         if filename:
-            filename = os.path.normpath(os.path.abspath(filename))
-            func = lambda: self.TheSystem.SaveAs(filename)
+            filename = Path(filename).with_suffix(".zmx").resolve()
+            if filename.is_file():
+                logger.warn("File '%s' already exists, this will be overwritten.", filename)
+            func = lambda: self.TheSystem.SaveAs(str(filename))
             mtime = 0.0
         else:
             filename = self.filepath
