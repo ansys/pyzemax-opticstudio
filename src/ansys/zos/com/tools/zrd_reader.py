@@ -85,10 +85,13 @@ class RayDatabaseReaderTool(Tool):
         reader : :class:`.ZRDResultsReader`
             A results object with generator-based iterator support over rays and their segments.
         """
-        with super().temp_settings(**self.__make_kwargs(zrd_file=zrd_file, ray_filter=ray_filter)):
+        kwargs = self.__make_kwargs(zrd_file=zrd_file, ray_filter=ray_filter)
+        with super().temp_settings(**kwargs):
             self._base_run_block()
 
-        return ZRDResultsReader(self.TheTool.GetResults())
+        return ZRDResultsReader(
+            self.TheTool.GetResults(), self, kwargs.get("zrd_file") or self.zrd_file
+        )
 
     def settings(self, zrd_file: str | Path = None, ray_filter: str = None) -> dict[str]:
         """Specify / retrieve values for the Ray Database Reader settings.

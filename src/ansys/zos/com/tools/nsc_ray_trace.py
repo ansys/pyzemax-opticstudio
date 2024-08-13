@@ -5,6 +5,7 @@ import logging
 import numbers
 import os
 from pathlib import Path
+from typing import Literal
 import warnings
 import weakref
 
@@ -232,12 +233,12 @@ class NscRayTraceTool(Tool):
 
     def __make_kwargs(
         self,
-        num_cores: int | str = None,
+        num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
         ignore_err: bool = None,
         split_rays: bool = None,
         scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption = None,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
         pathfile: str | bool = None,
         ray_filter: str = None,
     ):
@@ -374,12 +375,12 @@ class NscRayTraceTool(Tool):
         self,
         # TODO (sjr) Add show_progress arg here, which will result in progress bar
         clear_detectors: bool = True,
-        num_cores: int | str = None,
+        num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
         ignore_err: bool = None,
         split_rays: bool = None,
         scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption = None,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
         pathfile: str | bool = None,
         ray_filter: str = None,
     ):
@@ -396,7 +397,7 @@ class NscRayTraceTool(Tool):
 
             Default: True
 
-        num_cores : int
+        num_cores : int | Literal["auto"]
             Number of CPU cores to use for the ray trace.
 
             Default: None, such that the current value as given by :attr:`.NscRayTraceTool.num_cores` is used.
@@ -498,12 +499,12 @@ class NscRayTraceTool(Tool):
 
     def settings(
         self,
-        num_cores: int | str = None,
+        num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
         ignore_err: bool = None,
         split_rays: bool = None,
         scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption = None,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
         pathfile: str | bool = None,
         ray_filter: str = None,
     ) -> dict[str]:
@@ -511,7 +512,7 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
-        num_cores : int
+        num_cores : int | Literal["auto"]
             Number of CPU cores to use for the ray trace.
 
             Default: None, meaning this setting will not updated.
@@ -592,12 +593,12 @@ class NscRayTraceTool(Tool):
     @contextmanager
     def temp_settings(
         self,
-        num_cores: int | str = None,
+        num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
         ignore_err: bool = None,
         split_rays: bool = None,
         scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption = None,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
         pathfile: str | bool = None,
         ray_filter: str = None,
     ):
@@ -605,7 +606,7 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
-        num_cores : int
+        num_cores : int | Literal["auto"]
             Number of CPU cores to use for the ray trace.
 
             Default: None, meaning this setting will not updated.

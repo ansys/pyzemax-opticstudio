@@ -29,7 +29,9 @@ from . import analyses, parameter, surfaces, utilities
 from .enums.analyses import AnalysisType
 from .enums.apertures import ApodizationType, SystemApertureType
 from .enums.fields import FieldNormType, FieldType
+from .enums.files import ZRDFormatType
 from .enums.surfaces import SurfaceType
 from .env import configure, temp_log_level
 from .launcher import close_zos, launch_zos, link_zos
+from .results.zrd import ZRDRay, ZRDRaySegment
 from .tools.arghelpers import SourceFileOption, ZRDFileOption

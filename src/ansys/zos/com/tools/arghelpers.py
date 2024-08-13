@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import re
+from typing import Literal
 import warnings
 
 from ..enums.files import ZRDFormatType
@@ -17,7 +18,12 @@ class ZRDFileOption:
     format_type: ZRDFormatType
 
     def __init__(
-        self, filename: str = None, format_type: ZRDFormatType = ZRDFormatType.CompressedFullData
+        self,
+        filename: str = None,
+        format_type: ZRDFormatType
+        | Literal[
+            "UFD", "CBD", "CFD", "UncompressedFullData", "CompressedBasicData", "CompressedFullData"
+        ] = ZRDFormatType.CompressedFullData,
     ):
         """Construct from optional filename and format type of ZRD data."""
         if filename:
@@ -27,6 +33,8 @@ class ZRDFileOption:
             filename = Path(filename).with_suffix(".ZRD").name
 
         self.filename = filename
+        if isinstance(format_type, str):
+            format_type = ZRDFormatType.from_str(format_type)
         self.format_type = format_type
 
 

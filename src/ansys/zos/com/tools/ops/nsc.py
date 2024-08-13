@@ -1,5 +1,7 @@
 """Non-sequential tool launchers and executors."""
 
+from typing import Literal
+
 from ...opsys import NsqSystem
 from ..arghelpers import SourceFileOption, ZRDFileOption
 from ..nsc_ray_trace import NscRayTraceTool, NscRayTraceZRDOutput
@@ -34,12 +36,12 @@ class NscTools(Tools):
     def run_nsc_ray_trace(
         opsys: NsqSystem | str = None,
         clear_detectors: bool = True,
-        num_cores: int | str = "auto",
+        num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
         split_rays: bool = False,
         scatter_rays: bool = False,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption = False,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str = None,
     ):
@@ -129,7 +131,7 @@ class NscTools(Tools):
     def run_nsc_ray_trace_zrd(
         opsys: NsqSystem | str = None,
         clear_detectors: bool = True,
-        num_cores: int | str = "auto",
+        num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
         split_rays: bool = False,
