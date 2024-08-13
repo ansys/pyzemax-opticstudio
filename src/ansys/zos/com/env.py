@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 import logging
+from typing import Literal
 
 
 class _ColorFormatter(logging.Formatter):
@@ -57,7 +58,10 @@ def is_jupyter():
 
 # TODO (sjr) Add any other necessary stuff to this, e.g., options for logging to
 #            a file, plotting style defaults, etc.
-def configure(log_level=logging.INFO, log_format="[%(levelname)s] (%(name)s): %(message)s"):
+def configure(
+    log_level: int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"] = "INFO",
+    log_format: str = "[%(levelname)s] (%(name)s): %(message)s",
+):
     """Configure PyZOS run-time environment settings.
 
     This function can be called immediately after importing PyZOS to set-up
@@ -65,15 +69,17 @@ def configure(log_level=logging.INFO, log_format="[%(levelname)s] (%(name)s): %(
 
     Parameters
     ----------
-    log_level : int
+    log_level : int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
         The logging level to which to set the root logger.
 
-        Default: ``logging.INFO``
+        Default: "INFO", such that ``logging.INFO`` is the level used.
 
     log_format : str
         Format of the log messages.
     """
     logger = logging.getLogger()
+    if isinstance(log_level, str):
+        log_level = getattr(logging, log_level)
     logger.setLevel(log_level)
     if is_jupyter() and not logger.hasHandlers():
         logger.addHandler(_JupyterColorHandler(log_format))
@@ -82,12 +88,15 @@ def configure(log_level=logging.INFO, log_format="[%(levelname)s] (%(name)s): %(
 
 
 @contextmanager
-def temp_log_level(level: int | str, logger_name: str = None):
+def temp_log_level(
+    level: int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"],
+    logger_name: str = None,
+):
     """Context manager to temporarily change the logging level of a logger.
 
     Parameters
     ----------
-    level : int | str
+    level : int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
         Temporary log level to change to. Use a constant from the :mod:`logging` module,
         e.g. ``logging.WARN``, or a string corresponding to one of these (e.g. "WARN").
 

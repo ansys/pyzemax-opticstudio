@@ -5,6 +5,7 @@ import logging
 import numbers
 from typing import Any
 
+from alive_progress import alive_it
 import numpy as np
 
 from .. import Quantity
@@ -18,6 +19,7 @@ def cycle_param(
     func: Callable[[str | Quantity], Any],
     param: Parameter,
     values: Iterable[str | Quantity],
+    show_progress: bool = False,
 ):
     """Cycle through an iterable of `values`, setting `param` and calling `func` at each step.
 
@@ -64,7 +66,12 @@ def cycle_param(
     logger.info("Parameter '%s' to be cycled through values: %s", param, values)
     results = []
     with param.temp_value():
-        for x in values:
+        if show_progress:
+            x_iter = alive_it(values, title=f"Cycling {param.name}", force_tty=True)
+        else:
+            x_iter = values
+
+        for x in x_iter:
             param.value = x
             results.append(func(param.value))
 
@@ -77,6 +84,7 @@ def scan_param(
     a: float | Quantity | str,
     b: float | Quantity | str,
     num: int = 50,
+    show_progress: bool = False,
 ) -> tuple[Quantity, list]:
     """Scan the specified parameter, calling `func` at each step.
 
@@ -127,7 +135,12 @@ def scan_param(
     x_arr = Quantity(np.linspace(a.m, b.m, num), param.value.u)
     results = []
     with param.temp_value():
-        for x in x_arr:
+        if show_progress:
+            x_iter = alive_it(x_arr, title=f"Scanning {param.name}", force_tty=True)
+        else:
+            x_iter = x_arr
+
+        for x in x_iter:
             param.value = x
             results.append(func(x))
 
@@ -140,6 +153,7 @@ def scan_param_delta(
     a: float | Quantity | str,
     b: float | Quantity | str = None,
     num: int = 51,
+    show_progress: bool = False,
 ) -> tuple[Quantity, list]:
     """Scan the specified parameter, deviated from its current value, calling `func` at each step.
 
@@ -169,6 +183,8 @@ def scan_param_delta(
         Optional value added tp the initial `param` value to give the minimum scan value. If not
         given this will default to `a`, such that a symmetric scan is performed.
 
+        Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
+
     num : int
         Number of steps.
 
@@ -188,4 +204,4 @@ def scan_param_delta(
 
     a = to_quantity(a, param.value.u)
     b = to_quantity(b, param.value.u)
-    return scan_param(func, param, param.value - a, param.value + b, num)
+    return scan_param(func, param, param.value - a, param.value + b, num, show_progress)

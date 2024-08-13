@@ -60,7 +60,7 @@ class RayDatabaseReaderTool(Tool):
             zrd_file=(zrd_file, self._validate_zrd_file), ray_filter=ray_filter
         )
 
-    def run(self, zrd_file: str | Path = None, ray_filter: str = None):
+    def run(self, show_progress: bool = False, zrd_file: str | Path = None, ray_filter: str = None):
         """Execute the ray database reader with the specified settings.
 
         Any settings specified here will be reset to their values prior to this method call
@@ -69,6 +69,11 @@ class RayDatabaseReaderTool(Tool):
 
         Parameters
         ----------
+        show_progress : bool
+            Whether to display a progress bar of the ray database reader tool progress.
+
+            Default: False
+
         zrd_file : str | Path
             The ZRD file to read rays from. Setting this to "default" will result in an attempt
             to read from a ZRD file with the same name as the lens file in the same directory.
@@ -87,7 +92,7 @@ class RayDatabaseReaderTool(Tool):
         """
         kwargs = self.__make_kwargs(zrd_file=zrd_file, ray_filter=ray_filter)
         with super().temp_settings(**kwargs):
-            self._base_run_block()
+            self._base_run_block(show_progress)
 
         return ZRDResultsReader(
             self.TheTool.GetResults(), self, kwargs.get("zrd_file") or self.zrd_file

@@ -5,6 +5,8 @@ import logging
 from pathlib import Path
 import weakref
 
+from alive_progress import alive_bar
+
 from ..enums.tools import ToolType
 from ..utilities import com
 from ..utilities.misc import timed_op
@@ -208,20 +210,37 @@ class Tool:
 
         return getattr(self.TheTool, COM_name)
 
-    def _base_run_block(self):
+    def _base_run_block(self, show_progress: bool):
         opsys_name = self.opsys.name
         logger.info("Running a %s on system '%s'", self.tool_type.name, opsys_name)
         logger.debug("With the following settings: %s", self.settings())
 
-        dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
+        if show_progress:
+            success = self.TheTool.Run()
+            if success:
+                with alive_bar(
+                    manual=True, title=f"Running {self.tool_type.name}", force_tty=True
+                ) as bar:
+                    prev_progress = 0
+                    while self.TheTool.IsRunning:
+                        progress = int(self.TheTool.Progress)
+                        if progress > prev_progress:
+                            bar(progress / 100)
+                            prev_progress = progress
+                    bar(1)
+            success = self.TheTool.Succeeded
+            self.TheTool.WaitForCompletion()
+        else:
+            dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
+            logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
+
         if not success:
             # TODO (sjr) Add error message, need to see where to grab this from
             raise RuntimeError(
                 f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed"
             )
-        logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
 
-    def run(self, **kwargs):
+    def run(self, show_progress: bool = False, **kwargs):
         """Execute the tool, and wait for completion, using settings specified via keyword arguments.
 
         Any settings specified here will be reset to their values prior to this method call on
@@ -234,7 +253,7 @@ class Tool:
             The settings to use for this tool execution, specified as keyword arguments.
         """
         with self.temp_settings(**kwargs):
-            self._base_run_block()
+            self._base_run_block(show_progress)
 
     def settings(self, **kwargs) -> dict[str]:
         """Specify / retrieve values for the settings of the tool.

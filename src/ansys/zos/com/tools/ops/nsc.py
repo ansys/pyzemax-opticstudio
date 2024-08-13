@@ -35,6 +35,7 @@ class NscTools(Tools):
     @staticmethod
     def run_nsc_ray_trace(
         opsys: NsqSystem | str = None,
+        show_progress: bool = False,
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -55,6 +56,11 @@ class NscTools(Tools):
 
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the NSC Ray Trace progress.
+
+            Default: False
 
         clear_detectors : bool
             Whether to clear detectors before executing the ray trace.
@@ -116,6 +122,7 @@ class NscTools(Tools):
             Output object containing information about the ray trace.
         """
         return NscRayTraceTool(opsys).run(
+            show_progress=show_progress,
             clear_detectors=clear_detectors,
             num_cores=num_cores,
             use_pol=use_pol,
@@ -130,6 +137,7 @@ class NscTools(Tools):
     @staticmethod
     def run_nsc_ray_trace_zrd(
         opsys: NsqSystem | str = None,
+        show_progress: bool = False,
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -150,6 +158,7 @@ class NscTools(Tools):
             raise TypeError()
 
         return NscRayTraceTool(opsys).run(
+            show_progress=show_progress,
             clear_detectors=clear_detectors,
             num_cores=num_cores,
             use_pol=use_pol,

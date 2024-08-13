@@ -65,7 +65,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
         return self.__zrd_file
 
     @contextmanager
-    def read(self):
+    def read(self, show_progress: bool = False):
         """Read the :attr:`.NscRayTraceZRDOutput.zrd_file` in a context-managed block.
 
         This is a convenience method which will automatically open, and manage, a new
@@ -84,13 +84,20 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
                 for ray in zrd_rays: # iterate over generator of all rays
                     for seg in ray:  # iterate over generator of each segment
                         print(seg)
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar of the ray database reader tool progress.
+
+            Default: False
         """
         from .. import _SESSION
 
         with _SESSION.zos.tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
             zrd_reader.zrd_file = self.zrd_file
 
-            yield zrd_reader.run()
+            yield zrd_reader.run(show_progress=show_progress)
 
 
 class NscRayTraceSourceOutput(NscRayTraceOutput):
@@ -373,7 +380,9 @@ class NscRayTraceTool(Tool):
 
     def run(
         self,
-        # TODO (sjr) Add show_progress arg here, which will result in progress bar
+        # TODO (sjr) Add "auto" option for show_progress here, which will set show_progress
+        #            to true if there are enough rays in the system
+        show_progress: bool = False,
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
@@ -392,6 +401,11 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
+        show_progress : bool
+            Whether to display a progress bar of the NSC Ray Trace progress.
+
+            Default: False
+
         clear_detectors : bool
             Whether to clear detectors before executing the ray trace.
 
@@ -468,7 +482,7 @@ class NscRayTraceTool(Tool):
         ):
             saving_rays = self.is_save_rays_on
             rayfile = self.rayfile
-            self._base_run_block()
+            self._base_run_block(show_progress)
 
         if not saving_rays:
             return NscRayTraceOutput(
