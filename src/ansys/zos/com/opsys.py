@@ -32,6 +32,7 @@ class OpticalSystem(abc.ABC):
         """Construct the system."""
         self.__TheSystem = TheSystem
         self.__ncopies: int = 0
+        self.__closed: str = None
 
     def __copy__(self):
         """Raise an error informing that shallow copying is not permitted."""
@@ -54,6 +55,16 @@ class OpticalSystem(abc.ABC):
             "will, currently, have no aliases defined."
         )
         return copy_sys
+
+    def __getattribute__(self, attr):
+        """Intercept access to attributes, checking if the system has been closed."""
+        if attr == "_OpticalSystem__closed":
+            return super().__getattribute__(attr)
+
+        if self.__closed:
+            raise RuntimeError(f"System '{self.__closed}' has been closed, and is now unusable.")
+
+        return super().__getattribute__(attr)
 
     def __str__(self) -> str:
         """Make a string representation of the system."""
@@ -134,10 +145,17 @@ class OpticalSystem(abc.ABC):
                     )
 
             if curr_name in systems:
-                del systems[curr_name]
+                refreshed_systems = {}
+                for name, system in systems.items():
+                    if name == curr_name:
+                        refreshed_systems[new_name] = system
+                    else:
+                        refreshed_systems[name] = system
+                _SESSION.zos._systems = refreshed_systems
+            else:
+                systems[new_name] = self
 
             self.TheSystem.SystemName = new_name
-            systems[new_name] = self
 
     @property
     def primary_wavelength(self) -> Wavelength:
@@ -168,6 +186,20 @@ class OpticalSystem(abc.ABC):
         Type: ``ZOSAPI.IOpticalSystem``
         """
         return self.__TheSystem
+
+    def close(self):
+        """Close the system."""
+        from . import _SESSION
+
+        if self.is_primary:
+            raise RuntimeError("Closing the primary system is not permitted.")
+
+        name = self.name
+        if self.TheSystem.Close(False):
+            self.__closed = name
+            del _SESSION.zos._systems[name]
+        else:
+            raise RuntimeError(f"Attempt to close system '{name}' failed.")
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
@@ -913,17 +945,3 @@ class NsqSystem(OpticalSystem):
         Type: ``ZOSAPI.Editors.NCE.INonSeqEditor``
         """
         return self.TheSystem.NCE
-
-
-def _wrap_primary_system(TheSystem, is_zos_constructed: bool = True):
-    from . import _SESSION
-
-    if TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential:
-        opsys = SeqSystem(TheSystem)
-    else:
-        opsys = NsqSystem(TheSystem)
-
-    if is_zos_constructed and not opsys.name:
-        opsys.name = "primary"
-
-    return opsys
