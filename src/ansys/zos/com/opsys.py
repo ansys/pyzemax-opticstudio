@@ -365,9 +365,9 @@ class SeqSystem(OpticalSystem):
     @property
     def analyses(self):
         """An interface to open and run sequential analyses on the optical system."""
-        from .analyses import SeqAnalyses
+        from .analyses import SeqSystemAnalyses
 
-        return SeqAnalyses
+        return SeqSystemAnalyses(self)
 
     @property
     def aperture_type(self) -> SystemApertureType:
@@ -884,9 +884,9 @@ class NsqSystem(OpticalSystem):
     @property
     def analyses(self):
         """An interface to open and run non-sequential analyses on the optical system."""
-        from .analyses import NscAnalyses
+        from .analyses import NscSystemAnalyses
 
-        return NscAnalyses
+        return NscSystemAnalyses(self)
 
     @property
     def num_objects(self):
@@ -901,9 +901,9 @@ class NsqSystem(OpticalSystem):
     @property
     def tools(self):
         """An interface to open and run non-sequential tools on the optical system."""
-        from .tools import NscTools
+        from .tools import NscSystemTools
 
-        return NscTools
+        return NscSystemTools(self)
 
     @property
     @raise_if_disconnected

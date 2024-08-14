@@ -1,7 +1,7 @@
 """MTF analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable
+from typing import Iterable, Literal
 
 from .. import Quantity
 from ..enums.analyses import AnalysisType
@@ -178,8 +178,19 @@ class FftMtfAnalysis(Analysis):
         surf: Surface | int | str = None,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
-        mtf_type: str = None,
-        sampling: str = None,
+        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = None,
+        sampling: Literal[
+            "32x32",
+            "64x64",
+            "128x128",
+            "256x256",
+            "512x512",
+            "1024x1024",
+            "2048x2048",
+            "4096x4096",
+            "8192x8192",
+            "16384x16384",
+        ] = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
@@ -227,7 +238,7 @@ class FftMtfAnalysis(Analysis):
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.wave` is used.
 
-        mtf_type : str
+        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
             Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.mtf_type` is used.
@@ -284,8 +295,19 @@ class FftMtfAnalysis(Analysis):
         surf: Surface | int | str = None,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
-        mtf_type: str = None,
-        sampling: str = None,
+        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = None,
+        sampling: Literal[
+            "32x32",
+            "64x64",
+            "128x128",
+            "256x256",
+            "512x512",
+            "1024x1024",
+            "2048x2048",
+            "4096x4096",
+            "8192x8192",
+            "16384x16384",
+        ] = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
@@ -333,7 +355,7 @@ class FftMtfAnalysis(Analysis):
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        mtf_type : str
+        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
             Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
 
             Default: None, meaning this setting will not updated (unless it is modified
@@ -395,8 +417,19 @@ class FftMtfAnalysis(Analysis):
         surf: Surface | int | str = None,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
-        mtf_type: str = None,
-        sampling: str = None,
+        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = None,
+        sampling: Literal[
+            "32x32",
+            "64x64",
+            "128x128",
+            "256x256",
+            "512x512",
+            "1024x1024",
+            "2048x2048",
+            "4096x4096",
+            "8192x8192",
+            "16384x16384",
+        ] = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
@@ -444,7 +477,7 @@ class FftMtfAnalysis(Analysis):
             Default: None, meaning this setting will not updated (unless it is modified
             via an entry in the `cfg_file`).
 
-        mtf_type : str
+        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
             Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
 
             Default: None, meaning this setting will not updated (unless it is modified

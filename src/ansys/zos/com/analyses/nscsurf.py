@@ -1,7 +1,7 @@
 """Non-sequential surface analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable
+from typing import Iterable, Literal
 import warnings
 
 from .. import Quantity
@@ -58,7 +58,20 @@ class NscSurfaceSagAnalysis(Analysis):
         return str(self.get("sampling")).replace("S_", "")
 
     @sampling.setter
-    def sampling(self, value: str):
+    def sampling(
+        self,
+        value: Literal[
+            "33x33",
+            "65x65",
+            "129x129",
+            "257x257",
+            "513x513",
+            "1025x1025",
+            "2049x2049",
+            "4097x4097",
+            "8193x8193",
+        ],
+    ):
         self.settings(sampling=value)
 
     @property
@@ -67,7 +80,7 @@ class NscSurfaceSagAnalysis(Analysis):
         return str(self.get("mode"))
 
     @mode.setter
-    def mode(self, value: str):
+    def mode(self, value: Literal["surface", "x", "y"]):
         self.settings(mode=value)
 
     @property
@@ -140,7 +153,7 @@ class NscSurfaceSagAnalysis(Analysis):
         return str(self.get("remove"))
 
     @remove.setter
-    def remove(self, value: str | bool):
+    def remove(self, value: Literal["base", "bfs", "average", "min"] | None | bool):
         self.settings(remove=value)
 
     @property
@@ -156,7 +169,7 @@ class NscSurfaceSagAnalysis(Analysis):
         return str(self.get("bfs_option"))
 
     @bfs_option.setter
-    def bfs_option(self, value: str):
+    def bfs_option(self, value: Literal["vol", "rms", "rms + offset"]):
         self.settings(bfs_option=value)
 
     @property
@@ -302,16 +315,26 @@ class NscSurfaceSagAnalysis(Analysis):
         label: str = None,
         obj: int = None,
         face: int = None,
-        sampling: str = None,
-        mode: str = None,
+        sampling: Literal[
+            "33x33",
+            "65x65",
+            "129x129",
+            "257x257",
+            "513x513",
+            "1025x1025",
+            "2049x2049",
+            "4097x4097",
+            "8193x8193",
+        ] = None,
+        mode: Literal["surface", "x", "y"] = None,
         offset: Quantity | float = None,
         width: Quantity | float = None,
         rotation: Quantity | float = None,
         xdec: Quantity | float = None,
         ydec: Quantity | float = None,
         keep_tilt: bool = None,
-        remove: str = None,
-        bfs_option: str = None,
+        remove: Literal["base", "bfs", "average", "min"] | None = None,
+        bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
         keep_zrd: bool = None,
     ):
@@ -457,16 +480,26 @@ class NscSurfaceSagAnalysis(Analysis):
         lock: bool | str | Iterable[str] = False,
         obj: int = None,
         face: int = None,
-        sampling: str = None,
-        mode: str = None,
+        sampling: Literal[
+            "33x33",
+            "65x65",
+            "129x129",
+            "257x257",
+            "513x513",
+            "1025x1025",
+            "2049x2049",
+            "4097x4097",
+            "8193x8193",
+        ] = None,
+        mode: Literal["surface", "x", "y"] = None,
         offset: Quantity | float = None,
         width: Quantity | float = None,
         rotation: Quantity | float = None,
         xdec: Quantity | float = None,
         ydec: Quantity | float = None,
         keep_tilt: bool = None,
-        remove: str = None,
-        bfs_option: str = None,
+        remove: Literal["base", "bfs", "average", "min"] | None = None,
+        bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
         keep_zrd: bool = None,
     ) -> dict[str]:
@@ -625,16 +658,26 @@ class NscSurfaceSagAnalysis(Analysis):
         lock: bool | str | Iterable[str] = False,
         obj: int = None,
         face: int = None,
-        sampling: str = None,
-        mode: str = None,
+        sampling: Literal[
+            "33x33",
+            "65x65",
+            "129x129",
+            "257x257",
+            "513x513",
+            "1025x1025",
+            "2049x2049",
+            "4097x4097",
+            "8193x8193",
+        ] = None,
+        mode: Literal["surface", "x", "y"] = None,
         offset: Quantity | float = None,
         width: Quantity | float = None,
         rotation: Quantity | float = None,
         xdec: Quantity | float = None,
         ydec: Quantity | float = None,
         keep_tilt: bool = None,
-        remove: str = None,
-        bfs_option: str = None,
+        remove: Literal["base", "bfs", "average", "min"] | None = None,
+        bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
         keep_zrd: bool = None,
     ):
