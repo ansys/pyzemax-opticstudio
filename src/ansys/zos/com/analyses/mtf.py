@@ -63,7 +63,7 @@ class FftMtfAnalysis(Analysis):
         return str(self.get("mtf_type"))
 
     @mtf_type.setter
-    def mtf_type(self, value: str):
+    def mtf_type(self, value: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]):
         self.settings(mtf_type=value)
 
     @property
@@ -72,7 +72,21 @@ class FftMtfAnalysis(Analysis):
         return str(self.get("sampling")).replace("S_", "")
 
     @sampling.setter
-    def sampling(self, value: str):
+    def sampling(
+        self,
+        value: Literal[
+            "32x32",
+            "64x64",
+            "128x128",
+            "256x256",
+            "512x512",
+            "1024x1024",
+            "2048x2048",
+            "4096x4096",
+            "8192x8192",
+            "16384x16384",
+        ],
+    ):
         self.settings(sampling=value)
 
     @property
