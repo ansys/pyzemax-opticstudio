@@ -3,8 +3,10 @@
 import logging
 import numbers
 from pathlib import Path
+import warnings
 
 from .analyses.ops import AnalysesInterface
+from .enums.conn import ZOSConnectionType
 from .opsys import NsqSystem, SeqSystem
 from .tools.ops import ToolsInterface
 from .utilities.com import raise_if_disconnected
@@ -23,9 +25,8 @@ class ZOS:
     def __init__(self, instance_id=None):
         """Construct the ZOS instance."""
         from . import _SESSION
-        from .session import _ZOSConnectionType
 
-        if _SESSION.connection_type == _ZOSConnectionType.Standalone:
+        if _SESSION.connection_type == ZOSConnectionType.Standalone:
             logger.info("Launching a new OpticStudio application instance.")
             dur, self.__TheApplication = timed_op(
                 lambda: _SESSION.TheConnection.CreateNewApplication()
@@ -33,7 +34,7 @@ class ZOS:
             logger.info(
                 f"Successfully launched new OpticStudio application instance in {dur:.3f~#P}"
             )
-        elif _SESSION.connection_type == _ZOSConnectionType.Interactive:
+        elif _SESSION.connection_type == ZOSConnectionType.Interactive:
             zemax_id = 0 if not instance_id else int(instance_id)
             if zemax_id:
                 logger.info("Connecting to running OpticStudio application instance %d", zemax_id)
@@ -65,7 +66,10 @@ class ZOS:
 
     def _initialize(self):
         """Carry out any necessary set-up required after initialization of the ZOS object."""
-        self.primary_system.name = "primary"
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            self.primary_system.name = "primary"
+        self._systems.setdefault(self.primary_system.name, self.primary_system)
 
     def __del__(self):
         """Shuts down the ZOS application on deletion."""
@@ -86,10 +90,8 @@ class ZOS:
 
     def __str__(self) -> str:
         """Make a string of meta-data associated with the running OpticStudio instance."""
-        from . import _SESSION
-
         App = self.TheApplication
-        return f"""Ansys Zemax OpticStudio (connected in {_SESSION.connection_type.name} mode)
+        return f"""Ansys Zemax OpticStudio (connected in {self.connection_type.name} mode)
     Version                 : {App.ZOSMajorVersion}R{App.ZOSMinorVersion}.0{App.ZOSSPVersion}
     License Status          : {str(App.LicenseStatus)}
     Is Subscription License : {App.IsSubscriptionLicense}
@@ -101,6 +103,13 @@ class ZOS:
     def analyses(self):
         """An interface to open and run analyses on any existing optical system."""
         return AnalysesInterface
+
+    @property
+    def connection_type(self) -> ZOSConnectionType:
+        """Mode of connection to the API and application."""
+        from . import _SESSION
+
+        return _SESSION.connection_type
 
     @property
     def num_systems(self) -> int:
@@ -146,10 +155,12 @@ class ZOS:
         return _SESSION.ZOSAPI
 
     def _shutdown(self):
-        from . import _SESSION
-        from .session import _ZOSConnectionType
+        try:
+            conn_type = self.connection_type
+        except ImportError:
+            conn_type = ZOSConnectionType.NotConnected
 
-        if _SESSION.connection_type == _ZOSConnectionType.Standalone:
+        if conn_type == ZOSConnectionType.Standalone:
             if self.TheApplication is not None:
                 logger.info("Closing the OpticStudio application instance.")
                 self.TheApplication.CloseApplication()
@@ -249,7 +260,7 @@ class ZOS:
                 self.__opsys = opsys
 
             # Preserve the original ordering of the systems dict, just updating the
-            # old key name to the new name and updatedd primary system wrapper. This
+            # old key name to the new name and updated primary system wrapper. This
             # is vital for ensuring that each system maintains an up-to-date index.
             refreshed_systems: dict[str, SeqSystem | NsqSystem] = {}
             for name, system in self._systems.items():

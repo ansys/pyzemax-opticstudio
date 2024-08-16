@@ -1,5 +1,7 @@
-from ansys.zos.com import __version__
+"""Test package metadata."""
+
+import ansys.zos.com as pyzos
 
 
 def test_pkg_version():
-    assert __version__ == "0.1.dev0"
+    assert pyzos.__version__ == "0.1.dev0"

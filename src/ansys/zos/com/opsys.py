@@ -134,7 +134,7 @@ class OpticalSystem(abc.ABC):
         curr_name = self.name
         new_name = str(value)
         if new_name == curr_name:
-            logger.warn("System is already named '%s', doing nothing", curr_name)
+            warnings.warn(f"System is already named '{curr_name}', doing nothing")
         else:
             systems = _SESSION.zos._systems
 
@@ -578,6 +578,7 @@ class SeqSystem(OpticalSystem):
         surf_type = surf_type or SurfaceType.Standard
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
+        self.__surface_cache.append(surf)
         if key:
             self.alias_surface(key, surf)
 
@@ -788,6 +789,7 @@ class SeqSystem(OpticalSystem):
             "Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name
         )
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
+        self.__surface_cache.append(surf)
         if key:
             self.alias_surface(key, surf)
 

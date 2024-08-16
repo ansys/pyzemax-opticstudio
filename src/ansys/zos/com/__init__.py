@@ -28,6 +28,7 @@ _SESSION = _ZOSSession()
 from . import analyses, parameter, surfaces, typing, utilities
 from .enums.analyses import AnalysisType
 from .enums.apertures import ApodizationType, SystemApertureType
+from .enums.conn import ZOSConnectionType
 from .enums.fields import FieldNormType, FieldType
 from .enums.files import ZRDFormatType
 from .enums.surfaces import SurfaceType

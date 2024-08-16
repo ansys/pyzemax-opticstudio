@@ -1,6 +1,5 @@
 """Logic relating to the creation of a connection to the ZOS-API."""
 
-import enum
 import importlib
 import logging
 from pathlib import Path
@@ -11,6 +10,7 @@ import winreg
 import clr
 
 from . import Quantity
+from .enums.conn import ZOSConnectionType
 from .utilities.com import raise_if_disconnected
 from .zos import ZOS
 
@@ -18,14 +18,6 @@ from .zos import ZOS
 #            eagerly import the SESSION singleton instantiated in __init__.py
 
 logger = logging.getLogger(__name__)
-
-
-class _ZOSConnectionType(enum.Enum):
-    """Mode of connection to OpticStudio."""
-
-    NotConnected = 0
-    Standalone = 1
-    Interactive = 2
 
 
 class _ZOSSession:
@@ -38,7 +30,7 @@ class _ZOSSession:
     def __init__(self):
         self.__net_helper_path = None
         self.__TheConnection = None  # ZOS-API connection object
-        self.__conn_type = _ZOSConnectionType.NotConnected
+        self.__conn_type = ZOSConnectionType.NotConnected
         self.__attempting_connection = False
         self.__is_being_deleted = False
         self.__ZOSAPI = None
@@ -60,7 +52,7 @@ class _ZOSSession:
         return self.__attempting_connection
 
     @property
-    def connection_type(self):
+    def connection_type(self) -> ZOSConnectionType:
         """Mode of connection to the API."""
         return self.__conn_type
 
@@ -165,7 +157,7 @@ class _ZOSSession:
             if self.TheConnection is None:
                 raise RuntimeError("Unable to initialize .NET connection to ZOSAPI")
             self.__conn_type = (
-                _ZOSConnectionType.Standalone if is_standalone else _ZOSConnectionType.Interactive
+                ZOSConnectionType.Standalone if is_standalone else ZOSConnectionType.Interactive
             )
             dur = Quantity(time.time() - start, "s")
             logger.info(f"Successfully connected to ZOS-API in {dur:.3f~#P}")
@@ -181,6 +173,7 @@ class _ZOSSession:
         return self.zos
 
     def close(self):
+        self.__conn_type = ZOSConnectionType.NotConnected
         if not self.active:
             if not self.__is_being_deleted:
                 warnings.warn(
