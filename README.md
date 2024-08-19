@@ -33,13 +33,21 @@ fully-fledged PyZOS package*.
 3. Run the following command in this directory:
 
     ```bash
-    poetry install --with tests,doc,dev
+    poetry install
     ```
 
     This will use the `poetry.lock` file to first install all the dependencies of PyZOS in a new virtual
     environment, then the package itself will be installed in editable mode (meaning if you make changes
     to your local source code, then these will automatically be used without needing to re-install the
     package).
+
+    If you want to be able to run the tests, build the documentation, and contribute to the development
+    then you will need to also install the packages defined in the optional `tests`, `doc`, `dev` groups,
+    respectively. Here is how you can install all the packages required:
+
+    ```bash
+    poetry install --with tests,doc,dev
+    ```
 
 4. You can check that this was successful by running:
 
@@ -80,15 +88,13 @@ poetry run python -m ipykernel install --user --name <kernel_name>
 with `<kernel_name>` replaced with any name you want; "pyzos-com" could be a good choice here for example. Then, when you
 reload the notebook, you should see the kernel corresponding to your PyZOS virtual environment.
 
-## Basic usage
+## Getting Started
 
 The following import alias is used for all examples shown here:
 
 ```python
 import ansys.zos.com as pyzos
 ```
-
-### Setting up environment settings
 
 After importing, you will typically want to call:
 
@@ -101,7 +107,10 @@ to set-up some useful environment defaults. Currently this just sets up the logg
 a default format for the log message entries. In the future this function will probably also
 set up some other useful things like using a custom (PyAnsys) style-sheet for `matplotlib`.
 
-### Launching
+<details>
+<summary>Launching</summary>
+
+### In standalone mode
 
 To launch ZOS in Standalone Application mode:
 
@@ -119,6 +128,8 @@ with pyzos.launch_zos() as zos:
     # Do stuff with zos...
 ```
 
+### In interactive mode
+
 Alternatively, you can connect to an OpticStudio instance which is already running (i.e.,
 Interactive Application mode) via the `pyzos.link_zos` function:
 
@@ -132,12 +143,14 @@ pyzos.close_zos()
 with pyzos.link_zos() as zos:
     # Do stuff with zos...
 ```
+</details>
 
-### Load a `.zmx` file
+<details>
+<summary>Loading a lens file</summary>
 
 ```python
 zos.load("lenses.zmx") # Load a file from the current working directory
-zos.load("path/to/lens_file") # Load a file specifying an absolute path
+zos.load("path/to/lens_file") # Load a file specifying a path (absolute or relative)
 ```
 
 A convenience method for loading sample files also exists:
@@ -147,9 +160,19 @@ A convenience method for loading sample files also exists:
 zos.load_sample("Sequential/Objectives/Doublet.zmx")
 ```
 
-### Accessing the optical system
+You can also load a file immediately after launching:
 
-An instance of a class wrapping the optical system is accessed via the `ZOS.primary_system` property. This will
+```python
+with pyzos.launch_zos(load="Samples/Sequential/Objectives/Doublet.zmx") as zos:
+    # Do stuff with zos...
+```
+
+</details>
+
+<details>
+<summary>Working with the optical system</summary>
+
+An instance of a class wrapping the primary optical system is accessed via the `ZOS.primary_system` property. This will
 return a `SeqSystem` object if the system is in sequential mode, or a `NsqSystem` object if it is in non-sequential
 mode.
 
@@ -159,65 +182,178 @@ opsys = zos.primary_system
 # This class has string representation support, so the below can be used to
 # get a convenient, compact report on all the surface data:
 print(opsys)
-
-# It also has [] operator support, so you can get a surface (for a SeqSystem)
-# by its number, comment, or by a user-defined alias:
-second_surface = opsys[1] # surface number
-rear_surface = opsys["back of lens"] # by a comment string
-opsys.alias_surface("A1", 5) # alias 6th surface with a key...
-# ... can now access this with:
-A1 = opsys["A1"]
 ```
 
-The optical system class is iterable, allowing for powerful Pythonic style programming:
+The optical system class has dict-like lookup enabled, so that you can easily retrieve
+a surface (for a `SeqSystem`) or object (for a `NsqSystem`):
+
+```python
+surf = opsys[1] # by surface number
+rear_surf = opsys["back of lens"] # by a Comment string
+
+# Alias a surface with a key...
+opsys.alias_surface("LensA", opsys[3])
+# ... so that it can be looked up with this name
+lens_a = opsys["LensA"]
+
+# Like with dicts, there is also a get method defined which will
+# return None if key not found instead of raising an exception:
+lens_a = opsys.get("LensA") # equivalent to opsys["LensA"]
+lens_b = opsys.get("LensB") # will return None if no alias "LensB" exists
+```
+
+### Iterating over optical systems
+
+Optical system class instances are iterable, with each surface (`SeqSystem`) or object (`NsqSystem`)
+defined in the underlying LDE / NDE being yielded at each iteration. This enables powerful Pythonic
+style programming patterns when working with optical systems.
 
 ```python
 for surf in opsys: # Iterate over each surface in the system
-    # do something with the surface, e,g. flatten all Standard surfaces:
+    # and do something with the surface, e.g. flatten all Standard surfaces:
     if surf.surf_type == pyzos.SurfaceType.Standard:
         surf.flatten()
 
-# Allows for rich filtering, e.g.:
+# Native support for built-in functions which expects iterables is also implicitly enabled:
 
-# find the first curved surface in the system
-first_lens = next((surf for surf in opsys if not surf.is_flat))
-# (could also do this with find method:)
+# we can use next with any condition on the surface:
+first_lens = next((surf for surf in opsys if not surf.is_flat)) # get first curved surface
+# (there is also a convenience method in OpticalSystem for this:)
 first_lens = opsys.find(lambda surf: not surf.is_flat)
 
-# get a list of all surfaces with positive radii of curvature
-conc_lenses = [surf for surf in opsys if surf.radius > 0 and not surf.is_flat]
+# use list-comprehension to filter surfaces:
+conc_lenses = [surf for surf in opsys if surf.radius.value > 0 and not surf.is_flat]
 
-# make a list of all surfaces with no material, sorted by increasing thickness
-asc_gaps = sorted(
+# other functions such as sorted can be used:
+asc_gaps = sorted( # make list of materials with no surface, sorted by increasing thickness
     filter(lambda surf: not surf.has_material, opsys),
-    key=lambda surf: surf.thickness
+    key=lambda surf: surf.thickness.value
 )
+```
+
+### Copying the optical system
+
+A copy of the optical system can be constructed via:
+
+```python
+from copy import deepcopy
+
+opsys_copy = deepcopy(opsys)
+```
+
+or
+
+```python
+opsys_copy = opsys.make_copy(opsys)
+```
+
+If you just want a temporary copy, which will be closed automatically when you are finished
+with it, you can use a context-managed scope:
+
+```python
+with opsys.make_copy(opsys) as temp_opsys_copy:
+    # Do stuff with temp copy
+
+# temp_opsys_copy will be closed on exit from the with block
+```
+</details>
+
+<details>
+<summary>Working with surfaces</summary>
+
+In a `SeqSystem`, retrieving a surface (with `opsys[key]` or `opsys.get(key)`, or iterating over the system)
+will return an object of base type `Surface`. This is a wrapper around the underlying LDE row, with convenience
+methods and properties for performing common operations and accessing data.
+
+### Surface properties as `Parameter` objects
+
+Any data which has an underlying cell in the row of the LDE will be represented as a `Parameter` object. More on
+this later, as these are powerful types with lots of utility. For now, the most important point is that these
+have a `value` property which can be used to get / set the underlying cell value. If the parameter represents a
+physical quantity, e.g. a radius or thickness, then its `value` will return a [`pint.Quantity`](https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity)
+object which stores the magnitude and the units - you can also set `value` to a `Quantity` object, with conversion
+to the correct units which the underlying code expects taking place automatically. Here are some examples:
+
+```python
+front_lens = opsys.find(lambda surf: not surf.is_flat)
+
+# Here fl_r will be of type RadiusOfCurvParameter (ultimately deriving from base Parameter)
+fl_r = front_lens.radius
+# this gets us the Quantity which stores the value and its units (which will be the system lens units in this case)
+fl_r.value
+# if we just want the numeric magnitude itself:
+fl_r.value.m # or fl_r.value.magnitude
+# to get a new Quantity object converted to specific units:
+fl_r.value.to("cm")
+
+# To change the radius of this lens we could do:
+front_lens.radius = 10 # will be set to magnitude of 10 in system lens units
+front_lens.radius = pyzos.Quantity(10, "mm") # set to a Quantity, which will be auto-converted to system lens units
+front_lens.radius = "0.5 in" # can also use a str, which is used to make a Quantity - again getting auto-converted
+```
+
+### Retrieving the surface data
+
+One can obtain a `dataclass` object which consists of all the surface data using `Surface.getdata`:
+
+```python
+front_lens_data = front_lens.getdata()
+
+# Can then access each member as with standard dataclass attributes:
+front_lens_data.radius # again will be a Quantity in system lens units
+front_lens_data.material # this will be a str
+
+# You can construct a dict (mapping parameter name to value) from these data too:
+fl_data_dict = front_lens_data.asdict()
+```
+
+Note that the surface `dataclass` object represents a "frozen" copy of the *current* surface data. It will
+not be updated if any of the surface data changes - just use the properties of the `Surface` object itself
+if you need views (which is what the `Parameter` objects are, in-essence) of the underlying data.
+
+The surface data can be an easy and convenient way to copy the data of an existing surface when adding a new
+one to the system:
+
+```python
+# This will add a new surface, of the same type as front_lens and with the same surface data (i.e. a copy)
+opsys.add_surface(data=front_lens_data)
 ```
 
 ### Changing a surface type
 
-One can easily change the type of a sequential surface with the `Surface.change_type` method. For example:
+One can easily change the type of a surface with the `Surface.change_type` method. For example:
 
 ```python
-first_lens.change_type(pyzos.SurfaceType.EvenAspheric)
+front_lens.change_type(pyzos.SurfaceType.EvenAspheric)
 
 # The first_lens object will now be of type EvenAsphere, so we can
 # use it as expected - e.g., get all the aspheric coefficients:
-first_lens_asph_terms = first_lens.coeffs # np.array of the parameters
+front_lens_terms = first_lens.coeffs # np.array of the parameters
 ```
+</details>
 
-### Running an analysis
+<details>
+<summary>Running analyses</summary>
+
+See the notebook `examples/RunningAnalyses_DoubleGauss.ipynb` for a more complete picture of
+using the PyZOS analyses framework.
+
+### Executing a new analysis and auto-closing on completion
 
 Convenient way to open an analysis, run it once with a given set of settings, then close it:
 
 ```python
-# Run the FFT Surface MTF analysis on Field 2
-out = zos.analyses.run("FftSurfaceMtf", field=2)
+# Run the FFT Surface MTF analysis on Field 2, the analysis will be closed automatically when done
+out = opsys.analyses.run("FftSurfaceMtf", field=2)
+# we can also access a generic analyses interface through ZOS, which lets us specify the system to run on:
+out = zos.analyses.run("FftSurfaceMtf", opsys=some_other_opsys, field=2)
 
 # Can then access data (as NumPy arrays) via, e.g:
 mtf_data = out.get().Z # the MTF results (2D array)
 freq_mesh = out.get().mesh # the mesh grid of spatial frequency values over which MTF was computed (2D array)
 ```
+
+### Opening a new analysis
 
 Make a managed analysis, run it with different settings:
 
@@ -233,7 +369,9 @@ with zos.analyses.open(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
     out_y = rel_im_an.run(scan_type="Plus_Y")
 ```
 
-If the analysis type has a specialized wrapper class implemented (WIP), then you can use the
+### Using the tailored, analysis-specific APIs
+
+If the analysis type has a specialized wrapper class implemented (WIP), then you should use the
 relevant method to get a more tailored API for that analysis, e.g.:
 
 ```python
@@ -252,25 +390,64 @@ with opsys.analyses.open_fft_mtf() as mtf_an:
     for fld in opsys.system_data.fields:
         mtf_results[fld] = mtf_an.run(field=fld)
 ```
+</details>
 
-See the notebooks in `examples/` for more complete workflows of interacting with the PyZOS analysis
-framework; including usage of `Analysis.temp_settings`, locking settings, and using `Solution` objects
-to store multiple output results.
-
-## Accessing the underlying API
+<details>
+<summary>Access the underlying ZOS-API</summary>
 
 Where possible, you should use the wrappers implemented in this package (once they are implemented), however access
-to the underlying COM API constructs is of course still possible. For example, you can get a handle to the
-`IOpticalSystem` object via `ZOS.TheSystem`:
+to the underlying ZOS-API constructs is of course still possible.
 
 ```python
 zos = pyzos.launch_zos()
-zos.load("lenses.zmx")
 
-TheSystem = zos.TheSystem # access the IOpticalSystem
-ZOSAPI = zos.ZOSAPI # access the underlying ZOSAPI namespace
+ZOSAPI = zos.ZOSAPI # the underlying ZOS-API namespace
+
+TheSystem = zos.primary_system.TheSystem # the IOpticalSystem of the primary system
+
+zos.primary_system.object_surface.TheLDERow # the ILDERow of the OBJECT surface
 ```
 
 In general, any property, attribute or method (of any object in PyZOS) which is in `PascalCase` formatting, and
-is named in the style `The<Thing>`, refers to an object / namespace from the underlying COM API. All other members
+is named in the style `The<Thing>`, refers to an object / namespace from the underlying ZOS-API. All other members
 will stick to the typical `snake_case` Pythonic formatting.
+
+*Note: please be aware that, if you are modifying the system using the underlying ZOS-API objects instead of using
+the recommended PyZOS wrappers, then you will probably end up breaking some of these high-level objects as they
+may end up in an invalid state due to checks and updates being bypassed.*
+
+</details>
+
+## Running the test suite
+
+*Note: to run the tests you need to have the `tests` group of dependencies installed, see installation section above.*
+
+The recommended way to execute the suite of tests is to use `tox`. A `tox.ini` file exists in this repo which defines
+the available environments and configuration options for running the tests.
+
+To run the test suite with the default Python environment simply execute:
+
+```bash
+tox -e py
+```
+
+on the command line. This will create a new, temporary virtual environment, install the package and dependencies within
+this virtual environment, then run all the tests.
+
+If you want to get a report on the code coverage from the test run, execute:
+
+```bash
+tox -e coverage
+```
+
+resulting in coverage reports being generated in terminal, in XML format (in `.cov/xml`), and in HTML format (in `.cov/html`).
+
+Note, as mentioned above, `tox` will generate a virtual environment and install the package in this each time it runs. This
+can be relatively slow, so if you are doing some quick testing runs (e.g., when changing some small behavior in the code) then
+you can just directly run:
+
+```bash
+pytests tests
+```
+
+instead of calling `tox`.
