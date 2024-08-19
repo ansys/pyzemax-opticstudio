@@ -173,7 +173,6 @@ class _ZOSSession:
         return self.zos
 
     def close(self):
-        self.__conn_type = ZOSConnectionType.NotConnected
         if not self.active:
             if not self.__is_being_deleted:
                 warnings.warn(
@@ -187,6 +186,7 @@ class _ZOSSession:
             self.__defined_types = tuple()
             self.__TheConnection = None
             logger.info("Successfully closed connection to ZOS-API.")
+        self.__conn_type = ZOSConnectionType.NotConnected
 
 
 def _check_dll_file_exists(path: Path, explicit_dll: bool):

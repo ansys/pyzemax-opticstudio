@@ -63,11 +63,7 @@ def launch_zos(dll_path: str | Path = None, load: str | Path = None):
 
     zos = _SESSION.open(is_standalone=True, dll_path=dll_path)
     if load:
-        parts = Path(load).parts
-        if parts[0] == "Samples":
-            zos.load_sample(str(Path(*parts[1:])))
-        else:
-            zos.load(load)
+        _handle_load_file(zos, load)
 
     return zos
 
@@ -135,11 +131,7 @@ def link_zos(dll_path: str | Path = None, load: str | Path = None, instance_id: 
 
     zos = _SESSION.open(is_standalone=False, dll_path=dll_path, instance_id=instance_id)
     if load:
-        parts = Path(load).parts
-        if parts[0] == "Samples":
-            zos.load_sample(str(Path(*parts[1:])))
-        else:
-            zos.load(load)
+        _handle_load_file(zos, load)
 
     return zos
 
@@ -156,3 +148,13 @@ def close_zos():
         warnings.warn("The session is currently inactive, nothing to shutdown.")
     else:
         _SESSION.close()
+
+
+def _handle_load_file(zos, load: str | Path):
+    if parts := Path(load).parts:
+        if parts[0] == "Samples":
+            zos.load_sample(str(Path(*parts[1:])))
+        else:
+            zos.load(load)
+    else:
+        raise ValueError("Empty str / Path given as load argument.")

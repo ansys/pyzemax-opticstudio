@@ -32,7 +32,16 @@ class OpticalSystem(abc.ABC):
         """Construct the system."""
         self.__TheSystem = TheSystem
         self.__ncopies: int = 0
+        self._making_copy: bool = False
         self.__closed: str = None
+
+    def __enter__(self):
+        """Context-manager entry point, returns this instance."""
+        return self
+
+    def __exit__(self, *exc):
+        """Context-manager exit point, closes the system."""
+        self.close()
 
     def __copy__(self):
         """Raise an error informing that shallow copying is not permitted."""
@@ -44,16 +53,18 @@ class OpticalSystem(abc.ABC):
     def __deepcopy__(self, memo):
         """Make a deep-copy of the optical system."""
         copy_sys = type(self)(self.TheSystem.CopySystem())
+        copy_sys._making_copy = True
         self.__ncopies += 1
         copy_sys.name = f"{self.name} Copy {self.__ncopies}"
         logger.info("Created optical system copy: %s", copy_sys.name)
         memo[id(self)] = copy_sys
         # TODO (sjr) Handle the copying of all aliases, including in the SystemData
         #            objects. Could be quite tricky.
-        logger.warn(
+        logger.warning(
             "Copying of aliases has not yet been implemented. The copied system "
             "will, currently, have no aliases defined."
         )
+        copy_sys._making_copy = False
         return copy_sys
 
     def __getattribute__(self, attr):
@@ -133,6 +144,8 @@ class OpticalSystem(abc.ABC):
 
         curr_name = self.name
         new_name = str(value)
+        if not new_name:
+            raise ValueError("System name must not be an empty string.")
         if new_name == curr_name:
             warnings.warn(f"System is already named '{curr_name}', doing nothing")
         else:
@@ -144,7 +157,7 @@ class OpticalSystem(abc.ABC):
                         f"A system named '{new_name}' already exists, system names must be unique"
                     )
 
-            if curr_name in systems:
+            if not self._making_copy and curr_name in systems:
                 refreshed_systems = {}
                 for name, system in systems.items():
                     if name == curr_name:
@@ -222,6 +235,38 @@ class OpticalSystem(abc.ABC):
 
     def make_copy(self, name: str = None):
         """Create a deep-copy of the optical system.
+
+        .. hint::
+
+            It may be possible to avoid needing to make copies of the system, which can be
+            both computationally and memory intensive, in some use cases.
+
+            For example, if you want to perform some operations on the system with a bunch
+            of parameters changed you could instead use the :meth:`.OpticalSystem.temp_params`
+            method, e.g.:
+
+            .. python::
+
+                with opsys.temp_params():
+                    for surf in opsys:
+                        if surf.surf_type == pyzos.SurfaceType.Standard:
+                            surf.radius *= 2
+                        if coeffs := getattr(surf, "coeffs", None):
+                            coeffs *= 1.5
+
+        .. hint::
+
+            If you just want a *temporary* copy of the system, which will be closed
+            automatically when you are done with it, use this method in a context
+            managed scope:
+
+            .. python::
+
+                with opsys.make_copy() as temp_opys_copy:
+                    # Do stuff with temp copy
+
+                # The temporary copy will be closed (and resources freed up) on
+                # exit from the with block above
 
         Parameters
         ----------

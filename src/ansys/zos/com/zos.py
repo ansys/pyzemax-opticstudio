@@ -3,6 +3,7 @@
 import logging
 import numbers
 from pathlib import Path
+from typing import Literal
 import warnings
 
 from .analyses.ops import AnalysesInterface
@@ -209,7 +210,9 @@ class ZOS:
 
         return list(self._systems.values())[key]
 
-    def load(self, filename: str | Path, opsys: str | int | SeqSystem | NsqSystem = None):
+    def load(
+        self, filename: str | Path, opsys: str | int | SeqSystem | NsqSystem = None
+    ) -> SeqSystem | NsqSystem:
         """Load a lens system file into `opsys` (defaults as :attr:`.ZOS.primary_system`).
 
         Parameters
@@ -273,7 +276,11 @@ class ZOS:
         if not opsys.name:
             opsys.name = default_name
 
-    def load_sample(self, filename: str, opsys: str | int | SeqSystem | NsqSystem = None):
+        return opsys
+
+    def load_sample(
+        self, filename: str, opsys: str | int | SeqSystem | NsqSystem = None
+    ) -> SeqSystem | NsqSystem:
         """Load a lens system file from the Zemax/Samples directory into `opsys`.
 
         Parameters
@@ -309,7 +316,7 @@ class ZOS:
             zos = pyzos.launch_zos()
             zos.load_sample("Sequential/Objectives/Doublet.zmx")
         """
-        self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys)
+        return self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys)
 
     def load_new_system(self, filename: str | Path, name: str = None) -> SeqSystem | NsqSystem:
         """Load a lens system (.zmx) file into a new optical system.
@@ -349,17 +356,54 @@ class ZOS:
         if name:
             opsys.name = name
 
-        logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
-        return self._systems.setdefault(opsys.name, self)
+        if not opsys.name:
+            logger.error(
+                "The loaded system has no name, and a name was not passed to load_new_system. All "
+                "systems must have a non-empty string name, so the new system has been closed. Please "
+                "re-call load_new_system with a name argument specified."
+            )
+            self.TheApplication.CloseSystemAt(len(self._systems), False)
+        else:
+            logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
+            return self._systems.setdefault(opsys.name, self)
 
-    def make_new_system(self, mode: str, name: str) -> SeqSystem | NsqSystem:
-        """Construct a new empty optical system in the specified mode.
+    def load_new_sample_system(self, filename: str | Path, name: str = None):
+        """Load a lens system file from the Zemax/Samples directory into a new optical system.
 
         Parameters
         ----------
-        mode : str
-            The system type mode, can be either "seq" (for sequential mode)
-            or "nsq" / "nsc" (for non-sequential mode).
+        filename : str
+            The name (including relative path) to the sample file to load.
+
+        name : str
+            Name to assign to the optical system. This will allow you to retrieve
+            the system from this class via :meth:`.ZOS.get_system`.
+
+            Default: None, such that the underlying name of the loaded system is used.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+            The newly loaded optical system. You can also access this system using
+            its name via :meth:`.ZOS.get_system`.
+        """
+        return self.load_new_system(Path(self.TheApplication.SamplesDir) / filename, name=name)
+
+    def make_new_system(
+        self, mode: Literal["seq", "sequential", "nsc", "nsq", "nonseq"], name: str
+    ) -> SeqSystem | NsqSystem:
+        """Construct a new empty optical system in the specified mode.
+
+        .. hint::
+
+            It is better to explicitly use :meth:`.ZOS.make_new_seq_system` if you want a new sequential system,
+            or :meth:`.ZOS.make_new_nsc_system` if you want a new non-sequential system, as you will then get
+            type hints and auto-completion on the exact system class rather than it being either or.
+
+        Parameters
+        ----------
+        mode : Literal["seq", "sequential", "nsc", "nsq", "nonseq"]
+            The system type mode.
 
         name : str
             Name to assign to the optical system. This will allow you to retrieve
@@ -374,10 +418,15 @@ class ZOS:
         mode = mode.casefold()
         if mode in ("seq", "sequential"):
             opsys = SeqSystem(TheApp.CreateNewSystem(self.ZOSAPI.SystemType.Sequential))
-        elif mode in ("nsq", "nsc", "non-sequential", "nonseq"):
+        elif mode in ("nsq", "nsc", "nonseq"):
             opsys = NsqSystem(TheApp.CreateNewSystem(self.ZOSAPI.SystemType.NonSequential))
 
-        opsys.name = name
+        try:
+            opsys.name = name
+        except ValueError:
+            TheApp.CloseSystemAt(len(self._systems), False)
+            raise
+
         return opsys
 
     def make_new_seq_system(self, name: str) -> SeqSystem:

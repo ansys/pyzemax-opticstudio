@@ -9,6 +9,9 @@ from ansys.zos.com.zos import ZOS
 
 from .utils import assert_max_log_level
 
+## NOTE: Do not use the zos_conn fixture in any test in this file! These tests are for directly
+##       checking the functionality of launching and closing ZOS.
+
 
 def _check_default_connected(zos: ZOS):
     """Sanity checks on a just-launched ZOS instance."""
@@ -55,6 +58,36 @@ def test_launch_with_auto_close(caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+@pytest.mark.parametrize(
+    "sample",
+    [
+        ("Samples/Sequential/Objectives/Doublet.zmx", "seq"),
+        ("Samples/Sequential/Objectives/Even Asphere.zmx", "seq"),
+        ("Samples/NSC_Data1.zmx", "nsc"),
+    ],
+)
+def test_launch_and_immediate_load(caplog, sample):
+    filename, mode = sample
+    with pyzos.launch_zos(load=filename) as zos:
+        assert zos is not None
+        assert zos.ZOSAPI is not None
+        assert zos.TheApplication is not None
+
+        assert zos.connection_type == pyzos.ZOSConnectionType.Standalone
+
+        assert len(zos.optical_systems) == 1
+        assert zos.get_system(0) is zos.primary_system
+
+        if mode == "seq":
+            assert zos.primary_system.is_seq
+        else:
+            assert zos.primary_system.is_nsq
+
+    _check_disconnected(zos)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 def test_launch_twice_raises(caplog):
     with pyzos.launch_zos() as zos:
         with pytest.raises(RuntimeError, match="already active"):
@@ -65,6 +98,21 @@ def test_launch_twice_raises(caplog):
     _check_disconnected(zos)
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_close_without_launch_warns():
+    with pytest.warns(UserWarning, match="currently inactive"):
+        pyzos.close_zos()
+
+
+def test_close_twice_warns():
+    with pyzos.launch_zos() as zos:
+        _check_default_connected(zos)
+
+    _check_disconnected(zos)
+
+    with pytest.warns(UserWarning, match="currently inactive"):
+        pyzos.close_zos()
 
 
 def test_launch_nonexist_dllpath_raises():
