@@ -81,7 +81,7 @@ def test_launch_and_immediate_load(caplog, sample):
         if mode == "seq":
             assert zos.primary_system.is_seq
         else:
-            assert zos.primary_system.is_nsq
+            assert zos.primary_system.is_nsc
 
     _check_disconnected(zos)
 

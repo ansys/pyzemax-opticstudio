@@ -173,7 +173,7 @@ with pyzos.launch_zos(load="Samples/Sequential/Objectives/Doublet.zmx") as zos:
 <summary>Working with the optical system</summary>
 
 An instance of a class wrapping the primary optical system is accessed via the `ZOS.primary_system` property. This will
-return a `SeqSystem` object if the system is in sequential mode, or a `NsqSystem` object if it is in non-sequential
+return a `SeqSystem` object if the system is in sequential mode, or a `NscSystem` object if it is in non-sequential
 mode.
 
 ```python
@@ -185,7 +185,7 @@ print(opsys)
 ```
 
 The optical system class has dict-like lookup enabled, so that you can easily retrieve
-a surface (for a `SeqSystem`) or object (for a `NsqSystem`):
+a surface (for a `SeqSystem`) or object (for a `NscSystem`):
 
 ```python
 surf = opsys[1] # by surface number
@@ -204,7 +204,7 @@ lens_b = opsys.get("LensB") # will return None if no alias "LensB" exists
 
 ### Iterating over optical systems
 
-Optical system class instances are iterable, with each surface (`SeqSystem`) or object (`NsqSystem`)
+Optical system class instances are iterable, with each surface (`SeqSystem`) or object (`NscSystem`)
 defined in the underlying LDE / NDE being yielded at each iteration. This enables powerful Pythonic
 style programming patterns when working with optical systems.
 

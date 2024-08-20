@@ -3,7 +3,7 @@
 import weakref
 
 from ...enums.tools import ToolType
-from ...opsys import NsqSystem, SeqSystem
+from ...opsys import NscSystem, SeqSystem
 from ...utilities.com import raise_if_owner_destroyed
 from ..tool import Tool
 
@@ -12,7 +12,7 @@ class Tools:
     """An interface through which to open and run tools on any open optical system."""
 
     @staticmethod
-    def open(tool_type: ToolType | str, opsys: SeqSystem | NsqSystem | str = None):
+    def open(tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str = None):
         """Open a new tool of the specified type.
 
         Use :meth:`.Tool.close` to close the returned tool object once you
@@ -42,7 +42,7 @@ class Tools:
         tool_type : :class:`.ToolType` | str
             The type of tool to open.
 
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem` | str
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
             The optical system to open the tool on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -57,7 +57,7 @@ class Tools:
         return Tool(tool_type, opsys=opsys)
 
     @classmethod
-    def run(cls, tool_type: ToolType | str, opsys: SeqSystem | NsqSystem | str = None, **kwargs):
+    def run(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str = None, **kwargs):
         """Execute a new tool of the specified type, with settings given via keyword arguments.
 
         .. note::
@@ -73,7 +73,7 @@ class Tools:
         tool_type : :class:`.ToolType` | str
             The type of tool to open.
 
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The optical system to open the tool on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -90,7 +90,7 @@ class Tools:
 class SystemTools:
     """An interface through which to open and run tools on a specific optical system."""
 
-    def __init__(self, opsys: SeqSystem | NsqSystem):
+    def __init__(self, opsys: SeqSystem | NscSystem):
         """Construct an interface instance for a specific optical system."""
         self.__opsys = weakref.ref(opsys)
 

@@ -73,7 +73,7 @@ def test_make_new_system(zos_conn, mode):
     if mode == "seq":
         assert new_sys.is_seq
     else:
-        assert new_sys.is_nsq
+        assert new_sys.is_nsc
 
     new_sys.close()
 
@@ -108,7 +108,7 @@ def test_load_new_system(zos_conn, sample):
     if mode == "seq":
         assert new_sys.is_seq
     else:
-        assert new_sys.is_nsq
+        assert new_sys.is_nsc
 
     new_sys.close()
 

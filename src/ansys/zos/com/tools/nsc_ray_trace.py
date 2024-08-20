@@ -308,7 +308,7 @@ class NscRayTraceTool(Tool):
 
                 obj_num = SourceFileOption.extract_object_num(value)
                 if obj_num is not None:
-                    # TODO (sjr) More validation of obj_num, this requires NsqSystem to be
+                    # TODO (sjr) More validation of obj_num, this requires NscSystem to be
                     #            more developed as need to check against NscObject type.
                     if obj_num < 0 or obj_num > self.opsys.num_objects:
                         raise ValueError()

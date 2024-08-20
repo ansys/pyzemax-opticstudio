@@ -3,7 +3,7 @@
 from .base import SystemData
 
 
-class NsqSystemData(SystemData):
+class NscSystemData(SystemData):
     """Non-sequential mode specific system explorer wrapper."""
 
     def __init__(self, TheSystemData, opsys):

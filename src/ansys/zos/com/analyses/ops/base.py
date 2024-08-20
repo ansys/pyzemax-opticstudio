@@ -3,7 +3,7 @@
 import weakref
 
 from ...enums.analyses import AnalysisType
-from ...opsys import NsqSystem, SeqSystem
+from ...opsys import NscSystem, SeqSystem
 from ...utilities.com import raise_if_owner_destroyed
 from ..analysis import Analysis
 
@@ -12,7 +12,7 @@ class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
     @staticmethod
-    def open(analysis_type: AnalysisType | str, opsys: SeqSystem | NsqSystem | str = None):
+    def open(analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None):
         """Open a new analysis of the specified type.
 
         Use :meth:`.Analysis.close` to close the returned analysis object once you
@@ -42,7 +42,7 @@ class Analyses:
         analysis_type : :class:`.AnalysisType` | str
             The type of analysis to open.
 
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem` | str
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -58,7 +58,7 @@ class Analyses:
 
     @classmethod
     def run(
-        cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NsqSystem | str = None, **kwargs
+        cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None, **kwargs
     ):
         """Execute a new analysis of the specified type, with settings given via keyword arguments.
 
@@ -75,7 +75,7 @@ class Analyses:
         analysis_type : :class:`.AnalysisType` | str
             The type of analysis to open.
 
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -109,7 +109,7 @@ class Analyses:
 class SystemAnalyses:
     """An interface through which to open and run analyses on a specific optical system."""
 
-    def __init__(self, opsys: SeqSystem | NsqSystem):
+    def __init__(self, opsys: SeqSystem | NscSystem):
         """Construct an interface instance for a specific optical system."""
         self.__opsys = weakref.ref(opsys)
 

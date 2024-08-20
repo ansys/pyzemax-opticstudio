@@ -8,7 +8,7 @@ import warnings
 
 from .analyses.ops import AnalysesInterface
 from .enums.conn import ZOSConnectionType
-from .opsys import NsqSystem, SeqSystem
+from .opsys import NscSystem, SeqSystem
 from .tools.ops import ToolsInterface
 from .utilities.com import raise_if_disconnected
 from .utilities.misc import timed_op
@@ -63,7 +63,7 @@ class ZOS:
             raise RuntimeError("Unable to acquire Primary System!")
 
         self.__opsys = _wrap_system(TheSystem)
-        self._systems: dict[str, SeqSystem | NsqSystem] = {}
+        self._systems: dict[str, SeqSystem | NscSystem] = {}
 
     def _initialize(self):
         """Carry out any necessary set-up required after initialization of the ZOS object."""
@@ -118,16 +118,16 @@ class ZOS:
         return len(self._systems)
 
     @property
-    def optical_systems(self) -> dict[str, SeqSystem | NsqSystem]:
+    def optical_systems(self) -> dict[str, SeqSystem | NscSystem]:
         """A dict of each optical system name mapping to the :class:`.OpticalSystem` itself."""
         return self._systems.copy()
 
     @property
-    def primary_system(self) -> SeqSystem | NsqSystem:
+    def primary_system(self) -> SeqSystem | NscSystem:
         """The primary optical system.
 
         This will be a :class:`.SeqSystem` instance if the system mode is
-        sequential, otherwise it will be a :class:`.NsqSystem` object.
+        sequential, otherwise it will be a :class:`.NscSystem` object.
         """
         return self.__opsys
 
@@ -171,7 +171,7 @@ class ZOS:
         self.__opsys = None
         self._systems.clear()
 
-    def get_system(self, key: str | int) -> SeqSystem | NsqSystem:
+    def get_system(self, key: str | int) -> SeqSystem | NscSystem:
         """Get the optical system by name or index.
 
         Parameters
@@ -185,7 +185,7 @@ class ZOS:
 
         Returns
         -------
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The retrieved optical system.
 
         Raises
@@ -211,8 +211,8 @@ class ZOS:
         return list(self._systems.values())[key]
 
     def load(
-        self, filename: str | Path, opsys: str | int | SeqSystem | NsqSystem = None
-    ) -> SeqSystem | NsqSystem:
+        self, filename: str | Path, opsys: str | int | SeqSystem | NscSystem = None
+    ) -> SeqSystem | NscSystem:
         """Load a lens system file into `opsys` (defaults as :attr:`.ZOS.primary_system`).
 
         Parameters
@@ -221,7 +221,7 @@ class ZOS:
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
-        opsys : str | int | :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
             The optical system to load into. If not given then this will default to the primary
             system as given by :attr:`.ZOS.primary_system`.
 
@@ -245,7 +245,7 @@ class ZOS:
         is_primary = opsys is None
         if opsys is None:
             opsys = self.primary_system
-        if not isinstance(opsys, (SeqSystem, NsqSystem)):
+        if not isinstance(opsys, (SeqSystem, NscSystem)):
             opsys = self.get_system(opsys)
 
         prev_name = opsys.name
@@ -265,7 +265,7 @@ class ZOS:
             # Preserve the original ordering of the systems dict, just updating the
             # old key name to the new name and updated primary system wrapper. This
             # is vital for ensuring that each system maintains an up-to-date index.
-            refreshed_systems: dict[str, SeqSystem | NsqSystem] = {}
+            refreshed_systems: dict[str, SeqSystem | NscSystem] = {}
             for name, system in self._systems.items():
                 if name == prev_name:
                     refreshed_systems[opsys.name or default_name] = opsys
@@ -279,8 +279,8 @@ class ZOS:
         return opsys
 
     def load_sample(
-        self, filename: str, opsys: str | int | SeqSystem | NsqSystem = None
-    ) -> SeqSystem | NsqSystem:
+        self, filename: str, opsys: str | int | SeqSystem | NscSystem = None
+    ) -> SeqSystem | NscSystem:
         """Load a lens system file from the Zemax/Samples directory into `opsys`.
 
         Parameters
@@ -288,7 +288,7 @@ class ZOS:
         filename : str
             The name (including relative path) to the sample file to load.
 
-        opsys : str | int | :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
             The optical system to load into. If not given then this will default to the primary
             system as given by :attr:`.ZOS.primary_system`.
 
@@ -318,7 +318,7 @@ class ZOS:
         """
         return self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys)
 
-    def load_new_system(self, filename: str | Path, name: str = None) -> SeqSystem | NsqSystem:
+    def load_new_system(self, filename: str | Path, name: str = None) -> SeqSystem | NscSystem:
         """Load a lens system (.zmx) file into a new optical system.
 
         Parameters
@@ -335,7 +335,7 @@ class ZOS:
 
         Returns
         -------
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The newly loaded optical system. You can also access this system using
             its name via :meth:`.ZOS.get_system`.
         """
@@ -351,7 +351,7 @@ class ZOS:
         if TheSystem.Mode == self.ZOSAPI.SystemType.Sequential:
             opsys = SeqSystem(TheSystem)
         else:
-            opsys = NsqSystem(TheSystem)
+            opsys = NscSystem(TheSystem)
 
         if name:
             opsys.name = name
@@ -383,7 +383,7 @@ class ZOS:
 
         Returns
         -------
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The newly loaded optical system. You can also access this system using
             its name via :meth:`.ZOS.get_system`.
         """
@@ -391,7 +391,7 @@ class ZOS:
 
     def make_new_system(
         self, mode: Literal["seq", "sequential", "nsc", "nsq", "nonseq"], name: str
-    ) -> SeqSystem | NsqSystem:
+    ) -> SeqSystem | NscSystem:
         """Construct a new empty optical system in the specified mode.
 
         .. hint::
@@ -411,7 +411,7 @@ class ZOS:
 
         Returns
         -------
-        opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The newly constructed optical system.
         """
         TheApp = self.TheApplication
@@ -419,7 +419,7 @@ class ZOS:
         if mode in ("seq", "sequential"):
             opsys = SeqSystem(TheApp.CreateNewSystem(self.ZOSAPI.SystemType.Sequential))
         elif mode in ("nsq", "nsc", "nonseq"):
-            opsys = NsqSystem(TheApp.CreateNewSystem(self.ZOSAPI.SystemType.NonSequential))
+            opsys = NscSystem(TheApp.CreateNewSystem(self.ZOSAPI.SystemType.NonSequential))
 
         try:
             opsys.name = name
@@ -445,7 +445,7 @@ class ZOS:
         """
         return self.make_new_system("seq", name)
 
-    def make_new_nsc_system(self, name: str) -> NsqSystem:
+    def make_new_nsc_system(self, name: str) -> NscSystem:
         """Construct a new empty optical system in non-sequential mode.
 
         Parameters
@@ -456,7 +456,7 @@ class ZOS:
 
         Returns
         -------
-        opsys : :class:`.NsqSystem`
+        opsys : :class:`.NscSystem`
             The newly constructed non-sequential mode optical system.
         """
         return self.make_new_system("nsq", name)
@@ -484,7 +484,7 @@ class ZOS:
         """
         self.get_system(key).close()
 
-    def save(self, filename: str | Path = None, opsys: str | int | SeqSystem | NsqSystem = None):
+    def save(self, filename: str | Path = None, opsys: str | int | SeqSystem | NscSystem = None):
         """Save the specified optical system (defaults as :attr:`.ZOS.primary_system`).
 
         Parameters
@@ -495,7 +495,7 @@ class ZOS:
 
             Default: None, such that current filename of `opsys` will be used.
 
-        opsys : str | int | :class:`.SeqSystem` | :class:`.NsqSystem`
+        opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
             The optical system to save. If not given then this will default to the primary
             system as given by :attr:`.ZOS.primary_system`.
 
@@ -506,7 +506,7 @@ class ZOS:
         """
         if opsys is None:
             opsys = self.primary_system
-        if not isinstance(opsys, (SeqSystem, NsqSystem)):
+        if not isinstance(opsys, (SeqSystem, NscSystem)):
             opsys = self.get_system(opsys)
 
         opsys.save(filename)
@@ -518,4 +518,4 @@ def _wrap_system(TheSystem):
     if TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential:
         return SeqSystem(TheSystem)
 
-    return NsqSystem(TheSystem)
+    return NscSystem(TheSystem)

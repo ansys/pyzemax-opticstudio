@@ -37,7 +37,7 @@ def get_lens_units(opsys=None) -> Unit:
 
     Parameters
     ----------
-    opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+    opsys : :class:`.SeqSystem` | :class:`.NscSystem`
         The optical system to open the analysis on. If not given then this will default
         to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -62,7 +62,7 @@ def lens_quantity(value: Quantity | numbers.Number | str, opsys=None) -> Quantit
     value : :class:`pint.Quantity` | float | int | str
         The value to convert to a quantity with lens units.
 
-    opsys : :class:`.SeqSystem` | :class:`.NsqSystem`
+    opsys : :class:`.SeqSystem` | :class:`.NscSystem`
         The optical system to open the analysis on. If not given then this will default
         to the primary system as given by :attr:`.ZOS.primary_system`.
 

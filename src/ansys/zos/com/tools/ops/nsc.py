@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from ...opsys import NsqSystem
+from ...opsys import NscSystem
 from ..arghelpers import SourceFileOption, ZRDFileOption
 from ..nsc_ray_trace import NscRayTraceTool, NscRayTraceZRDOutput
 from ..zrd_reader import RayDatabaseReaderTool
@@ -13,12 +13,12 @@ class NscTools(Tools):
     """An interface through which to open and run non-sequential mode tools on any open system."""
 
     @staticmethod
-    def open_nsc_ray_trace(opsys: NsqSystem = None):
+    def open_nsc_ray_trace(opsys: NscSystem = None):
         """Open a new NSC Ray Trace tool.
 
         Parameters
         ----------
-        opsys : :class:`.NsqSystem` | str
+        opsys : :class:`.NscSystem` | str
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -35,7 +35,7 @@ class NscTools(Tools):
     @classmethod
     def run_nsc_ray_trace(
         cls,
-        opsys: NsqSystem | str = None,
+        opsys: NscSystem | str = None,
         show_progress: bool = False,
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
@@ -51,7 +51,7 @@ class NscTools(Tools):
 
         Parameters
         ----------
-        opsys : :class:`.NsqSystem` | str
+        opsys : :class:`.NscSystem` | str
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -139,7 +139,7 @@ class NscTools(Tools):
     @classmethod
     def run_nsc_ray_trace_zrd(
         cls,
-        opsys: NsqSystem | str = None,
+        opsys: NscSystem | str = None,
         show_progress: bool = False,
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
@@ -175,12 +175,12 @@ class NscTools(Tools):
         )
 
     @staticmethod
-    def open_zrd_reader(opsys: NsqSystem = None):
+    def open_zrd_reader(opsys: NscSystem = None):
         """Open a new ray database reader tool.
 
         Parameters
         ----------
-        opsys : :class:`.NsqSystem` | str
+        opsys : :class:`.NscSystem` | str
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -198,7 +198,7 @@ class NscTools(Tools):
 class NscSystemTools(SystemTools):
     """An interface through which to open and run non-sequential mode tools on a specific system."""
 
-    def __init__(self, opsys: NsqSystem):
+    def __init__(self, opsys: NscSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
 

@@ -1,4 +1,4 @@
 """System explorer data wrapper classes and related tools."""
 
-from .nsqsd import NsqSystemData
+from .nscsd import NscSystemData
 from .seqsd import SeqSystemData

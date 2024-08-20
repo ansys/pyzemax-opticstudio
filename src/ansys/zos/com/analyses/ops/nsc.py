@@ -3,7 +3,7 @@
 from typing import Literal
 
 from ... import Quantity
-from ...opsys import NsqSystem
+from ...opsys import NscSystem
 from ..nscsurf import NscSurfaceSagAnalysis
 from .base import Analyses, SystemAnalyses
 
@@ -12,7 +12,7 @@ class NscAnalyses(Analyses):
     """An interface through which to open and run non-sequential mode analyses."""
 
     @staticmethod
-    def open_nsc_surface_sag(opsys: NsqSystem = None):
+    def open_nsc_surface_sag(opsys: NscSystem = None):
         """Open a new NSC Surface Sag analysis.
 
         Parameters
@@ -56,7 +56,7 @@ class NscAnalyses(Analyses):
     @classmethod
     def run_nsc_surface_sag(
         cls,
-        opsys: NsqSystem | str = None,
+        opsys: NscSystem | str = None,
         obj: int = None,
         surf: int = None,
         sampling: Literal[
@@ -86,7 +86,7 @@ class NscAnalyses(Analyses):
 
         Parameters
         ----------
-        opsys : :class:`.NsqSystem` | str
+        opsys : :class:`.NscSystem` | str
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -207,7 +207,7 @@ class NscAnalyses(Analyses):
 class NscSystemAnalyses(SystemAnalyses):
     """An interface through which to open and run non-sequential mode analyses on a specific system."""
 
-    def __init__(self, opsys: NsqSystem):
+    def __init__(self, opsys: NscSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
 
