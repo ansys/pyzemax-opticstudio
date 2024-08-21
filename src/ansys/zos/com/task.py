@@ -1,0 +1,600 @@
+"""Base logic and generic setting views for analyses and tools."""
+
+import abc
+from collections.abc import Callable
+from contextlib import contextmanager
+from dataclasses import dataclass
+import logging
+from pathlib import Path
+from typing import Any, Iterable
+import warnings
+import weakref
+
+from .opsys import OpticalSystem
+from .surfaces import Surface
+from .sysdata.field import Field
+from .sysdata.wavelength import Wavelength
+from .utilities import com
+from .utilities.refs import get_owning_opsys
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class SettingInfo:
+    """Meta-data and validation / conversion functions for underlying setting."""
+
+    name: str  # Name of the setting in the ZOS-API
+    validator: Callable[[Any, OpticalSystem, "SettingsView"], Any] = None
+    converter: Callable[[Any, OpticalSystem, "SettingsView"], Any] = None
+    linked_flag: str = None  # Name of a flag-like setting this links to
+
+
+class SettingsView:
+    """View of the settings of a task object."""
+
+    def __init__(self, task: "Task"):
+        """Construct the settings view."""
+        self.__task = weakref.ref(task)
+
+        unreadable = tuple(task._setting_metadata[name].name for name in task._unreadable_settings)
+        self.__COMNames = com.getsettingnames(task._TheSettingsInterface, unreadable=unreadable)
+
+        self.__locked = set()
+
+    def __str__(self) -> str:
+        """Make a string representation of the settings."""
+        # TODO (sjr) Check if getattr(self, name) has a "name" (or "short_str"?) attribute and use that if so.
+        return "\n".join((f"{name}: {getattr(self, name)}" for name in self.names))
+
+    def __getattr__(self, name: str):
+        """Get the setting value with given `name`."""
+        task = self.owner
+
+        if name in task._unreadable_settings:
+            return getattr(task, name)
+
+        info = task._setting_metadata.get(name, SettingInfo(name))
+        com_name = info.name
+
+        if com_name not in self.__COMNames:
+            raise AttributeError(f"No setting named '{name}' exists!")
+
+        value = getattr(task._TheSettingsInterface, com_name)
+        # Check if it's a .NET Enum
+        if COMTypeMethod := getattr(value, "GetType", None):
+            if getattr(COMTypeMethod(), "IsEnum", False):
+                value = str(value)
+
+        # Use the custom converter function if the setting has one defined
+        if info.converter:
+            return info.converter(value, task.opsys, self)
+
+        # Handle some special cases, return a nice object rather than an obscure .NET type
+        match com_name:
+            case "Surface":
+                surf_num = int(value.GetSurfaceNumber())
+                return task.opsys[surf_num] if surf_num > 0 else task.opsys.image_surface
+            case "Field":
+                return task.opsys.get_field(value.GetFieldNumber()) or "all"
+            case "Wavelength":
+                return task.opsys.get_wavelength(value.GetWavelengthNumber()) or "all"
+            case "SampleSize" | "Sampling":
+                return str(value).replace("S_", "")
+
+        return value
+
+    def __setattr__(self, name: str, value):
+        """Set the setting `value` with given `name`."""
+        if name.startswith("_"):
+            super().__setattr__(name, value)
+        else:
+            task = self.owner
+            opsys = task.opsys
+            Settings = task._TheSettingsInterface
+
+            if name in self.__locked:
+                logger.warning("The setting '%s' is locked and will not be updated.", name)
+                return
+
+            info = task._setting_metadata.get(name, SettingInfo(name))
+            com_name = info.name
+
+            if name in task._unreadable_settings:
+                value_type = type(getattr(task, name))
+                if issubclass(value_type, Path):
+                    value_type = str
+            else:
+                if com_name not in self.__COMNames:
+                    raise AttributeError(f"No setting named '{name}' exists!")
+                value_type = type(getattr(Settings, com_name))
+
+            # Run the validation function, associated with the setting, on the given value
+            if info.validator:
+                try:
+                    value = info.validator(value, opsys, self)
+                except:
+                    logger.exception("Validation of setting '%s' failed:", name)
+                    raise
+
+                # The setting has a flag-like setting linked to it, so toggle the
+                # state of that based on the return from the validator
+                if info.linked_flag:
+                    if value is None:
+                        setattr(self, info.linked_flag, False)
+                        return
+                    else:
+                        setattr(self, info.linked_flag, True)
+
+            if isinstance(value, Path):
+                value = str(value)
+
+            match com_name:
+                case "Surface":
+                    SurfaceSettings = Settings.Surface
+                    if isinstance(value, str):
+                        if value.casefold() == "image":
+                            SurfaceSettings.UseImageSurface()
+                        elif value.casefold() == "stop":
+                            SurfaceSettings.SetSurfaceNumber(opsys.stop_surface.number)
+                        elif value.casefold() == "object":
+                            SurfaceSettings.SetSurfaceNumber(opsys.object_surface.number)
+                        else:
+                            SurfaceSettings.SetSurfaceNumber(opsys[value].number)
+                    elif isinstance(value, Surface):
+                        if get_owning_opsys(value) is not opsys:
+                            raise ValueError(
+                                f"Surface {value} is associated with a different optical "
+                                "system to the analysis!"
+                            )
+                        SurfaceSettings.SetSurfaceNumber(value.number)
+                    else:
+                        SurfaceSettings.SetSurfaceNumber(int(value))
+                case "Detector":
+                    # TODO (sjr) Make block like above once Detector class implemented
+                    Settings.Detector.SetDetectorNumber(int(value))
+                case "Field":
+                    FieldSettings = Settings.Field
+                    if isinstance(value, str):
+                        if value.casefold() == "all":
+                            FieldSettings.UseAllFields()
+                        else:
+                            FieldSettings.SetFieldNumber(opsys.system_data.fields[value].number)
+                    elif isinstance(value, Field):
+                        if get_owning_opsys(value) is not opsys:
+                            raise ValueError(
+                                f"Field {value} is associated with a different optical "
+                                "system to the analysis!"
+                            )
+                        FieldSettings.SetFieldNumber(value.number)
+                    else:
+                        FieldSettings.SetFieldNumber(int(value))
+                case "Wavelength":
+                    WaveSettings = Settings.Wavelength
+                    if isinstance(value, str):
+                        if value.casefold() == "all":
+                            WaveSettings.UseAllWavelengths()
+                        else:
+                            WaveSettings.SetWavelengthNumber(
+                                opsys.system_data.wavelengths[value].number
+                            )
+                    elif isinstance(value, Wavelength):
+                        if get_owning_opsys(value) is not opsys:
+                            raise ValueError(
+                                f"Wavelength {value} is associated with a different optical "
+                                "system to the analysis!"
+                            )
+                        WaveSettings.SetWavelengthNumber(value.number)
+                    else:
+                        WaveSettings.SetWavelengthNumber(int(value))
+                case _:
+                    if type(value) == value_type:
+                        logger.debug(
+                            "Setting '%s' (type: %s) with value '%s' (type: %s)",
+                            com_name,
+                            value_type,
+                            value,
+                            type(value),
+                        )
+                        setattr(Settings, com_name, value)
+                    # The setting type is often an enum from the COM module, so our
+                    # value will likely be of a different type. Here we attempt to
+                    # "marshall" the value into the correct type for the setting.
+                    else:
+                        if isinstance(value, str):
+                            if com_name == "SampleSize" or com_name == "Sampling":
+                                if not value.startswith("S_"):
+                                    value = f"S_{value}"
+
+                            setattr(Settings, com_name, getattr(value_type, value.strip()))
+                        else:
+                            value = getattr(value, "value", None) or value
+                            setattr(Settings, com_name, value_type(value))
+
+    @property
+    def locked(self) -> set[str]:
+        """The names of the settings which are currently locked."""
+        return self.__locked.copy()
+
+    @property
+    def names(self) -> tuple[str]:
+        """The names of the settings (which can be used to set the setting values)."""
+        return tuple(self.owner._setting_metadata.keys()) or self.__COMNames
+
+    @property
+    @com.raise_if_owner_destroyed("analysis or tool", "settings view")
+    def owner(self):
+        """The :class:`.Analysis` or :class:`.Tool` which owns with these settings."""
+        return self.__task()
+
+    def asdict(self):
+        """Make a dict of setting names mapping to their current values.
+
+        Returns
+        -------
+        d : dict[str]
+            A dict mapping setting names to their values.
+        """
+        return {name: getattr(self, name) for name in self.names}
+
+    def get(self, name: str, default=None):
+        """Retrieve the value of the setting with given `name`, or `default` if not found.
+
+        Parameters
+        ----------
+        name : str
+            Name of the setting to retrieve.
+
+        default : Any
+            Default value to return if the setting `name` does not exist.
+
+            Default: None
+
+        Returns
+        -------
+        value : Any
+            The value of the setting.
+        """
+        try:
+            return getattr(self, name)
+        except AttributeError:
+            return default
+
+    def lock(self, *args):
+        """Lock the specified settings.
+
+        Settings which are locked will be read-only until they are explicitly unlocked.
+
+        Parameters
+        ----------
+        args : tuple[str]
+            The names of the settings to lock. If not given then all of the settings will be locked.
+        """
+        if not args:
+            self.__locked.update(self.names)
+        else:
+            # FIXME (sjr) This currently doesn't check for invalid names in args
+            self.__locked.update((name for name in args))
+        logger.debug("Currently locked settings: %s", self.__locked)
+
+    @contextmanager
+    def temp(self, lock: bool | str | Iterable[str] = False, **kwargs):
+        """Use temporary settings in a context managed scope.
+
+        This will set values for the specified settings, and then re-set all
+        settings to their previous values on exit from a context managed block.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Flag, setting name, or sequence of setting names to lock. If this
+            is set to True, then all the settings specified via keyword args
+            will be locked.
+
+            Any settings locked here, or further within the context block, will
+            be unlocked on exit from the block.
+
+            Default: False
+
+        kwargs : Keyword Arguments
+            The names and values of the settings to set.
+        """
+        prev_values = self.asdict()
+        prev_locked = self.locked
+        try:
+            self.update(lock=lock, **kwargs)
+
+            yield
+        finally:
+            if lock:
+                if lock_diff := self.locked - prev_locked:
+                    self.unlock(*lock_diff)
+
+            for name, value in prev_values.items():
+                if name not in prev_locked:
+                    setattr(self, name, value)
+
+    def unlock(self, *args):
+        """Unlock the specified settings.
+
+        Parameters
+        ----------
+        args : tuple[str]
+            The names of the settings to unlock. If not given then all of the settings will be unlocked.
+        """
+        if not args:
+            self.__locked.clear()
+        else:
+            for name in args:
+                try:
+                    self.__locked.remove(name)
+                except KeyError:
+                    warnings.warn(f"Setting '{name}' is invalid, or is already unlocked.")
+        logger.debug("Currently locked settings: %s", self.__locked)
+
+    def update(self, lock: bool | str | Iterable[str] = False, **kwargs):
+        """Update the settings values as specified via keyword arguments.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Flag, setting name, or sequence of setting names to lock. If this
+            is set to True, then all the settings specified via keyword args
+            will be locked.
+
+            Default: False
+
+        kwargs : Keyword Arguments
+            The names and values of the settings to set.
+        """
+        for name, value in kwargs.items():
+            try:
+                setattr(self, name, value)
+            except AttributeError:
+                logger.error("Ignoring arg '%s' as this does not correspond to any setting.", name)
+
+        if lock:
+            to_lock = _get_lock_names(lock, kwargs.keys())
+            if to_lock:
+                self.lock(*to_lock)
+
+
+class ConfigSettingsView(SettingsView):
+    """View of the settings of a task, with additional handling for loading `.cfg` files."""
+
+    def load(self, cfg_file: str | Path):
+        """Load settings from the specified `.cfg` file.
+
+        Parameters
+        ----------
+        cfg_file : str | Path
+            A settings config file to load settings from.
+        """
+        cfg_file = Path(cfg_file).with_suffix(".cfg").resolve()
+        if not cfg_file.is_file():
+            raise FileNotFoundError(f"The file '{cfg_file}' could not be found.")
+
+        if not self.owner._TheSettingsInterface.LoadFrom(str(cfg_file)):
+            raise RuntimeError(f"The file '{cfg_file}' could not be loaded.")
+
+    @contextmanager
+    def temp(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        cfg_file: str | Path = None,
+        **kwargs,
+    ):
+        """Use temporary settings in a context managed scope.
+
+        This will set values for the specified settings, and then re-set all
+        settings to their previous values on exit from a context managed block.
+
+        If `cfg_file` is given, then the settings are loaded from this file first. Then
+        any settings specified via keyword arguments are used. Note that any settings in
+        `kwargs` will override the corresponding settings in `cfg_file`.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Flag, setting name, or sequence of setting names to lock. If this
+            is set to True, then all the settings specified via keyword args
+            will be locked.
+
+            Any settings locked here, or further within the context block, will
+            be unlocked on exit from the block.
+
+            Default: False
+
+        cfg_file : str | Path
+            A settings config file to load settings from.
+
+            Default: None
+
+        kwargs : Keyword Arguments
+            The names and values of the settings to set.
+        """
+        prev_values = self.asdict()
+        prev_locked = self.locked
+        try:
+            self.update(lock=lock, cfg_file=cfg_file, **kwargs)
+
+            yield
+        finally:
+            if lock:
+                if lock_diff := self.locked - prev_locked:
+                    self.unlock(*lock_diff)
+
+            for name, value in prev_values.items():
+                if name not in prev_locked:
+                    setattr(self, name, value)
+
+    def update(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        cfg_file: str | Path = None,
+        **kwargs,
+    ):
+        """Update the settings values as specified via keyword arguments.
+
+        If `cfg_file` is given, then the settings are loaded from this file first. Then
+        any settings specified via keyword arguments are used. Note that any settings in
+        `kwargs` will override the corresponding settings in `cfg_file`.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Flag, setting name, or sequence of setting names to lock. If this
+            is set to True, then all the settings specified via keyword args
+            will be locked.
+
+            Default: False
+
+        cfg_file : str | Path
+            A settings config file to load settings from.
+
+            Default: None
+
+        kwargs : Keyword Arguments
+            The names and values of the settings to set.
+        """
+        if cfg_file:
+            self.load(cfg_file)
+        return super().update(lock, **kwargs)
+
+
+class Task(abc.ABC):
+    """Base logic for :class:`.Analysis` and :class:`.Tool`."""
+
+    _setting_metadata: dict[str, SettingInfo] = {}
+    _unreadable_settings: tuple[str] = ()
+
+    _only_enabled_for: str = None
+
+    def __init__(self, opsys=None) -> None:
+        """Construct the task."""
+        from . import _SESSION
+
+        if opsys:  # Use a specified optical system
+            if isinstance(opsys, str):
+                opsys_name = opsys
+                opsys = _SESSION.zos.get_system(opsys_name)
+                if opsys is None:
+                    raise ValueError(f"No optical system of name '{opsys_name}' exists!")
+
+            if not isinstance(opsys, OpticalSystem):
+                raise TypeError("Expected opsys argument to be of type OpticalSystem.")
+        else:  # Default to the primary system
+            opsys = _SESSION.zos.primary_system
+
+        if self._only_enabled_for == "seq" and not opsys.is_seq:
+            raise TypeError("opsys argument must be of type SeqSystem for this task")
+        if self._only_enabled_for == "nsc" and not opsys.is_nsc:
+            raise TypeError("opsys argument must be of type NscSystem for this task")
+        self.__opsys = weakref.ref(opsys)
+
+        self._TheSettingsInterface = None
+        self.__settings_view: SettingsView | ConfigSettingsView = None
+
+        self._is_open = False
+
+    def _initialize(self, TheSettingsInterface, support_cfg_files=False):
+        self._TheSettingsInterface = TheSettingsInterface
+        self.__settings_view = ConfigSettingsView(self) if support_cfg_files else SettingsView(self)
+        self._is_open = True
+
+    def __del__(self):
+        """Close the underlying analysis on deletion."""
+        self.close()
+
+    def __enter__(self):
+        """Context-manager entry point, returns this instance."""
+        return self
+
+    def __exit__(self, *exc):
+        """Context-manager exit point, closes the analysis."""
+        self.close()
+
+    @property
+    def is_open(self) -> bool:
+        """Whether this task is currently open and usable."""
+        return self._is_open
+
+    @property
+    @com.raise_if_owner_destroyed("system", "analysis or tool")
+    def opsys(self):
+        """The :class:`.OpticalSystem` associated with this task."""
+        return self.__opsys()
+
+    @property
+    def settings_view(self) -> SettingsView | ConfigSettingsView:
+        """A readable and writable view of the settings for this task."""
+        return self.__settings_view
+
+    @abc.abstractmethod
+    def close(self):
+        """Close the underlying resource."""
+        pass
+
+    @abc.abstractmethod
+    def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
+        """Execute the task, using optional settings specified via keyword arguments."""
+        pass
+
+    def settings(self, lock: bool | str | Iterable[str] = False, **kwargs):
+        """Specify / retrieve values for the settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Flag, setting name, or sequence of setting names to lock. If this
+            is set to True, then all the settings specified via keyword args
+            will be locked.
+
+            Default: False
+
+        kwargs : Keyword Arguments
+            The names and values of the settings to set.
+
+        Returns
+        -------
+        settings : :class:`.SettingsView` | :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        self.__settings_view.update(lock, **kwargs)
+        return self.settings_view
+
+    @contextmanager
+    def temp_settings(self, lock: bool | str | Iterable[str] = False, **kwargs):
+        """Use temporary settings in a context managed scope.
+
+        This will set values for the specified settings, and then re-set all
+        settings to their previous values on exit from a context managed block.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Flag, setting name, or sequence of setting names to lock. If this
+            is set to True, then all the settings specified via keyword args
+            will be locked.
+
+            Any settings locked here, or further within the context block, will
+            be unlocked on exit from the block.
+
+            Default: False
+
+        kwargs : Keyword Arguments
+            The names and values of the settings to set.
+        """
+        with self.settings_view.temp(lock=lock, **kwargs):
+            yield self.settings_view
+
+
+def _get_lock_names(lock, named_settings):
+    if type(lock) == bool:
+        to_lock = named_settings
+    elif isinstance(lock, str):
+        to_lock = (lock,)
+    else:
+        to_lock = lock
+
+    return to_lock

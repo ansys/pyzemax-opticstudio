@@ -80,6 +80,7 @@ class NscAnalyses(Analyses):
         remove: Literal["base", "bfs", "average", "min"] | None = None,
         bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
+        probe_offset: Quantity | float = None,
         keep_zrd: bool = False,
     ):
         """Execute a new NSC Surface Sag analysis with the specified settings.
@@ -200,6 +201,7 @@ class NscAnalyses(Analyses):
                 remove=remove,
                 bfs_option=bfs_option,
                 bfs_reverse=bfs_reverse,
+                probe_offset=probe_offset,
                 keep_zrd=keep_zrd,
             )
 
@@ -246,6 +248,7 @@ class NscSystemAnalyses(SystemAnalyses):
         remove: Literal["base", "bfs", "average", "min"] | None = None,
         bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
+        probe_offset: Quantity | float = None,
         keep_zrd: bool = False,
     ):
         """Execute a new NSC Surface Sag analysis with the specified settings.
@@ -359,5 +362,6 @@ class NscSystemAnalyses(SystemAnalyses):
             remove=remove,
             bfs_option=bfs_option,
             bfs_reverse=bfs_reverse,
+            probe_offset=probe_offset,
             keep_zrd=keep_zrd,
         )

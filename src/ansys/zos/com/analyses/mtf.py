@@ -9,22 +9,77 @@ from ..results.output import MultiSeriesOutput, SingleSeriesOutput
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
-from ..utilities.settings import _generate_settings
+from ..task import ConfigSettingsView, SettingInfo
+from ..utilities.settings import _generate_settings, _validate_field, _validate_surf, _validate_wave
 from ..utilities.units import to_quantity
 from .analysis import Analysis
+
+
+def _validate_mtftype(value, *_):
+    aliases = {
+        "modulation": "Modulation",
+        "mod": "Modulation",
+        "real": "Real",
+        "imaginary": "Imaginary",
+        "imag": "Imaginary",
+        "phase": "Phase",
+        "square": "SquareWave",
+    }
+    value = aliases.get(value) or value
+    expect = set(aliases.values())
+    if value not in expect:
+        raise ValueError(
+            f"mtf_type must be one of: {expect}, or one of the "
+            f"aliases to these: {aliases.keys()}"
+        )
+    return value
+
+
+def _validate_sampling(value, *_):
+    expect = (
+        "32x32",
+        "64x64",
+        "128x128",
+        "256x256",
+        "512x512",
+        "1024x1024",
+        "2048x2048",
+        "4096x4096",
+        "8192x8192",
+        "16384x16384",
+    )
+    if value not in expect:
+        raise ValueError(f"sampling must be one of: {expect}")
+    return value
+
+
+def _validate_maxfreq(value, opsys, *_):
+    if value < 0:
+        raise ValueError("max_freq cannot be negative!")
+    return to_quantity(value, opsys.system_data.units.mtf_units).m
+
+
+def _convert_maxfreq(value, opsys, *_):
+    return to_quantity(value, opsys.system_data.units.mtf_units)
 
 
 class FftMtfAnalysis(Analysis):
     """A sequential mode FFT-MTF analysis."""
 
-    _setting_aliases = {
-        **Analysis._setting_aliases,
-        **{
-            "mtf_type": "Type",
-            "show_diff_lim": "ShowDiffractionLimit",
-            "max_freq": "MaximumFrequency",
-        },
+    _setting_metadata = {
+        "surf": SettingInfo("Surface", validator=_validate_surf),
+        "field": SettingInfo("Field", validator=_validate_field),
+        "wave": SettingInfo("Wavelength", validator=_validate_wave),
+        "mtf_type": SettingInfo("Type", validator=_validate_mtftype),
+        "sampling": SettingInfo("SampleSize", validator=_validate_sampling),
+        "show_diff_lim": SettingInfo("ShowDiffractionLimit"),
+        "use_pol": SettingInfo("UsePolarization"),
+        "max_freq": SettingInfo(
+            "MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq
+        ),
     }
+
+    _only_enabled_for = "seq"
 
     def __init__(self, opsys=None):
         """Construct the FFT-MTF analysis."""
@@ -33,43 +88,56 @@ class FftMtfAnalysis(Analysis):
     @property
     def surf(self) -> Surface:
         """Surface at which MTF is evaluated."""
-        return self.opsys[self.get("surf").GetSurfaceNumber()]
+        return self.settings_view.surf
 
     @surf.setter
     def surf(self, value: Surface | int | str):
-        self.settings(surf=value)
+        self.settings_view.surf = value
 
     @property
     def field(self) -> Field:
         """Field used in the calculation."""
-        return self.opsys.get_field(self.get("field").GetFieldNumber())
+        return self.settings_view.field
 
     @field.setter
     def field(self, value: Wavelength | int | str):
-        self.settings(field=value)
+        self.settings_view.field = value
 
     @property
     def wave(self) -> Wavelength:
         """Wavelength used in the calculation."""
-        return self.opsys.get_wavelength(self.get("wave").GetWavelengthNumber())
+        return self.settings_view.wave
 
     @wave.setter
     def wave(self, value: Wavelength | int | str):
-        self.settings(wave=value)
+        self.settings_view.wave = value
 
     @property
     def mtf_type(self) -> str:
         """Type of response."""
-        return str(self.get("mtf_type"))
+        return self.settings_view.mtf_type
 
     @mtf_type.setter
     def mtf_type(self, value: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]):
-        self.settings(mtf_type=value)
+        self.settings_view.mtf_type = value
 
     @property
-    def sampling(self) -> str:
+    def sampling(
+        self,
+    ) -> Literal[
+        "32x32",
+        "64x64",
+        "128x128",
+        "256x256",
+        "512x512",
+        "1024x1024",
+        "2048x2048",
+        "4096x4096",
+        "8192x8192",
+        "16384x16384",
+    ]:
         """Resolution of ray grid used to sample the pupil."""
-        return str(self.get("sampling")).replace("S_", "")
+        return self.settings_view.sampling
 
     @sampling.setter
     def sampling(
@@ -87,108 +155,40 @@ class FftMtfAnalysis(Analysis):
             "16384x16384",
         ],
     ):
-        self.settings(sampling=value)
+        self.settings_view.sampling = value
 
     @property
     def show_diff_lim(self) -> bool:
         """Whether diffraction limited data will be computed."""
-        return self.get("show_diff_lim")
+        return self.settings_view.show_diff_lim
 
     @show_diff_lim.setter
     def show_diff_lim(self, value: bool):
-        self.settings(show_diff_lim=value)
+        self.settings_view.show_diff_lim = value
 
     @property
     def use_pol(self) -> bool:
         """Whether polarization is considered in the calculation."""
-        return self.get("use_pol")
+        return self.settings_view.use_pol
 
     @use_pol.setter
     def use_pol(self, value: bool):
-        self.settings(use_pol=value)
+        self.settings_view.use_pol = value
 
     @property
     def max_freq(self) -> Quantity:
         """The maximum frequency."""
-        return self.get("max_freq")
+        return self.settings_view.max_freq
 
     @max_freq.setter
     def max_freq(self, value: Quantity | float):
-        self.settings(max_freq=value)
-
-    def __make_kwargs(
-        self,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        mtf_type: str = None,
-        sampling: str = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
-        max_freq: Quantity | float = None,
-    ):
-        """Validate and pre-process kwargs to pass to base methods."""
-
-        def _validate_mtftype(value):
-            aliases = {
-                "modulation": "Modulation",
-                "mod": "Modulation",
-                "real": "Real",
-                "imaginary": "Imaginary",
-                "imag": "Imaginary",
-                "phase": "Phase",
-                "square": "SquareWave",
-            }
-            value = aliases.get(value) or value
-            expect = set(aliases.values())
-            if value not in expect:
-                raise ValueError(
-                    f"mtf_type must be one of: {expect}, or one of the "
-                    f"aliases to these: {aliases.keys()}"
-                )
-            return value
-
-        def _validate_sampling(value):
-            expect = (
-                "32x32",
-                "64x64",
-                "128x128",
-                "256x256",
-                "512x512",
-                "1024x1024",
-                "2048x2048",
-                "4096x4096",
-                "8192x8192",
-                "16384x16384",
-            )
-            if value not in expect:
-                raise ValueError(f"sampling must be one of: {expect}")
-            return value
-
-        def _validate_maxfreq(value):
-            if value < 0:
-                raise ValueError("max_freq cannot be negative!")
-            return value
-
-        opsys = self.opsys
-        if max_freq is not None:
-            max_freq = to_quantity(max_freq, opsys.system_data.units.mtf_units).m
-
-        return _generate_settings(
-            surf=surf,
-            field=field,
-            wave=wave,
-            mtf_type=(mtf_type, _validate_mtftype),
-            sampling=(sampling, _validate_sampling),
-            show_diff_lim=show_diff_lim,
-            use_pol=use_pol,
-            max_freq=(max_freq, _validate_maxfreq),
-        )
+        self.settings_view.max_freq = value
 
     def run(
         self,
         key: str = None,
         label: str = None,
+        show_progress: bool = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
@@ -290,7 +290,8 @@ class FftMtfAnalysis(Analysis):
         return super().run(
             key,
             label,
-            **self.__make_kwargs(
+            show_progress=show_progress,
+            **_generate_settings(
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -304,7 +305,6 @@ class FftMtfAnalysis(Analysis):
 
     def settings(
         self,
-        cfg_file: str = None,
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
@@ -325,20 +325,11 @@ class FftMtfAnalysis(Analysis):
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
-    ) -> dict[str]:
+    ) -> ConfigSettingsView:
         """Specify / retrieve values for the FFT-MTF analysis settings.
-
-        If the path to a .cfg file is given (via the argument `cfg_file`), then the settings
-        are loaded from this file first. Then, all the other specified settings are used. Note
-        that any of these other settings will override the corresponding settings in `cfg_file`.
 
         Parameters
         ----------
-        cfg_file : str | None
-            An optional .cfg file to load settings from.
-
-            Default: None
-
         lock : bool | str | Iterable[str]
             Optional flag, setting name or sequence of setting names to lock. If this is set
             to ``True``, then all the specified settings will be locked.
@@ -409,9 +400,8 @@ class FftMtfAnalysis(Analysis):
             as keys.
         """
         return super().settings(
-            cfg_file,
             lock,
-            **self.__make_kwargs(
+            **_generate_settings(
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -426,7 +416,6 @@ class FftMtfAnalysis(Analysis):
     @contextmanager
     def temp_settings(
         self,
-        cfg_file: str = None,
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
@@ -450,17 +439,8 @@ class FftMtfAnalysis(Analysis):
     ):
         """Use temporary settings in a context-managed scope.
 
-        If the path to a .cfg file is given (via the argument `cfg_file`), then the settings
-        are loaded from this file first. Then, all the other specified settings are used. Note
-        that any of these other settings will override the corresponding settings in `cfg_file`.
-
         Parameters
         ----------
-        cfg_file : str | None
-            An optional .cfg file to load settings from.
-
-            Default: None
-
         lock : bool | str | Iterable[str]
             Optional flag, setting name or sequence of setting names to lock. If this is set
             to ``True``, then all the specified settings will be locked.
@@ -525,9 +505,8 @@ class FftMtfAnalysis(Analysis):
             via an entry in the `cfg_file`).
         """
         with super().temp_settings(
-            cfg_file,
             lock,
-            **self.__make_kwargs(
+            **_generate_settings(
                 surf=surf,
                 field=field,
                 wave=wave,

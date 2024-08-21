@@ -2,17 +2,16 @@
 
 from contextlib import contextmanager
 import logging
-import numbers
 import os
 from pathlib import Path
-from typing import Literal
-import warnings
+from typing import Iterable, Literal
 import weakref
 
 from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
+from ..task import SettingInfo, SettingsView
 from ..utilities.misc import has_path
-from ..utilities.settings import _generate_settings
+from ..utilities.settings import _generate_settings, _validate_num_cores
 from .arghelpers import SourceFileOption, ZRDFileOption
 from .tool import Tool
 
@@ -50,9 +49,6 @@ class NscRayTraceOutput:
 
 class NscRayTraceZRDOutput(NscRayTraceOutput):
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a ZRD file."""
-
-    # TODO (sjr) There is opportunity here to add convenience methods to read from the
-    #            ZRD file. Will have to revisit this when implementing ZRD reader wrappers.
 
     def __init__(self, opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh, zrd_file: Path):
         """Construct the output."""
@@ -142,24 +138,108 @@ class NscRayTraceSourceOutput(NscRayTraceOutput):
         return self.__source_file
 
 
+def _validate_splitrays(value, _, sview: SettingsView):
+    if value and not sview.use_pol:
+        logger.info("Switching polarization on as ray splitting has been enabled.")
+        sview.use_pol = True
+    return value
+
+
+def _validate_rayfile(value, opsys, sview: SettingsView):
+    if not value:
+        return None
+
+    default_zrd_file = opsys.filepath.with_suffix(".ZRD").name
+    if isinstance(value, bool):
+        return default_zrd_file
+    if isinstance(value, ZRDFileOption):
+        sview.zrd_format = value.format_type
+        return value.filename or default_zrd_file
+    if isinstance(value, SourceFileOption):
+        return value.filename
+    if isinstance(value, str):
+        if value.casefold() == "default":
+            return default_zrd_file
+
+        if has_path(value):
+            raise ValueError("rayfile argument is not allowed to have a path component")
+
+        obj_num = SourceFileOption.extract_object_num(value)
+        if obj_num is not None:
+            # TODO (sjr) More validation of obj_num, this requires NscSystem to be
+            #            more developed as need to check against NscObject type.
+            if obj_num < 0 or obj_num > opsys.num_objects:
+                raise ValueError()
+
+            if ext := Path(value).suffix:
+                expect = (".dat", ".sdf", ".tm25ray")
+                if ext.casefold() not in expect:
+                    if ext.casefold() == ".zrd":
+                        msg = "Invalid type for file, use ZRDFileOption for ZRD file arguments"
+                    else:
+                        msg = f"Invalid file extension '{ext}', expected one of {expect}"
+                    raise ValueError(msg)
+            return value
+
+        return Path(value).with_suffix(".ZRD").name
+
+    raise TypeError(f"Invalid type ({type(value)}) for rayfile argument.")
+
+
+def _validate_pathfile(value, opsys, *_):
+    if not value:
+        return None
+
+    if isinstance(value, str):
+        if value.casefold() == "default":
+            return opsys.filepath.with_suffix(".PAF").name
+
+        if has_path(value):
+            raise ValueError("pathfile argument is not allowed to have a path component")
+
+        return Path(value).with_suffix(".PAF").name
+
+    raise TypeError(f"Invalid type ({type(value)}) for pathfile argument.")
+
+
+def _validate_ray_filter(value, _, sview: SettingsView):
+    if value and not sview.save_rays:
+        logger.warning("Ignoring specified ray_filter '%s' as saving rays is switched off.", value)
+    return value
+
+
+def _convert_rayfile(filename, _, sview: SettingsView):
+    if Path(filename).suffix.casefold() == ".zrd":
+        return ZRDFileOption(filename, sview.zrd_format)
+    return SourceFileOption(filename, SourceFileOption.extract_object_num(filename))
+
+
+def _convert_zrd_format(value, *_):
+    return ZRDFormatType.from_str(value)
+
+
 class NscRayTraceTool(Tool):
     """A non-sequential ray trace tool."""
 
-    _setting_aliases = {
-        **Tool._setting_aliases,
-        **{
-            "num_cores": "NumberOfCores",
-            "use_pol": "UsePolarization",
-            "ignore_err": "IgnoreErrors",
-            "split_rays": "SplitNSCRays",
-            "scatter_rays": "ScatterNSCRays",
-            "save_rays": "SaveRays",
-            "rayfile": "SaveRaysFile",
-            "save_paths": "SavePaths",
-            "pathfile": "SavePathsFile",
-            "zrd_format": "ZRDFormat",
-            "ray_filter": "Filter",
-        },
+    _setting_metadata = {
+        "num_cores": SettingInfo("NumberOfCores", validator=_validate_num_cores),
+        "use_pol": SettingInfo("UsePolarization"),
+        "ignore_err": SettingInfo("IgnoreErrors"),
+        "split_rays": SettingInfo("SplitNSCRays", validator=_validate_splitrays),
+        "scatter_rays": SettingInfo("ScatterNSCRays"),
+        "save_rays": SettingInfo("SaveRays"),
+        "rayfile": SettingInfo(
+            "SaveRaysFile",
+            validator=_validate_rayfile,
+            converter=_convert_rayfile,
+            linked_flag="SaveRays",
+        ),
+        "save_paths": SettingInfo("SavePaths"),
+        "pathfile": SettingInfo(
+            "SavePathsFile", validator=_validate_pathfile, linked_flag="SavePaths"
+        ),
+        "zrd_format": SettingInfo("ZRDFormat", converter=_convert_zrd_format),
+        "ray_filter": SettingInfo("Filter", validator=_validate_ray_filter),
     }
 
     def __init__(self, opsys=None):
@@ -169,220 +249,93 @@ class NscRayTraceTool(Tool):
     @property
     def num_cores(self) -> int:
         """Number of CPU cores to use."""
-        return int(self.get("num_cores"))
+        return self.settings_view.num_cores
 
     @num_cores.setter
     def num_cores(self, value: int | Literal["auto"]):
-        self.settings(num_cores=value)
+        self.settings_view.num_cores = value
 
     @property
     def use_pol(self) -> bool:
         """Whether polarization is considered for the ray tracing."""
-        return self.get("use_pol")
+        return self.settings_view.use_pol
 
     @use_pol.setter
     def use_pol(self, value: bool):
-        self.settings(use_pol=value)
+        self.settings_view.use_pol = value
 
     @property
     def ignore_err(self) -> bool:
         """Whether errors generated by ray tracing are ignored."""
-        return self.get("ignore_err")
+        return self.settings_view.ignore_err
 
     @ignore_err.setter
     def ignore_err(self, value: bool):
-        self.settings(ignore_err=value)
+        self.settings_view.ignore_err = value
 
     @property
     def split_rays(self) -> bool:
         """Whether rays will split according to the interface properties."""
-        return self.get("split_rays")
+        return self.settings_view.split_rays
 
     @split_rays.setter
     def split_rays(self, value: bool):
-        self.settings(split_rays=value)
+        self.settings_view.split_rays = value
 
     @property
     def scatter_rays(self) -> bool:
         """Whether rays will scatter according to the scatter properties of the interface."""
-        return self.get("scatter_rays")
+        return self.settings_view.scatter_rays
 
     @scatter_rays.setter
     def scatter_rays(self, value: bool):
-        self.settings(scatter_rays=value)
+        self.settings_view.scatter_rays = value
 
     @property
     def rayfile(self) -> ZRDFileOption | SourceFileOption:
         """Optional file to which ray data will be saved."""
-        filename = self.get("rayfile")
-        if Path(filename).suffix.casefold() == ".zrd":
-            return ZRDFileOption(filename, self.zrd_format)
-        return SourceFileOption(filename, SourceFileOption.extract_object_num(filename))
+        return self.settings_view.rayfile
 
     @rayfile.setter
     def rayfile(self, value: str | bool | ZRDFileOption | SourceFileOption):
-        self.settings(rayfile=value)
+        self.settings_view.rayfile = value
 
     @property
     def is_save_rays_on(self) -> bool:
         """Whether ray saving, to the optional :attr:`.NscRayTraceTool.rayfile`, is enabled."""
-        return self.get("save_rays")
+        return self.settings_view.save_rays
 
     @property
     def pathfile(self) -> str:
         """Optional file to which ray path data will be saved."""
-        return self.get("pathfile")
+        return self.settings_view.pathfile
 
     @pathfile.setter
     def pathfile(self, value: str | bool):
-        self.settings(pathfile=value)
+        self.settings_view.pathfile = value
 
     @property
     def is_save_paths_on(self) -> bool:
         """Whether ray path saving, to the optional :attr:`.NscRayTraceTool.pathfile`, is enabled."""
-        return self.get("save_paths")
+        return self.settings_view.save_paths
 
     @property
     def zrd_format(self) -> ZRDFormatType:
         """The format of the generated :attr:`.NscRayTraceTool.rayfile` if it's a ZRD file."""
-        return ZRDFormatType(int(self.get("zrd_format")))
+        return self.settings_view.zrd_format
 
     @zrd_format.setter
     def zrd_format(self, value: ZRDFormatType):
-        rayfile = self.rayfile
-        if not isinstance(rayfile, ZRDFileOption):
-            raise ValueError()
-
-        self.rayfile = ZRDFileOption(rayfile.filename, value)
+        self.settings_view.zrd_format = value
 
     @property
     def ray_filter(self) -> str:
         """Optional filter to apply to ray trees when saving rays."""
-        return self.get("ray_filter")
+        return self.settings_view.ray_filter
 
     @ray_filter.setter
     def ray_filter(self, value: str):
-        self.settings(ray_filter=value)
-
-    def __make_kwargs(
-        self,
-        num_cores: int | Literal["auto"] = None,
-        use_pol: bool = None,
-        ignore_err: bool = None,
-        split_rays: bool = None,
-        scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
-        pathfile: str | bool = None,
-        ray_filter: str = None,
-    ):
-        """Validate and pre-process kwargs to pass to base methods."""
-
-        def _validate_num_cores(value):
-            if isinstance(value, str) and value.casefold() == "auto":
-                return os.cpu_count()
-
-            if not isinstance(value, numbers.Integral) or value <= 0:
-                raise ValueError(
-                    f"Invalid value ({value}) for num_cores, must be either 'auto' "
-                    "or a positive integer."
-                )
-            return value
-
-        def _validate_rayfile(value):
-            if not value:
-                return None
-
-            default_zrd_file = self.opsys.filepath.with_suffix(".ZRD").name
-            if isinstance(value, bool):
-                return default_zrd_file
-            if isinstance(value, ZRDFileOption):
-                return value.filename or default_zrd_file
-            if isinstance(value, SourceFileOption):
-                return value.filename
-            if isinstance(value, str):
-                if value.casefold() == "default":
-                    return default_zrd_file
-
-                if has_path(value):
-                    raise ValueError()
-
-                obj_num = SourceFileOption.extract_object_num(value)
-                if obj_num is not None:
-                    # TODO (sjr) More validation of obj_num, this requires NscSystem to be
-                    #            more developed as need to check against NscObject type.
-                    if obj_num < 0 or obj_num > self.opsys.num_objects:
-                        raise ValueError()
-
-                    if ext := Path(value).suffix:
-                        expect = (".dat", ".sdf", ".tm25ray")
-                        if ext.casefold() not in expect:
-                            if ext.casefold() == ".zrd":
-                                msg = "Invalid type for file, use ZRDFileOption for ZRD file arguments"
-                            else:
-                                msg = f"Invalid file extension '{ext}', expected one of {expect}"
-                            raise ValueError(msg)
-                    return value
-
-                return Path(value).with_suffix(".ZRD").name
-
-            raise TypeError()
-
-        def _validate_pathfile(value):
-            if not value:
-                return None
-
-            if isinstance(value, str):
-                if value.casefold() == "default":
-                    return self.opsys.filepath.with_suffix(".PAF").name
-
-                if has_path(value):
-                    raise ValueError()
-
-                return Path(value).with_suffix(".PAF").name
-
-            raise TypeError()
-
-        kwargs = _generate_settings(
-            num_cores=(num_cores, _validate_num_cores),
-            use_pol=use_pol,
-            ignore_err=ignore_err,
-            split_rays=split_rays,
-            scatter_rays=scatter_rays,
-            rayfile=(rayfile, _validate_rayfile),
-            pathfile=(pathfile, _validate_pathfile),
-            ray_filter=ray_filter,
-        )
-
-        if kwargs.get("split_rays"):
-            if not kwargs.get("use_pol", self.use_pol):
-                logger.info("Switching polarization on as ray splitting has been enabled.")
-                kwargs["use_pol"] = True
-
-        if kwargs.get("rayfile"):  # ray-file was given, need to switch on save rays setting
-            kwargs["save_rays"] = True
-        else:
-            # a ray-file argument was given, but it evaluates to False so switch off save rays
-            if rayfile is not None and not rayfile:
-                kwargs["save_rays"] = False
-
-        # Check if we are saving rays to a ZRD file...
-        if kwargs.get("save_rays") and Path(kwargs.get("rayfile")).suffix.casefold() == ".zrd":
-            # ... and grab the ZRD format type if specified
-            if isinstance(rayfile, ZRDFileOption):
-                kwargs["zrd_format"] = rayfile.format_type
-
-        if kwargs.get("pathfile"):
-            kwargs["save_paths"] = True
-        else:
-            if pathfile is not None and not pathfile:
-                kwargs["save_paths"] = False
-
-        if kwargs.get("ray_filter") and not kwargs.get("save_rays", self.is_save_rays_on):
-            warnings.warn(
-                f"Ignoring specified ray_filter '{ray_filter}' as saving rays is switched off."
-            )
-
-        return kwargs
+        self.settings_view.ray_filter = value
 
     def append_rayfile_name(self, extra: str):
         """Append some extra text to the :attr:`.NscRayTraceTool.rayfile` name.
@@ -406,6 +359,8 @@ class NscRayTraceTool(Tool):
 
     def run(
         self,
+        key: str = None,
+        label: str = None,
         # TODO (sjr) Add "auto" option for show_progress here, which will set show_progress
         #            to true if there are enough rays in the system
         show_progress: bool = False,
@@ -495,7 +450,8 @@ class NscRayTraceTool(Tool):
             self.clear_detectors()
 
         with super().temp_settings(
-            **self.__make_kwargs(
+            lock=True,
+            **_generate_settings(
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,
@@ -504,7 +460,7 @@ class NscRayTraceTool(Tool):
                 rayfile=rayfile,
                 pathfile=pathfile,
                 ray_filter=ray_filter,
-            )
+            ),
         ):
             saving_rays = self.is_save_rays_on
             rayfile = self.rayfile
@@ -539,6 +495,7 @@ class NscRayTraceTool(Tool):
 
     def settings(
         self,
+        lock: bool | str | Iterable[str] = False,
         num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
         ignore_err: bool = None,
@@ -547,7 +504,7 @@ class NscRayTraceTool(Tool):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
         pathfile: str | bool = None,
         ray_filter: str = None,
-    ) -> dict[str]:
+    ) -> SettingsView:
         """Specify / retrieve values for the NSC Ray Trace settings.
 
         Parameters
@@ -608,7 +565,8 @@ class NscRayTraceTool(Tool):
             as keys.
         """
         return super().settings(
-            **self.__make_kwargs(
+            lock=lock,
+            **_generate_settings(
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,
@@ -617,7 +575,7 @@ class NscRayTraceTool(Tool):
                 rayfile=rayfile,
                 pathfile=pathfile,
                 ray_filter=ray_filter,
-            )
+            ),
         )
 
     def set_random_seed(self, seed: int):
@@ -633,6 +591,7 @@ class NscRayTraceTool(Tool):
     @contextmanager
     def temp_settings(
         self,
+        lock: bool | str | Iterable[str] = False,
         num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
         ignore_err: bool = None,
@@ -696,7 +655,8 @@ class NscRayTraceTool(Tool):
             Default: None, meaning this setting will not updated.
         """
         with super().temp_settings(
-            **self.__make_kwargs(
+            lock=lock,
+            **_generate_settings(
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,
@@ -705,6 +665,6 @@ class NscRayTraceTool(Tool):
                 rayfile=rayfile,
                 pathfile=pathfile,
                 ray_filter=ray_filter,
-            )
+            ),
         ):
             yield

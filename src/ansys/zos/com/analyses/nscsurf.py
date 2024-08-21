@@ -1,34 +1,157 @@
 """Non-sequential surface analysis classes."""
 
 from contextlib import contextmanager
+import logging
 from typing import Iterable, Literal
 import warnings
 
 from .. import Quantity
 from ..enums.analyses import AnalysisType
-from ..utilities.settings import _generate_settings
-from ..utilities.units import lens_quantity, to_quantity
+from ..task import ConfigSettingsView, SettingInfo
+from ..utilities.settings import _convert_lensquantity, _generate_settings, _validate_lensquantity
+from ..utilities.units import to_quantity
 from .analysis import Analysis
+
+logger = logging.getLogger(__name__)
+
+
+def _validate_sampling(value, *_):
+    expect = (
+        "33x33",
+        "65x65",
+        "129x129",
+        "257x257",
+        "513x513",
+        "1025x1025",
+        "2049x2049",
+        "4097x4097",
+        "8193x8193",
+    )
+    if value not in expect:
+        raise ValueError(f"Expected sampling to be one of {expect} but got '{value}'")
+    return value
+
+
+def _validate_mode(value, *_):
+    aliases = {
+        "surface": "Surface",
+        "x": "X_CrossSection",
+        "y": "Y_CrossSection",
+    }
+    value = aliases.get(value) or value
+    expect = set(aliases.values()).union(
+        ["Contour", "GreyScale", "InverseGreyScale", "FalseColor", "InverseFalseColor"]
+    )
+    if value not in expect:
+        raise ValueError(f"mode must be one of: {expect}, or an alias: {aliases.keys()}")
+    return value
+
+
+def _validate_rotation(value, *_):
+    return to_quantity(value, "degrees").m
+
+
+def _convert_rotation(value, *_):
+    return to_quantity(value, "degrees")
+
+
+def _validate_remove(value, *_):
+    if not value or value.casefold() == "none":
+        return "None"
+
+    aliases = {
+        "base": "BaseROC",
+        "bfs": "BestFitSphere",
+        "average": "AverageSag",
+        "mean": "AverageSag",
+        "minimum": "MinimumSag",
+        "min": "MinimumSag",
+    }
+    value = aliases.get(value) or value
+    expect = set(aliases.values())
+    if value not in expect:
+        raise ValueError(
+            f"remove must be one of: {expect}, or one of the "
+            f"aliases to these: {aliases.keys()}, or False"
+        )
+    return value
+
+
+def _convert_remove(value, *_):
+    match value:
+        case "BaseROC":
+            return "base"
+        case "BestFitSphere":
+            return "bfs"
+        case "AverageSag":
+            return "average"
+        case "MinimumSag":
+            return "min"
+
+
+def _validate_bfsoption(value, *_):
+    aliases = {
+        "vol": "MinimumVolume",
+        "rms": "MinimumRMS",
+        "rms + offset": "MinimumRMSWithOffset",
+    }
+    value = aliases.get(value) or value
+    expect = set(aliases.values())
+    if value not in expect:
+        raise ValueError(
+            f"remove must be one of: {expect}, or one of the " f"aliases to these: {aliases.keys()}"
+        )
+    return value
+
+
+def _convert_bfs_option(value, *_):
+    match value:
+        case "MinimumVolume":
+            return "vol"
+        case "MinimumRMS":
+            return "rms"
+        case "MinimumRMSWithOffset":
+            return "rms + offset"
 
 
 class NscSurfaceSagAnalysis(Analysis):
     """A non-sequential mode surface sag analysis."""
 
-    _setting_aliases = {
-        **Analysis._setting_aliases,
-        **{
-            "mode": "ShowAs",
-            "sampling": "Sampling",
-            "xdec": "Decenter_X",
-            "ydec": "Decenter_Y",
-            "keep_tilt": "KeepObjectTilts",
-            "remove": "RemoveOption",
-            "bfs_option": "BestFitSphereOption",
-            "bfs_reverse": "BFSReverseDirection",
-            "probe_offset": "ProbeRayOffset",
-            "keep_zrd": "KeepZRD",
-        },
+    _setting_metadata = {
+        "obj": SettingInfo("ObjectNumber"),
+        "face": SettingInfo("FaceNumber"),
+        "sampling": SettingInfo("Sampling", validator=_validate_sampling),
+        "mode": SettingInfo("ShowAs", validator=_validate_mode),
+        "offset": SettingInfo(
+            "Offset", validator=_validate_lensquantity, converter=_convert_lensquantity
+        ),
+        "width": SettingInfo(
+            "Width", validator=_validate_lensquantity, converter=_convert_lensquantity
+        ),
+        "rotation": SettingInfo(
+            "Rotation", validator=_validate_rotation, converter=_convert_rotation
+        ),
+        "xdec": SettingInfo(
+            "Decenter_X", validator=_validate_lensquantity, converter=_convert_lensquantity
+        ),
+        "ydec": SettingInfo(
+            "Decenter_Y", validator=_validate_lensquantity, converter=_convert_lensquantity
+        ),
+        "keep_tilt": SettingInfo("KeepObjectTilts"),
+        "remove": SettingInfo(
+            "RemoveOption", validator=_validate_remove, converter=_convert_remove
+        ),
+        "bfs_option": SettingInfo(
+            "BestFitSphereOption", validator=_validate_bfsoption, converter=_convert_bfs_option
+        ),
+        "bfs_reverse": SettingInfo("BFSReverseDirection"),
+        "probe_offset": SettingInfo(
+            "ProbeRayOffset", validator=_validate_lensquantity, converter=_convert_lensquantity
+        ),
+        "keep_zrd": SettingInfo("KeepZRD"),
     }
+
+    _only_enabled_for = "nsc"
 
     def __init__(self, opsys=None):
         """Construct the NSC Surface Sag analysis."""
@@ -37,25 +160,37 @@ class NscSurfaceSagAnalysis(Analysis):
     @property
     def obj(self) -> int:
         """Object number."""
-        return self.get("obj")
+        return self.settings_view.obj
 
     @obj.setter
     def obj(self, value: int):
-        self.settings(obj=value)
+        self.settings_view.obj = value
 
     @property
     def face(self) -> int:
         """Face number of selected :attr:`NscSurfaceSagAnalysis.obj`."""
-        return self.get("face")
+        return self.settings_view.face
 
     @face.setter
     def face(self, value: int):
-        self.settings(face=value)
+        self.settings_view.face = value
 
     @property
-    def sampling(self) -> str:
+    def sampling(
+        self,
+    ) -> Literal[
+        "33x33",
+        "65x65",
+        "129x129",
+        "257x257",
+        "513x513",
+        "1025x1025",
+        "2049x2049",
+        "4097x4097",
+        "8193x8193",
+    ]:
         """Resolution of probe ray grid used to sample the selected face."""
-        return str(self.get("sampling")).replace("S_", "")
+        return self.settings_view.sampling
 
     @sampling.setter
     def sampling(
@@ -72,73 +207,73 @@ class NscSurfaceSagAnalysis(Analysis):
             "8193x8193",
         ],
     ):
-        self.settings(sampling=value)
+        self.settings_view.sampling = value
 
     @property
     def mode(self) -> str:
         """Mode of computation."""
-        return str(self.get("mode"))
+        return self.settings_view.mode
 
     @mode.setter
     def mode(self, value: Literal["surface", "x", "y"]):
-        self.settings(mode=value)
+        self.settings_view.mode = value
 
     @property
     def offset(self) -> Quantity:
         """Offset to apply to all sag data values as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("offset"), opsys=self.opsys)
+        return self.settings_view.offset
 
     @offset.setter
     def offset(self, value: Quantity | float):
-        self.settings(offset=value)
+        self.settings_view.offset = value
 
     @property
     def width(self) -> Quantity:
         """Width of the sampling grid as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("width"), opsys=self.opsys)
+        return self.settings_view.width
 
     @width.setter
     def width(self, value: Quantity | float):
-        self.settings(width=value)
+        self.settings_view.width = value
 
     @property
     def rotation(self) -> Quantity:
         """Rotation of the sampling grid as a :class:`pint.Quantity` in degrees."""
-        return to_quantity(self.get("rotation"), "degrees")
+        return self.settings_view.rotation
 
     @rotation.setter
     def rotation(self, value: Quantity | float):
-        self.settings(rotation=value)
+        self.settings_view.rotation = value
 
     @property
     def xdec(self) -> Quantity:
         """Decenter in x of the sampling grid as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("xdec"), opsys=self.opsys)
+        return self.settings_view.xdec
 
     @xdec.setter
     def xdec(self, value: Quantity | float):
-        self.settings(xdec=value)
+        self.settings_view.xdec = value
 
     @property
     def ydec(self) -> Quantity:
         """Decenter in y of the sampling grid as a :class:`pint.Quantity` in lens units."""
-        return lens_quantity(self.get("ydec"), opsys=self.opsys)
+        return self.settings_view.ydec
 
     @ydec.setter
     def ydec(self, value: Quantity | float):
-        self.settings(ydec=value)
+        self.settings_view.ydec = value
 
     @property
     def keep_tilt(self) -> bool:
         """Whether to preserve the object's original x and y tilts."""
-        return self.get("keep_tilt")
+        return self.settings_view.keep_tilt
 
     @keep_tilt.setter
     def keep_tilt(self, value: bool):
-        self.settings(keep_tilt=value)
+        self.settings_view.keep_tilt = value
 
     @property
-    def remove(self):
+    def remove(self) -> Literal["base", "bfs", "average", "min"] | None:
         """Option for removing some type of value from the sag data.
 
         When setting, this can be any of:
@@ -150,11 +285,11 @@ class NscSurfaceSagAnalysis(Analysis):
         - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
         - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
         """
-        return str(self.get("remove"))
+        return self.settings_view.remove
 
     @remove.setter
     def remove(self, value: Literal["base", "bfs", "average", "min"] | None | bool):
-        self.settings(remove=value)
+        self.settings_view.remove = value
 
     @property
     def bfs_option(self):
@@ -166,29 +301,38 @@ class NscSurfaceSagAnalysis(Analysis):
         - "rms": minimum rms best-fit-sphere removal.
         - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
         """
-        return str(self.get("bfs_option"))
+        return self.settings_view.bfs_option
 
     @bfs_option.setter
     def bfs_option(self, value: Literal["vol", "rms", "rms + offset"]):
-        self.settings(bfs_option=value)
+        self.settings_view.bfs_option = value
 
     @property
     def bfs_reverse(self) -> bool:
         """Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal."""
-        return self.get("bfs_reverse")
+        return self.settings_view.bfs_reverse
 
     @bfs_reverse.setter
     def bfs_reverse(self, value: bool):
-        self.settings(bfs_reverse=value)
+        self.settings_view.bfs_reverse = value
+
+    @property
+    def probe_offset(self) -> Quantity:
+        """Offset of the probe ray (from the vertex of measured face) as a :class`pint.Quantity`."""
+        return self.settings_view.probe_offset
+
+    @probe_offset.setter
+    def probe_offset(self, value: Quantity | float):
+        self.settings_view.probe_offset = value
 
     @property
     def keep_zrd(self) -> bool:
         """Whether to keep the ZRD file generated when tracing the probe rays."""
-        return self.get("keep_zrd")
+        return self.settings_view.keep_zrd
 
     @keep_zrd.setter
     def keep_zrd(self, value: bool):
-        self.settings(keep_zrd=value)
+        self.settings_view.keep_zrd = value
 
     def __make_kwargs(
         self,
@@ -205,92 +349,25 @@ class NscSurfaceSagAnalysis(Analysis):
         remove: str = None,
         bfs_option: str = None,
         bfs_reverse: bool = None,
+        probe_offset: Quantity | float = None,
         keep_zrd: bool = None,
     ):
         """Validate and pre-process kwargs to pass to base methods."""
-
-        def _validate_sampling(value):
-            expect = (
-                "33x33",
-                "65x65",
-                "129x129",
-                "257x257",
-                "513x513",
-                "1025x1025",
-                "2049x2049",
-                "4097x4097",
-                "8193x8193",
-            )
-            if value not in expect:
-                raise ValueError(f"sampling must be one of: {expect}")
-            return value
-
-        def _validate_mode(value):
-            aliases = {
-                "surface": "Surface",
-                "x": "X_CrossSection",
-                "y": "Y_CrossSection",
-            }
-            value = aliases.get(value) or value
-            expect = set(aliases.values()).union(
-                ["Contour", "GreyScale", "InverseGreyScale", "FalseColor", "InverseFalseColor"]
-            )
-            if value not in expect:
-                raise ValueError(f"mode must be one of: {expect}, or an alias: {aliases.keys()}")
-            return value
-
-        def _validate_remove(value):
-            if not value or value.casefold() == "none":
-                return "None"
-
-            aliases = {
-                "base": "BaseROC",
-                "bfs": "BestFitSphere",
-                "average": "AverageSag",
-                "mean": "AverageSag",
-                "minimum": "MinimumSag",
-                "min": "MinimumSag",
-            }
-            value = aliases.get(value) or value
-            expect = set(aliases.values())
-            if value not in expect:
-                raise ValueError(
-                    f"remove must be one of: {expect}, or one of the "
-                    f"aliases to these: {aliases.keys()}, or False"
-                )
-            return value
-
-        def _validate_bfsoption(value):
-            aliases = {
-                "vol": "MinimumVolume",
-                "rms": "MinimumRMS",
-                "rms + offset": "MinimumRMSWithOffset",
-            }
-            value = aliases.get(value) or value
-            expect = set(aliases.values())
-            if value not in expect:
-                raise ValueError(
-                    f"remove must be one of: {expect}, or one of the "
-                    f"aliases to these: {aliases.keys()}"
-                )
-            return value
-
-        opsys = self.opsys
-
         kwargs = _generate_settings(
             obj=obj,
             face=face,
-            sampling=(sampling, _validate_sampling),
-            mode=(mode, _validate_mode),
-            offset=lens_quantity(offset, opsys=opsys).m if offset is not None else None,
-            width=lens_quantity(width, opsys=opsys).m if width is not None else None,
-            rotation=to_quantity(rotation, "degrees").m if rotation is not None else None,
-            xdec=lens_quantity(xdec, opsys=opsys).m if xdec is not None else None,
-            ydec=lens_quantity(ydec, opsys=opsys).m if ydec is not None else None,
+            sampling=sampling,
+            mode=mode,
+            offset=offset,
+            width=width,
+            rotation=rotation,
+            xdec=xdec,
+            ydec=ydec,
             keep_tilt=keep_tilt,
-            remove=(remove, _validate_remove),
-            bfs_option=(bfs_option, _validate_bfsoption),
+            remove=remove,
+            bfs_option=bfs_option,
             bfs_reverse=bfs_reverse,
+            probe_offset=probe_offset,
             keep_zrd=keep_zrd,
         )
 
@@ -299,12 +376,12 @@ class NscSurfaceSagAnalysis(Analysis):
                 raise ValueError("remove cannot be specified when keep_tilt is True")
 
             self.remove = False
-        if kwargs.get("bfs_option") and "BestFitSphere" not in (self.remove, kwargs.get("remove")):
+        if kwargs.get("bfs_option") and "bfs" not in (self.remove, kwargs.get("remove")):
             raise ValueError('bfs_option can only be specified when remove="bfs"')
         if kwargs.get("bfs_reverse"):
-            if "BestFitSphere" not in (self.remove, kwargs.get("remove")):
+            if "bfs" not in (self.remove, kwargs.get("remove")):
                 raise ValueError('bfs_option can only be specified when remove="bfs"')
-            if "MinimumVolume" not in (self.bfs_option, kwargs.get("bfs_option")):
+            if "vol" not in (self.bfs_option, kwargs.get("bfs_option")):
                 warnings.warn("Ignoring bfs_reverse as bfs_option is not minimum volume")
 
         return kwargs
@@ -313,6 +390,7 @@ class NscSurfaceSagAnalysis(Analysis):
         self,
         key: str = None,
         label: str = None,
+        show_progress: bool = False,
         obj: int = None,
         face: int = None,
         sampling: Literal[
@@ -336,6 +414,7 @@ class NscSurfaceSagAnalysis(Analysis):
         remove: Literal["base", "bfs", "average", "min"] | None = None,
         bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
+        probe_offset: Quantity | float = None,
         keep_zrd: bool = None,
     ):
         """Execute the NSC Surface Sag analysis with the specified settings.
@@ -456,6 +535,7 @@ class NscSurfaceSagAnalysis(Analysis):
         return super().run(
             key,
             label,
+            show_progress=show_progress,
             **self.__make_kwargs(
                 obj=obj,
                 face=face,
@@ -470,13 +550,13 @@ class NscSurfaceSagAnalysis(Analysis):
                 remove=remove,
                 bfs_option=bfs_option,
                 bfs_reverse=bfs_reverse,
+                probe_offset=probe_offset,
                 keep_zrd=keep_zrd,
             ),
         )
 
     def settings(
         self,
-        cfg_file: str = None,
         lock: bool | str | Iterable[str] = False,
         obj: int = None,
         face: int = None,
@@ -501,21 +581,13 @@ class NscSurfaceSagAnalysis(Analysis):
         remove: Literal["base", "bfs", "average", "min"] | None = None,
         bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
+        probe_offset: Quantity | float = None,
         keep_zrd: bool = None,
-    ) -> dict[str]:
+    ) -> ConfigSettingsView:
         """Specify / retrieve values for the NSC Surface Sag analysis settings.
-
-        If the path to a .cfg file is given (via the argument `cfg_file`), then the settings
-        are loaded from this file first. Then, all the other specified settings are used. Note
-        that any of these other settings will override the corresponding settings in `cfg_file`.
 
         Parameters
         ----------
-        cfg_file : str | None
-            An optional .cfg file to load settings from.
-
-            Default: None
-
         lock : bool | str | Iterable[str]
             Optional flag, setting name or sequence of setting names to lock. If this is set
             to ``True``, then all the specified settings will be locked.
@@ -631,7 +703,6 @@ class NscSurfaceSagAnalysis(Analysis):
             as keys.
         """
         return super().settings(
-            cfg_file,
             lock,
             **self.__make_kwargs(
                 obj=obj,
@@ -647,6 +718,7 @@ class NscSurfaceSagAnalysis(Analysis):
                 remove=remove,
                 bfs_option=bfs_option,
                 bfs_reverse=bfs_reverse,
+                probe_offset=probe_offset,
                 keep_zrd=keep_zrd,
             ),
         )
@@ -654,7 +726,6 @@ class NscSurfaceSagAnalysis(Analysis):
     @contextmanager
     def temp_settings(
         self,
-        cfg_file: str = None,
         lock: bool | str | Iterable[str] = False,
         obj: int = None,
         face: int = None,
@@ -679,21 +750,13 @@ class NscSurfaceSagAnalysis(Analysis):
         remove: Literal["base", "bfs", "average", "min"] | None = None,
         bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
+        probe_offset: Quantity | float = None,
         keep_zrd: bool = None,
     ):
         """Use temporary settings in a context-managed scope.
 
-        If the path to a .cfg file is given (via the argument `cfg_file`), then the settings
-        are loaded from this file first. Then, all the other specified settings are used. Note
-        that any of these other settings will override the corresponding settings in `cfg_file`.
-
         Parameters
         ----------
-        cfg_file : str | None
-            An optional .cfg file to load settings from.
-
-            Default: None
-
         lock : bool | str | Iterable[str]
             Optional flag, setting name or sequence of setting names to lock. If this is set
             to ``True``, then all the specified settings will be locked.
@@ -803,7 +866,6 @@ class NscSurfaceSagAnalysis(Analysis):
             via an entry in the `cfg_file`).
         """
         with super().temp_settings(
-            cfg_file,
             lock,
             **self.__make_kwargs(
                 obj=obj,
@@ -819,6 +881,7 @@ class NscSurfaceSagAnalysis(Analysis):
                 remove=remove,
                 bfs_option=bfs_option,
                 bfs_reverse=bfs_reverse,
+                probe_offset=probe_offset,
                 keep_zrd=keep_zrd,
             ),
         ):
