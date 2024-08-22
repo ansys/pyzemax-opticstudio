@@ -16,6 +16,22 @@ class classproperty(property):
         return self.fget(owner_cls)
 
 
+def filter_none_to_dict(**kwargs) -> dict[str]:
+    """Make a dict from keyword arguments, with any ``None``-valued args being excluded.
+
+    Parameters
+    ----------
+    kwargs : Keyword Arguments
+        The keyword arguments to turn into a dict.
+
+    Returns
+    -------
+    d : dict
+        A dict of the keyword arguments, with ``None``-valued arguments excluded.
+    """
+    return {k: v for k, v in kwargs.items() if v is not None}
+
+
 def get_key(d: dict, value: Any | Callable[[Any], bool], default=None):
     """Retrieve the key of a dict corresponding to a `value`.
 

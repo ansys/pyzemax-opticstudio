@@ -4,10 +4,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterable
 
+from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
 from ..results.zrd import ZRDResultsReader
-from ..task import SettingInfo, SettingsView
-from ..utilities.settings import _generate_settings
+from ..task import SettingsView
+from ..utilities.misc import filter_none_to_dict
 from .tool import Tool
 
 
@@ -26,8 +27,8 @@ class RayDatabaseReaderTool(Tool):
     """A non-sequential ZRD file reader tool."""
 
     _setting_metadata = {
-        "zrd_file": SettingInfo("ZRDFile", validator=_validate_zrd_file),
-        "ray_filter": SettingInfo("Filter"),
+        "zrd_file": _SettingInfo("ZRDFile", validator=_validate_zrd_file),
+        "ray_filter": _SettingInfo("Filter"),
     }
     _unreadable_settings = ("zrd_file",)
 
@@ -71,6 +72,12 @@ class RayDatabaseReaderTool(Tool):
 
         Parameters
         ----------
+        key : str | None
+            See :meth:`.Task.run`.
+
+        label : str | None
+            See :meth:`.Task.run`.
+
         show_progress : bool
             Whether to display a progress bar of the ray database reader tool progress.
 
@@ -92,7 +99,7 @@ class RayDatabaseReaderTool(Tool):
         reader : :class:`.ZRDResultsReader`
             A results object with generator-based iterator support over rays and their segments.
         """
-        kwargs = _generate_settings(zrd_file=zrd_file, ray_filter=ray_filter)
+        kwargs = filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter)
         with super().temp_settings(lock=True, **kwargs):
             self._base_run_block(show_progress)
 
@@ -110,6 +117,9 @@ class RayDatabaseReaderTool(Tool):
 
         Parameters
         ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
         zrd_file : str | Path
             The ZRD file to read rays from.
 
@@ -122,12 +132,11 @@ class RayDatabaseReaderTool(Tool):
 
         Returns
         -------
-        values : dict[str, Any]
-            A dict of all the setting names and their corresponding values. Includes aliases
-            as keys.
+        settings : :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         return super().settings(
-            lock=lock, **_generate_settings(zrd_file=zrd_file, ray_filter=ray_filter)
+            lock=lock, **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter)
         )
 
     @contextmanager
@@ -141,6 +150,9 @@ class RayDatabaseReaderTool(Tool):
 
         Parameters
         ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
         zrd_file : str | Path
             The ZRD file to read rays from.
 
@@ -158,6 +170,6 @@ class RayDatabaseReaderTool(Tool):
             as keys.
         """
         with super().temp_settings(
-            lock=lock, **_generate_settings(zrd_file=zrd_file, ray_filter=ray_filter)
+            lock=lock, **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter)
         ):
             yield

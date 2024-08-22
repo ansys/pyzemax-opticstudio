@@ -4,53 +4,76 @@ from contextlib import contextmanager
 from typing import Iterable, Literal
 
 from .. import Quantity
+from .._setting_info import (
+    _FIELD_SETTING_INFO,
+    _SURF_SETTING_INFO,
+    _WAVE_SETTING_INFO,
+    _SettingInfo,
+)
 from ..enums.analyses import AnalysisType
 from ..results.output import MultiSeriesOutput, SingleSeriesOutput
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
-from ..task import ConfigSettingsView, SettingInfo
-from ..utilities.settings import _generate_settings, _validate_field, _validate_surf, _validate_wave
+from ..task import ConfigSettingsView
+from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
 from .analysis import Analysis
 
+_TY_MTF_TYPE = Literal["modulation", "real", "imag", "phase", "square"]
+_TY_SAMPLING = Literal[
+    "32x32",
+    "64x64",
+    "128x128",
+    "256x256",
+    "512x512",
+    "1024x1024",
+    "2048x2048",
+    "4096x4096",
+    "8192x8192",
+    "16384x16384",
+]
 
-def _validate_mtftype(value, *_):
-    aliases = {
-        "modulation": "Modulation",
-        "mod": "Modulation",
-        "real": "Real",
-        "imaginary": "Imaginary",
-        "imag": "Imaginary",
-        "phase": "Phase",
-        "square": "SquareWave",
-    }
-    value = aliases.get(value) or value
-    expect = set(aliases.values())
-    if value not in expect:
-        raise ValueError(
-            f"mtf_type must be one of: {expect}, or one of the "
-            f"aliases to these: {aliases.keys()}"
-        )
-    return value
+
+def _validate_mtf_type(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "mod" | "modulation":
+                return "Modulation"
+            case "real":
+                return "Real"
+            case "imag" | "imaginary":
+                return "Imaginary"
+            case "phase":
+                return "Phase"
+            case "square" | "squarewave":
+                return "SquareWave"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_MTF_TYPE.__args__}")
+
+
+def _convert_mtf_type(value, *_):
+    match value:
+        case "Modulation":
+            return "modulation"
+        case "Real":
+            return "real"
+        case "Imaginary":
+            return "imag"
+        case "Phase":
+            return "phase"
+        case "SquareWave":
+            return "square"
 
 
 def _validate_sampling(value, *_):
-    expect = (
-        "32x32",
-        "64x64",
-        "128x128",
-        "256x256",
-        "512x512",
-        "1024x1024",
-        "2048x2048",
-        "4096x4096",
-        "8192x8192",
-        "16384x16384",
-    )
-    if value not in expect:
-        raise ValueError(f"sampling must be one of: {expect}")
-    return value
+    if value not in _TY_SAMPLING.__args__:
+        raise ValueError(f"Expected sampling to be one of: {_TY_SAMPLING.__args__}")
+    return f"S_{value}"
+
+
+def _convert_sampling(value, *_):
+    return value.removeprefix("S_")
 
 
 def _validate_maxfreq(value, opsys, *_):
@@ -67,14 +90,16 @@ class FftMtfAnalysis(Analysis):
     """A sequential mode FFT-MTF analysis."""
 
     _setting_metadata = {
-        "surf": SettingInfo("Surface", validator=_validate_surf),
-        "field": SettingInfo("Field", validator=_validate_field),
-        "wave": SettingInfo("Wavelength", validator=_validate_wave),
-        "mtf_type": SettingInfo("Type", validator=_validate_mtftype),
-        "sampling": SettingInfo("SampleSize", validator=_validate_sampling),
-        "show_diff_lim": SettingInfo("ShowDiffractionLimit"),
-        "use_pol": SettingInfo("UsePolarization"),
-        "max_freq": SettingInfo(
+        "surf": _SURF_SETTING_INFO,
+        "field": _FIELD_SETTING_INFO,
+        "wave": _WAVE_SETTING_INFO,
+        "mtf_type": _SettingInfo("Type", validator=_validate_mtf_type, converter=_convert_mtf_type),
+        "sampling": _SettingInfo(
+            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+        "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
+        "use_pol": _SettingInfo("UsePolarization"),
+        "max_freq": _SettingInfo(
             "MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq
         ),
     }
@@ -113,48 +138,21 @@ class FftMtfAnalysis(Analysis):
         self.settings_view.wave = value
 
     @property
-    def mtf_type(self) -> str:
+    def mtf_type(self) -> Literal["modulation", "real", "imag", "phase", "square"]:
         """Type of response."""
         return self.settings_view.mtf_type
 
     @mtf_type.setter
-    def mtf_type(self, value: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]):
+    def mtf_type(self, value: Literal["modulation", "real", "imag", "phase", "square"]):
         self.settings_view.mtf_type = value
 
     @property
-    def sampling(
-        self,
-    ) -> Literal[
-        "32x32",
-        "64x64",
-        "128x128",
-        "256x256",
-        "512x512",
-        "1024x1024",
-        "2048x2048",
-        "4096x4096",
-        "8192x8192",
-        "16384x16384",
-    ]:
+    def sampling(self) -> _TY_SAMPLING:
         """Resolution of ray grid used to sample the pupil."""
         return self.settings_view.sampling
 
     @sampling.setter
-    def sampling(
-        self,
-        value: Literal[
-            "32x32",
-            "64x64",
-            "128x128",
-            "256x256",
-            "512x512",
-            "1024x1024",
-            "2048x2048",
-            "4096x4096",
-            "8192x8192",
-            "16384x16384",
-        ],
-    ):
+    def sampling(self, value: _TY_SAMPLING):
         self.settings_view.sampling = value
 
     @property
@@ -192,19 +190,8 @@ class FftMtfAnalysis(Analysis):
         surf: Surface | int | str = None,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
-        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = None,
-        sampling: Literal[
-            "32x32",
-            "64x64",
-            "128x128",
-            "256x256",
-            "512x512",
-            "1024x1024",
-            "2048x2048",
-            "4096x4096",
-            "8192x8192",
-            "16384x16384",
-        ] = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
+        sampling: _TY_SAMPLING = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
@@ -218,18 +205,10 @@ class FftMtfAnalysis(Analysis):
         Parameters
         ----------
         key : str | None
-            An optional key to assign to the :class:`.Output` object generated from
-            this run call. This can be used to conveniently access the results when
-            storing the outputs in a :class:`.Solution` instance. If this is not
-            specified, but ``label`` is, then the ``key`` will be set equal to the
-            ``label``.
+            See :meth:`.Task.run`.
 
         label : str | None
-            An optional label to assign to the :class:`.Output` object generated from
-            this run call. If the output is stored in a :class:`.Solution` instance,
-            then this label is grabbed when performing the automated plotting from that
-            object. If this is not specified, but ``key`` is, then the ``label`` will
-            be set equal to the ``key``.
+            See :meth:`.Task.run`.
 
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
@@ -252,8 +231,8 @@ class FftMtfAnalysis(Analysis):
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.wave` is used.
 
-        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
-            Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.mtf_type` is used.
 
@@ -291,7 +270,7 @@ class FftMtfAnalysis(Analysis):
             key,
             label,
             show_progress=show_progress,
-            **_generate_settings(
+            **filter_none_to_dict(
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -309,19 +288,8 @@ class FftMtfAnalysis(Analysis):
         surf: Surface | int | str = None,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
-        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = None,
-        sampling: Literal[
-            "32x32",
-            "64x64",
-            "128x128",
-            "256x256",
-            "512x512",
-            "1024x1024",
-            "2048x2048",
-            "4096x4096",
-            "8192x8192",
-            "16384x16384",
-        ] = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
+        sampling: _TY_SAMPLING = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
@@ -331,77 +299,65 @@ class FftMtfAnalysis(Analysis):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            Optional flag, setting name or sequence of setting names to lock. If this is set
-            to ``True``, then all the specified settings will be locked.
-
-            Default: False
+            See :meth:`.Task.temp_settings`.
 
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
-        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
-            Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
             "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited MTF data.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         max_freq : :class:`pint.Quantity` | float
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         Returns
         -------
-        values : dict[str, Any]
-            A dict of all the setting names and their corresponding values. Includes aliases
-            as keys.
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         return super().settings(
             lock,
-            **_generate_settings(
+            **filter_none_to_dict(
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -420,19 +376,8 @@ class FftMtfAnalysis(Analysis):
         surf: Surface | int | str = None,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
-        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = None,
-        sampling: Literal[
-            "32x32",
-            "64x64",
-            "128x128",
-            "256x256",
-            "512x512",
-            "1024x1024",
-            "2048x2048",
-            "4096x4096",
-            "8192x8192",
-            "16384x16384",
-        ] = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
+        sampling: _TY_SAMPLING = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
@@ -442,71 +387,60 @@ class FftMtfAnalysis(Analysis):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            Optional flag, setting name or sequence of setting names to lock. If this is set
-            to ``True``, then all the specified settings will be locked.
-
-            Default: False
+            See :meth:`.Task.temp_settings`.
 
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string  corresponding to a surface alias / name.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
-        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
-            Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
             "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited MTF data.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
 
         max_freq : :class:`pint.Quantity` | float
             The maximum frequency. If not given then this will be determined automatically.  If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, meaning this setting will not updated (unless it is modified
-            via an entry in the `cfg_file`).
+            Default: None, meaning this setting will not updated.
         """
         with super().temp_settings(
             lock,
-            **_generate_settings(
+            **filter_none_to_dict(
                 surf=surf,
                 field=field,
                 wave=wave,

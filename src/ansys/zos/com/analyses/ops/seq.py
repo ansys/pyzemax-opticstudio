@@ -7,7 +7,8 @@ from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
-from ..mtf import FftMtfAnalysis
+from ..mtf import _TY_SAMPLING, FftMtfAnalysis
+from ..rms import _TY_FLD_DENS, _TY_RAY_DENS, RmsFieldAnalysis
 from .base import Analyses, SystemAnalyses
 
 
@@ -57,19 +58,8 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
-        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = "Modulation",
-        sampling: Literal[
-            "32x32",
-            "64x64",
-            "128x128",
-            "256x256",
-            "512x512",
-            "1024x1024",
-            "2048x2048",
-            "4096x4096",
-            "8192x8192",
-            "16384x16384",
-        ] = "128x128",
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
+        sampling: _TY_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: Quantity | float = None,
@@ -106,10 +96,10 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
-            Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
 
-            Default: "Modulation"
+            Default: "modulation"
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
@@ -153,6 +143,66 @@ class SeqAnalyses(Analyses):
                 max_freq=max_freq,
             )
 
+    @staticmethod
+    def open_rms_field(opsys: SeqSystem = None):
+        """Open a new RMS vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RmsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_rms_field(
+        cls,
+        opsys: SeqSystem | str = None,
+        wave: Wavelength | int | str = "all",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        field_density: _TY_FLD_DENS = 75,
+        ray_density: _TY_RAY_DENS = "128x128",
+        refer_to: Literal["chief", "centroid"] = "chief",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+        remove_vign: bool = False,
+    ):
+        """Execute a new RMS vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+        """
+        with cls.open_rms_field(opsys) as an:
+            return an.run(
+                wave=wave,
+                data_type=data_type,
+                field_density=field_density,
+                ray_density=ray_density,
+                refer_to=refer_to,
+                method=method,
+                orientation=orientation,
+                show_diff_lim=show_diff_lim,
+                use_pol=use_pol,
+                remove_vign=remove_vign,
+            )
+
 
 class SeqSystemAnalyses(SystemAnalyses):
     """An interface through which to open and run sequential mode analyses on a specific system."""
@@ -176,19 +226,8 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
-        mtf_type: Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"] = "Modulation",
-        sampling: Literal[
-            "32x32",
-            "64x64",
-            "128x128",
-            "256x256",
-            "512x512",
-            "1024x1024",
-            "2048x2048",
-            "4096x4096",
-            "8192x8192",
-            "16384x16384",
-        ] = "128x128",
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
+        sampling: _TY_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: Quantity | float = None,
@@ -218,10 +257,10 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        mtf_type : Literal["Modulation", "Real", "Imaginary", "Phase", "SquareWave"]
-            Type of response, can be any of: "Modulation", "Real", "Imaginary", "Phase", "SquareWave".
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
 
-            Default: "mod", such that a "Modulation" response is chosen.
+            Default: "modulation"
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
@@ -263,4 +302,42 @@ class SeqSystemAnalyses(SystemAnalyses):
             show_diff_lim=show_diff_lim,
             use_pol=use_pol,
             max_freq=max_freq,
+        )
+
+    def open_rms_field(self):
+        """Open a new RMS vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_rms_field(self.opsys)
+
+    def run_rms_field(
+        self,
+        wave: Wavelength | int | str = "all",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        field_density: _TY_FLD_DENS = 75,
+        ray_density: _TY_RAY_DENS = "128x128",
+        refer_to: Literal["chief", "centroid"] = "chief",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+        remove_vign: bool = False,
+    ):
+        """Execute a new RMS vs Field analysis with the specified settings."""
+        return SeqAnalyses.run_rms_field(
+            self.opsys,
+            wave=wave,
+            data_type=data_type,
+            field_density=field_density,
+            ray_density=ray_density,
+            refer_to=refer_to,
+            method=method,
+            orientation=orientation,
+            show_diff_lim=show_diff_lim,
+            use_pol=use_pol,
+            remove_vign=remove_vign,
         )

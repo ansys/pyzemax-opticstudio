@@ -1,15 +1,14 @@
 """Base logic and generic setting views for analyses and tools."""
 
 import abc
-from collections.abc import Callable
 from contextlib import contextmanager
-from dataclasses import dataclass
 import logging
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Iterable
 import warnings
 import weakref
 
+from ._setting_info import _SettingInfo
 from .opsys import OpticalSystem
 from .surfaces import Surface
 from .sysdata.field import Field
@@ -18,16 +17,6 @@ from .utilities import com
 from .utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class SettingInfo:
-    """Meta-data and validation / conversion functions for underlying setting."""
-
-    name: str  # Name of the setting in the ZOS-API
-    validator: Callable[[Any, OpticalSystem, "SettingsView"], Any] = None
-    converter: Callable[[Any, OpticalSystem, "SettingsView"], Any] = None
-    linked_flag: str = None  # Name of a flag-like setting this links to
 
 
 class SettingsView:
@@ -54,7 +43,7 @@ class SettingsView:
         if name in task._unreadable_settings:
             return getattr(task, name)
 
-        info = task._setting_metadata.get(name, SettingInfo(name))
+        info = task._setting_metadata.get(name, _SettingInfo(name))
         com_name = info.name
 
         if com_name not in self.__COMNames:
@@ -97,7 +86,7 @@ class SettingsView:
                 logger.warning("The setting '%s' is locked and will not be updated.", name)
                 return
 
-            info = task._setting_metadata.get(name, SettingInfo(name))
+            info = task._setting_metadata.get(name, _SettingInfo(name))
             com_name = info.name
 
             if name in task._unreadable_settings:
@@ -188,28 +177,37 @@ class SettingsView:
                     else:
                         WaveSettings.SetWavelengthNumber(int(value))
                 case _:
-                    if type(value) == value_type:
-                        logger.debug(
-                            "Setting '%s' (type: %s) with value '%s' (type: %s)",
-                            com_name,
-                            value_type,
-                            value,
-                            type(value),
-                        )
-                        setattr(Settings, com_name, value)
-                    # The setting type is often an enum from the COM module, so our
-                    # value will likely be of a different type. Here we attempt to
-                    # "marshall" the value into the correct type for the setting.
-                    else:
-                        if isinstance(value, str):
-                            if com_name == "SampleSize" or com_name == "Sampling":
-                                if not value.startswith("S_"):
-                                    value = f"S_{value}"
-
-                            setattr(Settings, com_name, getattr(value_type, value.strip()))
+                    try:
+                        if type(value) == value_type:
+                            logger.debug(
+                                "Setting '%s' (type: %s) with value '%s' (type: %s)",
+                                com_name,
+                                value_type,
+                                value,
+                                type(value),
+                            )
+                            setattr(Settings, com_name, value)
+                        # The setting type is often an enum from the COM module, so our
+                        # value will likely be of a different type. Here we attempt to
+                        # "marshall" the value into the correct type for the setting.
                         else:
-                            value = getattr(value, "value", None) or value
-                            setattr(Settings, com_name, value_type(value))
+                            if isinstance(value, str):
+                                if com_name == "SampleSize" or com_name == "Sampling":
+                                    if not value.startswith("S_"):
+                                        value = f"S_{value}"
+
+                                setattr(Settings, com_name, getattr(value_type, value.strip()))
+                            else:
+                                value = getattr(value, "value", None) or value
+                                setattr(Settings, com_name, value_type(value))
+                    except Exception as ex:
+                        logger.error(
+                            "An error occurred when trying to set '%s' with value '%s':\n\t%s",
+                            name,
+                            value,
+                            str(ex),
+                        )
+                        raise ValueError(str(ex))
 
     @property
     def locked(self) -> set[str]:
@@ -465,7 +463,7 @@ class ConfigSettingsView(SettingsView):
 class Task(abc.ABC):
     """Base logic for :class:`.Analysis` and :class:`.Tool`."""
 
-    _setting_metadata: dict[str, SettingInfo] = {}
+    _setting_metadata: dict[str, _SettingInfo] = {}
     _unreadable_settings: tuple[str] = ()
 
     _only_enabled_for: str = None

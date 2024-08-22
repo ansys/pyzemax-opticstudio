@@ -7,11 +7,11 @@ from pathlib import Path
 from typing import Iterable, Literal
 import weakref
 
+from .._setting_info import _SettingInfo, _validate_num_cores
 from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
-from ..task import SettingInfo, SettingsView
-from ..utilities.misc import has_path
-from ..utilities.settings import _generate_settings, _validate_num_cores
+from ..task import SettingsView
+from ..utilities.misc import filter_none_to_dict, has_path
 from .arghelpers import SourceFileOption, ZRDFileOption
 from .tool import Tool
 
@@ -222,24 +222,24 @@ class NscRayTraceTool(Tool):
     """A non-sequential ray trace tool."""
 
     _setting_metadata = {
-        "num_cores": SettingInfo("NumberOfCores", validator=_validate_num_cores),
-        "use_pol": SettingInfo("UsePolarization"),
-        "ignore_err": SettingInfo("IgnoreErrors"),
-        "split_rays": SettingInfo("SplitNSCRays", validator=_validate_splitrays),
-        "scatter_rays": SettingInfo("ScatterNSCRays"),
-        "save_rays": SettingInfo("SaveRays"),
-        "rayfile": SettingInfo(
+        "num_cores": _SettingInfo("NumberOfCores", validator=_validate_num_cores),
+        "use_pol": _SettingInfo("UsePolarization"),
+        "ignore_err": _SettingInfo("IgnoreErrors"),
+        "split_rays": _SettingInfo("SplitNSCRays", validator=_validate_splitrays),
+        "scatter_rays": _SettingInfo("ScatterNSCRays"),
+        "save_rays": _SettingInfo("SaveRays"),
+        "rayfile": _SettingInfo(
             "SaveRaysFile",
             validator=_validate_rayfile,
             converter=_convert_rayfile,
             linked_flag="SaveRays",
         ),
-        "save_paths": SettingInfo("SavePaths"),
-        "pathfile": SettingInfo(
+        "save_paths": _SettingInfo("SavePaths"),
+        "pathfile": _SettingInfo(
             "SavePathsFile", validator=_validate_pathfile, linked_flag="SavePaths"
         ),
-        "zrd_format": SettingInfo("ZRDFormat", converter=_convert_zrd_format),
-        "ray_filter": SettingInfo("Filter", validator=_validate_ray_filter),
+        "zrd_format": _SettingInfo("ZRDFormat", converter=_convert_zrd_format),
+        "ray_filter": _SettingInfo("Filter", validator=_validate_ray_filter),
     }
 
     def __init__(self, opsys=None):
@@ -382,6 +382,12 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
+        key : str | None
+            See :meth:`.Task.run`.
+
+        label : str | None
+            See :meth:`.Task.run`.
+
         show_progress : bool
             Whether to display a progress bar of the NSC Ray Trace progress.
 
@@ -451,7 +457,7 @@ class NscRayTraceTool(Tool):
 
         with super().temp_settings(
             lock=True,
-            **_generate_settings(
+            **filter_none_to_dict(
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,
@@ -509,6 +515,9 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
         num_cores : int | Literal["auto"]
             Number of CPU cores to use for the ray trace.
 
@@ -560,13 +569,12 @@ class NscRayTraceTool(Tool):
 
         Returns
         -------
-        values : dict[str, Any]
-            A dict of all the setting names and their corresponding values. Includes aliases
-            as keys.
+        settings : :class:`.SettingsView`
+            A view object of the underlying settings.
         """
         return super().settings(
             lock=lock,
-            **_generate_settings(
+            **filter_none_to_dict(
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,
@@ -605,6 +613,9 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
         num_cores : int | Literal["auto"]
             Number of CPU cores to use for the ray trace.
 
@@ -656,7 +667,7 @@ class NscRayTraceTool(Tool):
         """
         with super().temp_settings(
             lock=lock,
-            **_generate_settings(
+            **filter_none_to_dict(
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,

@@ -4,7 +4,7 @@ from typing import Literal
 
 from ... import Quantity
 from ...opsys import NscSystem
-from ..nscsurf import NscSurfaceSagAnalysis
+from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis
 from .base import Analyses, SystemAnalyses
 
 
@@ -59,17 +59,7 @@ class NscAnalyses(Analyses):
         opsys: NscSystem | str = None,
         obj: int = None,
         surf: int = None,
-        sampling: Literal[
-            "33x33",
-            "65x65",
-            "129x129",
-            "257x257",
-            "513x513",
-            "1025x1025",
-            "2049x2049",
-            "4097x4097",
-            "8193x8193",
-        ] = "129x129",
+        sampling: _TY_SAMPLING = "129x129",
         mode: Literal["surface", "x", "y"] = "surface",
         offset: Quantity | float = 0.0,
         width: Quantity | float = 0.0,
@@ -227,17 +217,7 @@ class NscSystemAnalyses(SystemAnalyses):
         self,
         obj: int = None,
         surf: int = None,
-        sampling: Literal[
-            "33x33",
-            "65x65",
-            "129x129",
-            "257x257",
-            "513x513",
-            "1025x1025",
-            "2049x2049",
-            "4097x4097",
-            "8193x8193",
-        ] = "129x129",
+        sampling: _TY_SAMPLING = "129x129",
         mode: Literal["surface", "x", "y"] = "surface",
         offset: Quantity | float = 0.0,
         width: Quantity | float = 0.0,
