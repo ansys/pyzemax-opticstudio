@@ -1,5 +1,6 @@
 """Generic analysis launchers and executors."""
 
+import logging
 import weakref
 
 from ...enums.analyses import AnalysisType
@@ -7,12 +8,16 @@ from ...opsys import NscSystem, SeqSystem
 from ...utilities.com import raise_if_owner_destroyed
 from ..analysis import Analysis
 
+logger = logging.getLogger(__name__)
+
 
 class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
-    @staticmethod
-    def open(analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None):
+    __specialized = (AnalysisType.FftMtf, AnalysisType.RMSField, AnalysisType.NSCSurfaceSag)
+
+    @classmethod
+    def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None):
         """Open a new analysis of the specified type.
 
         Use :meth:`.Analysis.close` to close the returned analysis object once you
@@ -54,6 +59,17 @@ class Analyses:
         analysis : :class:`.Analysis`
             The newly instantiated analysis object.
         """
+        if isinstance(analysis_type, str):
+            analysis_type = getattr(AnalysisType, analysis_type)
+        if not isinstance(analysis_type, AnalysisType):
+            raise TypeError("Expected analysis_type to be of type AnalysisType or str.")
+        if analysis_type in cls.__specialized:
+            logger.warning(
+                "A specialized Analysis class exists for %s analyses. Use the corresponding "
+                "open_ and run_ methods for this analysis for a much better experience.",
+                analysis_type.name,
+            )
+
         return Analysis(analysis_type, opsys=opsys)
 
     @classmethod

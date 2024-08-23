@@ -285,10 +285,6 @@ class RmsFieldAnalysis(Analysis):
     ):
         """Execute the RMS vs Field analysis with the specified settings.
 
-        Any settings specified here will be reset to their values prior to this method call
-        on completion. To keep setting values, use the :meth:`.RmsFieldAnalysis.settings`
-        method, or the corresponding properties of this class.
-
         Parameters
         ----------
         key : str | None

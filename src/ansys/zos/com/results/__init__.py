@@ -1,4 +1,4 @@
 """Classes and functions representing results."""
 
-from .output import make_output
+from .outputs import Output
 from .solution import Solution

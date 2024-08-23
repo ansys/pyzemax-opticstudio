@@ -5,6 +5,7 @@ import logging
 from alive_progress import alive_bar
 
 from ..enums.tools import ToolType
+from ..results.outputs.tools import ToolOutput
 from ..task import Task
 from ..utilities import com
 from ..utilities.misc import timed_op
@@ -15,14 +16,11 @@ logger = logging.getLogger(__name__)
 class Tool(Task):
     """A representation of a tool from the ZOS-API."""
 
-    def __init__(self, tool_type: ToolType | str, opsys=None):
+    def __init__(self, tool_type: ToolType, opsys=None):
         """Construct the tool."""
         super().__init__(opsys=opsys)
 
-        if isinstance(tool_type, str):
-            tool_type = getattr(ToolType, tool_type)
-        self.__tool_type = ToolType(tool_type)
-
+        self.__tool_type = tool_type
         self.__TheTool = getattr(opsys.TheSystem.Tools, f"Open{self.tool_type.name}")()
         if not self.TheTool:
             raise RuntimeError(
@@ -31,6 +29,11 @@ class Tool(Task):
             )
 
         self._initialize(self.TheTool)
+
+    @property
+    def name(self) -> str:
+        """Name of the tool."""
+        return self.tool_type.name
 
     @property
     def tool_type(self) -> ToolType:
@@ -52,36 +55,44 @@ class Tool(Task):
             self.TheTool.Close()
             self._is_open = False
 
-    def _base_run_block(self, show_progress: bool):
+    def _base_run(self, show_progress: bool, settings_cache: dict[str] = None, **kwargs):
         opsys_name = self.opsys.name
-        logger.info("Running a %s on system '%s'", self.tool_type.name, opsys_name)
-        logger.debug("With the following settings:\n%s", self.settings_view)
+        with self.temp_settings(lock=True, **kwargs):
+            logger.info("Running a %s on system '%s'", self.tool_type.name, opsys_name)
+            logger.debug("With the following settings:\n%s", self.settings_view)
 
-        if show_progress:
-            success = self.TheTool.Run()
-            if success:
-                with alive_bar(
-                    manual=True, title=f"Running {self.tool_type.name}", force_tty=True
-                ) as bar:
-                    prev_progress = 0
-                    while self.TheTool.IsRunning:
-                        progress = int(self.TheTool.Progress)
-                        if progress > prev_progress:
-                            bar(progress / 100)
-                            prev_progress = progress
-                    bar(1)
-            success = self.TheTool.Succeeded
-            self.TheTool.WaitForCompletion()
-        else:
-            dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
-            logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
+            if settings_cache:  # store any requested temp setting values
+                for key in settings_cache:
+                    settings_cache[key] = getattr(self.settings_view, key)
 
-        if not success:
-            # TODO (sjr) Add error message, need to see where to grab this from
-            raise RuntimeError(
-                f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed"
-            )
+            if show_progress:
+                success = self.TheTool.Run()
+                if success:
+                    with alive_bar(
+                        manual=True, title=f"Running {self.tool_type.name}", force_tty=True
+                    ) as bar:
+                        prev_progress = 0
+                        while self.TheTool.IsRunning:
+                            progress = int(self.TheTool.Progress)
+                            if progress > prev_progress:
+                                bar(progress / 100)
+                                prev_progress = progress
+                        bar(1)
+                success = self.TheTool.Succeeded
+                self.TheTool.WaitForCompletion()
+            else:
+                dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
+                logger.info(
+                    f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}"
+                )
 
+            if not success:
+                # TODO (sjr) Add error message, need to see where to grab this from
+                raise RuntimeError(
+                    f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed"
+                )
+
+    @Task._add_output_to_solution
     def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
         """Execute the tool, and wait for completion, using settings specified via keyword arguments.
 
@@ -93,6 +104,11 @@ class Tool(Task):
         ----------
         kwargs : Keyword Arguments
             The settings to use for this tool execution, specified as keyword arguments.
+
+        Returns
+        -------
+        output : :class:`.ToolOutput`
+            An output for the tool execution.
         """
-        with self.temp_settings(lock=True, **kwargs):
-            self._base_run_block(show_progress)
+        self._base_run(show_progress=show_progress, **kwargs)
+        return ToolOutput(self.tool_type, key=key, label=label)

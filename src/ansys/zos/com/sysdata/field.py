@@ -56,6 +56,11 @@ class Field:
         return bool(self.TheField.IsActive)
 
     @property
+    def name(self) -> str:
+        """Name of the field object."""
+        return f"F{self.number}"
+
+    @property
     def number(self) -> int:
         """Number of the field in the system explorer."""
         return int(self.TheField.FieldNumber)

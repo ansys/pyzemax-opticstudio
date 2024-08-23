@@ -6,8 +6,8 @@ from typing import Iterable
 
 from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
-from ..results.zrd import ZRDResultsReader
-from ..task import SettingsView
+from ..results.outputs.tools.zrd import ZRDResultsReader
+from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict
 from .tool import Tool
 
@@ -56,6 +56,7 @@ class RayDatabaseReaderTool(Tool):
     def ray_filter(self, value: str):
         self.settings_view.ray_filter = value
 
+    @Task._add_output_to_solution
     def run(
         self,
         key: str = None,
@@ -65,10 +66,6 @@ class RayDatabaseReaderTool(Tool):
         ray_filter: str = None,
     ):
         """Execute the ray database reader with the specified settings.
-
-        Any settings specified here will be reset to their values prior to this method call
-        on completion. To keep setting values, use the :meth:`.RayDatabaseReaderTool.settings`
-        method, or the corresponding properties of this class.
 
         Parameters
         ----------
@@ -99,12 +96,18 @@ class RayDatabaseReaderTool(Tool):
         reader : :class:`.ZRDResultsReader`
             A results object with generator-based iterator support over rays and their segments.
         """
-        kwargs = filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter)
-        with super().temp_settings(lock=True, **kwargs):
-            self._base_run_block(show_progress)
-
+        settings_cache = filter_none_to_dict(zrd_file=zrd_file)
+        self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter),
+        )
         return ZRDResultsReader(
-            self.TheTool.GetResults(), self, kwargs.get("zrd_file") or self.zrd_file
+            self.TheTool.GetResults(),
+            self,
+            settings_cache.get("zrd_file") or self.zrd_file,
+            key=key,
+            label=label,
         )
 
     def settings(

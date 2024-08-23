@@ -2,12 +2,30 @@
 
 import logging
 
-from .output import BaseOutput, MultiGridOutput, MultiSeriesOutput
+from .. import Quantity
+from .outputs import Output
 
 logger = logging.getLogger(__name__)
 
 
 class Solution:
+    """Base object storing results from multiple actions (e.g. analysis executions)."""
+
+    def __init__(self, name: str):
+        """Construct the solution."""
+        self.__name = name
+
+    @property
+    def name(self):
+        """Name of the solution."""
+        return self.__name
+
+    @name.setter
+    def name(self, value: str):
+        self.__name = str(value)
+
+
+class OutputSolution(Solution):
     """A wrapper around multiple :class:`.Output` (or output-like) objects.
 
     This provides a convenient interface through which results from several analysis
@@ -23,51 +41,190 @@ class Solution:
 
     def __init__(self, name: str):
         """Construct the solution."""
-        self.__name = name
-        self.__outputs: list[BaseOutput] = []
-        self.__aliases = {}
+        super().__init__(name)
+        self.__outputs: dict[type, list[Output]] = {}
+        self.__aliases: dict[str, Output] = {}
 
-    def __getitem__(self, key):
-        """Retrieve the :class:`.Output` object by key or index."""
+    def __getitem__(self, key: str | type[Output]):
+        """Retrieve the :class:`.Output` object by alias."""
         try:
-            return self.__aliases.get(key) or self.__outputs[int(key)]
-        except IndexError:
-            raise KeyError(f"Could not find an Output object corresponding to key / index: {key}")
+            return self.__aliases.get(key) or tuple(self.__outputs[key])
+        except KeyError:
+            raise KeyError(f"Could not find an Output object corresponding to key / type: {key}")
 
-    @property
-    def name(self):
-        """Name of the solution."""
-        return self.__name
-
-    def append(self, output: BaseOutput):
+    def append(self, output: Output):
         """Add the specified `output` object to this solution."""
-        self.__outputs.append(output)
+        typ = type(output)
+        self.__outputs.setdefault(typ, list())
+        self.__outputs[typ].append(output)
+
         if output.key:
             self.__aliases[output.key] = output
             logger.debug("Added an output (key: '%s') to solution \"%s\"", output.key, self.name)
         else:
             logger.debug('Added an output to solution "%s"', self.name)
 
-    def plot_series(self, fig=None, **kwargs):
-        """Plot all 1D type data, across all the child outputs, on a single figure."""
-        import matplotlib.pyplot as plt
-
-        if fig is None:
-            fig = plt.figure()
-
-        for out in filter(lambda x: isinstance(x, MultiSeriesOutput), self.__outputs):
-            out.plot(fig=fig, **kwargs)
-
-        plt.title(self.name)
-        return fig
-
-    def plot_grids(self, **kwargs):
-        """Plot all 2D type data, across all the child outputs, on multiple image plot figures."""
+    def plot(self):
+        """Plot all output objects which have the same type on the same figure."""
         import matplotlib.pyplot as plt
 
         figs = []
-        for out in filter(lambda x: isinstance(x, MultiGridOutput), self.__outputs):
-            figs.extend(out.plot(**kwargs))
-            plt.title(self.name)
+        for typ, outputs in self.__outputs.items():
+            if not hasattr(typ, "plot"):
+                continue
 
+            fig = plt.figure()
+            for out in outputs:
+                out.plot(fig=fig, title=False)
+
+        plt.title(self.name)
         return figs
+
+
+class ParamScanSolution(Solution):
+    """Solution from a parameter scan action."""
+
+    def __init__(
+        self, name: str, param, scan_array: Quantity, scan_results: list, delta_mode: bool
+    ):
+        """Construct the solution."""
+        from ..parameter.base import NumericParameter
+
+        if not isinstance(param, NumericParameter):
+            raise TypeError()
+
+        super().__init__(name)
+        self.__param = param
+        self.__param_name = self.param.name
+        self.__initial_pvalue = param.value
+        self.__x = scan_array
+        self.__y = scan_results
+        self.__delta_mode = delta_mode
+
+    @property
+    def initial_param_value(self) -> Quantity:
+        """The initial value of the parameter (immediately before and after scan)."""
+        return self.__initial_pvalue
+
+    @property
+    def min_x(self) -> Quantity:
+        """Smallest value of the parameter scan range."""
+        return self.x[0]
+
+    @property
+    def max_x(self) -> Quantity:
+        """Largest value of the parameter scan range."""
+        return self.x[-1]
+
+    @property
+    def num_points(self) -> int:
+        """Number of scan points."""
+        return self.__x.m.size
+
+    @property
+    def param(self):
+        """The derivative object of :class:`.NumericParameter` which was scanned."""
+        return self.__param
+
+    @property
+    def param_name(self) -> str:
+        """Name of the scanned parameter."""
+        return self.__param_name
+
+    @property
+    def was_delta_scan(self) -> bool:
+        """Whether the scan was a delta (deviation from initial value) scan type."""
+        return self.__delta_mode
+
+    @property
+    def x(self) -> Quantity:
+        """The scan array values."""
+        return self.__x
+
+    @property
+    def y(self) -> list:
+        """The results from the scan."""
+        return self.__y
+
+
+class OutputParamScanSolution(ParamScanSolution):
+    """Solution from a parameter scan action performed on an analysis object."""
+
+    def __init__(self, param, scan_arr: Quantity, outputs: list[Output], delta_mode: bool):
+        """Construct the solution."""
+        super().__init__(
+            f"{outputs[0].description} across {param.name}",
+            param=param,
+            scan_array=scan_arr,
+            scan_results=outputs,
+            delta_mode=delta_mode,
+        )
+        self.__output_type = type(outputs[0])
+
+    @property
+    def outputs(self) -> list[Output]:
+        """The output objects generated by the scan at each step."""
+        return self.y
+
+    def plot(self):
+        """Plot the results for each output produced by the parameter scan."""
+        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
+        from mpl_toolkits.axes_grid1 import make_axes_locatable
+
+        if not hasattr(self.__output_type, "_scan_solution_plot_hook"):
+            logger.error(
+                "Output class %s has no plot hook method for scan solution plotting functionality.",
+                self.__output_type.__name__,
+            )
+            return
+
+        fig = plt.figure()
+
+        # TODO (sjr) Error handling and warnings. Need to limit the number of color-maps
+        #            to get created (5 currently), and inform of this.
+        cmap_labels = getattr(
+            self.outputs[0],
+            "_labels",
+            tuple(
+                "",
+            ),
+        )
+        n_maps = len(cmap_labels)
+        if self.was_delta_scan:  # Use diverging colormaps for delta scans
+            cmap_names = ("seismic", "BrBG", "PiYG", "Spectral", "RdGy")
+        else:
+            cmap_names = ("viridis", "cividis", "plasma", "inferno", "magma")
+        cmaps = tuple(  # Construct the Colormap objects that we need
+            cm.get_cmap(cmap, self.num_points) for i, cmap in enumerate(cmap_names) if i < n_maps
+        )
+        # Get the colors themselves from these maps for each point in the scan range
+        all_colors = [tuple(cmap(i) for cmap in cmaps) for i in range(self.num_points)]
+
+        for output, colors in zip(self.outputs, all_colors):
+            output._scan_solution_plot_hook(fig, colors=colors)
+
+        ax = fig.gca()
+
+        # Make the colorbars, stacking them up on the RHS of the figure
+        norm = plt.Normalize(
+            vmin=self.min_x.m - self.initial_param_value.m if self.was_delta_scan else 0,
+            vmax=self.max_x.m - self.initial_param_value.m if self.was_delta_scan else 0,
+        )
+        divider = make_axes_locatable(ax)
+        pad = 0.1
+        pm = r"$\pm$" if self.was_delta_scan else ""
+        for cmap, label in zip(cmaps, cmap_labels):
+            cax = divider.append_axes("right", size="5%", pad=pad)
+            fig.colorbar(
+                cm.ScalarMappable(norm=norm, cmap=cmap),
+                cax=cax,
+                orientation="vertical",
+                label=f"{self.param_name} [{pm}{self.x.u:~P}] for {label}",
+            )
+            pad += 0.7
+
+        ax.set_title(self.name)
+        ax.autoscale(enable=True, tight=True)
+
+        return fig

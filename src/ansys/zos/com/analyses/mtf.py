@@ -11,11 +11,11 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
-from ..results.output import MultiSeriesOutput, SingleSeriesOutput
+from ..results.outputs.analyses.mtf import FftMtfOutput, _FftMtfMetadata
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
-from ..task import ConfigSettingsView
+from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
 from .analysis import Analysis
@@ -182,6 +182,7 @@ class FftMtfAnalysis(Analysis):
     def max_freq(self, value: Quantity | float):
         self.settings_view.max_freq = value
 
+    @Task._add_output_to_solution
     def run(
         self,
         key: str = None,
@@ -195,12 +196,8 @@ class FftMtfAnalysis(Analysis):
         show_diff_lim: bool = None,
         use_pol: bool = None,
         max_freq: Quantity | float = None,
-    ) -> MultiSeriesOutput | SingleSeriesOutput:
+    ) -> FftMtfOutput:
         """Execute the FFT-MTF analysis with the specified settings.
-
-        Any settings specified here will be reset to their values prior to this method call
-        on completion. To keep setting values, use the :meth:`.FftMtfAnalysis.settings`
-        method, or the corresponding properties of this class.
 
         Parameters
         ----------
@@ -261,15 +258,20 @@ class FftMtfAnalysis(Analysis):
 
         Returns
         -------
-        out : :class:`.MultiSeriesOutput` | :class:`.SingleSeriesOutput`
-            An object containing the results from the analysis execution. This will be of type
-            :class:`.MultiSeriesOutput` if `field` is "all" *or* if `show_diff_lim` is true,
-            otherwise it will be of type :class:`.SingleSeriesOutput`.
+        out : :class:`.FftMtfOutput`
+            An object containing the results from the analysis execution.
         """
-        return super().run(
-            key,
-            label,
+        settings_cache = {
+            "surf": None,
+            "field": None,
+            "wave": None,
+            "mtf_type": None,
+            "show_diff_lim": None,
+            "use_pol": None,
+        }
+        TheResults = self._base_run(
             show_progress=show_progress,
+            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 field=field,
@@ -281,6 +283,34 @@ class FftMtfAnalysis(Analysis):
                 max_freq=max_freq,
             ),
         )
+
+        surf: Surface = settings_cache["surf"]
+        field: Field | Literal["all"] = settings_cache["field"]
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        mtf_type: _TY_MTF_TYPE = settings_cache["mtf_type"]
+        show_diff_lim = settings_cache["show_diff_lim"]
+        use_pol = settings_cache["use_pol"]
+
+        if field == "all":
+            fields = tuple(self.opsys.system_data.fields)
+        else:
+            fields = (field,)
+
+        if wave == "all":
+            waves = tuple(self.opsys.system_data.wavelengths)
+        else:
+            waves = (wave,)
+
+        meta = _FftMtfMetadata(
+            surf_name=surf.name,
+            fields=fields,
+            waves=waves,
+            mtf_type=mtf_type,
+            includes_diff_lim=show_diff_lim,
+            used_pol=use_pol,
+            mtf_units=self.opsys.system_data.units.mtf_units,
+        )
+        return FftMtfOutput(TheResults, meta, key=key, label=label)
 
     def settings(
         self,

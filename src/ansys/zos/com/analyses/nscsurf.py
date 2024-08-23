@@ -396,10 +396,6 @@ class NscSurfaceSagAnalysis(Analysis):
     ):
         """Execute the NSC Surface Sag analysis with the specified settings.
 
-        Any settings specified here will be reset to their values prior to this method call
-        on completion. To keep setting values, use the :meth:`.NscSurfaceSagAnalysis.settings`
-        method, or the corresponding properties of this class.
-
         Parameters
         ----------
         key : str | None

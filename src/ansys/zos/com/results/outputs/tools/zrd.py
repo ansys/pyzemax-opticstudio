@@ -9,11 +9,13 @@ import weakref
 
 import numpy as np
 
-from .. import Quantity, Unit
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.refs import get_owning_opsys
-from ..utilities.units import get_lens_units, lens_quantity, to_quantity
-from ..utilities.zrd import StructuredZRDRayData, StructuredZRDSegmentData
+from .... import Quantity, Unit
+from ....enums.tools import ToolType
+from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ....utilities.refs import get_owning_opsys
+from ....utilities.units import get_lens_units, lens_quantity, to_quantity
+from ....utilities.zrd import StructuredZRDRayData, StructuredZRDSegmentData
+from .generic import ToolOutput
 
 logger = logging.getLogger(__name__)
 
@@ -268,11 +270,12 @@ class ZRDRay:
         )
 
 
-class ZRDResultsReader:
+class ZRDResultsReader(ToolOutput):
     """A results object from execution of :meth:`.RayDatabaseReaderTool.run`."""
 
-    def __init__(self, TheResults, owner, zrd_file: Path):
+    def __init__(self, TheResults, owner, zrd_file: Path, key: str = None, label: str = None):
         """Construct from the underlying results object."""
+        super().__init__(ToolType.RayDatabaseReader, key=key, label=label)
         self.__TheResults = TheResults
         self.__zrd_file = zrd_file
         self.__num_rays_read: int = 0

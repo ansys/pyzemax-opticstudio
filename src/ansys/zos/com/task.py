@@ -10,6 +10,8 @@ import weakref
 
 from ._setting_info import _SettingInfo
 from .opsys import OpticalSystem
+from .results import Output
+from .results.solution import OutputSolution
 from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
@@ -50,7 +52,7 @@ class SettingsView:
             raise AttributeError(f"No setting named '{name}' exists!")
 
         value = getattr(task._TheSettingsInterface, com_name)
-        # Check if it's a .NET Enum
+        # Convert .NET Enum objects into strings of their name
         if COMTypeMethod := getattr(value, "GetType", None):
             if getattr(COMTypeMethod(), "IsEnum", False):
                 value = str(value)
@@ -493,6 +495,8 @@ class Task(abc.ABC):
         self._TheSettingsInterface = None
         self.__settings_view: SettingsView | ConfigSettingsView = None
 
+        self.__solution: OutputSolution = None
+
         self._is_open = False
 
     def _initialize(self, TheSettingsInterface, support_cfg_files=False):
@@ -518,6 +522,12 @@ class Task(abc.ABC):
         return self._is_open
 
     @property
+    @abc.abstractmethod
+    def name(self) -> str:
+        """Name of the task."""
+        pass
+
+    @property
     @com.raise_if_owner_destroyed("system", "analysis or tool")
     def opsys(self):
         """The :class:`.OpticalSystem` associated with this task."""
@@ -528,14 +538,74 @@ class Task(abc.ABC):
         """A readable and writable view of the settings for this task."""
         return self.__settings_view
 
+    @property
+    def solution(self) -> OutputSolution | None:
+        """The :class:`.Solution` object associated with the task.
+
+        If not ``None``, then any calls to :meth:`.Task.run` on this task
+        will result in the returned output being appended to the solution.
+        """
+        return self.__solution
+
+    @staticmethod
+    def _add_output_to_solution(method):
+        def wrapper(task: Task, *args, **kwargs):
+            result = method(task, *args, **kwargs)
+            if task.solution:
+                task.solution.append(result)
+
+            return result
+
+        return wrapper
+
     @abc.abstractmethod
     def close(self):
         """Close the underlying resource."""
         pass
 
     @abc.abstractmethod
-    def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
-        """Execute the task, using optional settings specified via keyword arguments."""
+    def run(
+        self, key: str = None, label: str = None, show_progress: bool = False, **kwargs
+    ) -> Output:
+        """Execute the task, using optional settings specified via keyword arguments.
+
+        .. note::
+
+            Any setting specified here will be reset to their values prior to this method call
+            on completion. To keep setting values, use the :meth:`.Task.settings` method, or
+            set corresponding attributes of the :attr:`.Task.settings_view`.
+
+        Parameters
+        ----------
+        key : str | None
+            An optional key to assign to the returned :class:`.Output` object. This can be used
+            to look-up the output if it is being stored in a :class:`.Solution` instance.
+
+            If not specified, but `label` is, then `key` will get automatically set to `label`.
+
+            Default: None
+
+        label : str | None
+            An optional label to assign to the returned :class:`.Output` object. This label may
+            be used in the automated plotting routines.
+
+            If not specified, but `key` is, then `label` will get automatically set to `key`.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the task progress (if supported).
+
+            Default: False
+
+        kwargs : Keyword Arguments
+            The names and values of the settings to temporarily set for the run.
+
+        Returns
+        -------
+        out : :class:`.Output`
+            A derivative of the base :class:`.Output` object, holding results data (if any).
+        """
         pass
 
     def settings(self, lock: bool | str | Iterable[str] = False, **kwargs):
@@ -585,6 +655,40 @@ class Task(abc.ABC):
         """
         with self.settings_view.temp(lock=lock, **kwargs):
             yield self.settings_view
+
+    def use_solution(self, solution: OutputSolution = None, name: str = None):
+        """Tells the task to store any outputs in the specified :class:`.Solution` instance.
+
+        If no object is specified then a new :class:`.Solution` instance is created.
+
+        Parameters
+        ----------
+        solution : :class:`.Solution`
+            A solution object handle to use in this task. If not specified, a new
+            solution instance is created and returned.
+
+        Returns
+        -------
+        soln : :class:`.Solution`
+            The solution object to be used by this task.
+        """
+        if solution is None:
+            solution = OutputSolution(name or self.name)
+        else:
+            if name is not None:
+                warnings.warn(
+                    "Ignoring 'name' arg passed to use_solution as this is only used "
+                    "if no 'solution' object is passed to this method."
+                )
+
+        if self.solution:
+            logger.warn("Replacing the existing solution object handle kept by the analysis.")
+
+        self.__solution = solution
+        logger.debug(
+            "Associated solution '%s' with the analysis '%s'.", self.solution.name, self.name
+        )
+        return self.solution
 
 
 def _get_lock_names(lock, named_settings):

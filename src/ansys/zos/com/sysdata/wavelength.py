@@ -48,6 +48,11 @@ class Wavelength:
         return bool(self.TheWavelength.IsPrimary)
 
     @property
+    def name(self) -> str:
+        """Name of the wavelength object."""
+        return f"W{self.number}"
+
+    @property
     def number(self) -> int:
         """Number of the wavelength in the system explorer."""
         return int(self.TheWavelength.WavelengthNumber)

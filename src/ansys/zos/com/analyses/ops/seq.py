@@ -126,10 +126,8 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.MultiSeriesOutput` | :class:`.SingleSeriesOutput`
-            An object containing the results from the analysis execution. This will be of type
-            :class:`.MultiSeriesOutput` if `field` is "all" *or* if `show_diff_lim` is true,
-            otherwise it will be of type :class:`.SingleSeriesOutput`.
+        out : :class:`.FftMtfOutput`
+            An object containing the results from the analysis execution.
         """
         with cls.open_fft_mtf(opsys) as an:
             return an.run(
@@ -287,10 +285,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.MultiSeriesOutput` | :class:`.SingleSeriesOutput`
-            An object containing the results from the analysis execution. This will be of type
-            :class:`.MultiSeriesOutput` if `field` is "all" *or* if `show_diff_lim` is true,
-            otherwise it will be of type :class:`.SingleSeriesOutput`.
+        out : :class:`.FftMtfOutput`
+            An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_fft_mtf(
             self.opsys,

@@ -5,137 +5,21 @@ import logging
 import os
 from pathlib import Path
 from typing import Iterable, Literal
-import weakref
 
 from .._setting_info import _SettingInfo, _validate_num_cores
 from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
-from ..task import SettingsView
+from ..results.outputs.tools.nsc_ray_trace import (
+    NscRayTraceOutput,
+    NscRayTraceSourceOutput,
+    NscRayTraceZRDOutput,
+)
+from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict, has_path
 from .arghelpers import SourceFileOption, ZRDFileOption
 from .tool import Tool
 
 logger = logging.getLogger(__name__)
-
-
-# TODO (sjr) Probably will move this stuff to results sub-package
-class NscRayTraceOutput:
-    """Results from the execution of :meth:`.NscRayTraceTool.run`."""
-
-    def __init__(self, opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh):
-        """Construct the output."""
-        # TODO (sjr) Change these to Quantity in units of the system Source Units
-        self.__total_ray_energy = float(total_ray_energy)
-        self.__dead_ray_errors = float(dead_ray_errors)
-        self.__dead_ray_thresh = float(dead_ray_thresh)
-
-        self._opsys = weakref.ref(opsys)
-
-    @property
-    def lost_energy(self):
-        """Lost energy from terminated rays."""
-        return self.__dead_ray_errors
-
-    @property
-    def lost_thresh(self):
-        """Threshold for terminated ray energy."""
-        return self.__dead_ray_thresh
-
-    @property
-    def total_energy(self):
-        """Total energy of all traced rays."""
-        return self.__total_ray_energy
-
-
-class NscRayTraceZRDOutput(NscRayTraceOutput):
-    """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a ZRD file."""
-
-    def __init__(self, opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh, zrd_file: Path):
-        """Construct the output."""
-        super().__init__(opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh)
-        self.__zrd_file = zrd_file
-
-    @property
-    def zrd_file(self) -> Path:
-        """The path of the generated ZRD file."""
-        return self.__zrd_file
-
-    @contextmanager
-    def open_zrd(self, show_progress: bool = False):
-        """Read the :attr:`.NscRayTraceZRDOutput.zrd_file` in a context-managed block.
-
-        This is a convenience method which will automatically open, and manage, a new
-        :class:`.RayDatabaseReaderTool`, set its :attr:`.RayDatabaseReaderTool.zrd_file`
-        setting to the ZRD file associated with this object, then yield the return of
-        :meth:`RayDatabaseReaderTool.run`.
-
-        As such, one can then read the rays from a generated ZRD file with this simple
-        pattern:
-
-        .. code:: python
-
-            # Run a NSC Ray Trace, producing a ZRD file with default name, then
-            # read rays from this file using the open_zrd method of this class
-            with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_file:
-                for ray in zrd_file: # iterate over generator of all rays
-                    for seg in ray:  # iterate over generator of each segment
-                        print(seg)
-
-        Parameters
-        ----------
-        show_progress : bool
-            Whether to display a progress bar of the ray database reader tool progress.
-
-            Default: False
-        """
-        from .. import _SESSION
-
-        with _SESSION.zos.tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
-            zrd_reader.zrd_file = self.zrd_file
-
-            yield zrd_reader.run(show_progress=show_progress)
-
-    def read_all_rays(self, show_progress: bool = False):
-        """Read all the rays from the :attr:`.NscRayTraceZRDOutput.zrd_file`.
-
-        .. warning::
-
-            This will attempt to read *all* the rays into memory at once. If the ZRD file is very
-            large then this may fail or result in a degradation in system performance.
-
-            Consider using :meth:`.ZRDResultsReader.read` instead for very large files, where you
-            can specify the number of rays or amount of memory to read per call to this method.
-
-        Parameters
-        ----------
-        show_progress : bool
-            Whether to display a progress bar of the ray database reader tool progress.
-
-            Default: False
-
-        Returns
-        -------
-        data : :class:`.StructuredZRDRayData`
-            An object containing all of the ray data.
-        """
-        with self.open_zrd(show_progress) as zrd_file:
-            return zrd_file.read_all()
-
-
-class NscRayTraceSourceOutput(NscRayTraceOutput):
-    """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a "source" file."""
-
-    def __init__(
-        self, opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh, source_file: Path
-    ):
-        """Construct the output."""
-        super().__init__(opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh)
-        self.__source_file = source_file
-
-    @property
-    def source_file(self) -> Path:
-        """The path of the generated source file."""
-        return self.__source_file
 
 
 def _validate_splitrays(value, _, sview: SettingsView):
@@ -357,6 +241,7 @@ class NscRayTraceTool(Tool):
         """Clear any previously set random seed, so that each new ray trace uses new seed value."""
         self.TheTool.ResetRandomSeed()
 
+    @Task._add_output_to_solution
     def run(
         self,
         key: str = None,
@@ -375,10 +260,6 @@ class NscRayTraceTool(Tool):
         ray_filter: str = None,
     ):
         """Execute the NSC Ray Trace with the specified settings.
-
-        Any settings specified here will be reset to their values prior to this method call
-        on completion. To keep setting values, use the :meth:`.NscRayTraceTool.settings`
-        method, or the corresponding properties of this class.
 
         Parameters
         ----------
@@ -452,11 +333,15 @@ class NscRayTraceTool(Tool):
         out : :class:`NscRayTraceOutput` | :class:`NscRayTraceZRDOutput` | :class:`NscRayTraceSourceOutput`
             Output object containing information about the ray trace.
         """
+        from .. import _SESSION
+
         if clear_detectors:
             self.clear_detectors()
 
-        with super().temp_settings(
-            lock=True,
+        settings_cache = filter_none_to_dict(save_rays=False, rayfile=rayfile)
+        self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
             **filter_none_to_dict(
                 num_cores=num_cores,
                 use_pol=use_pol,
@@ -467,36 +352,58 @@ class NscRayTraceTool(Tool):
                 pathfile=pathfile,
                 ray_filter=ray_filter,
             ),
-        ):
-            saving_rays = self.is_save_rays_on
-            rayfile = self.rayfile
-            self._base_run_block(show_progress)
-
+        )
+        saving_rays: bool = settings_cache.get("save_rays", False)
         if not saving_rays:
             return NscRayTraceOutput(
                 self.opsys,
                 self.TheTool.GetTotalRayEnergy(),
                 self.TheTool.DeadRayErrors,
                 self.TheTool.DeadRayThreshold,
+                key=key,
+                label=label,
             )
 
+        rayfile: ZRDFileOption | SourceFileOption = settings_cache.get("rayfile")
         if isinstance(rayfile, ZRDFileOption):
+            zrd_file = self.opsys.filepath.parent / rayfile.filename
+            if zrd_file.is_file():
+                logger.info("ZRD file successfully written to: %s", zrd_file)
+            else:
+                logger.error("Ray trace completed, but a ZRD file was not written to: %s", zrd_file)
             return NscRayTraceZRDOutput(
                 self.opsys,
                 self.TheTool.GetTotalRayEnergy(),
                 self.TheTool.DeadRayErrors,
                 self.TheTool.DeadRayThreshold,
-                self.opsys.filepath.parent / rayfile.filename,
+                zrd_file=zrd_file,
+                key=key,
+                label=label,
             )
 
-        # TODO (sjr) File will get put into "<objects>/Sources/Source Files" in this case, so
-        #            need to grab that path somehow and pre-pend it to rayfile.name like above
+        if proj_dir := self.opsys.project_directory:
+            source_files_path = proj_dir / "Objects/Sources/Source Files"
+        else:
+            source_files_path = (
+                Path(_SESSION.zos.TheApplication.ObjectsDir) / "Sources/Source Files"
+            )
+        filename = rayfile.filename
+        filename = filename.removeprefix(f"{SourceFileOption.extract_object_num(filename)}-")
+        source_file = source_files_path / filename
+        if source_file.is_file():
+            logger.info("Source file successfully written to: %s", source_file)
+        else:
+            logger.error(
+                "Ray trace completed, but a source file was not written to: %s", source_file
+            )
         return NscRayTraceSourceOutput(
             self.opsys,
             self.TheTool.GetTotalRayEnergy(),
             self.TheTool.DeadRayErrors,
             self.TheTool.DeadRayThreshold,
-            rayfile.filename,
+            source_file=source_file,
+            key=key,
+            label=label,
         )
 
     def settings(

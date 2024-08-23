@@ -1,13 +1,10 @@
 """Classes wrapping data containers of the underlying ZOS-API."""
 
 import logging
-import numbers
-import weakref
 
 import numpy as np
 
-from ..utilities.com import raise_if_disconnected
-from ..utilities.misc import is_iterable
+from ....utilities.com import raise_if_disconnected
 
 logger = logging.getLogger(__name__)
 
@@ -24,17 +21,16 @@ class DataSeries:
     column vector, if the analysis which produced this object only generates a single 1D array of results.
     """
 
-    def __init__(self, TheSeries, output):
+    def __init__(self, TheSeries, description: str):
         """Construct the series."""
         self.__TheSeries = TheSeries
         self.__xdata = np.array(self.TheSeries.XData.Data)
         self.__ydata = np.array(self.TheSeries.YData.Data)
         self.__num_series = int(self.TheSeries.NumSeries)
         self.__xlabel = str(self.TheSeries.XLabel)
-        self.__ylabel = str(output.TheResults.MetaData.FeatureDescription)
+        self.__ylabel = description
         self.__name = str(self.TheSeries.Description)
         self.__series_labels = tuple(str(label) for label in self.TheSeries.SeriesLabels)
-        self.__output_ref = weakref.ref(output)
 
     def __getitem__(self, key: str | int):
         """Retrieve the data column by named key or index.
@@ -46,13 +42,7 @@ class DataSeries:
             or the direct integer index of the column.
         """
         if isinstance(key, str):
-            if output := self.__output_ref():
-                if col_metadata := output.column_metadata.get(key):
-                    key = col_metadata.index
-                else:
-                    raise KeyError()
-            else:
-                raise RuntimeError()
+            pass
 
         key = int(key)
         if key >= self.num_series:
@@ -81,10 +71,7 @@ class DataSeries:
         These can be used to query this DataSeries object like a dict, i.e. get the column data
         corresponding to the name of a column.
         """
-        if output := self.__output_ref():
-            return tuple(output.column_metadata.keys())
-
-        return tuple()
+        return self.series_labels
 
     @property
     def name(self):
@@ -124,8 +111,6 @@ class DataSeries:
     def plot(
         self,
         fig=None,
-        autofilter=True,
-        ignore=None,
         show_title: bool | str = True,
         tight_autoscale=True,
         grid_alpha=0.5,
@@ -136,17 +121,6 @@ class DataSeries:
         ----------
         fig : :class:`matplotlib.Figure`, default = None
             An optional existing figure handle to use for plotting.
-
-        autofilter : bool, default = True
-            Whether to use the column metadata for the series to filter out any columns, order
-            the columns as appropriate, and use different axes when necessary. Defaults to True.
-            Switch this off to simply plot all the data that the series contains on a single
-            axis of the figure (not recommended).
-
-        ignore : Sequence[int | str], default = None
-            An optional sequence of ints and / or strings (can be mixed) denoting which
-            columns to avoid plotting. Any strings should correspond to the exact column
-            name aliases as per :attr:`.DataSeries.keys`.
 
         show_title : bool | str, default = True
             Show the title as :attr:`.DataSeries.name` if true. Can also set this to a string
@@ -168,85 +142,13 @@ class DataSeries:
         """
         import matplotlib.pyplot as plt
 
-        from .output import MultiSeriesOutput
-
-        output: MultiSeriesOutput = self.__output_ref()
-        if output is None:
-            raise RuntimeError()
-
-        metadata_map = output.column_metadata
-
-        if not ignore:
-            ignore = ()
-        if not is_iterable(ignore):
-            ignore = (ignore,)
-
-        convert_to_index = lambda x: (
-            int(x)
-            if isinstance(x, numbers.Integral)
-            else (metadata_map[xs].index if (xs := str(x)) in metadata_map else xs)
-        )
-        # TODO (sjr) This silently ignores any strings in ignore which are invalid, add
-        #            prior step to notify of these
-        ignore = tuple(
-            filter(lambda x: not isinstance(x, str), (convert_to_index(x) for x in ignore))
-        )
-
-        # Let's make sure the primary column (if there is one) is the first trace to be plotted
-        column_metadata = sorted(
-            (
-                cm
-                for cm in metadata_map.values()
-                if cm.index not in ignore and (not cm.autoplot_ignore if autofilter else True)
-            ),
-            key=lambda cm: (-cm.primary, cm.index),
-        )
-
-        naxes = 1 + (max(cm.autoplot_yaxis for cm in column_metadata) if column_metadata else 0)
-        if naxes > 2:  # TODO (sjr) Need to plot on sub-plots if this is the case
-            raise NotImplementedError()
-
         if fig is None:
             fig = plt.figure()
 
-        def _make_label(ylabel, idx):
-            label = ""
-            if output.label:
-                label += output.label + " ("
-            if ylabel:
-                label += ylabel
-            else:
-                label += self.series_labels[idx]
-            if output.label:
-                label += ")"
-            return label
-
-        # TODO (sjr) Need to implement some smart way of applying colors and styles to the lines
-        #            plotted below. Probably need to do add some stuff to metadata map for this.
-
         x = self.x
-        if column_metadata:
-            for cm in filter(lambda cm_: cm_.autoplot_yaxis == 0, column_metadata):
-                y = self.y[:, cm.index]
-                plt.plot(x, y, label=_make_label(cm.label, cm.index))
-
-            if naxes > 1:
-                ax1 = plt.gca()
-                ax2 = plt.twinx()
-
-                for cm in filter(lambda cm_: cm_.autoplot_yaxis == 1, column_metadata):
-                    y = self.y[:, cm.index]
-                    ax2.plot(x, y, label=_make_label(cm.label, cm.index))
-
-                plt.sca(ax1)
-        else:
-            logger.warn(
-                "No column metadata are defined yet for analyses of type %s, defaulting to dumb plotting",
-                output.analysis_type.name,
-            )
-            for i in range(self.num_series):
-                y = self.y[:, i]
-                plt.plot(x, y, label=_make_label(None, i))
+        for i in range(self.num_series):
+            y = self.y[:, i]
+            plt.plot(x, y, label=self.series_labels[i])
 
         plt.xlabel(self.xlabel)
         plt.ylabel(self.ylabel)
@@ -266,7 +168,7 @@ class DataSeries:
 class DataGrid:
     """Data container for grid results."""
 
-    def __init__(self, TheGrid, output):
+    def __init__(self, TheGrid, description: str):
         """Construct the grid."""
         self.__TheGrid = TheGrid
         self.__values = np.array(self.TheGrid.Values)
@@ -282,9 +184,8 @@ class DataGrid:
 
         self.__xlabel = str(self.TheGrid.XLabel)
         self.__ylabel = str(self.TheGrid.YLabel)
-        self.__zlabel = str(output.TheResults.MetaData.FeatureDescription)
+        self.__zlabel = description
         self.__name = str(self.TheGrid.Description)
-        self.__output_ref = weakref.ref(output)
 
     @property
     @raise_if_disconnected
@@ -414,8 +315,5 @@ class DataGrid:
 
         plt.xlabel(self.xlabel)
         plt.ylabel(self.ylabel)
-        if output := self.__output_ref():
-            if output.label:
-                plt.title(output.label)
 
         return fig

@@ -171,6 +171,12 @@ class OpticalSystem(abc.ABC):
         return self.system_data.wavelengths.primary
 
     @property
+    def project_directory(self) -> Path | None:
+        """The project directory if the system is in project directory mode, otherwise None."""
+        if self.TheSystem.IsProjectDirectory:
+            return self.filepath.parent
+
+    @property
     @abc.abstractmethod
     def system_data(self) -> SeqSystemData | NscSystemData:
         """Get the wrapped system explorer data."""

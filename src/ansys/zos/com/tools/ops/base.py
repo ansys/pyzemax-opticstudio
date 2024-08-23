@@ -1,5 +1,6 @@
 """Generic tools launchers and executors."""
 
+import logging
 import weakref
 
 from ...enums.tools import ToolType
@@ -7,12 +8,16 @@ from ...opsys import NscSystem, SeqSystem
 from ...utilities.com import raise_if_owner_destroyed
 from ..tool import Tool
 
+logger = logging.getLogger(__name__)
+
 
 class Tools:
     """An interface through which to open and run tools on any open optical system."""
 
-    @staticmethod
-    def open(tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str = None):
+    __specialized = (ToolType.NSCRayTrace, ToolType.RayDatabaseReader)
+
+    @classmethod
+    def open(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str = None):
         """Open a new tool of the specified type.
 
         Use :meth:`.Tool.close` to close the returned tool object once you
@@ -54,6 +59,17 @@ class Tools:
         tool : :class:`.Tool`
             The newly instantiated tool object.
         """
+        if isinstance(tool_type, str):
+            tool_type = getattr(ToolType, tool_type)
+        if not isinstance(tool_type, ToolType):
+            raise TypeError("Expected tool_type to be of type ToolType or str.")
+        if tool_type in cls.__specialized:
+            logger.warning(
+                "A specialized Tool class exists for %s tools. Use the corresponding "
+                "open_ and run_ methods for this tool for a much better experience.",
+                tool_type.name,
+            )
+
         return Tool(tool_type, opsys=opsys)
 
     @classmethod
