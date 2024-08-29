@@ -41,18 +41,21 @@ class MultiSeriesOutput(AnalysisOutput):
     def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
         """Construct the output."""
         super().__init__(TheResults, analysis_type, key, label)
-        self.__series = tuple(DataSeries(series, self) for series in self.TheResults.DataSeries)
+        self.__series = tuple(
+            DataSeries(series, str(self.TheResults.MetaData.FeatureDescription))
+            for series in self.TheResults.DataSeries
+        )
 
     @property
-    def series(self) -> tuple[DataSeries]:
+    def all_series(self) -> tuple[DataSeries]:
         """A tuple consisting of all :class:`.DataSeries` objects produced from the results."""
         return self.__series
 
     def get(self, index: int) -> DataSeries:
         """Get the :class:`.DataSeries` for the given `index`."""
-        return self.series[index]
+        return self.all_series[index]
 
-    def plot(self, fig=None, **kwargs):
+    def plot(self, fig=None, title: str | bool = None, **kwargs):
         """Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
 
         Parameters
@@ -75,11 +78,8 @@ class MultiSeriesOutput(AnalysisOutput):
         if fig is None:
             fig = plt.figure()
 
-        if isinstance(self.series, DataSeries):
-            self.series.plot(fig, show_title=False, **kwargs)
-        else:
-            for series in self.series:
-                series.plot(fig, show_title=False, **kwargs)
+        for series in self.all_series:
+            series.plot(fig, title=title, append_label=self.label, **kwargs)
 
         return fig
 
@@ -94,7 +94,7 @@ class SingleSeriesOutput(MultiSeriesOutput):
     @property
     def series(self) -> DataSeries:
         """The :class:`.DataSeries` object produced from the results."""
-        return super().series[0]
+        return self.all_series[0]
 
     def get(self, *_) -> DataSeries:
         """Get the :class:`.DataSeries`."""
@@ -107,16 +107,19 @@ class MultiGridOutput(AnalysisOutput):
     def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
         """Construct the output."""
         super().__init__(TheResults, analysis_type, key, label)
-        self.__grids = tuple(DataGrid(series, self) for series in self.TheResults.DataGrids)
+        self.__grids = tuple(
+            DataGrid(grid, str(self.TheResults.MetaData.FeatureDescription))
+            for grid in self.TheResults.DataGrids
+        )
 
     @property
-    def grids(self) -> tuple[DataGrid]:
+    def all_grids(self) -> tuple[DataGrid]:
         """A tuple consisting of all :class:`.DataSeries` objects produced from the results."""
         return self.__grids
 
     def get(self, index: int) -> DataGrid:
         """Get the :class:`.DataGrid` for the given `index`."""
-        return self.grids[index]
+        return self.all_grids[index]
 
     def plot(self, **kwargs):
         """Automated plotting for all data-grids, i.e. all entries in :attr:`.MultiGridOutput.grids`.
@@ -132,8 +135,15 @@ class MultiGridOutput(AnalysisOutput):
             The figure handles on which the plotting took place.
         """
         figs = []
-        for grid in self.grids:
-            figs.append(grid.plot(**kwargs))
+        if "title" in kwargs:
+            del kwargs["title"]
+
+        for grid in self.all_grids:
+            if self.label:
+                title = f"{grid.name} ({self.label})"
+            else:
+                title = grid.name
+            figs.append(grid.plot(title=title, **kwargs))
 
         return figs
 
@@ -148,7 +158,7 @@ class SingleGridOutput(MultiGridOutput):
     @property
     def grid(self) -> DataGrid:
         """The :class:`.DataSeries` object produced from the results."""
-        return super().grids[0]
+        return self.all_grids[0]
 
     def get(self, *_) -> DataGrid:
         """Get the :class:`.DataGrid`."""

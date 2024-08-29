@@ -11,7 +11,7 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
-from ..results.outputs.analyses.mtf import FftMtfOutput, _FftMtfMetadata
+from ..results.outputs.analyses.mtf import FftMtfOutput, _FftMtfExecMetadata
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
@@ -301,7 +301,7 @@ class FftMtfAnalysis(Analysis):
         else:
             waves = (wave,)
 
-        meta = _FftMtfMetadata(
+        meta = _FftMtfExecMetadata(
             surf_name=surf.name,
             fields=fields,
             waves=waves,

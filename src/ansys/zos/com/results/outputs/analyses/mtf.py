@@ -12,7 +12,7 @@ from .generic import AnalysisOutput
 
 
 @dataclass(frozen=True)
-class _FftMtfMetadata:
+class _FftMtfExecMetadata:
     surf_name: str
     fields: tuple[Field]
     waves: tuple[Wavelength]
@@ -28,7 +28,9 @@ class FftMtfOutput(AnalysisOutput):
     __xlabel = "Spatial frequency"
     __ylabel = "Modulus of the OTF"
 
-    def __init__(self, TheResults, metadata: _FftMtfMetadata, key: str = None, label: str = None):
+    def __init__(
+        self, TheResults, metadata: _FftMtfExecMetadata, key: str = None, label: str = None
+    ):
         """Construct the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.FftMtf, key=key, label=label)
         self.__metadata = metadata
@@ -78,6 +80,11 @@ class FftMtfOutput(AnalysisOutput):
         if key.casefold() == "diff_lim":
             return y["diff_lim_tan"], y["diff_lim_sag"]
 
+        if key.casefold() == "tan":
+            return self.tan
+        if key.casefold() == "sag":
+            return self.sag
+
         raise ValueError()
 
     @property
@@ -87,6 +94,28 @@ class FftMtfOutput(AnalysisOutput):
         return (
             f"{'Poly' if is_poly else 'Mono'}chromatic MTF at Surface: {self.__metadata.surf_name}"
         )
+
+    # TODO (sjr) Might be better for sag, tan properties to return structured numpy
+    #            array instead of dict? Could also make these return just a normal
+    #            numpy array directly if this output is for just one field.
+
+    @property
+    def sag(self):
+        """A dict mapping field names to sagittal MTF data."""
+        return {
+            name.split("_sag")[0]: self.__y[name]
+            for name in self.__y.dtype.names
+            if name.endswith("_sag")
+        }
+
+    @property
+    def tan(self):
+        """A dict mapping field names to tangential MTF data."""
+        return {
+            name.split("_tan")[0]: self.__y[name]
+            for name in self.__y.dtype.names
+            if name.endswith("_tan")
+        }
 
     @property
     def x(self):
@@ -177,9 +206,9 @@ class FftMtfOutput(AnalysisOutput):
         is_poly = len(self.__metadata.waves) > 1
         if title is None or title == True:
             title = f"""{"Poly" if is_poly else "Mono"}chromatic FFT-MTF at Surface: {self.__metadata.surf_name}
-Response Type: {self.__metadata.mtf_type}
+Response Type: {self.__metadata.mtf_type.capitalize()}
 Wavelengths: {", ".join(f"{wave.value:.3f~P}" for wave in self.__metadata.waves)}
-Polarization: {"enabled" if self.__metadata.used_pol else "disabled"}"""
+Polarization: {"on" if self.__metadata.used_pol else "off"}"""
         if title:
             ax.set_title(title)
 

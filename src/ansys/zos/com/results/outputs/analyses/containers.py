@@ -1,10 +1,12 @@
 """Classes wrapping data containers of the underlying ZOS-API."""
 
 import logging
+from typing import Iterable
 
 import numpy as np
 
 from ....utilities.com import raise_if_disconnected
+from ....utilities.misc import is_iterable
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +113,9 @@ class DataSeries:
     def plot(
         self,
         fig=None,
-        show_title: bool | str = True,
+        title: str | bool = True,
+        only_columns: Iterable[int] = None,
+        append_label: str = None,
         tight_autoscale=True,
         grid_alpha=0.5,
     ):
@@ -119,19 +123,22 @@ class DataSeries:
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure`, default = None
+        fig : :class:`matplotlib.Figure`
             An optional existing figure handle to use for plotting.
 
-        show_title : bool | str, default = True
+        title : str | bool
             Show the title as :attr:`.DataSeries.name` if true. Can also set this to a string
             to use a custom title instead. Set this to false to omit the title.
 
-        tight_autoscale : bool, default = True
-            Passed to the ``tight`` argument of :meth:`matplotlib.axes.Axes.autoscale`. Defaults
-            to True such that the margins are set to zero when applying limits scaling.
+        tight_autoscale : bool
+            Passed to the ``tight`` argument of :meth:`matplotlib.axes.Axes.autoscale`.
 
-        grid_alpha : float, default = 0.5
-            Alpha value of the grid (0 = fully transparent, 1 = opaque). Defaults to 0.5.
+            Default: True
+
+        grid_alpha : float
+            Alpha value of the grid (0 = fully transparent, 1 = opaque).
+
+            Default: 0.5
 
         Returns
         -------
@@ -145,18 +152,28 @@ class DataSeries:
         if fig is None:
             fig = plt.figure()
 
+        if only_columns is None:
+            only_columns = range(self.num_series)
+        if not is_iterable(only_columns):
+            only_columns = (only_columns,)
+
+        if not append_label:
+            append_label = ""
+        else:
+            append_label = f" ({append_label})"
+
         x = self.x
         for i in range(self.num_series):
-            y = self.y[:, i]
-            plt.plot(x, y, label=self.series_labels[i])
+            if i in only_columns:
+                y = self.y[:, i]
+                plt.plot(x, y, label=self.series_labels[i] + append_label)
 
         plt.xlabel(self.xlabel)
         plt.ylabel(self.ylabel)
-        if show_title:
-            if isinstance(show_title, str):
-                plt.title(show_title)
-            else:
-                plt.title(self.name)
+        if title is None or title == True:
+            plt.title(self.name)
+        elif title:
+            plt.title(str(title))
 
         plt.grid(which="both", axis="both", alpha=grid_alpha)
         plt.legend()
@@ -284,7 +301,7 @@ class DataGrid:
         """The results as a 2D :class:`numpy.ndarray`."""
         return self.__values
 
-    def plot(self, fig=None, norm=None, cmap=None):
+    def plot(self, fig=None, title: str | bool = None, norm=None, cmap=None):
         """Automated plotting of the data grid.
 
         Parameters
@@ -315,5 +332,10 @@ class DataGrid:
 
         plt.xlabel(self.xlabel)
         plt.ylabel(self.ylabel)
+
+        if title is None or title == True:
+            plt.title(self.name)
+        elif title:
+            plt.title(str(title))
 
         return fig

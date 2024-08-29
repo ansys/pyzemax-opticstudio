@@ -38,7 +38,7 @@ class NscAnalyses(Analyses):
                 nsc_sag_an.settings(obj=2, face=1, sampling="513x513")
 
                 # make a Solution object to store analysis results in
-                soln = nsc_sag_an.use_solution(name="Sag Removal Types")
+                soln = nsc_sag_an.attach_solution(name="Sag Removal Types")
 
                 # run the analysis, removing base RoC from sag data; label output as "Base Radius"
                 nsc_sag_an.run("Base Radius", remove="base")

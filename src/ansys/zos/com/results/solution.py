@@ -34,7 +34,7 @@ class OutputSolution(Solution):
     output can be obtained from the solution via ``solution[key]``.
 
     A typical pattern with this class is to inform an :class:`.Analysis` instance
-    to use a solution via :meth:`.Analysis.use_solution`. All :class:`.Output` objects,
+    to use a solution via :meth:`.Analysis.attach_solution`. All :class:`.Output` objects,
     generated via calls to :meth:`.Analysis.run`, will then be stored in the solution
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
     """
@@ -64,7 +64,7 @@ class OutputSolution(Solution):
         else:
             logger.debug('Added an output to solution "%s"', self.name)
 
-    def plot(self):
+    def plot(self, **kwargs):
         """Plot all output objects which have the same type on the same figure."""
         import matplotlib.pyplot as plt
 
@@ -75,7 +75,7 @@ class OutputSolution(Solution):
 
             fig = plt.figure()
             for out in outputs:
-                out.plot(fig=fig, title=False)
+                out.plot(fig=fig, title=False, **kwargs)
 
         plt.title(self.name)
         return figs

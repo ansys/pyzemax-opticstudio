@@ -38,9 +38,7 @@ class Output:
 
         .. warning::
 
-            Calling this method will only issue a warning, stating that no plotting functionality
+            Calling this method will only issue a log error, stating that no plotting functionality
             has been defined for the output, if the method has not been overridden in a sub-class.
         """
-        logger.warning(
-            "Output class %s has no plotting functionality defined.", type(self).__name__
-        )
+        logger.error("Output class %s has no plotting functionality defined.", type(self).__name__)

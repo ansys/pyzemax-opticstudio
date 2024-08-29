@@ -50,7 +50,10 @@ class Wavelength:
     @property
     def name(self) -> str:
         """Name of the wavelength object."""
-        return f"W{self.number}"
+        return (
+            get_key(self.owner._aliases, lambda wav: wav is self or wav.number == self.number)
+            or f"W{self.number}"
+        )
 
     @property
     def number(self) -> int:
@@ -123,14 +126,14 @@ class SystemWavelengths:
     def __init__(self, TheWavelengths, owner):
         """Construct the system wavelengths wrapper."""
         self.__TheWavelengths = TheWavelengths
-        self.__aliases: dict[str, Wavelength] = {}
+        self._aliases: dict[str, Wavelength] = {}
 
         self.__owner = weakref.ref(owner)
 
     def __getitem__(self, key: str | int) -> Wavelength:
         """Access a wavelength by its number, or aliased name."""
         if isinstance(key, str):
-            return self.__aliases[key]
+            return self._aliases[key]
 
         try:
             key = int(key)
@@ -157,7 +160,7 @@ class SystemWavelengths:
         for wave in self:
             s += "\n\n"
             # Check if this wavelength has an alias name...
-            if alias := get_key(self.__aliases, lambda w: w.number == wave.number):
+            if alias := get_key(self._aliases, lambda w: w.number == wave.number):
                 # ... and prepend it in ["<alias>"] format if so
                 s += f'["{alias}"] '
             s += str(wave)
@@ -166,7 +169,7 @@ class SystemWavelengths:
     @property
     def aliases(self):
         """Get a dict mapping wavelength aliases to their :class:`.Wavelength` objects."""
-        return self.__aliases.copy()
+        return self._aliases.copy()
 
     @property
     def maximum(self) -> Wavelength:
@@ -262,7 +265,7 @@ class SystemWavelengths:
 
             wavelength = self[wavelength]
 
-        if wave := self.__aliases.get(key):
+        if wave := self._aliases.get(key):
             warnings.warn(
                 f"Key '{key}' currently aliases wavelength number {wave.number}, "
                 f"replacing this with wavelength number {wavelength.number}."
@@ -274,7 +277,7 @@ class SystemWavelengths:
             key,
             get_owning_opsys(self).name,
         )
-        self.__aliases[key] = wavelength
+        self._aliases[key] = wavelength
 
     def asarray(self, units="um", exclude_inactive: bool = False):
         """Make an array of all wavelength values, in specified `units`, with their weights.
@@ -310,7 +313,7 @@ class SystemWavelengths:
 
     def clear_aliases(self):
         """Remove all wavelength aliases."""
-        self.__aliases.clear()
+        self._aliases.clear()
 
     def find(self, predicate: Callable[[Wavelength], bool]) -> Wavelength | None:
         """Find the first wavelength for which the unary `predicate` returns true.
@@ -368,7 +371,7 @@ class SystemWavelengths:
         if num_steps not in valid_steps:
             raise ValueError(f"num_steps argument must be one of: {valid_steps}")
 
-        self.__aliases.clear()
+        self._aliases.clear()
         steps = getattr(_SESSION.ZOSAPI.SystemData.QuadratureSteps, f"S{num_steps}")
         return bool(self.TheWavelengths.GaussianQuadrature(min_wave, max_wave, steps))
 
@@ -419,8 +422,8 @@ class SystemWavelengths:
         if wavelength < 1 or wavelength > self.num:
             raise ValueError(f"Wavelength number {wavelength} is not in range [1, {self.num}]")
 
-        for k, _ in filter(lambda x: x[1].number == wavelength, self.__aliases.items()):
-            self.__aliases.pop(k)
+        for k, _ in filter(lambda x: x[1].number == wavelength, self._aliases.items()):
+            self._aliases.pop(k)
 
         wave = self[wavelength]
         value, weight = wave.value, wave.weight
@@ -433,7 +436,7 @@ class SystemWavelengths:
         from .. import _SESSION
 
         preset = getattr(_SESSION.ZOSAPI.SystemData.WavelengthPreset, preset)
-        self.__aliases.clear()
+        self._aliases.clear()
         # TODO (sjr) Opportunities for improvement here, e.g., set aliases automatically
         #            based on which preset was selected.
         return bool(self.TheWavelengths.SelectWavelengthPreset(preset))

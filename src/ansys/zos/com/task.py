@@ -563,6 +563,16 @@ class Task(abc.ABC):
         """Close the underlying resource."""
         pass
 
+    def detach_solution(self):
+        """Disassociate the :attr:`.Task.solution` object from this task.
+
+        .. hint::
+
+            Use this if you want to continue using a specific task instance, but without
+            automatically adding any outputs, to the previously attached solution, on run calls.
+        """
+        self.__solution = None
+
     @abc.abstractmethod
     def run(
         self, key: str = None, label: str = None, show_progress: bool = False, **kwargs
@@ -656,7 +666,7 @@ class Task(abc.ABC):
         with self.settings_view.temp(lock=lock, **kwargs):
             yield self.settings_view
 
-    def use_solution(self, solution: OutputSolution = None, name: str = None):
+    def attach_solution(self, solution: OutputSolution = None, name: str = None):
         """Tells the task to store any outputs in the specified :class:`.Solution` instance.
 
         If no object is specified then a new :class:`.Solution` instance is created.
@@ -677,12 +687,16 @@ class Task(abc.ABC):
         else:
             if name is not None:
                 warnings.warn(
-                    "Ignoring 'name' arg passed to use_solution as this is only used "
+                    "Ignoring 'name' arg passed to attach_solution as this is only used "
                     "if no 'solution' object is passed to this method."
                 )
 
         if self.solution:
-            logger.warn("Replacing the existing solution object handle kept by the analysis.")
+            logger.info(
+                "Replacing the existing solution object '%s' kept by the analysis '%s'.",
+                self.solution.name,
+                self.name,
+            )
 
         self.__solution = solution
         logger.debug(

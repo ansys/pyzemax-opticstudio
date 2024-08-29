@@ -58,7 +58,10 @@ class Field:
     @property
     def name(self) -> str:
         """Name of the field object."""
-        return f"F{self.number}"
+        return (
+            get_key(self.owner._aliases, lambda fld: fld is self or fld.number == self.number)
+            or f"F{self.number}"
+        )
 
     @property
     def number(self) -> int:
@@ -176,14 +179,14 @@ class SystemFields:
     def __init__(self, TheFields, owner):
         """Construct the system fields wrapper."""
         self.__TheFields = TheFields
-        self.__aliases: dict[str, Field] = {}
+        self._aliases: dict[str, Field] = {}
 
         self.__owner = weakref.ref(owner)
 
     def __getitem__(self, key: str | int) -> Field:
         """Access a field by its number, or aliased name."""
         if isinstance(key, str):
-            return self.__aliases[key]
+            return self._aliases[key]
 
         try:
             key = int(key)
@@ -212,7 +215,7 @@ Normalization : {self.norm.name}"""
         for field in self:
             s += "\n\n"
             # Check if this field has an alias name...
-            if alias := get_key(self.__aliases, lambda f: f.number == field.number):
+            if alias := get_key(self._aliases, lambda f: f.number == field.number):
                 # ... and prepend it in ["<alias>"] format if so
                 s += f'["{alias}"] '
             s += str(field)
@@ -221,7 +224,7 @@ Normalization : {self.norm.name}"""
     @property
     def aliases(self):
         """Get a dict mapping field aliases to their :class:`.Field` objects."""
-        return self.__aliases.copy()
+        return self._aliases.copy()
 
     @property
     def field_type(self) -> FieldType:
@@ -385,7 +388,7 @@ Normalization : {self.norm.name}"""
 
             field = self[field]
 
-        if fld := self.__aliases.get(key):
+        if fld := self._aliases.get(key):
             warnings.warn(
                 f"Key '{key}' currently aliases field number {fld.number}, "
                 f"replacing this with field number {field.number}."
@@ -397,7 +400,7 @@ Normalization : {self.norm.name}"""
             key,
             get_owning_opsys(self).name,
         )
-        self.__aliases[key] = field
+        self._aliases[key] = field
 
     def asarray(self, exclude_inactive: bool = False, include_vign_fac: bool = True):
         """Make an array of all field values with their weights and possible vignetting factors.
@@ -438,7 +441,7 @@ Normalization : {self.norm.name}"""
 
     def clear_aliases(self):
         """Remove all field aliases."""
-        self.__aliases.clear()
+        self._aliases.clear()
 
     def clear_vignetting(self):
         """Clear all vignetting factors for each field."""
@@ -566,7 +569,7 @@ Normalization : {self.norm.name}"""
         if num < 1:
             raise ValueError("num argument must be a positive integer")
 
-        self.__aliases.clear()
+        self._aliases.clear()
         return bool(self.TheFields.MakeEqualAreaFields(num, maximum))
 
     def remove(self, field: Field | int) -> tuple[float, float, float]:
@@ -591,8 +594,8 @@ Normalization : {self.norm.name}"""
         if field < 1 or field > self.num:
             raise ValueError(f"Field number {field} is not in range [1, {self.num}]")
 
-        for k, _ in filter(lambda x: x[1].number == field, self.__aliases.items()):
-            self.__aliases.pop(k)
+        for k, _ in filter(lambda x: x[1].number == field, self._aliases.items()):
+            self._aliases.pop(k)
 
         fld = self[field]
         x, y, weight = fld.x, fld.y, fld.weight
