@@ -4,7 +4,13 @@ from collections.abc import Callable
 from contextlib import contextmanager
 import logging
 import numbers
+from typing import Literal
 import warnings
+
+import rich
+from rich import box
+from rich.table import Table
+from rich.text import Text
 
 from ..enums import SurfaceType
 from ..enums.apertures import SystemApertureType
@@ -587,6 +593,169 @@ class SeqSystem(OpticalSystem):
 
         data = self[surface].getdata()
         return data if self.LDE.RemoveSurfaceAt(surface) else None
+
+    def tabulate(
+        self,
+        surf_type: SurfaceType | str = SurfaceType.Standard,
+        sort_by: Literal["radius", "thickness", "clear_sdia", "mech_sdia", "conic"] = None,
+        show: bool = True,
+        double_fmt=".3f",
+        **kwargs,
+    ):
+        """Construct a table of the surface data.
+
+        Parameters
+        ----------
+        surf_type : :class:`.SurfaceType` | str
+            The type of surface data to tabulate.
+
+            Default: `SurfaceType.Standard`
+
+        sort_by : str | None
+            An optional attribute by which to sort the table data.
+
+            Default: None, such that the order is the same as the underlying LDE order.
+
+        show : bool
+            Whether to display the generated table via a :func:`rich.print` call.
+
+            Default: True
+
+        double_fmt : str
+            The format specifier for displaying floating point values in the table.
+
+            Default: ``".3f"``
+
+        kwargs: Keyword Arguments
+            Arguments to forward to the :class:`rich.table.Table` constructor.
+
+        Returns
+        -------
+        table : :class:`rich.table.Table`
+            The generated table.
+        """
+        import matplotlib.cm as cm
+
+        if surf_type != SurfaceType.Standard:
+            raise NotImplementedError()
+
+        kwargs.setdefault("box", box.SIMPLE)
+        kwargs.setdefault("leading", 1)
+
+        lu = self.lens_units
+
+        table = Table(title=f"{surf_type.name} data in '{self.name}'", **kwargs)
+        table.add_column("Name", justify="right", no_wrap=True)
+        table.add_column("Type")
+        table.add_column(f"Radius \[{lu:~P}]")
+        table.add_column(f"Thickness \[{lu:~P}]")
+        table.add_column("Material")
+        table.add_column("Coating")
+        table.add_column(f"Clear SDIA \[{lu:~P}]")
+        table.add_column(f"Chip Zone \[{lu:~P}]")
+        table.add_column(f"Mech SDIA \[{lu:~P}]")
+        table.add_column(f"Conic")
+        table.add_column(f"TCE x 1E-6")
+
+        radius_cm = cm.get_cmap("coolwarm")
+        thick_cm = cm.get_cmap("Reds")
+        csdia_cm = cm.get_cmap("Oranges")
+        msdia_cm = cm.get_cmap("Oranges")
+
+        min_radius = float("inf")
+        max_radius = -1 * float("inf")
+        min_z = float("inf")
+        max_z = -1 * float("inf")
+        min_csdia = float("inf")
+        max_csdia = -1 * float("inf")
+        min_msdia = float("inf")
+        max_msdia = -1 * float("inf")
+        for surf in self:
+            if not surf.is_flat:
+                radius = surf.radius.value.m
+                min_radius = min(min_radius, radius)
+                max_radius = max(max_radius, radius)
+
+            if not surf.is_inf_thick:
+                z = surf.thickness.value.m
+                min_z = min(min_z, z)
+                max_z = max(max_z, z)
+
+            if surf.has_finite_extent:
+                csdia = surf.clear_sdia.value.m
+                min_csdia = min(min_csdia, csdia)
+                max_csdia = max(max_csdia, csdia)
+                msdia = surf.mech_sdia.value.m
+                min_msdia = min(min_msdia, msdia)
+                max_msdia = max(max_msdia, msdia)
+
+        def _make_rgb_style(cmap, norm_x):
+            r, g, b = cmap(norm_x, bytes=True)[:3]
+            return f"rgb({r},{g},{b})"
+
+        for surf in (
+            self
+            if not sort_by
+            else sorted(self, key=lambda surf: getattr(getattr(surf, sort_by), "value"))
+        ):
+            special = ""
+            if surf.is_object:
+                special = ", OBJECT"
+            elif surf.is_stop:
+                special = ", STOP"
+            elif surf.is_image:
+                special = ", IMAGE"
+
+            radius_style = ""
+            if not surf.is_flat:
+                if max_radius > min_radius:
+                    norm_radius = (surf.radius.value.m - min_radius) / (max_radius - min_radius)
+                    radius_style = _make_rgb_style(radius_cm, norm_radius)
+
+            thick_style = ""
+            if not surf.is_inf_thick:
+                if max_z > min_z:
+                    norm_z = (surf.thickness.value.m - min_z) / (max_z - min_z)
+                    thick_style = _make_rgb_style(thick_cm, norm_z)
+
+            csdia_style = ""
+            msdia_style = ""
+            if surf.has_finite_extent:
+                if max_csdia > min_csdia:
+                    norm_csdia = (surf.clear_sdia.value.m - min_csdia) / (max_csdia - min_csdia)
+                    csdia_style = _make_rgb_style(csdia_cm, norm_csdia)
+
+                if max_msdia > min_msdia:
+                    norm_msdia = (surf.mech_sdia.value.m - min_msdia) / (max_msdia - min_msdia)
+                    msdia_style = _make_rgb_style(msdia_cm, norm_msdia)
+
+            row_style = None
+            if surf.is_object:
+                row_style = "bold on grey23"
+            elif surf.is_image:
+                row_style = "bold on grey27"
+            elif surf.is_stop:
+                row_style = "italic on grey46"
+
+            table.add_row(
+                surf.name + special,
+                surf.surf_type.name,
+                Text(f"{surf.radius.value.m:{double_fmt}}", style=radius_style),
+                Text(f"{surf.thickness.value.m:{double_fmt}}", style=thick_style),
+                surf.material.value if surf.has_material else "",
+                surf.coating.value if surf.has_coating else "",
+                Text(f"{surf.clear_sdia.value.m:{double_fmt}}", style=csdia_style),
+                f"{surf.chip_zone.value.m:{double_fmt}}",
+                Text(f"{surf.mech_sdia.value.m:{double_fmt}}", style=msdia_style),
+                f"{surf.conic.value.m:{double_fmt}}",
+                f"{surf.tce.value.m:{double_fmt}}",
+                style=row_style,
+            )
+
+        if show:
+            rich.print(table)
+
+        return table
 
     # TODO (sjr) This can probably be moved to the base OpticalSystem class once NscSystem
     #            is developed further. Will need to make sure to be consistent with how

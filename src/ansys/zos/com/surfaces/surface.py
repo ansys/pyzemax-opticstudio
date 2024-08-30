@@ -240,6 +240,11 @@ class Surface(abc.ABC, PrintableBase):
         return bool(self.coating)
 
     @property
+    def has_finite_extent(self):
+        """Whether the surface has a finite transverse size."""
+        return not math.isinf(self.clear_sdia) and not math.isinf(self.mech_sdia)
+
+    @property
     def has_material(self):
         """Whether a material has been applied to the surface."""
         return bool(self.material)
@@ -258,6 +263,11 @@ class Surface(abc.ABC, PrintableBase):
     def is_image(self):
         """Whether this is the image surface."""
         return bool(self.TheLDERow.IsImage)
+
+    @property
+    def is_inf_thick(self):
+        """Whether the surface is infinitely thick."""
+        return math.isinf(self.thickness)
 
     @property
     def is_object(self):
