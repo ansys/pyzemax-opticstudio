@@ -1,11 +1,16 @@
 """Miscellaneous utility functions and classes."""
 
 from collections.abc import Callable
+import logging
 import os
 import time
-from typing import Any
+from typing import IO, Any, Literal, Optional
+
+import rich
 
 from .. import Quantity
+
+logger = logging.getLogger(__name__)
 
 
 class classproperty(property):
@@ -14,6 +19,35 @@ class classproperty(property):
     def __get__(self, _, owner_cls):
         """Return instance attribute."""
         return self.fget(owner_cls)
+
+
+class PrintableBase:
+    """A simple base class for allowing an object to be printed in different styles."""
+
+    def print(self, style: Literal["rich"] | None = "rich", file: Optional[IO[str]] = None):
+        """Print the string representation of this object to `file` (stdout by default).
+
+        Parameters
+        ----------
+        style: Literal["rich"] | None
+            Style to use for printing.
+
+            Default: "rich", such that the function :func:`rich.print` is used.
+
+        file : IO[str] | None
+            File to write to, or None for stdout.
+
+            Default: None, such that the current stdout is used.
+        """
+        if style and style != "rich":
+            logger.warning("Invalid style argument '%s', defaulting to no style.", style)
+            style = None
+
+        match style:
+            case "rich":
+                rich.print(self, file=file)
+            case _:
+                print(self, file=file)
 
 
 def filter_none_to_dict(**kwargs) -> dict[str]:

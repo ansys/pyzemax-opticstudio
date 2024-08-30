@@ -10,6 +10,8 @@ from .base import DimensionlessFloatParameter, LensQuantityParameter, NumericPar
 class RadiusOfCurvParameter(LensQuantityParameter):
     """A radius of curvature type parameter."""
 
+    _name = "Radius"
+
     def __init__(self, surf, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         super().__init__(surf, surf.TheLDERow.RadiusCell, enabled=enabled)
@@ -22,6 +24,8 @@ class CurvatureParameter(NumericParameter):
     the same underlying cell will be used with the inversion operations applied
     automatically in the value property getter / setter.
     """
+
+    _name = "Curvature"
 
     def __init__(self, surf, enabled: bool = True):
         """Construct from the underlying editor radius cell object."""
@@ -42,6 +46,8 @@ class CurvatureParameter(NumericParameter):
 # TODO (sjr) Define the available solve types for this class
 class ConicParameter(DimensionlessFloatParameter):
     """A conic constant type parameter."""
+
+    _name = "Conic"
 
     def __init__(self, surf, enabled: bool = True):
         """Construct from the underlying editor cell object."""

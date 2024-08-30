@@ -10,14 +10,14 @@ import numpy as np
 
 from .. import Quantity
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.misc import get_key
+from ..utilities.misc import PrintableBase, get_key
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
 
 
-class Wavelength:
+class Wavelength(PrintableBase):
     """A wrapped system explorer wavelength instance."""
 
     def __init__(self, TheWavelength, owner):
@@ -120,7 +120,7 @@ class Wavelength:
         return self.is_primary
 
 
-class SystemWavelengths:
+class SystemWavelengths(PrintableBase):
     """A wrapper around the system explorer wavelengths data."""
 
     def __init__(self, TheWavelengths, owner):

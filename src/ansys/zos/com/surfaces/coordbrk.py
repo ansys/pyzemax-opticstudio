@@ -71,11 +71,11 @@ class CoordinateBreakData(SurfaceData):
         return (
             super().__str__()
             + f"""
-    xdec  : {self.xdec:~P}
-    ydec  : {self.ydec:~P}
-    xtilt : {self.xtilt:~P}
-    ytilt : {self.ytilt:~P}
-    ztilt : {self.ztilt:~P}"""
+    Dec-x  : {self.xdec:~P}
+    Dec-y  : {self.ydec:~P}
+    Tilt-x : {self.xtilt:~P}
+    Tilt-y : {self.ytilt:~P}
+    Tilt-z : {self.ztilt:~P}"""
         )
 
 
@@ -84,32 +84,28 @@ class CoordinateBreak(Surface):
 
     data_class_type = CoordinateBreakData
 
-    def __init__(self, LDERow, opsys):
-        """Construct the coordinate break surface."""
-        super().__init__(
-            LDERow,
-            opsys,
-            disable_params=(
-                "chip_zone",
-                "clear_sdia",
-                "coating",
-                "conic",
-                "material",
-                "mech_sdia",
-                "radius",
-                "tce",
-            ),
-        )
+    _disabled_params = (
+        "chip_zone",
+        "clear_sdia",
+        "coating",
+        "conic",
+        "material",
+        "mech_sdia",
+        "radius",
+        "tce",
+    )
 
     def _init_params(self):
         from .. import _SESSION
 
+        super()._init_params()
+
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceCoordinateBreak(self.TheLDERow.SurfaceData)
-        self.__xdec = DecenterParameter(Data.Decenter_X_Cell)
-        self.__ydec = DecenterParameter(Data.Decenter_Y_Cell)
-        self.__xtilt = TiltParameter(Data.TiltAbout_X_Cell)
-        self.__ytilt = TiltParameter(Data.TiltAbout_Y_Cell)
-        self.__ztilt = TiltParameter(Data.TiltAbout_Z_Cell)
+        self.__xdec = DecenterParameter(self, Data.Decenter_X_Cell, "x")
+        self.__ydec = DecenterParameter(self, Data.Decenter_Y_Cell, "y")
+        self.__xtilt = TiltParameter(self, Data.TiltAbout_X_Cell, "x")
+        self.__ytilt = TiltParameter(self, Data.TiltAbout_Y_Cell, "y")
+        self.__ztilt = TiltParameter(self, Data.TiltAbout_Z_Cell, "z")
 
     @property
     def order(self) -> TransformOrder:

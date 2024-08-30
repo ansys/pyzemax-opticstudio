@@ -11,12 +11,12 @@ import warnings
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
 from ..utilities.com import raise_if_disconnected
-from ..utilities.misc import timed_op
+from ..utilities.misc import PrintableBase, timed_op
 
 logger = logging.getLogger(__name__)
 
 
-class OpticalSystem(abc.ABC):
+class OpticalSystem(abc.ABC, PrintableBase):
     """Abstract base class for optical systems."""
 
     def __init__(self, TheSystem):

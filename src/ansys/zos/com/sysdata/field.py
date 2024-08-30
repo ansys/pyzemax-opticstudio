@@ -10,7 +10,7 @@ import numpy as np
 
 from ..enums.fields import FieldNormType, FieldType
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.misc import get_key
+from ..utilities.misc import PrintableBase, get_key
 from ..utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 # TODO (sjr) Need to implement the SolveType stuff for X, Y properties of this class. Will do this when
 #            more generally implementing solve wrappers for parameters.
-class Field:
+class Field(PrintableBase):
     """A wrapped system explorer field instance."""
 
     def __init__(self, TheField, owner):
@@ -173,7 +173,7 @@ class Field:
         self.TheField.Ignore = True
 
 
-class SystemFields:
+class SystemFields(PrintableBase):
     """A wrapper around the system explorer field data."""
 
     def __init__(self, TheFields, owner):

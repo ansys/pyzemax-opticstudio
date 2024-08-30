@@ -11,6 +11,8 @@ from .base import Parameter
 class MaterialParameter(Parameter):
     """A material type parameter."""
 
+    _name = "Material"
+
     def __init__(self, surf, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         super().__init__(surf, surf.TheLDERow.MaterialCell, enabled)

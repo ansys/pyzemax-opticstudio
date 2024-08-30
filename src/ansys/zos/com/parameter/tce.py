@@ -8,6 +8,8 @@ from .base import DimensionlessFloatParameter
 class TCEParameter(DimensionlessFloatParameter):
     """A thermal coefficient of expansion parameter type."""
 
+    _name = "TCE"
+
     def __init__(self, surf, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         super().__init__(surf, surf.TheLDERow.TCECell, enabled=enabled)

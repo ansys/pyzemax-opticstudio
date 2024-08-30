@@ -10,6 +10,8 @@ from .base import NumericParameter
 class AsphereCoeffParameter(NumericParameter):
     """An aspheric surface coefficient type parameter."""
 
+    _name = "Alpha"
+
     def __init__(self, surf, TheCell, radial_order: int, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         super().__init__(surf, TheCell, enabled=enabled)
@@ -18,6 +20,7 @@ class AsphereCoeffParameter(NumericParameter):
         # n is the corresponding order of the radial term, in order for
         # the coeff * r^n to have units equal to <lens_units>
         self.__units = get_lens_units(get_owning_opsys(self)) ** (1 - self.__order)
+        self._name_suffix = f" {self.order}"
 
     @property
     def order(self) -> int:

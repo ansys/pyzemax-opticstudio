@@ -9,6 +9,8 @@ from .base import Parameter
 class CoatingParameter(Parameter):
     """A coating type parameter."""
 
+    _name = "Coating"
+
     def __init__(self, surf, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         super().__init__(surf, surf.TheLDERow.CoatingCell, enabled)

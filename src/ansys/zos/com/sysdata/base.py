@@ -4,12 +4,13 @@ import abc
 import weakref
 
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.misc import PrintableBase
 from .materials import MaterialCatalogs
 from .units import SystemUnits
 from .wavelength import SystemWavelengths
 
 
-class SystemData(abc.ABC):
+class SystemData(abc.ABC, PrintableBase):
     """Base class for wrapped system explorer data."""
 
     def __init__(self, TheSystemData, opsys):

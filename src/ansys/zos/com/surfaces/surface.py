@@ -19,12 +19,12 @@ from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAPara
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.misc import classproperty, get_key
+from ..utilities.misc import PrintableBase, classproperty, get_key
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 
 
 @dataclass(init=False, frozen=True)
-class SurfaceData(abc.ABC):
+class SurfaceData(abc.ABC, PrintableBase):
     """Data common to all sequential surfaces."""
 
     chip_zone: Quantity = Quantity(0.0, "mm")
@@ -107,17 +107,21 @@ class SurfaceData(abc.ABC):
         return d
 
 
-class Surface(abc.ABC):
+class Surface(abc.ABC, PrintableBase):
     """Abstract base type for a sequential mode surface."""
 
     data_class_type = SurfaceData
 
-    def __init__(self, LDERow, opsys, disable_params: tuple[str] = None):
+    _disabled_params: tuple[str] = ()
+
+    def __init__(self, LDERow, opsys):
         """Construct the surface from the underlying ``ILDERow`` object."""
         self.__LDERow = LDERow
+        self.__opsys = weakref.ref(opsys)
 
-        self._disabled_params = disable_params if disable_params else ()
+        self._init_params()
 
+    def _init_params(self):
         dp = self._disabled_params
         self.__chip_zone = ChipZoneParameter(self, enabled="chip_zone" not in dp)
         self.__clear_sdia = ClearSDIAParameter(self, enabled="clear_sdia" not in dp)
@@ -129,14 +133,6 @@ class Surface(abc.ABC):
         self.__curvature = CurvatureParameter(self, enabled=self.radius.is_enabled)
         self.__tce = TCEParameter(self, enabled="tce" not in dp)
         self.__thickness = ThicknessParameter(self, enabled="thickness" not in dp)
-
-        self.__opsys = weakref.ref(opsys)
-
-        self._init_params()
-
-    @abc.abstractmethod
-    def _init_params(self):
-        pass
 
     # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
     #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)

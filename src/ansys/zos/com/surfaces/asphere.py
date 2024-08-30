@@ -49,15 +49,15 @@ class EvenAsphereData(SurfaceData):
     ):
         """Construct the even aspheric surface data."""
         super().__init__(
-            chip_zone,
-            clear_sdia,
-            coating,
-            conic,
-            material,
-            mech_sdia,
-            radius,
-            tce,
-            thickness,
+            chip_zone=chip_zone,
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            mech_sdia=mech_sdia,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
         )
         object.__setattr__(self, "a1", to_quantity(a1, get_lens_units() ** -1))
         object.__setattr__(self, "a2", to_quantity(a2, get_lens_units() ** -3))
@@ -91,6 +91,8 @@ class EvenAsphere(Surface):
 
     def _init_params(self):
         from .. import _SESSION
+
+        super()._init_params()
 
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceEvenAspheric(self.TheLDERow.SurfaceData)
         self.__a1 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(2), 2)
@@ -266,15 +268,15 @@ class OddAsphereData(SurfaceData):
     ):
         """Construct the odd aspheric surface data."""
         super().__init__(
-            chip_zone,
-            clear_sdia,
-            coating,
-            conic,
-            material,
-            mech_sdia,
-            radius,
-            tce,
-            thickness,
+            chip_zone=chip_zone,
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            mech_sdia=mech_sdia,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
         )
         object.__setattr__(self, "a1", dimensionless_quantity(a1))
         object.__setattr__(self, "a2", to_quantity(a2, get_lens_units() ** -1))
@@ -308,6 +310,8 @@ class OddAsphere(Surface):
 
     def _init_params(self):
         from .. import _SESSION
+
+        super()._init_params()
 
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceOddAsphere(self.TheLDERow.SurfaceData)
         self.__a1 = AsphereCoeffParameter(self, Data.NthOrderTermCell(1), 1)

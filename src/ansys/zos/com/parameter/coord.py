@@ -1,5 +1,7 @@
 """Coordinate break parameter classes."""
 
+from typing import Literal
+
 from .. import Quantity
 from ..utilities.units import to_quantity
 from .base import LensQuantityParameter, NumericParameter
@@ -9,18 +11,36 @@ from .base import LensQuantityParameter, NumericParameter
 class DecenterParameter(LensQuantityParameter):
     """A decenter type parameter."""
 
-    def __init__(self, surf, TheCell, enabled: bool = True):
+    _name = "Dec"
+
+    def __init__(self, surf, TheCell, direction: Literal["x", "y"], enabled: bool = True):
         """Construct from the underlying editor cell object."""
         super().__init__(surf, TheCell, enabled=enabled)
+        self.__direction = direction
+        self._name_suffix = f"-{self.direction}"
+
+    @property
+    def direction(self) -> Literal["x", "y"]:
+        """The direction, either 'x' or 'y', of the decenter."""
+        return self.__direction
 
 
 # TODO (sjr) Define the available solve types for this class
 class TiltParameter(NumericParameter):
     """A tilt angle type parameter."""
 
-    def __init__(self, surf, TheCell, enabled: bool = True):
+    _name = "Tilt"
+
+    def __init__(self, surf, TheCell, direction: Literal["x", "y", "z"], enabled: bool = True):
         """Construct from the underlying editor cell object."""
         super().__init__(surf, TheCell, enabled=enabled)
+        self.__direction = direction
+        self._name_suffix = f"-{self.direction}"
+
+    @property
+    def direction(self) -> Literal["x", "y", "z"]:
+        """The axis about which the tilt applies, one of 'x', 'y', or 'z'."""
+        return self.__direction
 
     @property
     def value(self) -> Quantity:

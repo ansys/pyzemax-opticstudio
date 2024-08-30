@@ -10,6 +10,7 @@ import weakref
 
 from .. import Quantity
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.misc import PrintableBase
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
 
@@ -70,14 +71,17 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
         return wrapper
 
 
-class Parameter(metaclass=CheckEnabledParamDecorator):
+class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
+
+    _name: str = "Null"
 
     def __init__(self, owning_surface, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         self.__owner = weakref.ref(owning_surface)
         self.__TheCell = TheCell
         self.__enabled = enabled
+        self._name_suffix = ""
 
     def __hash__(self):
         """Hash value for the parameter, guaranteed to be unique for each instance."""
@@ -106,7 +110,7 @@ class Parameter(metaclass=CheckEnabledParamDecorator):
     @property
     def name(self) -> str:
         """Name of the parameter."""
-        return f"{self.owner.name} {str(self.TheCell.Header)}"
+        return f"{self.owner.name} {self._name + self._name_suffix}"
 
     # TODO (sjr) Update docstrings to include auto-link to NSC object base class once implemented
     @property
