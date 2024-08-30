@@ -4,39 +4,11 @@ from contextlib import contextmanager
 import logging
 from typing import Literal
 
-
-class _ColorFormatter(logging.Formatter):
-    """Custom formatter to color-code log entries by their level."""
-
-    COLORS = {
-        logging.DEBUG: "\033[94m",  # Blue
-        logging.INFO: "\033[0m",
-        logging.WARNING: "\033[93m",  # Yellow
-        logging.ERROR: "\033[91m",  # Red
-        logging.CRITICAL: "\033[95m",  # Magenta
-    }
-    RESET = "\033[0m"
-
-    def format(self, record: logging.LogRecord) -> str:
-        """Format the specified record as text."""
-        color = self.COLORS.get(record.levelno, self.RESET)
-        message = super().format(record)
-        return f"{color}{message}{self.RESET}"
-
-
-class _JupyterColorHandler(logging.StreamHandler):
-    """Handle logging records when in a Jupyter / IPython environment."""
-
-    def __init__(self, log_format: str):
-        """Initialize the handler."""
-        super().__init__()
-        self.__log_format = log_format
-
-    def emit(self, record: logging.LogRecord):
-        """Log the record using the `_ColorFormatter` above."""
-        formatter = _ColorFormatter(self.__log_format)
-        self.setFormatter(formatter)
-        super().emit(record)
+from rich.default_styles import DEFAULT_STYLES
+from rich.logging import RichHandler
+from rich.style import Style
+from rich.theme import Theme
+import rich.themes
 
 
 def is_jupyter():
@@ -60,7 +32,9 @@ def is_jupyter():
 #            a file, plotting style defaults, etc.
 def configure(
     log_level: int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"] = "INFO",
-    log_format: str = "[%(levelname)s] (%(name)s): %(message)s",
+    log_datefmt: str | None = "[%X]",
+    log_showpath: bool = True,
+    rich_tracebacks: bool = True,
 ):
     """Configure PyZOS run-time environment settings.
 
@@ -74,17 +48,43 @@ def configure(
 
         Default: "INFO", such that ``logging.INFO`` is the level used.
 
-    log_format : str
-        Format of the log messages.
+    log_datefmt : str | None
+        Use the specified date/time format. Set to ``None`` to omit date/time column in the logs.
+
+        Default: `"[%X]"`, such that the time is shown and the date is omitted.
+
+    log_showpath : bool
+        Whether to show the path to the original log call for each log entry.
+
+        Default: True
+
+    rich_tracebacks : bool
+        Whether to enable tracebacks with syntax highlighting and formatting, provided
+        via :class:`rich.logging.RichHandler`.
+
+        Default: True
     """
-    logger = logging.getLogger()
-    if isinstance(log_level, str):
-        log_level = getattr(logging, log_level)
-    logger.setLevel(log_level)
-    if is_jupyter() and not logger.hasHandlers():
-        logger.addHandler(_JupyterColorHandler(log_format))
-    else:
-        logging.basicConfig(level=log_level, format=log_format)
+    is_jpy = is_jupyter()
+    if is_jpy:
+        # The default "blue" defined for INFO level logging in rich is hard to read
+        # on a dark background, so here is a workaround to re-define the style for
+        # this entry and re-set the default rich theme accordingly.
+        DEFAULT_STYLES["logging.level.info"] = Style(color="steel_blue")
+        rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
+
+    logging.basicConfig(
+        level=log_level,
+        format="%(message)s",
+        datefmt=log_datefmt,
+        handlers=[
+            RichHandler(
+                show_time=log_datefmt is not None,
+                show_path=log_showpath,
+                rich_tracebacks=rich_tracebacks,
+                enable_link_path=not is_jpy,
+            ),
+        ],
+    )
 
 
 @contextmanager

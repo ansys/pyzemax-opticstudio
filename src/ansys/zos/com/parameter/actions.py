@@ -3,10 +3,10 @@
 from collections.abc import Callable, Iterable
 import logging
 import numbers
-from typing import Any
+from typing import Any, Optional
 
-from alive_progress import alive_it
 import numpy as np
+from rich.progress import Progress
 
 from .. import Quantity
 from ..parameter.base import NumericParameter, Parameter
@@ -23,6 +23,7 @@ def cycle_param(
     param: Parameter,
     values: Iterable[str | Quantity],
     show_progress: bool = False,
+    temp_log_lvl: int | str = None,
 ):
     """Cycle through an iterable of `values`, setting `param` and calling `func` at each step.
 
@@ -67,18 +68,21 @@ def cycle_param(
         raise TypeError(f"func must be a unary function taking a {type_str} as an argument")
 
     logger.info("Parameter '%s' to be cycled through values: %s", param, values)
-    results = []
-    with param.temp_value():
-        if show_progress:
-            x_iter = alive_it(values, title=f"Cycling {param.name}", force_tty=True)
-        else:
-            x_iter = values
 
-        for x in x_iter:
+    def _run_scanning_loop(pbar: Progress = None):
+        if pbar:
+            ptask = pbar.add_task(f"Cycling {param.name}", total=len(values))
+
+        results = []
+        for x in values:
             param.value = x
             results.append(func(param.value))
+            if pbar:
+                pbar.advance(ptask)
 
-    return results
+        return results
+
+    return _exec_scanning_block(param, _run_scanning_loop, show_progress, temp_log_lvl)
 
 
 def _scan_param_delegate(
@@ -91,8 +95,6 @@ def _scan_param_delegate(
     show_progress: bool = False,
     temp_log_lvl: int | str = None,
 ):
-    from .. import temp_log_level
-
     if not callable(func):
         raise TypeError("func must be a unary function taking a single Quantity as an argument")
     if not isinstance(num, numbers.Integral) or num < 1:
@@ -104,23 +106,21 @@ def _scan_param_delegate(
     b = to_quantity(b, param.value.u)
     logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
     x_arr = Quantity(np.linspace(a.m, b.m, num), param.value.u)
-    results = []
-    with param.temp_value():
-        if show_progress:
-            x_iter = alive_it(x_arr, title=f"Scanning {param.name}", force_tty=True)
-        else:
-            x_iter = x_arr
 
-        if temp_log_lvl:
-            with temp_log_level(temp_log_lvl):
-                for x in x_iter:
-                    param.value = x
-                    results.append(func(x))
-        else:
-            for x in x_iter:
-                param.value = x
-                results.append(func(x))
+    def _run_scanning_loop(pbar: Progress = None):
+        if pbar:
+            ptask = pbar.add_task(f"Scanning {param.name}", total=num)
 
+        results = []
+        for x in x_arr:
+            param.value = x
+            results.append(func(x))
+            if pbar:
+                pbar.advance(ptask)
+
+        return results
+
+    results = _exec_scanning_block(param, _run_scanning_loop, show_progress, temp_log_lvl)
     return ParamScanSolution(f"Scan of {param.name}", param, x_arr, results, delta_mode=delta_mode)
 
 
@@ -191,7 +191,6 @@ def _scan_param_analysis_delegate(
     temp_log_lvl: int | str = None,
     **kwargs,
 ):
-    from .. import temp_log_level
     from ..analyses.analysis import Analysis
 
     if not isinstance(analysis, Analysis) or not analysis.is_open:
@@ -205,23 +204,21 @@ def _scan_param_analysis_delegate(
     b = to_quantity(b, param.value.u)
     logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
     x_arr = Quantity(np.linspace(a.m, b.m, num), param.value.u)
-    results = []
-    with param.temp_value():
-        if show_progress:
-            x_iter = alive_it(x_arr, title=f"Scanning {param.name}", force_tty=True)
-        else:
-            x_iter = x_arr
 
-        if temp_log_lvl:
-            with temp_log_level(temp_log_lvl):
-                for x in x_iter:
-                    param.value = x
-                    results.append(analysis.run(**kwargs))
-        else:
-            for x in x_iter:
-                param.value = x
-                results.append(analysis.run(**kwargs))
+    def _run_scanning_loop(pbar: Progress = None):
+        if pbar:
+            ptask = pbar.add_task(f"Scanning {param.name}", total=num)
 
+        results = []
+        for x in x_arr:
+            param.value = x
+            results.append(analysis.run(**kwargs))
+            if pbar:
+                pbar.advance(ptask)
+
+        return results
+
+    results = _exec_scanning_block(param, _run_scanning_loop, show_progress, temp_log_lvl)
     return OutputParamScanSolution(param, x_arr, results, delta_mode=delta_mode)
 
 
@@ -419,3 +416,27 @@ def scan_param_delta_analysis(
         temp_log_lvl=temp_log_lvl,
         **kwargs,
     )
+
+
+def _exec_scanning_block(
+    param: Parameter,
+    scan_loop_func: Callable[[Optional[Progress]], list],
+    show_progress: bool,
+    temp_log_lvl: int | str,
+):
+    from .. import temp_log_level
+
+    with param.temp_value():
+        if temp_log_lvl:
+            with temp_log_level(temp_log_lvl):
+                if show_progress:
+                    with Progress(transient=True) as bar:
+                        return scan_loop_func(bar)
+                else:
+                    return scan_loop_func()
+        else:
+            if show_progress:
+                with Progress(transient=True) as bar:
+                    return scan_loop_func(bar)
+            else:
+                return scan_loop_func()

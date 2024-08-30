@@ -2,7 +2,7 @@
 
 import logging
 
-from alive_progress import alive_bar
+from rich.progress import Progress
 
 from ..enums.tools import ToolType
 from ..results.outputs.tools import ToolOutput
@@ -68,16 +68,18 @@ class Tool(Task):
             if show_progress:
                 success = self.TheTool.Run()
                 if success:
-                    with alive_bar(
-                        manual=True, title=f"Running {self.tool_type.name}", force_tty=True
-                    ) as bar:
+                    with Progress(transient=True) as bar:
+                        prog_task = bar.add_task(f"Running {self.tool_type.name}", total=100)
+
                         prev_progress = 0
                         while self.TheTool.IsRunning:
                             progress = int(self.TheTool.Progress)
                             if progress > prev_progress:
-                                bar(progress / 100)
+                                bar.update(prog_task, completed=progress, refresh=True)
                                 prev_progress = progress
-                        bar(1)
+
+                        bar.update(prog_task, completed=100)
+
                 success = self.TheTool.Succeeded
                 self.TheTool.WaitForCompletion()
             else:

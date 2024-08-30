@@ -97,8 +97,8 @@ class ZOS:
     License Status          : {str(App.LicenseStatus)}
     Is Subscription License : {App.IsSubscriptionLicense}
     Expiration Date         : {App.ExpirationYear}/{App.ExpirationMonth:0>2d}/{App.ExpirationDay:0>2d}
-    Program Directory       : {App.ProgramDir}
-    Data Directory          : {App.ZemaxDataDir}"""
+    Program Directory       : '{App.ProgramDir}'
+    Data Directory          : '{App.ZemaxDataDir}'"""
 
     @property
     def analyses(self):
