@@ -1,0 +1,23 @@
+.bd-content {
+    flex-grow: 1;
+    max-width: 100%;
+  }
+
+html[data-theme="dark"] .sd-card img[src*=".svg"] {
+    filter: invert(0.82) brightness(0.8) contrast(1.2);
+}
+
+/* Stop background of HTML rendered jupyter-sphinx cells from using --pst-color-text-base */
+html[data-theme="dark"] .bd-content div.cell_output .text_html, html[data-theme="dark"] .bd-content div.cell_output img {
+    background-color: var(--pst-color-background);
+    color: var(--pst-color-text-base);
+}
+
+.jupyter_container div.code_cell {
+    background-color: var(--pst-color-background);
+}
+
+html[data-theme=dark] .bd-content div.cell_output .text_html:not(:has(table.dataframe)), html[data-theme=dark] .bd-content div.cell_output .widget-subarea, html[data-theme=dark] .bd-content div.cell_output img {
+    background-color: var(--pst-color-surface);
+    color: var(--pst-color-on-background);
+}

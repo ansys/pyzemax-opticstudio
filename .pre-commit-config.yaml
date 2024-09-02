@@ -34,14 +34,11 @@ repos:
     args: ["--per-file-ignores", "src/ansys/zos/com/typing.py:F401"]
 
 - repo: https://github.com/codespell-project/codespell
-  rev: v2.2.4
+  rev: v2.3.0
   hooks:
   - id: codespell
-    args: [-L=nce]
-    exclude: >
-      (?x)^(
-        \.requirements|\.examples|.*\.lock
-      )$
+    additional_dependencies:
+      - tomli
 
 - repo: https://github.com/pycqa/pydocstyle
   rev: 6.3.0

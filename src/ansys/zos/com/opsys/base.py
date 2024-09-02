@@ -242,7 +242,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
             of parameters changed you could instead use the :meth:`.OpticalSystem.temp_params`
             method, e.g.:
 
-            .. python::
+            .. code:: python
 
                 with opsys.temp_params():
                     for surf in opsys:
@@ -257,7 +257,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
             automatically when you are done with it, use this method in a context
             managed scope:
 
-            .. python::
+            .. code:: python
 
                 with opsys.make_copy() as temp_opys_copy:
                     # Do stuff with temp copy

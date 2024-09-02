@@ -8,7 +8,7 @@ from ansys_sphinx_theme import pyansys_logo_black as logo
 from ansys.zos.com import __version__
 
 # Project information
-project = "ansys-zos-com"
+project = "ansys.zos.com"
 copyright = f"(c) {datetime.now().year} ANSYS, Inc. All rights reserved"
 author = "ANSYS, Inc."
 release = version = __version__
@@ -21,7 +21,7 @@ html_short_title = html_title = "pyzos-com"
 
 # specify the location of your github repo
 html_theme_options = {
-    "github_url": "https://github.com/pyansys/pyzos-com",
+    "github_url": "https://github.com/ansys-internal/pyzos-com",
     "show_prev_next": False,
     "show_breadcrumbs": True,
     "additional_breadcrumbs": [
@@ -36,24 +36,26 @@ html_theme_options = {
 
 # Sphinx extensions
 extensions = [
-    "sphinx.ext.autodoc",
-    "sphinx.ext.autosummary",
+    # "sphinx.ext.autodoc",
+    # "sphinx.ext.autosummary",
+    "autoapi.extension",
     "numpydoc",
     "sphinx.ext.intersphinx",
     "sphinx_copybutton",
+    "sphinx_design",
+    "jupyter_sphinx",
 ]
 
 # Intersphinx mapping
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
-    # kept here as an example
-    # "scipy": ("https://docs.scipy.org/doc/scipy/reference", None),
-    # "numpy": ("https://numpy.org/devdocs", None),
-    # "matplotlib": ("https://matplotlib.org/stable", None),
-    # "pandas": ("https://pandas.pydata.org/pandas-docs/stable", None),
-    # "pyvista": ("https://docs.pyvista.org/", None),
-    # "grpc": ("https://grpc.github.io/grpc/python/", None),
+    "numpy": ("https://numpy.org/devdocs", None),
+    "matplotlib": ("https://matplotlib.org/stable", None),
+    "pint": ("https://pint.readthedocs.io/en/stable/api", None),
+    "rich": ("https://rich.readthedocs.io/en/stable/reference", None),
 }
+
+autoapi_dirs = ["../../src"]
 
 # numpydoc configuration
 numpydoc_show_class_members = False
@@ -65,7 +67,7 @@ numpydoc_validate = True
 numpydoc_validation_checks = {
     "GL06",  # Found unknown section
     "GL07",  # Sections are in the wrong order.
-    "GL08",  # The object does not have a docstring
+    # "GL08",  # The object does not have a docstring
     "GL09",  # Deprecation warning should precede extended summary
     "GL10",  # reST directives {directives} must be followed by two colons
     "SS01",  # No summary found
@@ -80,6 +82,7 @@ numpydoc_validation_checks = {
 
 # static path
 html_static_path = ["_static"]
+html_css_files = ["pyzos.css"]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]

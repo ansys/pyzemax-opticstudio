@@ -451,3 +451,20 @@ pytests tests
 ```
 
 instead of calling `tox`.
+
+## Building the documentation
+
+*Note: to build the documentation pages you need to have the `doc` group of dependencies installed, see installation section above.*
+
+Simply run the following:
+
+```bash
+cd doc
+make html
+```
+
+to build the HTML documentation pages. This may take a while to run, as the build uses the Jupyter Sphinx extension to execute
+blocks of code inside the documentation.
+
+On a successful build, you will find the documentation in `doc/_build/html`. Simply navigate to the `index.html` file in this
+directory to view the docs in a web browser.

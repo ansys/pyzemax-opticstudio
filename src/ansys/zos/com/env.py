@@ -72,6 +72,11 @@ def configure(
         DEFAULT_STYLES["logging.level.info"] = Style(color="steel_blue")
         rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
 
+    # TODO (sjr) RichHandler results in big vertical gaps between each log entry in Jupyter
+    #            environment. Until this is fixed (will it be fixed?) in rich, may want to
+    #            derive from RichHandler and only apply the highlighter parts without using
+    #            the _log_render stuff it uses (which is probably where this issue arises).
+
     logging.basicConfig(
         level=log_level,
         format="%(message)s",
