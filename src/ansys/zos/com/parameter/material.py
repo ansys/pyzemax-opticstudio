@@ -13,9 +13,9 @@ class MaterialParameter(Parameter):
 
     _name = "Material"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.MaterialCell, enabled)
+        super().__init__(owner, TheCell, enabled)
 
     def __bool__(self) -> bool:
         """Check if a material has been applied."""

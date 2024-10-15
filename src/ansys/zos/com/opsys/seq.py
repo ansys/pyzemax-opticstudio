@@ -1,21 +1,19 @@
 """Sequential optical system wrapper class and associated logic."""
 
 from collections.abc import Callable
-from contextlib import contextmanager
 import logging
 import numbers
 from typing import Literal
 import warnings
 
 import rich
-from rich import box
-from rich.table import Table
-from rich.text import Text
+from rich import box as _rich_Box
+from rich.table import Table as _rich_Table
+from rich.text import Text as _rich_Text
 
 from ..enums import SurfaceType
 from ..enums.apertures import SystemApertureType
 from ..enums.fields import FieldType
-from ..parameter.base import Parameter
 from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
@@ -639,12 +637,12 @@ class SeqSystem(OpticalSystem):
         if surf_type != SurfaceType.Standard:
             raise NotImplementedError()
 
-        kwargs.setdefault("box", box.SIMPLE)
+        kwargs.setdefault("box", _rich_Box.SIMPLE)
         kwargs.setdefault("leading", 1)
 
         lu = self.lens_units
 
-        table = Table(title=f"{surf_type.name} data in '{self.name}'", **kwargs)
+        table = _rich_Table(title=f"{surf_type.name} data in '{self.name}'", **kwargs)
         table.add_column("Name", justify="right", no_wrap=True)
         table.add_column("Type")
         table.add_column(f"Radius \[{lu:~P}]")
@@ -740,13 +738,13 @@ class SeqSystem(OpticalSystem):
             table.add_row(
                 surf.name + special,
                 surf.surf_type.name,
-                Text(f"{surf.radius.value.m:{double_fmt}}", style=radius_style),
-                Text(f"{surf.thickness.value.m:{double_fmt}}", style=thick_style),
+                _rich_Text(f"{surf.radius.value.m:{double_fmt}}", style=radius_style),
+                _rich_Text(f"{surf.thickness.value.m:{double_fmt}}", style=thick_style),
                 surf.material.value if surf.has_material else "",
                 surf.coating.value if surf.has_coating else "",
-                Text(f"{surf.clear_sdia.value.m:{double_fmt}}", style=csdia_style),
+                _rich_Text(f"{surf.clear_sdia.value.m:{double_fmt}}", style=csdia_style),
                 f"{surf.chip_zone.value.m:{double_fmt}}",
-                Text(f"{surf.mech_sdia.value.m:{double_fmt}}", style=msdia_style),
+                _rich_Text(f"{surf.mech_sdia.value.m:{double_fmt}}", style=msdia_style),
                 f"{surf.conic.value.m:{double_fmt}}",
                 f"{surf.tce.value.m:{double_fmt}}",
                 style=row_style,
@@ -756,62 +754,3 @@ class SeqSystem(OpticalSystem):
             rich.print(table)
 
         return table
-
-    # TODO (sjr) This can probably be moved to the base OpticalSystem class once NscSystem
-    #            is developed further. Will need to make sure to be consistent with how
-    #            stuff is implemented in NscSystem.
-    @contextmanager
-    def temp_params(self):
-        """Use temporary parameter values in a context-managed scope.
-
-        Any changes to :class:`.Parameter` values, associated with this system, inside the
-        context block will be reversed (to their initial values) on exit from the scope.
-
-        Examples
-        --------
-        Temporarily change the radius of a lens, and the thickness of another:
-
-        .. code:: python
-
-            with opsys.temp_params():
-                opsys["front"].radius = 20
-                opsys["rear].thickness = 4.5
-
-                # Do some calculations with new temporary parameters, e.g. run
-                # a FFT-MTF analysis:
-                out = zos.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
-
-            # Values of opsys["front"].radius and opsys["rear"].thickness will
-            # be reset to their initial values on exit from the context
-
-        Temporarily alter several parameters of a lens of interest:
-
-        .. code:: python
-
-            lens = opsys["interesting_lens"]
-            # Calculate sag values of the current full extent of lens on a 257x257 grid
-            Z1 = lens.sag_map(257, 257)
-
-            with opsys.temp_params():
-                lens.clear_sdia *= 1.25
-                lens.radius *= 0.9
-                lens.a1 = 1e-6 # first aspheric term
-                lens.a4 = -3e7 # fourth aspheric term
-
-                # Re-compute the sag values with new, temporary lens parameters
-                Z2 = lens.sag_map(257, 257)
-        """
-        initial_param_values: dict[Parameter] = {}
-        try:
-            for surf in self:
-                for p in surf.get_params():
-                    initial_param_values[p] = p.value
-
-            yield
-        finally:
-            for p, v in initial_param_values.items():
-                # Setting the value may force lens update, so only reset
-                # the parameters which were actually changed
-                if p.is_enabled and p.value != v:
-                    logger.debug("Resetting parameter %s to original value %s", p, v)
-                    p.value = v

@@ -1,8 +1,8 @@
 """Radius of curvature, and related, parameter classes."""
 
 from .. import Quantity
+from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
-from ..utilities.units import get_lens_units, lens_quantity, to_quantity
 from .base import DimensionlessFloatParameter, LensQuantityParameter, NumericParameter
 
 
@@ -12,9 +12,9 @@ class RadiusOfCurvParameter(LensQuantityParameter):
 
     _name = "Radius"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.RadiusCell, enabled=enabled)
+        super().__init__(owner, TheCell, enabled=enabled)
 
 
 class CurvatureParameter(NumericParameter):
@@ -27,20 +27,18 @@ class CurvatureParameter(NumericParameter):
 
     _name = "Curvature"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor radius cell object."""
-        super().__init__(surf, surf.TheLDERow.RadiusCell, enabled)
+        super().__init__(owner, TheCell, enabled)
 
     @property
     def value(self) -> Quantity:
         """Get and set the :class:`pint.Quantity` representing the value."""
-        return 1.0 / lens_quantity(float(self.TheCell.DoubleValue), opsys=get_owning_opsys(self))
+        return curv_from_radius(float(self.TheCell.DoubleValue), opsys=get_owning_opsys(self))
 
     @value.setter
     def value(self, value: float | Quantity | str):
-        self.TheCell.DoubleValue = 1.0 / float(
-            to_quantity(value, 1 / get_lens_units(get_owning_opsys(self))).m
-        )
+        self.TheCell.DoubleValue = radius_from_curv(value, opsys=get_owning_opsys(self)).m
 
 
 # TODO (sjr) Define the available solve types for this class
@@ -49,6 +47,6 @@ class ConicParameter(DimensionlessFloatParameter):
 
     _name = "Conic"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.ConicCell, enabled=enabled)
+        super().__init__(owner, TheCell, enabled=enabled)

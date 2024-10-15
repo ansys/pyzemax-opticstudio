@@ -19,6 +19,7 @@ from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAPara
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import PrintableBase, classproperty, get_key
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 
@@ -67,10 +68,10 @@ class SurfaceData(abc.ABC, PrintableBase):
         object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
         object.__setattr__(self, "coating", coating)
         object.__setattr__(self, "conic", dimensionless_quantity(conic))
-        object.__setattr__(self, "curv", curv if using_curv else 1 / radius)
+        object.__setattr__(self, "curv", curv if using_curv else curv_from_radius(radius))
         object.__setattr__(self, "material", material)
         object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
-        object.__setattr__(self, "radius", radius if not using_curv else 1 / curv)
+        object.__setattr__(self, "radius", radius if not using_curv else radius_from_curv(curv))
         object.__setattr__(self, "tce", dimensionless_quantity(tce))
         object.__setattr__(self, "thickness", lens_quantity(thickness))
 
@@ -123,16 +124,24 @@ class Surface(abc.ABC, PrintableBase):
 
     def _init_params(self):
         dp = self._disabled_params
-        self.__chip_zone = ChipZoneParameter(self, enabled="chip_zone" not in dp)
-        self.__clear_sdia = ClearSDIAParameter(self, enabled="clear_sdia" not in dp)
+
+        Row = self.TheLDERow
+        self.__chip_zone = ChipZoneParameter(self, Row.ChipZoneCell, enabled="chip_zone" not in dp)
+        self.__clear_sdia = ClearSDIAParameter(
+            self, Row.SemiDiameterCell, enabled="clear_sdia" not in dp
+        )
         self.__coating = CoatingParameter(self, enabled="coating" not in dp)
-        self.__conic = ConicParameter(self, enabled="conic" not in dp)
-        self.__material = MaterialParameter(self, enabled="material" not in dp)
-        self.__mech_sdia = MechSDIAParameter(self, enabled="mech_sdia" not in dp)
-        self.__radius = RadiusOfCurvParameter(self, enabled="radius" not in dp)
-        self.__curvature = CurvatureParameter(self, enabled=self.radius.is_enabled)
-        self.__tce = TCEParameter(self, enabled="tce" not in dp)
-        self.__thickness = ThicknessParameter(self, enabled="thickness" not in dp)
+        self.__conic = ConicParameter(self, Row.ConicCell, enabled="conic" not in dp)
+        self.__material = MaterialParameter(self, Row.MaterialCell, enabled="material" not in dp)
+        self.__mech_sdia = MechSDIAParameter(
+            self, Row.MechanicalSemiDiameterCell, enabled="mech_sdia" not in dp
+        )
+        self.__radius = RadiusOfCurvParameter(self, Row.RadiusCell, enabled="radius" not in dp)
+        self.__curvature = CurvatureParameter(self, Row.RadiusCell, enabled=self.radius.is_enabled)
+        self.__tce = TCEParameter(self, Row.TCECell, enabled="tce" not in dp)
+        self.__thickness = ThicknessParameter(
+            self, Row.ThicknessCell, enabled="thickness" not in dp
+        )
 
     # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
     #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)

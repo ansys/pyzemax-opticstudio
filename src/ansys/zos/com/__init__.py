@@ -31,6 +31,7 @@ from .enums.apertures import ApodizationType, SystemApertureType
 from .enums.conn import ZOSConnectionType
 from .enums.fields import FieldNormType, FieldType
 from .enums.files import ZRDFormatType
+from .enums.nscobjects import NscObjectType
 from .enums.surfaces import SurfaceType
 from .env import configure, temp_log_level
 from .launcher import close_zos, launch_zos, link_zos

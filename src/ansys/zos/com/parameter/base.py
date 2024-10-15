@@ -76,9 +76,9 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
     _name: str = "Null"
 
-    def __init__(self, owning_surface, TheCell, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        self.__owner = weakref.ref(owning_surface)
+        self.__owner = weakref.ref(owner)
         self.__TheCell = TheCell
         self.__enabled = enabled
         self._name_suffix = ""
@@ -112,11 +112,10 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         """Name of the parameter."""
         return f"{self.owner.name} {self._name + self._name_suffix}"
 
-    # TODO (sjr) Update docstrings to include auto-link to NSC object base class once implemented
     @property
-    @raise_if_owner_destroyed("surface", "parameter")
+    @raise_if_owner_destroyed("surface or nsc object", "parameter")
     def owner(self):
-        """The :class:`.Surface` or NSC object which owns this parameter."""
+        """The :class:`.Surface` or :class:`.NscObject` which owns this parameter."""
         return self.__owner()
 
     @property

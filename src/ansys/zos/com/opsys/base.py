@@ -2,12 +2,14 @@
 
 import abc
 from collections.abc import Callable
+from contextlib import contextmanager
 from copy import deepcopy
 import logging
 import os
 from pathlib import Path
 import warnings
 
+from ..parameter.base import Parameter
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
 from ..utilities.com import raise_if_disconnected
@@ -313,3 +315,59 @@ class OpticalSystem(abc.ABC, PrintableBase):
             logger.info(f"Save completed in {dur:.3f~#P}")
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
+
+    @contextmanager
+    def temp_params(self):
+        """Use temporary parameter values in a context-managed scope.
+
+        Any changes to :class:`.Parameter` values, associated with this system, inside the
+        context block will be reversed (to their initial values) on exit from the scope.
+
+        Examples
+        --------
+        Temporarily change the radius of a lens, and the thickness of another in a sequential system:
+
+        .. code:: python
+
+            with opsys.temp_params():
+                opsys["front"].radius = 20
+                opsys["rear].thickness = 4.5
+
+                # Do some calculations with new temporary parameters, e.g. run
+                # a FFT-MTF analysis:
+                out = zos.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
+
+            # Values of opsys["front"].radius and opsys["rear"].thickness will
+            # be reset to their initial values on exit from the context
+
+        Temporarily alter several parameters of a lens of interest:
+
+        .. code:: python
+
+            lens = opsys["interesting_lens"]
+            # Calculate sag values of the current full extent of lens on a 257x257 grid
+            Z1 = lens.sag_map(257, 257)
+
+            with opsys.temp_params():
+                lens.clear_sdia *= 1.25
+                lens.radius *= 0.9
+                lens.a1 = 1e-6 # first aspheric term
+                lens.a4 = -3e7 # fourth aspheric term
+
+                # Re-compute the sag values with new, temporary lens parameters
+                Z2 = lens.sag_map(257, 257)
+        """
+        initial_param_values: dict[Parameter] = {}
+        try:
+            for surf in self:
+                for p in surf.get_params():
+                    initial_param_values[p] = p.value
+
+            yield
+        finally:
+            for p, v in initial_param_values.items():
+                # Setting the value may force lens update, so only reset
+                # the parameters which were actually changed
+                if p.is_enabled and p.value != v:
+                    logger.debug("Resetting parameter %s to original value %s", p, v)
+                    p.value = v

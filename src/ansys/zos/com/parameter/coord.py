@@ -25,6 +25,23 @@ class DecenterParameter(LensQuantityParameter):
         return self.__direction
 
 
+class PositionParameter(LensQuantityParameter):
+    """A coordinate position type parameter."""
+
+    _name = ""
+
+    def __init__(self, owner, TheCell, axis: Literal["x", "y", "z"], enabled: bool = True):
+        """Construct from the underlying editor cell object."""
+        super().__init__(owner, TheCell, enabled=enabled)
+        self.__axis = axis
+        self._name_suffix = f"{self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y", "z"]:
+        """The axis, either 'x','y' or 'z'."""
+        return self.__axis
+
+
 # TODO (sjr) Define the available solve types for this class
 class TiltParameter(NumericParameter):
     """A tilt angle type parameter."""

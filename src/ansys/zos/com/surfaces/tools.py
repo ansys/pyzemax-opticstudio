@@ -29,19 +29,11 @@ def get_surface_class(surf_type: SurfaceType):
 #            hidden function in opsys.py or something.
 def wrap_surface(LDERow, opsys):
     """Construct the appropriate :class:`.Surface`-derived wrapper from an ``ILDERow`` object."""
-    match SurfaceType(int(LDERow.Type)):
-        case SurfaceType.Standard:
-            return Standard(LDERow, opsys)
-        case SurfaceType.EvenAspheric:
-            return EvenAsphere(LDERow, opsys)
-        case SurfaceType.OddAsphere:
-            return OddAsphere(LDERow, opsys)
-        case SurfaceType.CoordinateBreak:
-            return CoordinateBreak(LDERow, opsys)
-        case _:
-            logger.warn(
-                "Wrapper class for %s not yet implemented, returning a Standard surface "
-                "by default. Some things may not work as expected.",
-                LDERow.Type,
-            )
-            return Standard(LDERow, opsys)
+    try:
+        return get_surface_class(SurfaceType(int(LDERow.Type)))(LDERow, opsys)
+    except NotImplementedError as ex:
+        logger.warn(
+            str(ex)
+            + ", returning a Standard surface by default. Some things may not work as expected."
+        )
+        return Standard(LDERow, opsys)

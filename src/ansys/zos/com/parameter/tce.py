@@ -10,6 +10,6 @@ class TCEParameter(DimensionlessFloatParameter):
 
     _name = "TCE"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.TCECell, enabled=enabled)
+        super().__init__(owner, TheCell, enabled=enabled)

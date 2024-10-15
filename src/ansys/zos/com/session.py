@@ -179,13 +179,15 @@ class _ZOSSession:
                     "Skipping attempt to close an API connection which was already closed."
                 )
         else:
-            logger.info("Closing connection to ZOS-API.")
+            if not self.__is_being_deleted:
+                logger.info("Closing connection to ZOS-API.")
             if self.zos:
                 self.zos._shutdown()
             self.__zos = None
             self.__defined_types = tuple()
             self.__TheConnection = None
-            logger.info("Successfully closed connection to ZOS-API.")
+            if not self.__is_being_deleted:
+                logger.info("Successfully closed connection to ZOS-API.")
         self.__conn_type = ZOSConnectionType.NotConnected
 
 

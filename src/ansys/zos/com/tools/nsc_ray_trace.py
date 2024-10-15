@@ -52,7 +52,7 @@ def _validate_rayfile(value, opsys, sview: SettingsView):
         if obj_num is not None:
             # TODO (sjr) More validation of obj_num, this requires NscSystem to be
             #            more developed as need to check against NscObject type.
-            if obj_num < 0 or obj_num > opsys.num_objects:
+            if obj_num < 1 or obj_num > opsys.num_objects:
                 raise ValueError()
 
             if ext := Path(value).suffix:

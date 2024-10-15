@@ -9,9 +9,9 @@ class ChipZoneParameter(LensQuantityParameter):
 
     _name = "Chip Zone"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.ChipZoneCell, enabled=enabled)
+        super().__init__(owner, TheCell, enabled=enabled)
 
 
 # TODO (sjr) Define the available solve types for this class
@@ -20,9 +20,9 @@ class ClearSDIAParameter(LensQuantityParameter):
 
     _name = "Clear SDIA"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.SemiDiameterCell, enabled=enabled)
+        super().__init__(owner, TheCell, enabled=enabled)
 
 
 # TODO (sjr) Define the available solve types for this class
@@ -31,6 +31,6 @@ class MechSDIAParameter(LensQuantityParameter):
 
     _name = "Mech SDIA"
 
-    def __init__(self, surf, enabled: bool = True):
+    def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.MechanicalSemiDiameterCell, enabled=enabled)
+        super().__init__(owner, TheCell, enabled=enabled)
