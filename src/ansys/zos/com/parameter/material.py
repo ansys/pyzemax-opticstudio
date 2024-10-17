@@ -13,10 +13,6 @@ class MaterialParameter(Parameter):
 
     _name = "Material"
 
-    def __init__(self, owner, TheCell, enabled: bool = True):
-        """Construct from the underlying editor cell object."""
-        super().__init__(owner, TheCell, enabled)
-
     def __bool__(self) -> bool:
         """Check if a material has been applied."""
         return self.is_enabled and bool(self.value) and self.value != "None"

@@ -87,6 +87,8 @@ class NscObject(abc.ABC, PrintableBase):
 
     data_class_type = NscObjectData
 
+    _disabled_params: tuple[str] = ()
+
     def __init__(self, NCERow, opsys):
         """Construct the NSC object from the underlying ``INCERow`` object."""
         self.__NCERow = NCERow
@@ -95,13 +97,29 @@ class NscObject(abc.ABC, PrintableBase):
         self._init_params()
 
     def _init_params(self):
-        self.__material = MaterialParameter(self, self.TheNCERow.MaterialCell)
-        self.__x = PositionParameter(self, self.TheNCERow.XPositionCell, axis="x")
-        self.__y = PositionParameter(self, self.TheNCERow.YPositionCell, axis="y")
-        self.__z = PositionParameter(self, self.TheNCERow.ZPositionCell, axis="z")
-        self.__tx = TiltParameter(self, self.TheNCERow.TiltAboutXCell, direction="x")
-        self.__ty = TiltParameter(self, self.TheNCERow.TiltAboutYCell, direction="y")
-        self.__tz = TiltParameter(self, self.TheNCERow.TiltAboutZCell, direction="z")
+        dp = self._disabled_params
+
+        self.__material = MaterialParameter(
+            self, self.TheNCERow.MaterialCell, enabled="material" not in dp
+        )
+        self.__x = PositionParameter(
+            self, self.TheNCERow.XPositionCell, axis="x", enabled="x" not in dp
+        )
+        self.__y = PositionParameter(
+            self, self.TheNCERow.YPositionCell, axis="y", enabled="y" not in dp
+        )
+        self.__z = PositionParameter(
+            self, self.TheNCERow.ZPositionCell, axis="z", enabled="z" not in dp
+        )
+        self.__tx = TiltParameter(
+            self, self.TheNCERow.TiltAboutXCell, direction="x", enabled="tx" not in dp
+        )
+        self.__ty = TiltParameter(
+            self, self.TheNCERow.TiltAboutYCell, direction="y", enabled="ty" not in dp
+        )
+        self.__tz = TiltParameter(
+            self, self.TheNCERow.TiltAboutZCell, direction="z", enabled="tz" not in dp
+        )
 
     def __str__(self):
         """Make a string representation of the NSC object."""
@@ -294,7 +312,7 @@ class NscObject(abc.ABC, PrintableBase):
         """
         kwargs = {}
         for field in fields(self.data_class_type()):
-            if field.name.endswith("curv"):
+            if field.name in self._disabled_params or field.name.endswith("curv"):
                 continue
 
             member = getattr(self, field.name)
@@ -322,6 +340,9 @@ class NscObject(abc.ABC, PrintableBase):
         """
         if data is not None:
             for field in fields(data):
+                if field.name in self._disabled_params:
+                    continue
+
                 if field.name in kwargs:
                     warnings.warn(
                         f"{field.name} given in both 'data' and 'kwargs', the entry of the "

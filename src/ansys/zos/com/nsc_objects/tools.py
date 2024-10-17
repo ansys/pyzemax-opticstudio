@@ -4,6 +4,8 @@ import logging
 
 from ..enums import NscObjectType
 from .nullobj import NullObject
+from .sources.ellipse import SourceEllipseObject
+from .sources.point import SourcePointObject
 from .standard import StandardLensObject, StandardSurfaceObject
 
 logger = logging.getLogger(__name__)
@@ -14,6 +16,10 @@ def get_nsc_object_class(obj_type: NscObjectType):
     match obj_type:
         case NscObjectType.NullObject:
             return NullObject
+        case NscObjectType.SourceEllipse:
+            return SourceEllipseObject
+        case NscObjectType.SourcePoint:
+            return SourcePointObject
         case NscObjectType.StandardSurface:
             return StandardSurfaceObject
         case NscObjectType.StandardLens:

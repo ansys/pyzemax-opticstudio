@@ -12,10 +12,6 @@ class RadiusOfCurvParameter(LensQuantityParameter):
 
     _name = "Radius"
 
-    def __init__(self, owner, TheCell, enabled: bool = True):
-        """Construct from the underlying editor cell object."""
-        super().__init__(owner, TheCell, enabled=enabled)
-
 
 class CurvatureParameter(NumericParameter):
     """A curvature type parameter.
@@ -26,10 +22,6 @@ class CurvatureParameter(NumericParameter):
     """
 
     _name = "Curvature"
-
-    def __init__(self, owner, TheCell, enabled: bool = True):
-        """Construct from the underlying editor radius cell object."""
-        super().__init__(owner, TheCell, enabled)
 
     @property
     def value(self) -> Quantity:
@@ -46,7 +38,3 @@ class ConicParameter(DimensionlessFloatParameter):
     """A conic constant type parameter."""
 
     _name = "Conic"
-
-    def __init__(self, owner, TheCell, enabled: bool = True):
-        """Construct from the underlying editor cell object."""
-        super().__init__(owner, TheCell, enabled=enabled)

@@ -17,7 +17,28 @@ logger = logging.getLogger(__name__)
 
 
 class NscSystem(OpticalSystem):
-    """A non-sequential optical system."""
+    """A non-sequential optical system.
+
+    NSC objects can be accessed via the subscript-operator ``[]`` using both list and dict type indexing
+    patterns. Passing an integer to this will get the object by its number in the underlying NCE. Alternatively,
+    one can pass a string to access an object by "alias" or by the comment value in the editor. The alias string
+    can be set via this class, using :meth:`.NscSystem.alias_object`.
+
+    This class supports iteration via generator expressions, such that looping over an instance of this
+    class will yield each NSC object in-turn (in the order in which they are defined in the underlying
+    NCE). This then allows complex filtering and other related Pythonic patterns. For example, you could
+    use comprehensions to, e.g., get all the sources of the system:
+
+    .. code:: python
+
+        opsys: pyzos.typing.NscSystem = zos.primary_system
+
+        # Get a list of all the sources defined in the system
+        sources = [obj for obj in opsys if obj.is_source]
+
+        # If you wanted a list of the sources sorted in order of descending number of analysis rays:
+        sources = sorted((obj for obj in opsys if obj.is_source), key=lambda obj: -obj.num_analysis_rays)
+    """
 
     def __init__(self, TheSystem):
         """Construct the non-sequential optical system."""

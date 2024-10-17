@@ -51,9 +51,9 @@ class SeqSystem(OpticalSystem):
         opsys.image_surface  # gets the IMAGE surface
 
     This class supports iteration via generator expressions, such that looping over an instance of this
-    class will yield each surface object in-turn. This then allows complex filtering and other related
-    Pythonic patterns. For example, if you wanted a list of all non-flat surfaces which have positive radius
-    of curvature you could simply do:
+    class will yield each surface object in-turn (in the order in which they are defined in the underlying
+    LDE). This then allows complex filtering and other related Pythonic patterns. For example, if you wanted
+    a list of all non-flat surfaces which have positive radius of curvature you could simply do:
 
     .. code:: python
 
