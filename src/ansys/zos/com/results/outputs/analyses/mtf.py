@@ -1,6 +1,7 @@
 """MTF output classes."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
@@ -66,7 +67,7 @@ class FftMtfOutput(AnalysisOutput):
     def __getitem__(self, key: Field | str):
         """Get MTF data array(s) by field object or identifying name."""
         if not isinstance(key, (Field, str)):
-            raise TypeError()
+            raise TypeError("Expected key to be a Field object or a string.")
 
         y = self.y
 
@@ -85,37 +86,65 @@ class FftMtfOutput(AnalysisOutput):
         if key.casefold() == "sag":
             return self.sag
 
-        raise ValueError()
+        raise ValueError(f"Invalid key string: {key}")
 
     @property
     def description(self) -> str:
         """A brief description of what this FFT-MTF output represents."""
-        is_poly = len(self.__metadata.waves) > 1
-        return (
-            f"{'Poly' if is_poly else 'Mono'}chromatic MTF at Surface: {self.__metadata.surf_name}"
-        )
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF at Surface: {self.__metadata.surf_name}"
 
-    # TODO (sjr) Might be better for sag, tan properties to return structured numpy
-    #            array instead of dict? Could also make these return just a normal
-    #            numpy array directly if this output is for just one field.
+    @property
+    def has_diff_lim_data(self) -> bool:
+        """Whether the output holds MTF data for the diffraction limited case."""
+        return self.__metadata.includes_diff_lim
+
+    @property
+    def is_polychromatic(self) -> bool:
+        """Whether the output represents polychromatic MTF data."""
+        return len(self.__metadata.waves) > 1
+
+    @property
+    def mtf_type(self) -> Literal["modulation", "real", "imag", "phase", "square"]:
+        """Type of response the output data correspond to."""
+        return self.__metadata.mtf_type
 
     @property
     def sag(self):
-        """A dict mapping field names to sagittal MTF data."""
-        return {
-            name.split("_sag")[0]: self.__y[name]
-            for name in self.__y.dtype.names
-            if name.endswith("_sag")
-        }
+        """An array mapping field names to sagittal MTF data."""
+        dtypes = []
+        if self.__metadata.includes_diff_lim:
+            dtypes = [("diff_lim", float)]
+        for field in self.__metadata.fields:
+            dtypes.append((field.name, float))
+
+        if len(dtypes) == 1:  # just one field, return a standard array of the data
+            name, _ = dtypes[0]
+            return self.__y[f"{name}_sag"]
+
+        dtypes = np.dtype(dtypes)
+        arr = np.zeros(self.__x.size, dtype=dtypes)
+        for name in dtypes.names:
+            arr[name][:] = self.__y[f"{name}_sag"]
+        return arr
 
     @property
     def tan(self):
-        """A dict mapping field names to tangential MTF data."""
-        return {
-            name.split("_tan")[0]: self.__y[name]
-            for name in self.__y.dtype.names
-            if name.endswith("_tan")
-        }
+        """An array mapping field names to tangential MTF data."""
+        dtypes = []
+        if self.__metadata.includes_diff_lim:
+            dtypes = [("diff_lim", float)]
+        for field in self.__metadata.fields:
+            dtypes.append((field.name, float))
+
+        if len(dtypes) == 1:  # just one field, return a standard array of the data
+            name, _ = dtypes[0]
+            return self.__y[f"{name}_tan"]
+
+        dtypes = np.dtype(dtypes)
+        arr = np.zeros(self.__x.size, dtype=dtypes)
+        for name in dtypes.names:
+            arr[name][:] = self.__y[f"{name}_tan"]
+        return arr
 
     @property
     def x(self):
@@ -139,6 +168,7 @@ class FftMtfOutput(AnalysisOutput):
         return self.__ylabel
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
+        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
 
@@ -162,6 +192,55 @@ class FftMtfOutput(AnalysisOutput):
         )
 
         ax.grid(which="both", axis="both", alpha=0.5)
+
+    def get(self, key: Field | str):
+        """Retrieve the MTF data for a given field, or other identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Field` | str
+            This can be: a field object, the name of a field, "tan" for tangential
+            data for each field, "sag" for sagittal data for each field, "diff_lim"
+            for diffraction limited data (if held).
+
+            If a field, field name, or "diff_lim" is given then this will return
+            a tuple consisting of two arrays: the first being the tangential data
+            and the second the sagittal data. If the name is suffixed with "_tan"
+            then a single array is returned, and similarly for "_sag".
+
+            If "tan" or "sag" is given, and this output holds results for multiple fields,
+            then a structured array is returned, consisting of the MTF data for each field
+            as named entries. Otherwise a single array is returned for outputs holding one
+            field.
+
+        Returns
+        -------
+        out : tuple[:class:`numpy.ndarray`, :class:`numpy.ndarray`] | :class:`numpy.ndarray` | None
+            The array(s) containing the relevant data, as outlined above. If the output does
+            not hold data corresponding to `key`, then `None` will be returned instead.
+        """
+        try:
+            return self[key]
+        except ValueError:
+            return None
+
+    def has_field_data(self, field: Field | str) -> bool:
+        """Check whether the output holds MTF data for the specified field / field-name.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | str
+            The field object, or name of the field, to query this object for.
+
+        Returns
+        -------
+        flag : bool
+            True if the output holds data for the given field, False otherwise.
+        """
+        if isinstance(field, Field):
+            field = field.name
+
+        return any(f.name == field for f in self.__metadata.fields)
 
     def plot(
         self,
@@ -203,9 +282,8 @@ class FftMtfOutput(AnalysisOutput):
         ax.set_ylabel(self.ylabel)
         ax.legend(handles=legend_elements)
 
-        is_poly = len(self.__metadata.waves) > 1
         if title is None or title == True:
-            title = f"""{"Poly" if is_poly else "Mono"}chromatic FFT-MTF at Surface: {self.__metadata.surf_name}
+            title = f"""{self.description}
 Response Type: {self.__metadata.mtf_type.capitalize()}
 Wavelengths: {", ".join(f"{wave.value:.3f~P}" for wave in self.__metadata.waves)}
 Polarization: {"on" if self.__metadata.used_pol else "off"}"""
