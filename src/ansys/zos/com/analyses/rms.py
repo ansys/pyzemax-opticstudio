@@ -1,14 +1,18 @@
 """RMS analysis classes."""
 
 from contextlib import contextmanager
+import logging
 from typing import Iterable, Literal
 
 from .._setting_info import _WAVE_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
+from ..results.outputs.analyses.rms import RmsFieldOutput, _RmsFieldExecMetadata
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView
 from ..utilities.misc import filter_none_to_dict
 from .analysis import Analysis
+
+logger = logging.getLogger(__name__)
 
 _TY_DATA_TYPE = Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
 _TY_FLD_DENS = Literal[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100]
@@ -29,7 +33,7 @@ _TY_METHOD = Literal["gauss_quad", "rect_array"]
 _TY_ORIENTATION = Literal["-x", "+x", "-y", "+y"]
 
 
-def _validate_data_type(value, *_):
+def _validate_data_type(value, opsys, sview):
     if isinstance(value, str):
         match value.casefold():
             case "wavefront":
@@ -37,10 +41,15 @@ def _validate_data_type(value, *_):
             case "spot" | "spotradius":
                 return "SpotRadius"
             case "xspot" | "spotx":
-                return "SpotX"
+                return "Spot_X"
             case "yspot" | "spoty":
-                return "SpotY"
+                return "Spot_Y"
             case "strehl" | "strehlration":
+                if sview.wave == "all":
+                    logger.warning(
+                        "Switching wave from 'all' to primary in RMS analysis as Strehl Ratio type is being used."
+                    )
+                    sview.wave = opsys.primary_wavelength
                 return "StrehlRation"
 
     raise ValueError(f"Expected data_type to be one of: {_TY_DATA_TYPE.__args__}")
@@ -52,9 +61,9 @@ def _convert_data_type(value, *_):
             return "wavefront"
         case "SpotRadius":
             return "spot"
-        case "SpotX":
+        case "Spot_X":
             return "xspot"
-        case "SpotY":
+        case "Spot_Y":
             return "yspot"
         case "StrehlRation":
             return "strehl"
@@ -282,7 +291,7 @@ class RmsFieldAnalysis(Analysis):
         show_diff_lim: bool = None,
         use_pol: bool = None,
         remove_vign: bool = None,
-    ):
+    ) -> RmsFieldOutput:
         """Execute the RMS vs Field analysis with the specified settings.
 
         Parameters
@@ -300,8 +309,48 @@ class RmsFieldAnalysis(Analysis):
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.wave` is used.
 
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.data_type` is used.
+
+        field_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between zero degrees
+            and the maximum field angle.
+
+            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.field_density` is used.
+
+        ray_density : str
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any of: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+            "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.ray_density` is used.
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.refer_to` is used.
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.method` is used.
+
+        orientation : Literal["-x", "+x", "-y", "+y"]
+            Field direction. Note the data will only be computed to the limits of the defined system fields
+            in the selected direction.
+
+            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.orientation` is used.
+
         show_diff_lim : bool
-            Whether to also compute the diffraction-limited MTF data.
+            Whether to also compute the diffraction-limited response.
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.show_diff_lim` is used.
 
@@ -309,11 +358,28 @@ class RmsFieldAnalysis(Analysis):
             Whether to enable polarization considerations in the calculations.
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.use_pol` is used.
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
+
+            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.remove_vign` is used.
+
+        Returns
+        -------
+        out : :class:`.RmsFieldOutput`
+            An object containing the results from the analysis execution.
         """
-        return super().run(
-            key,
-            label,
+        settings_cache = {
+            "wave": None,
+            "data_type": None,
+            "refer_to": None,
+            "orientation": None,
+            "show_diff_lim": None,
+            "use_pol": None,
+        }
+        TheResults = self._base_run(
             show_progress=show_progress,
+            settings_cache=settings_cache,
             **filter_none_to_dict(
                 wave=wave,
                 data_type=data_type,
@@ -327,6 +393,28 @@ class RmsFieldAnalysis(Analysis):
                 remove_vign=remove_vign,
             ),
         )
+
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        data_type: _TY_DATA_TYPE = settings_cache["data_type"]
+        refer_to: _TY_REFER_TO = settings_cache["refer_to"]
+        orientation: _TY_ORIENTATION = settings_cache["orientation"]
+        show_diff_lim = settings_cache["show_diff_lim"]
+        use_pol = settings_cache["use_pol"]
+
+        if wave == "all":
+            waves = tuple(self.opsys.system_data.wavelengths)
+        else:
+            waves = (wave,)
+
+        meta = _RmsFieldExecMetadata(
+            waves=waves,
+            data_type=data_type,
+            refer_to=refer_to,
+            orientation=orientation,
+            includes_diff_lim=show_diff_lim,
+            used_pol=use_pol,
+        )
+        return RmsFieldOutput(TheResults, meta, key=key, label=label)
 
     def settings(
         self,
@@ -356,13 +444,58 @@ class RmsFieldAnalysis(Analysis):
 
             Default: None, meaning this setting will not updated.
 
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: None, meaning this setting will not updated.
+
+        field_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between zero degrees
+            and the maximum field angle.
+
+            Default: None, meaning this setting will not updated.
+
+        ray_density : str
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any of: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+            "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: None, meaning this setting will not updated.
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: None, meaning this setting will not updated.
+
+        orientation : Literal["-x", "+x", "-y", "+y"]
+            Field direction. Note the data will only be computed to the limits of the defined system fields
+            in the selected direction.
+
+            Default: None, meaning this setting will not updated.
+
         show_diff_lim : bool
-            Whether to also compute the diffraction-limited MTF data.
+            Whether to also compute the diffraction-limited response.
 
             Default: None, meaning this setting will not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
 
             Default: None, meaning this setting will not updated.
 
@@ -416,13 +549,58 @@ class RmsFieldAnalysis(Analysis):
 
             Default: None, meaning this setting will not updated.
 
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: None, meaning this setting will not updated.
+
+        field_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between zero degrees
+            and the maximum field angle.
+
+            Default: None, meaning this setting will not updated.
+
+        ray_density : str
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any of: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+            "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: None, meaning this setting will not updated.
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: None, meaning this setting will not updated.
+
+        orientation : Literal["-x", "+x", "-y", "+y"]
+            Field direction. Note the data will only be computed to the limits of the defined system fields
+            in the selected direction.
+
+            Default: None, meaning this setting will not updated.
+
         show_diff_lim : bool
-            Whether to also compute the diffraction-limited MTF data.
+            Whether to also compute the diffraction-limited response.
 
             Default: None, meaning this setting will not updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
 
             Default: None, meaning this setting will not updated.
         """

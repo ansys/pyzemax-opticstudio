@@ -167,6 +167,16 @@ class FftMtfOutput(AnalysisOutput):
         """Label for the y-axis."""
         return self.__ylabel
 
+    @property
+    def units_x(self) -> Unit:
+        """Units of the x (spatial frequency) data."""
+        return self.__metadata.mtf_units
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the y (MTF) data (always dimensionless)."""
+        return Unit("")
+
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
         from matplotlib.lines import Line2D
@@ -262,8 +272,11 @@ class FftMtfOutput(AnalysisOutput):
                 raise TypeError()
             ax = fig.gca()
 
-        cmap = cm.get_cmap(cmap, int(len(self.__y.dtype.names) / 2))
-        colors = [cmap(i) for i in range(cmap.N)]
+        cmap = cm.get_cmap(cmap, int(len(self.__y.dtype.names) / 2) - int(self.has_diff_lim_data))
+        colors = []
+        if self.has_diff_lim_data:
+            colors.append("k")
+        colors.extend([cmap(i) for i in range(cmap.N)])
 
         p_iter = iter(self.__y.dtype.names)
         legend_elements = []

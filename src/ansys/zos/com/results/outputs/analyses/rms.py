@@ -1,0 +1,259 @@
+"""RMS output classes."""
+
+from dataclasses import dataclass
+from typing import Literal
+
+import numpy as np
+
+from .... import Quantity, Unit
+from ....enums.analyses import AnalysisType
+from ....sysdata.wavelength import Wavelength
+from .generic import AnalysisOutput
+
+
+@dataclass(frozen=True)
+class _RmsFieldExecMetadata:
+    waves: tuple[Wavelength]
+    data_type: str
+    refer_to: str
+    orientation: str
+    includes_diff_lim: bool
+    used_pol: bool
+
+
+class RmsFieldOutput(AnalysisOutput):
+    """Analysis results class for RMS vs Field analysis executions."""
+
+    def __init__(
+        self, TheResults, metadata: _RmsFieldExecMetadata, key: str = None, label: str = None
+    ):
+        """Construct the output."""
+        super().__init__(TheResults, analysis_type=AnalysisType.RMSField, key=key, label=label)
+        self.__metadata = metadata
+        self.__prim_wave_name = ""
+
+        dtypes = []
+        self._labels = []
+        own_label = f" [{self.label}]" if self.label else ""
+        if self.has_poly_data:
+            dtypes.append(("poly", float))
+            self._labels.append("Polychromatic" + own_label)
+        for wave in self.__metadata.waves:
+            dtypes.append((f"{wave.name}", float))
+            self._labels.append(f"{wave.name}: {wave.value:~P}" + own_label)
+            if wave.is_primary:
+                self.__prim_wave_name = wave.name
+        if self.__metadata.includes_diff_lim:
+            dtypes.append(("diff_lim", float))
+            self._labels.append("Diff. Lim." + own_label)
+        dtypes = np.dtype(dtypes)
+
+        assert len(self.TheResults.DataSeries) == 1
+        Series = self.TheResults.DataSeries[0]
+
+        self.__x = np.array(Series.XData.Data)
+        num_points = self.__x.size
+        assert Series.YData.Rows == num_points
+        assert Series.YData.Cols == len(self.__metadata.waves) + int(self.has_diff_lim_data) + int(
+            self.has_poly_data
+        )
+        self.__y = np.zeros(num_points, dtype=dtypes)
+
+        ydata = np.array(Series.YData.Data)
+        for i, wave_name in enumerate(dtypes.names):
+            self.__y[wave_name][:] = ydata[:, i]
+
+    def __getitem__(self, key: Wavelength | str):
+        """Get RMS data array by wavelength object or identifying name."""
+        if not isinstance(key, (Wavelength, str)):
+            raise TypeError("Expected key to be a Wavelength object or a string.")
+
+        y = self.y
+
+        if isinstance(key, Wavelength):
+            return y[f"{key.name}"]
+
+        if key in y.dtype.names:
+            return y[key]
+
+        if key.casefold() == "diff_lim":
+            return y["diff_lim"]
+        if key.casefold() == "poly":
+            return y["poly"]
+
+        raise ValueError(f"Invalid key string: {key}")
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this RMS vs Field output represents."""
+        return f"RMS {self.data_type.capitalize()} versus Field Angle"
+
+    @property
+    def has_diff_lim_data(self) -> bool:
+        """Whether the output holds RMS response data for the diffraction limited case."""
+        return self.__metadata.includes_diff_lim
+
+    @property
+    def has_poly_data(self) -> bool:
+        """Whether the output holds RMS response data for the polychromatic case."""
+        return len(self.__metadata.waves) > 1
+
+    @property
+    def data_type(self) -> Literal["wavefront", "spot", "xspot", "yspot", "strehl"]:
+        """Type of response the output data correspond to."""
+        return self.__metadata.data_type
+
+    @property
+    def x(self):
+        """The field values."""
+        return Quantity(self.__x.copy(), self.units_x)
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return f"{self.__metadata.orientation.upper()} Field [{self.units_x:~P}]"
+
+    @property
+    def y(self):
+        """The RMS data values as a structured :class:`numpy.ndarray`."""
+        return Quantity(self.__y.copy(), self.units_y)
+
+    @property
+    def ylabel(self):
+        """Label for the y-axis."""
+        if self.data_type == "wavefront":
+            units = " [Waves]"
+        elif self.data_type == "strehl":
+            units = ""
+        else:
+            units = f" [{self.units_y:~P}]"
+        return f"RMS {self.data_type.capitalize()}" + units
+
+    @property
+    def units_x(self) -> Unit:
+        """Units of the x (field) data."""
+        return Unit("degrees")
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the y (RMS) data."""
+        match self.data_type:
+            case "wavefront" | "strehl":
+                return Unit("")  # dimensionless
+            case "spot" | "xspot" | "yspot":
+                return Unit("um")
+
+    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
+        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+        import matplotlib.pyplot as plt
+
+        if not isinstance(fig, plt.Figure):
+            raise TypeError()
+
+        ax = fig.gca()
+
+        default_lw = plt.rcParams["lines.linewidth"]
+        for wave_name, color in zip(self.__y.dtype.names, colors):
+            lw = 2 * default_lw if wave_name == "poly" else default_lw
+            ax.plot(self.__x, self.__y[wave_name], color=color, lw=lw)
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+
+        ax.grid(which="both", axis="both", alpha=0.5)
+
+    def get(self, key: Wavelength | str):
+        """Retrieve the RMS data for a given wavelength, or other identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            This can be: a wavelength object, the name of a wavelength, "diff_lim"
+            for diffraction limited data (if held), or "poly" for poly-chromatic
+            data (if applicable).
+
+        Returns
+        -------
+        out : :class:`numpy.ndarray` | None
+            The array containing the relevant data, as outlined above. If the output does
+            not hold data corresponding to `key`, then `None` will be returned instead.
+        """
+        try:
+            return self[key]
+        except ValueError:
+            return None
+
+    def has_wave_data(self, wave: Wavelength | str) -> bool:
+        """Check whether the output holds RMS data for the specified wavelength / wave-name.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | str
+            The wave object, or name of the wave, to query this object for.
+
+        Returns
+        -------
+        flag : bool
+            True if the output holds data for the given wave, False otherwise.
+        """
+        if isinstance(wave, Wavelength):
+            wave = wave.name
+
+        return any(w.name == wave for w in self.__metadata.waves)
+
+    def plot(
+        self,
+        fig=None,
+        title: str | bool = None,
+        cmap: str = "viridis",
+        tight_autoscale: bool = True,
+        grid_alpha=0.5,
+    ):
+        """Plot the RMS versus Field output results on a single figure."""
+        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
+
+        if fig is None:
+            fig, ax = plt.subplots()
+        else:
+            if not isinstance(fig, plt.Figure):
+                raise TypeError()
+            ax = fig.gca()
+
+        cmap = cm.get_cmap(
+            cmap, len(self.__y.dtype.names) - int(self.has_poly_data) - int(self.has_diff_lim_data)
+        )
+        colors = []
+        if self.has_poly_data:
+            colors.append("k")
+        colors.extend([cmap(i) for i in range(cmap.N)])
+        if self.has_diff_lim_data:
+            colors.append("gray")
+
+        default_lw = plt.rcParams["lines.linewidth"]
+        for wave_name, label, color in zip(self.__y.dtype.names, self._labels, colors):
+            lw = 2 * default_lw if wave_name == "poly" else default_lw
+            if wave_name == "diff_lim":
+                ls = "--"
+            elif wave_name == self.__prim_wave_name:
+                ls = "-."
+            else:
+                ls = "-"
+            ax.plot(self.__x, self.__y[wave_name], color=color, label=label, lw=lw, ls=ls)
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+        ax.legend()
+
+        if title is None or title == True:
+            title = f"""{self.description}
+Orientation: {self.__metadata.orientation}
+Reference: {self.__metadata.refer_to}
+Polarization: {"on" if self.__metadata.used_pol else "off"}"""
+        if title:
+            ax.set_title(title)
+
+        ax.grid(which="both", axis="both", alpha=grid_alpha)
+        ax.autoscale(enable=True, tight=tight_autoscale)
+
+        return fig, ax
