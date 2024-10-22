@@ -16,7 +16,8 @@ logger = logging.getLogger(__name__)
 
 _TY_DATA_TYPE = Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
 _TY_FLD_DENS = Literal[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100]
-_TY_RAY_DENS = Literal[
+_TY_RAY_DENS_GQ = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+_TY_RAY_DENS_RA = Literal[
     "32x32",
     "64x64",
     "128x128",
@@ -79,14 +80,21 @@ def _convert_field_density(value, *_):
     return int(value.removeprefix("FieldDens_"))
 
 
-def _validate_ray_density(value, *_):
-    if value not in _TY_RAY_DENS.__args__:
-        raise ValueError(f"Expected ray_density to be one of: {_TY_RAY_DENS.__args__}")
+def _validate_ray_density(value, _, sview):
+    if sview.method == "gauss_quad":
+        if value not in _TY_RAY_DENS_GQ.__args__:
+            raise ValueError(f"Expected ray_density to be one of: {_TY_RAY_DENS_GQ.__args__}")
+    else:
+        if value not in _TY_RAY_DENS_RA.__args__:
+            raise ValueError(f"Expected ray_density to be one of: {_TY_RAY_DENS_RA.__args__}")
     return f"RayDens_{value}"
 
 
-def _convert_ray_density(value, *_):
-    return value.removeprefix("RayDens_")
+def _convert_ray_density(value, _, sview):
+    rd = value.removeprefix("RayDens_")
+    if sview.method == "gauss_quad":
+        return int(rd)
+    return rd
 
 
 def _validate_refer_to(value, *_):
@@ -214,12 +222,12 @@ class RmsFieldAnalysis(Analysis):
         self.settings_view.field_density = value
 
     @property
-    def ray_density(self) -> _TY_RAY_DENS:
+    def ray_density(self) -> _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA:
         """Density / sampling of the ray grid."""
         return self.settings_view.ray_density
 
     @ray_density.setter
-    def ray_density(self, value: _TY_RAY_DENS):
+    def ray_density(self, value: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA):
         self.settings_view.ray_density = value
 
     @property
@@ -284,7 +292,7 @@ class RmsFieldAnalysis(Analysis):
         wave: Wavelength | int | str = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
         field_density: _TY_FLD_DENS = None,
-        ray_density: _TY_RAY_DENS = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
         refer_to: Literal["chief", "centroid"] = None,
         method: Literal["gauss_quad", "rect_array"] = None,
         orientation: Literal["-x", "+x", "-y", "+y"] = None,
@@ -323,10 +331,13 @@ class RmsFieldAnalysis(Analysis):
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.field_density` is used.
 
-        ray_density : str
+        ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
-            to be traced. Can be any of: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
-            "4096x4096", "8192x8192", "16384x16384".
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.ray_density` is used.
 
@@ -422,7 +433,7 @@ class RmsFieldAnalysis(Analysis):
         wave: Wavelength | int | str = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
         field_density: _TY_FLD_DENS = None,
-        ray_density: _TY_RAY_DENS = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
         refer_to: Literal["chief", "centroid"] = None,
         method: Literal["gauss_quad", "rect_array"] = None,
         orientation: Literal["-x", "+x", "-y", "+y"] = None,
@@ -458,10 +469,13 @@ class RmsFieldAnalysis(Analysis):
 
             Default: None, meaning this setting will not updated.
 
-        ray_density : str
+        ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
-            to be traced. Can be any of: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
-            "4096x4096", "8192x8192", "16384x16384".
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
 
             Default: None, meaning this setting will not updated.
 
@@ -527,7 +541,7 @@ class RmsFieldAnalysis(Analysis):
         wave: Wavelength | int | str = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
         field_density: _TY_FLD_DENS = None,
-        ray_density: _TY_RAY_DENS = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
         refer_to: Literal["chief", "centroid"] = None,
         method: Literal["gauss_quad", "rect_array"] = None,
         orientation: Literal["-x", "+x", "-y", "+y"] = None,
@@ -563,10 +577,13 @@ class RmsFieldAnalysis(Analysis):
 
             Default: None, meaning this setting will not updated.
 
-        ray_density : str
+        ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
-            to be traced. Can be any of: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
-            "4096x4096", "8192x8192", "16384x16384".
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
 
             Default: None, meaning this setting will not updated.
 

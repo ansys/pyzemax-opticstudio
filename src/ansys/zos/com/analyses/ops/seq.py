@@ -8,7 +8,7 @@ from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ..mtf import _TY_SAMPLING, FftMtfAnalysis
-from ..rms import _TY_FLD_DENS, _TY_RAY_DENS, RmsFieldAnalysis
+from ..rms import _TY_FLD_DENS, _TY_RAY_DENS_GQ, _TY_RAY_DENS_RA, RmsFieldAnalysis
 from .base import Analyses, SystemAnalyses
 
 
@@ -168,7 +168,7 @@ class SeqAnalyses(Analyses):
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
-        ray_density: _TY_RAY_DENS = "128x128",
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         refer_to: Literal["chief", "centroid"] = "chief",
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
@@ -210,10 +210,13 @@ class SeqAnalyses(Analyses):
 
         ray_density : str
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
-            to be traced. Can be any of: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
-            "4096x4096", "8192x8192", "16384x16384".
+            to be traced. Can be any integer value in [1, 20].
 
-            Default: "128x128"
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
 
         refer_to : Literal["chief", "centroid"]
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
@@ -382,7 +385,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
-        ray_density: _TY_RAY_DENS = "128x128",
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         refer_to: Literal["chief", "centroid"] = "chief",
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
@@ -390,7 +393,80 @@ class SeqSystemAnalyses(SystemAnalyses):
         use_pol: bool = False,
         remove_vign: bool = False,
     ):
-        """Execute a new RMS vs Field analysis with the specified settings."""
+        """Execute a new RMS vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that polychromatic calculations are performed.
+
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        field_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between zero degrees
+            and the maximum field angle.
+
+            Default: 75
+
+        ray_density : str
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "chief"
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad"
+
+        orientation : Literal["-x", "+x", "-y", "+y"]
+            Field direction. Note the data will only be computed to the limits of the defined system fields
+            in the selected direction.
+
+            Default: "+x"
+
+        show_diff_lim : bool
+            Whether to also compute the diffraction-limited response.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RmsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
         return SeqAnalyses.run_rms_field(
             self.opsys,
             wave=wave,
