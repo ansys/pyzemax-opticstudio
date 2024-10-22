@@ -2,12 +2,14 @@
 
 import abc
 from contextlib import contextmanager
+import json
 import logging
 from pathlib import Path
 from typing import Iterable
 import warnings
 import weakref
 
+from . import Quantity
 from ._setting_info import _SettingInfo
 from .opsys import OpticalSystem
 from .results import Output
@@ -237,6 +239,27 @@ class SettingsView:
         """
         return {name: getattr(self, name) for name in self.names}
 
+    def export_json(self, json_file: str | Path):
+        """Export the settings to a JSON file.
+
+        Parameters
+        ----------
+        json_file : str | Path
+            The name (possibly including path) of the JSON file to write to.
+        """
+
+        def _custom_json_encode(obj):
+            if isinstance(obj, Quantity):
+                return obj.m
+            if number := getattr(obj, "number", None):
+                return number
+            if name := getattr(obj, "name", None):
+                return name
+            raise TypeError(f"Cannot serialize object of {type(obj)}")
+
+        with open(Path(json_file).with_suffix(".json").resolve(), mode="w") as fp:
+            json.dump(self.asdict(), fp, default=_custom_json_encode)
+
     def get(self, name: str, default=None):
         """Retrieve the value of the setting with given `name`, or `default` if not found.
 
@@ -259,6 +282,19 @@ class SettingsView:
             return getattr(self, name)
         except AttributeError:
             return default
+
+    def import_json(self, json_file: str | Path):
+        """Import settings from a JSON file.
+
+        Parameters
+        ----------
+        json_file : str | Path
+            The name (possibly including path) of the JSON file to read and load settings from.
+        """
+        with open(Path(json_file).with_suffix(".json").resolve(), mode="r") as fp:
+            data = json.load(fp)
+            for name, value in data.items():
+                setattr(self, name, value)
 
     def lock(self, *args):
         """Lock the specified settings.
@@ -563,6 +599,16 @@ class Task(abc.ABC):
         """Close the underlying resource."""
         pass
 
+    def export_settings(self, json_file: str | Path):
+        """Export the settings to a JSON file.
+
+        Parameters
+        ----------
+        json_file : str | Path
+            The name (possibly including path) of the JSON file to write to.
+        """
+        self.settings_view.export_json(json_file)
+
     def detach_solution(self):
         """Disassociate the :attr:`.Task.solution` object from this task.
 
@@ -572,6 +618,16 @@ class Task(abc.ABC):
             automatically adding any outputs, to the previously attached solution, on run calls.
         """
         self.__solution = None
+
+    def import_settings(self, json_file: str | Path):
+        """Import settings from a JSON file.
+
+        Parameters
+        ----------
+        json_file : str | Path
+            The name (possibly including path) of the JSON file to read and load settings from.
+        """
+        self.settings_view.import_json(json_file)
 
     @abc.abstractmethod
     def run(
