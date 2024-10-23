@@ -377,6 +377,7 @@ class NscRayTraceTool(Tool):
                 self.TheTool.DeadRayErrors,
                 self.TheTool.DeadRayThreshold,
                 zrd_file=zrd_file,
+                zrd_format=rayfile.format_type,
                 key=key,
                 label=label,
             )

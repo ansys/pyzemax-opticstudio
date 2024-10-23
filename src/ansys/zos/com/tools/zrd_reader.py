@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Iterable
 
 from .._setting_info import _SettingInfo
+from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
 from ..results.outputs.tools.zrd import ZRDResultsReader
 from ..task import SettingsView, Task
@@ -36,11 +37,12 @@ class RayDatabaseReaderTool(Tool):
         """Construct the tool."""
         super().__init__(ToolType.RayDatabaseReader, opsys)
         self.__zrd_file = Path(self.opsys.filepath).with_suffix(".ZRD")
+        self._zrd_format = ZRDFormatType.CompressedFullData
 
     @property
     def zrd_file(self) -> Path:
         """The ZRD file to read from."""
-        return self.__zrd_file
+        return Path(self.__zrd_file)
 
     @zrd_file.setter
     def zrd_file(self, value: str | Path):
@@ -106,6 +108,7 @@ class RayDatabaseReaderTool(Tool):
             self.TheTool.GetResults(),
             self,
             settings_cache.get("zrd_file") or self.zrd_file,
+            self._zrd_format,
             key=key,
             label=label,
         )

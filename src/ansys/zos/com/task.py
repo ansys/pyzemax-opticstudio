@@ -202,7 +202,10 @@ class SettingsView:
 
                                 setattr(Settings, com_name, getattr(value_type, value.strip()))
                             else:
-                                value = getattr(value, "value", None) or value
+                                try:
+                                    value = getattr(value, "value")
+                                except AttributeError:
+                                    pass
                                 setattr(Settings, com_name, value_type(value))
                     except Exception as ex:
                         logger.error(

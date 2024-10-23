@@ -35,5 +35,4 @@ from .enums.nscobjects import NscObjectType
 from .enums.surfaces import SurfaceType
 from .env import configure, temp_log_level
 from .launcher import close_zos, launch_zos, link_zos
-from .results.outputs.tools.zrd import ZRDRay, ZRDRaySegment
 from .tools.arghelpers import SourceFileOption, ZRDFileOption

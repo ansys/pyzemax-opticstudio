@@ -4,83 +4,40 @@ from dataclasses import dataclass, fields
 import logging
 import numbers
 from pathlib import Path
-import warnings
+from typing import Literal
 import weakref
 
 import numpy as np
+from rich.progress import Progress
 
 from .... import Quantity, Unit
+from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.refs import get_owning_opsys
-from ....utilities.units import get_lens_units, lens_quantity, to_quantity
-from ....utilities.zrd import StructuredZRDRayData, StructuredZRDSegmentData
+from ....utilities.units import get_lens_units, to_quantity
 from .generic import ToolOutput
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
-class ZRDRaySegment:
-    """A segment of a ZRD file ray."""
+class ZRDRaySegmentBasic:
+    """Basic segment data held by all ZRD formats."""
 
     level: int
     parent: int
     hit_obj: int
-    hit_face: int
-    inside_of: int
     # TODO (sjr) Change this to a new RayStatus enum
     status: int
     x: Quantity
     y: Quantity
     z: Quantity
-    l: float
-    m: float
-    n: float
-    ex: complex
-    ey: complex
-    ez: complex
-    # TODO (sjr) Change types of below to Quantity where appropriate
-    intensity: float
-    path_length: Quantity
+    intensity: Quantity
     xy_bin: int
     lm_bin: int
-    xnorm: float
-    ynorm: float
-    znorm: float
-    nr: float
-    phase_init: Quantity
-    phase_of: Quantity
-    phase_at: Quantity
 
-    def __str__(self) -> str:
-        """Make a string representation of the segment data."""
-        return f"""ZRD Ray Segment, Status: {self.status}
-    Level         : {self.level}
-    Parent        : {self.parent}
-    Hit Object    : {self.hit_obj}
-    Hit Face      : {self.hit_face}
-    Inside Of     : {self.inside_of}
-    X             : {self.x:~P}
-    Y             : {self.y:~P}
-    Z             : {self.z:~P}
-    L             : {self.l}
-    M             : {self.m}
-    N             : {self.n}
-    Ex            : {self.ex}
-    Ey            : {self.ey}
-    Ez            : {self.ez}
-    Intensity     : {self.intensity}
-    Path Length   : {self.path_length:~P}
-    XY Bin        : {self.xy_bin}
-    LM Bin        : {self.lm_bin}
-    X-Norm        : {self.xnorm}
-    Y-Norm        : {self.ynorm}
-    Z-Norm        : {self.znorm}
-    Index         : {self.nr}
-    Initial Phase : {self.phase_init:~P}
-    Phase Of      : {self.phase_of:~P}
-    Phase At      : {self.phase_at:~P}"""
+    _has_dbl_prec = False
 
     def asdict(self) -> dict[str, Quantity | float | complex | int]:
         """Construct a dict of all the members of this ray segment data-class.
@@ -116,175 +73,410 @@ class ZRDRaySegment:
             A list of the field names with their associated types.
         """
         return [
-            (f.name, float if quantity_as_float and f.type == Quantity else f.type)
+            (
+                f.name,
+                (np.float64 if cls._has_dbl_prec else np.float32)
+                if quantity_as_float and f.type == Quantity
+                else f.type,
+            )
             for f in fields(cls)
         ]
 
 
-class ZRDRay:
-    """A representation of a ray from a ZRD file."""
+@dataclass(frozen=True)
+class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
+    """A segment of a ZRD file ray."""
 
-    def __init__(self, owner, raynum: int, wave_index: int, wlum: float, num_segs: int):
-        """Construct the ray from reading the file."""
-        self.__owner = weakref.ref(owner)
+    hit_face: int
+    inside_of: int
+    l: np.float32
+    m: np.float32
+    n: np.float32
+    ex: np.complex64
+    ey: np.complex64
+    ez: np.complex64
+    path_length: Quantity
+    xnorm: np.float32
+    ynorm: np.float32
+    znorm: np.float32
+    nr: np.float32
+    phase_init: Quantity
+    phase_of: Quantity
+    phase_at: Quantity
 
-        self.__raynum = int(raynum)
-        self.__wave_index = int(wave_index)
-        self.__wavelength = Quantity(float(wlum), "um")
-        self.__num_segs = int(num_segs)
 
-        self.__num_segs_read: int = 0
+@dataclass(frozen=True)
+class ZRDRaySegmentFull(ZRDRaySegmentBasic):
+    """A segment of a ZRD file ray."""
 
-    def __iter__(self):
-        """Enable iterator support via a generator over the ray segments."""
-        while self.owner.TheResults.ReadNextRaySegment():
-            owner = self.owner
+    hit_face: int
+    inside_of: int
+    l: np.float64
+    m: np.float64
+    n: np.float64
+    ex: np.complex128
+    ey: np.complex128
+    ez: np.complex128
+    path_length: Quantity
+    xnorm: np.float64
+    ynorm: np.float64
+    znorm: np.float64
+    nr: np.float64
+    phase_init: Quantity
+    phase_of: Quantity
+    phase_at: Quantity
 
-            self.__num_segs_read += 1
-            logger.debug(
-                "Read segment %d of ray number %d from file: %s",
-                self.num_segments_read,
-                self.ray_number,
-                owner.zrd_file,
-            )
+    _has_dbl_prec = True
 
-            opsys = get_owning_opsys(owner)
-            owner = owner.TheResults
-            yield ZRDRaySegment(
-                level=owner.SegmentLevel,
-                parent=owner.SegmentParent,
-                hit_obj=owner.HitObject,
-                hit_face=owner.HitFace,
-                inside_of=owner.InsideOf,
-                status=0,
-                x=lens_quantity(owner.X, opsys),
-                y=lens_quantity(owner.Y, opsys),
-                z=lens_quantity(owner.Z, opsys),
-                l=owner.L,
-                m=owner.M,
-                n=owner.N,
-                ex=owner.EXR + 1j * owner.EXI,
-                ey=owner.EYR + 1j * owner.EYI,
-                ez=owner.EZR + 1j * owner.EZI,
-                intensity=owner.Intensity,
-                path_length=lens_quantity(owner.PathLength, opsys),
-                xy_bin=owner.XYBin,
-                lm_bin=owner.LMBin,
-                xnorm=owner.XNorm,
-                ynorm=owner.YNorm,
-                znorm=owner.ZNorm,
-                nr=owner.Index,
-                phase_init=to_quantity(owner.StartingPhase, "deg"),
-                phase_of=to_quantity(owner.PhaseOf, "deg"),
-                phase_at=to_quantity(owner.PhaseAt, "deg"),
-            )
 
-        logger.info(
-            "Read %d segments of ray number %d from file: %s",
-            self.num_segments_read,
-            self.ray_number,
-            self.__owner().zrd_file,
-        )
+class StructuredZRDSegmentBasicData(np.ndarray):
+    """A sub-class of a structured :class:`numpy.ndarray` representing ZRD basic segment data."""
+
+    _segment_dataclass = ZRDRaySegmentBasic
+
+    def __new__(cls, input_array: np.ndarray, units_map: dict[str, Unit]):
+        """Construct the structured data."""
+        obj = np.asarray(input_array).view(cls)
+        obj._units_map = units_map
+        return obj
+
+    def __array_finalize__(self, obj):
+        """Finalize array creation."""
+        if obj is not None:
+            cls_name = type(self).__name__
+            self._units_map: dict[str, Unit] = getattr(obj, f"_{cls_name}__units_map", dict())
+
+    def __getitem__(
+        self,
+        key: int
+        | slice
+        | Literal[
+            "level",
+            "parent",
+            "hit_obj",
+            "status",
+            "x",
+            "y",
+            "z",
+            "intensity",
+            "xy_bin",
+            "lm_bin",
+        ],
+    ):
+        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        x = super().__getitem__(key)
+        if not isinstance(x, np.void):
+            x = np.asarray(x)
+
+        if isinstance(key, str):
+            # If the column is a physical quantity with units, construct
+            # a Quantity around the array-view that we retrieved...
+            if units := self._units_map.get(key):
+                return Quantity(x, units)
+        # ... otherwise just return the array-view directly
+        return x
 
     @property
-    def ray_number(self) -> int:
-        """Number of the ray."""
-        return self.__raynum
+    def level(self) -> np.ndarray[int]:
+        """The segments' level data."""
+        return self["level"]
 
     @property
-    def wave_index(self) -> int:
-        """Wave index, if applicable, of the ray."""
-        return self.__wave_index
+    def parent(self) -> np.ndarray[int]:
+        """The segments' parent data."""
+        return self["parent"]
 
     @property
-    def wavelength(self) -> Quantity:
-        """Wavelength of the ray, as a :class:`pint.Quantity` in microns."""
-        return self.__wavelength
+    def hit_obj(self) -> np.ndarray[int]:
+        """The segments' hit object number data."""
+        return self["hit_obj"]
 
     @property
-    def num_segments(self) -> int:
-        """Number of segments that this ray contains."""
-        return self.__num_segs
+    def x(self) -> Quantity:
+        """The segments' x coordinate data."""
+        return self["x"]
 
     @property
-    def num_segments_read(self) -> int:
-        """Number of segments read from this ray so far."""
-        return self.__num_segs_read
+    def y(self) -> Quantity:
+        """The segments' y coordinate data."""
+        return self["y"]
 
     @property
-    @raise_if_owner_destroyed("reader", "ray")
-    def owner(self):
-        """The :class:`.ZRDResultsReader` which owns this ray."""
-        return self.__owner()
+    def z(self) -> Quantity:
+        """The segments' z coordinate data."""
+        return self["z"]
 
-    def _read_into_structured_array(
-        self, cached_dtypes: list[tuple[str, type]] = None
-    ) -> np.ndarray:
-        # TODO (sjr) Check that self.num_segments_read is zero, raise BugError if not
+    @property
+    def intensity(self) -> np.ndarray[float]:
+        """The segments' intensity data."""
+        return self["intensity"]
 
-        if cached_dtypes:
-            dtypes = cached_dtypes
-        else:
-            dtypes = ZRDRaySegment.get_dtypes(quantity_as_float=True)
-        arr = np.zeros(self.num_segments, dtype=dtypes)
+    @property
+    def xy_bin(self) -> np.ndarray[int]:
+        """The segments' x,y bin data."""
+        return self["xy_bin"]
 
-        for i, seg in enumerate(self):
-            for name, _ in dtypes:
-                value = getattr(seg, name)
-                if isinstance(value, Quantity):
-                    arr[i][name] = value.m
-                else:
-                    arr[i][name] = value
+    @property
+    def lm_bin(self) -> np.ndarray[int]:
+        """The segments' l,m bin data."""
+        return self["lm_bin"]
 
-        return arr
+    def get_segment(self, index: int) -> _segment_dataclass:
+        """Retrieve data for a single segment by index.
 
-    def as_structured_data(self):
-        """Make a :class:`.StructuredZRDSegmentData` instance of the ray segment data.
+        Parameters
+        ----------
+        index : int
+            The index of the segment to get.
 
         Returns
         -------
-        data : :class:`.StructuredZRDSegmentData`
-            A structured array of the segment data. Columns of the array correspond
-            to the names of the dataclass :class:`.ZRDRaySegment`.
+        seg : :class:`.ZRDRaySegmentBasic`
+            The segment data as a dataclass object.
         """
-        if self.num_segments_read:
-            if self.num_segments_read == self.num_segments:
-                raise RuntimeError(
-                    "All segments have already been read from this ray. Unable to "
-                    "construct a numpy array of any segment data for the ray."
-                )
-
-            warnings.warn(
-                f"{self.num_segments_read} segments have already been read from this ray. The returned "
-                f"array will have {self.num_segments - self.num_segments_read} entries."
+        x = self[index]
+        return self._segment_dataclass(
+            *(
+                to_quantity(v, self._units_map[name]) if name in self._units_map else v
+                for v, name in zip(x, x.dtype.names)
             )
-
-        return StructuredZRDSegmentData(
-            self._read_into_structured_array(),
-            self.owner._units_map,
-            np.array(
-                [
-                    [0, self.num_segments],
-                ]
-            ),
         )
+
+
+class StructuredZRDSegmentData(StructuredZRDSegmentBasicData):
+    """A sub-class of a structured :class:`numpy.ndarray` representing ZRD full segment data."""
+
+    def __getitem__(
+        self,
+        key: int
+        | slice
+        | Literal[
+            "hit_face",
+            "inside_of",
+            "l",
+            "m",
+            "n",
+            "ex",
+            "ey",
+            "ez",
+            "path_length",
+            "xnorm",
+            "ynorm",
+            "znorm",
+            "nr",
+            "phase_init",
+            "phase_of",
+            "phase_at",
+        ],
+    ):
+        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        return super().__getitem__(key)
+
+    @property
+    def hit_face(self) -> np.ndarray[int]:
+        """The segments' hit face number data."""
+        return self["hit_face"]
+
+    @property
+    def inside_of(self) -> np.ndarray[int]:
+        """The segments' inside of object number data."""
+        return self["inside_of"]
+
+    @property
+    def l(self) -> np.ndarray[float]:
+        """The segments' l direction cosine data."""
+        return self["l"]
+
+    @property
+    def m(self) -> np.ndarray[float]:
+        """The segments' m direction cosine data."""
+        return self["m"]
+
+    @property
+    def n(self) -> np.ndarray[float]:
+        """The segments' n direction cosine data."""
+        return self["n"]
+
+    @property
+    def ex(self) -> np.ndarray[complex]:
+        """The segments' electric field data in x-direction."""
+        return self["ex"]
+
+    @property
+    def ey(self) -> np.ndarray[complex]:
+        """The segments' electric field data in y-direction."""
+        return self["ey"]
+
+    @property
+    def ez(self) -> np.ndarray[complex]:
+        """The segments' electric field data in z-direction."""
+        return self["ez"]
+
+    @property
+    def path_length(self) -> Quantity:
+        """The segments' path length length data."""
+        return self["path_length"]
+
+    @property
+    def xnorm(self) -> np.ndarray[float]:
+        """The segments' x-norm data."""
+        return self["xnorm"]
+
+    @property
+    def ynorm(self) -> np.ndarray[float]:
+        """The segments' y-norm data."""
+        return self["ynorm"]
+
+    @property
+    def znorm(self) -> np.ndarray[float]:
+        """The segments' z-norm data."""
+        return self["znorm"]
+
+    @property
+    def nr(self) -> np.ndarray[float]:
+        """The segments refractive index data."""
+        return self["nr"]
+
+    @property
+    def phase_init(self) -> Quantity:
+        """The segments' initial phase data."""
+        return self["phase_init"]
+
+    @property
+    def phase_of(self) -> Quantity:
+        """The segments' phase of data."""
+        return self["phase_of"]
+
+    @property
+    def phase_at(self) -> Quantity:
+        """The segments' phase at data."""
+        return self["phase_at"]
+
+
+class StructuredZRDSegmentDataFull(StructuredZRDSegmentData):
+    """A sub-class of a :class:`numpy.ndarray` representing uncompressed ZRD full segment data."""
+
+    _segment_dataclass = ZRDRaySegmentFull
+
+
+class StructuredZRDSegmentDataCompressed(StructuredZRDSegmentData):
+    """A sub-class of a :class:`numpy.ndarray` representing compressed ZRD full segment data."""
+
+    _segment_dataclass = ZRDRaySegmentCompressed
+
+
+class StructuredZRDRayData:
+    """A wrapper around a structured :class:`numpy.ndarray` holding ZRD ray data."""
+
+    def __init__(
+        self,
+        zrd_format: ZRDFormatType,
+        segment_arrays: list[np.ndarray],
+        wavelengths: np.ndarray[float],
+        units_map: dict[str, Unit],
+    ):
+        """Construct from a list of segment data arrays."""
+        self.__zrd_format = zrd_format
+        self.__num_rays = len(segment_arrays)
+        assert wavelengths.size == self.__num_rays
+        self.__wavelengths = Quantity(wavelengths, "um")
+        self.__num_segs_per_ray = np.array([segdata.size for segdata in segment_arrays])
+        # Stack all the segment data, for all rays, together into one block
+        self._data = np.concatenate(segment_arrays) if segment_arrays else None
+        self.__units_map = units_map
+
+    def __bool__(self):
+        """Whether this object holds any data."""
+        # Note: This method is important as it enables use of the pattern:
+        #     while ray_data := zrd.read(block_size=10000):
+        # for reading in and processing chunks of the ZRD files
+        return self._data is not None
+
+    def __iter__(self):
+        """Enable iterator support via a generator over each ray data block."""
+        for i in range(self.num_rays):
+            yield self[i]
+
+    def __getitem__(self, ray_index: int | slice):
+        """Get the segment data block for the given ray index / slice of indices."""
+        if self._data is None:
+            raise RuntimeError("This StructuredZRDRayData object holds no ray data!")
+
+        if isinstance(ray_index, numbers.Integral):
+            if ray_index >= self.num_rays:
+                raise ValueError(f"Index {ray_index} is not in ray range [0, {self.num_rays})")
+            ray_index = slice(ray_index, ray_index + 1)
+
+        if not isinstance(ray_index, slice):
+            raise TypeError(f"Invalid type '{type(ray_index)}' for indexing.")
+
+        if ray_index.step and ray_index.step != 1:
+            raise ValueError("Slice step sizes other than 1 are not supported.")
+
+        if ray_index.start < 0 or ray_index.stop < 0:
+            raise NotImplementedError("Negative indices not yet supported.")
+
+        if ray_index.start >= self.num_rays:
+            raise ValueError(f"Slice start {ray_index} is not in ray range [0, {self.num_rays})")
+        if ray_index.stop > self.num_rays:
+            raise ValueError(f"Slice stop {ray_index} is not in ray range [0, {self.num_rays}]")
+
+        start_index = np.sum(self.__num_segs_per_ray[: ray_index.start])
+        num_segs = np.sum(self.__num_segs_per_ray[ray_index.start : ray_index.stop])
+        arr = self._data[start_index : (start_index + num_segs)]
+        match self.__zrd_format:
+            case ZRDFormatType.UncompressedFullData:
+                return StructuredZRDSegmentDataFull(arr, self.__units_map)
+            case ZRDFormatType.CompressedFullData:
+                return StructuredZRDSegmentDataCompressed(arr, self.__units_map)
+            case ZRDFormatType.CompressedBasicData:
+                return StructuredZRDSegmentBasicData(arr, self.__units_map)
+
+    @property
+    def all_data(self):
+        """All of the segment data for all rays as one :class:`.StructuredZRDSegmentData` block."""
+        return self[0 : self.num_rays]
+
+    @property
+    def num_rays(self) -> int:
+        """Number of rays in the data block."""
+        return self.__num_rays
+
+    @property
+    def num_segs_per_ray(self) -> np.ndarray[int]:
+        """Number of segments per ray for each ray in the data block."""
+        return self.__num_segs_per_ray.copy()
+
+    @property
+    def wavelengths(self) -> Quantity:
+        """Wavelength of each ray in the data block."""
+        return self.__wavelengths
 
 
 class ZRDResultsReader(ToolOutput):
     """A results object from execution of :meth:`.RayDatabaseReaderTool.run`."""
 
-    def __init__(self, TheResults, owner, zrd_file: Path, key: str = None, label: str = None):
+    def __init__(
+        self,
+        TheResults,
+        owner,
+        zrd_file: Path,
+        zrd_format: ZRDFormatType,
+        key: str = None,
+        label: str = None,
+    ):
         """Construct from the underlying results object."""
         super().__init__(ToolType.RayDatabaseReader, key=key, label=label)
         self.__TheResults = TheResults
         self.__zrd_file = zrd_file
+        self.__zrd_format = zrd_format
         self.__num_rays_read: int = 0
 
         self.__owner = weakref.ref(owner)
 
         opsys = get_owning_opsys(self)
         lens_units = get_lens_units(opsys)
-        self._units_map = {
+        self.__units_map = {
             # TODO (sjr) Update this with other missing entries when handled
             "x": lens_units,
             "y": lens_units,
@@ -294,21 +486,6 @@ class ZRDResultsReader(ToolOutput):
             "phase_of": Unit("deg"),
             "phase_at": Unit("deg"),
         }
-
-    def __iter__(self):
-        """Enable iterator support via a generator over the rays."""
-        while self.TheResults.ReadNextRay():
-            self.__num_rays_read += 1
-            logger.debug("Read ray number %d from file: %s", self.num_rays_read, self.zrd_file)
-            yield ZRDRay(
-                self,
-                self.TheResults.RayNumber,
-                self.TheResults.WaveIndex,
-                self.TheResults.WlUM,
-                self.TheResults.NumSegments,
-            )
-
-        logger.info("Read %d rays from file: %s", self.num_rays_read, self.zrd_file)
 
     @property
     def num_rays_read(self) -> int:
@@ -335,7 +512,72 @@ class ZRDResultsReader(ToolOutput):
         """
         return self.__TheResults
 
-    def read(self, block_size: int | Quantity | str):
+    def __get_segment_dataclass(self):
+        match self.__zrd_format:
+            case ZRDFormatType.UncompressedFullData:
+                return ZRDRaySegmentFull
+            case ZRDFormatType.CompressedFullData:
+                return ZRDRaySegmentCompressed
+            case ZRDFormatType.CompressedBasicData:
+                return ZRDRaySegmentBasic
+
+    def __read_ray_into_array(self, Results, arr: np.ndarray):
+        num_segs: int = Results.NumSegments
+        if num_segs > 0:
+            arr.resize(num_segs, refcheck=False)
+            seg_idx = 0
+
+            if self.__zrd_format == ZRDFormatType.CompressedBasicData:
+                while Results.ReadNextRaySegment():
+                    arr[seg_idx] = (
+                        Results.SegmentLevel,
+                        Results.SegmentParent,
+                        Results.HitObject,
+                        0,
+                        Results.X,
+                        Results.Y,
+                        Results.Z,
+                        Results.Intensity,
+                        Results.XYBin,
+                        Results.LMBin,
+                    )
+                    seg_idx += 1
+            else:
+                while Results.ReadNextRaySegment():
+                    arr[seg_idx] = (
+                        Results.SegmentLevel,
+                        Results.SegmentParent,
+                        Results.HitObject,
+                        0,
+                        Results.X,
+                        Results.Y,
+                        Results.Z,
+                        Results.Intensity,
+                        Results.XYBin,
+                        Results.LMBin,
+                        Results.HitFace,
+                        Results.InsideOf,
+                        Results.L,
+                        Results.M,
+                        Results.N,
+                        Results.EXR + 1j * Results.EXI,
+                        Results.EYR + 1j * Results.EYI,
+                        Results.EZR + 1j * Results.EZI,
+                        Results.PathLength,
+                        Results.XNorm,
+                        Results.YNorm,
+                        Results.ZNorm,
+                        Results.Index,
+                        Results.StartingPhase,
+                        Results.PhaseOf,
+                        Results.PhaseAt,
+                    )
+                    seg_idx += 1
+
+        self.__num_rays_read += 1
+        return num_segs
+
+    def read(self, block_size: int | Quantity | str) -> StructuredZRDRayData:
         """Read at most `block_size` rays / bytes from the ZRD file.
 
         There are two possible modes of this method:
@@ -380,22 +622,6 @@ class ZRDResultsReader(ToolOutput):
                         # object holding all the segment data for all rays in the
                         # ray_data instance
 
-        .. note::
-
-            In maximum bytes mode (see above), the approximate maximum number of
-            segments to read is determined by dividing `block_size` by the size,
-            in bytes, of each ray segment. The latter value (bytes per segment)
-            can be computed via:
-
-            .. code:: python
-
-                import ansys.zos.com as pyzos
-                import numpy as np
-
-                np.dtype(pyzos.ZRDRaySegment.get_dtypes(quantity_as_float=True)).itemsize
-
-            This value is technically system dependent, but will typically be 232 bytes.
-
         Parameters
         ----------
         block_size : int | :class:`pint.Quantity` | str
@@ -430,7 +656,11 @@ class ZRDResultsReader(ToolOutput):
                     # process ray_data
         """
         rays = []
-        dtypes = ZRDRaySegment.get_dtypes(quantity_as_float=True)
+        wavelengths = []
+        dtypes = self.__get_segment_dataclass().get_dtypes(quantity_as_float=True)
+
+        Results = self.TheResults
+        arr = np.zeros(0, dtype=dtypes)
 
         if isinstance(block_size, str):
             block_size = Quantity(block_size)
@@ -442,29 +672,51 @@ class ZRDResultsReader(ToolOutput):
                 )
 
             block_size_bytes = block_size.to("byte")
-            bytes_per_seg = np.dtype(ZRDRaySegment.get_dtypes(quantity_as_float=True)).itemsize
+            bytes_per_seg = arr.dtype.itemsize
             max_segs_to_read = int(block_size_bytes.m / bytes_per_seg)
 
             num_segs_read = 0
-            for ray in self:
-                if num_segs_read >= max_segs_to_read:
-                    break
+            with Progress(transient=True) as bar:
+                task = bar.add_task(
+                    f"Reading {block_size:~#P} starting at ray {self.num_rays_read + 1} "
+                    f"from ZRD file: '{self.zrd_file}'",
+                    total=max_segs_to_read,
+                )
 
-                num_segs_read += ray.num_segments
-                rays.append(ray._read_into_structured_array(cached_dtypes=dtypes))
+                while Results.ReadNextRay():
+                    if num_segs := self.__read_ray_into_array(Results, arr):
+                        rays.append(arr.copy())
+                        wavelengths.append(Results.WlUM)
+                        num_segs_read += num_segs
+                        bar.advance(task, advance=num_segs)
+
+                    if num_segs_read >= max_segs_to_read:
+                        break
         else:
             if not isinstance(block_size, numbers.Integral):
                 raise TypeError()
 
-            for i, ray in enumerate(self):
-                if i == block_size:
-                    break
+            initial_num_read = self.num_rays_read
+            with Progress(transient=True) as bar:
+                task = bar.add_task(
+                    f"Reading rays [{initial_num_read + 1}, {initial_num_read + block_size}] "
+                    f"from ZRD file: '{self.zrd_file}'",
+                    total=block_size,
+                )
 
-                rays.append(ray._read_into_structured_array(cached_dtypes=dtypes))
+                while Results.ReadNextRay():
+                    if self.__read_ray_into_array(Results, arr) > 0:
+                        rays.append(arr.copy())
+                        wavelengths.append(Results.WlUM)
 
-        return StructuredZRDRayData(rays, self._units_map)
+                    bar.advance(task)
+                    if self.__num_rays_read - initial_num_read == block_size:
+                        break
 
-    def read_all(self):
+        wavelengths = np.array(wavelengths)
+        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map)
+
+    def read_all(self) -> StructuredZRDRayData:
         """Read all the rays from the ZRD file into a :class:`.StructuredZRDRayData` instance.
 
         .. warning::
@@ -480,8 +732,25 @@ class ZRDResultsReader(ToolOutput):
         data : :class:`.StructuredZRDRayData`
             An object containing all the ray data.
         """
-        dtypes = ZRDRaySegment.get_dtypes(quantity_as_float=True)
-        return StructuredZRDRayData(
-            [ray._read_into_structured_array(cached_dtypes=dtypes) for ray in self],
-            self._units_map,
-        )
+        Results = self.TheResults
+        rays = []
+        wavelengths = []
+        arr = np.zeros(0, dtype=self.__get_segment_dataclass().get_dtypes(quantity_as_float=True))
+
+        filesize = self.zrd_file.stat().st_size
+        bytes_per_seg = arr.dtype.itemsize
+        logger.info(f"Bytes per segment: {Quantity(bytes_per_seg, 'bytes'):~#P}")
+
+        with Progress(transient=True) as bar:
+            task = bar.add_task(
+                f"Reading all rays from ZRD file: '{self.zrd_file}'", total=filesize
+            )
+
+            while Results.ReadNextRay():
+                if num_segs := self.__read_ray_into_array(Results, arr):
+                    rays.append(arr.copy())
+                    wavelengths.append(Results.WlUM)
+                    bar.advance(task, advance=num_segs * bytes_per_seg)
+
+        wavelengths = np.array(wavelengths)
+        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map)

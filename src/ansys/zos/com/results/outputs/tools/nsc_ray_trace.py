@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import weakref
 
+from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from .generic import ToolOutput
 
@@ -55,6 +56,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
         dead_ray_errors,
         dead_ray_thresh,
         zrd_file: Path,
+        zrd_format: ZRDFormatType,
         key: str = None,
         label: str = None,
     ):
@@ -63,11 +65,17 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
             opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh, key=key, label=label
         )
         self.__zrd_file = zrd_file
+        self.__zrd_format = zrd_format
 
     @property
     def zrd_file(self) -> Path:
         """The path of the generated ZRD file."""
         return self.__zrd_file
+
+    @property
+    def zrd_format(self) -> ZRDFormatType:
+        """The format of the generated ZRD file."""
+        return self.__zrd_format
 
     @contextmanager
     def open_zrd(self, show_progress: bool = False):
@@ -101,6 +109,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
 
         with _SESSION.zos.tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
             zrd_reader.zrd_file = self.zrd_file
+            zrd_reader._zrd_format = self.zrd_format
 
             yield zrd_reader.run(show_progress=show_progress)
 
