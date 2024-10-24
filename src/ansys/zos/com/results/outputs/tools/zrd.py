@@ -4,7 +4,7 @@ from dataclasses import dataclass, fields
 import logging
 import numbers
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Union
 import weakref
 
 import numpy as np
@@ -162,13 +162,14 @@ class StructuredZRDSegmentBasicData(np.ndarray):
             "xy_bin",
             "lm_bin",
         ],
-    ):
+    ) -> Union[
+        "StructuredZRDSegmentBasicData", Quantity | np.ndarray[int | float | complex] | np.void
+    ]:
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         x = super().__getitem__(key)
-        if not isinstance(x, np.void):
-            x = np.asarray(x)
 
         if isinstance(key, str):
+            x = np.asarray(x)  # make sure it just becomes a standard numpy array object now
             # If the column is a physical quantity with units, construct
             # a Quantity around the array-view that we retrieved...
             if units := self._units_map.get(key):
@@ -268,7 +269,7 @@ class StructuredZRDSegmentData(StructuredZRDSegmentBasicData):
             "phase_of",
             "phase_at",
         ],
-    ):
+    ) -> Union["StructuredZRDSegmentData", Quantity | np.ndarray[int | float | complex] | np.void]:
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         return super().__getitem__(key)
 
@@ -604,9 +605,9 @@ class ZRDResultsReader(ToolOutput):
             .. code:: python
 
                 # Run a NSC Ray Trace, producing a ZRD file with default name
-                with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_file:
+                with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_handler:
                     # Read the ZRD file 10000 rays at a time
-                    while ray_data := zrd_file.read(block_size=10000):
+                    while ray_data := zrd_handler.read(block_size=10000):
                         # Process the ray_data block, how you do this depends on
                         # your use case but you may want to process each ray
                         # individually, e.g.:
@@ -665,20 +666,28 @@ class ZRDResultsReader(ToolOutput):
         if isinstance(block_size, str):
             block_size = Quantity(block_size)
         if isinstance(block_size, Quantity):
-            if block_size.to_base_units().u != Unit("bit"):
+            if block_size.to_base_units().u != Unit("bit") or block_size.m <= 0:
                 raise ValueError(
-                    f"block_size argument must be an integer (number of rays mode) or a "
-                    "Quantity, or str converting to Quantity, with memory size units."
+                    f"block_size argument must be a positive integer (number of rays mode) or a "
+                    "Quantity, or str converting to Quantity, with positive memory size units."
                 )
 
             block_size_bytes = block_size.to("byte")
             bytes_per_seg = arr.dtype.itemsize
-            max_segs_to_read = int(block_size_bytes.m / bytes_per_seg)
+            if block_size_bytes.m < bytes_per_seg:
+                max_segs_to_read = 1
+                logger.warning(
+                    f"Specified block_size ({block_size:~#P}) is less than the size of one "
+                    f"segment ({Quantity(bytes_per_seg, 'byte'):~#P}). Defaulting to reading "
+                    "a single ray."
+                )
+            else:
+                max_segs_to_read = int(block_size_bytes.m / bytes_per_seg)
 
             num_segs_read = 0
             with Progress(transient=True) as bar:
                 task = bar.add_task(
-                    f"Reading {block_size:~#P} starting at ray {self.num_rays_read + 1} "
+                    f"Reading approx. {block_size:~#P} starting at ray {self.num_rays_read + 1} "
                     f"from ZRD file: '{self.zrd_file}'",
                     total=max_segs_to_read,
                 )
@@ -693,8 +702,11 @@ class ZRDResultsReader(ToolOutput):
                     if num_segs_read >= max_segs_to_read:
                         break
         else:
-            if not isinstance(block_size, numbers.Integral):
-                raise TypeError()
+            if not isinstance(block_size, numbers.Integral) or block_size <= 0:
+                raise ValueError(
+                    f"block_size argument must be a positive integer (number of rays mode) or a "
+                    "Quantity, or str converting to Quantity, with positive memory size units."
+                )
 
             initial_num_read = self.num_rays_read
             with Progress(transient=True) as bar:
@@ -712,6 +724,14 @@ class ZRDResultsReader(ToolOutput):
                     bar.advance(task)
                     if self.__num_rays_read - initial_num_read == block_size:
                         break
+
+                if num_read := self.__num_rays_read - initial_num_read:
+                    if num_read < block_size:
+                        logger.info(
+                            "Read %d rays, instead of specified block_size %d, as reached end of file.",
+                            self.__num_rays_read - initial_num_read,
+                            block_size,
+                        )
 
         wavelengths = np.array(wavelengths)
         return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map)
@@ -739,7 +759,6 @@ class ZRDResultsReader(ToolOutput):
 
         filesize = self.zrd_file.stat().st_size
         bytes_per_seg = arr.dtype.itemsize
-        logger.info(f"Bytes per segment: {Quantity(bytes_per_seg, 'bytes'):~#P}")
 
         with Progress(transient=True) as bar:
             task = bar.add_task(

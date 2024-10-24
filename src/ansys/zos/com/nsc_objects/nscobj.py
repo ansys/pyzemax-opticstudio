@@ -146,12 +146,12 @@ class NscObject(abc.ABC, PrintableBase):
     @property
     def is_detector(self) -> bool:
         """Whether the object is a detector."""
-        return False
+        return "Detector" in self.obj_type.name
 
     @property
     def is_source(self) -> bool:
         """Whether the object is a source."""
-        return False
+        return "Source" in self.obj_type.name
 
     @property
     def material(self) -> MaterialParameter:
@@ -177,7 +177,7 @@ class NscObject(abc.ABC, PrintableBase):
 
     @property
     def number(self):
-        """Number of the surface in the underlying Lens Data Editor."""
+        """Number of the object in the underlying Non-sequential Component Editor."""
         return int(self.TheNCERow.ObjectNumber)
 
     @property
