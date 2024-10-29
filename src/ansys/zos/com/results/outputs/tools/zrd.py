@@ -1,10 +1,11 @@
 """Result classes for ray database read operations."""
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, fields
 import logging
 import numbers
 from pathlib import Path
-from typing import Literal, Union
+from typing import Literal, TypeAlias, Union
 import weakref
 
 import numpy as np
@@ -14,11 +15,16 @@ from .... import Quantity, Unit
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ....utilities.misc import is_iterable
 from ....utilities.refs import get_owning_opsys
 from ....utilities.units import get_lens_units, to_quantity
 from .generic import ToolOutput
 
 logger = logging.getLogger(__name__)
+
+_SegmentPredicate: TypeAlias = Callable[
+    [Union["StructuredZRDSegmentBasicData", "StructuredZRDSegmentData"]], np.ndarray[bool]
+]
 
 
 @dataclass(frozen=True)
@@ -136,15 +142,16 @@ class StructuredZRDSegmentBasicData(np.ndarray):
 
     def __new__(cls, input_array: np.ndarray, units_map: dict[str, Unit]):
         """Construct the structured data."""
-        obj = np.asarray(input_array).view(cls)
-        obj._units_map = units_map
+        obj = np.asarray(input_array, copy=False).view(cls)
+        obj.__units_map = units_map
         return obj
 
     def __array_finalize__(self, obj):
         """Finalize array creation."""
         if obj is not None:
-            cls_name = type(self).__name__
-            self._units_map: dict[str, Unit] = getattr(obj, f"_{cls_name}__units_map", dict())
+            self.__units_map: dict[str, Unit] = getattr(
+                obj, f"_StructuredZRDSegmentBasicData__units_map", dict()
+            )
 
     def __getitem__(
         self,
@@ -172,7 +179,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
             x = np.asarray(x)  # make sure it just becomes a standard numpy array object now
             # If the column is a physical quantity with units, construct
             # a Quantity around the array-view that we retrieved...
-            if units := self._units_map.get(key):
+            if units := self.__units_map.get(key):
                 return Quantity(x, units)
         # ... otherwise just return the array-view directly
         return x
@@ -238,10 +245,27 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         x = self[index]
         return self._segment_dataclass(
             *(
-                to_quantity(v, self._units_map[name]) if name in self._units_map else v
+                to_quantity(v, self.__units_map[name]) if name in self.__units_map else v
                 for v, name in zip(x, x.dtype.names)
             )
         )
+
+    def get_units(
+        self, key: Literal["x", "y", "z", "path_length", "phase_init", "phase_of", "phase_at"]
+    ):
+        """Retrieve the units for the specified entry.
+
+        Parameters
+        ----------
+        key : str
+            The entry to look-up units for.
+
+        Returns
+        -------
+        units : :class:`pint.Unit` | None
+            Units of the entry, or None if it has no units.
+        """
+        return self.__units_map.get(key)
 
 
 class StructuredZRDSegmentData(StructuredZRDSegmentBasicData):
@@ -427,14 +451,14 @@ class StructuredZRDRayData:
         arr = self._data[start_index : (start_index + num_segs)]
         match self.__zrd_format:
             case ZRDFormatType.UncompressedFullData:
-                return StructuredZRDSegmentDataFull(arr, self.__units_map)
+                return StructuredZRDSegmentDataFull(arr, self.__units_map.copy())
             case ZRDFormatType.CompressedFullData:
-                return StructuredZRDSegmentDataCompressed(arr, self.__units_map)
+                return StructuredZRDSegmentDataCompressed(arr, self.__units_map.copy())
             case ZRDFormatType.CompressedBasicData:
-                return StructuredZRDSegmentBasicData(arr, self.__units_map)
+                return StructuredZRDSegmentBasicData(arr, self.__units_map.copy())
 
     @property
-    def all_data(self):
+    def data(self):
         """All of the segment data for all rays as one :class:`.StructuredZRDSegmentData` block."""
         return self[0 : self.num_rays]
 
@@ -452,6 +476,93 @@ class StructuredZRDRayData:
     def wavelengths(self) -> Quantity:
         """Wavelength of each ray in the data block."""
         return self.__wavelengths
+
+    def indices_from(self, segments: StructuredZRDSegmentBasicData) -> np.ndarray[int]:
+        """Retrieve unique indices of the rays which contain the given segments data.
+
+        Parameters
+        ----------
+        segments : :class:`.StructuredZRDSegmentBasicData`
+            An instance of segment data taken from this ray data block.
+
+        Returns
+        -------
+        indices : :class:`numpy.ndarray`
+            The indices of the rays which contain the given segment data.
+        """
+        return np.unique(
+            np.searchsorted(
+                np.cumsum(self.__num_segs_per_ray),
+                np.flatnonzero(np.isin(self._data, segments)),
+                side="right",
+            )
+        )
+
+    def rays_from(self, segments: StructuredZRDSegmentBasicData):
+        """Generate the unique ray segment blocks which contain the given segments data.
+
+        Parameters
+        ----------
+        segments : :class:`.StructuredZRDSegmentBasicData`
+            An instance of segment data taken from this ray data block.
+        """
+        for idx in self.indices_from(segments):
+            yield self[idx]
+
+    def indices_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
+        """Retrieve unique indices of the rays for which `func` applied to the segments is true.
+
+        For a single function to apply, this is exactly equivalent to:
+
+        .. code:: python
+
+            segment_data = rays.data
+            indices = rays.indices_from(segment_data[func(segment_data)])
+
+        where `rays` is an object of this type, and `segment_data` is the :attr:`.StructuredZRDRayData.data`.
+
+        Parameters
+        ----------
+        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
+            A function, or sequence of functions, to call on the segment data, each returning
+            an array of boolean values.
+
+            Multiple functions can be given as a sequence, resulting in segment data filtering
+            being applied procedurally - i.e., chaining the results from each call.
+
+        Returns
+        -------
+        indices : :class:`numpy.ndarray`
+            The indices of the rays which contain the segment data for which `func` is true.
+        """
+        if not is_iterable(func):
+            func = (func,)
+
+        if any(not callable(f) for f in func):
+            raise TypeError(
+                "func must be a callable, or sequence of callables, which each take StructuredZRDSegmentData "
+                "and returns a numpy array of boolean values"
+            )
+
+        data = self.data
+        for f in func:
+            data = data[f(data)]
+        return self.indices_from(data)
+
+    def rays_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
+        """Generate the unique ray segment blocks for which `func` applied to the segments is true.
+
+        Parameters
+        ----------
+        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
+            A function, or sequence of functions, to call on the segment data, each returning
+            an array of boolean values.
+
+            Multiple functions can be given as a sequence, resulting in segment data filtering
+            being applied procedurally - i.e., chaining the results from each call.
+        """
+        for idx in self.indices_where(func):
+            yield self[idx]
 
 
 class ZRDResultsReader(ToolOutput):
@@ -487,6 +598,8 @@ class ZRDResultsReader(ToolOutput):
             "phase_of": Unit("deg"),
             "phase_at": Unit("deg"),
         }
+
+        self.__gathered = []
 
     @property
     def num_rays_read(self) -> int:
@@ -578,6 +691,50 @@ class ZRDResultsReader(ToolOutput):
         self.__num_rays_read += 1
         return num_segs
 
+    def combine_gathered(self):
+        """Concatenate the gathered ZRD data into a single structured data container.
+
+        Returns
+        -------
+        out : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
+            The combined data.
+        """
+        from ....utilities.zrd import concatenate
+
+        data = concatenate(self.__gathered)
+        self.__gathered.clear()
+        return data
+
+    def gather(
+        self, arr: StructuredZRDSegmentBasicData | StructuredZRDSegmentData, copy: bool = True
+    ) -> int:
+        """Append the structured ZRD data block `arr` to an internal list.
+
+        This should be used to collect segment data that you are interested in, e.g. after
+        filtering and processing it, whilst reading a large ZRD file via the pattern described
+        in :meth:`.ZRDResultsReader.read`. You can then concatenate these data into single
+        structured container via :meth:`.ZRDResultsReader.retrieve_gathered` once done reading.
+
+        Parameters
+        ----------
+        arr : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
+            A structured ZRD data object.
+
+        copy : bool
+            Whether to append a copy of `arr`. It is recommended to keep this set to ``True`` for
+            technical reasons associated with the way Python handles garbage collection and the
+            implications of this for ZRD reading loops.
+
+        Returns
+        -------
+        num : int
+            The number of gathered data blocks added so far (including `arr`).
+        """
+        if copy:
+            arr = arr.copy()
+        self.__gathered.append(arr)
+        return len(self.__gathered)
+
     def read(self, block_size: int | Quantity | str) -> StructuredZRDRayData:
         """Read at most `block_size` rays / bytes from the ZRD file.
 
@@ -600,28 +757,44 @@ class ZRDResultsReader(ToolOutput):
             large ZRD files in chunks, where :meth:`.ZRDResultsReader.read_all`
             would otherwise require too much memory.
 
-            An example of this follows:
+            A typical example of this follows:
 
             .. code:: python
 
                 # Run a NSC Ray Trace, producing a ZRD file with default name
                 with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_handler:
-                    # Read the ZRD file 10000 rays at a time
-                    while ray_data := zrd_handler.read(block_size=10000):
-                        # Process the ray_data block, how you do this depends on
-                        # your use case but you may want to process each ray
-                        # individually, e.g.:
-                        for ray in ray_data:
-                            # Here ray will be a StructuredZRDSegmentData object
-                            # holding all the segment data for that ray
-                            some_user_defined_function_to_process_ray(ray)
+                    # Read the ZRD file 1E4 rays at a time
+                    while ray_block := zrd_handler.read(block_size=10000):
+                        rays = ray_block.data # get segment data for all 1E4 rays as one array
 
-                        # or you may want to process all the segment data as
-                        # a single chunk, e.g.:
-                        another_function_to_process_all_segments(ray_data.all_data)
-                        # where ray_data.all_data returns a StructuredZRDSegmentData
-                        # object holding all the segment data for all rays in the
-                        # ray_data instance
+                        # Create a view of the segment data using conditional slicing, e.g.:
+                        filtered_rays = rays[
+                            (rays["intensity"] > 1e-8) &
+                            (np.angle(rays["ex"], deg=True) > 90.0) &
+                            (np.angle(rays["ey"], deg=True) > 90.0) &
+                        ]
+
+                        # Append this filtered view to an internal list...
+                        zrd_handler.gather(filtered_rays)
+
+                    # ... and combine these into one block with:
+                    data = zrd_handler.combine_gathered()
+
+            This is then exactly equivalent (in terms of the resulting data) to:
+
+            .. code:: python
+
+                rays = opsys.tools.run_nsc_ray_trace_zrd().read_all_rays().data
+
+                data = rays[
+                    (rays["intensity"] > 1e-8) &
+                    (np.angle(rays["ex"], deg=True) > 90.0) &
+                    (np.angle(rays["ey"], deg=True) > 90.0) &
+                ]
+
+            But much more suitable for very large files as the latter requires loading all the
+            ray data into memory at once, whilst the former only loads, in this case, 1E4 rays
+            into memory at a time.
 
         Parameters
         ----------
@@ -734,7 +907,7 @@ class ZRDResultsReader(ToolOutput):
                         )
 
         wavelengths = np.array(wavelengths)
-        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map)
+        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map.copy())
 
     def read_all(self) -> StructuredZRDRayData:
         """Read all the rays from the ZRD file into a :class:`.StructuredZRDRayData` instance.
@@ -772,4 +945,4 @@ class ZRDResultsReader(ToolOutput):
                     bar.advance(task, advance=num_segs * bytes_per_seg)
 
         wavelengths = np.array(wavelengths)
-        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map)
+        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map.copy())
