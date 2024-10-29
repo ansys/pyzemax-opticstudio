@@ -93,10 +93,18 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
 
             # Run a NSC Ray Trace, producing a ZRD file with default name, then
             # read rays from this file using the open_zrd method of this class
-            with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_file:
-                for ray in zrd_file: # iterate over generator of all rays
-                    for seg in ray:  # iterate over generator of each segment
-                        print(seg)
+            with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_handler:
+                rays_at_det = [] # we may want to collect all the rays which hit a detector
+
+                # Read the ZRD file in blocks, e.g. 1E4 rays at a time in this case
+                while ray_block := zrd_handler.read(block_size=10000):
+                    segs = ray_block.data # get segment data for all 1E4 rays as one block
+
+                    # Create a filtered block of segment data, e.g.:
+                    segs_at_det = segs[segs.hit_obj = detector.number]
+
+                    # Now find the rays in the block which contain these segment data
+                    rays_at_det.extend(ray_block.rays_from(segs_at_det))
 
         Parameters
         ----------
@@ -135,9 +143,82 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
         -------
         data : :class:`.StructuredZRDRayData`
             An object containing all of the ray data.
+
+        Examples
+        --------
+        Run a NSC Ray Trace, generating a default ZRD file, then read this file and get all
+        the rays which hit a detector with x, y values greater than zero:
+
+        .. code:: python
+
+            # Get the first detector object in the system
+            det = opsys.find(lambda obj: obj.is_detector)
+
+            # Execute a NSC Ray Trace, auto-generating a ZRD file with the default name
+            rays = opsys.tools.run_nsc_ray_trace_zrd().read_all_rays()
+
+            # Retrieve a list of the full segment data for each ray which satisfies...
+            filtered_rays = list(
+                # ... the condition (applied to all segments) given to rays_where...
+                rays.rays_where(
+                    # ... which, in this case, is: hits detector, and has (x,y) values above zero
+                    lambda d: (d.hit_obj == det.number) & (d.x > 0) & (d.y > 0)
+                )
+            )
+
+        Execute a NSC Ray Trace, generating a ZRD file, then read this file and obtain
+        the segments which hit the detector in order to plot a quiver-spot diagram:
+
+        .. code:: python
+
+            import numpy as np
+            import matplotlib.cm as cm
+            import matplotlib.colors as colors
+            import matplotlib.pyplot as plt
+
+            # ...
+
+            # Get the first detector object in the system
+            det = opsys.find(lambda obj: obj.is_detector)
+
+            # Execute a NSC Ray Trace, generating a ZRD file named "my_zrd_file.ZRD"
+            rays = opsys.tools.run_nsc_ray_trace_zrd(
+                # and specify format_type as "UFD" for Uncompressed Full Data ZRD format
+                rayfile=pyzos.ZRDFileOption("my_zrd_file", format_type="UFD"))
+            )
+            segs = rays.data # get all the segment data as one block
+
+            # Obtain only the segments which hit the detector
+            segs_at_det = segments[segments.hit_obj == det.number]
+
+            # To plot a quiver-spot diagram we need (x,y) and (l,m) data:
+            x_det = segs_at_det.x
+            y_det = segs_at_det.y
+            l_det = segs_at_det.l
+            m_det = segs_at_det.m
+
+            M = np.hypot(l_det, m_det) # compute magnitude of (l,m) vector to use as color data
+
+            # Now plot the results. Note we use the .m property of x_det and y_det as these
+            # are Quantity objects, so .m gets us the magnitude as a numpy array...
+            plt.quiver(x_det.m, y_det.m, l_det, m_det, M, angles="xy", scale_units="xy", scale=1)
+
+            plt.gca().set_aspect("equal")
+            # ... and the .u property gets us the units of these quantities
+            plt.xlabel(f"x [{x_det.u:~P}]")
+            plt.ylabel(f"y [{y_det.u:~P}]")
+            plt.grid(alpha=0.5)
+
+            # Make a colorbar using the (l,m) magnitude values
+            sm = cm.ScalarMappable(cmap=cm.viridis, norm=colors.Normalize(np.min(M), np.max(M)))
+            cbar = plt.colorbar(sm, ax=plt.gca())
+            cbar.set_label(r"$|(l,m)|$")
+
+            plt.show()
+
         """
-        with self.open_zrd(show_progress) as zrd_file:
-            return zrd_file.read_all()
+        with self.open_zrd(show_progress) as zrd_handler:
+            return zrd_handler.read_all()
 
 
 class NscRayTraceSourceOutput(NscRayTraceOutput):

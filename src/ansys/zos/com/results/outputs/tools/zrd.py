@@ -765,17 +765,17 @@ class ZRDResultsReader(ToolOutput):
                 with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_handler:
                     # Read the ZRD file 1E4 rays at a time
                     while ray_block := zrd_handler.read(block_size=10000):
-                        rays = ray_block.data # get segment data for all 1E4 rays as one array
+                        segs = ray_block.data # get segment data for all 1E4 rays as one block
 
-                        # Create a view of the segment data using conditional slicing, e.g.:
-                        filtered_rays = rays[
-                            (rays["intensity"] > 1e-8) &
-                            (np.angle(rays["ex"], deg=True) > 90.0) &
-                            (np.angle(rays["ey"], deg=True) > 90.0) &
+                        # Create a filtered block of segment data using conditional indexing, e.g.:
+                        filtered_segs = segs[
+                            (segs["intensity"] > 1e-8) &
+                            (np.angle(seg["ex"], deg=True) > 90.0) &
+                            (np.angle(segs["ey"], deg=True) > 90.0) &
                         ]
 
-                        # Append this filtered view to an internal list...
-                        zrd_handler.gather(filtered_rays)
+                        # Append this filtered block to an internal list...
+                        zrd_handler.gather(filtered_segs)
 
                     # ... and combine these into one block with:
                     data = zrd_handler.combine_gathered()
@@ -784,12 +784,12 @@ class ZRDResultsReader(ToolOutput):
 
             .. code:: python
 
-                rays = opsys.tools.run_nsc_ray_trace_zrd().read_all_rays().data
+                segs = opsys.tools.run_nsc_ray_trace_zrd().read_all_rays().data
 
-                data = rays[
-                    (rays["intensity"] > 1e-8) &
-                    (np.angle(rays["ex"], deg=True) > 90.0) &
-                    (np.angle(rays["ey"], deg=True) > 90.0) &
+                data = segs[
+                    (segs["intensity"] > 1e-8) &
+                    (np.angle(segs["ex"], deg=True) > 90.0) &
+                    (np.angle(segs["ey"], deg=True) > 90.0) &
                 ]
 
             But much more suitable for very large files as the latter requires loading all the
