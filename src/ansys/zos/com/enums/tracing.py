@@ -1,0 +1,24 @@
+"""Enums associated with ray tracing data."""
+
+from enum import IntEnum
+
+
+class RayStatus(IntEnum):
+    """Status of the ray segment from a NSC Ray Trace."""
+
+    Parent = 0x00000000
+    Terminated = 0x00000001
+    Reflected = 0x00000002
+    Transmitted = 0x00000004
+    Scattered = 0x00000008
+    Diffracted = 0x00000010
+    GhostedFrom = 0x00000020
+    DiffractedFrom = 0x00000040
+    ScatteredFrom = 0x00000080
+    RayError = 0x00000100
+    BulkScattered = 0x00000200
+    WaveShifted = 0x00000400
+    TIR = 0x00000800
+    OrdinaryRay = 0x00010000
+    ExtraordinaryRay = 0x00020000
+    WaveShiftPL = 0x00040000

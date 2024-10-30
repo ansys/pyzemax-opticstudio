@@ -14,6 +14,7 @@ from rich.progress import Progress
 from .... import Quantity, Unit
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
+from ....enums.tracing import RayStatus
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.misc import is_iterable
 from ....utilities.refs import get_owning_opsys
@@ -34,8 +35,7 @@ class ZRDRaySegmentBasic:
     level: int
     parent: int
     hit_obj: int
-    # TODO (sjr) Change this to a new RayStatus enum
-    status: int
+    status: RayStatus
     x: Quantity
     y: Quantity
     z: Quantity
@@ -200,6 +200,11 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return self["hit_obj"]
 
     @property
+    def status(self) -> np.ndarray:
+        """The segments' ray status data."""
+        return self["status"]
+
+    @property
     def x(self) -> Quantity:
         """The segments' x coordinate data."""
         return self["x"]
@@ -228,6 +233,11 @@ class StructuredZRDSegmentBasicData(np.ndarray):
     def lm_bin(self) -> np.ndarray[int]:
         """The segments' l,m bin data."""
         return self["lm_bin"]
+
+    @property
+    def num_segments(self) -> int:
+        """Number of segments held, equivalent to `size` attribute."""
+        return self.size
 
     def get_segment(self, index: int) -> _segment_dataclass:
         """Retrieve data for a single segment by index.
@@ -266,6 +276,43 @@ class StructuredZRDSegmentBasicData(np.ndarray):
             Units of the entry, or None if it has no units.
         """
         return self.__units_map.get(key)
+
+    def plot(self, fig=None, cmap: str = "viridis"):
+        """Plot the line segments on a 3D axis."""
+        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
+        from mpl_toolkits.mplot3d.art3d import Line3DCollection
+
+        if fig is None:
+            fig = plt.figure()
+            ax = fig.add_subplot(projection="3d")
+        else:
+            if not isinstance(fig, plt.Figure):
+                raise TypeError()
+            ax = fig.gca()
+
+        x = self.x
+        y = self.y
+        z = self.z
+
+        points = np.array([z.m, x.m, y.m]).T.reshape(-1, 1, 3)
+        segments = np.concatenate([points[:-1], points[1:]], axis=1)
+
+        lc = Line3DCollection(segments, colors=cm.get_cmap(cmap)(np.linspace(0, 1, len(segments))))
+        ax.add_collection(lc)
+
+        zb_l, zb_u = ax.get_xlim()
+        xb_l, xb_u = ax.get_ylim()
+        yb_l, yb_u = ax.get_zlim()
+        ax.set_xlim(min(zb_l, z.m.min()), max(zb_u, z.m.max()))
+        ax.set_ylim(min(xb_l, x.m.min()), max(xb_u, x.m.max()))
+        ax.set_zlim(min(yb_l, y.m.min()), max(yb_u, y.m.max()))
+
+        ax.set_xlabel(f"Z [{z.u:~P}]")
+        ax.set_ylabel(f"X [{x.u:~P}]")
+        ax.set_zlabel(f"Y [{y.u:~P}]")
+
+        return fig, ax
 
 
 class StructuredZRDSegmentData(StructuredZRDSegmentBasicData):
@@ -635,58 +682,135 @@ class ZRDResultsReader(ToolOutput):
             case ZRDFormatType.CompressedBasicData:
                 return ZRDRaySegmentBasic
 
-    def __read_ray_into_array(self, Results, arr: np.ndarray):
+    def __read_ray_into_array_basic(self, Results, arr: np.ndarray):
         num_segs: int = Results.NumSegments
         if num_segs > 0:
             arr.resize(num_segs, refcheck=False)
             seg_idx = 0
+            while seg_data := Results.ReadNextSegmentFull():
+                (
+                    success,
+                    level,
+                    parent,
+                    obj,
+                    _,
+                    _,
+                    status,
+                    x,
+                    y,
+                    z,
+                    _,
+                    _,
+                    _,  # l,m,n not stored
+                    _,
+                    _,
+                    _,
+                    _,
+                    _,
+                    _,  # E-field data not stored
+                    intensity,
+                    _,
+                    xybin,
+                    lmbin,
+                    # {x,y,z}norm, nr, phases not stored
+                    _,
+                    _,
+                    _,
+                    _,
+                    _,
+                    _,
+                    _,
+                ) = seg_data
+                if not success:
+                    break
 
-            if self.__zrd_format == ZRDFormatType.CompressedBasicData:
-                while Results.ReadNextRaySegment():
-                    arr[seg_idx] = (
-                        Results.SegmentLevel,
-                        Results.SegmentParent,
-                        Results.HitObject,
-                        0,
-                        Results.X,
-                        Results.Y,
-                        Results.Z,
-                        Results.Intensity,
-                        Results.XYBin,
-                        Results.LMBin,
-                    )
-                    seg_idx += 1
-            else:
-                while Results.ReadNextRaySegment():
-                    arr[seg_idx] = (
-                        Results.SegmentLevel,
-                        Results.SegmentParent,
-                        Results.HitObject,
-                        0,
-                        Results.X,
-                        Results.Y,
-                        Results.Z,
-                        Results.Intensity,
-                        Results.XYBin,
-                        Results.LMBin,
-                        Results.HitFace,
-                        Results.InsideOf,
-                        Results.L,
-                        Results.M,
-                        Results.N,
-                        Results.EXR + 1j * Results.EXI,
-                        Results.EYR + 1j * Results.EYI,
-                        Results.EZR + 1j * Results.EZI,
-                        Results.PathLength,
-                        Results.XNorm,
-                        Results.YNorm,
-                        Results.ZNorm,
-                        Results.Index,
-                        Results.StartingPhase,
-                        Results.PhaseOf,
-                        Results.PhaseAt,
-                    )
-                    seg_idx += 1
+                arr[seg_idx] = (
+                    level,
+                    parent,
+                    obj,
+                    RayStatus(int(status)),
+                    x,
+                    y,
+                    z,
+                    intensity,
+                    xybin,
+                    lmbin,
+                )
+                seg_idx += 1
+
+        self.__num_rays_read += 1
+        return num_segs
+
+    def __read_ray_into_array_full(self, Results, arr: np.ndarray):
+        num_segs: int = Results.NumSegments
+        if num_segs > 0:
+            arr.resize(num_segs, refcheck=False)
+            seg_idx = 0
+            while seg_data := Results.ReadNextSegmentFull():
+                (
+                    success,
+                    level,
+                    parent,
+                    obj,
+                    face,
+                    inside,
+                    status,
+                    x,
+                    y,
+                    z,
+                    l,
+                    m,
+                    n,
+                    exr,
+                    exi,
+                    eyr,
+                    eyi,
+                    ezr,
+                    ezi,
+                    intensity,
+                    path_length,
+                    xybin,
+                    lmbin,
+                    xnorm,
+                    ynorm,
+                    znorm,
+                    nr,
+                    start_phase,
+                    phase_of,
+                    phase_at,
+                ) = seg_data
+                if not success:
+                    break
+
+                arr[seg_idx] = (
+                    level,
+                    parent,
+                    obj,
+                    RayStatus(int(status)),
+                    x,
+                    y,
+                    z,
+                    intensity,
+                    xybin,
+                    lmbin,
+                    face,
+                    inside,
+                    l,
+                    m,
+                    n,
+                    exr + 1j * exi,
+                    eyr + 1j * eyi,
+                    ezr + 1j * ezi,
+                    path_length,
+                    xnorm,
+                    ynorm,
+                    znorm,
+                    nr,
+                    start_phase,
+                    phase_of,
+                    phase_at,
+                )
+                seg_idx += 1
 
         self.__num_rays_read += 1
         return num_segs
@@ -865,15 +989,26 @@ class ZRDResultsReader(ToolOutput):
                     total=max_segs_to_read,
                 )
 
-                while Results.ReadNextRay():
-                    if num_segs := self.__read_ray_into_array(Results, arr):
-                        rays.append(arr.copy())
-                        wavelengths.append(Results.WlUM)
-                        num_segs_read += num_segs
-                        bar.advance(task, advance=num_segs)
+                if self.__zrd_format == ZRDFormatType.CompressedBasicData:
+                    while Results.ReadNextRay():
+                        if num_segs := self.__read_ray_into_array_basic(Results, arr):
+                            rays.append(arr.copy())
+                            wavelengths.append(Results.WlUM)
+                            num_segs_read += num_segs
+                            bar.advance(task, advance=num_segs)
 
-                    if num_segs_read >= max_segs_to_read:
-                        break
+                        if num_segs_read >= max_segs_to_read:
+                            break
+                else:
+                    while Results.ReadNextRay():
+                        if num_segs := self.__read_ray_into_array_full(Results, arr):
+                            rays.append(arr.copy())
+                            wavelengths.append(Results.WlUM)
+                            num_segs_read += num_segs
+                            bar.advance(task, advance=num_segs)
+
+                        if num_segs_read >= max_segs_to_read:
+                            break
         else:
             if not isinstance(block_size, numbers.Integral) or block_size <= 0:
                 raise ValueError(
@@ -889,14 +1024,24 @@ class ZRDResultsReader(ToolOutput):
                     total=block_size,
                 )
 
-                while Results.ReadNextRay():
-                    if self.__read_ray_into_array(Results, arr) > 0:
-                        rays.append(arr.copy())
-                        wavelengths.append(Results.WlUM)
+                if self.__zrd_format == ZRDFormatType.CompressedBasicData:
+                    while Results.ReadNextRay():
+                        if self.__read_ray_into_array_basic(Results, arr) > 0:
+                            rays.append(arr.copy())
+                            wavelengths.append(Results.WlUM)
 
-                    bar.advance(task)
-                    if self.__num_rays_read - initial_num_read == block_size:
-                        break
+                        bar.advance(task)
+                        if self.__num_rays_read - initial_num_read == block_size:
+                            break
+                else:
+                    while Results.ReadNextRay():
+                        if self.__read_ray_into_array_full(Results, arr) > 0:
+                            rays.append(arr.copy())
+                            wavelengths.append(Results.WlUM)
+
+                        bar.advance(task)
+                        if self.__num_rays_read - initial_num_read == block_size:
+                            break
 
                 if num_read := self.__num_rays_read - initial_num_read:
                     if num_read < block_size:
@@ -938,11 +1083,18 @@ class ZRDResultsReader(ToolOutput):
                 f"Reading all rays from ZRD file: '{self.zrd_file}'", total=filesize
             )
 
-            while Results.ReadNextRay():
-                if num_segs := self.__read_ray_into_array(Results, arr):
-                    rays.append(arr.copy())
-                    wavelengths.append(Results.WlUM)
-                    bar.advance(task, advance=num_segs * bytes_per_seg)
+            if self.__zrd_format == ZRDFormatType.CompressedBasicData:
+                while Results.ReadNextRay():
+                    if num_segs := self.__read_ray_into_array_basic(Results, arr):
+                        rays.append(arr.copy())
+                        wavelengths.append(Results.WlUM)
+                        bar.advance(task, advance=num_segs * bytes_per_seg)
+            else:
+                while Results.ReadNextRay():
+                    if num_segs := self.__read_ray_into_array_full(Results, arr):
+                        rays.append(arr.copy())
+                        wavelengths.append(Results.WlUM)
+                        bar.advance(task, advance=num_segs * bytes_per_seg)
 
         wavelengths = np.array(wavelengths)
         return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map.copy())
