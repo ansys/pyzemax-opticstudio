@@ -1,0 +1,196 @@
+"""Test NSC Ray Trace generating then reading ZRD file."""
+
+import shutil
+
+from numpy.testing import assert_allclose
+import pytest
+
+import ansys.zos.com as pyzos
+
+
+@pytest.fixture(scope="module")
+def nsc_data_sys(zos_conn):
+    zos_conn.load_sample("NSC_Data1.zmx")
+    opsys_: pyzos.typing.NscSystem = zos_conn.primary_system
+
+    # Let's tune down the number of rays for testing, to keep things
+    # running in reasonable time with not too much memory required
+    source: pyzos.typing.SourceEllipseObject = opsys_.find(lambda obj: obj.is_source)
+    source.num_analysis_rays = 500
+
+    # If a default ZRD file exists already, move it to a back-up file...
+    default_zrd_file = opsys_.filepath.with_suffix(".ZRD")
+    backup_zrd = default_zrd_file.with_suffix(".ZRD.backup")
+    if default_zrd_file.is_file():
+        shutil.move(default_zrd_file, backup_zrd)
+
+    yield opsys_
+
+    # ... then restore it once we are done with these tests
+    if backup_zrd.is_file():
+        shutil.move(backup_zrd, default_zrd_file)
+
+
+@pytest.fixture(scope="function")
+def remove_default_generated_zrd(nsc_data_sys):
+    default_zrd_file = nsc_data_sys.filepath.with_suffix(".ZRD")
+
+    yield
+
+    if default_zrd_file.is_file():
+        default_zrd_file.unlink()
+
+
+@pytest.mark.parametrize(
+    "zrd_format",
+    (
+        pyzos.ZRDFormatType.CompressedBasicData,
+        pyzos.ZRDFormatType.CompressedFullData,
+        pyzos.ZRDFormatType.UncompressedFullData,
+    ),
+)
+def test_run_nsc_trace_generate_default_zrd_read_all(
+    nsc_data_sys, remove_default_generated_zrd, zrd_format
+):
+    opsys = nsc_data_sys
+
+    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=pyzos.ZRDFileOption(format_type=zrd_format))
+
+    assert out.zrd_file.is_file()
+    assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
+    assert out.zrd_format == zrd_format
+
+    rays = out.read_all_rays()
+
+    assert rays
+
+    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    expect_num = source.num_analysis_rays.value
+
+    assert rays.num_rays == expect_num
+    assert rays.wavelengths.size == expect_num
+    assert rays.num_segs_per_ray.size == expect_num
+
+
+@pytest.mark.parametrize(
+    "zrd_format",
+    (
+        pyzos.ZRDFormatType.CompressedBasicData,
+        pyzos.ZRDFormatType.CompressedFullData,
+        pyzos.ZRDFormatType.UncompressedFullData,
+    ),
+)
+def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
+    opsys = nsc_data_sys
+
+    name = "pyzos_testing_nscdata"
+    out = opsys.tools.run_nsc_ray_trace_zrd(
+        rayfile=pyzos.ZRDFileOption(name, format_type=zrd_format)
+    )
+
+    assert out.zrd_file.is_file()
+    assert out.zrd_file == opsys.filepath.with_name(name).with_suffix(".ZRD")
+    assert out.zrd_format == zrd_format
+
+    rays = out.read_all_rays()
+
+    assert rays
+
+    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    expect_num = source.num_analysis_rays.value
+
+    assert rays.num_rays == expect_num
+    assert rays.wavelengths.size == expect_num
+    assert rays.num_segs_per_ray.size == expect_num
+
+    out.zrd_file.unlink()
+
+
+@pytest.mark.parametrize(
+    "zrd_format",
+    (
+        pyzos.ZRDFormatType.CompressedBasicData,
+        pyzos.ZRDFormatType.CompressedFullData,
+        pyzos.ZRDFormatType.UncompressedFullData,
+    ),
+)
+def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
+    nsc_data_sys, remove_default_generated_zrd, zrd_format
+):
+    opsys = nsc_data_sys
+
+    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=pyzos.ZRDFileOption(format_type=zrd_format))
+
+    assert out.zrd_file.is_file()
+    assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
+    assert out.zrd_format == zrd_format
+
+    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    expect_num = source.num_analysis_rays.value
+
+    blocks = 5
+    rays_per_block = int(expect_num / blocks)
+    with out.open_zrd() as zrd_handler:
+        assert zrd_handler.zrd_file == out.zrd_file
+        assert zrd_handler.num_rays_read == 0
+
+        count = 0
+        while ray_block := zrd_handler.read(rays_per_block):
+            assert ray_block.num_rays == rays_per_block
+            assert ray_block.wavelengths.size == rays_per_block
+            assert ray_block.num_segs_per_ray.size == rays_per_block
+
+            count += 1
+
+        assert count == blocks
+        assert zrd_handler.num_rays_read == expect_num
+
+
+@pytest.mark.parametrize(
+    "zrd_format",
+    (
+        pyzos.ZRDFormatType.CompressedBasicData,
+        pyzos.ZRDFormatType.CompressedFullData,
+        pyzos.ZRDFormatType.UncompressedFullData,
+    ),
+)
+def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
+    nsc_data_sys, remove_default_generated_zrd, zrd_format
+):
+    opsys = nsc_data_sys
+
+    det = opsys.find(lambda obj: obj.is_detector)
+
+    out = opsys.tools.run_nsc_ray_trace_zrd(
+        ray_filter=f"H{det.number}", rayfile=pyzos.ZRDFileOption(format_type=zrd_format)
+    )
+
+    assert out.zrd_file.is_file()
+    assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
+    assert out.zrd_format == zrd_format
+
+    rays = out.read_all_rays()
+
+    assert rays
+
+    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    expect_num = source.num_analysis_rays.value
+
+    assert rays.num_rays == expect_num
+    assert rays.wavelengths.size == expect_num
+    assert rays.num_segs_per_ray.size == expect_num
+
+    segments = rays.data
+
+    assert segments.num_segments == rays.num_segs_per_ray.sum()
+    assert (
+        segments[segments.hit_obj == det.number].size
+        == segments[segments.status == pyzos.RayStatus.Terminated].size
+    )
+    assert not (
+        (segments.status == pyzos.RayStatus.TIR) | (segments.status == pyzos.RayStatus.OrdinaryRay)
+    ).any()
+
+    assert_allclose(segments.intensity, segments.intensity[0], atol=1e-10)
+
+    assert rays.indices_where(lambda d: d.hit_obj == det.number).size == expect_num

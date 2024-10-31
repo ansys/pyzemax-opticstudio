@@ -22,3 +22,20 @@ class RayStatus(IntEnum):
     OrdinaryRay = 0x00010000
     ExtraordinaryRay = 0x00020000
     WaveShiftPL = 0x00040000
+
+    @classmethod
+    def from_value(cls, value: int):
+        """Get the appropriate :class:`.RayStatus` literal by integer value.
+
+        Parameters
+        ----------
+        value : int
+            Integer value. If this is greater than the maximum literal in
+            this enum, then ``None`` will be returned.
+
+        Returns
+        -------
+        status : :class:`.RayStatus`
+            The first status literal with integer value at least as large as `value`.
+        """
+        return next((x for x in cls if x >= value), None)

@@ -103,9 +103,8 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
                     # Create a filtered block of segment data, e.g.:
                     segs_at_det = segs[segs.hit_obj = detector.number]
 
-                    # Now find the rays in the block which contain these segment data
-                    rays_at_det.extend(ray_block.rays_from(segs_at_det))
-
+                    # Find the rays in the block which contain segments that hit the detector
+                    rays_at_det.extend(ray_block.rays_where(lambda d: d.hit_obj == detector.number))
         Parameters
         ----------
         show_progress : bool

@@ -3,6 +3,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, fields
 import logging
+import math
 import numbers
 from pathlib import Path
 from typing import Literal, TypeAlias, Union
@@ -32,18 +33,19 @@ _SegmentPredicate: TypeAlias = Callable[
 class ZRDRaySegmentBasic:
     """Basic segment data held by all ZRD formats."""
 
-    level: int
-    parent: int
-    hit_obj: int
+    level: np.int32
+    parent: np.int32
+    hit_obj: np.int32
     status: RayStatus
     x: Quantity
     y: Quantity
     z: Quantity
     intensity: Quantity
-    xy_bin: int
-    lm_bin: int
+    xy_bin: np.int32
+    lm_bin: np.int32
 
     _has_dbl_prec = False
+    _min_nbytes_file = 19  # minimum number of bytes each segment can be in the ZRD file
 
     def asdict(self) -> dict[str, Quantity | float | complex | int]:
         """Construct a dict of all the members of this ray segment data-class.
@@ -59,11 +61,8 @@ class ZRDRaySegmentBasic:
         return d
 
     @classmethod
-    def get_dtypes(cls, quantity_as_float: bool = False) -> list[tuple[str, type]]:
-        """Retrieve a list of data types for each field of this dataclass.
-
-        This is generated in a format expected by the ``dtype`` argument of common
-        :mod:`numpy` interfaces.
+    def get_dtype(cls, quantity_as_float: bool = False) -> np.dtype:
+        """Make a :class:`numpy.dtype` object holding type information for each field.
 
         Parameters
         ----------
@@ -75,26 +74,28 @@ class ZRDRaySegmentBasic:
 
         Returns
         -------
-        dtypes : list[tuple[str, type]]
-            A list of the field names with their associated types.
+        dtype : :class:`numpy.dtype`
+            The dtype object representing field names with their types.
         """
-        return [
-            (
-                f.name,
-                (np.float64 if cls._has_dbl_prec else np.float32)
-                if quantity_as_float and f.type == Quantity
-                else f.type,
-            )
-            for f in fields(cls)
-        ]
+        return np.dtype(
+            [
+                (
+                    f.name,
+                    (np.float64 if cls._has_dbl_prec else np.float32)
+                    if quantity_as_float and f.type == Quantity
+                    else f.type,
+                )
+                for f in fields(cls)
+            ]
+        )
 
 
 @dataclass(frozen=True)
 class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
-    hit_face: int
-    inside_of: int
+    hit_face: np.int32
+    inside_of: np.int32
     l: np.float32
     m: np.float32
     n: np.float32
@@ -110,13 +111,15 @@ class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     phase_of: Quantity
     phase_at: Quantity
 
+    _min_nbytes_file = 46
+
 
 @dataclass(frozen=True)
 class ZRDRaySegmentFull(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
-    hit_face: int
-    inside_of: int
+    hit_face: np.int32
+    inside_of: np.int32
     l: np.float64
     m: np.float64
     n: np.float64
@@ -133,6 +136,7 @@ class ZRDRaySegmentFull(ZRDRaySegmentBasic):
     phase_at: Quantity
 
     _has_dbl_prec = True
+    _min_nbytes_file = 232
 
 
 class StructuredZRDSegmentBasicData(np.ndarray):
@@ -443,18 +447,19 @@ class StructuredZRDRayData:
     def __init__(
         self,
         zrd_format: ZRDFormatType,
-        segment_arrays: list[np.ndarray],
+        data: np.ndarray,
+        segs_per_ray: np.ndarray[int],
         wavelengths: np.ndarray[float],
         units_map: dict[str, Unit],
     ):
-        """Construct from a list of segment data arrays."""
+        """Construct the ray data object from the segment data array."""
+        assert segs_per_ray.size == wavelengths.size
+
         self.__zrd_format = zrd_format
-        self.__num_rays = len(segment_arrays)
-        assert wavelengths.size == self.__num_rays
+        self._data = data
+        self.__num_segs_per_ray = segs_per_ray
+        self.__num_rays = segs_per_ray.size
         self.__wavelengths = Quantity(wavelengths, "um")
-        self.__num_segs_per_ray = np.array([segdata.size for segdata in segment_arrays])
-        # Stack all the segment data, for all rays, together into one block
-        self._data = np.concatenate(segment_arrays) if segment_arrays else None
         self.__units_map = units_map
 
     def __bool__(self):
@@ -462,7 +467,7 @@ class StructuredZRDRayData:
         # Note: This method is important as it enables use of the pattern:
         #     while ray_data := zrd.read(block_size=10000):
         # for reading in and processing chunks of the ZRD files
-        return self._data is not None
+        return self.num_rays > 0
 
     def __iter__(self):
         """Enable iterator support via a generator over each ray data block."""
@@ -524,49 +529,8 @@ class StructuredZRDRayData:
         """Wavelength of each ray in the data block."""
         return self.__wavelengths
 
-    def indices_from(self, segments: StructuredZRDSegmentBasicData) -> np.ndarray[int]:
-        """Retrieve unique indices of the rays which contain the given segments data.
-
-        Parameters
-        ----------
-        segments : :class:`.StructuredZRDSegmentBasicData`
-            An instance of segment data taken from this ray data block.
-
-        Returns
-        -------
-        indices : :class:`numpy.ndarray`
-            The indices of the rays which contain the given segment data.
-        """
-        return np.unique(
-            np.searchsorted(
-                np.cumsum(self.__num_segs_per_ray),
-                np.flatnonzero(np.isin(self._data, segments)),
-                side="right",
-            )
-        )
-
-    def rays_from(self, segments: StructuredZRDSegmentBasicData):
-        """Generate the unique ray segment blocks which contain the given segments data.
-
-        Parameters
-        ----------
-        segments : :class:`.StructuredZRDSegmentBasicData`
-            An instance of segment data taken from this ray data block.
-        """
-        for idx in self.indices_from(segments):
-            yield self[idx]
-
     def indices_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
         """Retrieve unique indices of the rays for which `func` applied to the segments is true.
-
-        For a single function to apply, this is exactly equivalent to:
-
-        .. code:: python
-
-            segment_data = rays.data
-            indices = rays.indices_from(segment_data[func(segment_data)])
-
-        where `rays` is an object of this type, and `segment_data` is the :attr:`.StructuredZRDRayData.data`.
 
         Parameters
         ----------
@@ -592,9 +556,23 @@ class StructuredZRDRayData:
             )
 
         data = self.data
+        final_condition = np.ones(data.shape, dtype=bool)
         for f in func:
-            data = data[f(data)]
-        return self.indices_from(data)
+            # Apply each condition function to subset of data where final_condition is true...
+            result = f(data[final_condition])
+            # ... and use resulting condition bool array to update final_condition,
+            #     narrowing down the indices that remain true after each applied condition
+            final_condition[final_condition] = result
+
+        return np.unique(
+            np.searchsorted(  # find the corresponding ray index for each segment index
+                np.cumsum(self.__num_segs_per_ray),
+                np.flatnonzero(
+                    final_condition
+                ),  # indices of self.data for which chained conditions are true
+                side="right",
+            )
+        )
 
     def rays_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
         """Generate the unique ray segment blocks for which `func` applied to the segments is true.
@@ -626,12 +604,14 @@ class ZRDResultsReader(ToolOutput):
     ):
         """Construct from the underlying results object."""
         super().__init__(ToolType.RayDatabaseReader, key=key, label=label)
+        self.__owner = weakref.ref(owner)
+
         self.__TheResults = TheResults
         self.__zrd_file = zrd_file
         self.__zrd_format = zrd_format
-        self.__num_rays_read: int = 0
 
-        self.__owner = weakref.ref(owner)
+        self.__num_rays_read: int = 0
+        self.__median_segs_per_ray: int = 10
 
         opsys = get_owning_opsys(self)
         lens_units = get_lens_units(opsys)
@@ -682,10 +662,14 @@ class ZRDResultsReader(ToolOutput):
             case ZRDFormatType.CompressedBasicData:
                 return ZRDRaySegmentBasic
 
-    def __read_ray_into_array_basic(self, Results, arr: np.ndarray):
+    def __read_ray_into_array_basic(self, Results, arr: np.ndarray, idx: int):
         num_segs: int = Results.NumSegments
         if num_segs > 0:
-            arr.resize(num_segs, refcheck=False)
+            if idx + num_segs > arr.size:
+                initial_size = arr.size
+                arr.resize(arr.size + 10 * num_segs, refcheck=False)
+                logger.debug("Resized reading array from %d to %d", initial_size, arr.size)
+
             seg_idx = 0
             while seg_data := Results.ReadNextSegmentFull():
                 (
@@ -693,23 +677,25 @@ class ZRDResultsReader(ToolOutput):
                     level,
                     parent,
                     obj,
-                    _,
-                    _,
+                    _,  # hit face not stored
+                    _,  # inside of not stored
                     status,
                     x,
                     y,
                     z,
-                    _,
-                    _,
-                    _,  # l,m,n not stored
-                    _,
+                    # l,m,n not stored
                     _,
                     _,
                     _,
+                    # E-field data not stored
                     _,
-                    _,  # E-field data not stored
+                    _,
+                    _,
+                    _,
+                    _,
+                    _,
                     intensity,
-                    _,
+                    _,  # path length not stored
                     xybin,
                     lmbin,
                     # {x,y,z}norm, nr, phases not stored
@@ -724,11 +710,11 @@ class ZRDResultsReader(ToolOutput):
                 if not success:
                     break
 
-                arr[seg_idx] = (
+                arr[idx + seg_idx] = (
                     level,
                     parent,
                     obj,
-                    RayStatus(int(status)),
+                    RayStatus.from_value(int(status)),
                     x,
                     y,
                     z,
@@ -741,10 +727,14 @@ class ZRDResultsReader(ToolOutput):
         self.__num_rays_read += 1
         return num_segs
 
-    def __read_ray_into_array_full(self, Results, arr: np.ndarray):
+    def __read_ray_into_array_full(self, Results, arr: np.ndarray, idx: int):
         num_segs: int = Results.NumSegments
         if num_segs > 0:
-            arr.resize(num_segs, refcheck=False)
+            if idx + num_segs > arr.size:
+                initial_size = arr.size
+                arr.resize(arr.size + 10 * num_segs, refcheck=False)
+                logger.debug("Resized reading array from %d to %d", initial_size, arr.size)
+
             seg_idx = 0
             while seg_data := Results.ReadNextSegmentFull():
                 (
@@ -782,11 +772,11 @@ class ZRDResultsReader(ToolOutput):
                 if not success:
                     break
 
-                arr[seg_idx] = (
+                arr[idx + seg_idx] = (
                     level,
                     parent,
                     obj,
-                    RayStatus(int(status)),
+                    RayStatus.from_value(int(status)),
                     x,
                     y,
                     z,
@@ -953,12 +943,10 @@ class ZRDResultsReader(ToolOutput):
                 while ray_data := zrd.read(block_size="10 MB"):
                     # process ray_data
         """
-        rays = []
-        wavelengths = []
-        dtypes = self.__get_segment_dataclass().get_dtypes(quantity_as_float=True)
-
         Results = self.TheResults
-        arr = np.zeros(0, dtype=dtypes)
+        dclass = self.__get_segment_dataclass()
+        num_segs_per_ray = []
+        wavelengths = []
 
         if isinstance(block_size, str):
             block_size = Quantity(block_size)
@@ -970,7 +958,7 @@ class ZRDResultsReader(ToolOutput):
                 )
 
             block_size_bytes = block_size.to("byte")
-            bytes_per_seg = arr.dtype.itemsize
+            bytes_per_seg = dclass._min_nbytes_file
             if block_size_bytes.m < bytes_per_seg:
                 max_segs_to_read = 1
                 logger.warning(
@@ -979,32 +967,43 @@ class ZRDResultsReader(ToolOutput):
                     "a single ray."
                 )
             else:
-                max_segs_to_read = int(block_size_bytes.m / bytes_per_seg)
+                max_segs_to_read = int(math.ceil(block_size_bytes.m / bytes_per_seg))
+
+            arr = np.zeros(max_segs_to_read, dtype=dclass.get_dtype(quantity_as_float=True))
+            logger.debug(
+                f"Allocated reading array with {arr.size} elements, given that "
+                f"block_size = {block_size:~#P} and min. bytes per seg = {bytes_per_seg}"
+            )
 
             num_segs_read = 0
             with Progress(transient=True) as bar:
-                task = bar.add_task(
-                    f"Reading approx. {block_size:~#P} starting at ray {self.num_rays_read + 1} "
-                    f"from ZRD file: '{self.zrd_file}'",
-                    total=max_segs_to_read,
-                )
+                if not self.num_rays_read and block_size_bytes.m >= self.zrd_file.stat().st_size:
+                    task_descr = f"Reading all rays from file: '{self.zrd_file}'"
+                else:
+                    task_descr = (
+                        f"Reading ~{block_size:~#P} at ray {self.num_rays_read + 1} "
+                        f"from file: '{self.zrd_file}'"
+                    )
+                task = bar.add_task(task_descr, total=max_segs_to_read)
 
                 if self.__zrd_format == ZRDFormatType.CompressedBasicData:
                     while Results.ReadNextRay():
-                        if num_segs := self.__read_ray_into_array_basic(Results, arr):
-                            rays.append(arr.copy())
-                            wavelengths.append(Results.WlUM)
+                        if num_segs := self.__read_ray_into_array_basic(
+                            Results, arr, num_segs_read
+                        ):
                             num_segs_read += num_segs
+                            num_segs_per_ray.append(num_segs)
+                            wavelengths.append(Results.WlUM)
                             bar.advance(task, advance=num_segs)
 
                         if num_segs_read >= max_segs_to_read:
                             break
                 else:
                     while Results.ReadNextRay():
-                        if num_segs := self.__read_ray_into_array_full(Results, arr):
-                            rays.append(arr.copy())
-                            wavelengths.append(Results.WlUM)
+                        if num_segs := self.__read_ray_into_array_full(Results, arr, num_segs_read):
                             num_segs_read += num_segs
+                            num_segs_per_ray.append(num_segs)
+                            wavelengths.append(Results.WlUM)
                             bar.advance(task, advance=num_segs)
 
                         if num_segs_read >= max_segs_to_read:
@@ -1015,8 +1014,21 @@ class ZRDResultsReader(ToolOutput):
                     f"block_size argument must be a positive integer (number of rays mode) or a "
                     "Quantity, or str converting to Quantity, with positive memory size units."
                 )
-
             initial_num_read = self.num_rays_read
+
+            arr = np.zeros(
+                block_size * self.__median_segs_per_ray,
+                dtype=dclass.get_dtype(quantity_as_float=True),
+            )
+            logger.debug(
+                "Allocated reading array with %d elements, given that "
+                "block_size = %d rays and median segments = %d",
+                arr.size,
+                block_size,
+                self.__median_segs_per_ray,
+            )
+
+            num_segs_read = 0
             with Progress(transient=True) as bar:
                 task = bar.add_task(
                     f"Reading rays [{initial_num_read + 1}, {initial_num_read + block_size}] "
@@ -1026,8 +1038,11 @@ class ZRDResultsReader(ToolOutput):
 
                 if self.__zrd_format == ZRDFormatType.CompressedBasicData:
                     while Results.ReadNextRay():
-                        if self.__read_ray_into_array_basic(Results, arr) > 0:
-                            rays.append(arr.copy())
+                        if num_segs := self.__read_ray_into_array_basic(
+                            Results, arr, num_segs_read
+                        ):
+                            num_segs_read += num_segs
+                            num_segs_per_ray.append(num_segs)
                             wavelengths.append(Results.WlUM)
 
                         bar.advance(task)
@@ -1035,8 +1050,9 @@ class ZRDResultsReader(ToolOutput):
                             break
                 else:
                     while Results.ReadNextRay():
-                        if self.__read_ray_into_array_full(Results, arr) > 0:
-                            rays.append(arr.copy())
+                        if num_segs := self.__read_ray_into_array_full(Results, arr, num_segs_read):
+                            num_segs_read += num_segs
+                            num_segs_per_ray.append(num_segs)
                             wavelengths.append(Results.WlUM)
 
                         bar.advance(task)
@@ -1051,8 +1067,23 @@ class ZRDResultsReader(ToolOutput):
                             block_size,
                         )
 
+        if num_segs_read != arr.size:
+            initial_size = arr.size
+            arr.resize(num_segs_read, refcheck=False)
+            logger.debug("Resized final reading array from %d to %d", initial_size, arr.size)
+        if num_segs_read:  # compute median segments to help make future calls here more efficient
+            self.__median_segs_per_ray = int(np.median(num_segs_per_ray))
+
+        num_segs_per_ray = np.array(num_segs_per_ray)
         wavelengths = np.array(wavelengths)
-        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map.copy())
+        if num_segs_per_ray.size:
+            logger.info(
+                "Successfully read %d rays from file: '%s'", num_segs_per_ray.size, self.zrd_file
+            )
+
+        return StructuredZRDRayData(
+            self.__zrd_format, arr, num_segs_per_ray, wavelengths, self.__units_map.copy()
+        )
 
     def read_all(self) -> StructuredZRDRayData:
         """Read all the rays from the ZRD file into a :class:`.StructuredZRDRayData` instance.
@@ -1070,31 +1101,4 @@ class ZRDResultsReader(ToolOutput):
         data : :class:`.StructuredZRDRayData`
             An object containing all the ray data.
         """
-        Results = self.TheResults
-        rays = []
-        wavelengths = []
-        arr = np.zeros(0, dtype=self.__get_segment_dataclass().get_dtypes(quantity_as_float=True))
-
-        filesize = self.zrd_file.stat().st_size
-        bytes_per_seg = arr.dtype.itemsize
-
-        with Progress(transient=True) as bar:
-            task = bar.add_task(
-                f"Reading all rays from ZRD file: '{self.zrd_file}'", total=filesize
-            )
-
-            if self.__zrd_format == ZRDFormatType.CompressedBasicData:
-                while Results.ReadNextRay():
-                    if num_segs := self.__read_ray_into_array_basic(Results, arr):
-                        rays.append(arr.copy())
-                        wavelengths.append(Results.WlUM)
-                        bar.advance(task, advance=num_segs * bytes_per_seg)
-            else:
-                while Results.ReadNextRay():
-                    if num_segs := self.__read_ray_into_array_full(Results, arr):
-                        rays.append(arr.copy())
-                        wavelengths.append(Results.WlUM)
-                        bar.advance(task, advance=num_segs * bytes_per_seg)
-
-        wavelengths = np.array(wavelengths)
-        return StructuredZRDRayData(self.__zrd_format, rays, wavelengths, self.__units_map.copy())
+        return self.read(Quantity(self.zrd_file.stat().st_size, "byte"))
