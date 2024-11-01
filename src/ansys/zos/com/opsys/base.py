@@ -300,7 +300,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
         if filename:
             filename = Path(filename).with_suffix(".zmx").resolve()
             if filename.is_file():
-                logger.warn("File '%s' already exists, this will be overwritten.", filename)
+                logger.warning("File '%s' already exists, this will be overwritten.", filename)
             func = lambda: self.TheSystem.SaveAs(str(filename))
             mtime = 0.0
         else:

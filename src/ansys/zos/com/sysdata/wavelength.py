@@ -97,7 +97,7 @@ class Wavelength(PrintableBase):
         """Set this wavelength as the primary one."""
         opsys_name = get_owning_opsys(self).name
         if self.is_primary:
-            logger.warn(
+            logger.warning(
                 "Wavelength number %d is already the primary wavelength in system '%s'",
                 self.number,
                 opsys_name,

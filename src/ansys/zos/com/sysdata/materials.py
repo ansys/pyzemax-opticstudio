@@ -79,7 +79,7 @@ class MaterialCatalog:
         """Activate this catalog, adding it to the system."""
         opsys_name = get_owning_opsys(self).name
         if self.is_active:
-            logger.warn(
+            logger.warning(
                 "Material catalog '%s' is already in use in system '%s'", self.name, opsys_name
             )
         else:
@@ -88,7 +88,7 @@ class MaterialCatalog:
                     "Material catalog '%s' is now in use in system '%s'", self.name, opsys_name
                 )
             else:
-                logger.warn(
+                logger.warning(
                     "Failed to activate material catalog '%s' in system '%s'!",
                     self.name,
                     opsys_name,
@@ -98,7 +98,7 @@ class MaterialCatalog:
         """Deactivate this catalog, removing it from the system."""
         opsys_name = get_owning_opsys(self).name
         if not self.is_active:
-            logger.warn(
+            logger.warning(
                 "Material catalog '%s' is already deactivated in system '%s'",
                 self.name,
                 opsys_name,
@@ -112,9 +112,11 @@ class MaterialCatalog:
                 )
 
                 if not self.owner.num_active:
-                    logger.warn("There are now no material catalogs active, this may cause issues.")
+                    logger.warning(
+                        "There are now no material catalogs active, this may cause issues."
+                    )
             else:
-                logger.warn(
+                logger.warning(
                     "Failed to deactivate material catalog '%s' in system '%s'!",
                     self.name,
                     opsys_name,

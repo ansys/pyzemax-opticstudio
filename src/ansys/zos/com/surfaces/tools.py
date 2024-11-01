@@ -32,7 +32,7 @@ def wrap_surface(LDERow, opsys):
     try:
         return get_surface_class(SurfaceType(int(LDERow.Type)))(LDERow, opsys)
     except NotImplementedError as ex:
-        logger.warn(
+        logger.warning(
             str(ex)
             + ", returning a Standard surface by default. Some things may not work as expected."
         )

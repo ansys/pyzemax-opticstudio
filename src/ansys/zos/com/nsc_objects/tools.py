@@ -33,7 +33,7 @@ def wrap_nsc_object(NCERow, opsys):
     try:
         return get_nsc_object_class(NscObjectType(int(NCERow.Type)))(NCERow, opsys)
     except NotImplementedError as ex:
-        logger.warn(
+        logger.warning(
             str(ex) + ", returning a NullObject by default. Some things may not work as expected."
         )
         return NullObject(NCERow, opsys)

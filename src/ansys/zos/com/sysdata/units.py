@@ -30,7 +30,7 @@ class SystemUnits:
 
         opsys = get_owning_opsys(self)
         if not getattr(opsys.system_data, "is_afocal", False):
-            logger.warn("System '%s' is not in afocal imaging mode.", opsys.name)
+            logger.warning("System '%s' is not in afocal imaging mode.", opsys.name)
 
         ZAU = _SESSION.ZOSAPI.SystemData.ZemaxAfocalModeUnits
         match self.TheUnits.AfocalModeUnits:
@@ -55,13 +55,13 @@ class SystemUnits:
 
         opsys = get_owning_opsys(self)
         if not getattr(opsys.system_data, "is_afocal", False):
-            logger.warn("System '%s' is not in afocal imaging mode.", opsys.name)
+            logger.warning("System '%s' is not in afocal imaging mode.", opsys.name)
 
         if isinstance(value, str):
             value = Unit(value)
 
         if value == self.afocal_units:
-            logger.warn("System '%s' already has afocal mode units '%s'", opsys.name, value)
+            logger.warning("System '%s' already has afocal mode units '%s'", opsys.name, value)
 
         ZAU = _SESSION.ZOSAPI.SystemData.ZemaxAfocalModeUnits
         match value:
@@ -112,7 +112,7 @@ class SystemUnits:
 
         opsys_name = get_owning_opsys(self).name
         if value == self.lens_units:
-            logger.warn("System '%s' already has lens units '%s'", opsys_name, value)
+            logger.warning("System '%s' already has lens units '%s'", opsys_name, value)
 
         ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSystemUnits
         # TODO (sjr) Do we need to run the Scale Lens tool after setting this?
@@ -172,7 +172,7 @@ class SystemUnits:
 
             opsys_name = get_owning_opsys(self).name
             if value == self.mtf_units:
-                logger.warn("System '%s' already has MTF units '%s'", opsys_name, value)
+                logger.warning("System '%s' already has MTF units '%s'", opsys_name, value)
 
             ZMU = _SESSION.ZOSAPI.SystemData.ZemaxMTFUnits
             match str(value):
