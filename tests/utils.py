@@ -3,6 +3,9 @@
 import logging
 from typing import List
 
+import numpy as np
+import numpy.testing as npt
+
 
 def assert_max_log_level(logs: List[logging.LogRecord], level: int | str):
     """Check that all entries in `logs` have a level less than or equal to `level`."""
@@ -11,3 +14,30 @@ def assert_max_log_level(logs: List[logging.LogRecord], level: int | str):
 
     for rec in logs:
         assert rec.levelno <= level
+
+
+def assert_no_nan_or_inf(arr: np.ndarray):
+    """Check that there are no NaN or infinite values in `arr`."""
+    npt.assert_(np.isfinite(arr).all(), "Data array contains NaN or inf values.")
+
+
+def assert_equal_task_settings(a: dict[str], b: dict[str]):
+    """Check that two dictionaries of settings, from a Task.settings_view, are equal."""
+    assert len(a) == len(b)
+
+    for (ka, va), (kb, vb) in zip(a.items(), b.items()):
+        assert ka == kb
+
+        assert type(va) == type(vb)
+        # If it's a "system component" type object compare name and underlying editor row number
+        if (
+            hasattr(va, "name")
+            and hasattr(va, "number")
+            and hasattr(vb, "name")
+            and hasattr(vb, "number")
+        ):
+            assert va.name == vb.name
+            assert va.number == vb.number
+        # otherwise just compare objects directly
+        else:
+            assert va == vb

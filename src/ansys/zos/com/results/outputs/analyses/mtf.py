@@ -35,6 +35,8 @@ class FftMtfOutput(AnalysisOutput):
         """Construct the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.FftMtf, key=key, label=label)
         self.__metadata = metadata
+        self.__field_names = tuple(f.name for f in self.__metadata.fields)
+        self.__wave_values = tuple(w.value for w in self.__metadata.waves)
 
         dtypes = []
         self._labels = []
@@ -46,7 +48,7 @@ class FftMtfOutput(AnalysisOutput):
             dtypes.append((f"{field.name}_tan", float))
             dtypes.append((f"{field.name}_sag", float))
             self._labels.append(
-                f"{field.name}: ($x$, $y$) = ({field.x:.3f}, {field.y:.3f})" + own_label
+                f"{field.name}: $(x, y)$ = ({field.x:.3f}, {field.y:.3f})" + own_label
             )
         dtypes = np.dtype(dtypes)
 
@@ -72,13 +74,18 @@ class FftMtfOutput(AnalysisOutput):
         y = self.y
 
         if isinstance(key, Field):
-            name = key.name
+            key = key.name
+
+        if name := next((f for f in self.__field_names if f == key), None):
             return y[f"{name}_tan"], y[f"{name}_sag"]
 
         if key in y.dtype.names:
             return y[key]
 
         if key.casefold() == "diff_lim":
+            if not self.has_diff_lim_data:
+                raise ValueError("This FFT-MTF output does not contain diffraction limited data.")
+
             return y["diff_lim_tan"], y["diff_lim_sag"]
 
         if key.casefold() == "tan":
@@ -114,8 +121,8 @@ class FftMtfOutput(AnalysisOutput):
         dtypes = []
         if self.__metadata.includes_diff_lim:
             dtypes = [("diff_lim", float)]
-        for field in self.__metadata.fields:
-            dtypes.append((field.name, float))
+        for fname in self.__field_names:
+            dtypes.append((fname, float))
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
@@ -133,8 +140,8 @@ class FftMtfOutput(AnalysisOutput):
         dtypes = []
         if self.__metadata.includes_diff_lim:
             dtypes = [("diff_lim", float)]
-        for field in self.__metadata.fields:
-            dtypes.append((field.name, float))
+        for fname in self.__field_names:
+            dtypes.append((fname, float))
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
@@ -250,7 +257,7 @@ class FftMtfOutput(AnalysisOutput):
         if isinstance(field, Field):
             field = field.name
 
-        return any(f.name == field for f in self.__metadata.fields)
+        return any(fname == field for fname in self.__field_names)
 
     def plot(
         self,
@@ -298,7 +305,7 @@ class FftMtfOutput(AnalysisOutput):
         if title is None or title == True:
             title = f"""{self.description}
 Response Type: {self.__metadata.mtf_type.capitalize()}
-Wavelengths: {", ".join(f"{wave.value:.3f~P}" for wave in self.__metadata.waves)}
+Wavelengths: {", ".join(f"{wave:.3f~P}" for wave in self.__wave_values)}
 Polarization: {"on" if self.__metadata.used_pol else "off"}"""
         if title:
             ax.set_title(title)

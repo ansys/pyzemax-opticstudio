@@ -77,8 +77,16 @@ class RmsFieldOutput(AnalysisOutput):
             return y[key]
 
         if key.casefold() == "diff_lim":
+            if not self.has_diff_lim_data:
+                raise ValueError(
+                    "This RMS vs. Field output does not contain diffraction limited data."
+                )
+
             return y["diff_lim"]
         if key.casefold() == "poly":
+            if not self.has_poly_data:
+                raise ValueError("This RMS vs. Field output does not contain polychromatic data.")
+
             return y["poly"]
 
         raise ValueError(f"Invalid key string: {key}")
@@ -199,7 +207,7 @@ class RmsFieldOutput(AnalysisOutput):
         if isinstance(wave, Wavelength):
             wave = wave.name
 
-        return any(w.name == wave for w in self.__metadata.waves)
+        return wave in self.__y.dtype.names
 
     def plot(
         self,

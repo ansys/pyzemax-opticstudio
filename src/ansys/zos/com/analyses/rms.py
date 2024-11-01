@@ -93,7 +93,16 @@ def _validate_ray_density(value, _, sview):
 def _convert_ray_density(value, _, sview):
     rd = value.removeprefix("RayDens_")
     if sview.method == "gauss_quad":
-        return int(rd)
+        try:
+            return int(rd)
+        except ValueError:
+            # TODO (sjr) Observed some odd behaviour where value here is "128x128"
+            #            even though method is GQ. Just returning default for now,
+            #            but this might indicate that I need to implement optional
+            #            sequences for the order in which different settings are
+            #            set and retrieved to avoid these types of issues with
+            #            related / dependent settings.
+            return 10
     return rd
 
 
@@ -173,13 +182,13 @@ class RmsFieldAnalysis(Analysis):
         "field_density": _SettingInfo(
             "FieldDensity", validator=_validate_field_density, converter=_convert_field_density
         ),
+        "method": _SettingInfo("Method", validator=_validate_method, converter=_convert_method),
         "ray_density": _SettingInfo(
             "RayDensity", validator=_validate_ray_density, converter=_convert_ray_density
         ),
         "refer_to": _SettingInfo(
             "ReferTo", validator=_validate_refer_to, converter=_convert_refer_to
         ),
-        "method": _SettingInfo("Method", validator=_validate_method, converter=_convert_method),
         "orientation": _SettingInfo(
             "Orientation", validator=_validate_orientation, converter=_convert_orientation
         ),
@@ -394,10 +403,10 @@ class RmsFieldAnalysis(Analysis):
             **filter_none_to_dict(
                 wave=wave,
                 data_type=data_type,
+                method=method,
                 field_density=field_density,
                 ray_density=ray_density,
                 refer_to=refer_to,
-                method=method,
                 orientation=orientation,
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
@@ -523,10 +532,10 @@ class RmsFieldAnalysis(Analysis):
             **filter_none_to_dict(
                 wave=wave,
                 data_type=data_type,
+                method=method,
                 field_density=field_density,
                 ray_density=ray_density,
                 refer_to=refer_to,
-                method=method,
                 orientation=orientation,
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
@@ -626,10 +635,10 @@ class RmsFieldAnalysis(Analysis):
             **filter_none_to_dict(
                 wave=wave,
                 data_type=data_type,
+                method=method,
                 field_density=field_density,
                 ray_density=ray_density,
                 refer_to=refer_to,
-                method=method,
                 orientation=orientation,
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,

@@ -169,7 +169,7 @@ class SeqAnalyses(Analyses):
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
-        refer_to: Literal["chief", "centroid"] = "chief",
+        refer_to: Literal["chief", "centroid"] = "centroid",
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
         show_diff_lim: bool = False,
@@ -224,7 +224,7 @@ class SeqAnalyses(Analyses):
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
             mode also subtracts out the tilt of the wavefront.
 
-            Default: "chief"
+            Default: "centroid"
 
         method : Literal["gauss_quad", "rect_array"]
             Either Gaussian Quadrature or Rectangular Array.
@@ -386,12 +386,12 @@ class SeqSystemAnalyses(SystemAnalyses):
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
-        refer_to: Literal["chief", "centroid"] = "chief",
+        refer_to: Literal["chief", "centroid"] = "centroid",
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-        remove_vign: bool = False,
+        remove_vign: bool = True,
     ):
         """Execute a new RMS vs Field analysis with the specified settings.
 
@@ -434,7 +434,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
             mode also subtracts out the tilt of the wavefront.
 
-            Default: "chief"
+            Default: "centroid"
 
         method : Literal["gauss_quad", "rect_array"]
             Either Gaussian Quadrature or Rectangular Array.
