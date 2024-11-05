@@ -16,6 +16,14 @@ def assert_max_log_level(logs: List[logging.LogRecord], level: int | str):
         assert rec.levelno <= level
 
 
+def assert_count_log_level(logs: List[logging.LogRecord], level: int | str, expect_count: int):
+    """Check that there are exactly `expect_count` entries in `logs` with `level`."""
+    if isinstance(level, str):
+        level = getattr(logging, level)
+
+    assert sum(rec.levelno == level for rec in logs) == expect_count
+
+
 def assert_no_nan_or_inf(arr: np.ndarray):
     """Check that there are no NaN or infinite values in `arr`."""
     npt.assert_(np.isfinite(arr).all(), "Data array contains NaN or inf values.")

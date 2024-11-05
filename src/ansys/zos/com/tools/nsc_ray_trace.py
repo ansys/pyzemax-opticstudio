@@ -246,9 +246,7 @@ class NscRayTraceTool(Tool):
         self,
         key: str = None,
         label: str = None,
-        # TODO (sjr) Add "auto" option for show_progress here, which will set show_progress
-        #            to true if there are enough rays in the system
-        show_progress: bool = False,
+        show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = None,
         use_pol: bool = None,
@@ -269,18 +267,21 @@ class NscRayTraceTool(Tool):
         label : str | None
             See :meth:`.Task.run`.
 
-        show_progress : bool
-            Whether to display a progress bar of the NSC Ray Trace progress.
+        show_progress : bool | "auto"
+            Whether to display a progress bar of the NSC Ray Trace progress. If set to "auto",
+            then a progress bar will be displayed if the total number of rays to trace is
+            equal to or above the threshold of 1E6 rays.
 
-            Default: False
+            Default: "auto"
 
         clear_detectors : bool
             Whether to clear detectors before executing the ray trace.
 
             Default: True
 
-        num_cores : int | Literal["auto"]
-            Number of CPU cores to use for the ray trace.
+        num_cores : int | "auto"
+            Number of CPU cores to use for the ray trace. If set to "auto", then
+            the CPU count as determined by ``os.cpu_count()`` is used.
 
             Default: None, such that the current value as given by :attr:`.NscRayTraceTool.num_cores` is used.
 
@@ -337,6 +338,31 @@ class NscRayTraceTool(Tool):
 
         if clear_detectors:
             self.clear_detectors()
+
+        if all_sources := tuple(self.opsys.filter_sources()):
+            if sources := tuple(src for src in all_sources if src.num_analysis_rays.value > 0):
+                total_rays = sum(src.num_analysis_rays.value for src in sources)
+                if show_progress == "auto":
+                    show_progress = total_rays >= int(1e6)
+
+                logger.info(
+                    "%d total rays will be traced from the following sources:\n\t- %s",
+                    total_rays,
+                    "\n\t- ".join(
+                        f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays"
+                        for src in sources
+                    ),
+                )
+            else:
+                show_progress = False
+                logger.error(
+                    "All source(s) have zero analysis rays. The ray trace operation will do nothing."
+                )
+        else:
+            show_progress = False
+            logger.error(
+                "No sources defined in the system. The ray trace operation will do nothing."
+            )
 
         settings_cache = filter_none_to_dict(save_rays=False, rayfile=rayfile)
         self._base_run(

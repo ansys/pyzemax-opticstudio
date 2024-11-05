@@ -7,6 +7,8 @@ import pytest
 
 import ansys.zos.com as pyzos
 
+from ..utils import assert_count_log_level
+
 
 @pytest.fixture(scope="module")
 def nsc_data_sys(zos_conn):
@@ -194,3 +196,55 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
     assert_allclose(segments.intensity, segments.intensity[0], atol=1e-10)
 
     assert rays.indices_where(lambda d: d.hit_obj == det.number).size == expect_num
+
+
+@pytest.mark.parametrize(
+    "zrd_format",
+    (
+        pyzos.ZRDFormatType.CompressedBasicData,
+        pyzos.ZRDFormatType.CompressedFullData,
+        pyzos.ZRDFormatType.UncompressedFullData,
+    ),
+)
+def test_run_nsc_trace_generate_default_zrd_no_rays(
+    nsc_data_sys, remove_default_generated_zrd, zrd_format, caplog
+):
+    opsys = nsc_data_sys
+    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+
+    initial_rays = source.num_analysis_rays.value
+    with source.num_analysis_rays.temp_value(0):
+        assert source.num_analysis_rays.value == 0
+
+        with pytest.raises(FileNotFoundError):
+            opsys.tools.run_nsc_ray_trace_zrd(
+                rayfile=pyzos.ZRDFileOption(format_type=zrd_format)
+            ).read_all_rays()
+
+    assert_count_log_level(caplog.records, "ERROR", expect_count=3)
+    assert "zero analysis rays" in caplog.text
+    assert "ZRD file was not written" in caplog.text
+    assert "Validation of setting 'zrd_file' failed"
+
+    assert source.num_analysis_rays.value == initial_rays
+
+
+def test_run_nsc_trace_generate_default_zrd_no_sources(
+    nsc_data_sys, remove_default_generated_zrd, caplog
+):
+    opsys = nsc_data_sys
+
+    with opsys.make_copy() as opsys_copy:
+        source = opsys_copy.find(lambda obj: obj.is_source)
+        source_obj_type = source.obj_type
+        removed_data = opsys_copy.remove_object(source)
+        assert removed_data is not None
+        assert removed_data.obj_type == source_obj_type
+
+        with pytest.raises(FileNotFoundError):
+            opsys_copy.tools.run_nsc_ray_trace_zrd().read_all_rays()
+
+        assert_count_log_level(caplog.records, "ERROR", expect_count=3)
+        assert "No sources defined" in caplog.text
+        assert "ZRD file was not written" in caplog.text
+        assert "Validation of setting 'zrd_file' failed" in caplog.text

@@ -173,7 +173,7 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         """
         initial = self.value
         try:
-            if value:
+            if value is not None:
                 self.value = value
             yield
         finally:

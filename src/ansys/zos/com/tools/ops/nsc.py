@@ -36,7 +36,7 @@ class NscTools(Tools):
     def run_nsc_ray_trace(
         cls,
         opsys: NscSystem | str = None,
-        show_progress: bool = False,
+        show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -58,17 +58,18 @@ class NscTools(Tools):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        show_progress : bool
+        show_progress : bool | "auto"
             Whether to display a progress bar of the NSC Ray Trace progress.
 
-            Default: False
+            Default: "auto", such that progress only displayed if total number of rays
+            to trace is equal to or above threshold of 1E6 rays.
 
         clear_detectors : bool
             Whether to clear detectors before executing the ray trace.
 
             Default: True
 
-        num_cores : int
+        num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
 
             Default: "auto", such that it is set using ``os.cpu_count()``.
@@ -140,7 +141,7 @@ class NscTools(Tools):
     def run_nsc_ray_trace_zrd(
         cls,
         opsys: NscSystem | str = None,
-        show_progress: bool = False,
+        show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -214,7 +215,7 @@ class NscSystemTools(SystemTools):
 
     def run_nsc_ray_trace(
         self,
-        show_progress: bool = False,
+        show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -229,17 +230,18 @@ class NscSystemTools(SystemTools):
 
         Parameters
         ----------
-        show_progress : bool
+        show_progress : bool | "auto"
             Whether to display a progress bar of the NSC Ray Trace progress.
 
-            Default: False
+            Default: "auto", such that progress only displayed if total number of rays
+            to trace is equal to or above threshold of 1E6 rays.
 
         clear_detectors : bool
             Whether to clear detectors before executing the ray trace.
 
             Default: True
 
-        num_cores : int
+        num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
 
             Default: "auto", such that it is set using ``os.cpu_count()``.
@@ -309,7 +311,7 @@ class NscSystemTools(SystemTools):
 
     def run_nsc_ray_trace_zrd(
         self,
-        show_progress: bool = False,
+        show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,

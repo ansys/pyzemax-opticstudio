@@ -585,11 +585,11 @@ class SeqSystem(OpticalSystem):
         while k := get_key(self._aliases, lambda s: s.number == surface):
             self._aliases.pop(k)
 
+        data = self[surface].getdata()
         self.__surface_cache.remove(
             next((surf for surf in self.__surface_cache if surf.number == surface))
         )
 
-        data = self[surface].getdata()
         return data if self.LDE.RemoveSurfaceAt(surface) else None
 
     def tabulate(

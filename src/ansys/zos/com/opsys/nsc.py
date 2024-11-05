@@ -3,10 +3,12 @@
 from collections.abc import Callable
 import logging
 import numbers
+from typing import Iterator
 import warnings
 
 from ..enums import NscObjectType
 from ..nsc_objects import NscObject, NscObjectData
+from ..nsc_objects.sources import SourceObject
 from ..nsc_objects.tools import wrap_nsc_object
 from ..sysdata import NscSystemData
 from ..utilities.com import raise_if_disconnected
@@ -254,6 +256,26 @@ class NscSystem(OpticalSystem):
         """Remove all object aliases."""
         self._aliases.clear()
 
+    def filter_detectors(self):
+        """Retrieve an iterator yielding all NSC objects in the system which are detectors.
+
+        Returns
+        -------
+        detectors : Iterator[:class:`.DetectorObject`]
+            An iterator yielding detector objects.
+        """
+        return filter(lambda obj: obj.is_detector, self)
+
+    def filter_sources(self) -> Iterator[SourceObject]:
+        """Retrieve an iterator yielding all NSC objects in the system which are sources.
+
+        Returns
+        -------
+        sources : Iterator[:class:`.SourceObject`]
+            An iterator yielding source objects.
+        """
+        return filter(lambda obj: obj.is_source, self)
+
     def find(self, predicate: Callable[[NscObject], bool]) -> NscObject | None:
         """Find the first NSC object for which the unary `predicate` returns true.
 
@@ -414,7 +436,7 @@ class NscSystem(OpticalSystem):
         while k := get_key(self._aliases, lambda o: o.number == obj):
             self._aliases.pop(k)
 
+        data = self[obj].getdata()
         self.__obj_cache.remove(next((obj_ for obj_ in self.__obj_cache if obj_.number == obj)))
 
-        data = self[obj].getdata()
         return data if self.NCE.RemoveObjectAt(obj) else None
