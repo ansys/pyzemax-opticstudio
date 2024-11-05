@@ -14,6 +14,20 @@ fully-fledged PyZOS package*.
 - A minimum Python version of 3.10
 - Ansys Zemax OpticStudio with a license that supports ZOS-API usage
 
+### Quick install
+
+If you're not interested in the installation process details, then you can simply run (*disclaimer: untested so far*):
+
+```bash
+.\quick_install.bat
+```
+
+from the command line to automatically install PyZOS locally in editable mode. The result
+should be exactly the same as following the below steps. If you run into issues with this
+script, try repeating it with a command prompt launched as Administrator. If that still
+does not work, then report an issue here and try following the manual steps below in the
+meantime.
+
 ### Steps
 
 1. Install the dependency-management package [Poetry](https://python-poetry.org/). Instructions for the
@@ -24,7 +38,19 @@ fully-fledged PyZOS package*.
    pipx install poetry
    ```
 
-2. (Optional) If you’d prefer that the virtual environment, which Poetry makes when installing this package, is
+2. Clone this repository in the directory where you want your local copy to live. E.g., via SSH:
+
+   ```bash
+   git clone git@github.com:ansys-internal/pyzos-com.git
+   ```
+
+   Then change directory to this:
+
+   ```bash
+   cd pyzos-com
+   ```
+
+3. (Optional) If you’d prefer that the virtual environment, which Poetry makes when installing this package, is
    created within the project root, then run:
 
     ```bash
@@ -34,7 +60,7 @@ fully-fledged PyZOS package*.
     This would then result in a `.venv/` folder, containing the virtual environment, appearing within this directory
     after the next step.
 
-3. Run the following command in this directory:
+4. Run the following command in this directory:
 
     ```bash
     poetry install
@@ -53,7 +79,7 @@ fully-fledged PyZOS package*.
     poetry install --with tests,doc,dev
     ```
 
-4. You can check that this was successful by running:
+5. You can check that this was successful by running:
 
     ```bash
     poetry shell
