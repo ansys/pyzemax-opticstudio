@@ -392,6 +392,11 @@ class Surface(abc.ABC, PrintableBase):
         ----------
         new_type : :class:`.SurfaceType` | str
             The surface type to change to.
+
+        Returns
+        -------
+        surface : :class:`.Surface`
+            This surface object (`self`).
         """
         from .tools import get_surface_class
 
@@ -406,6 +411,8 @@ class Surface(abc.ABC, PrintableBase):
             )
             self.__class__ = get_surface_class(new_type)
             self._init_params()
+
+        return self
 
     def enable(self):
         """Enable this surface."""

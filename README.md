@@ -18,7 +18,11 @@ fully-fledged PyZOS package*.
 
 1. Install the dependency-management package [Poetry](https://python-poetry.org/). Instructions for the
    recommended ways of installing this can be found in the [official documentation here](https://python-poetry.org/docs/#installation).
-   One simple option is to install via [pipx](https://pypa.github.io/pipx/) with: `pipx install poetry`.
+   The simplest option is via [pipx](https://pypa.github.io/pipx/):
+
+   ```bash
+   pipx install poetry
+   ```
 
 2. (Optional) If you’d prefer that the virtual environment, which Poetry makes when installing this package, is
    created within the project root, then run:
@@ -67,10 +71,14 @@ fully-fledged PyZOS package*.
 ### How it would work for users
 
 If this package is approved, and made available to end-users, then it will be added to PyPI so that they can
-simply run `pip install ansys-zos-com` to install it.
+simply run:
 
-The process of building and uploading the package to PyPI will be automated via GitHub Actions (see other PyAnsys
-packages for possible details that we could copy for this process).
+```bash
+pip install ansys-zos-com
+```
+
+to install it. The process of building and uploading the package to PyPI will be automated via GitHub Actions (see
+other PyAnsys packages for possible details that we could copy for this process).
 
 ## Running the examples
 
