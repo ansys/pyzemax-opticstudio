@@ -302,7 +302,7 @@ class FftMtfAnalysis(Analysis):
             waves = (wave,)
 
         meta = _FftMtfExecMetadata(
-            surf_name=surf.name,
+            surf_name=surf.label,
             fields=fields,
             waves=waves,
             mtf_type=mtf_type,
@@ -329,7 +329,7 @@ class FftMtfAnalysis(Analysis):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`

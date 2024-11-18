@@ -47,14 +47,18 @@ class _SurfaceSettingInfo(_SettingInfo):
 class _FieldSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for field setting."""
 
-    def __init__(self, name: str, linked_flag: str = None):
+    def __init__(self, name: str, linked_flag: str = None, allow_all: bool = True):
         super().__init__(name=name, validator=self._validate_field, linked_flag=linked_flag)
+        self.__allow_all = allow_all
 
-    @staticmethod
-    def _validate_field(field, opsys_, *_):
+    def _validate_field(self, field, opsys_, *_):
         opsys: SeqSystem = opsys_
         if isinstance(field, (str, numbers.Integral)):
             if isinstance(field, str) and field.casefold() == "all":
+                if not self.__allow_all:
+                    raise ValueError(
+                        "Only a single field can be specified, 'all' is not allowed here."
+                    )
                 return field
             return opsys.system_data.fields[field]
         if isinstance(field, Field):
@@ -70,14 +74,18 @@ class _FieldSettingInfo(_SettingInfo):
 class _WavelengthSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for wavelength setting."""
 
-    def __init__(self, name: str, linked_flag: str = None):
+    def __init__(self, name: str, linked_flag: str = None, allow_all: bool = True):
         super().__init__(name=name, validator=self._validate_wave, linked_flag=linked_flag)
+        self.__allow_all = allow_all
 
-    @staticmethod
-    def _validate_wave(wave, opsys_, *_):
+    def _validate_wave(self, wave, opsys_, *_):
         opsys: SeqSystem = opsys_
         if isinstance(wave, (str, numbers.Integral)):
             if isinstance(wave, str) and wave.casefold() == "all":
+                if not self.__allow_all:
+                    raise ValueError(
+                        "Only a single wavelength can be specified, 'all' is not allowed here."
+                    )
                 return wave
             return opsys.system_data.wavelengths[wave]
         if isinstance(wave, Wavelength):

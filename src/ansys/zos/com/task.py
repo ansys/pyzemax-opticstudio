@@ -197,15 +197,12 @@ class SettingsView:
                         else:
                             if isinstance(value, str):
                                 if com_name == "SampleSize" or com_name == "Sampling":
-                                    if not value.startswith("S_"):
+                                    if "_" not in value:
                                         value = f"S_{value}"
 
                                 setattr(Settings, com_name, getattr(value_type, value.strip()))
                             else:
-                                try:
-                                    value = getattr(value, "value")
-                                except AttributeError:
-                                    pass
+                                value = getattr(value, "value", value)
                                 setattr(Settings, com_name, value_type(value))
                     except Exception as ex:
                         logger.error(

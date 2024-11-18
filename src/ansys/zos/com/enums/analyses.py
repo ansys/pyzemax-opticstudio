@@ -3,9 +3,6 @@
 from enum import Enum, auto
 
 
-# TODO (sjr) The literals of this enum could just be dynamically created when establishing
-#            the API connection (i.e. via some sort of _init_analysis_types call in
-#            _ZOSSession.open); this would avoid needing to maintain this file.
 class AnalysisType(Enum):
     """The type of an analysis.
 

@@ -61,10 +61,7 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
         @wraps(prop)
         def wrapper(param, value):
             if not param.is_enabled:
-                # TODO (sjr) Need to include info about what the parameter is and which
-                #            surface owns it here. Should get that for free once I've
-                #            properly implemented a name property for Parameter class.
-                warnings.warn(f"Parameter is disabled, value setter has no effect.")
+                warnings.warn(f"Parameter '{param.name}' is disabled, value setter has no effect.")
             else:
                 return prop(param, value)
 

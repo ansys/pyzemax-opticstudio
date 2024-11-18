@@ -455,7 +455,7 @@ class RmsFieldAnalysis(Analysis):
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.temp_settings`.
+            See :meth:`.Task.settings`.
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`

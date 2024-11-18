@@ -289,6 +289,22 @@ class Surface(abc.ABC, PrintableBase):
         return bool(self.TheLDERow.IsStop)
 
     @property
+    def label(self) -> str:
+        """Label descriptor for the surface.
+
+        This will be the :attr:`.Surface.name`, with any special name (such as "IMAGE" if this
+        is the image surface) appended to it.
+        """
+        special = ""
+        if self.is_object:
+            special = " (OBJECT)"
+        elif self.is_stop:
+            special = " (STOP)"
+        elif self.is_image:
+            special = " (IMAGE)"
+        return self.name + special
+
+    @property
     def material(self) -> MaterialParameter:
         """Material applied to the surface."""
         return self.__material
