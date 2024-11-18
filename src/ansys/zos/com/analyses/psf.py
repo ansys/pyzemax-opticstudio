@@ -1,0 +1,507 @@
+"""PSF analysis classes."""
+
+from contextlib import contextmanager
+from typing import Iterable, Literal
+
+from .. import Quantity
+from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _FieldSettingInfo, _SettingInfo
+from ..enums.analyses import AnalysisType
+from ..results.outputs.analyses.psf import FftPsfOutput, _FftPsfExecMetadata
+from ..surfaces import Surface
+from ..sysdata.field import Field
+from ..sysdata.wavelength import Wavelength
+from ..task import ConfigSettingsView, Task
+from ..utilities.misc import filter_none_to_dict
+from ..utilities.units import to_quantity
+from .analysis import Analysis
+
+_TY_PSF_TYPE = Literal["linear", "log", "phase", "real", "imag"]
+_TY_ROTATION = Literal[0, 90, 180, 270]
+_TY_SAMPLING = Literal[
+    "32x32",
+    "64x64",
+    "128x128",
+    "256x256",
+    "512x512",
+    "1024x1024",
+    "2048x2048",
+    "4096x4096",
+    "8192x8192",
+    "16384x16384",
+]
+
+
+def _validate_psf_type(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "linear":
+                return "Linear"
+            case "log":
+                return "Log"
+            case "phase":
+                return "Phase"
+            case "real":
+                return "Real"
+            case "imag" | "imaginary":
+                return "Imaginary"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_PSF_TYPE.__args__}")
+
+
+def _convert_psf_type(value, *_):
+    match value:
+        case "Linear":
+            return "linear"
+        case "Log":
+            return "log"
+        case "Phase":
+            return "phase"
+        case "Real":
+            return "real"
+        case "Imaginary":
+            return "imag"
+
+
+def _validate_rotation(value, *_):
+    if value not in _TY_ROTATION.__args__:
+        raise ValueError(f"Expected rotation to be one of: {_TY_ROTATION.__args__}")
+    return f"CW{value}"
+
+
+def _convert_rotation(value, *_):
+    return int(value.removeprefix("CW"))
+
+
+def _validate_sampling(value, *_):
+    if value not in _TY_SAMPLING.__args__:
+        raise ValueError(f"Expected sampling to be one of: {_TY_SAMPLING.__args__}")
+    return f"PsfS_{value}"
+
+
+def _convert_sampling(value, *_):
+    return value.removeprefix("PsfS_")
+
+
+def _validate_image_delta(value, *_):
+    return to_quantity(value, "um").m
+
+
+def _convert_image_delta(value, *_):
+    return to_quantity(value, "um")
+
+
+class FftPsfAnalysis(Analysis):
+    """A sequential mode FFT-PSF analysis."""
+
+    _setting_metadata = {
+        "surf": _SURF_SETTING_INFO,
+        "field": _FieldSettingInfo("Field", allow_all=False),
+        "wave": _WAVE_SETTING_INFO,
+        "psf_type": _SettingInfo("Type", validator=_validate_psf_type, converter=_convert_psf_type),
+        "sampling": _SettingInfo(
+            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+        "rotation": _SettingInfo(
+            "Rotation", validator=_validate_rotation, converter=_convert_rotation
+        ),
+        "image_delta": _SettingInfo(
+            "ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta
+        ),
+        "use_pol": _SettingInfo("UsePolarization"),
+        "normalize": _SettingInfo("Normalize"),
+    }
+
+    _only_enabled_for = "seq"
+
+    def __init__(self, opsys=None):
+        """Construct the FFT-PSF analysis."""
+        super().__init__(AnalysisType.FftPsf, opsys)
+
+    @property
+    def surf(self) -> Surface:
+        """Surface at which PSF is evaluated."""
+        return self.settings_view.surf
+
+    @surf.setter
+    def surf(self, value: Surface | int | str):
+        self.settings_view.surf = value
+
+    @property
+    def field(self) -> Field:
+        """Field used in the calculation."""
+        return self.settings_view.field
+
+    @field.setter
+    def field(self, value: Wavelength | int | str):
+        self.settings_view.field = value
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def psf_type(self) -> Literal["linear", "log", "phase", "real", "imag"]:
+        """Type of data."""
+        return self.settings_view.psf_type
+
+    @psf_type.setter
+    def psf_type(self, value: Literal["linear", "log", "phase", "real", "imag"]):
+        self.settings_view.psf_type = value
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    @property
+    def rotation(self) -> Literal[0, 90, 180, 270]:
+        """Rotation of the PSF profile in degrees."""
+        return self.settings_view.rotation
+
+    @rotation.setter
+    def rotation(self, value: Literal[0, 90, 180, 270]):
+        self.settings_view.rotation = value
+
+    @property
+    def image_delta(self) -> Quantity:
+        """Distance between points in image space.
+
+        If zero, a default spacing is used. If negative, the image delta is set to the
+        maximum allowed value and the full sampling grid is used.
+        """
+        return self.settings_view.image_delta
+
+    @image_delta.setter
+    def image_delta(self, value: Quantity | float):
+        self.settings_view.image_delta = value
+
+    @property
+    def use_pol(self) -> bool:
+        """Whether polarization is considered in the calculation."""
+        return self.settings_view.use_pol
+
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
+
+    @property
+    def normalize(self) -> bool:
+        """Whether peak intensity will be normalized to unity."""
+        return self.settings_view.normalize
+
+    @normalize.setter
+    def normalize(self, value: bool):
+        self.settings_view.normalize = value
+
+    @Task._add_output_to_solution
+    def run(
+        self,
+        key: str = None,
+        label: str = None,
+        show_progress: bool = False,
+        surf: Surface | int | str = None,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        psf_type: Literal["linear", "log", "phase", "real", "imag"] = None,
+        sampling: _TY_SAMPLING = None,
+        rotation: Literal[0, 90, 180, 270] = None,
+        image_delta: Quantity | float = None,
+        use_pol: bool = None,
+        normalize: bool = None,
+    ) -> FftPsfOutput:
+        """Execute the FFT-PSF analysis with the specified settings.
+
+        Parameters
+        ----------
+        key : str | None
+            See :meth:`.Task.run`.
+
+        label : str | None
+            See :meth:`.Task.run`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.surf` is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.field` is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.wave` is used.
+
+        psf_type : Literal["linear", "log", "phase", "real", "imag"]
+            Type of data computed.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.psf_type` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.sampling` is used.
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.image_delta` is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.use_pol` is used.
+
+        normalize : bool
+            Whether peak intensity will be normalized to unity.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.normalize` is used.
+
+        Returns
+        -------
+        out : :class:`.FftPsfOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "surf": None,
+            "field": None,
+            "wave": None,
+            "psf_type": None,
+            "use_pol": None,
+            "normalize": None,
+        }
+        TheResults = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                surf=surf,
+                field=field,
+                wave=wave,
+                psf_type=psf_type,
+                sampling=sampling,
+                rotation=rotation,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                normalize=normalize,
+            ),
+        )
+
+        surf: Surface = settings_cache["surf"]
+        field: Field = settings_cache["field"]
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        psf_type: _TY_PSF_TYPE = settings_cache["psf_type"]
+        use_pol = settings_cache["use_pol"]
+        normalize = settings_cache["normalize"]
+
+        if wave == "all":
+            waves = tuple(self.opsys.system_data.wavelengths)
+        else:
+            waves = (wave,)
+
+        meta = _FftPsfExecMetadata(
+            surf_name=surf.label,
+            field=field,
+            waves=waves,
+            psf_type=psf_type,
+            used_pol=use_pol,
+            normalized=normalize,
+        )
+        return FftPsfOutput(TheResults, meta, key=key, label=label)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str = None,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        psf_type: Literal["linear", "log", "phase", "real", "imag"] = None,
+        sampling: _TY_SAMPLING = None,
+        rotation: Literal[0, 90, 180, 270] = None,
+        image_delta: Quantity | float = None,
+        use_pol: bool = None,
+        normalize: bool = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the FFT-PSF analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        psf_type : Literal["linear", "log", "phase", "real", "imag"]
+            Type of data computed.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        normalize : bool
+            Whether peak intensity will be normalized to unity.
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock,
+            **filter_none_to_dict(
+                surf=surf,
+                field=field,
+                wave=wave,
+                psf_type=psf_type,
+                sampling=sampling,
+                rotation=rotation,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                normalize=normalize,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str = None,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        psf_type: Literal["linear", "log", "phase", "real", "imag"] = None,
+        sampling: _TY_SAMPLING = None,
+        rotation: Literal[0, 90, 180, 270] = None,
+        image_delta: Quantity | float = None,
+        use_pol: bool = None,
+        normalize: bool = None,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        psf_type : Literal["linear", "log", "phase", "real", "imag"]
+            Type of data computed.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        normalize : bool
+            Whether peak intensity will be normalized to unity.
+
+            Default: None, meaning this setting will not updated.
+        """
+        with super().temp_settings(
+            lock,
+            **filter_none_to_dict(
+                surf=surf,
+                field=field,
+                wave=wave,
+                psf_type=psf_type,
+                sampling=sampling,
+                rotation=rotation,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                normalize=normalize,
+            ),
+        ):
+            yield

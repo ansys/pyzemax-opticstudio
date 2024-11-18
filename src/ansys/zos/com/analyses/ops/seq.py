@@ -7,7 +7,10 @@ from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
-from ..mtf import _TY_SAMPLING, FftMtfAnalysis
+from ..mtf import FftMtfAnalysis
+from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
+from ..psf import FftPsfAnalysis
+from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
 from ..rms import _TY_FLD_DENS, _TY_RAY_DENS_GQ, _TY_RAY_DENS_RA, RmsFieldAnalysis
 from .base import Analyses, SystemAnalyses
 
@@ -59,7 +62,7 @@ class SeqAnalyses(Analyses):
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
-        sampling: _TY_SAMPLING = "128x128",
+        sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: Quantity | float = None,
@@ -139,6 +142,119 @@ class SeqAnalyses(Analyses):
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
                 max_freq=max_freq,
+            )
+
+    @staticmethod
+    def open_fft_psf(opsys: SeqSystem = None):
+        """Open a new FFT-PSF analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.FftPsfAnalysis`
+            The newly instantiated analysis object.
+        """
+        return FftPsfAnalysis(opsys)
+
+    @classmethod
+    def run_fft_psf(
+        cls,
+        opsys: SeqSystem | str = None,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: Literal["linear", "log", "phase", "real", "imag"] = "linear",
+        sampling: _TY_PSF_SAMPLING = "128x128",
+        rotation: Literal[0, 90, 180, 270] = 0,
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        normalize: bool = False,
+    ):
+        """Execute a new FFT-PSF analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        psf_type : Literal["linear", "log", "phase", "real", "imag"]
+            Type of data computed.
+
+            Default: "linear"
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        normalize : bool
+            Whether peak intensity will be normalized to unity.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.FftPsfOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_fft_psf(opsys) as an:
+            return an.run(
+                surf=surf,
+                field=field,
+                wave=wave,
+                psf_type=psf_type,
+                sampling=sampling,
+                rotation=rotation,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                normalize=normalize,
             )
 
     @staticmethod
@@ -295,7 +411,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
-        sampling: _TY_SAMPLING = "128x128",
+        sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: Quantity | float = None,
@@ -368,6 +484,100 @@ class SeqSystemAnalyses(SystemAnalyses):
             show_diff_lim=show_diff_lim,
             use_pol=use_pol,
             max_freq=max_freq,
+        )
+
+    def open_fft_psf(self):
+        """Open a new FFT-PSF analysis.
+
+        Returns
+        -------
+        analysis : :class:`.FftPsfAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_fft_psf(self.opsys)
+
+    def run_fft_psf(
+        self,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: Literal["linear", "log", "phase", "real", "imag"] = "linear",
+        sampling: _TY_PSF_SAMPLING = "128x128",
+        rotation: Literal[0, 90, 180, 270] = 0,
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        normalize: bool = False,
+    ):
+        """Execute a new FFT-PSF analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        psf_type : Literal["linear", "log", "phase", "real", "imag"]
+            Type of data computed.
+
+            Default: "linear"
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        normalize : bool
+            Whether peak intensity will be normalized to unity.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.FftPsfOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_fft_psf(
+            self.opsys,
+            surf=surf,
+            field=field,
+            wave=wave,
+            psf_type=psf_type,
+            sampling=sampling,
+            rotation=rotation,
+            image_delta=image_delta,
+            use_pol=use_pol,
+            normalize=normalize,
         )
 
     def open_rms_field(self):

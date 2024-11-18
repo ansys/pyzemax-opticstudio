@@ -24,6 +24,11 @@ def assert_count_log_level(logs: List[logging.LogRecord], level: int | str, expe
     assert sum(rec.levelno == level for rec in logs) == expect_count
 
 
+def assert_max_at_center(arr: np.ndarray, off: int = 0):
+    center = tuple(dim // 2 - off for dim in arr.shape)
+    assert np.unravel_index(np.argmax(arr), arr.shape) == center
+
+
 def assert_no_nan_or_inf(arr: np.ndarray):
     """Check that there are no NaN or infinite values in `arr`."""
     npt.assert_(np.isfinite(arr).all(), "Data array contains NaN or inf values.")
