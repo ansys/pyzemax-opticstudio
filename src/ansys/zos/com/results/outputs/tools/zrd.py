@@ -281,8 +281,31 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         """
         return self.__units_map.get(key)
 
-    def plot(self, fig=None, cmap: str = "viridis"):
-        """Plot the line segments on a 3D axis."""
+    def plot(self, fig=None, cmap: str = None):
+        """Plot the line segments on a 3D axis.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure`
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        cmap : cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual line segments.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object.
+        """
         import matplotlib.cm as cm
         import matplotlib.pyplot as plt
         from mpl_toolkits.mplot3d.art3d import Line3DCollection
@@ -575,7 +598,40 @@ class StructuredZRDRayData:
         )
 
     def rays_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
-        """Generate the unique ray segment blocks for which `func` applied to the segments is true.
+        """Construct a new block consisting of rays for which `func` applied to the segments is true.
+
+        .. note::
+
+            This method will *copy* the underlying segment data to the new data block. If memory constraints
+            are a concern, then you can instead use :meth:`.StructuredZRDRayData.each_ray_where` to yield
+            each ray via a generator expression; each yielded ray object will then be a view of the underlying
+            data in this block, instead of a copy.
+
+        Parameters
+        ----------
+        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
+            A function, or sequence of functions, to call on the segment data, each returning
+            an array of boolean values.
+
+            Multiple functions can be given as a sequence, resulting in segment data filtering
+            being applied procedurally - i.e., chaining the results from each call.
+
+        Returns
+        -------
+        data : :class:`.StructuredZRDRayData`
+            The block of ray data satisfying the supplied predicate(s).
+        """
+        indices = self.indices_where(func)
+        return StructuredZRDRayData(
+            zrd_format=self.__zrd_format,
+            data=np.concatenate([self[idx] for idx in indices]),
+            segs_per_ray=self.__num_segs_per_ray[indices],
+            wavelengths=self.__wavelengths.m[indices],
+            units_map=self.__units_map.copy(),
+        )
+
+    def each_ray_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
+        """Yield the unique ray segment blocks for which `func` applied to the segments is true.
 
         Parameters
         ----------
@@ -588,6 +644,46 @@ class StructuredZRDRayData:
         """
         for idx in self.indices_where(func):
             yield self[idx]
+
+    def plot(self, fig=None, cmap: str = None):
+        """Plot the line segments of all the rays in this block on a 3D axis.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure`
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        cmap : cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual line segments.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object.
+        """
+        import matplotlib.pyplot as plt
+
+        if fig is None:
+            fig = plt.figure()
+            ax = fig.add_subplot(projection="3d")
+        else:
+            if not isinstance(fig, plt.Figure):
+                raise TypeError()
+            ax = fig.gca()
+
+        for ray in self:
+            ray.plot(fig=fig, cmap=cmap)
+
+        return fig, ax
 
 
 class ZRDResultsReader(ToolOutput):

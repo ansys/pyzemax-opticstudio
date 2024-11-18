@@ -104,7 +104,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
                     segs_at_det = segs[segs.hit_obj = detector.number]
 
                     # Find the rays in the block which contain segments that hit the detector
-                    rays_at_det.extend(ray_block.rays_where(lambda d: d.hit_obj == detector.number))
+                    rays_at_det.extend(ray_block.each_ray_where(lambda d: d.hit_obj == detector.number))
         Parameters
         ----------
         show_progress : bool
@@ -156,13 +156,11 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
             # Execute a NSC Ray Trace, auto-generating a ZRD file with the default name
             rays = opsys.tools.run_nsc_ray_trace_zrd().read_all_rays()
 
-            # Retrieve a list of the full segment data for each ray which satisfies...
-            filtered_rays = list(
-                # ... the condition (applied to all segments) given to rays_where...
-                rays.rays_where(
-                    # ... which, in this case, is: hits detector, and has (x,y) values above zero
-                    lambda d: (d.hit_obj == det.number) & (d.x > 0) & (d.y > 0)
-                )
+            # Retrieve a block of the full segment data for each ray which satisfies the
+            # condition (applied to all segments) given to rays_where...
+            filtered_rays = rays.rays_where(
+                # ... which, in this case, is: hits detector, and has (x,y) values above zero
+                lambda d: (d.hit_obj == det.number) & (d.x > 0) & (d.y > 0)
             )
 
         Execute a NSC Ray Trace, generating a ZRD file, then read this file and obtain
