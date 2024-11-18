@@ -7,6 +7,7 @@ import numpy as np
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
+from ....env import is_jupyter
 from ....sysdata.wavelength import Wavelength
 from .generic import AnalysisOutput
 
@@ -213,11 +214,37 @@ class RmsFieldOutput(AnalysisOutput):
         self,
         fig=None,
         title: str | bool = None,
-        cmap: str = "viridis",
+        show: bool = True,
+        cmap: str = None,
         tight_autoscale: bool = True,
         grid_alpha=0.5,
     ):
-        """Plot the RMS versus Field output results on a single figure."""
+        """Plot the RMS vs Field output results on a single figure.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
+
+        Parameters
+        ----------
+        cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        grid_alpha : float
+            Alpha value for the grid lines. Zero means fully transparent (no grid), and unity
+            is fully opaque.
+
+            Default: 0.5
+        """
         import matplotlib.cm as cm
         import matplotlib.pyplot as plt
 
@@ -263,5 +290,8 @@ Polarization: {"on" if self.__metadata.used_pol else "off"}"""
 
         ax.grid(which="both", axis="both", alpha=grid_alpha)
         ax.autoscale(enable=True, tight=tight_autoscale)
+
+        if show and not is_jupyter():
+            fig.show()
 
         return fig, ax
