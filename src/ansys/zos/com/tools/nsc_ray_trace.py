@@ -394,9 +394,11 @@ class NscRayTraceTool(Tool):
         if isinstance(rayfile, ZRDFileOption):
             zrd_file = self.opsys.filepath.parent / rayfile.filename
             if zrd_file.is_file():
-                logger.info("ZRD file successfully written to: %s", zrd_file)
+                logger.info("ZRD file successfully written to: '%s'", zrd_file)
             else:
-                logger.error("Ray trace completed, but a ZRD file was not written to: %s", zrd_file)
+                logger.error(
+                    "Ray trace completed, but a ZRD file was not written to: '%s'", zrd_file
+                )
             return NscRayTraceZRDOutput(
                 self.opsys,
                 self.TheTool.GetTotalRayEnergy(),
@@ -418,10 +420,10 @@ class NscRayTraceTool(Tool):
         filename = filename.removeprefix(f"{SourceFileOption.extract_object_num(filename)}-")
         source_file = source_files_path / filename
         if source_file.is_file():
-            logger.info("Source file successfully written to: %s", source_file)
+            logger.info("Source file successfully written to: '%s'", source_file)
         else:
             logger.error(
-                "Ray trace completed, but a source file was not written to: %s", source_file
+                "Ray trace completed, but a source file was not written to: '%s'", source_file
             )
         return NscRayTraceSourceOutput(
             self.opsys,

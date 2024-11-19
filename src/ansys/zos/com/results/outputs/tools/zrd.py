@@ -1,5 +1,6 @@
 """Result classes for ray database read operations."""
 
+from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, fields
 import logging
@@ -597,6 +598,29 @@ class StructuredZRDRayData:
             )
         )
 
+    def count_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]) -> int:
+        """Count the number of rays for which `func` applied to the segments is true.
+
+        .. note::
+
+            This is exactly equivalent to calling ``indices_where(func).size``.
+
+        Parameters
+        ----------
+        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
+            A function, or sequence of functions, to call on the segment data, each returning
+            an array of boolean values.
+
+            Multiple functions can be given as a sequence, resulting in segment data filtering
+            being applied procedurally - i.e., chaining the results from each call.
+
+        Returns
+        -------
+        size : int
+            Number of rays which contain the segment data for which `func` is true.
+        """
+        return self.indices_where(func).size
+
     def rays_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
         """Construct a new block consisting of rays for which `func` applied to the segments is true.
 
@@ -722,7 +746,7 @@ class ZRDResultsReader(ToolOutput):
             "phase_at": Unit("deg"),
         }
 
-        self.__gathered = []
+        self.__gathered = defaultdict(list)
 
     @property
     def num_rays_read(self) -> int:
@@ -901,24 +925,37 @@ class ZRDResultsReader(ToolOutput):
         self.__num_rays_read += 1
         return num_segs
 
-    def combine_gathered(self):
-        """Concatenate the gathered ZRD data into a single structured data container.
+    def combine_gathered(self, group: str = "*"):
+        """Concatenate the gathered ZRD data in `group` into a single structured data container.
+
+        .. note::
+
+            The group list will be cleared after the data are concatenated.
 
         Returns
         -------
+        group : str
+            Name of the group to concatenate.
+
+            Default: "*"
+
         out : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
             The combined data.
         """
         from ....utilities.zrd import concatenate
 
-        data = concatenate(self.__gathered)
-        self.__gathered.clear()
+        grp = self.__gathered[group]
+        data = concatenate(grp)
+        grp.clear()
         return data
 
     def gather(
-        self, arr: StructuredZRDSegmentBasicData | StructuredZRDSegmentData, copy: bool = True
+        self,
+        arr: StructuredZRDSegmentBasicData | StructuredZRDSegmentData,
+        group: str = "*",
+        copy: bool = True,
     ) -> int:
-        """Append the structured ZRD data block `arr` to an internal list.
+        """Append the structured ZRD data block `arr` to an internal list of the given `group`.
 
         This should be used to collect segment data that you are interested in, e.g. after
         filtering and processing it, whilst reading a large ZRD file via the pattern described
@@ -930,20 +967,28 @@ class ZRDResultsReader(ToolOutput):
         arr : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
             A structured ZRD data object.
 
+        group : str
+            Name of the group to append these data to.
+
+            Default: "*"
+
         copy : bool
             Whether to append a copy of `arr`. It is recommended to keep this set to ``True`` for
             technical reasons associated with the way Python handles garbage collection and the
             implications of this for ZRD reading loops.
 
+            Default: True
+
         Returns
         -------
         num : int
-            The number of gathered data blocks added so far (including `arr`).
+            The number of gathered data blocks added so far to the group (including `arr`).
         """
         if copy:
             arr = arr.copy()
-        self.__gathered.append(arr)
-        return len(self.__gathered)
+        grp = self.__gathered[group]
+        grp.append(arr)
+        return len(grp)
 
     def read(self, block_size: int | Quantity | str) -> StructuredZRDRayData:
         """Read at most `block_size` rays / bytes from the ZRD file.
@@ -1053,7 +1098,15 @@ class ZRDResultsReader(ToolOutput):
                     "Quantity, or str converting to Quantity, with positive memory size units."
                 )
 
+            file_size_bytes = Quantity(self.zrd_file.stat().st_size, "byte")
             block_size_bytes = block_size.to("byte")
+            if block_size_bytes > file_size_bytes:
+                block_size_bytes = file_size_bytes
+                logger.warning(
+                    f"Specified block_size ({block_size:~#P}) is larger than the size of the "
+                    f"ZRD file ({file_size_bytes:~#P}). Automatically capping block_size to this."
+                )
+
             bytes_per_seg = dclass._min_nbytes_file
             if block_size_bytes.m < bytes_per_seg:
                 max_segs_to_read = 1
@@ -1073,7 +1126,7 @@ class ZRDResultsReader(ToolOutput):
 
             num_segs_read = 0
             with Progress(transient=True) as bar:
-                if not self.num_rays_read and block_size_bytes.m >= self.zrd_file.stat().st_size:
+                if not self.num_rays_read and block_size_bytes >= file_size_bytes:
                     task_descr = f"Reading all rays from file: '{self.zrd_file}'"
                 else:
                     task_descr = (
