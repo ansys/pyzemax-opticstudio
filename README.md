@@ -2,11 +2,6 @@
 
 A prototype Python package wrapping the existing (COM-based) ZOS-API.
 
-*Note: This is just a "stop-gap" package, as we will (almost inevitably) be implementing a new gRPC-based
-API for OpticStudio eventually. Most other PyAnsys packages rely on gRPC interfaces to their underlying
-products, so we should be consistent with that strategy and use the same technology when developing our
-fully-fledged PyZOS package*.
-
 ## Installation
 
 ### Pre-requisites
@@ -16,7 +11,7 @@ fully-fledged PyZOS package*.
 
 ### Quick install
 
-If you're not interested in the installation process details, then you can simply run (*disclaimer: untested so far*):
+If you're not interested in the installation process details, then you can simply run:
 
 ```bash
 .\quick_install.bat
@@ -105,22 +100,6 @@ pip install ansys-zos-com
 
 to install it. The process of building and uploading the package to PyPI will be automated via GitHub Actions (see
 other PyAnsys packages for possible details that we could copy for this process).
-
-## Running the examples
-
-The `examples` directory contains Jupyter notebook files. To run these notebooks you will need to have the relevant
-packages installed --- these are defined in the `dev` dependencies group of the `pyproject.toml` file, so they should
-have already been installed for you when you ran `poetry install --with tests,doc,dev` earlier on.
-
-When you open any of the example notebooks, you should ensure that the selected kernel corresponds to the virtual
-environment created by Poetry. If you do not see this kernel as an option, then run:
-
-```bash
-poetry run python -m ipykernel install --user --name <kernel_name>
-```
-
-with `<kernel_name>` replaced with any name you want; "pyzos-com" could be a good choice here for example. Then, when you
-reload the notebook, you should see the kernel corresponding to your PyZOS virtual environment.
 
 ## Getting Started
 
@@ -427,6 +406,101 @@ with opsys.analyses.open_fft_mtf() as mtf_an:
 </details>
 
 <details>
+<summary>Using type hints</summary>
+
+A sub-module, `pyzos.typing`, is provided for convenience when "declaring" variable types. This is
+never strictly necessary (because this is Python), but can be incredibly useful to improve auto-complete
+suggestions, enable better static analysis of your code, and provide more informative docstrings in
+real-time.
+
+As an example, if you load a file and know that this is a non-sequential system then you can declare
+this via a type hint:
+
+```python
+zos = pyzos.launch_zos(load="Samples/NSC_Data1.zmx")
+opsys: pyzos.typing.NscSystem = zos.primary_system
+```
+
+Now the variable `opsys` will be assumed to be of type `NscSystem` in the Python session, and so you
+will get auto-complete (such as via Intellisense if you are using vscode) suggestions based on this.
+
+This pattern is recommended whenever calling any function in PyZOS which returns a "base" class, or union
+of types, *and* you know a-priori what the returned object actually will be for your use-case. As another
+example, following on from above, we can use `opsys.find` to get the first `NscObject`-derived object in
+the system which is a source, then use a type-hint for `SourceEllipseObject` if we know that this source
+is a Source Ellipse:
+
+```python
+source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+```
+</details>
+
+<details>
+<summary>Executing a NSC ray trace and reading the ZRD file</summary>
+
+See the notebook `examples/NSCRayTrace_ZRDRead.ipynb` for a more detailed picture of these features.
+
+### Execute a NSC ray trace
+
+```python
+# Run a ray trace with default args
+out = opsys.tools.run_nsc_ray_trace()
+
+# Run a ray trace with custom args
+out = opsys.tools.run_nsc_ray_trace(use_pol=True, split_rays=True, ray_filter="H9")
+
+```
+
+### Read all rays from ZRD file
+
+```python
+# Can use convenience method run_nsc_ray_trace_zrd to run a ray trace producing
+# a ZRD file with default name, and returning a specialized output...
+out = opsys.tools.run_nsc_ray_trace_zrd()
+
+# ... on which we can then call read_all_rays to read all the rays from the
+# generated ZRD file into a StructuredZRDRayData object.
+rays = out.read_all_rays()
+
+# Calling .data on this gets us the structured numpy array for all segment data
+# of all rays...
+segments = rays.data
+
+# ... which then lets us use, e.g., conditional indexing. For example, we could
+# retrieve all the segments which hit a detector object via:
+segments_at_detector = segments[segments.hit_obj == detector.number]
+
+# then get x, y coordinates from these simply via:
+x_detector = segments_at_detector.x
+y_detector = segments_at_detector.y
+```
+
+### Read rays from ZRD file in chunks
+
+```python
+num_rays_per_block = int(25e3) # read this many rays at a time
+with out.open_zrd() as zrd_handler:
+    # The ray_block object here is same type as rays from above, i.e. a StructuredZRDRayData
+    # object, only this time it covers 25E3 rays instead of all the rays in the file
+    while ray_block := zrd_handler.read(block_size=num_rays_per_block):
+        segments = ray_block.data
+        segments_at_detector = segments[segments.hit_obj == detector.number]
+
+        # Call .gather to append the filtered segment data to an internal list...
+        zrd_handler.gather(segments_at_detector)
+
+    # ... then combine these into a single structured segment array. This will then
+    # be exactly equivalent to the segments_at_detector object from the previous code block.
+    segments_at_detector = zrd_handler.combine_gathered()
+
+# then get x, y coordinates from these simply via:
+x_detector = segments_at_detector.x
+y_detector = segments_at_detector.y
+```
+
+</details>
+
+<details>
 <summary>Access the underlying ZOS-API</summary>
 
 Where possible, you should use the wrappers implemented in this package (once they are implemented), however access
@@ -449,8 +523,23 @@ will stick to the typical `snake_case` Pythonic formatting.
 *Note: please be aware that, if you are modifying the system using the underlying ZOS-API objects instead of using
 the recommended PyZOS wrappers, then you will probably end up breaking some of these high-level objects as they
 may end up in an invalid state due to checks and updates being bypassed.*
-
 </details>
+
+## Running the examples
+
+The `examples` directory contains Jupyter notebook files. To run these notebooks you will need to have the relevant
+packages installed --- these are defined in the `dev` dependencies group of the `pyproject.toml` file, so they should
+have already been installed for you when you ran `poetry install --with tests,doc,dev` earlier on.
+
+When you open any of the example notebooks, you should ensure that the selected kernel corresponds to the virtual
+environment created by Poetry. If you do not see this kernel as an option, then run:
+
+```bash
+poetry run python -m ipykernel install --user --name <kernel_name>
+```
+
+with `<kernel_name>` replaced with any name you want; "pyzos-com" could be a good choice here for example. Then, when you
+reload the notebook, you should see the kernel corresponding to your PyZOS virtual environment.
 
 ## Running the test suite
 
