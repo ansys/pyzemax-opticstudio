@@ -25,6 +25,7 @@ classifiers = [
 packages = [
     { include = "ansys", from = "src" },
 ]
+include = ["src/ansys/zos/com/_assets/*"]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.13"
