@@ -19,6 +19,7 @@ from ....enums.tools import ToolType
 from ....enums.tracing import RayStatus
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.misc import is_iterable
+from ....utilities.plotting import auto_process_figure
 from ....utilities.refs import get_owning_opsys
 from ....utilities.units import get_lens_units, to_quantity
 from .generic import ToolOutput
@@ -282,7 +283,8 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         """
         return self.__units_map.get(key)
 
-    def plot(self, fig=None, cmap: str = None):
+    @auto_process_figure()
+    def plot(self, fig=None, show: bool = True, cmap: str = None, **kwargs):
         """Plot the line segments on a 3D axis.
 
         Parameters
@@ -292,6 +294,13 @@ class StructuredZRDSegmentBasicData(np.ndarray):
             be used.
 
             Default: None, such that a new figure is created.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
 
         cmap : cmap : str | :class:`matplotlib.colors.Colormap`
             Name of a colormap, or a colormap object itself. This will be sampled from
@@ -669,7 +678,8 @@ class StructuredZRDRayData:
         for idx in self.indices_where(func):
             yield self[idx]
 
-    def plot(self, fig=None, cmap: str = None):
+    @auto_process_figure()
+    def plot(self, fig=None, show: bool = True, cmap: str = None):
         """Plot the line segments of all the rays in this block on a 3D axis.
 
         Parameters
@@ -679,6 +689,13 @@ class StructuredZRDRayData:
             be used.
 
             Default: None, such that a new figure is created.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
 
         cmap : cmap : str | :class:`matplotlib.colors.Colormap`
             Name of a colormap, or a colormap object itself. This will be sampled from
@@ -705,7 +722,7 @@ class StructuredZRDRayData:
             ax = fig.gca()
 
         for ray in self:
-            ray.plot(fig=fig, cmap=cmap)
+            ray.plot(fig=fig, show=False, cmap=cmap, add_logo=False)
 
         return fig, ax
 

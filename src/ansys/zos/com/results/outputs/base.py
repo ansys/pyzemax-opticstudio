@@ -83,7 +83,9 @@ class Output:
             Default: None, such that the default title (if applicable) is used.
 
         show : bool
-            Whether to display the resulting figure.
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
 
             Default: True
 

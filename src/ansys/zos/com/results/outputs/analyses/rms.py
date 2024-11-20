@@ -7,8 +7,8 @@ import numpy as np
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
-from ....env import is_jupyter
 from ....sysdata.wavelength import Wavelength
+from ....utilities.plotting import auto_process_figure
 from .generic import AnalysisOutput
 
 
@@ -210,6 +210,7 @@ class RmsFieldOutput(AnalysisOutput):
 
         return wave in self.__y.dtype.names
 
+    @auto_process_figure()
     def plot(
         self,
         fig=None,
@@ -290,8 +291,5 @@ Polarization: {"on" if self.__metadata.used_pol else "off"}"""
 
         ax.grid(which="both", axis="both", alpha=grid_alpha)
         ax.autoscale(enable=True, tight=tight_autoscale)
-
-        if show and not is_jupyter():
-            fig.show()
 
         return fig, ax

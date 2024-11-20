@@ -7,9 +7,9 @@ import numpy as np
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
-from ....env import is_jupyter
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
+from ....utilities.plotting import auto_process_figure
 from .generic import AnalysisOutput
 
 
@@ -199,6 +199,7 @@ class FftPsfOutput(AnalysisOutput):
             case _:
                 return Unit("")  # dimensionless
 
+    @auto_process_figure()
     def plot(self, fig=None, title: str | bool = None, show: bool = True, cmap: str = None):
         """Plot the FFT-PSF output results on a single figure.
 
@@ -238,8 +239,5 @@ Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f}, {self.__field_y:.3
 Polarization: {"on" if self.__metadata.used_pol else "off"}"""
         if title:
             ax.set_title(title)
-
-        if show and not is_jupyter():
-            plt.show()
 
         return fig, ax
