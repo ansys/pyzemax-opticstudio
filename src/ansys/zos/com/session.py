@@ -138,7 +138,8 @@ class _ZOSSession:
                 api_path = Path(ZOSAPI_NetHelper.ZOSAPI_Initializer.GetZemaxDirectory())
             else:
                 raise RuntimeError(
-                    "Unable to locate Ansys Zemax OpticStudio! Try specifying an explicit dll_path."
+                    "Unable to locate Ansys Zemax OpticStudio! Try specifying 'azos_version', "
+                    "or 'dll_path', in the launch call."
                 )
 
             zosapi_path = api_path / "ZOSAPI.dll"
