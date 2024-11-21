@@ -2,6 +2,7 @@
 
 from functools import wraps
 import importlib.resources as pkg_resources
+from typing import Literal
 
 from ..env import is_jupyter
 
@@ -56,3 +57,21 @@ def auto_process_figure(show: bool = True, add_logo: bool = True):
         return wrapper
 
     return decorator
+
+
+def make_scaled_colorbar(
+    ax,
+    mappable,
+    position: Literal["left", "right", "bottom", "top"] = "right",
+    size="5%",
+    pad=0.05,
+    **kwargs,
+):
+    """Attach a colorbar to a matplotlib Axes object with default scaling."""
+    from matplotlib.pyplot import Axes
+    from mpl_toolkits.axes_grid1 import make_axes_locatable
+
+    ax_: Axes = ax
+    divider = make_axes_locatable(ax_)
+    cax = divider.append_axes(position, size=size, pad=pad)
+    return ax_.figure.colorbar(mappable, cax=cax, **kwargs)

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
+from scipy.interpolate import BSpline, make_interp_spline
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
@@ -91,6 +92,11 @@ class RmsFieldOutput(AnalysisOutput):
             return y["poly"]
 
         raise ValueError(f"Invalid key string: {key}")
+
+    @property
+    def keys(self) -> tuple[str]:
+        """The keys identifying each column of the underlying structured array of results."""
+        return self.__y.dtype.names
 
     @property
     def description(self) -> str:
@@ -209,6 +215,74 @@ class RmsFieldOutput(AnalysisOutput):
             wave = wave.name
 
         return wave in self.__y.dtype.names
+
+    def make_spline(self, key: Wavelength | str, **kwargs) -> BSpline:
+        """Construct an interpolating B-spline for the results corresponding to `key`.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            This can be: a wavelength object, the name of a wavelength, "diff_lim"
+            for diffraction limited data (if held), or "poly" for poly-chromatic
+            data (if applicable).
+
+        kwargs : Keyword Arguments
+            Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+        Returns
+        -------
+        bspline : :class:`scipy.interpolate.BSpline`
+            A BSpline object constructed from the specified data.
+
+        Examples
+        --------
+        Run an RMS vs. Field analysis; get the x data, and y data for the primary
+        wavelength; construct a B-spline for these data; plot the results:
+
+        .. jupyter-execute::
+
+            import ansys.zos.com as pyzos
+            import matplotlib.pyplot as plt
+            import numpy as np
+
+            with pyzos.launch_zos() as zos:
+                zos.load_sample("Sequential/Objectives/Double Gauss 28 degree field")
+                opsys: pyzos.typing.SeqSystem = zos.primary_system
+
+                # Run a RMS vs. Field analysis with default settings
+                out = opsys.analyses.run_rms_field()
+
+                x = out.x
+                y = out[opsys.primary_wavelength]  # get RMS data for primary wavelength
+
+                fig, (ax, ax_d) = plt.subplots(nrows=2, sharex=True)
+
+                ax.plot(x.m, y.m, 'o', label="Data")  # using .m as x, y are Quantity objects
+
+                # Define new x space (the field angles) with 10x as many points
+                x_new = np.linspace(x.min(), x.max(), x.size * 10)
+
+                # Construct the B-spline for data at the primary wavelength...
+                y_spl = out.make_spline(opsys.primary_wavelength)
+
+                # ... and evaluate the spline at these points
+                y_new = y_spl(x_new.m)  # again using .m as x_new will also be a Quantity
+
+                ax.plot(x_new.m, y_new, '-', label="B-spline")
+                ax.legend()
+                ax.set_ylabel(out.ylabel)
+
+                # Can also easily compute derivatives from spline
+                dy_new = y_spl(x_new.m, nu=1)  # 1st derivative
+
+                ax_d.plot(x_new.m, dy_new, '--', label="1st derivative")
+                ax_d.legend()
+                ax_d.set_ylabel(f"dRMS {out.data_type.capitalize()}/dField [Waves/deg]")
+                ax_d.set_xlabel(out.xlabel)
+
+                fig.set_size_inches(1.5 * fig.get_size_inches())
+        """
+        return make_interp_spline(self.__x, self[key].m, **kwargs)
 
     @auto_process_figure()
     def plot(

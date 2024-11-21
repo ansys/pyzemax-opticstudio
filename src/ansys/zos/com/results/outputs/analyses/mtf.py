@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
+from scipy.interpolate import BSpline, make_interp_spline
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
@@ -78,7 +79,7 @@ class FftMtfOutput(AnalysisOutput):
             key = key.name
 
         if name := next((f for f in self.__field_names if f == key), None):
-            return y[f"{name}_tan"], y[f"{name}_sag"]
+            return np.array([y[f"{name}_tan"], y[f"{name}_sag"]])
 
         if key in y.dtype.names:
             return y[key]
@@ -87,7 +88,7 @@ class FftMtfOutput(AnalysisOutput):
             if not self.has_diff_lim_data:
                 raise ValueError("This FFT-MTF output does not contain diffraction limited data.")
 
-            return y["diff_lim_tan"], y["diff_lim_sag"]
+            return np.array([y["diff_lim_tan"], y["diff_lim_sag"]])
 
         if key.casefold() == "tan":
             return self.tan
@@ -95,6 +96,11 @@ class FftMtfOutput(AnalysisOutput):
             return self.sag
 
         raise ValueError(f"Invalid key string: {key}")
+
+    @property
+    def keys(self) -> tuple[str]:
+        """The keys identifying each column of the underlying structured array of results."""
+        return self.__y.dtype.names
 
     @property
     def description(self) -> str:
@@ -259,6 +265,26 @@ class FftMtfOutput(AnalysisOutput):
             field = field.name
 
         return any(fname == field for fname in self.__field_names)
+
+    def make_spline(self, key: Field | str, **kwargs) -> BSpline:
+        """Construct an interpolating B-spline for the results corresponding to `key`.
+
+        Parameters
+        ----------
+        key : :class:`.Field` | str
+            This can be: a field object, the name of a field, "tan" for tangential
+            data for each field, "sag" for sagittal data for each field, "diff_lim"
+            for diffraction limited data (if held).
+
+        kwargs : Keyword Arguments
+            Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+        Returns
+        -------
+        bspline : :class:`scipy.interpolate.BSpline`
+            A BSpline object constructed from the specified data.
+        """
+        return make_interp_spline(self.__x, self[key], **kwargs)
 
     @auto_process_figure()
     def plot(

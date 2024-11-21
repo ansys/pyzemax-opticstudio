@@ -2,6 +2,7 @@
 
 import logging
 
+import numpy as np
 from numpy.testing import assert_array_almost_equal, assert_array_equal
 import pytest
 
@@ -109,7 +110,7 @@ def test_exec_fft_mtf_default_settings(cooke_triplet_sys, caplog):
         assert out.has_field_data(field.name)
 
         fdata = out.get(field)
-        assert isinstance(fdata, tuple) and len(fdata) == 2
+        assert isinstance(fdata, np.ndarray) and len(fdata) == 2
         ftan, fsag = fdata
         assert_array_equal(ftan, y[f"{field.name}_tan"])
         assert_array_equal(fsag, y[f"{field.name}_sag"])

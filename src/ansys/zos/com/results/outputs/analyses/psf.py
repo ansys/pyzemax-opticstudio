@@ -4,12 +4,13 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
-from ....utilities.plotting import auto_process_figure
+from ....utilities.plotting import auto_process_figure, make_scaled_colorbar
 from .generic import AnalysisOutput
 
 
@@ -199,6 +200,69 @@ class FftPsfOutput(AnalysisOutput):
             case _:
                 return Unit("")  # dimensionless
 
+    def make_grid_interp(self, **kwargs) -> RegularGridInterpolator:
+        """Construct an interpolator on the PSF grid space.
+
+        Parameters
+        ----------
+        kwargs : Keyword Arguments
+            Optional arguments to forward to :class:`scipy.interpolate.RegularGridInterpolator`.
+
+        Returns
+        -------
+        interp : :class:`scipy.interpolate.RegularGridInterpolator`
+            The grid interpolator object constructed from the PSF data.
+
+        Examples
+        --------
+        Run a FFT-PSF analysis on the widest angle field of a lens system, then construct
+        a regular-grid interpolator on the resulting data:
+
+        .. jupyter-execute::
+
+            import ansys.zos.com as pyzos
+            import matplotlib.pyplot as plt
+            import numpy as np
+
+            with pyzos.launch_zos() as zos:
+                zos.load_sample("Sequential/Objectives/Wide angle lens 210 degree field.zmx")
+                opsys: pyzos.typing.SeqSystem = zos.primary_system
+
+                # Execute FFT-PSF analysis for widest angle field
+                out = zos.analyses.seq.run_fft_psf(field=opsys.system_data.fields.maximum_mag)
+
+                fig, (ax_raw, ax_interp) = plt.subplots(ncols=2)
+
+                fig.sca(ax_raw)
+                out.plot(fig=fig, show=False)
+
+                # Define a new coordinate grid with 2x resolution in both x and y
+                X_new, Y_new = np.mgrid[
+                    out.xmin.m : out.xmax.m: (out.nx * 2) * 1j,
+                    out.ymin.m : out.ymax.m: (out.ny * 2) * 1j
+                ]
+
+                # Construct a regular-grid interpolator on the PSF data...
+                interp = out.make_grid_interp()
+
+                # ... and evaluate this interpolator at the new grid points
+                Z_new = interp((X_new, Y_new), method="cubic")
+
+                surf = ax_interp.imshow(Z_new, extent=out.extent.m, origin="lower")
+                pyzos.utilities.plotting.make_scaled_colorbar(
+                    ax_interp, surf, label=out.zlabel + " (interpolated)"
+                )
+
+                ax_interp.set_xlabel(out.xlabel)
+                ax_interp.set_ylabel(out.ylabel)
+                ax_interp.set_title("FFT-PSF Cubic-Interpolated")
+
+                fig.set_size_inches(1.5 * fig.get_size_inches())
+                fig.tight_layout()
+                fig.subplots_adjust(left=0.15, wspace=0.5)
+        """
+        return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
+
     @auto_process_figure()
     def plot(self, fig=None, title: str | bool = None, show: bool = True, cmap: str = None):
         """Plot the FFT-PSF output results on a single figure.
@@ -224,9 +288,8 @@ class FftPsfOutput(AnalysisOutput):
                 raise TypeError()
             ax = fig.gca()
 
-        norm = None
-        surf = ax.imshow(self.z.m, extent=self.extent.m, origin="lower", cmap=cmap, norm=norm)
-        plt.colorbar(surf, ax=ax, label=self.zlabel.replace("log", r"log$_{10}$"))
+        surf = ax.imshow(self.z.m, extent=self.extent.m, origin="lower", cmap=cmap)
+        make_scaled_colorbar(ax, surf, label=self.zlabel.replace("log", r"log$_{10}$"))
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
