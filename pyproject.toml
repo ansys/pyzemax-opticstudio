@@ -35,6 +35,10 @@ matplotlib = "^3.7.1"
 pythonnet = "^3.0.1"
 pint = "^0.24.1"
 rich = "^13.8.0"
+scipy = {version = "^1.14.1", optional = true}
+
+[tool.poetry.extras]
+scipy = ["scipy"]
 
 
 # Optional documentation dependencies

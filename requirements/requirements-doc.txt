@@ -4,9 +4,9 @@ accessible-pygments==0.0.5 ; python_version >= "3.10" and python_version < "3.13
 alabaster==1.0.0 ; python_version >= "3.10" and python_version < "3.13" \
     --hash=sha256:c00dca57bca26fa62a6d7d0a9fcce65f3e026e9bfe33e9c538fd3fbb2144fd9e \
     --hash=sha256:fc6786402dc3fcb2de3cabd5fe455a2db534b371124f1f21de8731783dec828b
-ansys-sphinx-theme==1.2.1 ; python_version >= "3.10" and python_version < "3.13" \
-    --hash=sha256:9eacd4a242ca1747b61e930b6e134f4659b198ac61bc4290ccd0c461cbae5549 \
-    --hash=sha256:b133ce7b94ef50c6043ee088fe32ed222774eb0af178fc5c07c960941c027360
+ansys-sphinx-theme==1.2.2 ; python_version >= "3.10" and python_version < "3.13" \
+    --hash=sha256:2e640ee9a6466bd8de1de007037d29e3f0205c2e7ff98b1999fa2e228fa77983 \
+    --hash=sha256:c1ea0dc37ce4263946514b4d11d59bca1ae8ddf3a79081be1a415146a4df9f90
 appnope==0.1.4 ; python_version >= "3.10" and python_version < "3.13" and platform_system == "Darwin" \
     --hash=sha256:1de3860566df9caf38f01f86f65e0e13e379af54f9e4bee1e66b48f2efffd1ee \
     --hash=sha256:502575ee11cd7a28c0205f379b525beefebab9d161b7c964670864014ed7213c

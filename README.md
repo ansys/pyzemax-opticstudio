@@ -68,10 +68,11 @@ meantime.
 
     If you want to be able to run the tests, build the documentation, and contribute to the development
     then you will need to also install the packages defined in the optional `tests`, `doc`, `dev` groups,
-    respectively. Here is how you can install all the packages required:
+    respectively. Also, PyZOS has optional extra dependencies for expanded functionality (e.g. `scipy` for
+    interpolation support). Here is how you can install all the packages required:
 
     ```bash
-    poetry install --with tests,doc,dev
+    poetry install --with tests,doc,dev --all-extras
     ```
 
 5. You can check that this was successful by running:

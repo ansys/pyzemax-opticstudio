@@ -53,6 +53,7 @@ intersphinx_mapping = {
     "matplotlib": ("https://matplotlib.org/stable", None),
     "pint": ("https://pint.readthedocs.io/en/stable/api", None),
     "rich": ("https://rich.readthedocs.io/en/stable/reference", None),
+    "scipy": ("http://docs.scipy.org/doc/scipy/reference", None),
 }
 
 autoapi_dirs = ["../../src"]

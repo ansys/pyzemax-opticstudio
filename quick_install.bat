@@ -32,7 +32,7 @@ python "%PIPX_PATH%" install poetry || (
 
 rem Step 4: Run Poetry install with specified extras
 echo Running poetry install with tests, doc, and dev extras...
-poetry install --with tests,doc,dev || (
+poetry install --with tests,doc,dev --all-extras || (
     echo Failed to run poetry install.
     exit /b 1
 )
