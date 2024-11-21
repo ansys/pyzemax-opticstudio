@@ -43,9 +43,11 @@ def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str 
         Files directory will be searched for a corresponding directory with the specified
         version number.
 
-        This should be formatted as "<YY>R<v>", or "<YY>R<v>.<n><m>". A four-digit year,
-        e.g. 2025, is also accepted. If `n` and `m` are omitted, then the first OpticStudio
-        version which matches the major version number will be selected.
+        This should be formatted as "<YY>R<v>", or "<YY>R<v>.<nm>". A four-digit year,
+        e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
+        number), then the first OpticStudio version which matches the major version number
+        will be selected. One may also include optional alpha / beta specifiers via
+        "<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>".
 
         This argument cannot be specified alongside `dll_path` - either one or the other, or
         neither, must be given.
@@ -144,9 +146,11 @@ def link_zos(
         Files directory will be searched for a corresponding directory with the specified
         version number.
 
-        This should be formatted as "<YY>R<v>", or "<YY>R<v>.<n><m>". A four-digit year,
-        e.g. 2025, is also accepted. If `n` and `m` are omitted, then the first OpticStudio
-        version which matches the major version number will be selected.
+        This should be formatted as "<YY>R<v>", or "<YY>R<v>.<nm>". A four-digit year,
+        e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
+        number), then the first OpticStudio version which matches the major version number
+        will be selected. One may also include optional alpha / beta specifiers via
+        "<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>".
 
         This argument cannot be specified alongside `dll_path` - either one or the other, or
         neither, must be given.
@@ -224,17 +228,18 @@ def close_zos():
 
 
 def _determine_path_from_azos_version(azos_version: str):
-    if program_files := os.environ.get("ProgramFiles"):
-        pattern = re.compile(r"(\d+)\s?R(\d+)(\.\d{2})?")
-        if av_match := pattern.match(azos_version):
-            av_year = av_match.group(1)
-            if len(av_year) == 2:
-                av_year = "20" + av_year
-            av_major = av_match.group(2)
-            av_patch = av_match.group(3)
-        else:
-            raise ValueError(f"Invalid 'azos_version' argument: {azos_version}")
+    pattern = re.compile(r"(\d+)\s?R(\d+)(\.\d{2})?\s?((?:ALPHA|BETA) \d{4}-\d{2}-\d{2})?")
+    if av_match := pattern.match(azos_version):
+        av_year = av_match.group(1)
+        if len(av_year) == 2:
+            av_year = "20" + av_year
+        av_major = av_match.group(2)
+        av_patch = av_match.group(3)
+        av_cand = av_match.group(4)
+    else:
+        raise ValueError(f"Invalid 'azos_version' argument: {azos_version}")
 
+    if program_files := os.environ.get("ProgramFiles"):
         dll_path = None
         for subdir in Path(program_files).iterdir():
             if subdir.is_dir() and subdir.name.startswith("Ansys Zemax OpticStudio"):
@@ -242,9 +247,12 @@ def _determine_path_from_azos_version(azos_version: str):
                     sd_year = sd_match.group(1)
                     sd_major = sd_match.group(2)
                     sd_patch = sd_match.group(3)
+                    sd_cand = sd_match.group(4)
 
                     if sd_year == av_year and sd_major == av_major:
-                        if not av_patch or sd_patch == av_patch:
+                        if (not av_patch or sd_patch == av_patch) and (
+                            not av_cand or av_cand == sd_cand
+                        ):
                             dll_path = subdir
                             break
 
