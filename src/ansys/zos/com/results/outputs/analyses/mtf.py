@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
-from scipy.interpolate import BSpline, make_interp_spline
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
+from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure
 from .generic import AnalysisOutput
 
@@ -266,7 +266,7 @@ class FftMtfOutput(AnalysisOutput):
 
         return any(fname == field for fname in self.__field_names)
 
-    def make_spline(self, key: Field | str, **kwargs) -> BSpline:
+    def make_spline(self, key: Field | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
         Parameters
@@ -284,7 +284,13 @@ class FftMtfOutput(AnalysisOutput):
         bspline : :class:`scipy.interpolate.BSpline`
             A BSpline object constructed from the specified data.
         """
-        return make_interp_spline(self.__x, self[key], **kwargs)
+        try:
+            from scipy.interpolate import BSpline, make_interp_spline
+        except ImportError:
+            raise RuntimeError(_REQUIRES_SCIPY_MSG)
+
+        spl: BSpline = make_interp_spline(self.__x, self[key], **kwargs)
+        return spl
 
     @auto_process_figure()
     def plot(

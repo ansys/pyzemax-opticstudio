@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
-from scipy.interpolate import RegularGridInterpolator
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
+from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure, make_scaled_colorbar
 from .generic import AnalysisOutput
 
@@ -200,7 +200,7 @@ class FftPsfOutput(AnalysisOutput):
             case _:
                 return Unit("")  # dimensionless
 
-    def make_grid_interp(self, **kwargs) -> RegularGridInterpolator:
+    def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the PSF grid space.
 
         Parameters
@@ -261,6 +261,11 @@ class FftPsfOutput(AnalysisOutput):
                 fig.tight_layout()
                 fig.subplots_adjust(left=0.15, wspace=0.5)
         """
+        try:
+            from scipy.interpolate import RegularGridInterpolator
+        except ImportError:
+            raise RuntimeError(_REQUIRES_SCIPY_MSG)
+
         return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
 
     @auto_process_figure()

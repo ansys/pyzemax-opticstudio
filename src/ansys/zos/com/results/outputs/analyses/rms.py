@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
-from scipy.interpolate import BSpline, make_interp_spline
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength
+from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure
 from .generic import AnalysisOutput
 
@@ -216,7 +216,7 @@ class RmsFieldOutput(AnalysisOutput):
 
         return wave in self.__y.dtype.names
 
-    def make_spline(self, key: Wavelength | str, **kwargs) -> BSpline:
+    def make_spline(self, key: Wavelength | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
         Parameters
@@ -282,7 +282,13 @@ class RmsFieldOutput(AnalysisOutput):
 
                 fig.set_size_inches(1.5 * fig.get_size_inches())
         """
-        return make_interp_spline(self.__x, self[key].m, **kwargs)
+        try:
+            from scipy.interpolate import BSpline, make_interp_spline
+        except ImportError:
+            raise RuntimeError(_REQUIRES_SCIPY_MSG)
+
+        spl: BSpline = make_interp_spline(self.__x, self[key].m, **kwargs)
+        return spl
 
     @auto_process_figure()
     def plot(
