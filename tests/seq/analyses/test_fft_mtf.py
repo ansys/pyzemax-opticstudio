@@ -129,3 +129,21 @@ def test_exec_fft_mtf_default_settings(cooke_triplet_sys, caplog):
         out["diff_lim"]
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_exec_fft_mtf_spline_output(cooke_triplet_sys, caplog):
+    opsys = cooke_triplet_sys
+
+    out = opsys.analyses.run_fft_mtf()
+    x = out.x
+
+    for field in opsys.system_data.fields:
+        y = out[field]
+        y_spl = out.make_spline(field)
+
+        y_spl_test = y_spl(x.m)
+
+        # Check that spline evaluates to same as data at reference points
+        assert_array_almost_equal(y_spl_test, y)
+
+    assert_max_log_level(caplog.records, logging.INFO)

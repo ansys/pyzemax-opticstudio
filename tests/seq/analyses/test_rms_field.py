@@ -2,6 +2,7 @@
 
 import logging
 
+from numpy.testing import assert_array_almost_equal
 import pytest
 
 import ansys.zos.com as pyzos
@@ -114,5 +115,23 @@ def test_exec_rms_field_default_settings(wide_angle_sys, caplog):
 
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_exec_rms_field_spline_output(wide_angle_sys, caplog):
+    opsys = wide_angle_sys
+
+    out = opsys.analyses.run_rms_field()
+    x = out.x
+
+    for wave in opsys.system_data.wavelengths:
+        y = out[wave]
+        y_spl = out.make_spline(wave)
+
+        y_spl_test = y_spl(x.m)
+
+        # Check that spline evaluates to same as data at reference points
+        assert_array_almost_equal(y_spl_test, y.m)
 
     assert_max_log_level(caplog.records, logging.INFO)

@@ -2,6 +2,7 @@
 
 import logging
 
+from numpy.testing import assert_array_almost_equal
 import pytest
 
 import ansys.zos.com as pyzos
@@ -105,5 +106,21 @@ def test_exec_fft_psf_default_settings(double_gauss_sys, caplog):
     assert z.shape == out.shape
     assert_no_nan_or_inf(z)
     assert_max_at_center(z, off=1)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_exec_fft_psf_grid_interp_output(double_gauss_sys, caplog):
+    opsys = double_gauss_sys
+
+    out = opsys.analyses.run_fft_psf()
+    X, Y = out.grid.m
+    Z = out.z.m
+
+    interp = out.make_grid_interp()
+    Z_interp_test = interp((X, Y))
+
+    # Check that the grid interpolator evaluates to same as data at reference points
+    assert_array_almost_equal(Z_interp_test, Z)
 
     assert_max_log_level(caplog.records, logging.INFO)

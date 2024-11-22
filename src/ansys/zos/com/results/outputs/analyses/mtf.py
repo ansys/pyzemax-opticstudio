@@ -1,6 +1,7 @@
 """MTF output classes."""
 
 from dataclasses import dataclass
+import logging
 from typing import Literal
 
 import numpy as np
@@ -12,6 +13,8 @@ from ....sysdata.wavelength import Wavelength
 from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure
 from .generic import AnalysisOutput
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -289,7 +292,22 @@ class FftMtfOutput(AnalysisOutput):
         except ImportError:
             raise RuntimeError(_REQUIRES_SCIPY_MSG)
 
-        spl: BSpline = make_interp_spline(self.__x, self[key], **kwargs)
+        if isinstance(key, str) and (key.casefold() == "tan" or key.casefold() == "sag"):
+            raise NotImplementedError(
+                f"Constructing splines for all '{key}' data at once not yet supported. Call "
+                "this method in a loop over the fields instead."
+            )
+
+        if ax := kwargs.pop("axis", None):
+            logger.warning("Ignoring 'axis=%s' argument as this is determined automatically.", ax)
+
+        axis = 0
+        if isinstance(key, Field) or (
+            isinstance(key, str) and (key in self.__field_names or key.casefold() == "diff_lim")
+        ):  # output is two arrays (tan, sag) in this case
+            axis = 1
+
+        spl: BSpline = make_interp_spline(self.__x, self[key], axis=axis, **kwargs)
         return spl
 
     @auto_process_figure()
