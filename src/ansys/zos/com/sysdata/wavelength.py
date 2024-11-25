@@ -123,6 +123,8 @@ class Wavelength(PrintableBase):
 class SystemWavelengths(PrintableBase):
     """A wrapper around the system explorer wavelengths data."""
 
+    __reserved_wave_names = ("all", "primary")
+
     def __init__(self, TheWavelengths, owner):
         """Construct the system wavelengths wrapper."""
         self.__TheWavelengths = TheWavelengths
@@ -133,6 +135,9 @@ class SystemWavelengths(PrintableBase):
     def __getitem__(self, key: str | int) -> Wavelength:
         """Access a wavelength by its number, or aliased name."""
         if isinstance(key, str):
+            if key.casefold() == "primary":
+                return self.primary
+
             return self._aliases[key]
 
         try:
@@ -256,8 +261,11 @@ class SystemWavelengths(PrintableBase):
         wavelength : :class:`.Wavelength` | int
             The wavelength, or number of the wavelength, to associate with the key.
         """
-        if key.casefold() == "all":
-            raise ValueError(f"Cannot use reserved name '{key}' for wavelength aliases")
+        if key.casefold() in self.__reserved_wave_names:
+            raise ValueError(
+                "Cannot use any of the following reserved names for wavelength "
+                f"aliases: {', '.join(self.__reserved_wave_names)}"
+            )
 
         if isinstance(wavelength, numbers.Integral):
             if wavelength < 1 or wavelength > self.num:

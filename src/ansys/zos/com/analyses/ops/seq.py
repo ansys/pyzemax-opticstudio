@@ -12,6 +12,9 @@ from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..psf import FftPsfAnalysis
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
 from ..rms import _TY_FLD_DENS, _TY_RAY_DENS_GQ, _TY_RAY_DENS_RA, RmsFieldAnalysis
+from ..wavefront import WavefrontMapAnalysis
+from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
+from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
 from .base import Analyses, SystemAnalyses
 
 
@@ -19,7 +22,7 @@ class SeqAnalyses(Analyses):
     """An interface through which to open and run sequential mode analyses on any open system."""
 
     @staticmethod
-    def open_fft_mtf(opsys: SeqSystem = None):
+    def open_fft_mtf(opsys: SeqSystem = None) -> FftMtfAnalysis:
         """Open a new FFT-MTF analysis.
 
         Parameters
@@ -145,7 +148,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_fft_psf(opsys: SeqSystem = None):
+    def open_fft_psf(opsys: SeqSystem = None) -> FftPsfAnalysis:
         """Open a new FFT-PSF analysis.
 
         Parameters
@@ -258,7 +261,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_rms_field(opsys: SeqSystem = None):
+    def open_rms_field(opsys: SeqSystem = None) -> RmsFieldAnalysis:
         """Open a new RMS vs Field analysis.
 
         Parameters
@@ -387,6 +390,135 @@ class SeqAnalyses(Analyses):
                 remove_vign=remove_vign,
             )
 
+    @staticmethod
+    def open_wavefront_map(opsys: SeqSystem = None) -> WavefrontMapAnalysis:
+        """Open a new Wavefront Map analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.WavefrontMapAnalysis`
+            The newly instantiated analysis object.
+        """
+        return WavefrontMapAnalysis(opsys)
+
+    @classmethod
+    def run_wavefront_map(
+        cls,
+        opsys: SeqSystem | str = None,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        sampling: _TY_WM_SAMPLING = "128x128",
+        polarization: _TY_WM_POLARIZATION | None = None,
+        ref_to_primary: bool = False,
+        use_exit_pupil: bool = True,
+        remove_tilt: bool = False,
+        subaper_x: float = 0,
+        subaper_y: float = 0,
+        subaper_r: float = 1,
+    ):
+        """Execute a new Wavefront Map analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength (:attr:`.OpticalSystem.primary_wavelength`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        polarization : Literal["ex", "ey", "ez"]
+            Type of polarization to consider in the calculations.
+
+            Default: None
+
+        ref_to_primary : bool
+            Whether to use the primary wavelength reference sphere.
+
+            Default: False
+
+        use_exit_pupil : bool
+            Whether to distort the shape of the pupil to show approximate shape of exit pupil.
+
+            Default: True
+
+        remove_tilt : bool
+            Whether to remove linear x and y tilt from the data.
+
+            Default: False
+
+        subaper_x : float
+            The x value of a sub-aperture origin.
+
+            Default: 0
+
+        subaper_y : float
+            The y value of a sub-aperture origin.
+
+            Default: 0
+
+        subaper_r : float
+            The normalized radius value of a sub-aperture origin.
+
+            Default: 1, such that if subaper_x and subaper_y are both zero then no sub-aperture is used.
+
+        Returns
+        -------
+        out : :class:`.WavefrontMapOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_wavefront_map(opsys) as an:
+            return an.run(
+                surf=surf,
+                field=field,
+                wave=wave,
+                sampling=sampling,
+                polarization=polarization,
+                ref_to_primary=ref_to_primary,
+                use_exit_pupil=use_exit_pupil,
+                remove_tilt=remove_tilt,
+                subaper_x=subaper_x,
+                subaper_y=subaper_y,
+                subaper_r=subaper_r,
+            )
+
 
 class SeqSystemAnalyses(SystemAnalyses):
     """An interface through which to open and run sequential mode analyses on a specific system."""
@@ -395,7 +527,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
 
-    def open_fft_mtf(self):
+    def open_fft_mtf(self) -> FftMtfAnalysis:
         """Open a new FFT-MTF analysis.
 
         Returns
@@ -486,7 +618,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             max_freq=max_freq,
         )
 
-    def open_fft_psf(self):
+    def open_fft_psf(self) -> FftPsfAnalysis:
         """Open a new FFT-PSF analysis.
 
         Returns
@@ -580,7 +712,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             normalize=normalize,
         )
 
-    def open_rms_field(self):
+    def open_rms_field(self) -> RmsFieldAnalysis:
         """Open a new RMS vs Field analysis.
 
         Returns
@@ -689,4 +821,113 @@ class SeqSystemAnalyses(SystemAnalyses):
             show_diff_lim=show_diff_lim,
             use_pol=use_pol,
             remove_vign=remove_vign,
+        )
+
+    def open_wavefront_map(self) -> WavefrontMapAnalysis:
+        """Open a new Wavefront Map analysis.
+
+        Returns
+        -------
+        analysis : :class:`.WavefrontMapAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_wavefront_map(self.opsys)
+
+    def run_wavefront_map(
+        self,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        sampling: _TY_WM_SAMPLING = "128x128",
+        polarization: _TY_WM_POLARIZATION | None = None,
+        ref_to_primary: bool = False,
+        use_exit_pupil: bool = True,
+        remove_tilt: bool = False,
+        subaper_x: float = 0,
+        subaper_y: float = 0,
+        subaper_r: float = 1,
+    ):
+        """Execute a new Wavefront Map analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength (:attr:`.OpticalSystem.primary_wavelength`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        polarization : Literal["ex", "ey", "ez"]
+            Type of polarization to consider in the calculations.
+
+            Default: None
+
+        ref_to_primary : bool
+            Whether to use the primary wavelength reference sphere.
+
+            Default: False
+
+        use_exit_pupil : bool
+            Whether to distort the shape of the pupil to show approximate shape of exit pupil.
+
+            Default: True
+
+        remove_tilt : bool
+            Whether to remove linear x and y tilt from the data.
+
+            Default: False
+
+        subaper_x : float
+            The x value of a sub-aperture origin.
+
+            Default: 0
+
+        subaper_y : float
+            The y value of a sub-aperture origin.
+
+            Default: 0
+
+        subaper_r : float
+            The normalized radius value of a sub-aperture origin.
+
+            Default: 1, such that if subaper_x and subaper_y are both zero then no sub-aperture is used.
+
+        Returns
+        -------
+        out : :class:`.WavefrontMapOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_wavefront_map(
+            surf=surf,
+            field=field,
+            wave=wave,
+            sampling=sampling,
+            polarization=polarization,
+            ref_to_primary=ref_to_primary,
+            use_exit_pupil=use_exit_pupil,
+            remove_tilt=remove_tilt,
+            subaper_x=subaper_x,
+            subaper_y=subaper_y,
+            subaper_r=subaper_r,
         )

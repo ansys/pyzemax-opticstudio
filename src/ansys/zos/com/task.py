@@ -167,6 +167,8 @@ class SettingsView:
                     if isinstance(value, str):
                         if value.casefold() == "all":
                             WaveSettings.UseAllWavelengths()
+                        elif value.casefold() == "primary":
+                            WaveSettings.SetWavelengthNumber(opsys.primary_wavelength.number)
                         else:
                             WaveSettings.SetWavelengthNumber(
                                 opsys.system_data.wavelengths[value].number

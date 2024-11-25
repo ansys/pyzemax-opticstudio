@@ -229,7 +229,7 @@ class FftPsfOutput(AnalysisOutput):
                 opsys: pyzos.typing.SeqSystem = zos.primary_system
 
                 # Execute FFT-PSF analysis for widest angle field
-                out = zos.analyses.seq.run_fft_psf(field=opsys.system_data.fields.maximum_mag)
+                out = opsys.analyses.run_fft_psf(field=opsys.system_data.fields.maximum_mag)
 
                 fig, (ax_raw, ax_interp) = plt.subplots(ncols=2)
 
