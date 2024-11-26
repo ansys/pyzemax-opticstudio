@@ -7,6 +7,7 @@ import numpy as np
 
 from ....utilities.com import raise_if_disconnected
 from ....utilities.misc import is_iterable
+from ....utilities.plotting import auto_process_figure, make_scaled_colorbar
 
 logger = logging.getLogger(__name__)
 
@@ -110,26 +111,27 @@ class DataSeries:
         """Description label for the y-axis data."""
         return self.__ylabel
 
+    @auto_process_figure()
     def plot(
         self,
         fig=None,
         title: str | bool = True,
+        show: bool = True,
         only_columns: Iterable[int] = None,
         append_label: str = None,
-        tight_autoscale=True,
-        grid_alpha=0.5,
+        tight_autoscale: bool = True,
+        grid_alpha: float = 0.5,
+        **kwargs,
     ):
         """Automated plotting for the data-series.
 
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
+
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure`
-            An optional existing figure handle to use for plotting.
-
-        title : str | bool
-            Show the title as :attr:`.DataSeries.name` if true. Can also set this to a string
-            to use a custom title instead. Set this to false to omit the title.
-
         tight_autoscale : bool
             Passed to the ``tight`` argument of :meth:`matplotlib.axes.Axes.autoscale`.
 
@@ -139,18 +141,15 @@ class DataSeries:
             Alpha value of the grid (0 = fully transparent, 1 = opaque).
 
             Default: 0.5
-
-        Returns
-        -------
-        fig : :class:`matplotlib.Figure`
-            The figure handle on which the plotting took place. If ``fig`` was given as an argument
-            then this will be the same object, with the modifications from this method applied to it,
-            otherwise it will be a new Figure instance.
         """
         import matplotlib.pyplot as plt
 
         if fig is None:
-            fig = plt.figure()
+            fig, ax = plt.subplots()
+        else:
+            if not isinstance(fig, plt.Figure):
+                raise TypeError()
+            ax = fig.gca()
 
         if only_columns is None:
             only_columns = range(self.num_series)
@@ -166,20 +165,23 @@ class DataSeries:
         for i in range(self.num_series):
             if i in only_columns:
                 y = self.y[:, i]
-                plt.plot(x, y, label=self.series_labels[i] + append_label)
+                ax.plot(x, y, label=self.series_labels[i] + append_label)
 
-        plt.xlabel(self.xlabel)
-        plt.ylabel(self.ylabel)
+        if self.xlabel and self.xlabel.casefold() != "none":
+            ax.set_xlabel(self.xlabel)
+        if self.ylabel and self.ylabel.casefold() != "none":
+            ax.set_ylabel(self.ylabel)
+
         if title is None or title == True:
-            plt.title(self.name)
+            title = self.name
         elif title:
-            plt.title(str(title))
+            ax.set_title(title)
 
-        plt.grid(which="both", axis="both", alpha=grid_alpha)
-        plt.legend()
-        plt.autoscale(enable=True, tight=tight_autoscale)
+        ax.grid(which="both", axis="both", alpha=grid_alpha)
+        ax.legend()
+        ax.autoscale(enable=True, tight=tight_autoscale)
 
-        return fig
+        return fig, ax
 
 
 class DataGrid:
@@ -301,16 +303,21 @@ class DataGrid:
         """The results as a 2D :class:`numpy.ndarray`."""
         return self.__values
 
-    def plot(self, fig=None, title: str | bool = None, norm=None, cmap=None):
+    @auto_process_figure()
+    def plot(
+        self, fig=None, title: str | bool = None, show: bool = True, cmap: str = None, **kwargs
+    ):
         """Automated plotting of the data grid.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
 
         Parameters
         ----------
         fig : :class:`matplotlib.Figure`, default = None
             An optional existing figure handle to use for plotting.
-
-        norm : Normalize, default = None
-            Normalization instance to pass to ``imshow``.
 
         cmap : str | Colormap, default = None
             Colormap to pass to ``imshow``.
@@ -325,17 +332,23 @@ class DataGrid:
         import matplotlib.pyplot as plt
 
         if fig is None:
-            fig = plt.Figure()
+            fig, ax = plt.subplots()
+        else:
+            if not isinstance(fig, plt.Figure):
+                raise TypeError()
+            ax = fig.gca()
 
-        surf = plt.imshow(self.Z, extent=self.extent, origin="lower", norm=norm, cmap=cmap)
-        plt.colorbar(surf, label=self.zlabel)
+        surf = ax.imshow(self.Z, extent=self.extent, origin="lower", cmap=cmap)
+        make_scaled_colorbar(ax, surf, label=self.zlabel)
 
-        plt.xlabel(self.xlabel)
-        plt.ylabel(self.ylabel)
+        if self.xlabel and self.xlabel.casefold() != "none":
+            ax.set_xlabel(self.xlabel)
+        if self.ylabel and self.ylabel.casefold() != "none":
+            ax.set_ylabel(self.ylabel)
 
         if title is None or title == True:
-            plt.title(self.name)
+            title = self.name
         elif title:
-            plt.title(str(title))
+            ax.set_title(title)
 
-        return fig
+        return fig, ax

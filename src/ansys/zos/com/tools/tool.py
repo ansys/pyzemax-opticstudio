@@ -28,7 +28,7 @@ class Tool(Task):
                 "any other tools which may be blocking this one before continuing."
             )
 
-        self._initialize(self.TheTool)
+        self._initialize(self.TheTool, has_interface=True)
 
     @property
     def name(self) -> str:

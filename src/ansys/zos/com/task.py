@@ -5,6 +5,8 @@ from contextlib import contextmanager
 import json
 import logging
 from pathlib import Path
+import shutil
+import tempfile
 from typing import Iterable
 import warnings
 import weakref
@@ -26,14 +28,40 @@ logger = logging.getLogger(__name__)
 class SettingsView:
     """View of the settings of a task object."""
 
-    def __init__(self, task: "Task"):
+    def __init__(self, task: "Task", has_interface: bool):
         """Construct the settings view."""
         self.__task = weakref.ref(task)
+        self.__has_interface = has_interface
+        self.__tmp_cfg_path = None
+        self.__delay_cfg_reload = False
 
         unreadable = tuple(task._setting_metadata[name].name for name in task._unreadable_settings)
-        self.__COMNames = com.getsettingnames(task._TheSettingsInterface, unreadable=unreadable)
+        if self.__has_interface:
+            self.__COMNames = com.getsettingnames(task._TheSettingsInterface, unreadable=unreadable)
+        else:
+            self.__COMNames = ()
+
+            with tempfile.NamedTemporaryFile(suffix=".cfg") as tmp_f:
+                self.__tmp_cfg_path = Path(tmp_f.name)
+
+            if task._TheSettingsInterface.SaveTo(str(self.__tmp_cfg_path)):
+                logger.debug(
+                    "Created a temporary CFG file at '%s'. This will be used internally to set "
+                    "setting values, as task has no underlying ZOS-API settings interface.",
+                    self.__tmp_cfg_path,
+                )
+            else:
+                msg = f"Could not create a temporary CFG file at '{self.__tmp_cfg_path}'!"
+                logger.error(msg)
+                raise RuntimeError(msg)
 
         self.__locked = set()
+
+    def __del__(self):
+        """Clean-up any temporary resources held by the settings."""
+        if self.__tmp_cfg_path and self.__tmp_cfg_path.is_file():
+            self.__tmp_cfg_path.unlink()
+            logger.debug("Deleted temporary CFG file at '%s'.", self.__tmp_cfg_path)
 
     def __str__(self) -> str:
         """Make a string representation of the settings."""
@@ -46,6 +74,12 @@ class SettingsView:
 
         if name in task._unreadable_settings:
             return getattr(task, name)
+
+        if not self.__has_interface:
+            raise NotImplementedError(
+                f"The task '{task.name}' has no specific settings interface in the underlying "
+                "ZOS-API, so it is not currently possible to retrieve setting values in this way."
+            )
 
         info = task._setting_metadata.get(name, _SettingInfo(name))
         com_name = info.name
@@ -84,7 +118,6 @@ class SettingsView:
         else:
             task = self.owner
             opsys = task.opsys
-            Settings = task._TheSettingsInterface
 
             if name in self.__locked:
                 logger.warning("The setting '%s' is locked and will not be updated.", name)
@@ -92,15 +125,6 @@ class SettingsView:
 
             info = task._setting_metadata.get(name, _SettingInfo(name))
             com_name = info.name
-
-            if name in task._unreadable_settings:
-                value_type = type(getattr(task, name))
-                if issubclass(value_type, Path):
-                    value_type = str
-            else:
-                if com_name not in self.__COMNames:
-                    raise AttributeError(f"No setting named '{name}' exists!")
-                value_type = type(getattr(Settings, com_name))
 
             # Run the validation function, associated with the setting, on the given value
             if info.validator:
@@ -121,6 +145,47 @@ class SettingsView:
 
             if isinstance(value, Path):
                 value = str(value)
+
+            Settings = task._TheSettingsInterface
+            if not self.__has_interface:
+                com_name = com_name.upper()
+                if an_type := getattr(task, "analysis_type", None):
+                    if prefix := com.getsettingstypecodeprefix(an_type):
+                        if not com_name.startswith(prefix):
+                            com_name = f"{prefix}_{com_name}"
+
+                value = getattr(
+                    value, "number", value
+                )  # enable use of objects like Surface, Field, etc.
+                if Settings.ModifySettings(str(self.__tmp_cfg_path), com_name, str(value)):
+                    logger.debug(
+                        "Set '%s' to %s, via temporary CFG file: '%s'",
+                        com_name,
+                        value,
+                        self.__tmp_cfg_path,
+                    )
+                    if not self.__delay_cfg_reload:
+                        self.__reload_tmp_cfg()
+                else:
+                    msg = (
+                        f"Could not set '{com_name}' to {value} via temporary CFG file "
+                        f"'{self.__tmp_cfg_path}'. This indicates that: '{com_name}' is not an "
+                        f"expected setting name for this task, OR {value} is not of a valid type "
+                        f"for this setting, OR '{self.__tmp_cfg_path}' could not be written to."
+                    )
+                    logger.error(msg)
+                    raise ValueError(msg)
+
+                return
+
+            if name in task._unreadable_settings:
+                value_type = type(getattr(task, name))
+                if issubclass(value_type, Path):
+                    value_type = str
+            else:
+                if com_name not in self.__COMNames:
+                    raise AttributeError(f"No setting named '{name}' exists!")
+                value_type = type(getattr(Settings, com_name))
 
             match com_name:
                 case "Surface":
@@ -214,6 +279,17 @@ class SettingsView:
                             str(ex),
                         )
                         raise ValueError(str(ex))
+
+    def __reload_tmp_cfg(self):
+        if self.owner._TheSettingsInterface.LoadFrom(str(self.__tmp_cfg_path)):
+            logger.debug(
+                "Reloaded modified settings from temporary CFG file: '%s'",
+                self.__tmp_cfg_path,
+            )
+        else:
+            msg = f"Could not reload modified settings from temporary CFG file: '{self.__tmp_cfg_path}'"
+            logger.error(msg)
+            raise RuntimeError(msg)
 
     @property
     def locked(self) -> set[str]:
@@ -315,6 +391,10 @@ class SettingsView:
             self.__locked.update((name for name in args))
         logger.debug("Currently locked settings: %s", self.__locked)
 
+    def reset(self):
+        """Reset the settings back to their default values."""
+        self.owner._TheSettingsInterface.Reset()
+
     @contextmanager
     def temp(self, lock: bool | str | Iterable[str] = False, **kwargs):
         """Use temporary settings in a context managed scope.
@@ -337,6 +417,17 @@ class SettingsView:
         kwargs : Keyword Arguments
             The names and values of the settings to set.
         """
+        if not self.__has_interface and kwargs:
+            logger.debug(
+                "The task '%s' has no specific settings interface in the underlying ZOS-API, so "
+                "a copy of the temporary CFG file '%s' is being created to reload initial settings.",
+                self.owner.name,
+                self.__tmp_cfg_path,
+            )
+
+            tcp = self.__tmp_cfg_path
+            shutil.copy(tcp, tcp.with_name(f"{tcp.name}_backup"))
+
         prev_values = self.asdict()
         prev_locked = self.locked
         try:
@@ -347,6 +438,11 @@ class SettingsView:
             if lock:
                 if lock_diff := self.locked - prev_locked:
                     self.unlock(*lock_diff)
+
+            if not self.__has_interface and kwargs:
+                tcp = self.__tmp_cfg_path
+                shutil.move(tcp.with_name(f"{tcp.name}_backup"), tcp)
+                self.__reload_tmp_cfg()
 
             for name, value in prev_values.items():
                 if name not in prev_locked:
@@ -385,11 +481,22 @@ class SettingsView:
         kwargs : Keyword Arguments
             The names and values of the settings to set.
         """
+        self.__delay_cfg_reload = True
         for name, value in kwargs.items():
+            if name == "_cfg_file":
+                if load_func := getattr(self, "load", None):
+                    if callable(load_func):
+                        load_func(value)
+
+                continue
+
             try:
                 setattr(self, name, value)
             except AttributeError:
                 logger.error("Ignoring arg '%s' as this does not correspond to any setting.", name)
+
+        if not self.__has_interface and self.__delay_cfg_reload:
+            self.__reload_tmp_cfg()
 
         if lock:
             to_lock = _get_lock_names(lock, kwargs.keys())
@@ -414,6 +521,18 @@ class ConfigSettingsView(SettingsView):
 
         if not self.owner._TheSettingsInterface.LoadFrom(str(cfg_file)):
             raise RuntimeError(f"The file '{cfg_file}' could not be loaded.")
+
+    def save(self, cfg_file: str | Path):
+        """Save settings to the specified `.cfg` file.
+
+        Parameters
+        ----------
+        cfg_file : str | Path
+            A settings config file to save the settings to.
+        """
+        cfg_file = Path(cfg_file).with_suffix(".cfg").resolve()
+        if not self.owner._TheSettingsInterface.SaveTo(str(cfg_file)):
+            raise RuntimeError(f"The settings could not be saved to the file: '{cfg_file}'")
 
     @contextmanager
     def temp(
@@ -451,20 +570,10 @@ class ConfigSettingsView(SettingsView):
         kwargs : Keyword Arguments
             The names and values of the settings to set.
         """
-        prev_values = self.asdict()
-        prev_locked = self.locked
-        try:
-            self.update(lock=lock, cfg_file=cfg_file, **kwargs)
-
+        if cfg_file:
+            kwargs["_cfg_file"] = cfg_file
+        with super().temp(lock=lock, **kwargs):
             yield
-        finally:
-            if lock:
-                if lock_diff := self.locked - prev_locked:
-                    self.unlock(*lock_diff)
-
-            for name, value in prev_values.items():
-                if name not in prev_locked:
-                    setattr(self, name, value)
 
     def update(
         self,
@@ -496,7 +605,7 @@ class ConfigSettingsView(SettingsView):
             The names and values of the settings to set.
         """
         if cfg_file:
-            self.load(cfg_file)
+            kwargs["_cfg_file"] = cfg_file
         return super().update(lock, **kwargs)
 
 
@@ -537,9 +646,13 @@ class Task(abc.ABC):
 
         self._is_open = False
 
-    def _initialize(self, TheSettingsInterface, support_cfg_files=False):
+    def _initialize(self, TheSettingsInterface, has_interface: bool, support_cfg_files=False):
         self._TheSettingsInterface = TheSettingsInterface
-        self.__settings_view = ConfigSettingsView(self) if support_cfg_files else SettingsView(self)
+        self.__settings_view = (
+            ConfigSettingsView(self, has_interface)
+            if support_cfg_files
+            else SettingsView(self, has_interface)
+        )
         self._is_open = True
 
     def __del__(self):

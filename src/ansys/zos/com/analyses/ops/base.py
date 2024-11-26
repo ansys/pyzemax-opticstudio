@@ -14,7 +14,13 @@ logger = logging.getLogger(__name__)
 class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
-    __specialized = (AnalysisType.FftMtf, AnalysisType.RMSField, AnalysisType.NSCSurfaceSag)
+    __specialized = (
+        AnalysisType.FftMtf,
+        AnalysisType.FftPsf,
+        AnalysisType.RMSField,
+        AnalysisType.WavefrontMap,
+        AnalysisType.NSCSurfaceSag,
+    )
 
     @classmethod
     def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None):
@@ -37,7 +43,7 @@ class Analyses:
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you may prefer to use that as you will then get a more
+            type you need, then you should prefer to use that as you will then get a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -81,7 +87,7 @@ class Analyses:
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you may prefer to use that as you will then
+            exists for the analysis type you need, then you should prefer to use that as you will then
             get a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.
@@ -155,7 +161,7 @@ class SystemAnalyses:
 
             This is a generic, catch-all method for opening any analysis type; returning
             a base :class:`.Analysis` instance. If a specific method exists for the analysis
-            type you need, then you may prefer to use that as you will then get a more
+            type you need, then you should prefer to use that as you will then get a more
             tailored API for that analysis. For example, to open a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.open_fft_mtf` instead of calling this method
             with the corresponding type specified.
@@ -178,7 +184,7 @@ class SystemAnalyses:
         .. note::
 
             This is a generic, catch-all method for running any analysis type. If a specific method
-            exists for the analysis type you need, then you may prefer to use that as you will then
+            exists for the analysis type you need, then you should prefer to use that as you will then
             get a more tailored API for that analysis. For example, to run a FFT-MTF analysis you
             should call :meth:`.SeqSystemAnalyses.run_fft_mtf` instead of calling this method with the
             corresponding type specified.

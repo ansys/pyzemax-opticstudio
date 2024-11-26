@@ -40,6 +40,20 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
         )
 
 
+def getsettingstypecodeprefix(analysis_type: AnalysisType) -> str:
+    """Get the type code prefix for setting names for the specified analysis type."""
+    match analysis_type:
+        # TODO (sjr) Define other prefixes needed for no-settings-interface analyses
+        case AnalysisType.DetectorViewer:
+            return "DVW"
+        case AnalysisType.ExtendedDiffractionImageAnalysis:
+            return "EXD"
+        case AnalysisType.ShadedModel:
+            return "SHA"
+
+    return ""
+
+
 def getsettingnames(COM_settings, unreadable=None):
     """Get the COM names of the settings associated with the given COM settings object.
 

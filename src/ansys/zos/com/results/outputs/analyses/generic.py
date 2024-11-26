@@ -1,10 +1,14 @@
 """Generic analysis output classes."""
 
 import logging
+import math
+
+import numpy as np
 
 from .. import Output
 from ....enums.analyses import AnalysisType
 from ....utilities.com import raise_if_disconnected
+from ....utilities.plotting import auto_process_figure
 from .containers import DataGrid, DataSeries
 
 logger = logging.getLogger(__name__)
@@ -55,33 +59,35 @@ class MultiSeriesOutput(AnalysisOutput):
         """Get the :class:`.DataSeries` for the given `index`."""
         return self.all_series[index]
 
-    def plot(self, fig=None, title: str | bool = None, **kwargs):
+    @auto_process_figure()
+    def plot(self, fig=None, title: str | bool = None, show: bool = True, **kwargs):
         """Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure`
-            An optional existing figure handle to use for plotting.
-
         kwargs : Keyword Arguments
             See :meth:`.DataSeries.plot` for the available arguments to pass on.
-
-        Returns
-        -------
-        fig : :class:`matplotlib.Figure`
-            The figure handle on which the plotting took place. If ``fig`` was given as an argument
-            then this will be the same object, with the modifications from this method applied to it,
-            otherwise it will be a new Figure instance.
         """
         import matplotlib.pyplot as plt
 
         if fig is None:
-            fig = plt.figure()
+            fig, ax = plt.subplots()
+        else:
+            if not isinstance(fig, plt.Figure):
+                raise TypeError()
+            ax = fig.gca()
 
         for series in self.all_series:
-            series.plot(fig, title=title, append_label=self.label, **kwargs)
+            series.plot(
+                fig, title=title, show=False, append_label=self.label, add_logo=False, **kwargs
+            )
 
-        return fig
+        return fig, ax
 
 
 class SingleSeriesOutput(MultiSeriesOutput):
@@ -121,31 +127,51 @@ class MultiGridOutput(AnalysisOutput):
         """Get the :class:`.DataGrid` for the given `index`."""
         return self.all_grids[index]
 
-    def plot(self, **kwargs):
+    @auto_process_figure()
+    def plot(self, show: bool = True, cmap: str = None, **kwargs):
         """Automated plotting for all data-grids, i.e. all entries in :attr:`.MultiGridOutput.grids`.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the argument `show`; and on the return values.
 
         Parameters
         ----------
         kwargs : Keyword Arguments
             See :meth:`.DataGrid.plot` for the available arguments to pass on.
-
-        Returns
-        -------
-        figs : list[:class:`matplotlib.Figure`]
-            The figure handles on which the plotting took place.
         """
-        figs = []
+        import matplotlib.pyplot as plt
+
+        N = len(self.all_grids)
+        cols = math.ceil(math.sqrt(N))
+        rows = math.ceil(N / cols)
+
+        fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 5 * rows))
+
+        if rows == 1:
+            axes = np.expand_dims(axes, axis=0)
+        if cols == 1:
+            axes = np.expand_dims(axes, axis=1)
+
         if "title" in kwargs:
             del kwargs["title"]
 
-        for grid in self.all_grids:
+        for idx, grid in enumerate(self.all_grids):
             if self.label:
                 title = f"{grid.name} ({self.label})"
             else:
                 title = grid.name
-            figs.append(grid.plot(title=title, **kwargs))
 
-        return figs
+            ax = axes[divmod(idx, cols)]
+            fig.sca(ax)
+            grid.plot(fig=fig, title=title, show=False, add_logo=False, **kwargs)
+
+        for idx in range(N, rows * cols):
+            axes[divmod(idx, cols)].axis("off")
+
+        if N == 1:
+            axes = axes[0, 0]
+        return fig, axes
 
 
 class SingleGridOutput(MultiGridOutput):

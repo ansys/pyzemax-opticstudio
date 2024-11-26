@@ -3,6 +3,7 @@
 import logging
 
 from .. import Quantity
+from ..env import is_jupyter
 from ..utilities.plotting import auto_process_figure
 from .outputs import Output
 
@@ -93,7 +94,7 @@ class OutputSolution(Solution):
             for out in outputs:
                 out.plot(fig=fig, title=False, show=False, **kwargs)
 
-        if show:
+        if show and not is_jupyter():
             plt.show(block=True)
 
         plt.title(self.name)
