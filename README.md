@@ -129,8 +129,8 @@ set up some other useful things like using a custom (PyAnsys) style-sheet for `m
 To launch ZOS in Standalone Application mode:
 
 ```python
-zos = pyzos.launch_zos() # Use default (installation) path for DLLs
-zos = pyzos.launch_zos(dll_path="path/to/ZOSAPI_DLLs") # Or, specify an override path for these
+zos = pyzos.launch_zos() # Use default (latest installation) path for OpticStudio
+zos = pyzos.launch_zos(azos_version="24R2.02") # Or specify an OpticStudio version to use
 
 # We can close the application with
 pyzos.close_zos()
@@ -148,7 +148,8 @@ Alternatively, you can connect to an OpticStudio instance which is already runni
 Interactive Application mode) via the `pyzos.link_zos` function:
 
 ```python
-zos = pyzos.link_zos() # Again, can specify dll_path override to this
+zos = pyzos.link_zos()
+zos = pyzos.link_zos(azos_version="25R1") # Again, can specify a version override if needed
 
 # And, as before, close the API connection (but not the application this time) with
 pyzos.close_zos()
@@ -177,6 +178,8 @@ zos.load_sample("Sequential/Objectives/Doublet.zmx")
 You can also load a file immediately after launching:
 
 ```python
+# If the root of the path given to load arg is "Samples", then
+# the file will be loaded from <ZemaxData>/Samples
 with pyzos.launch_zos(load="Samples/Sequential/Objectives/Doublet.zmx") as zos:
     # Do stuff with zos...
 ```
@@ -352,57 +355,68 @@ front_lens_terms = first_lens.coeffs # np.array of the parameters
 See the notebook `examples/RunningAnalyses_DoubleGauss.ipynb` for a more complete picture of
 using the PyZOS analyses framework.
 
-### Executing a new analysis and auto-closing on completion
-
-Convenient way to open an analysis, run it once with a given set of settings, then close it:
-
-```python
-# Run the FFT Surface MTF analysis on Field 2, the analysis will be closed automatically when done
-out = opsys.analyses.run("FftSurfaceMtf", field=2)
-# we can also access a generic analyses interface through ZOS, which lets us specify the system to run on:
-out = zos.analyses.run("FftSurfaceMtf", opsys=some_other_opsys, field=2)
-
-# Can then access data (as NumPy arrays) via, e.g:
-mtf_data = out.get().Z # the MTF results (2D array)
-freq_mesh = out.get().mesh # the mesh grid of spatial frequency values over which MTF was computed (2D array)
-```
-
-### Opening a new analysis
-
-Make a managed analysis, run it with different settings:
-
-```python
-# Open the analysis, and automatically close it on exit from the context-managed block
-with zos.analyses.open(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
-    # These settings will be used in any subsequent use of rel_im_an,
-    # except for if they are overridden in a run call or otherwise
-    rel_im_an.settings(ray_density=25, field_density=30)
-
-    # Two different executions of the analysis with different settings
-    out_x = rel_im_an.run(scan_type="Plus_X")
-    out_y = rel_im_an.run(scan_type="Plus_Y")
-```
-
 ### Using the tailored, analysis-specific APIs
 
 If the analysis type has a specialized wrapper class implemented (WIP), then you should use the
-relevant method to get a more tailored API for that analysis, e.g.:
+relevant method to get a more tailored API for that analysis, e.g. execute analyses with
+specified settings:
 
 ```python
-# Open a FFT-MTF analysis
-with opsys.analyses.open_fft_mtf() as mtf_an:
-    # set some common settings to be used for below executions, these are explicitly
-    # named arguments in the settings method for this class instead of just being kwargs
-    mtf_an.settings(wave=opsys.primary_wavelength, sampling="512x512")
+# Run FFT-MTF with custom sampling, and with polarization enabled
+out_mtf = opsys.analyses.run_fft_mtf(sampling="256x256", use_pol=True)
 
-    # this analysis object also has implicit knowledge of the underlying
-    # settings, so can access / set these via properties, e.g.:
-    mtf_an.use_pol = True
+# Run FFT-PSF with field set to one aliased as "onax", and with phase calculations performed
+out_psf = opsys.analyses.run_fft_psf(field=opsys.get_field("onax"), psf_type="phase")
 
-    # run the analysis individually on each system field:
-    mtf_results = {}
-    for fld in opsys.system_data.fields:
-        mtf_results[fld] = mtf_an.run(field=fld)
+# Run RMS vs. Field on primary wavelength, and with custom ray_density
+out_rms_field = opsys.analyses.run_rms_field(wave=opsys.primary_wavelength, ray_density=15)
+```
+
+or, e.g., open analyses and execute multiple times:
+
+```python
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(ncols=len(opsys.system_data.fields))
+
+# Open a wavefront map analysis
+with opsys.analyses.open_wavefront_map() as an:
+    # Set some settings to use for all executions below
+    an.settings(sampling="512x512", remove_tilt=True)
+
+    # Execute wavefront map analysis for each field in the system...
+    for ax, field in zip(axes, opsys.system_data.fields):
+        out = an.run(field=field)
+
+        # ... and add plotted results to figure
+        fig.sca(ax)
+        out.plot(fig=fig, show=False)
+
+# Some adjustments for making resulting figure nicer
+w, h = fig.get_size_inches()
+fig.set_size_inches(3 * w, 1.25 * h)
+fig.tight_layout()
+fig.subplots_adjust(wspace=0.5)
+fig.suptitle(f"Lens File: {opsys.filepath}")
+
+plt.show()
+```
+
+### Using generic analysis open and run methods
+
+Otherwise, if an analysis doesn't yet have a specialized method, you can still use `.analyses.open`
+and `.analyses.run` as a generic method, e.g.:
+
+```python
+# Open a relative illumination analysis
+with zos.analyses.open(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
+    # These settings will be used in any subsequent use of rel_im_an,
+    # except for if they are overridden in a run call or otherwise
+    rel_im_an.settings(RayDensity=25, FieldDensity=30)
+
+    # Two different executions of the analysis with different settings
+    out_x = rel_im_an.run(ScanType="Plus_X")
+    out_y = rel_im_an.run(ScanType="Plus_Y")
 ```
 </details>
 

@@ -57,7 +57,7 @@ class SettingsView:
 
         self.__locked = set()
 
-    def __del__(self):
+    def _cleanup(self):
         """Clean-up any temporary resources held by the settings."""
         if self.__tmp_cfg_path and self.__tmp_cfg_path.is_file():
             self.__tmp_cfg_path.unlink()

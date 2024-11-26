@@ -34,24 +34,25 @@ class Analysis(Task):
         # Get the AnalysisIDM enum corresponding to analysis_type...
         COM_idm = _SESSION.ZOSAPI.Analysis.AnalysisIDM(self.analysis_type.value)
         self.__TheAnalysis = self.opsys.TheSystem.Analyses.New_Analysis_SettingsFirst(COM_idm)
-        # ... and also the COM interface type (if one exists)
-        if self.TheAnalysis.HasAnalysisSpecificSettings:
-            self.__TheSettings = com.getsettingsinterface(self.analysis_type)(
-                self.TheAnalysis.GetSettings()
-            )
-        else:
-            self.__TheSettings = self.TheAnalysis.GetSettings()
+
+        Settings = self.TheAnalysis.GetSettings()
+        try:  # ... and also the COM interface type (if one exists)
+            SettingsInterface = com.getsettingsinterface(self.analysis_type)
+            self.__TheSettings = SettingsInterface(Settings)
+            has_interface = True
+        except RuntimeError:
+            if self.TheAnalysis.HasAnalysisSpecificSettings:
+                raise
+
+            self.__TheSettings = Settings
+            has_interface = False
             logger.warning(
                 "Analysis '%s' has no specific settings interface in the underlying ZOS-API, "
                 "functionality may be limited compared to other analyses.",
                 self.name,
             )
 
-        self._initialize(
-            self.TheSettings,
-            has_interface=self.TheAnalysis.HasAnalysisSpecificSettings,
-            support_cfg_files=True,
-        )
+        self._initialize(self.TheSettings, has_interface=has_interface, support_cfg_files=True)
 
     @property
     def analysis_type(self):
@@ -90,6 +91,7 @@ class Analysis(Task):
         """Close the underlying analysis, cleaning up any resources it holds."""
         if self.is_open:
             self.TheAnalysis.Close()
+            self.settings_view._cleanup()
             self._is_open = False
 
     def _base_run(self, show_progress: bool = False, settings_cache: dict[str] = None, **kwargs):

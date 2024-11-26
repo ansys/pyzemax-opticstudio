@@ -53,6 +53,7 @@ class Tool(Task):
         """Close the tool instance."""
         if self.is_open:
             self.TheTool.Close()
+            self.settings_view._cleanup()
             self._is_open = False
 
     def _base_run(self, show_progress: bool, settings_cache: dict[str] = None, **kwargs):
