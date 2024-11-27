@@ -283,7 +283,7 @@ class WavefrontMapOutput(AnalysisOutput):
         if title is None or title == True:
             title = f"""{self.description}
 Wavelength: {f"{self.__wave_value:.3f~P}"}
-Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f}, {self.__field_y:.3f})
+Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f~P}, {self.__field_y:.3f~P})
 Polarization: {self.__metadata.polarization}
 Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
             sx, sy = self.__metadata.subaper_x, self.__metadata.subaper_y

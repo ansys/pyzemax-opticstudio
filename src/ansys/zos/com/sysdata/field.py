@@ -8,10 +8,12 @@ import weakref
 
 import numpy as np
 
+from .. import Quantity, Unit
 from ..enums.fields import FieldNormType, FieldType
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import PrintableBase, get_key
 from ..utilities.refs import get_owning_opsys
+from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
 
@@ -31,8 +33,8 @@ class Field(PrintableBase):
         special = "" if self.is_active else ", INACTIVE"
 
         return f"""Field {self.number}{special}:
-    X      : {self.x}
-    Y      : {self.y}
+    X      : {self.x:~P}
+    Y      : {self.y:~P}
     Weight : {self.weight}
     VDX    : {self.vdx}
     VDY    : {self.vdy}
@@ -138,22 +140,22 @@ class Field(PrintableBase):
         self.TheField.Weight = float(value)
 
     @property
-    def x(self) -> float:
+    def x(self) -> Quantity:
         """The x-value of the field."""
-        return float(self.TheField.X)
+        return to_quantity(float(self.TheField.X), self.owner.units)
 
     @x.setter
-    def x(self, value: float):
-        self.TheField.X = float(value)
+    def x(self, value: float | Quantity | str):
+        self.TheField.X = float(to_quantity(value, self.owner.units).m)
 
     @property
-    def y(self) -> float:
+    def y(self) -> Quantity:
         """The x-value of the field."""
-        return float(self.TheField.Y)
+        return to_quantity(float(self.TheField.Y), self.owner.units)
 
     @y.setter
-    def y(self, value: float):
-        self.TheField.Y = float(value)
+    def y(self, value: float | Quantity | str):
+        self.TheField.Y = float(to_quantity(value, self.owner.units).m)
 
     @property
     @raise_if_disconnected
@@ -247,32 +249,32 @@ Normalization : {self.norm.name}"""
     @property
     def maximum_mag(self) -> Field:
         """Get the field object with the maximum field magnitude."""
-        return max(self, key=lambda f: f.x * f.x + f.y * f.y)
+        return max(self, key=lambda f: f.x.m * f.x.m + f.y.m * f.y.m)
 
     @property
     def minimum_mag(self) -> Field:
         """Get the wavelength object with the minimum field magnitude."""
-        return min(self, key=lambda f: f.x * f.x + f.y * f.y)
+        return min(self, key=lambda f: f.x.m * f.x.m + f.y.m * f.y.m)
 
     @property
     def maximum_x(self) -> Field:
         """Get the field object with the maximum field x-value."""
-        return max(self, key=lambda f: f.x)
+        return max(self, key=lambda f: f.x.m)
 
     @property
     def minimum_x(self) -> Field:
         """Get the wavelength object with the minimum field x-value."""
-        return min(self, key=lambda f: f.x)
+        return min(self, key=lambda f: f.x.m)
 
     @property
     def maximum_y(self) -> Field:
         """Get the field object with the maximum field y-value."""
-        return max(self, key=lambda f: f.y)
+        return max(self, key=lambda f: f.y.m)
 
     @property
     def minimum_y(self) -> Field:
         """Get the wavelength object with the minimum field y-value."""
-        return min(self, key=lambda f: f.y)
+        return min(self, key=lambda f: f.y.m)
 
     @property
     def norm(self) -> FieldNormType:
@@ -297,6 +299,15 @@ Normalization : {self.norm.name}"""
         return int(self.TheFields.NumberOfFields)
 
     @property
+    def units(self) -> Unit:
+        """The units of the fields."""
+        match self.field_type:
+            case FieldType.Angle | FieldType.TheodoliteAngle:
+                return Unit("degrees")
+            case FieldType.ObjectHeight | FieldType.ParaxialImageHeight | FieldType.RealImageHeight:
+                return get_owning_opsys(self).lens_units
+
+    @property
     @raise_if_owner_destroyed("system data", "field data")
     def owner(self):
         """The :class:`.SeqSystemData` instance which owns these field data."""
@@ -313,8 +324,8 @@ Normalization : {self.norm.name}"""
 
     def add(
         self,
-        x: float,
-        y: float,
+        x: float | Quantity | str,
+        y: float | Quantity | str,
         weight: float = 1.0,
         vdx: float = 0.0,
         vdy: float = 0.0,
@@ -328,23 +339,30 @@ Normalization : {self.norm.name}"""
 
         Parameters
         ----------
-        x : float
+        x : float | :class:`pint.Quantity` | str
             The field x-value.
 
-        y : float
+        y : float | :class:`pint.Quantity` | str
             The field y-value.
 
-        weight : float, optional
+        weight : float
             Optional weight.
+
+            Default: 1.0
 
         key : str, optional
             Optional alias / key to assign to the field.
+
+            Default: None
 
         Returns
         -------
         field : :class:`.Field`
             The field which was added.
         """
+        x = to_quantity(x, self.units).m
+        y = to_quantity(y, self.units).m
+
         if TheField := self.TheFields.AddField(x, y, weight):
             field = Field(TheField, self)
             field.vdx = vdx
@@ -405,42 +423,55 @@ Normalization : {self.norm.name}"""
         )
         self._aliases[key] = field
 
-    def asarray(self, exclude_inactive: bool = False, include_vign_fac: bool = True):
-        """Make an array of all field values with their weights and possible vignetting factors.
-
-        The shape of the returned array will be ``(len(fields), m)`` where ``fields`` is this
-        object, and ``m`` is 9 if `include_vign_fac` is true or 3 otherwise. Correspondingly, the
-        first column contains all the field x-values, the second all the field y-values, whilst the
-        third column consists of the associated weights. If `include_vign_fac` is true, then the
-        4th-10th columns contain the vignetting factors in the following order: vdx, vdy, vcx, vcy, van, tan.
+    def asarray(self, units: str | Unit = None, exclude_inactive: bool = False):
+        """Make a structured array of all field values with their weights and vignetting factors.
 
         Parameters
         ----------
-        exclude_inactive: bool, optional; default = False
-            Whether to exclude any entries for inactive fields. If this is set to True, then the
-            shape of the returned array will be ``(len(fields) - n, m)`` where ``n`` is the
-            number of inactive fields.
+        units : str
+            Units to convert field values to.
+
+            Default: None, such that no conversion is performed.
+
+        exclude_inactive: bool
+            Whether to exclude any entries for inactive fields.
+
+            Default: False
 
         Returns
         -------
         arr : :class:`numpy.ndarray`
-            An array of shape ``(len(fields), m)`` holding the field values for each field defined in the system.
+            A structured array with columns labelled with their respective field properties.
         """
+        if not units:
+            units = self.units
+
         n_active = sum(field.is_active for field in self) if exclude_inactive else self.num
-        n_cols = 9 if include_vign_fac else 3  # (x,y,weight) + possible (vdx,vdy,vcy,vcy,van,tan)
-        arr = np.zeros((n_active, n_cols))
-        offset = 0
-        for i, f in enumerate(self):
-            if exclude_inactive and not f.is_active:
-                offset += 1
-                continue
+        data = np.zeros(
+            n_active,
+            dtype=np.dtype(
+                [
+                    ("x", float),
+                    ("y", float),
+                    ("weight", float),
+                    ("vdx", float),
+                    ("vdy", float),
+                    ("vcx", float),
+                    ("vcy", float),
+                    ("van", float),
+                    ("tan", float),
+                ]
+            ),
+        )
+        for name in data.dtype.names:
+            arr = data[name]
+            for i, field in enumerate(self):
+                v = getattr(field, name)
+                if name == "x" or name == "y":
+                    v = v.to(units).m
+                arr[i] = v
 
-            if include_vign_fac:
-                arr[i - offset] = f.x, f.y, f.weight, f.vdx, f.vdy, f.vcx, f.vcy, f.van, f.tan
-            else:
-                arr[i - offset] = f.x, f.y, f.weight
-
-        return arr
+        return data
 
     def clear_aliases(self):
         """Remove all field aliases."""
@@ -505,8 +536,8 @@ Normalization : {self.norm.name}"""
     def insert(
         self,
         index: int,
-        x: float,
-        y: float,
+        x: float | Quantity | str,
+        y: float | Quantity | str,
         weight: float = 1.0,
         vdx: float = 0.0,
         vdy: float = 0.0,
@@ -523,17 +554,21 @@ Normalization : {self.norm.name}"""
         index : int
             Position at which to insert the new field.
 
-        x : float
+        x : float | :class:`pint.Quantity` | str
             The field x-value.
 
-        y : float
+        y : float | :class:`pint.Quantity` | str
             The field y-value.
 
-        weight : float, optional
+        weight : float
             Optional weight.
+
+            Default: 1.0
 
         key : str, optional
             Optional alias / key to assign to the field.
+
+            Default: None
 
         Returns
         -------
@@ -542,6 +577,9 @@ Normalization : {self.norm.name}"""
         """
         if index < 1 or index > self.num:
             raise ValueError(f"Index {index} is not in field range [1, {self.num}]")
+
+        x = to_quantity(x, self.units).m
+        y = to_quantity(y, self.units).m
 
         if TheField := self.TheFields.InsertField(index):
             field = Field(TheField, self)
@@ -575,7 +613,7 @@ Normalization : {self.norm.name}"""
         self._aliases.clear()
         return bool(self.TheFields.MakeEqualAreaFields(num, maximum))
 
-    def remove(self, field: Field | int) -> tuple[float, float, float]:
+    def remove(self, field: Field | int) -> tuple[Quantity, Quantity, float]:
         """Remove a field from the system data.
 
         Parameters
@@ -585,7 +623,7 @@ Normalization : {self.norm.name}"""
 
         Returns
         -------
-        data : tuple[float, float, float]
+        data : tuple[:class:`pint.Quantity`, :class:`pint.Quantity`, float]
             The x, y, and weight values of the removed field.
         """
         if self.num < 2:

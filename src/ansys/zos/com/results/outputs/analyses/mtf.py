@@ -53,7 +53,7 @@ class FftMtfOutput(AnalysisOutput):
             dtypes.append((f"{field.name}_tan", float))
             dtypes.append((f"{field.name}_sag", float))
             self._labels.append(
-                f"{field.name}: $(x, y)$ = ({field.x:.3f}, {field.y:.3f})" + own_label
+                f"{field.name}: $(x, y)$ = ({field.x:.3f~P}, {field.y:.3f~P})" + own_label
             )
         dtypes = np.dtype(dtypes)
 

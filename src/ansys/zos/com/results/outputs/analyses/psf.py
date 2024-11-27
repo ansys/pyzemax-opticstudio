@@ -303,7 +303,7 @@ class FftPsfOutput(AnalysisOutput):
             title = f"""{self.description}
 Type: {self.__metadata.psf_type.capitalize()}
 Wavelengths: {", ".join(f"{wave:.3f~P}" for wave in self.__wave_values)}
-Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f}, {self.__field_y:.3f})
+Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f~P}, {self.__field_y:.3f~P})
 Polarization: {"on" if self.__metadata.used_pol else "off"}"""
         if title:
             ax.set_title(title)

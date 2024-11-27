@@ -3,12 +3,13 @@
 from collections.abc import Callable
 import logging
 import numbers
+from typing import Literal
 import warnings
 import weakref
 
 import numpy as np
 
-from .. import Quantity
+from .. import Quantity, Unit
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import PrintableBase, get_key
 from ..utilities.refs import get_owning_opsys
@@ -69,11 +70,11 @@ class Wavelength(PrintableBase):
     @property
     def value(self) -> Quantity:
         """Value of the wavelength."""
-        return to_quantity(float(self.TheWavelength.Wavelength), "um")
+        return to_quantity(float(self.TheWavelength.Wavelength), self.owner.units)
 
     @value.setter
     def value(self, value: float | Quantity | str):
-        self.TheWavelength.Wavelength = float(to_quantity(value, "um").m)
+        self.TheWavelength.Wavelength = float(to_quantity(value, self.owner.units).m)
 
     @property
     def weight(self) -> float:
@@ -206,6 +207,11 @@ class SystemWavelengths(PrintableBase):
         return next((wave for wave in self if wave.is_primary))
 
     @property
+    def units(self) -> Unit:
+        """The units of the wavelengths."""
+        return Unit("um")
+
+    @property
     @raise_if_disconnected
     def TheWavelengths(self):
         """A reference to the underlying `IWavelengths` object.
@@ -214,25 +220,33 @@ class SystemWavelengths(PrintableBase):
         """
         return self.__TheWavelengths
 
-    def add(self, wavelength: float, weight: float = 1.0, key: str = None) -> Wavelength:
+    def add(
+        self, wavelength: float | Quantity | str, weight: float = 1.0, key: str = None
+    ) -> Wavelength:
         """Append a new wavelength to the system data.
 
         Parameters
         ----------
-        wavelength : float
+        wavelength : float | :class:`pint.Quantity` | str
             The wavelength value.
 
-        weight : float, optional
+        weight : float
             Optional weight.
 
-        key : str, optional
+            Default: 1.0
+
+        key : str
             Optional alias / key to assign to the wavelength.
+
+            Default: None
 
         Returns
         -------
         wave : :class:`.Wavelength`
             The wavelength which was added.
         """
+        wavelength = to_quantity(wavelength, self.units).m
+
         if TheWave := self.TheWavelengths.AddWavelength(wavelength, weight):
             wave = Wavelength(TheWave, self)
             if key:
@@ -290,37 +304,40 @@ class SystemWavelengths(PrintableBase):
         )
         self._aliases[key] = wavelength
 
-    def asarray(self, units="um", exclude_inactive: bool = False):
-        """Make an array of all wavelength values, in specified `units`, with their weights.
-
-        The shape of the returned array will be ``(len(wavelengths), 2)`` where ``wavelengths``
-        is this object. Correspondingly, the first column contains all the wavelengths whilst
-        the second column consists of the associated weights.
+    def asarray(self, units: str | Unit = None, exclude_inactive: bool = False):
+        """Make a structured array of all wavelength values with their weights.
 
         Parameters
         ----------
-        exclude_inactive: bool, optional; default = False
-            Whether to exclude any wavelength, weight pairs for inactive wavelengths. If this is
-            set to True, then the shape of the returned array will be ``(len(wavelengths) - n, 2)``
-            where ``n`` is the number of inactive wavelengths.
+        units : str
+            Units to convert wavelength values to.
+
+            Default: None, such that no conversion is performed.
+
+        exclude_inactive: bool
+            Whether to exclude any entries for inactive wavelengths.
+
+            Default: False
 
         Returns
         -------
         arr : :class:`numpy.ndarray`
-            An array of shape ``(len(wavelengths), 2)`` holding the wavelength and weight
-            values for each wavelength defined in the system.
+            A structured array with columns labelled with their respective wavelength properties.
         """
+        if not units:
+            units = self.units
+
         n_active = sum(wave.is_active for wave in self) if exclude_inactive else self.num
-        arr = np.zeros((n_active, 2))
-        offset = 0
-        for i, wave in enumerate(self):
-            if exclude_inactive and not wave.is_active:
-                offset += 1
-                continue
+        data = np.zeros(n_active, dtype=np.dtype([("value", float), ("weight", float)]))
+        for name in data.dtype.names:
+            arr = data[name]
+            for i, wave in enumerate(self):
+                v = getattr(wave, name)
+                if name == "value":
+                    v = v.to(units).m
+                arr[i] = v
 
-            arr[i - offset] = wave.value.to(units).m, wave.weight
-
-        return arr
+        return data
 
     def clear_aliases(self):
         """Remove all wavelength aliases."""
@@ -354,19 +371,26 @@ class SystemWavelengths(PrintableBase):
 
         return next(filter(predicate, self), None)
 
-    def gauss_quad(self, min_wave: float, max_wave: float, num_steps: int = 6) -> bool:
+    def gauss_quad(
+        self,
+        min_wave: float | Quantity | str,
+        max_wave: float | Quantity | str,
+        num_steps: Literal[2, 4, 6, 8, 10, 12] = 6,
+    ) -> bool:
         """Generate a new set of wavelengths based on a Gaussian Quadrature method.
 
         Parameters
         ----------
-        min_wave : float
+        min_wave : float | :class:`pint.Quantity` | str
             Starting wavelength.
 
-        max_wave : float
+        max_wave : float | :class:`pint.Quantity` | str
             Ending wavelength.
 
-        num_steps : int, optional; default = 6
+        num_steps : int
             Total number of wavelengths, must be one of: (2, 4, 6, 8, 10, 12).
+
+            Default: 6
 
         Returns
         -------
@@ -374,6 +398,9 @@ class SystemWavelengths(PrintableBase):
             True if successful, false otherwise.
         """
         from .. import _SESSION
+
+        min_wave = to_quantity(min_wave, self.units).m
+        max_wave = to_quantity(max_wave, self.units).m
 
         if max_wave <= min_wave:
             raise ValueError(f"max_wave argument must be greater than min_wave argument")
@@ -420,7 +447,7 @@ class SystemWavelengths(PrintableBase):
 
         Returns
         -------
-        data : tuple[Quantity, float]
+        data : tuple[:class:`pint.Quantity`, float]
             The wavelength and weight values of the removed wavelength.
         """
         # TODO (sjr) Might need to check if the wavelength to be removed is primary?
