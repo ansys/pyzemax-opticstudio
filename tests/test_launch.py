@@ -49,6 +49,16 @@ def test_launch_with_manual_close(caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_launch_with_other_manual_close(caplog):
+    zos = pyzos.launch_zos()
+    _check_default_connected(zos)
+
+    zos.close()
+    _check_disconnected(zos)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 def test_launch_with_auto_close(caplog):
     with pyzos.launch_zos() as zos:
         _check_default_connected(zos)
@@ -77,6 +87,9 @@ def test_launch_and_immediate_load(caplog, sample):
 
         assert len(zos.optical_systems) == 1
         assert zos.get_system(0) is zos.primary_system
+
+        assert zos.primary_system.filepath.suffix.casefold() == ".zmx"
+        assert filename in zos.primary_system.filepath.with_suffix(".zmx").as_posix()
 
         if mode == "seq":
             assert zos.primary_system.is_seq

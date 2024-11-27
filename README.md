@@ -133,8 +133,10 @@ zos = pyzos.launch_zos() # Use default (latest installation) path for OpticStudi
 zos = pyzos.launch_zos(azos_version="24R2.02") # Or specify an OpticStudio version to use
 
 # We can close the application with
-pyzos.close_zos()
+zos.close()
 # or
+pyzos.close_zos()
+# alternatively:
 
 # Launch ZOS within a managed block, automatically closing the application (and connection
 # to it) on exit from the context
@@ -151,7 +153,9 @@ Interactive Application mode) via the `pyzos.link_zos` function:
 zos = pyzos.link_zos()
 zos = pyzos.link_zos(azos_version="25R1") # Again, can specify a version override if needed
 
-# And, as before, close the API connection (but not the application this time) with
+# And, as before, close the API connection (but not the application itself this time) with
+zos.close()
+# or
 pyzos.close_zos()
 
 # Context-managed support for this also works:

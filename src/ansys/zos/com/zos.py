@@ -85,9 +85,7 @@ class ZOS:
 
     def __exit__(self, *exc):
         """Context-manager exit point, closes connection to application."""
-        from .launcher import close_zos
-
-        close_zos()
+        self.close()
 
     def __str__(self) -> str:
         """Make a string of meta-data associated with the running OpticStudio instance."""
@@ -170,6 +168,15 @@ class ZOS:
 
         self.__opsys = None
         self._systems.clear()
+
+    def close(self):
+        """Close the current connection to this Ansys Zemax OpticStudio application.
+
+        Calling this method is identical to calling :func:`.close_zos`.
+        """
+        from .launcher import close_zos
+
+        close_zos()
 
     def get_system(self, key: str | int) -> SeqSystem | NscSystem:
         """Get the optical system by name or index.

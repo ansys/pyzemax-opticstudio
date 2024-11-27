@@ -214,7 +214,7 @@ def link_zos(
 
 
 def close_zos():
-    """Shuts down the current connection to the ZOS application.
+    """Shuts down the current connection to the Ansys Zemax OpticStudio application.
 
     If the connection was established via :func:`.launch_zos` (i.e., a new standalone application
     instance), then this will close the application before shutting down the API connection. Otherwise,
