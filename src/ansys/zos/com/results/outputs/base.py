@@ -48,6 +48,8 @@ class Output:
         kwargs : Keyword Arguments
             Arguments to forward to :meth:`.Output.plot`.
         """
+        import matplotlib.pyplot as plt
+
         if kwargs.pop("show", False):
             logger.warning(
                 "Ignoring keyword argument 'show=True' in save_plot call, the figure "
@@ -60,6 +62,7 @@ class Output:
             fig, _ = res
             fig.savefig(filename, bbox_inches="tight")
             logger.info("Saved %s figure to: '%s'", type(self).__name__, Path(filename).resolve())
+            plt.close(fig)
 
     def plot(self, fig=None, title: str | bool = None, show: bool = True, **kwargs):
         """Plot the results.
