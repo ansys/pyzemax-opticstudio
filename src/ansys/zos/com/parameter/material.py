@@ -1,11 +1,31 @@
 """Material parameter classes."""
 
+from dataclasses import dataclass
 import difflib
 from itertools import chain
 
 from ..sysdata.materials import MaterialCatalog
+from ..utilities.misc import PrintableBase
 from ..utilities.refs import get_owning_opsys
 from .base import Parameter
+
+
+@dataclass(frozen=True)
+class GlassData(PrintableBase):
+    """Data associated with a glass material."""
+
+    name: str
+    catalog: str
+    nd: float
+    vd: float
+    dpgf: float
+
+    def __str__(self) -> str:
+        """Make a string representation of the glass data."""
+        return f"""{self.name} (in catalog: {self.catalog})
+    nd   : {self.nd}
+    vd   : {self.vd}
+    dpgf : {self.dpgf}"""
 
 
 class MaterialParameter(Parameter):
@@ -30,7 +50,7 @@ class MaterialParameter(Parameter):
     def value(self) -> str:
         """Get and set the material by its name.
 
-        Setting to ``None`` or an empty string will remove the coating.
+        Setting to ``None`` or an empty string will remove the material.
         """
         return str(self.TheCell.Value)
 
@@ -81,3 +101,24 @@ class MaterialParameter(Parameter):
         """
         active_cats = get_owning_opsys(self).system_data.material_catalogs.active
         return tuple(chain.from_iterable(active_cats.values()))
+
+    def get_data(self) -> GlassData | None:
+        """Retrieve data associated with the material.
+
+        Returns
+        -------
+        data : :class:`.GlassData`
+            An object holding data associated with the material, or None if there
+            is no material applied to this parameter.
+        """
+        if not self.value:
+            return None
+
+        opsys = get_owning_opsys(self)
+        Editor = opsys.LDE if opsys.is_seq else opsys.NCE
+        success, name, nd, vd, dpgf = Editor.GetGlass(self.owner.number)
+        if not success:
+            raise RuntimeError(f"Failed to retrieve glass data for {self}!")
+        assert name == self.value
+
+        return GlassData(name, self.catalog.name, nd, vd, dpgf)

@@ -2,9 +2,13 @@
 
 import abc
 from dataclasses import dataclass, fields
+import importlib
+import logging
 from typing import Any
 import warnings
 import weakref
+
+import numpy as np
 
 from .. import Quantity
 from ..enums import NscObjectType
@@ -14,6 +18,8 @@ from ..parameter.material import MaterialParameter
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import PrintableBase, classproperty, get_key
 from ..utilities.units import lens_quantity, to_quantity
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(init=False, frozen=True)
@@ -297,6 +303,34 @@ class NscObject(abc.ABC, PrintableBase):
             All the :class:`.Parameter` instances associated with this surface.
         """
         return tuple(p for p in self.__dict__.values() if isinstance(p, Parameter))
+
+    def get_refractive_index(self) -> dict[str, float]:
+        """Extract refractive index data for the object.
+
+        Returns
+        -------
+        data : dict[str, float]
+            Refractive index values of the object for each system wavelength name.
+        """
+        System = importlib.import_module("System")
+
+        opsys = self.opsys
+
+        N = len(opsys.system_data.wavelengths)
+        data = np.zeros(N, dtype=np.float64)
+
+        data_NET = System.Array[System.Double](data)
+        count = opsys.NCE.GetIndex(self.number, N, data_NET)
+        if count != N:
+            logger.warning(
+                "Only %d index data entries were successfully read; expected %d "
+                "reads as this is the number of defined system wavelengths",
+                count,
+                N,
+            )
+
+        data = np.array(data_NET)
+        return {wave.name: float(nr) for wave, nr in zip(opsys.system_data.wavelengths, data)}
 
     def remove_material(self):
         """Remove the material applied to the surface."""

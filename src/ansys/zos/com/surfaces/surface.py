@@ -2,6 +2,8 @@
 
 import abc
 from dataclasses import dataclass, fields
+import importlib
+import logging
 import math
 from typing import Any
 import warnings
@@ -22,6 +24,8 @@ from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import PrintableBase, classproperty, get_key
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(init=False, frozen=True)
@@ -450,6 +454,34 @@ class Surface(abc.ABC, PrintableBase):
             All the :class:`.Parameter` instances associated with this surface.
         """
         return tuple(p for p in self.__dict__.values() if isinstance(p, Parameter))
+
+    def get_refractive_index(self) -> dict[str, float]:
+        """Extract refractive index data for the surface.
+
+        Returns
+        -------
+        data : dict[str, float]
+            Refractive index values of the surface for each system wavelength name.
+        """
+        System = importlib.import_module("System")
+
+        opsys = self.opsys
+
+        N = len(opsys.system_data.wavelengths)
+        data = np.zeros(N, dtype=np.float64)
+
+        data_NET = System.Array[System.Double](data)
+        count = opsys.LDE.GetIndex(self.number, N, data_NET)
+        if count != N:
+            logger.warning(
+                "Only %d index data entries were successfully read; expected %d "
+                "reads as this is the number of defined system wavelengths",
+                count,
+                N,
+            )
+
+        data = np.array(data_NET)
+        return {wave.name: float(nr) for wave, nr in zip(opsys.system_data.wavelengths, data)}
 
     def ignore(self):
         """Ignore this surface."""
