@@ -158,6 +158,11 @@ class RmsFieldOutput(AnalysisOutput):
             case "spot" | "xspot" | "yspot":
                 return Unit("um")
 
+    def _ipython_key_completions_(self):
+        maybe_dl = ("diff_lim",) if self.has_diff_lim_data else ()
+        maybe_poly = ("poly",) if self.has_poly_data else ()
+        return self.__y.dtype.names + maybe_dl + maybe_poly
+
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
         import matplotlib.pyplot as plt

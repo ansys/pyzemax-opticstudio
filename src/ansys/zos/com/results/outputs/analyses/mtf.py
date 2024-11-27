@@ -194,6 +194,10 @@ class FftMtfOutput(AnalysisOutput):
         """Units of the y (MTF) data (always dimensionless)."""
         return Unit("")
 
+    def _ipython_key_completions_(self):
+        maybe_dl = ("diff_lim",) if self.has_diff_lim_data else ()
+        return self.__field_names + ("tan", "sag") + self.__y.dtype.names + maybe_dl
+
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
         from matplotlib.lines import Line2D

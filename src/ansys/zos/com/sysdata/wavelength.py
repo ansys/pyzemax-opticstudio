@@ -171,6 +171,9 @@ class SystemWavelengths(PrintableBase):
             s += str(wave)
         return s
 
+    def _ipython_key_completions_(self):
+        return tuple(self._aliases.keys()) + ("primary",)
+
     @property
     def aliases(self):
         """Get a dict mapping wavelength aliases to their :class:`.Wavelength` objects."""

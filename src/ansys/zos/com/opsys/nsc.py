@@ -111,6 +111,9 @@ class NscSystem(OpticalSystem):
             s += str(obj)
         return s
 
+    def _ipython_key_completions_(self):
+        return self._aliases.keys()
+
     @property
     def analyses(self):
         """An interface to open and run non-sequential analyses on the optical system."""

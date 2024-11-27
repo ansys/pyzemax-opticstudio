@@ -44,7 +44,9 @@ class DataSeries:
             The name of the data column (as defined in :attr:`.DataSeries.keys`),
             or the direct integer index of the column.
         """
-        if isinstance(key, str):
+        try:
+            key = self.keys.index(key)
+        except ValueError:
             pass
 
         key = int(key)
@@ -52,6 +54,9 @@ class DataSeries:
             raise ValueError()
 
         return self.y[:, key]
+
+    def _ipython_key_completions_(self):
+        return self.keys
 
     @property
     @raise_if_disconnected

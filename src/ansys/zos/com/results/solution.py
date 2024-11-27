@@ -54,6 +54,9 @@ class OutputSolution(Solution):
         except KeyError:
             raise KeyError(f"Could not find an Output object corresponding to key / type: {key}")
 
+    def _ipython_key_completions_(self):
+        return self.__aliases.keys()
+
     def append(self, output: Output):
         """Add the specified `output` object to this solution."""
         typ = type(output)

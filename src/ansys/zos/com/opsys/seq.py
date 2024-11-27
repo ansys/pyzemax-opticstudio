@@ -146,6 +146,9 @@ class SeqSystem(OpticalSystem):
             s += str(surf)
         return s
 
+    def _ipython_key_completions_(self):
+        return tuple(self._aliases.keys()) + self.__reserved_surf_names
+
     @property
     def analyses(self):
         """An interface to open and run sequential analyses on the optical system."""

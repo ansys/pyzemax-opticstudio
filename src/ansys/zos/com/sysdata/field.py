@@ -221,6 +221,9 @@ Normalization : {self.norm.name}"""
             s += str(field)
         return s
 
+    def _ipython_key_completions_(self):
+        return self._aliases.keys()
+
     @property
     def aliases(self):
         """Get a dict mapping field aliases to their :class:`.Field` objects."""
