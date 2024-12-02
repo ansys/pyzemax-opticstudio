@@ -502,6 +502,13 @@ class Surface(abc.ABC, PrintableBase):
         """Remove the material applied to the surface."""
         self.material.clear()
 
+    def remove_stop(self):
+        """Remove stop attribute from the surface."""
+        if not self.is_stop:
+            warnings.warn("This surface is not the stop surface, doing nothing.")
+        else:
+            self.TheLDERow.IsStop = False
+
     def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
         """Sag of the surface, as measured from the vertex along the local z-axis.
 

@@ -1,6 +1,7 @@
 """Sequential optical system wrapper class and associated logic."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 import logging
 import numbers
 from typing import Literal
@@ -11,6 +12,7 @@ from rich import box as _rich_Box
 from rich.table import Table as _rich_Table
 from rich.text import Text as _rich_Text
 
+from .. import Quantity
 from ..enums import SurfaceType
 from ..enums.apertures import SystemApertureType
 from ..enums.fields import FieldType
@@ -19,10 +21,31 @@ from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
 from ..utilities.com import raise_if_disconnected
-from ..utilities.misc import get_key
+from ..utilities.misc import PrintableBase, get_key
+from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class SeqFirstOrderData(PrintableBase):
+    """First order data describing a sequential lens system."""
+
+    efl: Quantity
+    parax_wfnum: float
+    real_wfnum: float
+    parax_im_height: Quantity
+    parax_magnif: float
+
+    def __str__(self) -> str:
+        """Make a string representation of the first order data."""
+        return f"""First Order Data
+    Estimated Focal Length : {self.efl:~P}
+    Paraxial Working f#    : {self.parax_wfnum}
+    Real     Working f#    : {self.real_wfnum}
+    Paraxial Image Height  : {self.parax_im_height:~P}
+    Paraxial Magnification : {self.parax_magnif}"""
 
 
 class SeqSystem(OpticalSystem):
@@ -137,6 +160,7 @@ class SeqSystem(OpticalSystem):
     def __str__(self) -> str:
         """Make a string representation of all surfaces in the system, in order."""
         s = super().__str__()
+        s += f"\n\n" + str(self.first_order_data)
         for surf in self:
             s += "\n\n"
             # Check if this surface has an alias name...
@@ -194,6 +218,18 @@ class SeqSystem(OpticalSystem):
     @field_type.setter
     def field_type(self, value: FieldType | str):
         self.system_data.fields.field_type = value
+
+    @property
+    def first_order_data(self) -> SeqFirstOrderData:
+        """First order data associated with the system."""
+        efl, pwfn, rwfn, pih, pm = self.LDE.GetFirstOrderData()
+        return SeqFirstOrderData(
+            efl=lens_quantity(efl, opsys=self),
+            parax_wfnum=pwfn,
+            real_wfnum=rwfn,
+            parax_im_height=lens_quantity(pih, opsys=self),
+            parax_magnif=pm,
+        )
 
     @property
     def image_surface(self) -> Surface:
@@ -594,6 +630,71 @@ class SeqSystem(OpticalSystem):
         )
 
         return data if self.LDE.RemoveSurfaceAt(surface) else None
+
+    def transform_elements(
+        self,
+        first: Surface | int,
+        last: Surface | int,
+        order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt",
+        global_coords: bool = False,
+        dec_x: Quantity | float | str = 0,
+        dec_y: Quantity | float | str = 0,
+        tilt_x: Quantity | float | str = 0,
+        tilt_y: Quantity | float | str = 0,
+        tilt_z: Quantity | float | str = 0,
+        pivot_x: Quantity | float | str = 0,
+        pivot_y: Quantity | float | str = 0,
+        pivot_z: Quantity | float | str = 0,
+    ):
+        """Apply coordinate transformations to a range of surfaces via the Tilt/Decenter Element tool.
+
+        Parameters
+        ----------
+        first : :class:`.Surface` | int
+            First surface in range to transform.
+
+        last : :class:`.Surface` | int
+            Last surface in range to transform.
+        """
+        from .. import _SESSION
+
+        if isinstance(first, Surface):
+            first = first.number
+        if isinstance(last, Surface):
+            last = last.number
+
+        # TODO (sjr) Error handling of invalid first, last numbers
+
+        match order:
+            case "decenter_tilt":
+                order_type = _SESSION.ZOSAPI.Editors.LDE.TiltDecenterOrderType.Decenter_Tilt
+            case "tilt_decenter":
+                order_type = _SESSION.ZOSAPI.Editors.LDE.TiltDecenterOrderType.Tilt_Decenter
+            case _:
+                raise ValueError(
+                    f"Expected order to be either 'decenter_tilt' or 'tilt_decenter', but got {order}"
+                )
+
+        ToolSettings = self.LDE.GetTool_TiltDecenterElements()
+        ToolSettings.FirstSurface = first
+        ToolSettings.LastSurface = last
+        ToolSettings.Order = order_type
+        ToolSettings.GlobalCoordinates = global_coords
+        ToolSettings.DecenterX = lens_quantity(dec_x, opsys=self).m
+        ToolSettings.DecenterY = lens_quantity(dec_y, opsys=self).m
+        ToolSettings.TiltX = to_quantity(tilt_x, "deg").m
+        ToolSettings.TiltY = to_quantity(tilt_y, "deg").m
+        ToolSettings.TiltZ = to_quantity(tilt_z, "deg").m
+        ToolSettings.PivotX = lens_quantity(pivot_x, opsys=self).m
+        ToolSettings.PivotY = lens_quantity(pivot_y, opsys=self).m
+        ToolSettings.PivotZ = lens_quantity(pivot_z, opsys=self).m
+
+        status = self.LDE.RunTool_TiltDecenterElements(ToolSettings)
+        if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
+            raise RuntimeError(
+                f"Execution of Tilt/Decenter Element tool, on system '{self.name}', "
+                f"failed with message: {status.Text}"
+            )
 
     def tabulate(
         self,
