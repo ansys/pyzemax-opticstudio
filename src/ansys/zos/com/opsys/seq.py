@@ -586,6 +586,24 @@ class SeqSystem(OpticalSystem):
 
         return surf
 
+    def make_focal(self, focal_length: float | Quantity | str):
+        """Scale the lens system to the desired focal length.
+
+        Parameters
+        ----------
+        focal_length : :class:`pint.Quantity` | float | str
+            The desired focal length.
+        """
+        from .. import _SESSION
+
+        focal_length = lens_quantity(focal_length, opsys=self).m
+        status = self.LDE.RunTool_MakeFocal(focal_length)
+        if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
+            raise RuntimeError(
+                f"Execution of Make Focal tool, on system '{self.name}', "
+                f"failed with message: {status.Text}"
+            )
+
     def remove_surface(self, surface: Surface | int) -> SurfaceData:
         """Remove a surface from the system.
 
