@@ -205,27 +205,14 @@ class EvenAsphere(Surface):
     def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
         """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
 
-        Parameters
-        ----------
-        x : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            X coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
-
-        y : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            Y coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
-
-        Returns
-        -------
-        z : :class:`pint.Quantity`
-            The sag value(s) as a quantity in lens units.
+        See :meth:`.Surface.sag` for parameter and return object details.
         """
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
         r2 = x**2 + y**2
 
-        z = super().sag(x, y).m
+        z = super()._std_sag(x, y).m
         for i, a in enumerate(self.get_coeff_values()):
             z += a * r2 ** (i + 1)
         return lens_quantity(z, opsys=opsys)
@@ -426,27 +413,14 @@ class OddAsphere(Surface):
     def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
         """Sag of the odd asphere surface, as measured from the vertex along the local z-axis.
 
-        Parameters
-        ----------
-        x : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            X coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
-
-        y : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            Y coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
-
-        Returns
-        -------
-        z : :class:`pint.Quantity`
-            The sag value(s) as a quantity in lens units.
+        See :meth:`.Surface.sag` for parameter and return object details.
         """
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
         r = np.sqrt(x**2 + y**2)
 
-        z = super().sag(x, y).m
+        z = super()._std_sag(x, y).m
         for i, a in enumerate(self.get_coeff_values()):
             z += a * r ** (i + 1)
         return lens_quantity(z, opsys=opsys)

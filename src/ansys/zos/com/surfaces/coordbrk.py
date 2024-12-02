@@ -177,20 +177,7 @@ class CoordinateBreak(Surface):
     def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
         """Sag of the coordinate break, will always return zero(es).
 
-        Parameters
-        ----------
-        x : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            X coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
-
-        y : :class:`pint.Quantity` | float | :class:`numpy.ndarray`
-            Y coordinate to compute sag at. This can be a :class:`numpy.ndarray`, which will result in an
-            array of returned sag values.
-
-        Returns
-        -------
-        z : :class:`pint.Quantity`
-            The sag value(s) as a quantity in lens units. These will always be zero for this surface type.
+        See :meth:`.Surface.sag` for parameter and return object details.
         """
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m

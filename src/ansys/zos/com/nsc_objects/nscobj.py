@@ -373,6 +373,12 @@ class NscObject(abc.ABC, PrintableBase):
             This NSC object (`self`).
         """
         if data is not None:
+            if data.obj_type != self.obj_type:
+                raise ValueError(
+                    f"Object type ('{data.obj_type.name}') of data arg des not "
+                    f"match the object type ('{self.obj_type.name}') of the NSC object."
+                )
+
             for field in fields(data):
                 if field.name in self._disabled_params:
                     continue
@@ -385,6 +391,9 @@ class NscObject(abc.ABC, PrintableBase):
                 setattr(self, field.name, getattr(data, field.name))
 
         for arg, value in kwargs.items():
-            setattr(self, arg, value)
+            if not hasattr(self, arg):
+                warnings.warn(f"Ignoring invalid keyword argument '{arg}' passed to setdata")
+            else:
+                setattr(self, arg, value)
 
         return self

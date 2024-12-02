@@ -168,18 +168,6 @@ class Surface(abc.ABC, PrintableBase):
         #            verbose otherwise. May need to use inspect module for handling this.
         return f"Surface {self.number}{special}{comment}: {str(self.getdata())}"
 
-    def _warn_get_disabled_param(self, name):
-        warnings.warn(
-            f"Parameter '{name}' is disabled for {self.surf_type.name} surfaces, "
-            f"{type(self).__name__}.{name} will always return None."
-        )
-
-    def _warn_set_disabled_param(self, name):
-        warnings.warn(
-            f"Parameter '{name}' is disabled for {self.surf_type.name} surfaces, "
-            f"setting {type(self).__name__}.{name} has no effect."
-        )
-
     @property
     def chip_zone(self) -> ChipZoneParameter:
         """Chip zone value."""
@@ -398,6 +386,19 @@ class Surface(abc.ABC, PrintableBase):
         """
         return self.__LDERow
 
+    def _std_sag(
+        self,
+        x: Quantity | float | np.ndarray,
+        y: Quantity | float | np.ndarray,
+    ) -> Quantity:
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
+        r2 = x**2 + y**2
+        R = float(self.radius)
+        k = float(self.conic)
+        return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))), opsys=opsys)
+
     def change_type(self, new_type: SurfaceType | str):
         """Change the surface type of this surface.
 
@@ -528,12 +529,17 @@ class Surface(abc.ABC, PrintableBase):
             The sag value(s) as a quantity in lens units.
         """
         opsys = self.opsys
+
+        def _compute_sag(x_, y_):
+            _, z, _ = opsys.LDE.GetSag(self.number, x_, y_)
+            return z
+
+        compute_sag = np.vectorize(_compute_sag)
+
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
-        r2 = x**2 + y**2
-        R = float(self.radius)
-        k = float(self.conic)
-        return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))), opsys=opsys)
+
+        return lens_quantity(compute_sag(x, y), opsys=opsys)
 
     def sag_map(self, nx: int, ny: int) -> Quantity:
         """Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.
@@ -604,6 +610,12 @@ class Surface(abc.ABC, PrintableBase):
             This surface object (`self`).
         """
         if data is not None:
+            if data.surf_type != self.surf_type:
+                raise ValueError(
+                    f"Surface type ('{data.surf_type.name}') of data arg des not "
+                    f"match the surface type ('{self.surf_type.name}') of the surface."
+                )
+
             for field in fields(data):
                 if field.name in self._disabled_params:
                     continue
@@ -616,6 +628,9 @@ class Surface(abc.ABC, PrintableBase):
                 setattr(self, field.name, getattr(data, field.name))
 
         for arg, value in kwargs.items():
-            setattr(self, arg, value)
+            if not hasattr(self, arg):
+                warnings.warn(f"Ignoring invalid keyword argument '{arg}' passed to setdata")
+            else:
+                setattr(self, arg, value)
 
         return self
