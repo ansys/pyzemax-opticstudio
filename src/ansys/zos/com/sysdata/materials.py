@@ -143,6 +143,9 @@ class MaterialCatalogs:
     Number Active    : {len(active)}
     Active Catalogs  : {', '.join(active)}"""
 
+    def _ipython_key_completions_(self):
+        return self.available_names
+
     @property
     def active(self) -> dict[str, MaterialCatalog]:
         """Get a dict of catalogs which are in use."""

@@ -24,15 +24,26 @@ class classproperty(property):
 class PrintableBase:
     """A simple base class for allowing an object to be printed in different styles."""
 
-    def print(self, style: Literal["rich"] | None = "rich", file: Optional[IO[str]] = None):
-        """Print the string representation of this object to `file` (stdout by default).
+    def print(
+        self,
+        style: Literal["rich"] | None = "rich",
+        end: str = "\n",
+        file: Optional[IO[str]] = None,
+    ):
+        r"""Print the string representation of this object to `file` (stdout by default).
 
         Parameters
         ----------
         style: Literal["rich"] | None
-            Style to use for printing.
+            Style to use for printing. Set to `None` to use the built-in Python print
+            function.
 
             Default: "rich", such that the function :func:`rich.print` is used.
+
+        end : str
+            Character(s) to write at end of output.
+
+            Default: "\n"
 
         file : IO[str] | None
             File to write to, or None for stdout.
@@ -45,9 +56,9 @@ class PrintableBase:
 
         match style:
             case "rich":
-                rich.print(self, file=file)
+                rich.print(str(self), end=end, file=file)
             case _:
-                print(self, file=file)
+                print(str(self), end=end, file=file)
 
 
 def filter_none_to_dict(**kwargs) -> dict[str]:

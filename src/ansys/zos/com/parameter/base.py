@@ -159,12 +159,12 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         .. code:: python
 
             front = opsys["front"]
-            with front.thickness.temp_value(2.0):
+            with front.thickness.temp_value(2.0) as fr_thick:
                 # Do some calculations...
 
                 # Can also further modify this parameter in the block, it will still
                 # get reset to its initial value on exit from the scope
-                front.thickness = "3 inch"
+                fr_thick = "3 inch"
 
             # Value of front.thickness reset now
         """
@@ -172,7 +172,7 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         try:
             if value is not None:
                 self.value = value
-            yield
+            yield self
         finally:
             self.value = initial
             logger.debug("Reset parameter: %s", self)

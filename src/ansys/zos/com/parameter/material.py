@@ -75,7 +75,7 @@ class MaterialParameter(Parameter):
                     msg += " or ".join(f"'{match}'" for match in close_matches)
                     msg += "?"
                 msg += (
-                    "\n\nUse the method material.get_available to see which coatings can be used."
+                    "\n\nUse the method material.get_available to see which materials can be used."
                 )
                 raise ValueError(msg)
 
