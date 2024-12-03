@@ -166,7 +166,9 @@ class Surface(abc.ABC, PrintableBase):
         # TODO (sjr) Add self.opsys.name to this string to identify which system owns this surface,
         #            *but* only do that if this wasn't called from opsys.__str__ as it would be too
         #            verbose otherwise. May need to use inspect module for handling this.
-        return f"Surface {self.number}{special}{comment}: {str(self.getdata())}"
+        return f"""Surface {self.number}{special}{comment}: {str(self.getdata())}
+
+    Global Position : {self.global_coords:~P}"""
 
     @property
     def chip_zone(self) -> ChipZoneParameter:
@@ -234,6 +236,15 @@ class Surface(abc.ABC, PrintableBase):
     @curv.setter
     def curv(self, value: float | Quantity | str):
         self.__curvature.value = value
+
+    @property
+    def global_coords(self) -> Quantity:
+        """The global coordinates at which the vertex of this surface lies."""
+        from ..opsys import SeqSystem
+
+        opsys: SeqSystem = self.opsys
+        rot, off = opsys.construct_global_matrix(self.number)
+        return rot @ off
 
     @property
     def has_coating(self):

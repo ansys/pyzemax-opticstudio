@@ -1,6 +1,7 @@
 """Mathematical utility functions."""
 
 import math
+from typing import Literal
 
 from .. import Quantity
 from .units import get_lens_units, lens_quantity, to_quantity
@@ -50,3 +51,19 @@ def radius_from_curv(curv: Quantity, opsys=None) -> Quantity:
     """
     curv = to_quantity(curv, 1 / get_lens_units(opsys))
     return 1.0 / curv if curv != 0.0 else lens_quantity(math.inf, opsys)
+
+
+def sign(x) -> Literal[-1, 0, 1]:
+    """Compute the sign of a number.
+
+    Parameters
+    ----------
+    x : Any
+        A value which supports comparisons.
+
+    Returns
+    -------
+    sgn : int
+        The sign of `x`.
+    """
+    return (x > 0) - (x < 0)

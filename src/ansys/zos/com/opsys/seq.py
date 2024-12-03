@@ -7,6 +7,7 @@ import numbers
 from typing import Literal
 import warnings
 
+import numpy as np
 import rich
 from rich import box as _rich_Box
 from rich.table import Table as _rich_Table
@@ -433,6 +434,34 @@ class SeqSystem(OpticalSystem):
         """Remove all surface aliases."""
         self._aliases.clear()
 
+    def construct_global_matrix(self, key: str | int) -> tuple[np.ndarray[float], Quantity]:
+        """Make the rotation matrix and offset vector for converting to global coordinates at a surface.
+
+        Parameters
+        ----------
+        key : str | int
+            The surface alias name, surface number, or surface comment.
+
+        Returns
+        -------
+        rot : :class:`numpy.ndarray`
+            The 3x3 rotation matrix.
+
+        off : :class:`pint.Quantity`
+            The 3x1 offset vector as a Quantity.
+        """
+        surf = self[key]
+
+        flag, R11, R12, R13, R21, R22, R23, R31, R32, R33, x, y, z = self.LDE.GetGlobalMatrix(
+            surf.number
+        )
+        assert flag
+
+        return (
+            np.array([[R11, R12, R13], [R21, R22, R23], [R31, R32, R33]]),
+            lens_quantity(np.array([x, y, z]), opsys=self),
+        )
+
     def find(self, predicate: Callable[[Surface], bool]) -> Surface | None:
         """Find the first surface for which the unary `predicate` returns true.
 
@@ -673,6 +702,56 @@ class SeqSystem(OpticalSystem):
 
         last : :class:`.Surface` | int
             Last surface in range to transform.
+
+        order : Literal["decenter_tilt", "tilt_decenter"]
+            Order of coordinate transformation operations.
+
+            Default: "decenter_tilt", such that decenter is applied first then tilt.
+
+        global_coords : bool
+            Whether to use global coordinates.
+
+            Default: False
+
+        dec_x : :class:`pint.Quantity` | float | str
+            Decenter in x-direction.
+
+            Default: 0
+
+        dec_y : :class:`pint.Quantity` | float | str
+            Decenter in y-direction.
+
+            Default: 0
+
+        tilt_x : :class:`pint.Quantity` | float | str
+            Tilt angle about the x-axis.
+
+            Default: 0
+
+        tilt_y : :class:`pint.Quantity` | float | str
+            Tilt angle about the y-axis.
+
+            Default: 0
+
+        tilt_z : :class:`pint.Quantity` | float | str
+            Tilt angle about the z-axis.
+
+            Default: 0
+
+        pivot_x : :class:`pint.Quantity` | float | str
+            Point of rotation x-coordinate (either local or global depending on `global_coords`).
+
+            Default: 0
+
+        pivot_y : :class:`pint.Quantity` | float | str
+            Point of rotation y-coordinate (either local or global depending on `global_coords`).
+
+            Default: 0
+
+        pivot_z : :class:`pint.Quantity` | float | str
+            Point of rotation z-coordinate (either local or global depending on `global_coords`).
+
+            Default: 0
         """
         from .. import _SESSION
 
