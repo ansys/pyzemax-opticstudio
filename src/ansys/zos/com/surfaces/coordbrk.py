@@ -1,8 +1,8 @@
 """Coordinate break surface types and associated logic."""
 
 from dataclasses import dataclass
-from enum import Enum
 import math
+from typing import Literal
 
 import numpy as np
 
@@ -11,17 +11,6 @@ from ..enums import SurfaceType
 from ..parameter.coord import DecenterParameter, TiltParameter
 from ..utilities.units import lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
-
-
-class TransformOrder(Enum):
-    """Order of transformation operations for coordinate break surfaces.
-
-    - ``DecenterThenTilt``: decenter in x, y first, then tilt about x, y, z, respectively.
-    - ``TiltThenDecenter``: tilt about z, y, x, respectively, first, then decenter in x, y.
-    """
-
-    DecenterThenTilt = 0
-    TiltThenDecenter = 1
 
 
 @dataclass(init=False, frozen=True)
@@ -33,7 +22,7 @@ class CoordinateBreakData(SurfaceData):
     xtilt: Quantity = Quantity(0.0, "degrees")
     ytilt: Quantity = Quantity(0.0, "degrees")
     ztilt: Quantity = Quantity(0.0, "degrees")
-    order: TransformOrder = TransformOrder.DecenterThenTilt
+    order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt"
 
     _surf_type = SurfaceType.CoordinateBreak
 
@@ -45,7 +34,7 @@ class CoordinateBreakData(SurfaceData):
         xtilt: Quantity | float | str = 0.0,
         ytilt: Quantity | float | str = 0.0,
         ztilt: Quantity | float | str = 0.0,
-        order: TransformOrder = TransformOrder.DecenterThenTilt,
+        order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt",
     ):
         """Construct the coordinate break surface data."""
         super().__init__(
@@ -75,7 +64,8 @@ class CoordinateBreakData(SurfaceData):
     Dec-y  : {self.ydec:~P}
     Tilt-x : {self.xtilt:~P}
     Tilt-y : {self.ytilt:~P}
-    Tilt-z : {self.ztilt:~P}"""
+    Tilt-z : {self.ztilt:~P}
+    Order  : {self.order}"""
         )
 
 
@@ -108,26 +98,32 @@ class CoordinateBreak(Surface):
         self.__ztilt = TiltParameter(self, Data.TiltAbout_Z_Cell, "z")
 
     @property
-    def order(self) -> TransformOrder:
-        """Order of transformation, see :class:`.TransformOrder` for details."""
+    def order(self) -> Literal["decenter_tilt", "tilt_decenter"]:
+        """Order of transformation."""
         from .. import _SESSION
 
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceCoordinateBreak(self.TheLDERow.SurfaceData)
         order = int(Data.Order)
-        if order != 0:
-            order = 1
-
-        return TransformOrder(order)
+        match order:
+            case 0:
+                return "decenter_tilt"
+            case _:
+                return "tilt_decenter"
 
     @order.setter
-    def order(self, value: TransformOrder | int):
+    def order(self, value: Literal["decenter_tilt", "tilt_decenter"]):
         from .. import _SESSION
 
-        if isinstance(value, TransformOrder):
-            value = value.value
-
         Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceCoordinateBreak(self.TheLDERow.SurfaceData)
-        Data.Order = int(value)
+        match value:
+            case "decenter_tilt":
+                Data.Order = 0
+            case "tilt_decenter":
+                Data.Order = 1
+            case _:
+                raise ValueError(
+                    f"Expected order to be either 'decenter_tilt' or 'tilt_decenter', but got {value}"
+                )
 
     @property
     def xdec(self) -> DecenterParameter:
