@@ -11,7 +11,12 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
-from ..results.outputs.analyses.mtf import FftMtfOutput, _FftMtfExecMetadata
+from ..results.outputs.analyses.mtf import (
+    FftMtfOutput,
+    GeometricMtfOutput,
+    _FftMtfExecMetadata,
+    _GeometricMtfExecMetadata,
+)
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
@@ -478,6 +483,365 @@ class FftMtfAnalysis(Analysis):
                 sampling=sampling,
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
+                max_freq=max_freq,
+            ),
+        ):
+            yield
+
+
+class GeometricMtfAnalysis(Analysis):
+    """A sequential mode Geometric MTF analysis."""
+
+    _setting_metadata = {
+        "field": _FIELD_SETTING_INFO,
+        "wave": _WAVE_SETTING_INFO,
+        "sampling": _SettingInfo(
+            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+        "multiply_by_diff_lim": _SettingInfo("MultiplyByDiffractionLimit"),
+        "use_pol": _SettingInfo("UsePolarization"),
+        "scatter_rays": _SettingInfo("ScatterRays"),
+        "max_freq": _SettingInfo(
+            "MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq
+        ),
+    }
+
+    _only_enabled_for = "seq"
+
+    def __init__(self, opsys=None):
+        """Construct the Geometric MTF analysis."""
+        super().__init__(AnalysisType.GeometricMtf, opsys)
+
+    @property
+    def field(self) -> Field:
+        """Field used in the calculation."""
+        return self.settings_view.field
+
+    @field.setter
+    def field(self, value: Wavelength | int | str):
+        self.settings_view.field = value
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    @property
+    def multiply_by_diff_lim(self) -> bool:
+        """Whether MTF data will be scaled by diffraction-limited MTF."""
+        return self.settings_view.multiply_by_diff_lim
+
+    @multiply_by_diff_lim.setter
+    def multiply_by_diff_lim(self, value: bool):
+        self.settings_view.multiply_by_diff_lim = value
+
+    @property
+    def use_pol(self) -> bool:
+        """Whether polarization is considered in the calculation."""
+        return self.settings_view.use_pol
+
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
+
+    @property
+    def scatter_rays(self) -> bool:
+        """Whether rays will be statistically scattered where appropriate."""
+        return self.settings_view.scatter_rays
+
+    @scatter_rays.setter
+    def scatter_rays(self, value: bool):
+        self.settings_view.scatter_rays = value
+
+    @property
+    def max_freq(self) -> Quantity:
+        """The maximum frequency."""
+        return self.settings_view.max_freq
+
+    @max_freq.setter
+    def max_freq(self, value: Quantity | float):
+        self.settings_view.max_freq = value
+
+    @Task._add_output_to_solution
+    def run(
+        self,
+        key: str = None,
+        label: str = None,
+        show_progress: bool = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        max_freq: Quantity | float = None,
+    ) -> GeometricMtfOutput:
+        """Execute the Geometric MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        key : str | None
+            See :meth:`.Task.run`.
+
+        label : str | None
+            See :meth:`.Task.run`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.field` is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.wave` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.sampling` is used.
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.multiply_by_diff_lim`
+            is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.use_pol` is used.
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.scatter_rays` is used.
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.max_freq` is used.
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "field": None,
+            "wave": None,
+            "multiply_by_diff_lim": None,
+            "use_pol": None,
+            "scatter_rays": None,
+        }
+        TheResults = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                max_freq=max_freq,
+            ),
+        )
+
+        field: Field | Literal["all"] = settings_cache["field"]
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        multiply_by_diff_lim = settings_cache["multiply_by_diff_lim"]
+        use_pol = settings_cache["use_pol"]
+        scatter_rays = settings_cache["scatter_rays"]
+
+        if field == "all":
+            fields = tuple(self.opsys.system_data.fields)
+        else:
+            fields = (field,)
+
+        if wave == "all":
+            waves = tuple(self.opsys.system_data.wavelengths)
+        else:
+            waves = (wave,)
+
+        meta = _GeometricMtfExecMetadata(
+            fields=fields,
+            waves=waves,
+            mult_by_diff_lim=multiply_by_diff_lim,
+            used_pol=use_pol,
+            scattered_rays=scatter_rays,
+            mtf_units=self.opsys.system_data.units.mtf_units,
+        )
+        return GeometricMtfOutput(TheResults, meta, key=key, label=label)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        max_freq: Quantity | float = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Geometric MTF analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: None, meaning this setting will not updated.
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                max_freq=max_freq,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        max_freq: Quantity | float = None,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: None, meaning this setting will not updated.
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will not updated.
+        """
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
                 max_freq=max_freq,
             ),
         ):

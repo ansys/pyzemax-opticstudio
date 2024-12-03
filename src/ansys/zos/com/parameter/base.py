@@ -164,7 +164,7 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
                 # Can also further modify this parameter in the block, it will still
                 # get reset to its initial value on exit from the scope
-                fr_thick = "3 inch"
+                fr_thick.value = "3 inch"
 
             # Value of front.thickness reset now
         """
