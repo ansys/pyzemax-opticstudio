@@ -56,6 +56,7 @@ class SettingsView:
                 raise RuntimeError(msg)
 
         self.__locked = set()
+        self.__in_tmp_reset_stage = False
 
     def _cleanup(self):
         """Clean-up any temporary resources held by the settings."""
@@ -272,6 +273,14 @@ class SettingsView:
                                 value = getattr(value, "value", value)
                                 setattr(Settings, com_name, value_type(value))
                     except Exception as ex:
+                        if self.__in_tmp_reset_stage:
+                            # We are in the stage of temp_settings where previous setting
+                            # values are being restored...
+                            if isinstance(ex, TypeError) and "read-only" in str(ex):
+                                # ... and so if the setting is read-only in the ZOS-API,
+                                #     we will simply do nothing here and move on
+                                return
+
                         logger.error(
                             "An error occurred when trying to set '%s' with value '%s':\n\t%s",
                             name,
@@ -444,9 +453,13 @@ class SettingsView:
                 shutil.move(tcp.with_name(f"{tcp.name}_backup"), tcp)
                 self.__reload_tmp_cfg()
 
-            for name, value in prev_values.items():
-                if name not in prev_locked:
-                    setattr(self, name, value)
+            try:
+                self.__in_tmp_reset_stage = True
+                for name, value in prev_values.items():
+                    if name not in prev_locked:
+                        setattr(self, name, value)
+            finally:
+                self.__in_tmp_reset_stage = False
 
     def unlock(self, *args):
         """Unlock the specified settings.

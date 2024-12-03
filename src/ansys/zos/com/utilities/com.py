@@ -21,7 +21,17 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
     """
     from .. import _SESSION
 
-    name = analysis_type.name
+    AT = AnalysisType
+
+    match analysis_type:
+        case AT.StandardSpot | AT.FullFieldSpot | AT.ThroughFocusSpot | AT.MatrixSpot:
+            # All these analyses use the same IAS_Spot interface in the ZOS-API
+            name = "Spot"
+        case AT.OpticalPathFan | AT.RayFan | AT.PupilAberrationFan:
+            # All these analyses use the same IAS_Fan interface in the ZOS-API
+            name = "Fan"
+        case _:
+            name = analysis_type.name
 
     try:
         COM_typeinfo = next(filter(lambda t: t.Name == f"IAS_{name}", _SESSION.COM_defined_types))
