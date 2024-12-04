@@ -14,8 +14,10 @@ from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.mtf import (
     FftMtfOutput,
     GeometricMtfOutput,
+    HuygensMtfOutput,
     _FftMtfExecMetadata,
     _GeometricMtfExecMetadata,
+    _HuygensMtfExecMetadata,
 )
 from ..surfaces import Surface
 from ..sysdata.field import Field
@@ -25,7 +27,6 @@ from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
 from .analysis import Analysis
 
-_TY_MTF_TYPE = Literal["modulation", "real", "imag", "phase", "square"]
 _TY_SAMPLING = Literal[
     "32x32",
     "64x64",
@@ -38,6 +39,82 @@ _TY_SAMPLING = Literal[
     "8192x8192",
     "16384x16384",
 ]
+
+
+def _validate_sampling(value, *_):
+    if value not in _TY_SAMPLING.__args__:
+        raise ValueError(f"Expected sampling to be one of: {_TY_SAMPLING.__args__}")
+    return f"S_{value}"
+
+
+def _convert_sampling(value, *_):
+    return value.removeprefix("S_")
+
+
+def _validate_maxfreq(value, opsys, *_):
+    if value < 0:
+        raise ValueError("max_freq cannot be negative!")
+    return to_quantity(value, opsys.system_data.units.mtf_units).m
+
+
+def _convert_maxfreq(value, opsys, *_):
+    return to_quantity(value, opsys.system_data.units.mtf_units)
+
+
+class BaseMtfAnalysis(Analysis):
+    """Base class for MTF versus spatial frequency analysis types."""
+
+    _setting_metadata = {
+        "field": _FIELD_SETTING_INFO,
+        "wave": _WAVE_SETTING_INFO,
+        "use_pol": _SettingInfo("UsePolarization"),
+        "max_freq": _SettingInfo(
+            "MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq
+        ),
+    }
+
+    _only_enabled_for = "seq"
+
+    @property
+    def field(self) -> Field:
+        """Field used in the calculation."""
+        return self.settings_view.field
+
+    @field.setter
+    def field(self, value: Wavelength | int | str):
+        self.settings_view.field = value
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def use_pol(self) -> bool:
+        """Whether polarization is considered in the calculation."""
+        return self.settings_view.use_pol
+
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
+
+    @property
+    def max_freq(self) -> Quantity:
+        """The maximum frequency."""
+        return self.settings_view.max_freq
+
+    @max_freq.setter
+    def max_freq(self, value: Quantity | float):
+        self.settings_view.max_freq = value
+
+
+##### FFT-MTF #####
+
+_TY_MTF_TYPE = Literal["modulation", "real", "imag", "phase", "square"]
 
 
 def _validate_mtf_type(value, *_):
@@ -71,45 +148,18 @@ def _convert_mtf_type(value, *_):
             return "square"
 
 
-def _validate_sampling(value, *_):
-    if value not in _TY_SAMPLING.__args__:
-        raise ValueError(f"Expected sampling to be one of: {_TY_SAMPLING.__args__}")
-    return f"S_{value}"
-
-
-def _convert_sampling(value, *_):
-    return value.removeprefix("S_")
-
-
-def _validate_maxfreq(value, opsys, *_):
-    if value < 0:
-        raise ValueError("max_freq cannot be negative!")
-    return to_quantity(value, opsys.system_data.units.mtf_units).m
-
-
-def _convert_maxfreq(value, opsys, *_):
-    return to_quantity(value, opsys.system_data.units.mtf_units)
-
-
-class FftMtfAnalysis(Analysis):
+class FftMtfAnalysis(BaseMtfAnalysis):
     """A sequential mode FFT-MTF analysis."""
 
     _setting_metadata = {
+        **BaseMtfAnalysis._setting_metadata,
         "surf": _SURF_SETTING_INFO,
-        "field": _FIELD_SETTING_INFO,
-        "wave": _WAVE_SETTING_INFO,
         "mtf_type": _SettingInfo("Type", validator=_validate_mtf_type, converter=_convert_mtf_type),
         "sampling": _SettingInfo(
             "SampleSize", validator=_validate_sampling, converter=_convert_sampling
         ),
         "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
-        "use_pol": _SettingInfo("UsePolarization"),
-        "max_freq": _SettingInfo(
-            "MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq
-        ),
     }
-
-    _only_enabled_for = "seq"
 
     def __init__(self, opsys=None):
         """Construct the FFT-MTF analysis."""
@@ -123,24 +173,6 @@ class FftMtfAnalysis(Analysis):
     @surf.setter
     def surf(self, value: Surface | int | str):
         self.settings_view.surf = value
-
-    @property
-    def field(self) -> Field:
-        """Field used in the calculation."""
-        return self.settings_view.field
-
-    @field.setter
-    def field(self, value: Wavelength | int | str):
-        self.settings_view.field = value
-
-    @property
-    def wave(self) -> Wavelength:
-        """Wavelength used in the calculation."""
-        return self.settings_view.wave
-
-    @wave.setter
-    def wave(self, value: Wavelength | int | str):
-        self.settings_view.wave = value
 
     @property
     def mtf_type(self) -> Literal["modulation", "real", "imag", "phase", "square"]:
@@ -168,24 +200,6 @@ class FftMtfAnalysis(Analysis):
     @show_diff_lim.setter
     def show_diff_lim(self, value: bool):
         self.settings_view.show_diff_lim = value
-
-    @property
-    def use_pol(self) -> bool:
-        """Whether polarization is considered in the calculation."""
-        return self.settings_view.use_pol
-
-    @use_pol.setter
-    def use_pol(self, value: bool):
-        self.settings_view.use_pol = value
-
-    @property
-    def max_freq(self) -> Quantity:
-        """The maximum frequency."""
-        return self.settings_view.max_freq
-
-    @max_freq.setter
-    def max_freq(self, value: Quantity | float):
-        self.settings_view.max_freq = value
 
     @Task._add_output_to_solution
     def run(
@@ -489,46 +503,364 @@ class FftMtfAnalysis(Analysis):
             yield
 
 
-class GeometricMtfAnalysis(Analysis):
+##### Huygens MTF #####
+
+
+def _validate_image_delta(value, *_):
+    return to_quantity(value, "um").m
+
+
+def _convert_image_delta(value, *_):
+    return to_quantity(value, "um")
+
+
+class HuygensMtfAnalysis(BaseMtfAnalysis):
+    """A sequential mode Huygens MTF analysis."""
+
+    _setting_metadata = {
+        **BaseMtfAnalysis._setting_metadata,
+        "image_sampling": _SettingInfo(
+            "ImageSampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+        "pupil_sampling": _SettingInfo(
+            "PupilSampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+        "image_delta": _SettingInfo(
+            "ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta
+        ),
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the Huygens MTF analysis."""
+        super().__init__(AnalysisType.HuygensMtf, opsys)
+
+    @property
+    def image_sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.image_sampling
+
+    @image_sampling.setter
+    def image_sampling(self, value: _TY_SAMPLING):
+        self.settings_view.image_sampling = value
+
+    @property
+    def pupil_sampling(self) -> _TY_SAMPLING:
+        """Resolution of grid on which diffraction image intensity will be computed."""
+        return self.settings_view.pupil_sampling
+
+    @pupil_sampling.setter
+    def pupil_sampling(self, value: _TY_SAMPLING):
+        self.settings_view.pupil_sampling = value
+
+    @property
+    def image_delta(self) -> Quantity:
+        """Distance between points in image space.
+
+        If zero, a default spacing is used. If negative, the image delta is set to the
+        maximum allowed value and the full sampling grid is used.
+        """
+        return self.settings_view.image_delta
+
+    @image_delta.setter
+    def image_delta(self, value: Quantity | float):
+        self.settings_view.image_delta = value
+
+    @Task._add_output_to_solution
+    def run(
+        self,
+        key: str = None,
+        label: str = None,
+        show_progress: bool = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        image_sampling: _TY_SAMPLING = None,
+        pupil_sampling: _TY_SAMPLING = None,
+        image_delta: Quantity | float = None,
+        use_pol: bool = None,
+        max_freq: Quantity | float = None,
+    ) -> HuygensMtfOutput:
+        """Execute the Huygens MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        key : str | None
+            See :meth:`.Task.run`.
+
+        label : str | None
+            See :meth:`.Task.run`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.field` is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.wave` is used.
+
+        image_sampling : str
+            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
+            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.image_sampling` is used.
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.pupil_sampling` is used.
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.image_delta` is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.use_pol` is used.
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.max_freq` is used.
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "field": None,
+            "wave": None,
+            "use_pol": None,
+        }
+        TheResults = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                image_sampling=image_sampling,
+                pupil_sampling=pupil_sampling,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                max_freq=max_freq,
+            ),
+        )
+
+        field: Field | Literal["all"] = settings_cache["field"]
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        use_pol = settings_cache["use_pol"]
+
+        if field == "all":
+            fields = tuple(self.opsys.system_data.fields)
+        else:
+            fields = (field,)
+
+        if wave == "all":
+            waves = tuple(self.opsys.system_data.wavelengths)
+        else:
+            waves = (wave,)
+
+        meta = _HuygensMtfExecMetadata(
+            fields=fields,
+            waves=waves,
+            used_pol=use_pol,
+            mtf_units=self.opsys.system_data.units.mtf_units,
+        )
+        return HuygensMtfOutput(TheResults, meta, key=key, label=label)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        image_sampling: _TY_SAMPLING = None,
+        pupil_sampling: _TY_SAMPLING = None,
+        image_delta: Quantity | float = None,
+        use_pol: bool = None,
+        max_freq: Quantity | float = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Geometric MTF analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        image_sampling : str
+            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
+            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                image_sampling=image_sampling,
+                pupil_sampling=pupil_sampling,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                max_freq=max_freq,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        image_sampling: _TY_SAMPLING = None,
+        pupil_sampling: _TY_SAMPLING = None,
+        image_delta: Quantity | float = None,
+        use_pol: bool = None,
+        max_freq: Quantity | float = None,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        image_sampling : str
+            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
+            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will not updated.
+        """
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                image_sampling=image_sampling,
+                pupil_sampling=pupil_sampling,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                max_freq=max_freq,
+            ),
+        ):
+            yield
+
+
+##### Geometric MTF #####
+
+
+class GeometricMtfAnalysis(BaseMtfAnalysis):
     """A sequential mode Geometric MTF analysis."""
 
     _setting_metadata = {
-        "field": _FIELD_SETTING_INFO,
-        "wave": _WAVE_SETTING_INFO,
+        **BaseMtfAnalysis._setting_metadata,
         "sampling": _SettingInfo(
             "SampleSize", validator=_validate_sampling, converter=_convert_sampling
         ),
         "multiply_by_diff_lim": _SettingInfo("MultiplyByDiffractionLimit"),
-        "use_pol": _SettingInfo("UsePolarization"),
         "scatter_rays": _SettingInfo("ScatterRays"),
-        "max_freq": _SettingInfo(
-            "MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq
-        ),
     }
-
-    _only_enabled_for = "seq"
 
     def __init__(self, opsys=None):
         """Construct the Geometric MTF analysis."""
         super().__init__(AnalysisType.GeometricMtf, opsys)
-
-    @property
-    def field(self) -> Field:
-        """Field used in the calculation."""
-        return self.settings_view.field
-
-    @field.setter
-    def field(self, value: Wavelength | int | str):
-        self.settings_view.field = value
-
-    @property
-    def wave(self) -> Wavelength:
-        """Wavelength used in the calculation."""
-        return self.settings_view.wave
-
-    @wave.setter
-    def wave(self, value: Wavelength | int | str):
-        self.settings_view.wave = value
 
     @property
     def sampling(self) -> _TY_SAMPLING:
@@ -549,15 +881,6 @@ class GeometricMtfAnalysis(Analysis):
         self.settings_view.multiply_by_diff_lim = value
 
     @property
-    def use_pol(self) -> bool:
-        """Whether polarization is considered in the calculation."""
-        return self.settings_view.use_pol
-
-    @use_pol.setter
-    def use_pol(self, value: bool):
-        self.settings_view.use_pol = value
-
-    @property
     def scatter_rays(self) -> bool:
         """Whether rays will be statistically scattered where appropriate."""
         return self.settings_view.scatter_rays
@@ -565,15 +888,6 @@ class GeometricMtfAnalysis(Analysis):
     @scatter_rays.setter
     def scatter_rays(self, value: bool):
         self.settings_view.scatter_rays = value
-
-    @property
-    def max_freq(self) -> Quantity:
-        """The maximum frequency."""
-        return self.settings_view.max_freq
-
-    @max_freq.setter
-    def max_freq(self, value: Quantity | float):
-        self.settings_view.max_freq = value
 
     @Task._add_output_to_solution
     def run(

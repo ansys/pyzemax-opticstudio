@@ -8,7 +8,7 @@ import pytest
 import ansys.zos.com as pyzos
 
 from ...utils import (
-    assert_equal_task_settings,
+    assert_export_import_task_settings_json,
     assert_max_at_center,
     assert_max_log_level,
     assert_no_nan_or_inf,
@@ -48,41 +48,16 @@ def test_verify_fft_psf_default_settings(double_gauss_sys, caplog):
 def test_fft_psf_export_import_settings_json(double_gauss_sys, tmp_path, caplog):
     opsys = double_gauss_sys
 
-    temp_file = tmp_path / "temp_settings.json"
+    new_settings = {
+        "field": 3,
+        "wave": opsys.primary_wavelength,
+        "psf_type": "real",
+        "sampling": "256x256",
+        "use_pol": True,
+        "image_delta": 0.01,
+    }
     with opsys.analyses.open_fft_psf() as an:
-        assert an.is_open
-
-        # Change a bunch of settings and store in dict format...
-        initial_settings_dict = an.settings(
-            field=3,
-            wave=opsys.primary_wavelength,
-            psf_type="real",
-            sampling="256x256",
-            use_pol=True,
-            image_delta=0.01,
-        ).asdict()
-
-        # ... then export these settings to a JSON file.
-        an.export_settings(temp_file)
-
-        assert temp_file.is_file()
-
-        # Now change the settings again...
-        an.settings(
-            field=1,
-            wave="all",
-            psf_type="linear",
-            sampling="512x512",
-            use_pol=False,
-            image_delta=0,
-        )
-
-        # ... but import the JSON file so that they should get changed
-        # back to the prior setting values.
-        an.import_settings(temp_file)
-        final_settings_dict = an.settings_view.asdict()
-
-        assert_equal_task_settings(initial_settings_dict, final_settings_dict)
+        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 

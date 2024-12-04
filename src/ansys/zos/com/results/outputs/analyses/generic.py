@@ -23,11 +23,22 @@ class AnalysisOutput(Output):
 
         self.__TheResults = TheResults
         self.__analysis_type = analysis_type
+        self.__base_descr = str(self.TheResults.MetaData.FeatureDescription)
 
     @property
     def analysis_type(self) -> AnalysisType:
         """The analysis type which produced this output."""
         return self.__analysis_type
+
+    @property
+    def description(self) -> str:
+        """A brief description of the analysis output."""
+        return self.__base_descr
+
+    @property
+    def title(self) -> str:
+        """Title of the analysis output, used for automated plotting."""
+        return self.__base_descr
 
     @property
     @raise_if_disconnected
@@ -46,8 +57,7 @@ class MultiSeriesOutput(AnalysisOutput):
         """Construct the output."""
         super().__init__(TheResults, analysis_type, key, label)
         self.__series = tuple(
-            DataSeries(series, str(self.TheResults.MetaData.FeatureDescription))
-            for series in self.TheResults.DataSeries
+            DataSeries(series, self.description) for series in self.TheResults.DataSeries
         )
 
     @property
@@ -113,10 +123,7 @@ class MultiGridOutput(AnalysisOutput):
     def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
         """Construct the output."""
         super().__init__(TheResults, analysis_type, key, label)
-        self.__grids = tuple(
-            DataGrid(grid, str(self.TheResults.MetaData.FeatureDescription))
-            for grid in self.TheResults.DataGrids
-        )
+        self.__grids = tuple(DataGrid(grid, self.description) for grid in self.TheResults.DataGrids)
 
     @property
     def all_grids(self) -> tuple[DataGrid]:

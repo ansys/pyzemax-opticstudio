@@ -6,7 +6,7 @@ import pytest
 
 import ansys.zos.com as pyzos
 
-from ...utils import assert_equal_task_settings, assert_max_log_level
+from ...utils import assert_export_import_task_settings_json, assert_max_log_level
 
 
 @pytest.fixture(scope="module")
@@ -45,41 +45,16 @@ def test_verify_wavefront_map_default_settings(wide_angle_sys, caplog):
 def test_wavefront_map_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
     opsys = wide_angle_sys
 
-    temp_file = tmp_path / "temp_settings.json"
+    new_settings = {
+        "field": 3,
+        "wave": 1,
+        "sampling": "256x256",
+        "polarization": "ey",
+        "ref_to_primary": True,
+        "remove_tilt": True,
+    }
     with opsys.analyses.open_wavefront_map() as an:
-        assert an.is_open
-
-        # Change a bunch of settings and store in dict format...
-        initial_settings_dict = an.settings(
-            field=3,
-            wave=1,
-            sampling="256x256",
-            polarization="ey",
-            ref_to_primary=True,
-            remove_tilt=True,
-        ).asdict()
-
-        # ... then export these settings to a JSON file.
-        an.export_settings(temp_file)
-
-        assert temp_file.is_file()
-
-        # Now change the settings again...
-        an.settings(
-            field=1,
-            wave="primary",
-            sampling="512x512",
-            polarization="ex",
-            ref_to_primary=False,
-            remove_tilt=False,
-        )
-
-        # ... but import the JSON file so that they should get changed
-        # back to the prior setting values.
-        an.import_settings(temp_file)
-        final_settings_dict = an.settings_view.asdict()
-
-        assert_equal_task_settings(initial_settings_dict, final_settings_dict)
+        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 

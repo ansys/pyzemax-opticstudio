@@ -7,7 +7,7 @@ from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
-from ..mtf import FftMtfAnalysis, GeometricMtfAnalysis
+from ..mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..psf import FftPsfAnalysis
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
@@ -143,6 +143,111 @@ class SeqAnalyses(Analyses):
                 mtf_type=mtf_type,
                 sampling=sampling,
                 show_diff_lim=show_diff_lim,
+                use_pol=use_pol,
+                max_freq=max_freq,
+            )
+
+    @staticmethod
+    def open_huygens_mtf(opsys: SeqSystem = None) -> HuygensMtfAnalysis:
+        """Open a new Huygens MTF analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfAnalysis`
+            The newly instantiated analysis object.
+        """
+        return HuygensMtfAnalysis(opsys)
+
+    @classmethod
+    def run_huygens_mtf(
+        cls,
+        opsys: SeqSystem | str = None,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        image_sampling: _TY_MTF_SAMPLING = "128x128",
+        pupil_sampling: _TY_MTF_SAMPLING = "128x128",
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        max_freq: Quantity | float = None,
+    ):
+        """Execute a new Huygens MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        image_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, such that this is determined automatically.
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_huygens_mtf(opsys) as an:
+            return an.run(
+                field=field,
+                wave=wave,
+                image_sampling=image_sampling,
+                pupil_sampling=pupil_sampling,
+                image_delta=image_delta,
                 use_pol=use_pol,
                 max_freq=max_freq,
             )
@@ -719,17 +824,94 @@ class SeqSystemAnalyses(SystemAnalyses):
             max_freq=max_freq,
         )
 
-    def open_geometric_mtf(self) -> GeometricMtfAnalysis:
-        """Open a new Geometric MTF analysis.
+    def open_huygens_mtf(self) -> HuygensMtfAnalysis:
+        """Open a new Huygens MTF analysis.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_huygens_mtf(self.opsys)
+
+    def run_huygens_mtf(
+        self,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        image_sampling: _TY_MTF_SAMPLING = "128x128",
+        pupil_sampling: _TY_MTF_SAMPLING = "128x128",
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        max_freq: Quantity | float = None,
+    ):
+        """Execute a new Huygens MTF analysis with the specified settings.
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
 
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        image_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        max_freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, such that this is determined automatically.
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_huygens_mtf(
+            self.opsys,
+            field=field,
+            wave=wave,
+            image_sampling=image_sampling,
+            pupil_sampling=pupil_sampling,
+            image_delta=image_delta,
+            use_pol=use_pol,
+            max_freq=max_freq,
+        )
+
+    def open_geometric_mtf(self) -> GeometricMtfAnalysis:
+        """Open a new Geometric MTF analysis.
 
         Returns
         -------
@@ -752,13 +934,6 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
-
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
-
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding

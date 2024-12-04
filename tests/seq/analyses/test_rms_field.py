@@ -7,7 +7,11 @@ import pytest
 
 import ansys.zos.com as pyzos
 
-from ...utils import assert_equal_task_settings, assert_max_log_level, assert_no_nan_or_inf
+from ...utils import (
+    assert_export_import_task_settings_json,
+    assert_max_log_level,
+    assert_no_nan_or_inf,
+)
 
 
 @pytest.fixture(scope="module")
@@ -43,43 +47,17 @@ def test_verify_fft_mtf_default_settings(wide_angle_sys, caplog):
 def test_fft_mtf_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
     opsys = wide_angle_sys
 
-    temp_file = tmp_path / "temp_settings.json"
+    new_settings = {
+        "data_type": "spot",
+        "field_density": 80,
+        "method": "rect_array",
+        "ray_density": "256x256",
+        "refer_to": "chief",
+        "use_pol": True,
+        "remove_vign": False,
+    }
     with opsys.analyses.open_rms_field() as an:
-        assert an.is_open
-
-        # Change a bunch of settings and store in dict format...
-        initial_settings_dict = an.settings(
-            data_type="spot",
-            field_density=80,
-            method="rect_array",
-            ray_density="256x256",
-            refer_to="chief",
-            use_pol=True,
-            remove_vign=False,
-        ).asdict()
-
-        # ... then export these settings to a JSON file.
-        an.export_settings(temp_file)
-
-        assert temp_file.is_file()
-
-        # Now change the settings again...
-        an.settings(
-            data_type="wavefront",
-            field_density=50,
-            method="gauss_quad",
-            ray_density=14,
-            refer_to="centroid",
-            use_pol=False,
-            remove_vign=True,
-        )
-
-        # ... but import the JSON file so that they should get changed
-        # back to the prior setting values.
-        an.import_settings(temp_file)
-        final_settings_dict = an.settings_view.asdict()
-
-        assert_equal_task_settings(initial_settings_dict, final_settings_dict)
+        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 

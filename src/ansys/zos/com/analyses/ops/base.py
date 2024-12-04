@@ -16,6 +16,7 @@ class Analyses:
 
     __specialized = (
         AnalysisType.FftMtf,
+        AnalysisType.HuygensMtf,
         AnalysisType.GeometricMtf,
         AnalysisType.FftPsf,
         AnalysisType.RMSField,
