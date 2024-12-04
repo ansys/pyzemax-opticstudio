@@ -1,6 +1,7 @@
 """Test launching and closing of ZOS."""
 
 import logging
+from pathlib import Path
 
 import pytest
 
@@ -72,7 +73,7 @@ def test_launch_with_auto_close(caplog):
     "sample",
     [
         ("Samples/Sequential/Objectives/Doublet.zmx", "seq"),
-        ("Samples/Sequential/Objectives/Even Asphere.zmx", "seq"),
+        (r"Samples\Sequential\Objectives\Even Asphere.zmx", "seq"),
         ("Samples/NSC_Data1.zmx", "nsc"),
     ],
 )
@@ -89,7 +90,9 @@ def test_launch_and_immediate_load(caplog, sample):
         assert zos.get_system(0) is zos.primary_system
 
         assert zos.primary_system.filepath.suffix.casefold() == ".zmx"
-        assert filename in zos.primary_system.filepath.with_suffix(".zmx").as_posix()
+        assert (
+            Path(filename).as_posix() in zos.primary_system.filepath.with_suffix(".zmx").as_posix()
+        )
 
         if mode == "seq":
             assert zos.primary_system.is_seq

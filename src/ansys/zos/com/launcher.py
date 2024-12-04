@@ -241,9 +241,11 @@ def _determine_path_from_azos_version(azos_version: str):
 
     if program_files := os.environ.get("ProgramFiles"):
         dll_path = None
+        matches: list[str] = []
         for subdir in Path(program_files).iterdir():
-            if subdir.is_dir() and subdir.name.startswith("Ansys Zemax OpticStudio"):
+            if subdir.is_dir() and subdir.name.casefold().startswith("ansys zemax opticstudio"):
                 if sd_match := pattern.search(subdir.name):
+                    matches.append(sd_match.group())
                     sd_year = sd_match.group(1)
                     sd_major = sd_match.group(2)
                     sd_patch = sd_match.group(3)
@@ -257,7 +259,15 @@ def _determine_path_from_azos_version(azos_version: str):
                             break
 
         if not dll_path:
-            raise ValueError(f"Could not locate Ansys Zemax OpticStudio {azos_version}")
+            if matches:
+                msg = "The following installed versions were detected: " + ", ".join(matches)
+            else:
+                msg = (
+                    "There are no versions in the Program Files directory. Try specifying a "
+                    "manual 'dll_path' argument instead of 'azos_version' if you have OpticStudio "
+                    "versions installed in a non-standard location."
+                )
+            raise ValueError(f"Could not locate Ansys Zemax OpticStudio {azos_version}. " + msg)
     else:
         raise RuntimeError(
             "Could not locate Program Files directory! Try specifying a manual 'dll_path' "
