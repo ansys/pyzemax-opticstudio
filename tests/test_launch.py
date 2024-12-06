@@ -26,6 +26,8 @@ def _check_default_connected(zos: ZOS):
     assert zos.get_system("primary") is zos.primary_system
     assert zos.get_system(0) is zos.primary_system
 
+    assert pyzos.get_zos() is zos
+
 
 def _check_disconnected(zos: ZOS):
     with pytest.raises(RuntimeError, match="Not connected to ZOS-API"):
@@ -33,6 +35,9 @@ def _check_disconnected(zos: ZOS):
 
     with pytest.raises(RuntimeError, match="Not connected to ZOS-API"):
         zos.TheApplication
+
+    with pytest.raises(RuntimeError, match="currently inactive"):
+        pyzos.get_zos()
 
     assert zos.connection_type == pyzos.ZOSConnectionType.NotConnected
 

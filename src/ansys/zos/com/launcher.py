@@ -8,6 +8,37 @@ import warnings
 from . import _SESSION
 
 
+def get_zos():
+    """Retrieve the :class:`.ZOS` instance of the current session.
+
+    .. hint::
+
+        This could be used in more complex user-programs to obtain a handle to the
+        ZOS session instance, rather than needing to carry this object around.
+
+        Remember that one can access any open optical system, including the
+        :attr:`.ZOS.primary_system`, via the :class:`.ZOS` object.
+
+    Returns
+    -------
+    zos : :class:`.ZOS`
+        The currently active ZOS object.
+
+    Raises
+    ------
+    ex : RuntimeError
+        If a session is not currently active.
+    """
+    if not _SESSION.active:
+        raise RuntimeError(
+            "The session is currently inactive, there is no ZOS instance to retrieve. Use "
+            "pyzos.launch_zos() to launch a new AZOS instance, or pyzos.link_zos() to "
+            "connect to an AZOS application instance which is running in interactive mode."
+        )
+
+    return _SESSION.zos
+
+
 def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str | Path = None):
     """Launch a new Ansys Zemax OpticStudio instance from the local machine.
 
@@ -43,11 +74,11 @@ def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str 
         Files directory will be searched for a corresponding directory with the specified
         version number.
 
-        This should be formatted as "<YY>R<v>", or "<YY>R<v>.<nm>". A four-digit year,
+        This should be formatted as ``"<YY>R<v>"``, or ``"<YY>R<v>.<nm>"``. A four-digit year,
         e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
         number), then the first OpticStudio version which matches the major version number
         will be selected. One may also include optional alpha / beta specifiers via
-        "<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>".
+        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``.
 
         This argument cannot be specified alongside `dll_path` - either one or the other, or
         neither, must be given.
@@ -146,11 +177,11 @@ def link_zos(
         Files directory will be searched for a corresponding directory with the specified
         version number.
 
-        This should be formatted as "<YY>R<v>", or "<YY>R<v>.<nm>". A four-digit year,
+        This should be formatted as ``"<YY>R<v>"``, or ``"<YY>R<v>.<nm>"``. A four-digit year,
         e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
         number), then the first OpticStudio version which matches the major version number
         will be selected. One may also include optional alpha / beta specifiers via
-        "<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>".
+        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``.
 
         This argument cannot be specified alongside `dll_path` - either one or the other, or
         neither, must be given.
