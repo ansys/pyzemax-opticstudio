@@ -64,7 +64,7 @@ class Output:
             logger.info("Saved %s figure to: '%s'", type(self).__name__, Path(filename).resolve())
             plt.close(fig)
 
-    def plot(self, fig=None, title: str | bool = None, show: bool = True, **kwargs):
+    def plot(self, fig=None, title: str | bool = True, show: bool = True, **kwargs):
         """Plot the results.
 
         .. warning::
@@ -83,7 +83,7 @@ class Output:
         title : str | bool
             A custom title string, or flag indicating whether to generate a default title.
 
-            Default: None, such that the default title (if applicable) is used.
+            Default: True, such that the default title (if applicable) is used.
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when

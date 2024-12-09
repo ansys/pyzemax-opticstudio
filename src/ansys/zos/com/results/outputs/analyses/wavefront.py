@@ -68,6 +68,20 @@ class WavefrontMapOutput(AnalysisOutput):
         return f"Wavefront error function{rt} at Surface: {self.__metadata.surf_name}"
 
     @property
+    def title(self) -> str:
+        """Title of the wavefront map output."""
+        title = f"""{self.description}
+Wavelength: {f"{self.__wave_value:.3f~P}"}
+Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f~P}, {self.__field_y:.3f~P})
+Polarization: {self.__metadata.polarization}
+Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
+        sx, sy = self.__metadata.subaper_x, self.__metadata.subaper_y
+        sr = self.__metadata.subaper_r
+        if sx != 0 or sy != 0 or sr != 1:
+            title += f"\nSub-aperture: $(S_x, S_y)$ = ({sx}, {sy}), $S_r$ = {sr}"
+        return title
+
+    @property
     def dx(self) -> float:
         """Pupil grid spacing in x-direction."""
         return self.__dx
@@ -250,7 +264,7 @@ class WavefrontMapOutput(AnalysisOutput):
         return RegularGridInterpolator([self.x, self.y], self.z_masked.filled(0), **kwargs)
 
     @auto_process_figure()
-    def plot(self, fig=None, title: str | bool = None, show: bool = True, cmap: str = None):
+    def plot(self, fig=None, title: str | bool = True, show: bool = True, cmap: str = None):
         """Plot the wavefront map output results on a single figure.
 
         .. note ::
@@ -280,16 +294,8 @@ class WavefrontMapOutput(AnalysisOutput):
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
-        if title is None or title == True:
-            title = f"""{self.description}
-Wavelength: {f"{self.__wave_value:.3f~P}"}
-Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f~P}, {self.__field_y:.3f~P})
-Polarization: {self.__metadata.polarization}
-Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
-            sx, sy = self.__metadata.subaper_x, self.__metadata.subaper_y
-            sr = self.__metadata.subaper_r
-            if sx != 0 or sy != 0 or sr != 1:
-                title += f"\nSub-aperture: $(S_x, S_y)$ = ({sx}, {sy}), $S_r$ = {sr}"
+        if title == True:
+            title = self.title
         if title:
             ax.set_title(title)
 

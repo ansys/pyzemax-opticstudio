@@ -306,7 +306,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     def plot(
         self,
         fig=None,
-        title: str | bool = None,
+        title: str | bool = True,
         show: bool = True,
         logx: bool = False,
         logy: bool = False,
@@ -393,7 +393,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         ax.set_ylabel(self.ylabel)
         ax.legend(handles=legend_elements)
 
-        if title is None or title == True:
+        if title == True:
             title = self.title
         if title:
             ax.set_title(title)

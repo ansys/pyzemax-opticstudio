@@ -11,6 +11,7 @@ from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
 from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure, make_scaled_colorbar
+from ....utilities.strings import make_flag_str
 from .generic import AnalysisOutput
 
 
@@ -60,6 +61,15 @@ class FftPsfOutput(AnalysisOutput):
             pre
             + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
         )
+
+    @property
+    def title(self) -> str:
+        """Title of the FFT PSF output."""
+        return f"""{self.description}
+Type: {self.psf_type.capitalize()}
+Wavelengths: {", ".join(f"{wave:.3f~P}" for wave in self.__wave_values)}
+Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f~P}, {self.__field_y:.3f~P})
+Polarization: {make_flag_str(self.__metadata.used_pol)}"""
 
     @property
     def psf_type(self) -> Literal["linear", "log", "phase", "real", "imag"]:
@@ -269,7 +279,7 @@ class FftPsfOutput(AnalysisOutput):
         return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
 
     @auto_process_figure()
-    def plot(self, fig=None, title: str | bool = None, show: bool = True, cmap: str = None):
+    def plot(self, fig=None, title: str | bool = True, show: bool = True, cmap: str = None):
         """Plot the FFT-PSF output results on a single figure.
 
         .. note ::
@@ -299,12 +309,8 @@ class FftPsfOutput(AnalysisOutput):
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
-        if title is None or title == True:
-            title = f"""{self.description}
-Type: {self.__metadata.psf_type.capitalize()}
-Wavelengths: {", ".join(f"{wave:.3f~P}" for wave in self.__wave_values)}
-Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f~P}, {self.__field_y:.3f~P})
-Polarization: {"on" if self.__metadata.used_pol else "off"}"""
+        if title == True:
+            title = self.title
         if title:
             ax.set_title(title)
 

@@ -70,7 +70,7 @@ class MultiSeriesOutput(AnalysisOutput):
         return self.all_series[index]
 
     @auto_process_figure()
-    def plot(self, fig=None, title: str | bool = None, show: bool = True, **kwargs):
+    def plot(self, fig=None, title: str | bool = True, show: bool = True, **kwargs):
         """Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
 
         .. note ::

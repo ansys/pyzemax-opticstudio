@@ -10,6 +10,7 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength
 from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure
+from ....utilities.strings import make_flag_str
 from .generic import AnalysisOutput
 
 
@@ -102,6 +103,14 @@ class RmsFieldOutput(AnalysisOutput):
     def description(self) -> str:
         """A brief description of what this RMS vs Field output represents."""
         return f"RMS {self.data_type.capitalize()} versus Field Angle"
+
+    @property
+    def title(self) -> str:
+        """Title of the RMS vs Field output."""
+        return f"""{self.description}
+Orientation: {self.__metadata.orientation}
+Reference: {self.__metadata.refer_to}
+Polarization: {make_flag_str(self.__metadata.used_pol)}"""
 
     @property
     def has_diff_lim_data(self) -> bool:
@@ -299,7 +308,7 @@ class RmsFieldOutput(AnalysisOutput):
     def plot(
         self,
         fig=None,
-        title: str | bool = None,
+        title: str | bool = True,
         show: bool = True,
         cmap: str = None,
         tight_autoscale: bool = True,
@@ -366,11 +375,8 @@ class RmsFieldOutput(AnalysisOutput):
         ax.set_ylabel(self.ylabel)
         ax.legend()
 
-        if title is None or title == True:
-            title = f"""{self.description}
-Orientation: {self.__metadata.orientation}
-Reference: {self.__metadata.refer_to}
-Polarization: {"on" if self.__metadata.used_pol else "off"}"""
+        if title == True:
+            title = self.title
         if title:
             ax.set_title(title)
 

@@ -177,9 +177,9 @@ class DataSeries:
         if self.ylabel and self.ylabel.casefold() != "none":
             ax.set_ylabel(self.ylabel)
 
-        if title is None or title == True:
+        if title == True:
             title = self.name
-        elif title:
+        if title:
             ax.set_title(title)
 
         ax.grid(which="both", axis="both", alpha=grid_alpha)
@@ -310,7 +310,7 @@ class DataGrid:
 
     @auto_process_figure()
     def plot(
-        self, fig=None, title: str | bool = None, show: bool = True, cmap: str = None, **kwargs
+        self, fig=None, title: str | bool = True, show: bool = True, cmap: str = None, **kwargs
     ):
         """Automated plotting of the data grid.
 
@@ -351,9 +351,9 @@ class DataGrid:
         if self.ylabel and self.ylabel.casefold() != "none":
             ax.set_ylabel(self.ylabel)
 
-        if title is None or title == True:
+        if title == True:
             title = self.name
-        elif title:
+        if title:
             ax.set_title(title)
 
         return fig, ax
