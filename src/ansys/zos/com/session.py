@@ -5,7 +5,6 @@ import logging
 from pathlib import Path
 import time
 import warnings
-import winreg
 
 import clr
 
@@ -28,7 +27,7 @@ class _ZOSSession:
     """
 
     def __init__(self):
-        self.__net_helper_path = None
+        self.__dll_path = None
         self.__TheConnection = None  # ZOS-API connection object
         self.__conn_type = ZOSConnectionType.NotConnected
         self.__attempting_connection = False
@@ -94,61 +93,30 @@ class _ZOSSession:
         interfaces_ref = Reflection.Assembly.LoadFile(str(interfaces_path))
         self.__defined_types = tuple(interfaces_ref.DefinedTypes)
 
-    def open(
-        self, is_standalone: bool, dll_path: str | Path = None, instance_id: int = None
-    ) -> ZOS:
+    def open(self, dll_path: Path, is_standalone: bool, instance_id: int = None) -> ZOS:
         """Open a connection to the ZOS-API."""
         try:
             self.__attempting_connection = True
             start = time.time()
             logger.info("Attempting to open connection to ZOS-API.")
-            if dll_path:
-                dll_path = Path(dll_path).resolve()
-                net_helper_path = dll_path / "ZOSAPI_NetHelper.dll"
-            else:
-                # Attempt to determine location of default ZOSAPI_NetHelper.dll automatically
-                hkey = winreg.OpenKey(
-                    winreg.ConnectRegistry(None, winreg.HKEY_CURRENT_USER),
-                    r"Software\Zemax",
-                    reserved=0,
-                    access=winreg.KEY_READ,
-                )
-                zemax_data_path, _ = winreg.QueryValueEx(hkey, "ZemaxRoot")
-                net_helper_path = Path(zemax_data_path) / "ZOS-API/Libraries/ZOSAPI_NetHelper.dll"
-                winreg.CloseKey(hkey)
 
-            # Some sanity checks on the DLLs attempting to be loaded
-            _check_dll_file_exists(net_helper_path, dll_path is not None)
-            if self.__net_helper_path is not None and net_helper_path != self.__net_helper_path:
+            dll_path = Path(dll_path).resolve()
+            if self.__dll_path is not None and dll_path != self.__dll_path:
                 raise RuntimeError(
-                    "Cannot launch a new session using a different DLL path than the "
-                    "first launch during the same Python kernel run-time."
+                    "Cannot launch a new session using a different version of AZOS to the one "
+                    "already launched during this Python kernel run-time."
                 )
-            self.__net_helper_path = net_helper_path
-            logger.debug("Using NetHelper path: %s", self.__net_helper_path)
+            self.__dll_path = dll_path
 
-            clr.AddReference(str(self.__net_helper_path))
-            ZOSAPI_NetHelper = importlib.import_module("ZOSAPI_NetHelper")
-            logger.debug("Successfully imported ZOSAPI_NetHelper module.")
+            zosapi_path = dll_path / "ZOSAPI.dll"
+            if not zosapi_path.is_file():
+                raise FileNotFoundError(f"Could not locate '{zosapi_path}'!")
 
-            # Find the installed version of OpticStudio and determine the ZOS root directory
-            if dll_path:
-                api_path = dll_path
-            elif ZOSAPI_NetHelper.ZOSAPI_Initializer.Initialize():
-                api_path = Path(ZOSAPI_NetHelper.ZOSAPI_Initializer.GetZemaxDirectory())
-            else:
-                raise RuntimeError(
-                    "Unable to locate Ansys Zemax OpticStudio! Try specifying 'azos_version', "
-                    "or 'dll_path', in the launch call."
-                )
+            zosapi_interfaces_path = dll_path / "ZOSAPI_Interfaces.dll"
+            if not zosapi_interfaces_path.is_file():
+                raise FileNotFoundError(f"Could not locate '{zosapi_interfaces_path}'!")
 
-            zosapi_path = api_path / "ZOSAPI.dll"
-            _check_dll_file_exists(zosapi_path, dll_path is not None)
-
-            zosapi_interfaces_path = api_path / "ZOSAPI_Interfaces.dll"
-            _check_dll_file_exists(zosapi_interfaces_path, dll_path is not None)
-
-            logger.debug("Using ZOS-API DLL path: %s", zosapi_path)
+            logger.debug("Using ZOS-API DLL path: '%s'", zosapi_path)
             clr.AddReference(str(zosapi_path))
             clr.AddReference(str(zosapi_interfaces_path))
             self.__ZOSAPI = importlib.import_module("ZOSAPI")
@@ -190,13 +158,3 @@ class _ZOSSession:
             if not self.__is_being_deleted:
                 logger.info("Successfully closed connection to ZOS-API.")
         self.__conn_type = ZOSConnectionType.NotConnected
-
-
-def _check_dll_file_exists(path: Path, explicit_dll: bool):
-    if not path.is_file():
-        if explicit_dll:
-            suggest = "ensure the dll_path argument was set correctly."
-        else:
-            suggest = "try specifying an explicit dll_path."
-
-        raise FileNotFoundError(f"Could not locate {path.name}, " + suggest)

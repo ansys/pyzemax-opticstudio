@@ -1,11 +1,16 @@
 """Functions for launching the application and creating necessary wrapper objects."""
 
+import logging
 import os
 from pathlib import Path
 import re
+from typing import Literal
 import warnings
 
 from . import _SESSION
+from .utilities.misc import is_path_like
+
+logger = logging.getLogger(__name__)
 
 
 def get_zos():
@@ -39,7 +44,10 @@ def get_zos():
     return _SESSION.zos
 
 
-def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str | Path = None):
+def launch_zos(
+    version: Literal["stable", "latest"] | str | Path = "stable",
+    load: str | Path = None,
+):
     """Launch a new Ansys Zemax OpticStudio instance from the local machine.
 
     This function will first establish a connection to the ZOS-API, loading the relevant
@@ -48,11 +56,7 @@ def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str 
     :func:`.link_zos` function instead.
 
     If you have multiple OpticStudio versions installed, then you can use the argument
-    `azos_version` to specify which one to use. The argument `dll_path` can be used for
-    the same purpose, but requires specifying a manual path whereas `azos_version` just
-    needs the AZOS version number. If neither of these are given, then the version used
-    will be selected via the appropriate environment variables in the registry - so will
-    typically be the latest version to be installed on the local machine.
+    `version` to specify which one to use. See parameters section below for details.
 
     Use :func:`.close_zos`, after calling this, to close the application, the connection
     to the ZOS-API, and clean up the session cache. Alternatively, call this function in a
@@ -69,7 +73,7 @@ def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str 
 
     Parameters
     ----------
-    azos_version : str
+    version : Literal["stable", "latest"] | str | Path
         An optional override for the Ansys Zemax OpticStudio version to use. The Program
         Files directory will be searched for a corresponding directory with the specified
         version number.
@@ -78,21 +82,17 @@ def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str 
         e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
         number), then the first OpticStudio version which matches the major version number
         will be selected. One may also include optional alpha / beta specifiers via
-        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``.
+        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``. The special strings "stable" and
+        "latest" can be used instead of an explicit version number, resulting in the most
+        recent release version (stable) or most recent version including pre-release candidates
+        (latest), respectively.
 
-        This argument cannot be specified alongside `dll_path` - either one or the other, or
-        neither, must be given.
+        Alternatively, a path or path-like string can be specified here in which case the
+        given path will be used to attempt to load the necessary DLLs. This should typically
+        only need to be used when you have OpticStudio version(s) installed in non-standard
+        locations (i.e., not in the Program Files directory).
 
-        Default: None
-
-    dll_path : str | Path
-        An optional override path to use for loading the necessary API DLLs. If not
-        given then these DLLs will be loaded from the users' Zemax Data root directory.
-
-        This argument cannot be specified alongside `azos_version` - either one or the other, or
-        neither, must be given.
-
-        Default: None
+        Default: "stable", such that the most recent release version of OpticStudio is used.
 
     load : str | Path
         An optional path to a lens file (``.zmx``) to load immediately after opening the
@@ -120,16 +120,7 @@ def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str 
             "attempting to launch another."
         )
 
-    if azos_version and dll_path:
-        raise ValueError(
-            "Both 'azos_version' and 'dll_path' were given - only one, or neither, "
-            "of these may be specified."
-        )
-
-    if azos_version:
-        dll_path = _determine_path_from_azos_version(azos_version)
-
-    zos = _SESSION.open(is_standalone=True, dll_path=dll_path)
+    zos = _SESSION.open(dll_path=_determine_path_from_azos_version(version), is_standalone=True)
     if load:
         _handle_load_file(zos, load)
 
@@ -137,8 +128,7 @@ def launch_zos(azos_version: str = None, dll_path: str | Path = None, load: str 
 
 
 def link_zos(
-    azos_version: str = None,
-    dll_path: str | Path = None,
+    version: Literal["stable", "latest"] | str | Path = "stable",
     load: str | Path = None,
     instance_id: int = None,
 ):
@@ -150,11 +140,7 @@ def link_zos(
     :func:`.launch_zos` function instead.
 
     If you have multiple OpticStudio versions installed, then you can use the argument
-    `azos_version` to specify which one to use. The argument `dll_path` can be used for
-    the same purpose, but requires specifying a manual path whereas `azos_version` just
-    needs the AZOS version number. If neither of these are given, then the version used
-    will be selected via the appropriate environment variables in the registry - so will
-    typically be the latest version to be installed on the local machine.
+    `version` to specify which one to use. See parameters section below for details.
 
     Use :func:`.close_zos`, after calling this to close the connection to the ZOS-API, and
     clean up the session cache. Alternatively, call this function in a context-managed scope
@@ -172,7 +158,7 @@ def link_zos(
 
     Parameters
     ----------
-    azos_version : str
+    version : Literal["stable", "latest"] | str | Path
         An optional override for the Ansys Zemax OpticStudio version to use. The Program
         Files directory will be searched for a corresponding directory with the specified
         version number.
@@ -181,21 +167,17 @@ def link_zos(
         e.g. 2025, is also accepted. If `n` and `m` are omitted (the patch / service pack
         number), then the first OpticStudio version which matches the major version number
         will be selected. One may also include optional alpha / beta specifiers via
-        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``.
+        ``"<YY>R<v>.<nm> <ALPHA|BETA> <YYYY>-<MM>-<DD>"``. The special strings "stable" and
+        "latest" can be used instead of an explicit version number, resulting in the most
+        recent release version (stable) or most recent version including pre-release candidates
+        (latest), respectively.
 
-        This argument cannot be specified alongside `dll_path` - either one or the other, or
-        neither, must be given.
+        Alternatively, a path or path-like string can be specified here in which case the
+        given path will be used to attempt to load the necessary DLLs. This should typically
+        only need to be used when you have OpticStudio version(s) installed in non-standard
+        locations (i.e., not in the Program Files directory).
 
-        Default: None
-
-    dll_path : str | Path
-        An optional override path to use for loading the necessary API DLLs. If not
-        given then these DLLs will be loaded from the users' Zemax Data root directory.
-
-        This argument cannot be specified alongside `azos_version` - either one or the other, or
-        neither, must be given.
-
-        Default: None
+        Default: "stable", such that the most recent release version of OpticStudio is used.
 
     load : str | Path
         An optional path to a lens file (``.zmx``) to load immediately after connecting to the
@@ -228,16 +210,11 @@ def link_zos(
             "attempting to launch another."
         )
 
-    if azos_version and dll_path:
-        raise ValueError(
-            "Both 'azos_version' and 'dll_path' were given - only one, or neither, "
-            "of these may be specified."
-        )
-
-    if azos_version:
-        dll_path = _determine_path_from_azos_version(azos_version)
-
-    zos = _SESSION.open(is_standalone=False, dll_path=dll_path, instance_id=instance_id)
+    zos = _SESSION.open(
+        dll_path=_determine_path_from_azos_version(version),
+        is_standalone=False,
+        instance_id=instance_id,
+    )
     if load:
         _handle_load_file(zos, load)
 
@@ -258,25 +235,77 @@ def close_zos():
         _SESSION.close()
 
 
-def _determine_path_from_azos_version(azos_version: str):
-    pattern = re.compile(r"(\d+)\s?R(\d+)(\.\d{2})?\s?((?:ALPHA|BETA) \d{4}-\d{2}-\d{2})?")
-    if av_match := pattern.match(azos_version):
-        av_year = av_match.group(1)
-        if len(av_year) == 2:
-            av_year = "20" + av_year
-        av_major = av_match.group(2)
-        av_patch = av_match.group(3)
-        av_cand = av_match.group(4)
-    else:
-        raise ValueError(f"Invalid 'azos_version' argument: {azos_version}")
+def _determine_path_from_azos_version(azos_version: str | Path):
+    if is_path_like(azos_version):
+        azos_version = Path(azos_version)
+        if not azos_version.is_dir():
+            raise ValueError(f"The specified version path '{azos_version}' does not exist!")
+
+        return azos_version
+
+    pattern = re.compile(r"(\d+)\s?r(\d+)(\.\d{2})?\s?((?:alpha|beta) \d{4}-\d{2}-\d{2})?")
+
+    version = str(azos_version).casefold()
+    match version:
+        case "stable" | "latest":
+            pass
+        case _:
+            if av_match := pattern.match(version):
+                logger.debug("Attempting to find version matching: %s", av_match.group())
+                av_year = av_match.group(1)
+                if len(av_year) == 2:
+                    av_year = "20" + av_year
+                av_major = av_match.group(2)
+                av_patch = av_match.group(3)
+                av_cand = av_match.group(4)
+            else:
+                raise ValueError(f"Invalid version argument: '{azos_version}'")
+
+    def _match_sort_key(x: tuple[Path, re.Match[str]]):
+        """Sort key function for matched AZOS versions in descending order of version number."""
+        _, m = x
+        year = int(m.group(1))
+        major = int(m.group(2))
+        patch = int(m.group(3).split(".")[1])
+        if rc := m.group(4):
+            _, date = rc.split()
+            yyyy, mm, dd = date.split("-")
+            yyyy = int(yyyy)
+            mm = int(mm)
+            dd = int(dd)
+        else:
+            yyyy = mm = dd = 0
+
+        return (-year, -major, -patch, -yyyy, -mm, -dd)
 
     if program_files := os.environ.get("ProgramFiles"):
+        program_files = Path(program_files)
         dll_path = None
-        matches: list[str] = []
-        for subdir in Path(program_files).iterdir():
-            if subdir.is_dir() and subdir.name.casefold().startswith("ansys zemax opticstudio"):
-                if sd_match := pattern.search(subdir.name):
-                    matches.append(sd_match.group())
+        matches: list[tuple[Path, re.Match[str]]] = []
+        for subdir in program_files.iterdir():
+            name = subdir.name.casefold()
+            if subdir.is_dir() and name.startswith("ansys zemax opticstudio"):
+                if sd_match := pattern.search(name):
+                    matches.append((subdir, sd_match))
+
+        logger.debug(
+            "Detected versions: %s; installed in '%s'",
+            ", ".join((m.group().upper() for _, m in matches)),
+            program_files,
+        )
+
+        match version:
+            case "stable":
+                if smatches := sorted(
+                    ((p, m) for (p, m) in matches if m.group(4) is None),
+                    key=_match_sort_key,
+                ):
+                    dll_path = smatches[0][0]
+            case "latest":
+                if smatches := sorted(matches, key=_match_sort_key):
+                    dll_path = smatches[0][0]
+            case _:
+                for subdir, sd_match in matches:
                     sd_year = sd_match.group(1)
                     sd_major = sd_match.group(2)
                     sd_patch = sd_match.group(3)
@@ -291,18 +320,26 @@ def _determine_path_from_azos_version(azos_version: str):
 
         if not dll_path:
             if matches:
-                msg = "The following installed versions were detected: " + ", ".join(matches)
+                msg = "The following installed versions were detected: " + ", ".join(
+                    (m.group().upper() for _, m in matches)
+                )
             else:
                 msg = (
                     "There are no versions in the Program Files directory. Try specifying a "
-                    "manual 'dll_path' argument instead of 'azos_version' if you have OpticStudio "
-                    "versions installed in a non-standard location."
+                    "manual path as the version argument if you have OpticStudio version(s) "
+                    "installed in a non-standard location."
                 )
             raise ValueError(f"Could not locate Ansys Zemax OpticStudio {azos_version}. " + msg)
+        else:
+            logger.debug(
+                "Determined DLL path '%s' for requested version: '%s'",
+                dll_path,
+                version,
+            )
     else:
         raise RuntimeError(
-            "Could not locate Program Files directory! Try specifying a manual 'dll_path' "
-            "instead of 'azos_version' if you need to use a specific OpticStudio version."
+            "Could not locate Program Files directory! Try specifying a manual path to an "
+            "OpticStudio install location via the version arg given to launch_zos or link_zos."
         )
 
     return dll_path

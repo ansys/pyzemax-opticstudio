@@ -3,6 +3,7 @@
 from collections.abc import Callable
 import logging
 import os
+from pathlib import Path
 import time
 from typing import IO, Any, Literal, Optional
 
@@ -124,6 +125,26 @@ def is_iterable(obj):
         return False
     else:
         return not isinstance(obj, str)
+
+
+def is_path_like(s: str) -> bool:
+    """Check if the input string has a path component.
+
+    Parameters
+    ---------
+    s : str
+        An input string to check for path-like format.
+
+    Returns
+    -------
+    flag : bool
+        True if `s` has a path component, False otherwise.
+    """
+    try:
+        path = Path(s)
+        return bool(path.root) or str(path.parent) != "."
+    except Exception:
+        return False
 
 
 def has_path(file: str):

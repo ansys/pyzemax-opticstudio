@@ -74,6 +74,15 @@ def test_launch_with_auto_close(caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_launch_latest_version(caplog):
+    with pyzos.launch_zos(version="latest") as zos:
+        _check_default_connected(zos)
+
+    _check_disconnected(zos)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 @pytest.mark.parametrize(
     "sample",
     [
@@ -136,6 +145,11 @@ def test_close_twice_warns():
         pyzos.close_zos()
 
 
-def test_launch_nonexist_dllpath_raises():
-    with pytest.raises(FileNotFoundError):
-        pyzos.launch_zos(dll_path="non_existent")
+def test_launch_invalid_version_arg_raises():
+    with pytest.raises(ValueError, match="Invalid version"):
+        pyzos.launch_zos(version="badly formed")
+
+
+def test_launch_nonexistent_path_raises():
+    with pytest.raises(ValueError, match="version path.*does not exist"):
+        pyzos.launch_zos(version="nonexist/path/to/azos_install")
