@@ -10,7 +10,7 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
 from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
-from ....utilities.plotting import auto_process_figure, make_scaled_colorbar
+from ....utilities.plotting import auto_process_figure, make_scaled_colorbar, replace_with_3d_ax
 from ....utilities.strings import make_flag_str
 from .generic import AnalysisOutput
 
@@ -279,7 +279,14 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
         return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
 
     @auto_process_figure()
-    def plot(self, fig=None, title: str | bool = True, show: bool = True, cmap: str = None):
+    def plot(
+        self,
+        fig=None,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+        cmap: str = None,
+    ):
         """Plot the FFT-PSF output results on a single figure.
 
         .. note ::
@@ -289,11 +296,17 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
 
         Parameters
         ----------
+        plot_type : Literal["image", "surface", "contour", "contourf"]
+            Type of plot to display.
+
+            Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
         cmap : str | :class:`matplotlib.colors.Colormap`
             Name of a colormap, or a colormap object itself.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
+        import matplotlib.cm as cm
         import matplotlib.pyplot as plt
 
         if fig is None:
@@ -303,8 +316,31 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
                 raise TypeError()
             ax = fig.gca()
 
-        surf = ax.imshow(self.z.m, extent=self.extent.m, origin="lower", cmap=cmap)
-        make_scaled_colorbar(ax, surf, label=self.zlabel.replace("log", r"log$_{10}$"))
+        cmap = cm.get_cmap(cmap)
+        zlabel = self.zlabel.replace("log", r"log$_{10}$")
+        match plot_type:
+            case "image":
+                surf = ax.imshow(self.z.m, extent=self.extent.m, origin="lower", cmap=cmap)
+                make_scaled_colorbar(ax, surf, label=zlabel)
+            case "surface":
+                ax = replace_with_3d_ax(ax)
+
+                X, Y = self.mesh.m
+                surf = ax.plot_surface(X, Y, self.z.m, cmap=cmap)
+                ax.set_xlim(self.xmin.m, self.xmax.m)
+                ax.set_ylim(self.ymin.m, self.ymax.m)
+
+                ax.set_zlabel(zlabel)
+            case "contour" | "contourf":
+                X, Y = self.mesh.m
+                plot_func = ax.contour if plot_type == "contour" else ax.contourf
+                surf = plot_func(X, Y, self.z.m, extent=self.extent.m, origin="lower", cmap=cmap)
+                make_scaled_colorbar(ax, surf, label=zlabel)
+            case _:
+                raise ValueError(
+                    f"Unrecognized plot_type argument '{plot_type}', expected one "
+                    "of: 'image', 'surface', 'contour', 'contourf'."
+                )
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)

@@ -75,3 +75,16 @@ def make_scaled_colorbar(
     divider = make_axes_locatable(ax_)
     cax = divider.append_axes(position, size=size, pad=pad)
     return ax_.figure.colorbar(mappable, cax=cax, **kwargs)
+
+
+def replace_with_3d_ax(ax):
+    """Replace the given Axes object with a new one in 3D projection mode."""
+    from matplotlib.pyplot import Axes
+
+    ax_: Axes = ax
+    fig = ax_.figure
+
+    row, col, start, _ = ax_.get_subplotspec().get_geometry()
+    fig.delaxes(ax)
+
+    return fig.add_subplot(row, col, start + 1, projection="3d")
