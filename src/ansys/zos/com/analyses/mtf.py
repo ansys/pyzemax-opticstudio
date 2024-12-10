@@ -693,7 +693,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         use_pol: bool = None,
         max_freq: Quantity | float = None,
     ) -> ConfigSettingsView:
-        """Specify / retrieve values for the Geometric MTF analysis settings.
+        """Specify / retrieve values for the Huygens MTF analysis settings.
 
         Parameters
         ----------

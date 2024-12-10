@@ -23,7 +23,7 @@ from ..results.outputs.analyses.rms import (
 )
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
-from ..task import ConfigSettingsView
+from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
 from .analysis import Analysis
 
@@ -331,6 +331,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
     def remove_vign(self, value: bool):
         self.settings_view.remove_vign = value
 
+    @Task._add_output_to_solution
     def run(
         self,
         key: str = None,
@@ -736,6 +737,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
     def wave_density(self, value: _TY_WAVE_DENS):
         self.settings_view.wave_density = value
 
+    @Task._add_output_to_solution
     def run(
         self,
         key: str = None,
@@ -1134,6 +1136,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
     def max_defocus(self, value: Quantity | float | str):
         self.settings_view.max_defocus = value
 
+    @Task._add_output_to_solution
     def run(
         self,
         key: str = None,

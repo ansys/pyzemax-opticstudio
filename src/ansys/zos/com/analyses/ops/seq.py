@@ -9,7 +9,7 @@ from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ..mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
-from ..psf import FftPsfAnalysis
+from ..psf import FftPsfAnalysis, HuygensPsfAnalysis
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
 from ..rms import (
     _TY_FLD_DENS,
@@ -393,7 +393,7 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
-        psf_type: Literal["linear", "log", "phase", "real", "imag"] = "linear",
+        psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
         image_delta: Quantity | float = 0,
@@ -432,10 +432,10 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        psf_type : Literal["linear", "log", "phase", "real", "imag"]
+        psf_type : Literal["intensity", "phase", "real", "imag"]
             Type of data computed.
 
-            Default: "linear"
+            Default: "intensity"
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
@@ -477,6 +477,125 @@ class SeqAnalyses(Analyses):
                 image_delta=image_delta,
                 use_pol=use_pol,
                 normalize=normalize,
+            )
+
+    @staticmethod
+    def open_huygens_psf(opsys: SeqSystem = None) -> HuygensPsfAnalysis:
+        """Open a new Huygens PSF analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensPsfAnalysis`
+            The newly instantiated analysis object.
+        """
+        return HuygensPsfAnalysis(opsys)
+
+    @classmethod
+    def run_huygens_psf(
+        cls,
+        opsys: SeqSystem | str = None,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
+        image_sampling: _TY_PSF_SAMPLING = "128x128",
+        pupil_sampling: _TY_PSF_SAMPLING = "128x128",
+        rotation: Literal[0, 90, 180, 270] = 0,
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        normalize: bool = False,
+        use_centroid: bool = False,
+    ):
+        """Execute a new Huygens PSF analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        psf_type : Literal["intensity", "phase", "real", "imag"]
+            Type of data computed.
+
+            Default: "intensity"
+
+        image_sampling : str
+            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
+            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        normalize : bool
+            Whether peak intensity will be normalized to unity.
+
+            Default: False
+
+        use_centroid : bool
+            Whether to center on the geometric image centroid, or the chief ray.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.HuygensPsfOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_huygens_psf(opsys) as an:
+            return an.run(
+                field=field,
+                wave=wave,
+                psf_type=psf_type,
+                image_sampling=image_sampling,
+                pupil_sampling=pupil_sampling,
+                rotation=rotation,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                normalize=normalize,
+                use_centroid=use_centroid,
             )
 
     ##### RMS #####
@@ -1273,7 +1392,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
-        psf_type: Literal["linear", "log", "phase", "real", "imag"] = "linear",
+        psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
         image_delta: Quantity | float = 0,
@@ -1305,10 +1424,10 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        psf_type : Literal["linear", "log", "phase", "real", "imag"]
+        psf_type : Literal["intensity", "phase", "real", "imag"]
             Type of data computed.
 
-            Default: "linear"
+            Default: "intensity"
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
@@ -1350,6 +1469,106 @@ class SeqSystemAnalyses(SystemAnalyses):
             image_delta=image_delta,
             use_pol=use_pol,
             normalize=normalize,
+        )
+
+    def open_huygens_psf(self) -> HuygensPsfAnalysis:
+        """Open a new Huygens PSF analysis.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensPsfAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_huygens_psf(self.opsys)
+
+    def run_huygens_psf(
+        self,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
+        image_sampling: _TY_PSF_SAMPLING = "128x128",
+        pupil_sampling: _TY_PSF_SAMPLING = "128x128",
+        rotation: Literal[0, 90, 180, 270] = 0,
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        normalize: bool = False,
+        use_centroid: bool = False,
+    ):
+        """Execute a new Huygens PSF analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        psf_type : Literal["intensity", "phase", "real", "imag"]
+            Type of data computed.
+
+            Default: "intensity"
+
+        image_sampling : str
+            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
+            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        normalize : bool
+            Whether peak intensity will be normalized to unity.
+
+            Default: False
+
+        use_centroid : bool
+            Whether to center on the geometric image centroid, or the chief ray.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.HuygensPsfOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_huygens_psf(
+            self.opsys,
+            field=field,
+            wave=wave,
+            psf_type=psf_type,
+            image_sampling=image_sampling,
+            pupil_sampling=pupil_sampling,
+            rotation=rotation,
+            image_delta=image_delta,
+            use_pol=use_pol,
+            normalize=normalize,
+            use_centroid=use_centroid,
         )
 
     ##### RMS #####

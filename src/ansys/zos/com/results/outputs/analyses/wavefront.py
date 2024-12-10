@@ -271,6 +271,7 @@ Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
         title: str | bool = True,
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+        log: bool = False,
         cmap: str = None,
     ):
         """Plot the wavefront map output results on a single figure.
@@ -287,12 +288,18 @@ Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
 
+        log : bool,
+            Whether to use a log-scale on the z-axis.
+
+            Default: False
+
         cmap : str | :class:`matplotlib.colors.Colormap`
             Name of a colormap, or a colormap object itself.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
         import matplotlib.cm as cm
+        import matplotlib.colors as _colors
         import matplotlib.pyplot as plt
 
         if fig is None:
@@ -303,23 +310,29 @@ Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
             ax = fig.gca()
 
         cmap = cm.get_cmap(cmap)
+        norm = _colors.LogNorm() if log else None
+        extent = self.extent.m
         match plot_type:
             case "image":
-                surf = ax.imshow(self.z, extent=self.extent, origin="lower", cmap=cmap)
+                surf = ax.imshow(self.z, extent=extent, origin="lower", cmap=cmap, norm=norm)
                 make_scaled_colorbar(ax, surf, label=self.zlabel)
             case "surface":
                 ax = replace_with_3d_ax(ax)
 
                 X, Y = self.mesh
-                surf = ax.plot_surface(X, Y, self.z, cmap=cmap)
+                Z = np.log10(self.z) if log else self.z
+                surf = ax.plot_surface(X, Y, Z, cmap=cmap)
                 ax.set_xlim(self.xmin, self.xmax)
                 ax.set_ylim(self.ymin, self.ymax)
 
-                ax.set_zlabel(self.zlabel)
+                if log:
+                    ax.set_zlabel("log10 " + self.zlabel)
+                else:
+                    ax.set_zlabel(self.zlabel)
             case "contour" | "contourf":
                 X, Y = self.mesh
-                plot_func = ax.contour if plot_type == "contour" else ax.contourf
-                surf = plot_func(X, Y, self.z, extent=self.extent, origin="lower", cmap=cmap)
+                plotter = ax.contour if plot_type == "contour" else ax.contourf
+                surf = plotter(X, Y, self.z, extent=extent, origin="lower", cmap=cmap, norm=norm)
                 make_scaled_colorbar(ax, surf, label=self.zlabel)
             case _:
                 raise ValueError(
