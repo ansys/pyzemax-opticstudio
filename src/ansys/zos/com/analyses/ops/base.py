@@ -14,15 +14,17 @@ logger = logging.getLogger(__name__)
 class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
-    __specialized = (
-        AnalysisType.FftMtf,
-        AnalysisType.HuygensMtf,
-        AnalysisType.GeometricMtf,
-        AnalysisType.FftPsf,
-        AnalysisType.RMSField,
-        AnalysisType.WavefrontMap,
-        AnalysisType.NSCSurfaceSag,
-    )
+    __specialized = {
+        AnalysisType.FftMtf: "fft_mtf",
+        AnalysisType.HuygensMtf: "huygens_mtf",
+        AnalysisType.GeometricMtf: "geometric_mtf",
+        AnalysisType.FftPsf: "fft_psf",
+        AnalysisType.RMSField: "rms_field",
+        AnalysisType.RMSFocus: "rms_focus",
+        AnalysisType.RMSLambdaDiagram: "rms_wavelength",
+        AnalysisType.WavefrontMap: "wavefront_map",
+        AnalysisType.NSCSurfaceSag: "nsc_surface_sag",
+    }
 
     @classmethod
     def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None):
@@ -71,11 +73,13 @@ class Analyses:
             analysis_type = getattr(AnalysisType, analysis_type)
         if not isinstance(analysis_type, AnalysisType):
             raise TypeError("Expected analysis_type to be of type AnalysisType or str.")
-        if analysis_type in cls.__specialized:
+        if spec := cls.__specialized.get(analysis_type):
             logger.warning(
                 "A specialized Analysis class exists for %s analyses. Use the corresponding "
-                "open_ and run_ methods for this analysis for a much better experience.",
+                "open_%s and run_%s methods for this analysis for a much better experience.",
                 analysis_type.name,
+                spec,
+                spec,
             )
 
         return Analysis(analysis_type, opsys=opsys)

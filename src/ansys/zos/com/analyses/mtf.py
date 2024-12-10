@@ -52,9 +52,10 @@ def _convert_sampling(value, *_):
 
 
 def _validate_maxfreq(value, opsys, *_):
+    value = to_quantity(value, opsys.system_data.units.mtf_units).m
     if value < 0:
         raise ValueError("max_freq cannot be negative!")
-    return to_quantity(value, opsys.system_data.units.mtf_units).m
+    return value
 
 
 def _convert_maxfreq(value, opsys, *_):

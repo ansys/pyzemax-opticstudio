@@ -6,6 +6,7 @@ import math
 import numpy as np
 
 from .. import Output
+from .... import Unit
 from ....enums.analyses import AnalysisType
 from ....utilities.com import raise_if_disconnected
 from ....utilities.plotting import auto_process_figure
@@ -39,6 +40,26 @@ class AnalysisOutput(Output):
     def title(self) -> str:
         """Title of the analysis output, used for automated plotting."""
         return self.__base_descr
+
+    @property
+    def units_x(self) -> Unit:
+        """Units of the x data."""
+        return Unit("")
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the y data."""
+        return Unit("")
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return "x"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return "y"
 
     @property
     @raise_if_disconnected

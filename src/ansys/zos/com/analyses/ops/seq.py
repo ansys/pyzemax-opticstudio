@@ -11,7 +11,16 @@ from ..mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..psf import FftPsfAnalysis
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
-from ..rms import _TY_FLD_DENS, _TY_RAY_DENS_GQ, _TY_RAY_DENS_RA, RmsFieldAnalysis
+from ..rms import (
+    _TY_FLD_DENS,
+    _TY_FOCUS_DENS,
+    _TY_RAY_DENS_GQ,
+    _TY_RAY_DENS_RA,
+    _TY_WAVE_DENS,
+    RmsFieldAnalysis,
+    RmsFocusAnalysis,
+    RmsWavelengthAnalysis,
+)
 from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
 from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
@@ -20,6 +29,8 @@ from .base import Analyses, SystemAnalyses
 
 class SeqAnalyses(Analyses):
     """An interface through which to open and run sequential mode analyses on any open system."""
+
+    ##### MTF #####
 
     @staticmethod
     def open_fft_mtf(opsys: SeqSystem = None) -> FftMtfAnalysis:
@@ -353,6 +364,8 @@ class SeqAnalyses(Analyses):
                 max_freq=max_freq,
             )
 
+    ##### PSF #####
+
     @staticmethod
     def open_fft_psf(opsys: SeqSystem = None) -> FftPsfAnalysis:
         """Open a new FFT-PSF analysis.
@@ -465,6 +478,8 @@ class SeqAnalyses(Analyses):
                 use_pol=use_pol,
                 normalize=normalize,
             )
+
+    ##### RMS #####
 
     @staticmethod
     def open_rms_field(opsys: SeqSystem = None) -> RmsFieldAnalysis:
@@ -595,6 +610,253 @@ class SeqAnalyses(Analyses):
                 use_pol=use_pol,
                 remove_vign=remove_vign,
             )
+
+    @staticmethod
+    def open_rms_focus(opsys: SeqSystem = None) -> RmsFocusAnalysis:
+        """Open a new RMS vs Focus analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFocusAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RmsFocusAnalysis(opsys)
+
+    @classmethod
+    def run_rms_focus(
+        cls,
+        opsys: SeqSystem | str = None,
+        wave: Wavelength | int | str = "all",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        focus_density: _TY_FOCUS_DENS = 15,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        min_defocus: Quantity | float | str = -0.01,
+        max_defocus: Quantity | float | str = 0.01,
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+    ):
+        """Execute a new RMS vs Focus analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that polychromatic calculations are performed.
+
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        focus_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
+            maximum defocus.
+
+            Default: 15
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad"
+
+        min_defocus : :class:`pint.Quantity` | float | str
+            Minimum value by which to defocus.
+
+            Default: -0.01 in :attr:`.OpticalSystem.lens_units`.
+
+        max_defocus : :class:`pint.Quantity` | float | str
+            Maximum value by which to defocus.
+
+            Default: +0.01 in :attr:`.OpticalSystem.lens_units`.
+
+        show_diff_lim : bool
+            Whether to also compute the diffraction-limited response.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RmsFocusOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_rms_focus(opsys) as an:
+            return an.run(
+                wave=wave,
+                data_type=data_type,
+                focus_density=focus_density,
+                ray_density=ray_density,
+                refer_to=refer_to,
+                method=method,
+                min_defocus=min_defocus,
+                max_defocus=max_defocus,
+                show_diff_lim=show_diff_lim,
+                use_pol=use_pol,
+            )
+
+    @staticmethod
+    def open_rms_wavelength(opsys: SeqSystem = None) -> RmsWavelengthAnalysis:
+        """Open a new RMS vs Wavelength analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RmsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RmsWavelengthAnalysis(opsys)
+
+    @classmethod
+    def run_rms_wavelength(
+        cls,
+        opsys: SeqSystem | str = None,
+        field: Field | int | str = "all",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        wave_density: _TY_WAVE_DENS = 75,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+    ):
+        """Execute a new RMS vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        wave_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
+            maximum defined system wavelengths (see :attr:`.SystemWavelengths.minimum` and
+            :attr:`.SystemWavelengths.maximum`).
+
+            Default: 75
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad"
+
+        show_diff_lim : bool
+            Whether to also compute the diffraction-limited response.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RmsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_rms_wavelength(opsys) as an:
+            return an.run(
+                field=field,
+                data_type=data_type,
+                wave_density=wave_density,
+                ray_density=ray_density,
+                refer_to=refer_to,
+                method=method,
+                show_diff_lim=show_diff_lim,
+                use_pol=use_pol,
+            )
+
+    ##### Wavefront #####
 
     @staticmethod
     def open_wavefront_map(opsys: SeqSystem = None) -> WavefrontMapAnalysis:
@@ -732,6 +994,8 @@ class SeqSystemAnalyses(SystemAnalyses):
     def __init__(self, opsys: SeqSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    ##### MTF #####
 
     def open_fft_mtf(self) -> FftMtfAnalysis:
         """Open a new FFT-MTF analysis.
@@ -992,6 +1256,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             max_freq=max_freq,
         )
 
+    ##### PSF #####
+
     def open_fft_psf(self) -> FftPsfAnalysis:
         """Open a new FFT-PSF analysis.
 
@@ -1085,6 +1351,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             use_pol=use_pol,
             normalize=normalize,
         )
+
+    ##### RMS #####
 
     def open_rms_field(self) -> RmsFieldAnalysis:
         """Open a new RMS vs Field analysis.
@@ -1197,6 +1465,215 @@ class SeqSystemAnalyses(SystemAnalyses):
             remove_vign=remove_vign,
         )
 
+    def open_rms_focus(self) -> RmsFocusAnalysis:
+        """Open a new RMS vs Focus analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFocusAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_rms_focus(self.opsys)
+
+    def run_rms_focus(
+        self,
+        wave: Wavelength | int | str = "all",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        focus_density: _TY_FOCUS_DENS = 15,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        min_defocus: Quantity | float | str = -0.01,
+        max_defocus: Quantity | float | str = 0.01,
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+    ):
+        """Execute a new RMS vs Focus analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that polychromatic calculations are performed.
+
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        focus_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
+            maximum defocus.
+
+            Default: 15
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad"
+
+        min_defocus : :class:`pint.Quantity` | float | str
+            Minimum value by which to defocus.
+
+            Default: -0.01 in :attr:`.OpticalSystem.lens_units`.
+
+        max_defocus : :class:`pint.Quantity` | float | str
+            Maximum value by which to defocus.
+
+            Default: +0.01 in :attr:`.OpticalSystem.lens_units`.
+
+        show_diff_lim : bool
+            Whether to also compute the diffraction-limited response.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RmsFocusOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_rms_focus(
+            self.opsys,
+            wave=wave,
+            data_type=data_type,
+            focus_density=focus_density,
+            ray_density=ray_density,
+            refer_to=refer_to,
+            method=method,
+            min_defocus=min_defocus,
+            max_defocus=max_defocus,
+            show_diff_lim=show_diff_lim,
+            use_pol=use_pol,
+        )
+
+    def open_rms_wavelength(self) -> RmsWavelengthAnalysis:
+        """Open a new RMS vs Wavelength analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RmsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_rms_wavelength(self.opsys)
+
+    def run_rms_wavelength(
+        self,
+        field: Field | int | str = "all",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        wave_density: _TY_WAVE_DENS = 75,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+    ):
+        """Execute a new RMS vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        wave_density : int
+            An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
+            maximum defined system wavelengths (see :attr:`.SystemWavelengths.minimum` and
+            :attr:`.SystemWavelengths.maximum`).
+
+            Default: 75
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        refer_to : Literal["chief", "centroid"]
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : Literal["gauss_quad", "rect_array"]
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad"
+
+        show_diff_lim : bool
+            Whether to also compute the diffraction-limited response.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RmsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_rms_wavelength(
+            self.opsys,
+            field=field,
+            data_type=data_type,
+            wave_density=wave_density,
+            ray_density=ray_density,
+            refer_to=refer_to,
+            method=method,
+            show_diff_lim=show_diff_lim,
+            use_pol=use_pol,
+        )
+
+    ##### Wavefront #####
+
     def open_wavefront_map(self) -> WavefrontMapAnalysis:
         """Open a new Wavefront Map analysis.
 
@@ -1293,6 +1770,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_wavefront_map(
+            self.opsys,
             surf=surf,
             field=field,
             wave=wave,

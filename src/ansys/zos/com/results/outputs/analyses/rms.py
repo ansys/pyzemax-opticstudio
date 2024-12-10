@@ -7,6 +7,7 @@ import numpy as np
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
+from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
 from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure
@@ -15,24 +16,334 @@ from .generic import AnalysisOutput
 
 
 @dataclass(frozen=True)
-class _RmsFieldExecMetadata:
-    waves: tuple[Wavelength]
+class _BaseRmsExecMetadata:
     data_type: str
     refer_to: str
-    orientation: str
     includes_diff_lim: bool
     used_pol: bool
 
 
-class RmsFieldOutput(AnalysisOutput):
+class BaseRmsOutput(AnalysisOutput):
+    """Base class for RMS output analysis executions."""
+
+    def __init__(
+        self,
+        TheResults,
+        analysis_type: AnalysisType,
+        metadata: _BaseRmsExecMetadata,
+        key: str = None,
+        label: str = None,
+    ):
+        """Construct the output."""
+        super().__init__(TheResults, analysis_type, key, label)
+        self._metadata = metadata
+
+        assert len(self.TheResults.DataSeries) == 1
+        Series = self.TheResults.DataSeries[0]
+
+        self._x = np.array(Series.XData.Data)
+        num_points = self._x.size
+        assert Series.YData.Rows == num_points
+
+    @property
+    def title(self) -> str:
+        """Title of the RMS output."""
+        return f"""{self.description}
+Reference: {self._metadata.refer_to}
+Polarization: {make_flag_str(self._metadata.used_pol)}"""
+
+    @property
+    def has_diff_lim_data(self) -> bool:
+        """Whether the output holds RMS response data for the diffraction limited case."""
+        return self._metadata.includes_diff_lim
+
+    @property
+    def data_type(self) -> Literal["wavefront", "spot", "xspot", "yspot", "strehl"]:
+        """Type of response the output data correspond to."""
+        return self._metadata.data_type
+
+    @property
+    def x(self):
+        """The field values."""
+        return Quantity(self._x.copy(), self.units_x)
+
+    @property
+    def ylabel(self):
+        """Label for the y-axis."""
+        if self.data_type == "wavefront":
+            units = " [Waves]"
+        elif self.data_type == "strehl":
+            units = ""
+        else:
+            units = f" [{self.units_y:~P}]"
+        return f"RMS {self.data_type.capitalize()}" + units
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the y (RMS) data."""
+        match self.data_type:
+            case "wavefront" | "strehl":
+                return Unit("")  # dimensionless
+            case "spot" | "xspot" | "yspot":
+                return Unit("um")
+
+    def make_spline(self, key: str, **kwargs):
+        """Construct an interpolating B-spline for the results corresponding to `key`.
+
+        Parameters
+        ----------
+        key : | str
+            Name of a data entry.
+
+        kwargs : Keyword Arguments
+            Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+        Returns
+        -------
+        bspline : :class:`scipy.interpolate.BSpline`
+            A BSpline object constructed from the specified data.
+        """
+        try:
+            from scipy.interpolate import BSpline, make_interp_spline
+        except ImportError:
+            raise RuntimeError(_REQUIRES_SCIPY_MSG)
+
+        spl: BSpline = make_interp_spline(self._x, self[key].m, **kwargs)
+        return spl
+
+
+@dataclass(frozen=True)
+class _BaseRmsWithFieldKeyExecMetadata(_BaseRmsExecMetadata):
+    fields: tuple[Field]
+
+
+class BaseRmsFieldKeyOutput(BaseRmsOutput):
+    """Base class for RMS output analysis executions with data series by fields."""
+
+    def __init__(
+        self,
+        TheResults,
+        analysis_type: AnalysisType,
+        metadata: _BaseRmsWithFieldKeyExecMetadata,
+        key: str = None,
+        label: str = None,
+    ):
+        """Construct the output."""
+        super().__init__(TheResults, analysis_type, metadata, key, label)
+        self._metadata: _BaseRmsWithFieldKeyExecMetadata = self._metadata
+        has_diff_lim = self._metadata.includes_diff_lim
+
+        self._field_names = tuple(field.name for field in self._metadata.fields)
+
+        dtypes = []
+        self._labels = []
+        own_label = f" [{self.label}]" if self.label else ""
+        for field in self._metadata.fields:
+            dtypes.append((field.name, float))
+            self._labels.append(
+                f"{field.name}: $(x, y)$ = ({field.x:.3f~P}, {field.y:.3f~P})" + own_label
+            )
+        if has_diff_lim:
+            dtypes.append(("diff_lim", float))
+            self._labels.append("Diff. Lim." + own_label)
+        dtypes = np.dtype(dtypes)
+
+        Series = self.TheResults.DataSeries[0]
+
+        assert Series.YData.Cols == len(self._metadata.fields) + int(has_diff_lim)
+        self._y = np.zeros(self._x.size, dtype=dtypes)
+
+        ydata = np.array(Series.YData.Data)
+        for i, field_name in enumerate(dtypes.names):
+            self._y[field_name][:] = ydata[:, i]
+
+    def __getitem__(self, key: Field | str):
+        """Get RMS data array by field object or identifying name."""
+        if not isinstance(key, (Field, str)):
+            raise TypeError("Expected key to be a Field object or a string.")
+
+        y = self.y
+
+        if isinstance(key, Field):
+            return y[key.name]
+
+        if key in y.dtype.names:
+            return y[key]
+
+        if key.casefold() == "diff_lim":
+            if not self.has_diff_lim_data:
+                raise ValueError(
+                    "This RMS vs. Wavelength output does not contain diffraction limited data."
+                )
+
+            return y["diff_lim"]
+
+        raise ValueError(f"Invalid key string: {key}")
+
+    @property
+    def keys(self) -> tuple[str]:
+        """The keys identifying each column of the underlying structured array of results."""
+        return self._y.dtype.names
+
+    @property
+    def y(self):
+        """The RMS data values as a structured :class:`numpy.ndarray`."""
+        return Quantity(self._y.copy(), self.units_y)
+
+    def get(self, key: Field | str):
+        """Retrieve the RMS data for a given field, or other identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Field` | str
+            This can be: a field object or the name of a field, or "diff_lim"
+            for diffraction limited data (if held).
+
+        Returns
+        -------
+        out : :class:`numpy.ndarray` | None
+            The array(s) containing the relevant data, as outlined above. If the output does
+            not hold data corresponding to `key`, then `None` will be returned instead.
+        """
+        try:
+            return self[key]
+        except ValueError:
+            return None
+
+    def has_field_data(self, field: Field | str) -> bool:
+        """Check whether the output holds RMS data for the specified field / field-name.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | str
+            The field object, or name of the field, to query this object for.
+
+        Returns
+        -------
+        flag : bool
+            True if the output holds data for the given field, False otherwise.
+        """
+        if isinstance(field, Field):
+            field = field.name
+
+        return any(fname == field for fname in self._field_names)
+
+    def _ipython_key_completions_(self):
+        maybe_dl = ("diff_lim",) if self.has_diff_lim_data else ()
+        return self._y.dtype.names + maybe_dl
+
+    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
+        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+        import matplotlib.pyplot as plt
+
+        if not isinstance(fig, plt.Figure):
+            raise TypeError()
+
+        ax = fig.gca()
+
+        for field_name, color in zip(self._y.dtype.names, colors):
+            ax.plot(self._x, self._y[field_name], color=color)
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+
+        ax.grid(which="both", axis="both", alpha=0.5)
+
+    @auto_process_figure()
+    def plot(
+        self,
+        fig=None,
+        title: str | bool = True,
+        show: bool = True,
+        cmap: str = None,
+        tight_autoscale: bool = True,
+        grid_alpha=0.5,
+    ):
+        """Plot the RMS output results on a single figure.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
+
+        Parameters
+        ----------
+        cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        grid_alpha : float
+            Alpha value for the grid lines. Zero means fully transparent (no grid), and unity
+            is fully opaque.
+
+            Default: 0.5
+        """
+        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
+
+        if fig is None:
+            fig, ax = plt.subplots()
+        else:
+            if not isinstance(fig, plt.Figure):
+                raise TypeError()
+            ax = fig.gca()
+
+        cmap = cm.get_cmap(cmap, len(self._y.dtype.names) - int(self.has_diff_lim_data))
+        colors = [cmap(i) for i in range(cmap.N)]
+        if self.has_diff_lim_data:
+            colors.append("gray")
+
+        for field_name, label, color in zip(self._y.dtype.names, self._labels, colors):
+            if field_name == "diff_lim":
+                ls = "--"
+            else:
+                ls = "-"
+            ax.plot(self._x, self._y[field_name], color=color, label=label, ls=ls)
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+        ax.legend()
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
+
+        ax.grid(which="both", axis="both", alpha=grid_alpha)
+        ax.autoscale(enable=True, tight=tight_autoscale)
+
+        return fig, ax
+
+
+##### RMS vs Field #####
+
+
+@dataclass(frozen=True)
+class _RmsFieldExecMetadata(_BaseRmsExecMetadata):
+    waves: tuple[Wavelength]
+    orientation: str
+
+
+class RmsFieldOutput(BaseRmsOutput):
     """Analysis results class for RMS vs Field analysis executions."""
 
     def __init__(
         self, TheResults, metadata: _RmsFieldExecMetadata, key: str = None, label: str = None
     ):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type=AnalysisType.RMSField, key=key, label=label)
-        self.__metadata = metadata
+        super().__init__(
+            TheResults, analysis_type=AnalysisType.RMSField, metadata=metadata, key=key, label=label
+        )
+        self._metadata: _RmsFieldExecMetadata = self._metadata
+        nwaves = len(self._metadata.waves)
+        has_diff_lim = self._metadata.includes_diff_lim
         self.__prim_wave_name = ""
 
         dtypes = []
@@ -41,26 +352,20 @@ class RmsFieldOutput(AnalysisOutput):
         if self.has_poly_data:
             dtypes.append(("poly", float))
             self._labels.append("Polychromatic" + own_label)
-        for wave in self.__metadata.waves:
-            dtypes.append((f"{wave.name}", float))
+        for wave in self._metadata.waves:
+            dtypes.append((wave.name, float))
             self._labels.append(f"{wave.name}: {wave.value:~P}" + own_label)
             if wave.is_primary:
                 self.__prim_wave_name = wave.name
-        if self.__metadata.includes_diff_lim:
+        if has_diff_lim:
             dtypes.append(("diff_lim", float))
             self._labels.append("Diff. Lim." + own_label)
         dtypes = np.dtype(dtypes)
 
-        assert len(self.TheResults.DataSeries) == 1
         Series = self.TheResults.DataSeries[0]
 
-        self.__x = np.array(Series.XData.Data)
-        num_points = self.__x.size
-        assert Series.YData.Rows == num_points
-        assert Series.YData.Cols == len(self.__metadata.waves) + int(self.has_diff_lim_data) + int(
-            self.has_poly_data
-        )
-        self.__y = np.zeros(num_points, dtype=dtypes)
+        assert Series.YData.Cols == nwaves + int(has_diff_lim) + int(self.has_poly_data)
+        self.__y = np.zeros(self._x.size, dtype=dtypes)
 
         ydata = np.array(Series.YData.Data)
         for i, wave_name in enumerate(dtypes.names):
@@ -74,7 +379,7 @@ class RmsFieldOutput(AnalysisOutput):
         y = self.y
 
         if isinstance(key, Wavelength):
-            return y[f"{key.name}"]
+            return y[key.name]
 
         if key in y.dtype.names:
             return y[key]
@@ -107,35 +412,17 @@ class RmsFieldOutput(AnalysisOutput):
     @property
     def title(self) -> str:
         """Title of the RMS vs Field output."""
-        return f"""{self.description}
-Orientation: {self.__metadata.orientation}
-Reference: {self.__metadata.refer_to}
-Polarization: {make_flag_str(self.__metadata.used_pol)}"""
-
-    @property
-    def has_diff_lim_data(self) -> bool:
-        """Whether the output holds RMS response data for the diffraction limited case."""
-        return self.__metadata.includes_diff_lim
+        return super().title + f"\nOrientation: {self._metadata.orientation}"
 
     @property
     def has_poly_data(self) -> bool:
         """Whether the output holds RMS response data for the polychromatic case."""
-        return len(self.__metadata.waves) > 1
-
-    @property
-    def data_type(self) -> Literal["wavefront", "spot", "xspot", "yspot", "strehl"]:
-        """Type of response the output data correspond to."""
-        return self.__metadata.data_type
-
-    @property
-    def x(self):
-        """The field values."""
-        return Quantity(self.__x.copy(), self.units_x)
+        return len(self._metadata.waves) > 1
 
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        return f"{self.__metadata.orientation.upper()} Field [{self.units_x:~P}]"
+        return f"{self._metadata.orientation.upper()} Field [{self.units_x:~P}]"
 
     @property
     def y(self):
@@ -143,29 +430,9 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
         return Quantity(self.__y.copy(), self.units_y)
 
     @property
-    def ylabel(self):
-        """Label for the y-axis."""
-        if self.data_type == "wavefront":
-            units = " [Waves]"
-        elif self.data_type == "strehl":
-            units = ""
-        else:
-            units = f" [{self.units_y:~P}]"
-        return f"RMS {self.data_type.capitalize()}" + units
-
-    @property
     def units_x(self) -> Unit:
         """Units of the x (field) data."""
         return Unit("degrees")
-
-    @property
-    def units_y(self) -> Unit:
-        """Units of the y (RMS) data."""
-        match self.data_type:
-            case "wavefront" | "strehl":
-                return Unit("")  # dimensionless
-            case "spot" | "xspot" | "yspot":
-                return Unit("um")
 
     def _ipython_key_completions_(self):
         maybe_dl = ("diff_lim",) if self.has_diff_lim_data else ()
@@ -184,7 +451,7 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
         default_lw = plt.rcParams["lines.linewidth"]
         for wave_name, color in zip(self.__y.dtype.names, colors):
             lw = 2 * default_lw if wave_name == "poly" else default_lw
-            ax.plot(self.__x, self.__y[wave_name], color=color, lw=lw)
+            ax.plot(self._x, self.__y[wave_name], color=color, lw=lw)
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
@@ -296,13 +563,7 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
 
                 fig.set_size_inches(1.5 * fig.get_size_inches())
         """
-        try:
-            from scipy.interpolate import BSpline, make_interp_spline
-        except ImportError:
-            raise RuntimeError(_REQUIRES_SCIPY_MSG)
-
-        spl: BSpline = make_interp_spline(self.__x, self[key].m, **kwargs)
-        return spl
+        return super().make_spline(key, **kwargs)
 
     @auto_process_figure()
     def plot(
@@ -369,7 +630,7 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
                 ls = "-."
             else:
                 ls = "-"
-            ax.plot(self.__x, self.__y[wave_name], color=color, label=label, lw=lw, ls=ls)
+            ax.plot(self._x, self.__y[wave_name], color=color, label=label, lw=lw, ls=ls)
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
@@ -384,3 +645,94 @@ Polarization: {make_flag_str(self.__metadata.used_pol)}"""
         ax.autoscale(enable=True, tight=tight_autoscale)
 
         return fig, ax
+
+
+##### RMS vs Wavelength #####
+
+
+@dataclass(frozen=True)
+class _RmsWaveExecMetadata(_BaseRmsWithFieldKeyExecMetadata):
+    pass
+
+
+class RmsWavelengthOutput(BaseRmsFieldKeyOutput):
+    """Analysis results class for RMS vs Wavelength analysis executions."""
+
+    def __init__(
+        self, TheResults, metadata: _RmsWaveExecMetadata, key: str = None, label: str = None
+    ):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.RMSLambdaDiagram,
+            metadata=metadata,
+            key=key,
+            label=label,
+        )
+        self._metadata: _RmsWaveExecMetadata = self._metadata
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this RMS vs Wavelength output represents."""
+        return f"RMS {self.data_type.capitalize()} versus Wavelength"
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return f"Wavelength [{self.units_x:~P}]"
+
+    @property
+    def units_x(self) -> Unit:
+        """Units of the x (wavelength) data."""
+        return Unit("um")
+
+
+##### RMS vs Focus #####
+
+
+@dataclass(frozen=True)
+class _RmsFocusExecMetadata(_BaseRmsWithFieldKeyExecMetadata):
+    waves: tuple[Wavelength]
+    defocus_units: Unit
+
+
+class RmsFocusOutput(BaseRmsFieldKeyOutput):
+    """Analysis results class for RMS vs Focus analysis executions."""
+
+    def __init__(
+        self, TheResults, metadata: _RmsFocusExecMetadata, key: str = None, label: str = None
+    ):
+        """Construct the output."""
+        super().__init__(
+            TheResults, analysis_type=AnalysisType.RMSFocus, metadata=metadata, key=key, label=label
+        )
+        self._metadata: _RmsFocusExecMetadata = self._metadata
+        self._wave_values = tuple(wave.value for wave in self._metadata.waves)
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this RMS vs Focus output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic RMS {self.data_type.capitalize()} versus Focus"
+
+    @property
+    def title(self) -> str:
+        """Title of the RMS vs Focus output."""
+        return (
+            super().title
+            + f"""\nWavelengths: {", ".join(f"{wave:.3f~P}" for wave in self._wave_values)}"""
+        )
+
+    @property
+    def is_polychromatic(self) -> bool:
+        """Whether the output represents polychromatic MTF data."""
+        return len(self._metadata.waves) > 1
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return f"Defocus [{self.units_x:~P}]"
+
+    @property
+    def units_x(self) -> Unit:
+        """Units of the x (defocus) data."""
+        return self._metadata.defocus_units

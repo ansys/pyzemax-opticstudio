@@ -1,4 +1,4 @@
-"""Test FFT-MTF analysis."""
+"""Test MTF analyses."""
 
 import logging
 
