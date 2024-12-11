@@ -1,6 +1,6 @@
-# PyZOS (ansys-zos-com)
+# PyZemax / `ansys-zemax-opticstudio`
 
-A prototype Python package wrapping the existing (COM-based) ZOS-API.
+A prototype Python package wrapping the existing (.NET based) ZOS-API.
 
 ## Installation
 
@@ -17,7 +17,7 @@ If you're not interested in the installation process details, then you can simpl
 .\quick_install.bat
 ```
 
-from the command line to automatically install PyZOS locally in editable mode. The result
+from the command line to automatically install PyZemax locally in editable mode. The result
 should be exactly the same as following the below steps. If you run into issues with this
 script, try repeating it with a command prompt launched as Administrator. If that still
 does not work, then report an issue here and try following the manual steps below in the
@@ -36,13 +36,13 @@ meantime.
 2. Clone this repository in the directory where you want your local copy to live. E.g., via SSH:
 
    ```bash
-   git clone git@github.com:ansys-internal/pyzos-com.git
+   git clone git@github.com:ansys-internal/pyzemax-opticstudio.git
    ```
 
    Then change directory to this:
 
    ```bash
-   cd pyzos-com
+   cd pyzemax-opticstudio
    ```
 
 3. (Optional) If you’d prefer that the virtual environment, which Poetry makes when installing this package, is
@@ -61,14 +61,14 @@ meantime.
     poetry install
     ```
 
-    This will use the `poetry.lock` file to first install all the dependencies of PyZOS in a new virtual
+    This will use the `poetry.lock` file to first install all the dependencies of PyZemax in a new virtual
     environment, then the package itself will be installed in editable mode (meaning if you make changes
     to your local source code, then these will automatically be used without needing to re-install the
     package).
 
     If you want to be able to run the tests, build the documentation, and contribute to the development
     then you will need to also install the packages defined in the optional `tests`, `doc`, `dev` groups,
-    respectively. Also, PyZOS has optional extra dependencies for expanded functionality (e.g. `scipy` for
+    respectively. Also, PyZemax has optional extra dependencies for expanded functionality (e.g. `scipy` for
     interpolation support). Here is how you can install all the packages required:
 
     ```bash
@@ -85,10 +85,10 @@ meantime.
     enter a Python environment and try:
 
     ```python
-    import ansys.zos.com as pyzos
+    import ansys.zemax.opticstudio as zmx
     ```
 
-    If this succeeds, then you should be ready to start using PyZOS!
+    If this succeeds, then you should be ready to start using PyZemax!
 
 ### How it would work for users
 
@@ -96,7 +96,7 @@ If this package is approved, and made available to end-users, then it will be ad
 simply run:
 
 ```bash
-pip install ansys-zos-com
+pip install ansys-zemax-opticstudio
 ```
 
 to install it. The process of building and uploading the package to PyPI will be automated via GitHub Actions (see
@@ -107,13 +107,13 @@ other PyAnsys packages for possible details that we could copy for this process)
 The following import alias is used for all examples shown here:
 
 ```python
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 ```
 
 After importing, you will typically want to call:
 
 ```python
-pyzos.configure()
+zmx.configure()
 ```
 
 to set-up some useful environment defaults. Currently this just sets up the logging to use
@@ -129,37 +129,37 @@ set up some other useful things like using a custom (PyAnsys) style-sheet for `m
 To launch ZOS in Standalone Application mode:
 
 ```python
-zos = pyzos.launch_zos() # Use default (latest installation) path for OpticStudio
-zos = pyzos.launch_zos(azos_version="24R2.02") # Or specify an OpticStudio version to use
+zos = zmx.launch_zos() # Use default (latest stable release) version for OpticStudio
+zos = zmx.launch_zos(version="24R2.02") # Or specify an OpticStudio version to use
 
 # We can close the application with
 zos.close()
 # or
-pyzos.close_zos()
+zmx.close_zos()
 # alternatively:
 
 # Launch ZOS within a managed block, automatically closing the application (and connection
 # to it) on exit from the context
-with pyzos.launch_zos() as zos:
+with zmx.launch_zos() as zos:
     # Do stuff with zos...
 ```
 
 ### In interactive mode
 
 Alternatively, you can connect to an OpticStudio instance which is already running (i.e.,
-Interactive Application mode) via the `pyzos.link_zos` function:
+Interactive Application mode) via the `zmx.link_zos` function:
 
 ```python
-zos = pyzos.link_zos()
-zos = pyzos.link_zos(azos_version="25R1") # Again, can specify a version override if needed
+zos = zmx.link_zos()
+zos = zmx.link_zos(version="25R1") # Again, can specify a version override if needed
 
 # And, as before, close the API connection (but not the application itself this time) with
 zos.close()
 # or
-pyzos.close_zos()
+zmx.close_zos()
 
 # Context-managed support for this also works:
-with pyzos.link_zos() as zos:
+with zmx.link_zos() as zos:
     # Do stuff with zos...
 ```
 </details>
@@ -184,7 +184,7 @@ You can also load a file immediately after launching:
 ```python
 # If the root of the path given to load arg is "Samples", then
 # the file will be loaded from <ZemaxData>/Samples
-with pyzos.launch_zos(load="Samples/Sequential/Objectives/Doublet.zmx") as zos:
+with zmx.launch_zos(load="Samples/Sequential/Objectives/Doublet.zmx") as zos:
     # Do stuff with zos...
 ```
 
@@ -232,7 +232,7 @@ style programming patterns when working with optical systems.
 ```python
 for surf in opsys: # Iterate over each surface in the system
     # and do something with the surface, e.g. flatten all Standard surfaces:
-    if surf.surf_type == pyzos.SurfaceType.Standard:
+    if surf.surf_type == zmx.SurfaceType.Standard:
         surf.flatten()
 
 # Native support for built-in functions which expects iterables is also implicitly enabled:
@@ -309,7 +309,7 @@ fl_r.value.to("cm")
 
 # To change the radius of this lens we could do:
 front_lens.radius = 10 # will be set to magnitude of 10 in system lens units
-front_lens.radius = pyzos.Quantity(10, "mm") # set to a Quantity, which will be auto-converted to system lens units
+front_lens.radius = zmx.Quantity(10, "mm") # set to a Quantity, which will be auto-converted to system lens units
 front_lens.radius = "0.5 in" # can also use a str, which is used to make a Quantity - again getting auto-converted
 ```
 
@@ -345,7 +345,7 @@ opsys.add_surface(data=front_lens_data)
 One can easily change the type of a surface with the `Surface.change_type` method. For example:
 
 ```python
-front_lens.change_type(pyzos.SurfaceType.EvenAspheric)
+front_lens.change_type(zmx.SurfaceType.EvenAspheric)
 
 # The first_lens object will now be of type EvenAsphere, so we can
 # use it as expected - e.g., get all the aspheric coefficients:
@@ -357,7 +357,7 @@ front_lens_terms = first_lens.coeffs # np.array of the parameters
 <summary>Running analyses</summary>
 
 See the notebook `examples/RunningAnalyses_DoubleGauss.ipynb` for a more complete picture of
-using the PyZOS analyses framework.
+using the PyZemax analyses framework.
 
 ### Using the tailored, analysis-specific APIs
 
@@ -413,7 +413,7 @@ and `.analyses.run` as a generic method, e.g.:
 
 ```python
 # Open a relative illumination analysis
-with zos.analyses.open(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
+with zos.analyses.open(zmx.AnalysisType.RelativeIllumination) as rel_im_an:
     # These settings will be used in any subsequent use of rel_im_an,
     # except for if they are overridden in a run call or otherwise
     rel_im_an.settings(RayDensity=25, FieldDensity=30)
@@ -427,7 +427,7 @@ with zos.analyses.open(pyzos.AnalysisType.RelativeIllumination) as rel_im_an:
 <details>
 <summary>Using type hints</summary>
 
-A sub-module, `pyzos.typing`, is provided for convenience when "declaring" variable types. This is
+A sub-module, `zmx.typing`, is provided for convenience when "declaring" variable types. This is
 never strictly necessary (because this is Python), but can be incredibly useful to improve auto-complete
 suggestions, enable better static analysis of your code, and provide more informative docstrings in
 real-time.
@@ -436,21 +436,21 @@ As an example, if you load a file and know that this is a non-sequential system 
 this via a type hint:
 
 ```python
-zos = pyzos.launch_zos(load="Samples/NSC_Data1.zmx")
-opsys: pyzos.typing.NscSystem = zos.primary_system
+zos = zmx.launch_zos(load="Samples/NSC_Data1.zmx")
+opsys: zmx.typing.NscSystem = zos.primary_system
 ```
 
 Now the variable `opsys` will be assumed to be of type `NscSystem` in the Python session, and so you
 will get auto-complete (such as via Intellisense if you are using vscode) suggestions based on this.
 
-This pattern is recommended whenever calling any function in PyZOS which returns a "base" class, or union
+This pattern is recommended whenever calling any function in PyZemax which returns a "base" class, or union
 of types, *and* you know a-priori what the returned object actually will be for your use-case. As another
 example, following on from above, we can use `opsys.find` to get the first `NscObject`-derived object in
 the system which is a source, then use a type-hint for `SourceEllipseObject` if we know that this source
 is a Source Ellipse:
 
 ```python
-source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
 ```
 </details>
 
@@ -526,7 +526,7 @@ Where possible, you should use the wrappers implemented in this package (once th
 to the underlying ZOS-API constructs is of course still possible.
 
 ```python
-zos = pyzos.launch_zos()
+zos = zmx.launch_zos()
 
 ZOSAPI = zos.ZOSAPI # the underlying ZOS-API namespace
 
@@ -535,12 +535,12 @@ TheSystem = zos.primary_system.TheSystem # the IOpticalSystem of the primary sys
 zos.primary_system.object_surface.TheLDERow # the ILDERow of the OBJECT surface
 ```
 
-In general, any property, attribute or method (of any object in PyZOS) which is in `PascalCase` formatting, and
+In general, any property, attribute or method (of any object in PyZemax) which is in `PascalCase` formatting, and
 is named in the style `The<Thing>`, refers to an object / namespace from the underlying ZOS-API. All other members
 will stick to the typical `snake_case` Pythonic formatting.
 
 *Note: please be aware that, if you are modifying the system using the underlying ZOS-API objects instead of using
-the recommended PyZOS wrappers, then you will probably end up breaking some of these high-level objects as they
+the recommended PyZemax wrappers, then you will probably end up breaking some of these high-level objects as they
 may end up in an invalid state due to checks and updates being bypassed.*
 </details>
 
@@ -557,8 +557,8 @@ environment created by Poetry. If you do not see this kernel as an option, then 
 poetry run python -m ipykernel install --user --name <kernel_name>
 ```
 
-with `<kernel_name>` replaced with any name you want; "pyzos-com" could be a good choice here for example. Then, when you
-reload the notebook, you should see the kernel corresponding to your PyZOS virtual environment.
+with `<kernel_name>` replaced with any name you want; "pyzemax" could be a good choice here for example. Then, when you
+reload the notebook, you should see the kernel corresponding to your PyZemax virtual environment.
 
 ## Running the test suite
 

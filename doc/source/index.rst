@@ -1,4 +1,4 @@
-.. pyzos documentation master file
+.. pyzemax documentation master file
 
 .. image:: _static/pyzos_logo_light.svg
    :align: center
@@ -11,10 +11,10 @@
 
 **Quick Links**:
 `Installation <using/installation.html>`_ |
-`Source Code <https://github.com/ansys-internal/pyzos-com>`_ |
-`Issue Tracker <https://github.com/ansys-internal/pyzos-com/issues>`_
+`Source Code <https://github.com/ansys-internal/pyzemax-opticstudio>`_ |
+`Issue Tracker <https://github.com/ansys-internal/pyzemax-opticstudio/issues>`_
 
-PyZOS is an open-source package wrapping the Ansys Zemax OpticStudio (AZOS) API (ZOS-API), enhancing
+PyZemax is an open-source package wrapping the Ansys Zemax OpticStudio (AZOS) API (ZOS-API), enhancing
 the API experience via more Pythonic workflows and interoperability with popular Python libraries.
 
 Key features:
@@ -36,7 +36,7 @@ Key features:
       :link: using/index
       :link-type: doc
 
-      Here is where you can learn how to use PyZOS. It contains an installation guide, tutorials
+      Here is where you can learn how to use PyZemax. It contains an installation guide, tutorials
       for beginners, and examples of more complex workflows.
 
       :bdg-primary-line:`Install` :bdg-primary-line:`Tutorials` :bdg-primary-line:`Examples`
@@ -47,7 +47,7 @@ Key features:
       :link-type: doc
 
       The API reference contains detailed descriptions of the modules, objects, and functions
-      defined in PyZOS.
+      defined in PyZemax.
 
       :bdg-primary-line:`Classes` :bdg-primary-line:`Functions` :bdg-primary-line:`Type Hints`
 
@@ -56,7 +56,7 @@ Key features:
       :link: contributing/index
       :link-type: doc
 
-      Pages outlining guidelines for reporting bugs, and rules for contributing to PyZOS development.
+      Pages outlining guidelines for reporting bugs, and rules for contributing to PyZemax development.
 
       :bdg-primary-line:`Bug Reporting` :bdg-primary-line:`Tests` :bdg-primary-line:`Development`
 

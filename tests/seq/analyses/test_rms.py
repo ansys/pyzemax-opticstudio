@@ -5,7 +5,7 @@ import logging
 from numpy.testing import assert_array_almost_equal
 import pytest
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 from ...utils import (
     assert_export_import_task_settings_json,
@@ -17,7 +17,7 @@ from ...utils import (
 @pytest.fixture(scope="module")
 def wide_angle_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
-    opsys_: pyzos.typing.SeqSystem = zos_conn.primary_system
+    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
 
     yield opsys_
 
@@ -72,7 +72,7 @@ def test_exec_rms_field_default_settings(wide_angle_sys, caplog):
     assert out.has_poly_data
     assert out.data_type == "wavefront"
     assert not out.has_diff_lim_data
-    assert out.units_x == pyzos.Unit("degrees")
+    assert out.units_x == zmx.Unit("degrees")
     assert out.units_y.dimensionless
 
     yq = out.y

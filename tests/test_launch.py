@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import ansys.zos.com as pyzos
-from ansys.zos.com.zos import ZOS
+import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.zos import ZOS
 
 from .utils import assert_max_log_level
 
@@ -20,13 +20,13 @@ def _check_default_connected(zos: ZOS):
     assert zos.ZOSAPI is not None
     assert zos.TheApplication is not None
 
-    assert zos.connection_type == pyzos.ZOSConnectionType.Standalone
+    assert zos.connection_type == zmx.ZOSConnectionType.Standalone
 
     assert len(zos.optical_systems) == 1
     assert zos.get_system("primary") is zos.primary_system
     assert zos.get_system(0) is zos.primary_system
 
-    assert pyzos.get_zos() is zos
+    assert zmx.get_zos() is zos
 
 
 def _check_disconnected(zos: ZOS):
@@ -37,26 +37,26 @@ def _check_disconnected(zos: ZOS):
         zos.TheApplication
 
     with pytest.raises(RuntimeError, match="currently inactive"):
-        pyzos.get_zos()
+        zmx.get_zos()
 
-    assert zos.connection_type == pyzos.ZOSConnectionType.NotConnected
+    assert zos.connection_type == zmx.ZOSConnectionType.NotConnected
 
     assert len(zos.optical_systems) == 0
     assert zos.primary_system is None
 
 
 def test_launch_with_manual_close(caplog):
-    zos = pyzos.launch_zos()
+    zos = zmx.launch_zos()
     _check_default_connected(zos)
 
-    pyzos.close_zos()
+    zmx.close_zos()
     _check_disconnected(zos)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
 
 def test_launch_with_other_manual_close(caplog):
-    zos = pyzos.launch_zos()
+    zos = zmx.launch_zos()
     _check_default_connected(zos)
 
     zos.close()
@@ -66,7 +66,7 @@ def test_launch_with_other_manual_close(caplog):
 
 
 def test_launch_with_auto_close(caplog):
-    with pyzos.launch_zos() as zos:
+    with zmx.launch_zos() as zos:
         _check_default_connected(zos)
 
     _check_disconnected(zos)
@@ -75,7 +75,7 @@ def test_launch_with_auto_close(caplog):
 
 
 def test_launch_latest_version(caplog):
-    with pyzos.launch_zos(version="latest") as zos:
+    with zmx.launch_zos(version="latest") as zos:
         _check_default_connected(zos)
 
     _check_disconnected(zos)
@@ -93,12 +93,12 @@ def test_launch_latest_version(caplog):
 )
 def test_launch_and_immediate_load(caplog, sample):
     filename, mode = sample
-    with pyzos.launch_zos(load=filename) as zos:
+    with zmx.launch_zos(load=filename) as zos:
         assert zos is not None
         assert zos.ZOSAPI is not None
         assert zos.TheApplication is not None
 
-        assert zos.connection_type == pyzos.ZOSConnectionType.Standalone
+        assert zos.connection_type == zmx.ZOSConnectionType.Standalone
 
         assert len(zos.optical_systems) == 1
         assert zos.get_system(0) is zos.primary_system
@@ -119,9 +119,9 @@ def test_launch_and_immediate_load(caplog, sample):
 
 
 def test_launch_twice_raises(caplog):
-    with pyzos.launch_zos() as zos:
+    with zmx.launch_zos() as zos:
         with pytest.raises(RuntimeError, match="already active"):
-            pyzos.launch_zos()
+            zmx.launch_zos()
 
         _check_default_connected(zos)
 
@@ -132,24 +132,24 @@ def test_launch_twice_raises(caplog):
 
 def test_close_without_launch_warns():
     with pytest.warns(UserWarning, match="currently inactive"):
-        pyzos.close_zos()
+        zmx.close_zos()
 
 
 def test_close_twice_warns():
-    with pyzos.launch_zos() as zos:
+    with zmx.launch_zos() as zos:
         _check_default_connected(zos)
 
     _check_disconnected(zos)
 
     with pytest.warns(UserWarning, match="currently inactive"):
-        pyzos.close_zos()
+        zmx.close_zos()
 
 
 def test_launch_invalid_version_arg_raises():
     with pytest.raises(ValueError, match="Invalid version"):
-        pyzos.launch_zos(version="badly formed")
+        zmx.launch_zos(version="badly formed")
 
 
 def test_launch_nonexistent_path_raises():
     with pytest.raises(ValueError, match="version path.*does not exist"):
-        pyzos.launch_zos(version="nonexist/path/to/azos_install")
+        zmx.launch_zos(version="nonexist/path/to/azos_install")

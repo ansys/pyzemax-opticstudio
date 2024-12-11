@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 from ...utils import assert_export_import_task_settings_json, assert_max_log_level
 
@@ -12,7 +12,7 @@ from ...utils import assert_export_import_task_settings_json, assert_max_log_lev
 @pytest.fixture(scope="module")
 def wide_angle_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
-    opsys_: pyzos.typing.SeqSystem = zos_conn.primary_system
+    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
 
     yield opsys_
 

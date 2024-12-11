@@ -37,5 +37,5 @@ poetry install --with tests,doc,dev --all-extras || (
     exit /b 1
 )
 
-echo PyZOS installation completed successfully!
+echo PyZemax installation completed successfully!
 endlocal

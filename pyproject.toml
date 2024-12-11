@@ -4,9 +4,9 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 # Check https://python-poetry.org/docs/pyproject/ for all available sections
-name = "ansys-zos-com"
+name = "ansys-zemax-opticstudio"
 version = "0.1.dev0"
-description = "A Python wrapper for the COM-based Ansys Zemax OpticStudio API"
+description = "A Python wrapper for the .NET based Ansys Zemax OpticStudio API"
 license = "MIT"
 # TODO (sjr) change this to "ANSYS, Inc. <pyansys.core@ansys.com>" if / when folding
 #            the project into PyAnsys scope
@@ -15,7 +15,7 @@ authors = ["Samuel Rowlinson <samuel.rowlinson@ansys.com>"]
 #            the project into PyAnsys scope
 maintainers = ["Samuel Rowlinson <samuel.rowlinson@ansys.com>"]
 readme = "README.md"
-repository = "https://github.com/ansys-internal/pyzos-com"
+repository = "https://github.com/ansys-internal/pyzemax-opticstudio"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
@@ -25,7 +25,7 @@ classifiers = [
 packages = [
     { include = "ansys", from = "src" },
 ]
-include = ["src/ansys/zos/com/_assets/*"]
+include = ["src/ansys/zemax/opticstudio/_assets/*"]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.13"
@@ -95,7 +95,7 @@ default_section = "THIRDPARTY"
 src_paths = ["doc", "src", "tests"]
 
 [tool.coverage.run]
-source = ["ansys.zos"]
+source = ["ansys.zemax"]
 
 [tool.coverage.report]
 show_missing = true

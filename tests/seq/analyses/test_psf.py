@@ -5,7 +5,7 @@ import logging
 from numpy.testing import assert_array_almost_equal
 import pytest
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 from ...utils import (
     assert_export_import_task_settings_json,
@@ -18,7 +18,7 @@ from ...utils import (
 @pytest.fixture(scope="module")
 def double_gauss_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
-    opsys_: pyzos.typing.SeqSystem = zos_conn.primary_system
+    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
 
     yield opsys_
 
@@ -71,8 +71,8 @@ def test_exec_fft_psf_default_settings(double_gauss_sys, caplog):
 
     assert out.is_polychromatic
     assert out.psf_type == "intensity"
-    assert out.units_x == pyzos.Unit("um")
-    assert out.units_y == pyzos.Unit("um")
+    assert out.units_x == zmx.Unit("um")
+    assert out.units_y == zmx.Unit("um")
     assert out.units_z.dimensionless
 
     zq = out.z
@@ -152,8 +152,8 @@ def test_exec_huygens_psf_default_settings(double_gauss_sys, caplog):
 
     assert out.is_polychromatic
     assert out.psf_type == "intensity"
-    assert out.units_x == pyzos.Unit("um")
-    assert out.units_y == pyzos.Unit("um")
+    assert out.units_x == zmx.Unit("um")
+    assert out.units_y == zmx.Unit("um")
     assert out.units_z.dimensionless
 
     zq = out.z

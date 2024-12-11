@@ -1,6 +1,6 @@
 .. _launching:
 
-Launching PyZOS
+Launching PyZemax
 ===============
 
 Importing and auto-configuring
@@ -13,9 +13,9 @@ options can be overridden.
 
 .. jupyter-execute::
 
-    import ansys.zos.com as pyzos
+    import ansys.zemax.opticstudio as zmx
     # Set-up logging (defaults to level: INFO) and other environment settings
-    pyzos.configure()
+    zmx.configure()
 
 Launching
 ---------
@@ -28,7 +28,7 @@ the :func:`.launch_zos` function.
 
 .. jupyter-execute::
 
-    zos = pyzos.launch_zos()
+    zos = zmx.launch_zos()
 
 This will give you a :class:`.ZOS` instance, which acts as a wrapper around the underlying
 application. To close the application, and disconnect from the API, you will need to call
@@ -37,7 +37,7 @@ can be used as a context-manager:
 
 .. code:: python
 
-    with pyzos.launch_zos() as zos:
+    with zmx.launch_zos() as zos:
         # Perform tasks...
 
     # application closed automatically here
@@ -45,7 +45,7 @@ can be used as a context-manager:
 .. note::
 
     You will be seeing extensive recommended use of context-managers throughout this documentation,
-    as PyZOS provides many methods and functions which use this automatic resource management pattern.
+    as PyZemax provides many methods and functions which use this automatic resource management pattern.
 
 Interactive mode
 ~~~~~~~~~~~~~~~~
@@ -55,14 +55,14 @@ call the :func:`.link_zos` function after putting the application in interactive
 
 .. code:: python
 
-    zos = pyzos.link_zos()
+    zos = zmx.link_zos()
 
 Again, you can use a context-manager here:
 
 .. code:: python
 
     # Or, again, can use context-manager:
-    with pyzos.link_zos() as zos:
+    with zmx.link_zos() as zos:
         # Perform tasks...
 
     # connection to application closed here

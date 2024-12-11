@@ -5,7 +5,7 @@ import shutil
 from numpy.testing import assert_allclose
 import pytest
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 from ..utils import assert_count_log_level
 
@@ -13,11 +13,11 @@ from ..utils import assert_count_log_level
 @pytest.fixture(scope="module")
 def nsc_data_sys(zos_conn):
     zos_conn.load_sample("NSC_Data1.zmx")
-    opsys_: pyzos.typing.NscSystem = zos_conn.primary_system
+    opsys_: zmx.typing.NscSystem = zos_conn.primary_system
 
     # Let's tune down the number of rays for testing, to keep things
     # running in reasonable time with not too much memory required
-    source: pyzos.typing.SourceEllipseObject = opsys_.find(lambda obj: obj.is_source)
+    source: zmx.typing.SourceEllipseObject = opsys_.find(lambda obj: obj.is_source)
     source.num_analysis_rays = 500
 
     # If a default ZRD file exists already, move it to a back-up file...
@@ -46,9 +46,9 @@ def remove_default_generated_zrd(nsc_data_sys):
 @pytest.mark.parametrize(
     "zrd_format",
     (
-        pyzos.ZRDFormatType.CompressedBasicData,
-        pyzos.ZRDFormatType.CompressedFullData,
-        pyzos.ZRDFormatType.UncompressedFullData,
+        zmx.ZRDFormatType.CompressedBasicData,
+        zmx.ZRDFormatType.CompressedFullData,
+        zmx.ZRDFormatType.UncompressedFullData,
     ),
 )
 def test_run_nsc_trace_generate_default_zrd_read_all(
@@ -56,7 +56,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all(
 ):
     opsys = nsc_data_sys
 
-    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=pyzos.ZRDFileOption(format_type=zrd_format))
+    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
 
     assert out.zrd_file.is_file()
     assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
@@ -66,7 +66,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all(
 
     assert rays
 
-    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
     expect_num = source.num_analysis_rays.value
 
     assert rays.num_rays == expect_num
@@ -77,18 +77,16 @@ def test_run_nsc_trace_generate_default_zrd_read_all(
 @pytest.mark.parametrize(
     "zrd_format",
     (
-        pyzos.ZRDFormatType.CompressedBasicData,
-        pyzos.ZRDFormatType.CompressedFullData,
-        pyzos.ZRDFormatType.UncompressedFullData,
+        zmx.ZRDFormatType.CompressedBasicData,
+        zmx.ZRDFormatType.CompressedFullData,
+        zmx.ZRDFormatType.UncompressedFullData,
     ),
 )
 def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
     opsys = nsc_data_sys
 
     name = "pyzos_testing_nscdata"
-    out = opsys.tools.run_nsc_ray_trace_zrd(
-        rayfile=pyzos.ZRDFileOption(name, format_type=zrd_format)
-    )
+    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(name, format_type=zrd_format))
 
     assert out.zrd_file.is_file()
     assert out.zrd_file == opsys.filepath.with_name(name).with_suffix(".ZRD")
@@ -98,7 +96,7 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
 
     assert rays
 
-    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
     expect_num = source.num_analysis_rays.value
 
     assert rays.num_rays == expect_num
@@ -111,9 +109,9 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
 @pytest.mark.parametrize(
     "zrd_format",
     (
-        pyzos.ZRDFormatType.CompressedBasicData,
-        pyzos.ZRDFormatType.CompressedFullData,
-        pyzos.ZRDFormatType.UncompressedFullData,
+        zmx.ZRDFormatType.CompressedBasicData,
+        zmx.ZRDFormatType.CompressedFullData,
+        zmx.ZRDFormatType.UncompressedFullData,
     ),
 )
 def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
@@ -121,13 +119,13 @@ def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
 ):
     opsys = nsc_data_sys
 
-    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=pyzos.ZRDFileOption(format_type=zrd_format))
+    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
 
     assert out.zrd_file.is_file()
     assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
     assert out.zrd_format == zrd_format
 
-    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
     expect_num = source.num_analysis_rays.value
 
     blocks = 5
@@ -151,9 +149,9 @@ def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
 @pytest.mark.parametrize(
     "zrd_format",
     (
-        pyzos.ZRDFormatType.CompressedBasicData,
-        pyzos.ZRDFormatType.CompressedFullData,
-        pyzos.ZRDFormatType.UncompressedFullData,
+        zmx.ZRDFormatType.CompressedBasicData,
+        zmx.ZRDFormatType.CompressedFullData,
+        zmx.ZRDFormatType.UncompressedFullData,
     ),
 )
 def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
@@ -164,7 +162,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
     det = opsys.find(lambda obj: obj.is_detector)
 
     out = opsys.tools.run_nsc_ray_trace_zrd(
-        ray_filter=f"H{det.number}", rayfile=pyzos.ZRDFileOption(format_type=zrd_format)
+        ray_filter=f"H{det.number}", rayfile=zmx.ZRDFileOption(format_type=zrd_format)
     )
 
     assert out.zrd_file.is_file()
@@ -175,7 +173,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
 
     assert rays
 
-    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
     expect_num = source.num_analysis_rays.value
 
     assert rays.num_rays == expect_num
@@ -187,10 +185,10 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
     assert segments.num_segments == rays.num_segs_per_ray.sum()
     assert (
         segments[segments.hit_obj == det.number].size
-        == segments[segments.status == pyzos.RayStatus.Terminated].size
+        == segments[segments.status == zmx.RayStatus.Terminated].size
     )
     assert not (
-        (segments.status == pyzos.RayStatus.TIR) | (segments.status == pyzos.RayStatus.OrdinaryRay)
+        (segments.status == zmx.RayStatus.TIR) | (segments.status == zmx.RayStatus.OrdinaryRay)
     ).any()
 
     assert_allclose(segments.intensity, segments.intensity[0], atol=1e-10)
@@ -201,16 +199,16 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
 @pytest.mark.parametrize(
     "zrd_format",
     (
-        pyzos.ZRDFormatType.CompressedBasicData,
-        pyzos.ZRDFormatType.CompressedFullData,
-        pyzos.ZRDFormatType.UncompressedFullData,
+        zmx.ZRDFormatType.CompressedBasicData,
+        zmx.ZRDFormatType.CompressedFullData,
+        zmx.ZRDFormatType.UncompressedFullData,
     ),
 )
 def test_run_nsc_trace_generate_default_zrd_no_rays(
     nsc_data_sys, remove_default_generated_zrd, zrd_format, caplog
 ):
     opsys = nsc_data_sys
-    source: pyzos.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+    source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
 
     initial_rays = source.num_analysis_rays.value
     with source.num_analysis_rays.temp_value(0):
@@ -218,7 +216,7 @@ def test_run_nsc_trace_generate_default_zrd_no_rays(
 
         with pytest.raises(FileNotFoundError):
             opsys.tools.run_nsc_ray_trace_zrd(
-                rayfile=pyzos.ZRDFileOption(format_type=zrd_format)
+                rayfile=zmx.ZRDFileOption(format_type=zrd_format)
             ).read_all_rays()
 
     assert_count_log_level(caplog.records, "ERROR", expect_count=3)

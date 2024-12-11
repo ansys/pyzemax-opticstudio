@@ -1,7 +1,7 @@
 """Test package metadata."""
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 
 def test_pkg_version():
-    assert pyzos.__version__ == "0.1.dev0"
+    assert zmx.__version__ == "0.1.dev0"

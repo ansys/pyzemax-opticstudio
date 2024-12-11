@@ -7,7 +7,7 @@ from typing import List
 import numpy as np
 import numpy.testing as npt
 
-from ansys.zos.com.task import Task
+from ansys.zemax.opticstudio.task import Task
 
 
 def assert_max_log_level(logs: List[logging.LogRecord], level: int | str):

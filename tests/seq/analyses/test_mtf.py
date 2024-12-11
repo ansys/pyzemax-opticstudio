@@ -6,7 +6,7 @@ import numpy as np
 from numpy.testing import assert_array_almost_equal, assert_array_equal
 import pytest
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 from ...utils import (
     assert_export_import_task_settings_json,
@@ -18,7 +18,7 @@ from ...utils import (
 @pytest.fixture(scope="module")
 def cooke_triplet_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
-    opsys_: pyzos.typing.SeqSystem = zos_conn.primary_system
+    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
 
     yield opsys_
 

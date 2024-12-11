@@ -2,7 +2,7 @@
 
 import pytest
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 
 @pytest.fixture(scope="session")
@@ -10,19 +10,19 @@ def zos_conn():
     """Fixture to open a connection to the API and launch ZOS.
 
     This has a "session" scope so that any test which needs a connection can
-    re-use this application instance.
+    reuse this application instance.
     """
-    with pyzos.launch_zos() as zos:
+    with zmx.launch_zos() as zos:
         yield zos
 
 
 # TODO (sjr) May want to change scope of this in the future, in order to test different
-#            pyzos.configure options. That would require tear-down code after yield too
+#            zmx.configure options. That would require tear-down code after yield too
 #            for clearing any configured environment settings.
 @pytest.fixture(scope="session", autouse=True)
 def auto_configure():
-    """Fixture, used by all tests, to set-up some PyZOS environment setting defaults."""
-    pyzos.configure()
+    """Fixture, used by all tests, to set-up some PyZemax environment setting defaults."""
+    zmx.configure()
     yield
 
 

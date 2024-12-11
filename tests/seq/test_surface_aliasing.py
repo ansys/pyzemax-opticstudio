@@ -2,13 +2,13 @@
 
 import pytest
 
-import ansys.zos.com as pyzos
+import ansys.zemax.opticstudio as zmx
 
 
 @pytest.fixture(scope="module")
 def double_gauss_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
-    opsys_: pyzos.typing.SeqSystem = zos_conn.primary_system
+    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
     yield opsys_
 
 
