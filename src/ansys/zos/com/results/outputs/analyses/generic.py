@@ -39,7 +39,7 @@ class AnalysisOutput(Output):
     @property
     def title(self) -> str:
         """Title of the analysis output, used for automated plotting."""
-        return self.__base_descr
+        return self.description
 
     @property
     def units_x(self) -> Unit:

@@ -15,6 +15,7 @@ class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
     __specialized = {
+        AnalysisType.StandardSpot: "standard_spot",
         AnalysisType.FftMtf: "fft_mtf",
         AnalysisType.HuygensMtf: "huygens_mtf",
         AnalysisType.GeometricMtf: "geometric_mtf",

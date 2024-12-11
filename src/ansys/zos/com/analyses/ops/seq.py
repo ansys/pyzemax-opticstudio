@@ -21,6 +21,9 @@ from ..rms import (
     RmsFocusAnalysis,
     RmsWavelengthAnalysis,
 )
+from ..spot import StandardSpotAnalysis
+from ..spot import _TY_PATTERN as _TY_SPOT_PATTERN
+from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
 from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
 from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
@@ -29,6 +32,122 @@ from .base import Analyses, SystemAnalyses
 
 class SeqAnalyses(Analyses):
     """An interface through which to open and run sequential mode analyses on any open system."""
+
+    ##### Spot ####
+
+    @staticmethod
+    def open_standard_spot(opsys: SeqSystem = None) -> StandardSpotAnalysis:
+        """Open a new Standard Spot analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.StandardSpotAnalysis`
+            The newly instantiated analysis object.
+        """
+        return StandardSpotAnalysis(opsys)
+
+    @classmethod
+    def run_standard_spot(
+        cls,
+        opsys: SeqSystem | str = None,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        ray_density: int = 6,
+        pattern: _TY_SPOT_PATTERN = "hexapolar",
+        refer_to: _TY_SPOT_REFER_TO = "chief",
+        use_direction_cosines: bool = False,
+        use_pol: bool = False,
+        scatter_rays: bool = False,
+    ):
+        """Execute a new Standard Spot analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to
+            a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        ray_density : int
+            Density / sampling of the ray grid.
+
+            Default: 6
+
+        pattern : Literal["square", "hexapolar", "dithered"]
+            The pattern of rays as they appear in a pupil plane.
+
+            Default: "hexapolar"
+
+        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+            The reference point for the calculations.
+
+            Default: "chief"
+
+        use_direction_cosines : bool
+            Whether to compute ray direction cosines instead of spatial coordinates.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.StandardSpotOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_standard_spot(opsys) as an:
+            return an.run(
+                surf=surf,
+                field=field,
+                wave=wave,
+                ray_density=ray_density,
+                pattern=pattern,
+                refer_to=refer_to,
+                use_direction_cosines=use_direction_cosines,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+            )
 
     ##### MTF #####
 
@@ -1113,6 +1232,103 @@ class SeqSystemAnalyses(SystemAnalyses):
     def __init__(self, opsys: SeqSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    ##### Spot ####
+
+    def open_standard_spot(self) -> StandardSpotAnalysis:
+        """Open a new Standard Spot analysis.
+
+        Returns
+        -------
+        analysis : :class:`.StandardSpotAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_standard_spot(self.opsys)
+
+    def run_standard_spot(
+        self,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        ray_density: int = 6,
+        pattern: _TY_SPOT_PATTERN = "hexapolar",
+        refer_to: _TY_SPOT_REFER_TO = "chief",
+        use_direction_cosines: bool = False,
+        use_pol: bool = False,
+        scatter_rays: bool = False,
+    ):
+        """Execute a new Standard Spot analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to
+            a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        ray_density : int
+            Density / sampling of the ray grid.
+
+            Default: 6
+
+        pattern : Literal["square", "hexapolar", "dithered"]
+            The pattern of rays as they appear in a pupil plane.
+
+            Default: "hexapolar"
+
+        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+            The reference point for the calculations.
+
+            Default: "chief"
+
+        use_direction_cosines : bool
+            Whether to compute ray direction cosines instead of spatial coordinates.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.StandardSpotOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_standard_spot(
+            self.opsys,
+            surf=surf,
+            field=field,
+            wave=wave,
+            ray_density=ray_density,
+            pattern=pattern,
+            refer_to=refer_to,
+            use_direction_cosines=use_direction_cosines,
+            use_pol=use_pol,
+            scatter_rays=scatter_rays,
+        )
 
     ##### MTF #####
 
