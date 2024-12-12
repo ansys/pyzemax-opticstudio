@@ -10,7 +10,7 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
 from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
-from ....utilities.plotting import auto_process_figure
+from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.strings import make_flag_str
 from .generic import AnalysisOutput
 
@@ -286,14 +286,8 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
             Default: 0.5
         """
         import matplotlib.cm as cm
-        import matplotlib.pyplot as plt
 
-        if fig is None:
-            fig, ax = plt.subplots()
-        else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
+        fig, ax = get_fig_ax(fig)
 
         cmap = cm.get_cmap(cmap, len(self._y.dtype.names) - int(self.has_diff_lim_data))
         colors = [cmap(i) for i in range(cmap.N)]
@@ -604,12 +598,7 @@ class RmsFieldOutput(BaseRmsOutput):
         import matplotlib.cm as cm
         import matplotlib.pyplot as plt
 
-        if fig is None:
-            fig, ax = plt.subplots()
-        else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
+        fig, ax = get_fig_ax(fig)
 
         cmap = cm.get_cmap(
             cmap, len(self.__y.dtype.names) - int(self.has_poly_data) - int(self.has_diff_lim_data)

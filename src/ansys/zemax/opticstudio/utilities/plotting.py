@@ -4,6 +4,9 @@ from functools import wraps
 import importlib.resources as pkg_resources
 from typing import Literal
 
+import numpy as np
+
+from .. import Quantity
 from ..env import is_jupyter
 
 
@@ -59,6 +62,151 @@ def auto_process_figure(show: bool = True, add_logo: bool = True):
     return decorator
 
 
+def auto_plot_output_2D_data(
+    out,
+    ax,
+    plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+    log: bool = False,
+    cmap: str = None,
+):
+    """Automatically plot 2D data from the `z` attribute of the object `out`."""
+    import matplotlib.cm as _cm
+    import matplotlib.colors as _colors
+    from matplotlib.pyplot import Axes
+
+    get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
+
+    ax: Axes = ax
+
+    try:
+        z = get_q_mag(getattr(out, "z"))
+    except:
+        raise RuntimeError(f"Object {repr(out)} has no 'z' attribute!")
+
+    if not isinstance(z, np.ndarray) or z.ndim != 2:
+        raise RuntimeError(f"Expected 'z' attribute of object {repr(out)} to be a 2D numpy array")
+
+    cmap = _cm.get_cmap(cmap)
+    norm = _colors.LogNorm() if log else None
+
+    im_kwargs = {"origin": "lower", "cmap": cmap, "norm": norm}
+    try:
+        extent = get_q_mag(getattr(out, "extent"))
+        im_kwargs["extent"] = extent
+    except:
+        pass
+
+    match plot_type:
+        case "image":
+            surf = ax.imshow(z, **im_kwargs)
+            make_scaled_colorbar(ax, surf, label=getattr(out, "zlabel", ""))
+        case "surface":
+            try:
+                mesh = get_q_mag(getattr(out, "mesh"))
+            except:
+                raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
+
+            X, Y = mesh
+            Z = np.log10(z) if log else z
+
+            ax = replace_with_3d_ax(ax)
+            surf = ax.plot_surface(X, Y, Z, cmap=cmap)
+
+            xmin = get_q_mag(getattr(out, "xmin", None))
+            xmax = get_q_mag(getattr(out, "xmax", None))
+            ymin = get_q_mag(getattr(out, "ymin", None))
+            ymax = get_q_mag(getattr(out, "ymax", None))
+            ax.set_xlim(xmin, xmax)
+            ax.set_ylim(ymin, ymax)
+
+            if zlabel := getattr(out, "zlabel", None):
+                if log:
+                    ax.set_zlabel("log10 " + zlabel)
+                else:
+                    ax.set_zlabel(zlabel)
+        case "contour" | "contourf":
+            try:
+                mesh = get_q_mag(getattr(out, "mesh"))
+            except:
+                raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
+
+            X, Y = mesh
+            plotter = ax.contour if plot_type == "contour" else ax.contourf
+            surf = plotter(X, Y, z, **im_kwargs)
+            make_scaled_colorbar(ax, surf, label=getattr(out, "zlabel", ""))
+        case _:
+            raise ValueError(
+                f"Unrecognized plot_type argument '{plot_type}', expected one "
+                "of: 'image', 'surface', 'contour', 'contourf'."
+            )
+
+    return ax, surf
+
+
+def get_fig_ax(fig=None):
+    """Retrieve or construct a figure and its current Axes handle.
+
+    Parameters
+    ----------
+    fig : :class:`matplotlib.Figure`
+        A pre-existing figure. The current Axes of this figure will
+        be used.
+
+        Default: None, such that a new figure is created with one Axes is created.
+
+    Returns
+    -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding current axes object.
+    """
+    import matplotlib.pyplot as plt
+
+    if fig is None:
+        fig, ax = plt.subplots()
+    else:
+        if not isinstance(fig, plt.Figure):
+            raise TypeError("Expected fig to be a matplotlib Figure object")
+        ax = fig.gca()
+
+    return fig, ax
+
+
+def get_fig_ax3d(fig=None):
+    """Retrieve or construct a figure and its current Axes3D handle.
+
+    Parameters
+    ----------
+    fig : :class:`matplotlib.Figure`
+        A pre-existing figure. The current Axes3D of this figure will
+        be used (or replaced with a new Axes3D if not in 3D projection).
+
+        Default: None, such that a new figure is created with one Axes is created.
+
+    Returns
+    -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes3D`
+            The corresponding current axes object.
+    """
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d import Axes3D
+
+    if fig is None:
+        fig, ax = plt.subplots(projection="3d")
+    else:
+        if not isinstance(fig, plt.Figure):
+            raise TypeError("Expected fig to be a matplotlib Figure object")
+        ax = replace_with_3d_ax(fig.gca())
+
+    ax: Axes3D = ax
+    return fig, ax
+
+
 def make_scaled_colorbar(
     ax,
     mappable,
@@ -80,6 +228,10 @@ def make_scaled_colorbar(
 def replace_with_3d_ax(ax):
     """Replace the given Axes object with a new one in 3D projection mode."""
     from matplotlib.pyplot import Axes
+    from mpl_toolkits.mplot3d import Axes3D
+
+    if isinstance(ax, Axes3D):  # already in 3D projection, do nothing
+        return ax
 
     ax_: Axes = ax
     fig = ax_.figure

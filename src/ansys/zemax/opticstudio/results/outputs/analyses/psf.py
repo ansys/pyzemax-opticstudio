@@ -10,7 +10,7 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
 from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
-from ....utilities.plotting import auto_process_figure, make_scaled_colorbar, replace_with_3d_ax
+from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.strings import make_flag_str
 from .generic import AnalysisOutput
 
@@ -247,7 +247,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
 
-        log : bool,
+        log : bool
             Whether to use a log-scale on the z-axis.
 
             Default: False
@@ -257,47 +257,9 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
-        import matplotlib.cm as cm
-        import matplotlib.colors as _colors
-        import matplotlib.pyplot as plt
+        fig, ax = get_fig_ax(fig)
 
-        if fig is None:
-            fig, ax = plt.subplots()
-        else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
-
-        cmap = cm.get_cmap(cmap)
-        norm = _colors.LogNorm() if log else None
-        extent = self.extent.m
-        match plot_type:
-            case "image":
-                surf = ax.imshow(self.z.m, extent=extent, origin="lower", cmap=cmap, norm=norm)
-                make_scaled_colorbar(ax, surf, label=self.zlabel)
-            case "surface":
-                ax = replace_with_3d_ax(ax)
-
-                X, Y = self.mesh.m
-                Z = np.log10(self.z.m) if log else self.z.m
-                surf = ax.plot_surface(X, Y, Z, cmap=cmap)
-                ax.set_xlim(self.xmin.m, self.xmax.m)
-                ax.set_ylim(self.ymin.m, self.ymax.m)
-
-                if log:
-                    ax.set_zlabel("log10 " + self.zlabel)
-                else:
-                    ax.set_zlabel(self.zlabel)
-            case "contour" | "contourf":
-                X, Y = self.mesh.m
-                plotter = ax.contour if plot_type == "contour" else ax.contourf
-                surf = plotter(X, Y, self.z.m, extent=extent, origin="lower", cmap=cmap, norm=norm)
-                make_scaled_colorbar(ax, surf, label=self.zlabel)
-            case _:
-                raise ValueError(
-                    f"Unrecognized plot_type argument '{plot_type}', expected one "
-                    "of: 'image', 'surface', 'contour', 'contourf'."
-                )
+        ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)

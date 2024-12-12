@@ -19,7 +19,7 @@ from ....enums.tools import ToolType
 from ....enums.tracing import RayStatus
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.misc import is_iterable
-from ....utilities.plotting import auto_process_figure
+from ....utilities.plotting import auto_process_figure, get_fig_ax3d
 from ....utilities.refs import get_owning_opsys
 from ....utilities.units import get_lens_units, to_quantity
 from .generic import ToolOutput
@@ -317,16 +317,9 @@ class StructuredZRDSegmentBasicData(np.ndarray):
             The corresponding axes object.
         """
         import matplotlib.cm as cm
-        import matplotlib.pyplot as plt
         from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
-        if fig is None:
-            fig = plt.figure()
-            ax = fig.add_subplot(projection="3d")
-        else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
+        fig, ax = get_fig_ax3d(fig)
 
         x = self.x
         y = self.y
@@ -679,7 +672,7 @@ class StructuredZRDRayData:
             yield self[idx]
 
     @auto_process_figure()
-    def plot(self, fig=None, show: bool = True, cmap: str = None):
+    def plot(self, fig=None, show: bool = True, num: int = None, cmap: str = None):
         """Plot the line segments of all the rays in this block on a 3D axis.
 
         Parameters
@@ -697,6 +690,11 @@ class StructuredZRDRayData:
 
             Default: True
 
+        num : int
+            Optional number of randomly selected rays to plot.
+
+            Default: None, such that all rays will be plotted.
+
         cmap : cmap : str | :class:`matplotlib.colors.Colormap`
             Name of a colormap, or a colormap object itself. This will be sampled from
             to plot the individual line segments.
@@ -711,18 +709,14 @@ class StructuredZRDRayData:
         ax : :class:`matplotlib.Axes`
             The corresponding axes object.
         """
-        import matplotlib.pyplot as plt
+        fig, ax = get_fig_ax3d(fig)
 
-        if fig is None:
-            fig = plt.figure()
-            ax = fig.add_subplot(projection="3d")
+        if num is None or int(num) >= self.num_rays:
+            for ray in self:
+                ray.plot(fig=fig, show=False, cmap=cmap, add_logo=False)
         else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
-
-        for ray in self:
-            ray.plot(fig=fig, show=False, cmap=cmap, add_logo=False)
+            for idx in np.random.randint(self.num_rays, size=int(num)):
+                self[idx].plot(fig=fig, show=False, cmap=cmap, add_logo=False)
 
         return fig, ax
 

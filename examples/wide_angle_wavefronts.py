@@ -1,0 +1,58 @@
+"""Run wavefront map analyses on all field and wavelength combinations in a system.
+
+Steps:
+
+- Launch Ansys Zemax OpticStudio as a Standalone Application
+- Load a sample file
+- Execute the Wavefront Map analysis on each system field and wavelength
+- Plot the wavefront data as surfaces in a single grid figure
+"""
+
+import ansys.zemax.opticstudio as zmx
+
+zmx.configure()  # Set up logging and other run-time environment settings
+
+import logging
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
+# Launch the most recent release version of Ansys ZemaxOpticStudio as a Standalone Application
+with zmx.launch_zos() as zos:
+    # Load a sample file
+    zos.load_sample("Sequential/Objectives/Wide angle lens 210 degree field.zmx")
+    opsys: zmx.typing.SeqSystem = zos.primary_system
+
+    # Determine number of wavelengths and fields in the system
+    nwaves = len(opsys.system_data.wavelengths)
+    nfields = len(opsys.system_data.fields)
+
+    # Create a grid of subplots, where we will plot the wavefront for
+    # each field and wavelength on a separate axis
+    fig, axes = plt.subplots(nrows=nwaves, ncols=nfields)
+    fig.suptitle(f"Lens File: {opsys.filepath}")
+
+    axes = axes.flatten()
+    count = 0
+    for wave in opsys.system_data.wavelengths:
+        for field in opsys.system_data.fields:
+            # Execute a Wavefront Map analysis for each field and wavelength...
+            out = opsys.analyses.run_wavefront_map(wave=wave, field=field, sampling="512x512")
+
+            fig.sca(axes[count])
+            # ... and use the automated plotting method to add it to our figure. We
+            # also specify a plot_type of "surface" here so that a surface plot on
+            # a 3D axis is shown.
+            out.plot(fig=fig, plot_type="surface", show=False)
+            count += 1
+
+    # Do some adjustments to the figure to make it display nicely.
+    w, h = fig.get_size_inches()
+    fig.set_size_inches(nwaves * w, nfields * h)
+    fig.tight_layout()
+    fig.subplots_adjust(wspace=0.5)
+
+# And finally save the figure to a file with the same name as this one but with a PNG extension.
+img_file = Path(__file__).with_suffix(".png")
+fig.savefig(img_file, bbox_inches="tight")
+logging.getLogger(__name__).info("Saved wavefront maps figure to: '%s'", img_file.resolve())

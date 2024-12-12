@@ -9,7 +9,7 @@ from .. import Output
 from .... import Unit
 from ....enums.analyses import AnalysisType
 from ....utilities.com import raise_if_disconnected
-from ....utilities.plotting import auto_process_figure
+from ....utilities.plotting import auto_process_figure, get_fig_ax
 from .containers import DataGrid, DataSeries
 
 logger = logging.getLogger(__name__)
@@ -104,15 +104,7 @@ class MultiSeriesOutput(AnalysisOutput):
         kwargs : Keyword Arguments
             See :meth:`.DataSeries.plot` for the available arguments to pass on.
         """
-        import matplotlib.pyplot as plt
-
-        if fig is None:
-            fig, ax = plt.subplots()
-        else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
-
+        fig, ax = get_fig_ax(fig)
         for series in self.all_series:
             series.plot(
                 fig, title=title, show=False, append_label=self.label, add_logo=False, **kwargs

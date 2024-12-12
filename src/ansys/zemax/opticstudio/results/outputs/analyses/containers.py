@@ -1,13 +1,13 @@
 """Classes wrapping data containers of the underlying ZOS-API."""
 
 import logging
-from typing import Iterable
+from typing import Iterable, Literal
 
 import numpy as np
 
 from ....utilities.com import raise_if_disconnected
 from ....utilities.misc import is_iterable
-from ....utilities.plotting import auto_process_figure, make_scaled_colorbar
+from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 
 logger = logging.getLogger(__name__)
 
@@ -147,14 +147,7 @@ class DataSeries:
 
             Default: 0.5
         """
-        import matplotlib.pyplot as plt
-
-        if fig is None:
-            fig, ax = plt.subplots()
-        else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
+        fig, ax = get_fig_ax(fig)
 
         if only_columns is None:
             only_columns = range(self.num_series)
@@ -304,13 +297,20 @@ class DataGrid:
         return self.__ymax
 
     @property
-    def Z(self):
+    def z(self):
         """The results as a 2D :class:`numpy.ndarray`."""
         return self.__values
 
     @auto_process_figure()
     def plot(
-        self, fig=None, title: str | bool = True, show: bool = True, cmap: str = None, **kwargs
+        self,
+        fig=None,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+        log: bool = False,
+        cmap: str = None,
+        **kwargs,
     ):
         """Automated plotting of the data grid.
 
@@ -321,30 +321,24 @@ class DataGrid:
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure`, default = None
-            An optional existing figure handle to use for plotting.
+        plot_type : Literal["image", "surface", "contour", "contourf"]
+            Type of plot to display.
 
-        cmap : str | Colormap, default = None
-            Colormap to pass to ``imshow``.
+            Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
 
-        Returns
-        -------
-        fig : :class:`matplotlib.Figure`
-            The figure handle on which the plotting took place. If ``fig`` was given as an argument
-            then this will be the same object, with the modifications from this method applied to it,
-            otherwise it will be a new Figure instance.
+        log : bool
+            Whether to use a log-scale on the z-axis.
+
+            Default: False
+
+        cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
-        import matplotlib.pyplot as plt
+        fig, ax = get_fig_ax(fig)
 
-        if fig is None:
-            fig, ax = plt.subplots()
-        else:
-            if not isinstance(fig, plt.Figure):
-                raise TypeError()
-            ax = fig.gca()
-
-        surf = ax.imshow(self.Z, extent=self.extent, origin="lower", cmap=cmap)
-        make_scaled_colorbar(ax, surf, label=self.zlabel)
+        ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
 
         if self.xlabel and self.xlabel.casefold() != "none":
             ax.set_xlabel(self.xlabel)
