@@ -9,8 +9,8 @@ from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
-from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
+from ....utilities.reqs import requires_package
 from ....utilities.strings import make_flag_str
 from .generic import AnalysisOutput
 
@@ -203,6 +203,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
             case _:
                 return Unit("")  # dimensionless
 
+    @requires_package("scipy", opt_group="sci-extra")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the PSF grid space.
 
@@ -216,10 +217,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         interp : :class:`scipy.interpolate.RegularGridInterpolator`
             The grid interpolator object constructed from the PSF data.
         """
-        try:
-            from scipy.interpolate import RegularGridInterpolator
-        except ImportError:
-            raise RuntimeError(_REQUIRES_SCIPY_MSG)
+        from scipy.interpolate import RegularGridInterpolator
 
         return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
 

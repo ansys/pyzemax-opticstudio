@@ -7,7 +7,7 @@ from typing import Literal
 import warnings
 
 from .analyses.ops import AnalysesInterface
-from .enums.conn import ZOSConnectionType
+from .enums.conn import LicenseType, ZOSConnectionType
 from .opsys import NscSystem, SeqSystem
 from .tools.ops import ToolsInterface
 from .utilities.com import raise_if_disconnected
@@ -91,9 +91,9 @@ class ZOS:
         """Make a string of meta-data associated with the running OpticStudio instance."""
         App = self.TheApplication
         return f"""Ansys Zemax OpticStudio (connected in {self.connection_type.name} mode)
-    Version                 : {App.ZOSMajorVersion}R{App.ZOSMinorVersion}.0{App.ZOSSPVersion}
-    License Status          : {str(App.LicenseStatus)}
-    Is Subscription License : {App.IsSubscriptionLicense}
+    Version                 : {self.version}
+    License Status          : {self.license_type.name}
+    Is Subscription License : {self.is_subscription_license}
     Expiration Date         : {App.ExpirationYear}/{App.ExpirationMonth:0>2d}/{App.ExpirationDay:0>2d}
     Program Directory       : '{App.ProgramDir}'
     Data Directory          : '{App.ZemaxDataDir}'"""
@@ -109,6 +109,16 @@ class ZOS:
         from . import _SESSION
 
         return _SESSION.connection_type
+
+    @property
+    def is_subscription_license(self) -> bool:
+        """Whether the license is of subscription type."""
+        return bool(self.TheApplication.IsSubscriptionLicense)
+
+    @property
+    def license_type(self) -> LicenseType:
+        """Type or status of the Ansys Zemax OpticStudio instance license."""
+        return LicenseType(int(self.TheApplication.LicenseStatus))
 
     @property
     def num_systems(self) -> int:
@@ -133,6 +143,12 @@ class ZOS:
     def tools(self):
         """An interface to open and run tools on any existing optical system."""
         return ToolsInterface
+
+    @property
+    def version(self) -> str:
+        """The version of the Ansys Zemax OpticStudio instance."""
+        App = self.TheApplication
+        return f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
 
     @property
     @raise_if_disconnected

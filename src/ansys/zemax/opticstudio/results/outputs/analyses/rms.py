@@ -9,8 +9,8 @@ from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
-from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_process_figure, get_fig_ax
+from ....utilities.reqs import requires_package
 from ....utilities.strings import make_flag_str
 from .generic import AnalysisOutput
 
@@ -87,6 +87,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
             case "spot" | "xspot" | "yspot":
                 return Unit("um")
 
+    @requires_package("scipy", opt_group="sci-extra")
     def make_spline(self, key: str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
@@ -103,10 +104,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         bspline : :class:`scipy.interpolate.BSpline`
             A BSpline object constructed from the specified data.
         """
-        try:
-            from scipy.interpolate import BSpline, make_interp_spline
-        except ImportError:
-            raise RuntimeError(_REQUIRES_SCIPY_MSG)
+        from scipy.interpolate import BSpline, make_interp_spline
 
         spl: BSpline = make_interp_spline(self._x, self[key].m, **kwargs)
         return spl

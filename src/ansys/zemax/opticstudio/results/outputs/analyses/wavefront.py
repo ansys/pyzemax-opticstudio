@@ -9,8 +9,8 @@ from .... import Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field
 from ....sysdata.wavelength import Wavelength
-from ....utilities._error_messages import _REQUIRES_SCIPY_MSG
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
+from ....utilities.reqs import requires_package
 from .generic import AnalysisOutput
 
 
@@ -195,6 +195,7 @@ Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
         """Units of the computed wavefront error data (dimensionless)."""
         return Unit("")  # dimensionless
 
+    @requires_package("scipy", opt_group="sci-extra")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the wavefront map grid space.
 
@@ -257,10 +258,7 @@ Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
                 fig.tight_layout()
                 fig.subplots_adjust(left=0.15, wspace=0.5)
         """
-        try:
-            from scipy.interpolate import RegularGridInterpolator
-        except ImportError:
-            raise RuntimeError(_REQUIRES_SCIPY_MSG)
+        from scipy.interpolate import RegularGridInterpolator
 
         return RegularGridInterpolator([self.x, self.y], self.z_masked.filled(0), **kwargs)
 
