@@ -256,13 +256,14 @@ class OutputParamScanSolution(ParamScanSolution):
         divider = make_axes_locatable(ax)
         pad = 0.1
         pm = r"$\pm$" if self.was_delta_scan else ""
+        pre_label = r"$\Delta$ " if self.was_delta_scan else ""
         for cmap, label in zip(cmaps, cmap_labels):
             cax = divider.append_axes("right", size="5%", pad=pad)
             fig.colorbar(
                 cm.ScalarMappable(norm=norm, cmap=cmap),
                 cax=cax,
                 orientation="vertical",
-                label=f"{self.param_name} [{pm}{self.x.u:~P}] for {label}",
+                label=pre_label + f"{self.param_name} [{pm}{self.x.u:~P}] for {label}",
             )
             pad += 0.7
 

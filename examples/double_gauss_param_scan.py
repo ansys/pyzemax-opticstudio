@@ -1,0 +1,89 @@
+"""Scan over parameters of a system to observe impact on specific analysis results.
+
+Steps:
+
+- Launch Ansys Zemax OpticStudio as a Standalone Application
+- Load a sample file
+- Determine the surface with the smallest curvature
+- Open an RMS vs Field analysis and execute whilst scanning over
+  these properties of the above surface:
+    1. conic constant
+    2. radius of curvature
+    3. thickness
+- Plot the results via automated solution plotting method
+"""
+
+import ansys.zemax.opticstudio as zmx
+
+zmx.configure()  # Set up logging and other run-time environment settings
+
+import matplotlib.pyplot as plt
+
+# Launch the most recent release version of Ansys ZemaxOpticStudio as a Standalone Application
+with zmx.launch_zos() as zos:
+    # Load a sample file
+    zos.load_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
+    opsys: zmx.typing.SeqSystem = zos.primary_system
+
+    # Determine the surface with the smallest curvature (largest RoC); excluding
+    # surfaces which are flat or have infinite thickness
+    surf: zmx.typing.Standard = min(
+        (s for s in opsys if not s.is_flat and not s.is_inf_thick),
+        key=lambda s: abs(s.curv.value),
+    )
+    # Set an alias / name for this surface. This can be used as a look-up key, and
+    # will also automatically be used as a label in automated plotting routines.
+    opsys.alias_surface("Smallest Curv Surf", surf)
+
+    # Open an RMS vs Field analysis...
+    with opsys.analyses.open_rms_field() as an:
+        # ... and set some of its settings. In this case, only consider the
+        # primary wavelength; and set spot radius as the data to compute.
+        an.settings(wave=opsys.primary_wavelength, data_type="spot")
+
+        # Run the analysis whilst scanning over...
+        out_conic = zmx.parameter.scan_param_delta_analysis(
+            an,
+            # ... the conic parameter...
+            surf.conic,
+            # ... deviated +/- 0.2 from its initial value...
+            0.2,
+            # ... in 199 steps.
+            num=199,
+            show_progress=True,  # display a progress bar
+            temp_log_lvl="WARN",  # temporarily set the log level to "WARN" during scan
+        )
+
+        # Run the analysis whilst scanning over...
+        out_radius = zmx.parameter.scan_param_delta_analysis(
+            an,
+            # ... the radius of curvature parameter...
+            surf.radius,
+            # ... deviated +/- 250 microns from its initial value...
+            "250 um",
+            # ... in 101 steps.
+            num=101,
+            show_progress=True,
+            temp_log_lvl="WARN",
+        )
+
+        # Run the analysis whilst scanning over...
+        out_thick = zmx.parameter.scan_param_delta_analysis(
+            an,
+            # ... the thickness parameter...
+            surf.thickness,
+            # ... deviated +/- 125 microns from its initial value...
+            "125 um",
+            # ... in 251 steps.
+            num=251,
+            show_progress=True,
+            temp_log_lvl="WARN",
+        )
+
+# Plot each of the solutions...
+out_conic.plot(show=False)
+out_radius.plot(show=False)
+out_thick.plot(show=False)
+
+# ... and show all figures at once.
+plt.show()
