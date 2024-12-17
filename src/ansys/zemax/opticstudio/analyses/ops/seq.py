@@ -7,6 +7,7 @@ from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
+from ..fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from ..mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..psf import FftPsfAnalysis, HuygensPsfAnalysis
@@ -147,6 +148,292 @@ class SeqAnalyses(Analyses):
                 use_direction_cosines=use_direction_cosines,
                 use_pol=use_pol,
                 scatter_rays=scatter_rays,
+            )
+
+    ##### Fans #####
+
+    @staticmethod
+    def open_opd_fan(opsys: SeqSystem = None) -> OpticalPathFanAnalysis:
+        """Open a new OPD Fan analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.OpticalPathFanAnalysis`
+            The newly instantiated analysis object.
+        """
+        return OpticalPathFanAnalysis(opsys)
+
+    @classmethod
+    def run_opd_fan(
+        cls,
+        opsys: SeqSystem | str = None,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        num_rays: int = 20,
+        vignette_pupil: bool = True,
+        check_aper: bool = True,
+    ):
+        """Execute a new OPD Fan analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        num_rays : int
+            Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+
+            Default: 20, such that the pupil axis size is 41.
+
+        vignette_pupil : bool
+            Whether the pupil data will be scaled to the unvignetted pupil.
+
+            Default: True
+
+        check_aper : bool
+            Whether to check if rays pass all surface apertures.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.OpticalPathFanOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_opd_fan(opsys) as an:
+            return an.run(
+                surf=surf,
+                field=field,
+                wave=wave,
+                num_rays=num_rays,
+                vignette_pupil=vignette_pupil,
+                check_aper=check_aper,
+            )
+
+    @staticmethod
+    def open_pupil_aberration_fan(opsys: SeqSystem = None) -> PupilAberrationFanAnalysis:
+        """Open a Pupil Aberration Fan analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.PupilAberrationFanAnalysis`
+            The newly instantiated analysis object.
+        """
+        return PupilAberrationFanAnalysis(opsys)
+
+    @classmethod
+    def run_pupil_aberration_fan(
+        cls,
+        opsys: SeqSystem | str = None,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        num_rays: int = 20,
+        vignette_pupil: bool = True,
+        check_aper: bool = True,
+    ):
+        """Execute a new Pupil Aberration Fan analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        num_rays : int
+            Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+
+            Default: 20, such that the pupil axis size is 41.
+
+        vignette_pupil : bool
+            Whether the pupil data will be scaled to the unvignetted pupil.
+
+            Default: True
+
+        check_aper : bool
+            Whether to check if rays pass all surface apertures.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.PupilAbberationFanOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_pupil_aberration_fan(opsys) as an:
+            return an.run(
+                field=field,
+                wave=wave,
+                num_rays=num_rays,
+                vignette_pupil=vignette_pupil,
+                check_aper=check_aper,
+            )
+
+    @staticmethod
+    def open_ray_fan(opsys: SeqSystem = None) -> RayFanAnalysis:
+        """Open a new Ray Aberration analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RayFanAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RayFanAnalysis(opsys)
+
+    @classmethod
+    def run_ray_fan(
+        cls,
+        opsys: SeqSystem | str = None,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        num_rays: int = 20,
+        vignette_pupil: bool = True,
+        check_aper: bool = True,
+        tangential: Literal["x", "y"] = "y",
+        sagittal: Literal["x", "y"] = "x",
+    ):
+        """Execute a new Ray Aberration Fan analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        num_rays : int
+            Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+
+            Default: 20, such that the pupil axis size is 41.
+
+        vignette_pupil : bool
+            Whether the pupil data will be scaled to the unvignetted pupil.
+
+            Default: True
+
+        check_aper : bool
+            Whether to check if rays pass all surface apertures.
+
+            Default: True
+
+        tangential : Literal["x", "y"]
+            Tangential fan aberration component.
+
+            Default: "y"
+
+        sagittal : Literal["x", "y"]
+            Sagittal fan aberration component.
+
+            Default: "x"
+
+        Returns
+        -------
+        out : :class:`.RayFanOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_ray_fan(opsys) as an:
+            return an.run(
+                surf=surf,
+                field=field,
+                wave=wave,
+                num_rays=num_rays,
+                vignette_pupil=vignette_pupil,
+                check_aper=check_aper,
+                tangential=tangential,
+                sagittal=sagittal,
             )
 
     ##### MTF #####
@@ -1328,6 +1615,235 @@ class SeqSystemAnalyses(SystemAnalyses):
             use_direction_cosines=use_direction_cosines,
             use_pol=use_pol,
             scatter_rays=scatter_rays,
+        )
+
+    ##### Fans #####
+
+    def open_opd_fan(self) -> OpticalPathFanAnalysis:
+        """Open a new OPD Fan analysis.
+
+        Returns
+        -------
+        analysis : :class:`.OpticalPathFanAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_opd_fan(self.opsys)
+
+    def run_opd_fan(
+        self,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        num_rays: int = 20,
+        vignette_pupil: bool = True,
+        check_aper: bool = True,
+    ):
+        """Execute a new OPD Fan analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        num_rays : int
+            Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+
+            Default: 20, such that the pupil axis size is 41.
+
+        vignette_pupil : bool
+            Whether the pupil data will be scaled to the unvignetted pupil.
+
+            Default: True
+
+        check_aper : bool
+            Whether to check if rays pass all surface apertures.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.OpticalPathFanOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_opd_fan(
+            self.opsys,
+            surf=surf,
+            field=field,
+            wave=wave,
+            num_rays=num_rays,
+            vignette_pupil=vignette_pupil,
+            check_aper=check_aper,
+        )
+
+    def open_pupil_aberration_fan(self) -> PupilAberrationFanAnalysis:
+        """Open a new Pupil Aberration Fan analysis.
+
+        Returns
+        -------
+        analysis : :class:`.PupilAberrationFanAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_pupil_aberration_fan(self.opsys)
+
+    def run_pupil_aberration_fan(
+        self,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        num_rays: int = 20,
+        vignette_pupil: bool = True,
+        check_aper: bool = True,
+    ):
+        """Execute the Pupil Aberration Fan analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        num_rays : int
+            Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+
+            Default: 20, such that the pupil axis size is 41.
+
+        vignette_pupil : bool
+            Whether the pupil data will be scaled to the unvignetted pupil.
+
+            Default: True
+
+        check_aper : bool
+            Whether to check if rays pass all surface apertures.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.PupilAbberationFanOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_pupil_aberration_fan(
+            self.opsys,
+            field=field,
+            wave=wave,
+            num_rays=num_rays,
+            vignette_pupil=vignette_pupil,
+            check_aper=check_aper,
+        )
+
+    def open_ray_fan(self) -> RayFanAnalysis:
+        """Open a new Ray Aberration Fan analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RayFanAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_ray_fan(self.opsys)
+
+    def run_ray_fan(
+        self,
+        surf: Surface | int | str = "image",
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        num_rays: int = 20,
+        vignette_pupil: bool = True,
+        check_aper: bool = True,
+        tangential: Literal["x", "y"] = "y",
+        sagittal: Literal["x", "y"] = "x",
+    ):
+        """Execute a new Ray Aberration Fan analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        num_rays : int
+            Number of rays traced per quadrant. This results in a pupil axis resolution of ``2 * num_rays + 1``.
+
+            Default: 20, such that the pupil axis size is 41.
+
+        vignette_pupil : bool
+            Whether the pupil data will be scaled to the unvignetted pupil.
+
+            Default: True
+
+        check_aper : bool
+            Whether to check if rays pass all surface apertures.
+
+            Default: True
+
+        tangential : Literal["x", "y"]
+            Tangential fan aberration component.
+
+            Default: "y"
+
+        sagittal : Literal["x", "y"]
+            Sagittal fan aberration component.
+
+            Default: "x"
+
+        Returns
+        -------
+        out : :class:`.RayFanOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_ray_fan(
+            self.opsys,
+            surf=surf,
+            field=field,
+            wave=wave,
+            num_rays=num_rays,
+            vignette_pupil=vignette_pupil,
+            check_aper=check_aper,
+            tangential=tangential,
+            sagittal=sagittal,
         )
 
     ##### MTF #####

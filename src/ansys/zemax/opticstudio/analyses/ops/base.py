@@ -16,6 +16,9 @@ class Analyses:
 
     __specialized = {
         AnalysisType.StandardSpot: "standard_spot",
+        AnalysisType.OpticalPathFan: "opd_fan",
+        AnalysisType.PupilAberrationFan: "pupil_aberration_fan",
+        AnalysisType.RayFan: "ray_fan",
         AnalysisType.FftMtf: "fft_mtf",
         AnalysisType.HuygensMtf: "huygens_mtf",
         AnalysisType.GeometricMtf: "geometric_mtf",
