@@ -2,6 +2,8 @@
 
 from enum import Enum, auto
 
+from ..utilities.misc import classproperty
+
 
 class ZOSConnectionType(Enum):
     """Mode of connection to OpticStudio."""
@@ -30,3 +32,34 @@ class LicenseType(Enum):
     OpticStudioHPCEdition = auto()
     EnterpriseEdition = auto()
     StudentEdition = auto()
+
+    @classproperty
+    def rank(cls):
+        """Ascending priority order of license types."""
+        return (
+            cls.StudentEdition,
+            cls.StandardEdition,
+            cls.ProfessionalEdition,
+            cls.PremiumEdition,
+            cls.EnterpriseEdition,
+            cls.OpticStudioHPCEdition,
+        )
+
+    def is_sufficient_for(self, license: "LicenseType"):
+        """Check whether this license type is supported by `license`.
+
+        Parameters
+        ----------
+        license : :class:`.LicenseType`
+            Required license level.
+
+        Returns
+        -------
+        flag : bool
+            Flag indicating whether this license matches or exceeds required `license` level.
+        """
+        rank = self.rank
+        try:
+            return rank.index(self) >= rank.index(license)
+        except ValueError:
+            return False
