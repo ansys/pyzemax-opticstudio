@@ -7,10 +7,10 @@ from .. import Quantity
 from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _FieldSettingInfo, _SettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.psf import (
+    FftPsfExecMetadata,
     FftPsfOutput,
+    HuygensPsfExecMetadata,
     HuygensPsfOutput,
-    _FftPsfExecMetadata,
-    _HuygensPsfExecMetadata,
 )
 from ..surfaces import Surface
 from ..sysdata.field import Field
@@ -316,7 +316,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
             "use_pol": None,
             "normalize": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -333,24 +333,19 @@ class FftPsfAnalysis(BasePsfAnalysis):
         )
 
         surf: Surface = settings_cache["surf"]
-        field: Field = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        psf_type: _TY_PSF_TYPE = settings_cache["psf_type"]
-        use_pol = settings_cache["use_pol"]
-        normalize = settings_cache["normalize"]
 
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _FftPsfExecMetadata(
+        meta = FftPsfExecMetadata(
+            **base_meta.asdict(),
+            field=settings_cache["field"].getdata(),
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
+            psf_type=settings_cache["psf_type"],
+            used_pol=settings_cache["use_pol"],
+            normalized=settings_cache["normalize"],
             surf_name=surf.label,
-            field=field,
-            waves=waves,
-            psf_type=psf_type,
-            used_pol=use_pol,
-            normalized=normalize,
         )
         return FftPsfOutput(TheResults, meta, key=key, label=label)
 
@@ -683,7 +678,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
             "use_pol": None,
             "normalize": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -700,23 +695,18 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
             ),
         )
 
-        field: Field = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        psf_type: _TY_PSF_TYPE = settings_cache["psf_type"]
-        use_pol = settings_cache["use_pol"]
-        normalize = settings_cache["normalize"]
 
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _HuygensPsfExecMetadata(
-            field=field,
-            waves=waves,
-            psf_type=psf_type,
-            used_pol=use_pol,
-            normalized=normalize,
+        meta = HuygensPsfExecMetadata(
+            **base_meta.asdict(),
+            field=settings_cache["field"].getdata(),
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
+            psf_type=settings_cache["psf_type"],
+            used_pol=settings_cache["use_pol"],
+            normalized=settings_cache["normalize"],
         )
         return HuygensPsfOutput(TheResults, meta, key=key, label=label)
 

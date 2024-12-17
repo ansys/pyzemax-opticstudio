@@ -10,7 +10,7 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
-from ..results.outputs.analyses.spot import StandardSpotOutput, _StandardSpotExecMetadata
+from ..results.outputs.analyses.spot import StandardSpotExecMetadata, StandardSpotOutput
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
@@ -264,7 +264,7 @@ class StandardSpotAnalysis(Analysis):
             "use_direction_cosines": None,
             "use_pol": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -283,27 +283,21 @@ class StandardSpotAnalysis(Analysis):
         surf: Surface = settings_cache["surf"]
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        refer_to: _TY_REFER_TO = settings_cache["refer_to"]
-        use_direction_cosines = settings_cache["use_direction_cosines"]
-        use_pol = settings_cache["use_pol"]
 
-        if field == "all":
-            fields = tuple(self.opsys.system_data.fields)
-        else:
-            fields = (field,)
-
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _StandardSpotExecMetadata(
+        meta = StandardSpotExecMetadata(
+            **base_meta.asdict(),
             surf_name=surf.label,
-            fields=fields,
-            waves=waves,
-            refer_to=refer_to,
-            used_dir_cosines=use_direction_cosines,
-            used_pol=use_pol,
+            fields=tuple(
+                fld.getdata()
+                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            ),
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
+            refer_to=settings_cache["refer_to"],
+            used_dir_cosines=settings_cache["use_direction_cosines"],
+            used_pol=settings_cache["use_pol"],
             spatial_units=self.opsys.lens_units,
         )
         return StandardSpotOutput(TheResults, meta, key=key, label=label)

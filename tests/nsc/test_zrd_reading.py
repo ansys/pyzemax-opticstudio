@@ -58,9 +58,9 @@ def test_run_nsc_trace_generate_default_zrd_read_all(
 
     out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
 
-    assert out.zrd_file.is_file()
-    assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
-    assert out.zrd_format == zrd_format
+    assert out.metadata.zrd_file.is_file()
+    assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
+    assert out.metadata.zrd_format == zrd_format
 
     rays = out.read_all_rays()
 
@@ -88,9 +88,9 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
     name = "pyzos_testing_nscdata"
     out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(name, format_type=zrd_format))
 
-    assert out.zrd_file.is_file()
-    assert out.zrd_file == opsys.filepath.with_name(name).with_suffix(".ZRD")
-    assert out.zrd_format == zrd_format
+    assert out.metadata.zrd_file.is_file()
+    assert out.metadata.zrd_file == opsys.filepath.with_name(name).with_suffix(".ZRD")
+    assert out.metadata.zrd_format == zrd_format
 
     rays = out.read_all_rays()
 
@@ -103,7 +103,7 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
     assert rays.wavelengths.size == expect_num
     assert rays.num_segs_per_ray.size == expect_num
 
-    out.zrd_file.unlink()
+    out.metadata.zrd_file.unlink()
 
 
 @pytest.mark.parametrize(
@@ -121,9 +121,9 @@ def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
 
     out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
 
-    assert out.zrd_file.is_file()
-    assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
-    assert out.zrd_format == zrd_format
+    assert out.metadata.zrd_file.is_file()
+    assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
+    assert out.metadata.zrd_format == zrd_format
 
     source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
     expect_num = source.num_analysis_rays.value
@@ -131,7 +131,7 @@ def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
     blocks = 5
     rays_per_block = int(expect_num / blocks)
     with out.open_zrd() as zrd_handler:
-        assert zrd_handler.zrd_file == out.zrd_file
+        assert zrd_handler.metadata.zrd_file == out.metadata.zrd_file
         assert zrd_handler.num_rays_read == 0
 
         count = 0
@@ -165,9 +165,9 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
         ray_filter=f"H{det.number}", rayfile=zmx.ZRDFileOption(format_type=zrd_format)
     )
 
-    assert out.zrd_file.is_file()
-    assert out.zrd_file == opsys.filepath.with_suffix(".ZRD")
-    assert out.zrd_format == zrd_format
+    assert out.metadata.zrd_file.is_file()
+    assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
+    assert out.metadata.zrd_format == zrd_format
 
     rays = out.read_all_rays()
 
@@ -191,7 +191,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
         (segments.status == zmx.RayStatus.TIR) | (segments.status == zmx.RayStatus.OrdinaryRay)
     ).any()
 
-    assert_allclose(segments.intensity, segments.intensity[0], atol=1e-10)
+    assert_allclose(segments.intensity.m, segments.intensity.m[0], atol=1e-10)
 
     assert rays.indices_where(lambda d: d.hit_obj == det.number).size == expect_num
 

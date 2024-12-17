@@ -12,12 +12,12 @@ from .._setting_info import (
 )
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.mtf import (
+    FftMtfExecMetadata,
     FftMtfOutput,
+    GeometricMtfExecMetadata,
     GeometricMtfOutput,
+    HuygensMtfExecMetadata,
     HuygensMtfOutput,
-    _FftMtfExecMetadata,
-    _GeometricMtfExecMetadata,
-    _HuygensMtfExecMetadata,
 )
 from ..surfaces import Surface
 from ..sysdata.field import Field
@@ -289,7 +289,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
             "show_diff_lim": None,
             "use_pol": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -307,28 +307,22 @@ class FftMtfAnalysis(BaseMtfAnalysis):
         surf: Surface = settings_cache["surf"]
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        mtf_type: _TY_MTF_TYPE = settings_cache["mtf_type"]
-        show_diff_lim = settings_cache["show_diff_lim"]
-        use_pol = settings_cache["use_pol"]
 
-        if field == "all":
-            fields = tuple(self.opsys.system_data.fields)
-        else:
-            fields = (field,)
-
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _FftMtfExecMetadata(
-            surf_name=surf.label,
-            fields=fields,
-            waves=waves,
-            mtf_type=mtf_type,
-            includes_diff_lim=show_diff_lim,
-            used_pol=use_pol,
+        meta = FftMtfExecMetadata(
+            **base_meta.asdict(),
+            fields=tuple(
+                fld.getdata()
+                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            ),
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
+            used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,
+            surf_name=surf.label,
+            mtf_type=settings_cache["mtf_type"],
+            includes_diff_lim=settings_cache["show_diff_lim"],
         )
         return FftMtfOutput(TheResults, meta, key=key, label=label)
 
@@ -646,7 +640,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
             "wave": None,
             "use_pol": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -662,22 +656,18 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        use_pol = settings_cache["use_pol"]
 
-        if field == "all":
-            fields = tuple(self.opsys.system_data.fields)
-        else:
-            fields = (field,)
-
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _HuygensMtfExecMetadata(
-            fields=fields,
-            waves=waves,
-            used_pol=use_pol,
+        meta = HuygensMtfExecMetadata(
+            **base_meta.asdict(),
+            fields=tuple(
+                fld.getdata()
+                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            ),
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
+            used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,
         )
         return HuygensMtfOutput(TheResults, meta, key=key, label=label)
@@ -969,7 +959,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
             "use_pol": None,
             "scatter_rays": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -985,27 +975,21 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        multiply_by_diff_lim = settings_cache["multiply_by_diff_lim"]
-        use_pol = settings_cache["use_pol"]
-        scatter_rays = settings_cache["scatter_rays"]
 
-        if field == "all":
-            fields = tuple(self.opsys.system_data.fields)
-        else:
-            fields = (field,)
-
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _GeometricMtfExecMetadata(
-            fields=fields,
-            waves=waves,
-            mult_by_diff_lim=multiply_by_diff_lim,
-            used_pol=use_pol,
-            scattered_rays=scatter_rays,
+        meta = GeometricMtfExecMetadata(
+            **base_meta.asdict(),
+            fields=tuple(
+                fld.getdata()
+                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            ),
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
+            used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,
+            mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
+            scattered_rays=settings_cache["scatter_rays"],
         )
         return GeometricMtfOutput(TheResults, meta, key=key, label=label)
 

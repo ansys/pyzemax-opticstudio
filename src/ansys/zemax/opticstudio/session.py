@@ -36,6 +36,8 @@ class _ZOSSession:
         self.__zos = None  # The ZOS object
         self.__defined_types = tuple()
 
+        self.__cache = {}
+
     def __del__(self):
         self.__is_being_deleted = True
         self.close()
@@ -49,6 +51,11 @@ class _ZOSSession:
     def attempting_connection(self):
         """Whether a connection to the API is currently being attempted."""
         return self.__attempting_connection
+
+    @property
+    def cache(self) -> dict[str]:
+        """Cache of items to store after connection closed."""
+        return self.__cache
 
     @property
     def connection_type(self) -> ZOSConnectionType:
@@ -150,6 +157,9 @@ class _ZOSSession:
         else:
             if not self.__is_being_deleted:
                 logger.info("Closing connection to ZOS-API.")
+
+                self.__cache["license"] = self.zos.license_type
+                self.__cache["zos_version"] = self.zos.version
             if self.zos:
                 self.zos._shutdown()
             self.__zos = None

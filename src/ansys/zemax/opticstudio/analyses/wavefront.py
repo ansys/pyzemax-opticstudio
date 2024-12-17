@@ -3,6 +3,8 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
+import numpy as np
+
 from .._setting_info import (
     _SURF_SETTING_INFO,
     _FieldSettingInfo,
@@ -10,7 +12,7 @@ from .._setting_info import (
     _WavelengthSettingInfo,
 )
 from ..enums.analyses import AnalysisType
-from ..results.outputs.analyses.wavefront import WavefrontMapOutput, _WavefrontMapExecMetadata
+from ..results.outputs.analyses.wavefront import WavefrontMapExecMetadata, WavefrontMapOutput
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
@@ -338,7 +340,7 @@ class WavefrontMapAnalysis(Analysis):
             "subaper_y": None,
             "subaper_r": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -357,27 +359,26 @@ class WavefrontMapAnalysis(Analysis):
         )
 
         surf: Surface = settings_cache["surf"]
-        field: Field = settings_cache["field"]
         wave: Wavelength = settings_cache["wave"]
-        polarization: _TY_POLARIZATION = settings_cache["polarization"]
-        ref_to_primary = settings_cache["ref_to_primary"]
-        used_exit_pupil = settings_cache["use_exit_pupil"]
-        removed_tilt = settings_cache["remove_tilt"]
-        subaper_x = settings_cache["subaper_x"]
-        subaper_y = settings_cache["subaper_y"]
-        subaper_r = settings_cache["subaper_r"]
 
-        meta = _WavefrontMapExecMetadata(
+        meta = WavefrontMapExecMetadata(
+            **base_meta.asdict(),
             surf_name=surf.label,
-            field=field,
-            wave=wave,
-            polarization=polarization,
-            ref_wave=self.opsys.primary_wavelength if ref_to_primary else wave,
-            used_exit_pupil=used_exit_pupil,
-            removed_tilt=removed_tilt,
-            subaper_x=subaper_x,
-            subaper_y=subaper_y,
-            subaper_r=subaper_r,
+            field=settings_cache["field"].getdata(),
+            wave=wave.getdata(),
+            polarization=settings_cache["polarization"],
+            ref_wave=self.opsys.primary_wavelength.getdata()
+            if settings_cache["ref_to_primary"]
+            else wave.getdata(),
+            used_exit_pupil=settings_cache["use_exit_pupil"],
+            removed_tilt=settings_cache["remove_tilt"],
+            subaper_xyr=np.array(
+                [
+                    settings_cache["subaper_x"],
+                    settings_cache["subaper_y"],
+                    settings_cache["subaper_r"],
+                ]
+            ),
         )
         return WavefrontMapOutput(TheResults, meta, key=key, label=label)
 

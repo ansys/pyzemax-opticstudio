@@ -1,0 +1,141 @@
+"""Data-class utilities."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, fields
+from typing import Any, ClassVar
+
+from .. import Quantity, Unit
+from .misc import PrintableBase, is_iterable
+from .strings import make_flag_str
+
+
+@dataclass(frozen=True)
+class BaseFrozenData(PrintableBase):
+    """A base frozen dataclass providing common utility."""
+
+    _name_formatter: ClassVar[dict[str, str]] = {}
+    _value_formatter: ClassVar[dict[str, str | Callable[[Any], str]]] = {}
+
+    def __str__(self) -> str:
+        """Make a string representation of the execution meta-data."""
+        meta_fields = fields(self)
+        nf = self._name_formatter
+
+        longest_name_fld = max(meta_fields, key=lambda f: len(nf.get(f.name) or f.name))
+        len_longest_name = len(nf.get(longest_name_fld.name) or longest_name_fld.name)
+
+        s = ""
+        for f in meta_fields:
+            name = nf.get(f.name) or f.name
+
+            pad = " " * (len_longest_name - len(name))
+            s += name + pad + " : "
+            s += self.format_value(f.name)
+            s += "\n"
+
+        return s.strip()
+
+    @classmethod
+    def datafield_origin(cls, name: str):
+        """Retrieve the dataclass type which first introduced a specified field.
+
+        Parameters
+        ----------
+        name : str
+            Name of the field to inspect.
+
+        Returns
+        -------
+        orig : type
+            The dataclass type which first introduced field `name`, or None if
+            `name` is not in `cls` or any base of `cls`.
+        """
+        for dataclass_cls in reversed(cls.__mro__):
+            if dc_fields := getattr(dataclass_cls, "__dataclass_fields__", None):
+                if name in dc_fields:
+                    return dataclass_cls
+
+        return None
+
+    @classmethod
+    def only_class_fields(cls, levels: int = 0):
+        """Return a tuple of the fields of this dataclass and all those of `levels` above.
+
+        Parameters
+        ----------
+        levels : int
+            Number of base type levels above `cls` to include fields from.
+
+            Default: 0, such that only fields from this exact dataclass instance are included.
+        """
+
+        def _check_origin(fld):
+            orig = cls.datafield_origin(fld.name)
+            return orig is cls or orig in cls.__bases__[:levels]
+
+        return tuple(filter(_check_origin, fields(cls)))
+
+    def asdict(self, levels: int = -1) -> dict[str]:
+        """Construct a dict of the fields of this dataclass and all those of `levels` above.
+
+        Parameters
+        ----------
+        levels : int
+            Number of base type levels above `type(self)` to include fields from.
+
+            Default: -1, such that all fields from all base dataclasses of `self` are included.
+
+        Returns
+        -------
+        d : dict[str, Any]
+            A dict mapping the names of each member to its current value.
+        """
+        return {
+            field.name: getattr(self, field.name) for field in self.only_class_fields(levels=levels)
+        }
+
+    def format_value(self, name: str, spec: str = None) -> str:
+        """Return a formatted string with the value of the given field `name`.
+
+        Parameters
+        ----------
+        name : str
+            Name of the field to format.
+
+        spec : str
+            Additional formatting specifier to apply to the value.
+
+            Default: None
+
+        Returns
+        -------
+        s : str
+            The formatted value.
+        """
+        value = getattr(self, name)
+        if fmt := self._value_formatter.get(name):
+            if callable(fmt):
+                return fmt(value)
+            else:
+                return f"{value:{fmt}}"
+
+        def _format_single(val, sp: str = None):
+            if descr := getattr(val, "description", None):  # use short-form via descr prop
+                return descr
+            elif isinstance(val, (Quantity, Unit)):
+                if sp:
+                    if "~" not in sp:
+                        sp += "~"
+                    if "P" not in sp:
+                        sp += "P"
+
+                return f"{val:{sp}}" if sp else f"{val:~P}"
+            elif isinstance(val, bool):
+                return make_flag_str(val)
+
+            return f"{val:{sp}}" if sp else str(val)
+
+        if is_iterable(value):
+            return ", ".join((_format_single(x, sp=spec) for x in value))
+
+        return _format_single(value)

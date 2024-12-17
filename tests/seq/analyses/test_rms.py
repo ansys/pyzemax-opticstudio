@@ -70,7 +70,7 @@ def test_exec_rms_field_default_settings(wide_angle_sys, caplog):
     out = opsys.analyses.run_rms_field()
 
     assert out.has_poly_data
-    assert out.data_type == "wavefront"
+    assert out.metadata.data_type == "wavefront"
     assert not out.has_diff_lim_data
     assert out.units_x == zmx.Unit("degrees")
     assert out.units_y.dimensionless
@@ -166,7 +166,7 @@ def test_exec_rms_focus_default_settings(wide_angle_sys, caplog):
     out = opsys.analyses.run_rms_focus()
 
     assert out.is_polychromatic
-    assert out.data_type == "wavefront"
+    assert out.metadata.data_type == "wavefront"
     assert not out.has_diff_lim_data
     assert out.units_x == opsys.lens_units
     assert out.units_y.dimensionless
@@ -252,7 +252,7 @@ def test_exec_rms_wavelength_default_settings(wide_angle_sys, caplog):
 
     out = opsys.analyses.run_rms_wavelength()
 
-    assert out.data_type == "wavefront"
+    assert out.metadata.data_type == "wavefront"
     assert not out.has_diff_lim_data
     assert out.units_x == opsys.system_data.wavelengths.units
     assert out.units_y.dimensionless

@@ -1,27 +1,45 @@
 """PSF output classes."""
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import ClassVar, Literal
 
 import numpy as np
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
-from ....sysdata.field import Field
-from ....sysdata.wavelength import Wavelength
+from ....sysdata.field import FieldData
+from ....sysdata.wavelength import WavelengthData
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
-from ....utilities.strings import make_flag_str
+from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
 @dataclass(frozen=True)
-class _BasePsfExecMetadata:
-    field: Field
-    waves: tuple[Wavelength]
-    psf_type: str
+class BasePsfExecMetadata(BaseExecMetadata):
+    """Base metadata for PSF analysis executions."""
+
+    field: FieldData
+    waves: tuple[WavelengthData]
+    psf_type: Literal["intensity", "phase", "real", "imag"]
     used_pol: bool
     normalized: bool
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "field": "Field",
+        "waves": "Wavelengths",
+        "psf_type": "Type",
+        "used_pol": "Polarization",
+        "normalized": "Normalized",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "psf_type": lambda v: v.capitalize(),
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = ("normalized",)
 
 
 class BasePsfOutput(AnalysisOutput):
@@ -31,18 +49,12 @@ class BasePsfOutput(AnalysisOutput):
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: _BasePsfExecMetadata,
-        key: str = None,
-        label: str = None,
+        metadata: BasePsfExecMetadata,
+        *args,
+        **kwargs,
     ):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type, key, label)
-        self._metadata = metadata
-
-        self._field_name = self._metadata.field.name
-        self._field_x = self._metadata.field.x
-        self._field_y = self._metadata.field.y
-        self._wave_values = tuple(w.value for w in self._metadata.waves)
+        super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
         Grid = self.TheResults.DataGrids[0]
@@ -58,23 +70,14 @@ class BasePsfOutput(AnalysisOutput):
         self._z = Quantity(np.array(Grid.Values), self.units_z)
 
     @property
-    def title(self) -> str:
-        """Title of the PSF output."""
-        return f"""{self.description}
-Type: {self.psf_type.capitalize()}
-Wavelengths: {", ".join(f"{wave:.3f~P}" for wave in self._wave_values)}
-Field: {self._field_name}: $(x, y)$ = ({self._field_x:.3f~P}, {self._field_y:.3f~P})
-Polarization: {make_flag_str(self._metadata.used_pol)}"""
-
-    @property
-    def psf_type(self) -> Literal["intensity", "phase", "real", "imag"]:
-        """Type of PSF data computed."""
-        return self._metadata.psf_type
+    def metadata(self) -> BasePsfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
     def is_polychromatic(self) -> bool:
         """Whether the output represents polychromatic PSF data."""
-        return len(self._metadata.waves) > 1
+        return len(self.metadata.waves) > 1
 
     @property
     def dx(self) -> Quantity:
@@ -154,7 +157,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     @property
     def zlabel(self) -> str:
         """Label for the z-axis."""
-        match self.psf_type:
+        match self.metadata.psf_type:
             case "intensity":
                 return "Relative Irradiance"
             case "real":
@@ -197,7 +200,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     @property
     def units_z(self) -> Unit:
         """Units of the computed PSF data."""
-        match self.psf_type:
+        match self.metadata.psf_type:
             case "phase":
                 return Unit("degrees")
             case _:
@@ -225,6 +228,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     def plot(
         self,
         fig=None,
+        header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
@@ -274,27 +278,47 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
 
 
 @dataclass(frozen=True)
-class _FftPsfExecMetadata(_BasePsfExecMetadata):
+class FftPsfExecMetadata(BasePsfExecMetadata):
+    """FFT-PSF analysis execution metadata."""
+
     surf_name: str
+
+    _name_formatter = {
+        **BasePsfExecMetadata._name_formatter,
+        "surf_name": "Surface",
+    }
+
+    _exclude_from_title = (
+        *BasePsfExecMetadata._exclude_from_title,
+        "surf_name",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
 
 
 class FftPsfOutput(BasePsfOutput):
     """Analysis results class for FFT-PSF analysis executions."""
 
-    def __init__(
-        self, TheResults, metadata: _FftPsfExecMetadata, key: str = None, label: str = None
-    ):
+    def __init__(self, TheResults, metadata: FftPsfExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
-            TheResults, analysis_type=AnalysisType.FftPsf, metadata=metadata, key=key, label=label
+            TheResults,
+            analysis_type=AnalysisType.FftPsf,
+            metadata=metadata,
+            *args,
+            **kwargs,
         )
-        self._metadata: _FftPsfExecMetadata = self._metadata
+
+    @property
+    def metadata(self) -> FftPsfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
     def description(self) -> str:
         """A brief description of what this FFT PSF output represents."""
-        surf = self._metadata.surf_name
-        pre = "Normalized " if self._metadata.normalized else "Unnormalized "
+        surf = self.metadata.surf_name
+        pre = "Normalized " if self.metadata.normalized else "Unnormalized "
         return (
             pre
             + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
@@ -368,28 +392,32 @@ class FftPsfOutput(BasePsfOutput):
 
 
 @dataclass(frozen=True)
-class _HuygensPsfExecMetadata(_BasePsfExecMetadata):
-    pass
+class HuygensPsfExecMetadata(BasePsfExecMetadata):
+    """Huygens PSF analysis execution metadata."""
+
+    _title_base_levels: ClassVar[int] = 1
 
 
 class HuygensPsfOutput(BasePsfOutput):
     """Analysis results class for Huygens PSF analysis executions."""
 
-    def __init__(
-        self, TheResults, metadata: _HuygensPsfExecMetadata, key: str = None, label: str = None
-    ):
+    def __init__(self, TheResults, metadata: HuygensPsfExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.HuygensPsf,
             metadata=metadata,
-            key=key,
-            label=label,
+            *args,
+            **kwargs,
         )
-        self._metadata: _HuygensPsfExecMetadata = self._metadata
+
+    @property
+    def metadata(self) -> HuygensPsfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
     def description(self) -> str:
         """A brief description of what this FFT PSF output represents."""
-        pre = "Normalized " if self._metadata.normalized else "Unnormalized "
+        pre = "Normalized " if self.metadata.normalized else "Unnormalized "
         return pre + f"{'poly' if self.is_polychromatic else 'mono'}chromatic Diffraction PSF"

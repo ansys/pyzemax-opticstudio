@@ -1,6 +1,89 @@
 """String manipulation and helper function utilities."""
 
 
+def indent(s: str, ind: str = "    "):
+    """Return a copy of `s` indented with the given `ind` character sequence.
+
+    Parameters
+    ----------
+    s : str
+        String to indent.
+
+    ind : str
+        Indentation string.
+
+        Default: "    ", i.e. 4 spaces.
+
+    Returns
+    -------
+    ind_s : str
+        A copy of `s` indented.
+    """
+    return ind + str(s).replace("\n", "\n" + ind)
+
+
+def indent_spaces(s: str, num: int = 4):
+    """Return a copy of `s` indented with the given `num` of spaces.
+
+    This is equivalent to calling :func:`.indent` with ``ind=' ' * num``.
+
+    Parameters
+    ----------
+    s : str
+        String to indent.
+
+    num : int
+        Number of spaces to indent by.
+
+        Default: 4
+
+    Returns
+    -------
+    ind_s : str
+        A copy of `s` indented.
+    """
+    return indent(s, ind=" " * num)
+
+
+def indent_tab(s: str):
+    r"""Return a copy of `s` indented with tab characters.
+
+    This is equivalent to calling :func:`.indent` with ``ind="\t"`.
+
+    Parameters
+    ----------
+    s : str
+        String to indent.
+
+    Returns
+    -------
+    ind_s : str
+        A copy of `s` indented.
+    """
+    return indent(s, ind="\t")
+
+
 def make_flag_str(flag: bool, true_word: str = "on", false_word: str = "off") -> str:
     """Make a string with toggled true or false word depending on `flag`."""
     return true_word if flag else false_word
+
+
+def quoted(s: str, q: str = "'"):
+    """Return a copy of `s` wrapped in quotation marks.
+
+    Parameters
+    ----------
+    s : str
+        String to quote.
+
+    q : str
+        Quotation mark characters.
+
+        Default: "'"
+
+    Returns
+    -------
+    qs : str
+        Quoted copy of `s`.
+    """
+    return q + str(s) + q

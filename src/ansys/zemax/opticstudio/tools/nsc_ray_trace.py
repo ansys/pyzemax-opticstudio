@@ -6,10 +6,14 @@ import os
 from pathlib import Path
 from typing import Iterable, Literal
 
+from .. import Quantity
 from .._setting_info import _SettingInfo, _validate_num_cores
 from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
 from ..results.outputs.tools.nsc_ray_trace import (
+    NscRayTraceExecMetadata,
+    NscRayTraceGenSourceExecMetadata,
+    NscRayTraceGenZRDExecMetadata,
     NscRayTraceOutput,
     NscRayTraceSourceOutput,
     NscRayTraceZRDOutput,
@@ -365,7 +369,7 @@ class NscRayTraceTool(Tool):
             )
 
         settings_cache = filter_none_to_dict(save_rays=False, rayfile=rayfile)
-        self._base_run(
+        base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -379,16 +383,18 @@ class NscRayTraceTool(Tool):
                 ray_filter=ray_filter,
             ),
         )
+
+        source_units = self.opsys.system_data.units.source_units
+
         saving_rays: bool = settings_cache.get("save_rays", False)
         if not saving_rays:
-            return NscRayTraceOutput(
-                self.opsys,
-                self.TheTool.GetTotalRayEnergy(),
-                self.TheTool.DeadRayErrors,
-                self.TheTool.DeadRayThreshold,
-                key=key,
-                label=label,
+            meta = NscRayTraceExecMetadata(
+                **base_meta.asdict(),
+                total_energy=Quantity(self.TheTool.GetTotalRayEnergy(), source_units),
+                lost_energy=Quantity(self.TheTool.DeadRayErrors, source_units),
+                lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
             )
+            return NscRayTraceOutput(meta, key=key, label=label)
 
         rayfile: ZRDFileOption | SourceFileOption = settings_cache.get("rayfile")
         if isinstance(rayfile, ZRDFileOption):
@@ -399,16 +405,16 @@ class NscRayTraceTool(Tool):
                 logger.error(
                     "Ray trace completed, but a ZRD file was not written to: '%s'", zrd_file
                 )
-            return NscRayTraceZRDOutput(
-                self.opsys,
-                self.TheTool.GetTotalRayEnergy(),
-                self.TheTool.DeadRayErrors,
-                self.TheTool.DeadRayThreshold,
+
+            meta = NscRayTraceGenZRDExecMetadata(
+                **base_meta.asdict(),
+                total_energy=Quantity(self.TheTool.GetTotalRayEnergy(), source_units),
+                lost_energy=Quantity(self.TheTool.DeadRayErrors, source_units),
+                lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
                 zrd_file=zrd_file,
                 zrd_format=rayfile.format_type,
-                key=key,
-                label=label,
             )
+            return NscRayTraceZRDOutput(meta, self.opsys, key=key, label=label)
 
         if proj_dir := self.opsys.project_directory:
             source_files_path = proj_dir / "Objects/Sources/Source Files"
@@ -425,15 +431,15 @@ class NscRayTraceTool(Tool):
             logger.error(
                 "Ray trace completed, but a source file was not written to: '%s'", source_file
             )
-        return NscRayTraceSourceOutput(
-            self.opsys,
-            self.TheTool.GetTotalRayEnergy(),
-            self.TheTool.DeadRayErrors,
-            self.TheTool.DeadRayThreshold,
+
+        meta = NscRayTraceGenSourceExecMetadata(
+            **base_meta.asdict(),
+            total_energy=Quantity(self.TheTool.GetTotalRayEnergy(), source_units),
+            lost_energy=Quantity(self.TheTool.DeadRayErrors, source_units),
+            lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
             source_file=source_file,
-            key=key,
-            label=label,
         )
+        return NscRayTraceSourceOutput(meta, key=key, label=label)
 
     def settings(
         self,

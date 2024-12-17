@@ -30,13 +30,15 @@ with zmx.launch_zos(load="Samples/NSC_Data1.zmx") as zos:
     detector = opsys.find(lambda obj: obj.is_detector)
 
     # Execute a NSC Ray Trace, with a filter for rays hitting the detector, generating
-    # a default ZRD file. Then read all the rays from this file into structured data.
-    rays = opsys.tools.run_nsc_ray_trace_zrd(ray_filter=f"H{detector.number}").read_all_rays()
+    # a default ZRD file...
+    out = opsys.tools.run_nsc_ray_trace_zrd(ray_filter=f"H{detector.number}")
+    out.print()
+    # ... then read all the rays from this file into structured data.
+    rays = out.read_all_rays()
 
     # Make a figure with two axes: one for plotting some of the rays themselves,
     # and the other for producing a spot diagram at the detector.
     fig, (ax_rays, ax_spot) = plt.subplots(ncols=2)
-    fig.suptitle(f"Lens File: {opsys.filepath}")
 
     fig.sca(ax_rays)
     num_to_plot = 250  # the number of randomly selected rays to plot

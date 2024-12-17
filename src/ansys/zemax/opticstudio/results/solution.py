@@ -4,7 +4,7 @@ import logging
 
 from .. import Quantity
 from ..env import is_jupyter
-from ..utilities.plotting import auto_process_figure
+from ..utilities.plotting import auto_process_figure, get_fig_ax
 from .outputs import Output
 
 logger = logging.getLogger(__name__)
@@ -221,7 +221,7 @@ class OutputParamScanSolution(ParamScanSolution):
             )
             return
 
-        fig = plt.figure()
+        fig, ax = get_fig_ax()
 
         # TODO (sjr) Error handling and warnings. Need to limit the number of color-maps
         #            to get created (5 currently), and inform of this.
@@ -245,8 +245,6 @@ class OutputParamScanSolution(ParamScanSolution):
 
         for output, colors in zip(self.outputs, all_colors):
             output._scan_solution_plot_hook(fig, colors=colors)
-
-        ax = fig.gca()
 
         # Make the colorbars, stacking them up on the RHS of the figure
         norm = plt.Normalize(

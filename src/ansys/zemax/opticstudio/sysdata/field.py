@@ -1,6 +1,7 @@
 """System field data classes."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 import logging
 import numbers
 import warnings
@@ -11,11 +12,52 @@ import numpy as np
 from .. import Quantity, Unit
 from ..enums.fields import FieldNormType, FieldType
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.data import BaseFrozenData
 from ..utilities.misc import PrintableBase, get_key
 from ..utilities.refs import get_owning_opsys
+from ..utilities.strings import indent
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class FieldData(BaseFrozenData):
+    """Frozen data associated with a system :class:`.Field` object."""
+
+    name: str
+    number: int
+    x: Quantity
+    y: Quantity
+    weight: float
+    vdx: float
+    vdy: float
+    vcx: float
+    vcy: float
+    van: float
+    tan: float
+
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "name": "Name",
+        "number": "Number",
+        "x": "X",
+        "y": "Y",
+        "weight": "Weight",
+        "vdx": "VDX",
+        "vdy": "VDY",
+        "vcx": "VCX",
+        "vcy": "VCY",
+        "van": "VAN",
+        "tan": "TAN",
+    }
+
+    @property
+    def description(self) -> str:
+        """A brief description of the field data."""
+        xs = self.format_value("x", spec=".3f")
+        ys = self.format_value("y", spec=".3f")
+        return f"'{self.name}': (x, y) = ({xs}, {ys})"
 
 
 # TODO (sjr) Need to implement the SolveType stuff for X, Y properties of this class. Will do this when
@@ -31,17 +73,7 @@ class Field(PrintableBase):
     def __str__(self) -> str:
         """Make a string representation of the field data."""
         special = "" if self.is_active else ", INACTIVE"
-
-        return f"""Field {self.number}{special}:
-    X      : {self.x:~P}
-    Y      : {self.y:~P}
-    Weight : {self.weight}
-    VDX    : {self.vdx}
-    VDY    : {self.vdy}
-    VCX    : {self.vcx}
-    VCY    : {self.vcy}
-    VAN    : {self.van}
-    TAN    : {self.tan}"""
+        return f"""Field {self.number}{special}:\n""" + indent(self.getdata())
 
     @property
     def comment(self) -> str:
@@ -173,6 +205,28 @@ class Field(PrintableBase):
     def ignore(self):
         """Ignore this field."""
         self.TheField.Ignore = True
+
+    def getdata(self) -> FieldData:
+        """Retrieve a frozen data object of the current field state.
+
+        Returns
+        -------
+        data : :class:`.FieldData`
+            A dataclass object containing the current field data.
+        """
+        return FieldData(
+            self.name,
+            self.number,
+            self.x,
+            self.y,
+            self.weight,
+            self.vdx,
+            self.vdy,
+            self.vcx,
+            self.vcy,
+            self.van,
+            self.tan,
+        )
 
 
 class SystemFields(PrintableBase):

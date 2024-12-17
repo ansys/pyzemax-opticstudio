@@ -39,14 +39,14 @@ def add_logo_to_figure(fig, **kwargs):
         return fig.figimage(logo, **kwargs)
 
 
-def auto_process_figure(show: bool = True, add_logo: bool = True):
+def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bool = True):
     """Decorate automated plotting functions."""
     import matplotlib.pyplot as plt
 
     def decorator(plot_func):
         @wraps(plot_func)
-        def wrapper(*args, **kwargs):
-            fig, ax = plot_func(*args, **kwargs)
+        def wrapper(self, *args, **kwargs):
+            fig, ax = plot_func(self, *args, **kwargs)
             add_logo_ = kwargs.pop("add_logo", add_logo)
             if add_logo_:
                 add_logo_to_figure(fig)
@@ -54,6 +54,12 @@ def auto_process_figure(show: bool = True, add_logo: bool = True):
             show_ = kwargs.pop("show", show)
             if show_ and not is_jupyter():
                 plt.show(block=True)
+
+            header_ = kwargs.pop("header", add_header)
+            if header_ == True:
+                header_ = getattr(self, "header", default_header_text())
+            if header_:
+                fig.suptitle(header_, color="#3d3d3d")
 
             return fig, ax
 
@@ -143,7 +149,7 @@ def auto_plot_output_2D_data(
     return ax, surf
 
 
-def get_fig_ax(fig=None):
+def get_fig_ax(fig=None, **kwargs):
     """Retrieve or construct a figure and its current Axes handle.
 
     Parameters
@@ -153,6 +159,9 @@ def get_fig_ax(fig=None):
         be used.
 
         Default: None, such that a new figure is created with one Axes is created.
+
+    kwargs : Keyword Arguments
+        Arguments to pass to :func:`matplotlib.pyplot.subplots` if `fig` is None.
 
     Returns
     -------
@@ -165,7 +174,8 @@ def get_fig_ax(fig=None):
     import matplotlib.pyplot as plt
 
     if fig is None:
-        fig, ax = plt.subplots()
+        kwargs.setdefault("constrained_layout", True)
+        fig, ax = plt.subplots(**kwargs)
     else:
         if not isinstance(fig, plt.Figure):
             raise TypeError("Expected fig to be a matplotlib Figure object")
@@ -197,7 +207,8 @@ def get_fig_ax3d(fig=None):
     from mpl_toolkits.mplot3d import Axes3D
 
     if fig is None:
-        fig, ax = plt.subplots(projection="3d")
+        fig = plt.figure()
+        ax = fig.add_subplot(projection="3d")
     else:
         if not isinstance(fig, plt.Figure):
             raise TypeError("Expected fig to be a matplotlib Figure object")
@@ -240,3 +251,28 @@ def replace_with_3d_ax(ax):
     fig.delaxes(ax)
 
     return fig.add_subplot(row, col, start + 1, projection="3d")
+
+
+def default_header_text(opsys=None) -> str:
+    """Construct a string of default super-title / header text for the given `opsys`."""
+    from .. import _SESSION
+
+    if _SESSION.active:
+        if opsys is None:
+            opsys = _SESSION.zos.primary_system
+
+        license = _SESSION.zos.license_type
+        version = _SESSION.zos.version
+        lens_file = opsys.filepath
+    else:
+        license = _SESSION.cache["license"]
+        version = _SESSION.cache["zos_version"]
+        lens_file = None  # currently no way to tell which file an output came from after closing
+
+    license = license.name.replace("Edition", "")
+
+    txt = f"Ansys ZemaxOpticStudio {license} {version}"
+    if lens_file:
+        txt += f"\nLens File: {lens_file.name}"
+
+    return txt

@@ -4,6 +4,7 @@ import logging
 
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses import _make_generic_output
+from ..results.outputs.base import BaseExecMetadata
 from ..task import ConfigSettingsView, Task
 from ..utilities import com
 from ..utilities.misc import timed_op
@@ -141,7 +142,13 @@ class Analysis(Task):
                     "\t\n".join(f"{i + 1}. {msg.Text}" for i, msg in messages),
                 )
 
-        return TheResults
+        meta = BaseExecMetadata(
+            zos_version=_SESSION.zos.version,
+            zos_license=_SESSION.zos.license_type.name,
+            lens_file=self.opsys.filepath,
+            exec_time=dur,
+        )
+        return TheResults, meta
 
     @Task._add_output_to_solution
     def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
@@ -178,5 +185,5 @@ class Analysis(Task):
         out : :class:`.Output`
             An object containing the results from the analysis execution.
         """
-        TheResults = self._base_run(show_progress=show_progress, **kwargs)
-        return _make_generic_output(TheResults, self.analysis_type, key, label)
+        TheResults, meta = self._base_run(show_progress=show_progress, **kwargs)
+        return _make_generic_output(TheResults, self.analysis_type, meta, key=key, label=label)

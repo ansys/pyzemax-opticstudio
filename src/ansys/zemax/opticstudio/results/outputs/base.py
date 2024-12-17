@@ -1,16 +1,48 @@
 """Base output object and associated logic."""
 
+from dataclasses import dataclass
 import logging
 from pathlib import Path
+
+from ... import Quantity
+from ...utilities.data import BaseFrozenData
+from ...utilities.misc import PrintableBase
+from ...utilities.strings import indent, quoted
 
 logger = logging.getLogger(__name__)
 
 
-class Output:
+@dataclass(frozen=True)
+class BaseExecMetadata(BaseFrozenData):
+    """Base class for task execution meta-data."""
+
+    zos_version: str
+    zos_license: str
+    lens_file: Path
+    exec_time: Quantity
+
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "zos_version": "Ansys Zemax OpticStudio Version",
+        "zos_license": "OpticStudio License",
+        "lens_file": "Lens File",
+        "exec_time": "Time to Execute:",
+    }
+
+    _value_formatter = {
+        **BaseFrozenData._value_formatter,
+        "lens_file": quoted,
+        "exec_time": ".3f~#P",
+    }
+
+
+class Output(PrintableBase):
     """Base class for storing any kind of results."""
 
-    def __init__(self, key: str = None, label: str = None):
+    def __init__(self, meta: BaseExecMetadata, key: str = None, label: str = None):
         """Construct the output."""
+        self._meta = meta
+
         if key is None and label:
             key = label
         elif label is None and key:
@@ -19,10 +51,55 @@ class Output:
         self.__key = key
         self.__label = label
 
+    def __str__(self) -> str:
+        """Make a string representation of the output."""
+        meta_str = str(self.metadata)
+        if descr := self.description:
+            return descr + "\n" + indent(meta_str)
+        return meta_str
+
+    @property
+    def metadata(self) -> BaseExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
     @property
     def description(self) -> str:
-        """A brief description of what the output represents."""
+        """A brief, one-liner description of what the output represents."""
         return ""
+
+    @property
+    def header(self) -> str:
+        """Super title of the analysis output, used for Figure suptitle in automated plots."""
+        meta = self.metadata
+        return f"""Ansys Zemax OpticStudio {meta.zos_license.replace("Edition", "")} {meta.zos_version}
+Lens File: {meta.lens_file.name}"""
+
+    @property
+    def title(self) -> str:
+        """Title of the analysis output, used for Axes title in automated plots."""
+        pre_str = ""
+        if descr := self.description:
+            pre_str += descr + "\n"
+
+        meta = self.metadata
+        levels = getattr(meta, "_title_base_levels", 0)
+        exclude = getattr(meta, "_exclude_from_title", ())
+        s = ""
+        for f in meta.only_class_fields(levels=levels):
+            if f.name in exclude:
+                continue
+
+            name = meta._name_formatter.get(f.name) or f.name
+            s += name + ": "
+            s += meta.format_value(f.name)
+            s += "\n"
+
+        s = s.strip()
+        if pre_str:
+            s = indent(s)
+
+        return pre_str + s
 
     @property
     def key(self) -> str | None:
@@ -64,7 +141,14 @@ class Output:
             logger.info("Saved %s figure to: '%s'", type(self).__name__, Path(filename).resolve())
             plt.close(fig)
 
-    def plot(self, fig=None, title: str | bool = True, show: bool = True, **kwargs):
+    def plot(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        **kwargs,
+    ):
         """Plot the results.
 
         .. warning::
@@ -80,10 +164,15 @@ class Output:
 
             Default: None, such that a new figure is created.
 
-        title : str | bool
-            A custom title string, or flag indicating whether to generate a default title.
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
 
-            Default: True, such that the default title (if applicable) is used.
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
 
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when

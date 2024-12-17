@@ -170,7 +170,7 @@ class SystemUnits:
                 # of 1/<length> that we need. So if given str has cycles prefix, remove it.
                 value = Unit(value.removeprefix("cycles"))
 
-            opsys_name = get_owning_opsys(self).name
+            opsys_name = opsys.name
             if value == self.mtf_units:
                 logger.warning("System '%s' already has MTF units '%s'", opsys_name, value)
 
@@ -189,6 +189,53 @@ class SystemUnits:
             logger.info("System '%s' is now using MTF units: %s", opsys_name, self.mtf_units)
 
     @property
+    def source_units(self) -> Unit:
+        """Get and set the system source units."""
+        from .. import _SESSION
+
+        prefix = _match_unit_prefix(self.TheUnits.SourceUnitPrefix)
+
+        ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSourceUnits
+        match self.TheUnits.SourceUnits:
+            case ZSU.Watts:
+                return Unit(f"{prefix}W")
+            case ZSU.Lumens:
+                return Unit(f"{prefix}lumen")
+            case ZSU.Joules:
+                return Unit(f"{prefix}J")
+
+        return Unit(f"{prefix}W")
+
+    @source_units.setter
+    def source_units(self, value: Unit | str):
+        from .. import _SESSION
+
+        if isinstance(value, str):
+            value = Unit(value)
+
+        opsys_name = get_owning_opsys(self).name
+        if value == self.lens_units:
+            logger.warning("System '%s' already has source units '%s'", opsys_name, value)
+
+        self.TheUnits.SourceUnitPrefix = _parse_unit_prefix(value)
+
+        ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSourceUnits
+        sv = str(value).casefold()
+        if "watt" in sv:
+            self.TheUnits.SourceUnits = ZSU.Watts
+        elif "lumen" in sv:
+            self.TheUnits.SourceUnits = ZSU.Lumens
+        elif "joule" in sv:
+            self.TheUnits.SourceUnits = ZSU.Joules
+        else:
+            raise ValueError(
+                f"Invalid value '{value}' for source units, must be one of: "
+                "Watts, Lumens, or Joules (or any of these with a valid prefix)"
+            )
+
+        logger.info("System '%s' is now using source units: %s", opsys_name, self.source_units)
+
+    @property
     @raise_if_owner_destroyed("system data", "units data")
     def owner(self):
         """The :class:`.SystemData` which owns this units data object."""
@@ -202,3 +249,58 @@ class SystemUnits:
         Type: ``ZOSAPI.SystemData.ISDUnitsData``
         """
         return self.__TheUnits
+
+
+def _match_unit_prefix(ThePrefix):
+    from .. import _SESSION
+
+    ZUP = _SESSION.ZOSAPI.SystemData.ZemaxUnitPrefix
+    match ThePrefix:
+        case ZUP.Femto:
+            return "f"
+        case ZUP.Pico:
+            return "p"
+        case ZUP.Nano:
+            return "n"
+        case ZUP.Micro:
+            return "u"
+        case ZUP.Milli:
+            return "m"
+        case ZUP.Kilo:
+            return "k"
+        case ZUP.Mega:
+            return "M"
+        case ZUP.Giga:
+            return "G"
+        case ZUP.Tera:
+            return "T"
+        case _:
+            return ""
+
+
+def _parse_unit_prefix(unit: Unit):
+    from .. import _SESSION
+
+    ZUP = _SESSION.ZOSAPI.SystemData.ZemaxUnitPrefix
+
+    us = str(unit).casefold()
+    if us.startswith("femto"):
+        return ZUP.Femto
+    if us.startswith("pico"):
+        return ZUP.Pico
+    if us.startswith("nano"):
+        return ZUP.Nano
+    if us.startswith("micro"):
+        return ZUP.Micro
+    if us.startswith("milli"):
+        return ZUP.Milli
+    if us.startswith("kilo"):
+        return ZUP.Kilo
+    if us.startswith("mega"):
+        return ZUP.Mega
+    if us.startswith("giga"):
+        return ZUP.Giga
+    if us.startswith("tera"):
+        return ZUP.Tera
+
+    return getattr(ZUP, "None")

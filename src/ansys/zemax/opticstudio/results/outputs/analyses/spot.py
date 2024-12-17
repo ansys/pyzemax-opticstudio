@@ -1,71 +1,90 @@
 """Spot diagram output classes."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
-from ....sysdata.field import Field
-from ....sysdata.wavelength import Wavelength
+from ....sysdata.field import Field, FieldData
+from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities.misc import PrintableBase, is_iterable
+from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
 @dataclass(frozen=True)
-class _StandardSpotExecMetadata:
+class StandardSpotExecMetadata(BaseExecMetadata):
+    """Standard spot analysis execution metadata."""
+
     surf_name: str
-    fields: tuple[Field]
-    waves: tuple[Wavelength]
-    refer_to: str
+    fields: tuple[FieldData]
+    waves: tuple[WavelengthData]
+    refer_to: Literal["chief", "centroid", "middle", "vertex"]
     used_dir_cosines: bool
     used_pol: bool
     spatial_units: Unit
 
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "surf_name": "Surface",
+        "fields": "Fields",
+        "waves": "Wavelengths",
+        "refer_to": "Reference",
+        "used_dir_cosines": "Direction Cosines",
+        "used_pol": "Polarization",
+        "spatial_units": "Spatial Units",
+    }
 
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "refer_to": lambda v: v.capitalize(),
+    }
+
+
+# TODO (sjr) Change this to dataclass inheriting from BaseFrozenData?
 class SpotResultInfo(PrintableBase):
     """Information about spot analysis results."""
 
-    def __init__(self, output: "StandardSpotOutput", field: Field, wave: Wavelength):
+    def __init__(self, output: "StandardSpotOutput", field: FieldData, wave: WavelengthData):
         """Construct the info."""
         self.__field = field
-        self.__field_name = self.field.name
         self.__wave = wave
-        self.__wave_name = self.wavelength.name
 
         fnum, wnum = self.field.number, self.wavelength.number
 
         self.__geo_spot_size = Quantity(
             output.TheSpotData.GetGeoSpotSizeFor(fnum, wnum),
-            output._metadata.spatial_units,
+            output.metadata.spatial_units,
         )
         self.__rms_spot_size = Quantity(
             output.TheSpotData.GetRMSSpotSizeFor(fnum, wnum),
-            output._metadata.spatial_units,
+            output.metadata.spatial_units,
         )
 
         self.__x_ref = Quantity(
             output.TheSpotData.GetReferenceCoordinate_X_For(fnum, wnum),
-            output._metadata.spatial_units,
+            output.metadata.spatial_units,
         )
         self.__y_ref = Quantity(
             output.TheSpotData.GetReferenceCoordinate_Y_For(fnum, wnum),
-            output._metadata.spatial_units,
+            output.metadata.spatial_units,
         )
 
     def __str__(self) -> str:
         """Make a string representation of the spot data."""
-        return f"""Spot Info for Field '{self.__field_name}', Wave '{self.__wave_name}':
+        return f"""Spot Info for Field '{self.field.name}', Wave '{self.wavelength.name}':
     GEO Spot Radius : {self.__geo_spot_size:~P}
     RMS Spot Radius : {self.__rms_spot_size:~P}
     Reference X     : {self.__x_ref:~P}
     Reference Y     : {self.__y_ref:~P}"""
 
     @property
-    def field(self) -> Field:
+    def field(self) -> FieldData:
         """The field corresponding to these data."""
         return self.__field
 
     @property
-    def wavelength(self) -> Wavelength:
+    def wavelength(self) -> WavelengthData:
         """The wavelength corresponding to these data."""
         return self.__wave
 
@@ -90,49 +109,59 @@ class SpotResultInfo(PrintableBase):
         return self.__y_ref
 
 
-class StandardSpotOutput(AnalysisOutput, PrintableBase):
+class StandardSpotOutput(AnalysisOutput):
     """Analysis results class for Standard Spot analysis executions."""
 
-    def __init__(
-        self, TheResults, metadata: _StandardSpotExecMetadata, key: str = None, label: str = None
-    ):
+    def __init__(self, TheResults, metadata: StandardSpotExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type=AnalysisType.StandardSpot, key=key, label=label)
-        self._metadata = metadata
+        super().__init__(TheResults, AnalysisType.StandardSpot, metadata, *args, **kwargs)
 
         self.__spot_info: dict[tuple[str, str], SpotResultInfo] = {}
-        for field in self._metadata.fields:
-            for wave in self._metadata.waves:
+        for field in self.metadata.fields:
+            for wave in self.metadata.waves:
                 self.__spot_info[(field.name, wave.name)] = SpotResultInfo(self, field, wave)
+
+    @property
+    def metadata(self) -> StandardSpotExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     def __str__(self) -> str:
         """Make a string representation of the spot result data."""
-        return "\n\n".join((str(info) for info in self.__spot_info.values()))
+        return super().__str__() + "\n\n".join((str(info) for info in self.__spot_info.values()))
 
-    def __getitem__(self, key: tuple[Field, Wavelength] | tuple[str, str] | Field | Wavelength):
+    def __getitem__(
+        self,
+        key: tuple[Field | FieldData, Wavelength | WavelengthData]
+        | tuple[str, str]
+        | Field
+        | FieldData
+        | Wavelength
+        | WavelengthData,
+    ):
         """Get spot result info by field and / or wavelength."""
         if is_iterable(key):
             if len(key) != 2:
                 raise ValueError()
 
             maybe_field, maybe_wave = key
-            if not isinstance(maybe_field, (Field, str)):
+            if not isinstance(maybe_field, (Field, FieldData, str)):
                 raise TypeError()
-            if not isinstance(maybe_wave, (Wavelength, str)):
+            if not isinstance(maybe_wave, (Wavelength, WavelengthData, str)):
                 raise TypeError()
 
-            if isinstance(maybe_field, Field):
+            if isinstance(maybe_field, (Field, FieldData)):
                 field = maybe_field.name
             else:
                 field = maybe_field
-            if isinstance(maybe_wave, Wavelength):
+            if isinstance(maybe_wave, (Wavelength, WavelengthData)):
                 wave = maybe_wave.name
             else:
                 wave = maybe_wave
 
             return self.__spot_info[(field, wave)]
 
-        if isinstance(key, (Field, Wavelength)):
+        if isinstance(key, (Field, FieldData, Wavelength, WavelengthData)):
             key = key.name
             return tuple(info for k, info in self.__spot_info.items() if key in k)
 
@@ -145,7 +174,7 @@ class StandardSpotOutput(AnalysisOutput, PrintableBase):
     @property
     def description(self) -> str:
         """A brief description of the standard spot output."""
-        nfields, nwaves = len(self._metadata.fields), len(self._metadata.waves)
+        nfields, nwaves = len(self.metadata.fields), len(self.metadata.waves)
         return f"Standard Spot Info for {nfields} fields, {nwaves} wavelengths"
 
     @property

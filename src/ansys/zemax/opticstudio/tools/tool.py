@@ -1,10 +1,13 @@
 """Base tool object and associated logic."""
 
 import logging
+import time
 
 from rich.progress import Progress
 
+from .. import Quantity
 from ..enums.tools import ToolType
+from ..results.outputs.base import BaseExecMetadata
 from ..results.outputs.tools import ToolOutput
 from ..task import Task
 from ..utilities import com
@@ -57,6 +60,8 @@ class Tool(Task):
             self._is_open = False
 
     def _base_run(self, show_progress: bool, settings_cache: dict[str] = None, **kwargs):
+        from .. import _SESSION
+
         opsys_name = self.opsys.name
         with self.temp_settings(lock=True, **kwargs):
             logger.info("Running a %s on system '%s'", self.tool_type.name, opsys_name)
@@ -67,6 +72,7 @@ class Tool(Task):
                     settings_cache[key] = getattr(self.settings_view, key)
 
             if show_progress:
+                start_time = time.time()
                 success = self.TheTool.Run()
                 if success:
                     with Progress(transient=True) as bar:
@@ -83,6 +89,9 @@ class Tool(Task):
 
                 success = self.TheTool.Succeeded
                 self.TheTool.WaitForCompletion()
+                end_time = time.time()
+
+                dur = Quantity(end_time - start_time, "s")
             else:
                 dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
                 logger.info(
@@ -94,6 +103,13 @@ class Tool(Task):
                 raise RuntimeError(
                     f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed"
                 )
+
+        return BaseExecMetadata(
+            zos_version=_SESSION.zos.version,
+            zos_license=_SESSION.zos.license_type.name,
+            lens_file=self.opsys.filepath,
+            exec_time=dur,
+        )
 
     @Task._add_output_to_solution
     def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
@@ -113,5 +129,5 @@ class Tool(Task):
         output : :class:`.ToolOutput`
             An output for the tool execution.
         """
-        self._base_run(show_progress=show_progress, **kwargs)
-        return ToolOutput(self.tool_type, key=key, label=label)
+        meta = self._base_run(show_progress=show_progress, **kwargs)
+        return ToolOutput(self.tool_type, meta, key=key, label=label)

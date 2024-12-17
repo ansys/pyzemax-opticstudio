@@ -14,12 +14,12 @@ from .._setting_info import (
 )
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.rms import (
+    RmsFieldExecMetadata,
     RmsFieldOutput,
+    RmsFocusExecMetadata,
     RmsFocusOutput,
+    RmsWaveExecMetadata,
     RmsWavelengthOutput,
-    _RmsFieldExecMetadata,
-    _RmsFocusExecMetadata,
-    _RmsWaveExecMetadata,
 )
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
@@ -436,7 +436,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
             "show_diff_lim": None,
             "use_pol": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -454,24 +454,18 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
         )
 
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        data_type: _TY_DATA_TYPE = settings_cache["data_type"]
-        refer_to: _TY_REFER_TO = settings_cache["refer_to"]
-        orientation: _TY_ORIENTATION = settings_cache["orientation"]
-        show_diff_lim = settings_cache["show_diff_lim"]
-        use_pol = settings_cache["use_pol"]
 
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _RmsFieldExecMetadata(
-            waves=waves,
-            data_type=data_type,
-            refer_to=refer_to,
-            orientation=orientation,
-            includes_diff_lim=show_diff_lim,
-            used_pol=use_pol,
+        meta = RmsFieldExecMetadata(
+            **base_meta.asdict(),
+            data_type=settings_cache["data_type"],
+            refer_to=settings_cache["refer_to"],
+            includes_diff_lim=settings_cache["show_diff_lim"],
+            used_pol=settings_cache["use_pol"],
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
+            orientation=settings_cache["orientation"],
         )
         return RmsFieldOutput(TheResults, meta, key=key, label=label)
 
@@ -829,7 +823,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
             "show_diff_lim": None,
             "use_pol": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -845,22 +839,17 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
         )
 
         field: Field | Literal["all"] = settings_cache["field"]
-        data_type: _TY_DATA_TYPE = settings_cache["data_type"]
-        refer_to: _TY_REFER_TO = settings_cache["refer_to"]
-        show_diff_lim = settings_cache["show_diff_lim"]
-        use_pol = settings_cache["use_pol"]
 
-        if field == "all":
-            fields = tuple(self.opsys.system_data.fields)
-        else:
-            fields = (field,)
-
-        meta = _RmsWaveExecMetadata(
-            fields=fields,
-            data_type=data_type,
-            refer_to=refer_to,
-            includes_diff_lim=show_diff_lim,
-            used_pol=use_pol,
+        meta = RmsWaveExecMetadata(
+            **base_meta.asdict(),
+            data_type=settings_cache["data_type"],
+            refer_to=settings_cache["refer_to"],
+            includes_diff_lim=settings_cache["show_diff_lim"],
+            used_pol=settings_cache["use_pol"],
+            fields=tuple(
+                fld.getdata()
+                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            ),
         )
         return RmsWavelengthOutput(TheResults, meta, key=key, label=label)
 
@@ -1239,7 +1228,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
             "show_diff_lim": None,
             "use_pol": None,
         }
-        TheResults = self._base_run(
+        TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(
@@ -1257,24 +1246,19 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         )
 
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
-        data_type: _TY_DATA_TYPE = settings_cache["data_type"]
-        refer_to: _TY_REFER_TO = settings_cache["refer_to"]
-        show_diff_lim = settings_cache["show_diff_lim"]
-        use_pol = settings_cache["use_pol"]
 
-        if wave == "all":
-            waves = tuple(self.opsys.system_data.wavelengths)
-        else:
-            waves = (wave,)
-
-        meta = _RmsFocusExecMetadata(
-            waves=waves,
-            fields=tuple(self.opsys.system_data.fields),
+        meta = RmsFocusExecMetadata(
+            **base_meta.asdict(),
+            data_type=settings_cache["data_type"],
+            refer_to=settings_cache["refer_to"],
+            includes_diff_lim=settings_cache["show_diff_lim"],
+            used_pol=settings_cache["use_pol"],
+            fields=tuple(fld.getdata() for fld in self.opsys.system_data.fields),
+            waves=tuple(
+                wav.getdata()
+                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            ),
             defocus_units=self.opsys.lens_units,
-            data_type=data_type,
-            refer_to=refer_to,
-            includes_diff_lim=show_diff_lim,
-            used_pol=use_pol,
         )
         return RmsFocusOutput(TheResults, meta, key=key, label=label)
 

@@ -21,7 +21,9 @@ from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.misc import is_iterable
 from ....utilities.plotting import auto_process_figure, get_fig_ax3d
 from ....utilities.refs import get_owning_opsys
+from ....utilities.strings import quoted
 from ....utilities.units import get_lens_units, to_quantity
+from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 logger = logging.getLogger(__name__)
@@ -226,7 +228,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return self["z"]
 
     @property
-    def intensity(self) -> np.ndarray[float]:
+    def intensity(self) -> Quantity:
         """The segments' intensity data."""
         return self["intensity"]
 
@@ -284,7 +286,9 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return self.__units_map.get(key)
 
     @auto_process_figure()
-    def plot(self, fig=None, show: bool = True, cmap: str = None, **kwargs):
+    def plot(
+        self, fig=None, header: str | bool = True, show: bool = True, cmap: str = None, **kwargs
+    ):
         """Plot the line segments on a 3D axis.
 
         Parameters
@@ -672,7 +676,14 @@ class StructuredZRDRayData:
             yield self[idx]
 
     @auto_process_figure()
-    def plot(self, fig=None, show: bool = True, num: int = None, cmap: str = None):
+    def plot(
+        self,
+        fig=None,
+        header: str | bool = True,
+        show: bool = True,
+        num: int = None,
+        cmap: str = None,
+    ):
         """Plot the line segments of all the rays in this block on a 3D axis.
 
         Parameters
@@ -713,12 +724,31 @@ class StructuredZRDRayData:
 
         if num is None or int(num) >= self.num_rays:
             for ray in self:
-                ray.plot(fig=fig, show=False, cmap=cmap, add_logo=False)
+                ray.plot(fig=fig, header=False, show=False, cmap=cmap, add_logo=False)
         else:
             for idx in np.random.randint(self.num_rays, size=int(num)):
-                self[idx].plot(fig=fig, show=False, cmap=cmap, add_logo=False)
+                self[idx].plot(fig=fig, header=False, show=False, cmap=cmap, add_logo=False)
 
         return fig, ax
+
+
+@dataclass(frozen=True)
+class ZRDReaderExecMetadata(BaseExecMetadata):
+    """ZRD Results Reader tool execution metadata."""
+
+    zrd_file: Path
+    zrd_format: ZRDFormatType
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "zrd_file": "ZRD File",
+        "zrd_format": "ZRD Format",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "zrd_file": quoted,
+    }
 
 
 class ZRDResultsReader(ToolOutput):
@@ -727,30 +757,28 @@ class ZRDResultsReader(ToolOutput):
     def __init__(
         self,
         TheResults,
+        metadata: ZRDReaderExecMetadata,
         owner,
-        zrd_file: Path,
-        zrd_format: ZRDFormatType,
-        key: str = None,
-        label: str = None,
+        *args,
+        **kwargs,
     ):
         """Construct from the underlying results object."""
-        super().__init__(ToolType.RayDatabaseReader, key=key, label=label)
+        super().__init__(ToolType.RayDatabaseReader, metadata, *args, **kwargs)
         self.__owner = weakref.ref(owner)
 
         self.__TheResults = TheResults
-        self.__zrd_file = zrd_file
-        self.__zrd_format = zrd_format
 
         self.__num_rays_read: int = 0
         self.__median_segs_per_ray: int = 10
 
         opsys = get_owning_opsys(self)
         lens_units = get_lens_units(opsys)
+        source_units = opsys.system_data.units.source_units
         self.__units_map = {
-            # TODO (sjr) Update this with other missing entries when handled
             "x": lens_units,
             "y": lens_units,
             "z": lens_units,
+            "intensity": source_units,
             "path_length": lens_units,
             "phase_init": Unit("deg"),
             "phase_of": Unit("deg"),
@@ -758,6 +786,16 @@ class ZRDResultsReader(ToolOutput):
         }
 
         self.__gathered = defaultdict(list)
+
+    @property
+    def metadata(self) -> ZRDReaderExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """Brief description of the output."""
+        return "ZRD Reader Tool Execution"
 
     @property
     def num_rays_read(self) -> int:
@@ -771,11 +809,6 @@ class ZRDResultsReader(ToolOutput):
         return self.__owner()
 
     @property
-    def zrd_file(self) -> Path:
-        """The ZRD file which is being read from."""
-        return self.__zrd_file
-
-    @property
     @raise_if_disconnected
     def TheResults(self):
         """The underlying ZRD reader results object.
@@ -785,7 +818,7 @@ class ZRDResultsReader(ToolOutput):
         return self.__TheResults
 
     def __get_segment_dataclass(self):
-        match self.__zrd_format:
+        match self.metadata.zrd_format:
             case ZRDFormatType.UncompressedFullData:
                 return ZRDRaySegmentFull
             case ZRDFormatType.CompressedFullData:
@@ -1109,7 +1142,7 @@ class ZRDResultsReader(ToolOutput):
                     "Quantity, or str converting to Quantity, with positive memory size units."
                 )
 
-            file_size_bytes = Quantity(self.zrd_file.stat().st_size, "byte")
+            file_size_bytes = Quantity(self.metadata.zrd_file.stat().st_size, "byte")
             block_size_bytes = block_size.to("byte")
             if block_size_bytes > file_size_bytes:
                 block_size_bytes = file_size_bytes
@@ -1138,15 +1171,15 @@ class ZRDResultsReader(ToolOutput):
             num_segs_read = 0
             with Progress(transient=True) as bar:
                 if not self.num_rays_read and block_size_bytes >= file_size_bytes:
-                    task_descr = f"Reading all rays from file: '{self.zrd_file}'"
+                    task_descr = f"Reading all rays from file: '{self.metadata.zrd_file}'"
                 else:
                     task_descr = (
                         f"Reading ~{block_size:~#P} at ray {self.num_rays_read + 1} "
-                        f"from file: '{self.zrd_file}'"
+                        f"from file: '{self.metadata.zrd_file}'"
                     )
                 task = bar.add_task(task_descr, total=max_segs_to_read)
 
-                if self.__zrd_format == ZRDFormatType.CompressedBasicData:
+                if self.metadata.zrd_format == ZRDFormatType.CompressedBasicData:
                     while Results.ReadNextRay():
                         if num_segs := self.__read_ray_into_array_basic(
                             Results, arr, num_segs_read
@@ -1192,11 +1225,11 @@ class ZRDResultsReader(ToolOutput):
             with Progress(transient=True) as bar:
                 task = bar.add_task(
                     f"Reading rays [{initial_num_read + 1}, {initial_num_read + block_size}] "
-                    f"from ZRD file: '{self.zrd_file}'",
+                    f"from ZRD file: '{self.metadata.zrd_file}'",
                     total=block_size,
                 )
 
-                if self.__zrd_format == ZRDFormatType.CompressedBasicData:
+                if self.metadata.zrd_format == ZRDFormatType.CompressedBasicData:
                     while Results.ReadNextRay():
                         if num_segs := self.__read_ray_into_array_basic(
                             Results, arr, num_segs_read
@@ -1238,11 +1271,13 @@ class ZRDResultsReader(ToolOutput):
         wavelengths = np.array(wavelengths)
         if num_segs_per_ray.size:
             logger.info(
-                "Successfully read %d rays from file: '%s'", num_segs_per_ray.size, self.zrd_file
+                "Successfully read %d rays from file: '%s'",
+                num_segs_per_ray.size,
+                self.metadata.zrd_file,
             )
 
         return StructuredZRDRayData(
-            self.__zrd_format, arr, num_segs_per_ray, wavelengths, self.__units_map.copy()
+            self.metadata.zrd_format, arr, num_segs_per_ray, wavelengths, self.__units_map.copy()
         )
 
     def read_all(self) -> StructuredZRDRayData:
@@ -1261,4 +1296,4 @@ class ZRDResultsReader(ToolOutput):
         data : :class:`.StructuredZRDRayData`
             An object containing all the ray data.
         """
-        return self.read(Quantity(self.zrd_file.stat().st_size, "byte"))
+        return self.read(Quantity(self.metadata.zrd_file.stat().st_size, "byte"))

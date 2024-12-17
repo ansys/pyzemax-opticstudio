@@ -2,28 +2,40 @@
 
 from dataclasses import dataclass
 import logging
-from typing import Literal
+from typing import ClassVar, Literal
 
 import numpy as np
 
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
-from ....sysdata.field import Field
-from ....sysdata.wavelength import Wavelength
+from ....sysdata.field import Field, FieldData
+from ....sysdata.wavelength import WavelengthData
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
-from ....utilities.strings import make_flag_str
+from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
-class _BaseMtfExecMetadata:
-    fields: tuple[Field]
-    waves: tuple[Wavelength]
+class BaseMtfExecMetadata(BaseExecMetadata):
+    """Base metadata for MTF analysis executions."""
+
+    fields: tuple[FieldData]
+    waves: tuple[WavelengthData]
     used_pol: bool
     mtf_units: Unit
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "fields": "Fields",
+        "waves": "Wavelengths",
+        "used_pol": "Polarization",
+        "mtf_units": "Spatial Frequency Units",
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = ("fields", "mtf_units")
 
 
 class BaseMtfOutput(AnalysisOutput):
@@ -36,29 +48,23 @@ class BaseMtfOutput(AnalysisOutput):
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: _BaseMtfExecMetadata,
-        key: str = None,
-        label: str = None,
+        metadata: BaseMtfExecMetadata,
+        *args,
+        **kwargs,
     ):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type, key, label)
-        self._metadata = metadata
-
-        self._field_names = tuple(field.name for field in self._metadata.fields)
-        self._wave_values = tuple(wave.value for wave in self._metadata.waves)
+        super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         dtypes = []
         self._labels = []
         own_label = f" [{self.label}]" if self.label else ""
-        if getattr(self._metadata, "includes_diff_lim", False):
+        if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim_tan", float), ("diff_lim_sag", float)]
             self._labels = ["Diff. Lim." + own_label]
-        for field in self._metadata.fields:
+        for field in self.metadata.fields:
             dtypes.append((f"{field.name}_tan", float))
             dtypes.append((f"{field.name}_sag", float))
-            self._labels.append(
-                f"{field.name}: $(x, y)$ = ({field.x:.3f~P}, {field.y:.3f~P})" + own_label
-            )
+            self._labels.append(field.description + own_label)
         dtypes = np.dtype(dtypes)
 
         self._x = np.array(self.TheResults.DataSeries[0].XData.Data)
@@ -75,18 +81,18 @@ class BaseMtfOutput(AnalysisOutput):
             self._y[tan][:] = ydata[:, 0]
             self._y[sag][:] = ydata[:, 1]
 
-    def __getitem__(self, key: Field | str):
+    def __getitem__(self, key: Field | FieldData | str):
         """Get MTF data array(s) by field object or identifying name."""
-        if not isinstance(key, (Field, str)):
-            raise TypeError("Expected key to be a Field object or a string.")
+        if not isinstance(key, (Field, FieldData, str)):
+            raise TypeError("Expected key to be a Field, or FieldData, object or a string.")
 
         y = self.y
 
-        if isinstance(key, Field):
+        if isinstance(key, (Field, FieldData)):
             key = key.name
 
-        if name := next((f for f in self._field_names if f == key), None):
-            return np.array([y[f"{name}_tan"], y[f"{name}_sag"]])
+        if fld := next((f for f in self.metadata.fields if f.name == key), None):
+            return np.array([y[f"{fld.name}_tan"], y[f"{fld.name}_sag"]])
 
         if key in y.dtype.names:
             return y[key]
@@ -99,11 +105,9 @@ class BaseMtfOutput(AnalysisOutput):
         raise ValueError(f"Invalid key string: '{key}'")
 
     @property
-    def title(self) -> str:
-        """Title of the MTF output."""
-        return f"""{self.description}
-Wavelengths: {", ".join(f"{wave:.3f~P}" for wave in self._wave_values)}
-Polarization: {make_flag_str(self._metadata.used_pol)}"""
+    def metadata(self) -> BaseMtfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
     def keys(self) -> tuple[str]:
@@ -113,16 +117,16 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     @property
     def is_polychromatic(self) -> bool:
         """Whether the output represents polychromatic MTF data."""
-        return len(self._metadata.waves) > 1
+        return len(self.metadata.waves) > 1
 
     @property
     def sag(self):
         """An array mapping field names to sagittal MTF data."""
         dtypes = []
-        if getattr(self._metadata, "includes_diff_lim", False):
+        if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim", float)]
-        for fname in self._field_names:
-            dtypes.append((fname, float))
+        for fld in self.metadata.fields:
+            dtypes.append((fld.name, float))
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
@@ -138,10 +142,10 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     def tan(self):
         """An array mapping field names to tangential MTF data."""
         dtypes = []
-        if getattr(self._metadata, "includes_diff_lim", False):
+        if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim", float)]
-        for fname in self._field_names:
-            dtypes.append((fname, float))
+        for fld in self.metadata.fields:
+            dtypes.append((fld.name, float))
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
@@ -156,12 +160,12 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     @property
     def x(self):
         """The spatial frequency values."""
-        return Quantity(self._x.copy(), self._metadata.mtf_units)
+        return Quantity(self._x.copy(), self.metadata.mtf_units)
 
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        mtf_u_str = f"{self._metadata.mtf_units:~P}".replace("1/", "cycles/")
+        mtf_u_str = f"{self.metadata.mtf_units:~P}".replace("1/", "cycles/")
         return f"{self.__xlabel} [{mtf_u_str}]"
 
     @property
@@ -177,7 +181,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     @property
     def units_x(self) -> Unit:
         """Units of the x (spatial frequency) data."""
-        return self._metadata.mtf_units
+        return self.metadata.mtf_units
 
     @property
     def units_y(self) -> Unit:
@@ -185,7 +189,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         return Unit("")
 
     def _ipython_key_completions_(self):
-        return self._field_names + ("tan", "sag") + self._y.dtype.names
+        return tuple((f.name for f in self.metadata.fields)) + ("tan", "sag") + self._y.dtype.names
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
@@ -213,7 +217,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
 
         ax.grid(which="both", axis="both", alpha=0.5)
 
-    def get(self, key: Field | str):
+    def get(self, key: Field | FieldData | str):
         """Retrieve the MTF data for a given field, or other identifying name.
 
         Parameters
@@ -243,7 +247,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         except ValueError:
             return None
 
-    def has_field_data(self, field: Field | str) -> bool:
+    def has_field_data(self, field: Field | FieldData | str) -> bool:
         """Check whether the output holds MTF data for the specified field / field-name.
 
         Parameters
@@ -256,13 +260,13 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         flag : bool
             True if the output holds data for the given field, False otherwise.
         """
-        if isinstance(field, Field):
+        if isinstance(field, (Field, FieldData)):
             field = field.name
 
-        return any(fname == field for fname in self._field_names)
+        return any(fld.name == field for fld in self.metadata.fields)
 
     @requires_package("scipy", opt_group="sci-extra")
-    def make_spline(self, key: Field | str, **kwargs):
+    def make_spline(self, key: Field | FieldData | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
         Parameters
@@ -290,9 +294,10 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         if ax := kwargs.pop("axis", None):
             logger.warning("Ignoring 'axis=%s' argument as this is determined automatically.", ax)
 
+        fnames = tuple((f.name for f in self.metadata.fields))
         axis = 0
-        if isinstance(key, Field) or (
-            isinstance(key, str) and (key in self._field_names or key.casefold() == "diff_lim")
+        if isinstance(key, (Field, FieldData)) or (
+            isinstance(key, str) and (key in fnames or key.casefold() == "diff_lim")
         ):
             # output is two arrays (tan, sag) in this case
             axis = 1
@@ -304,6 +309,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
     def plot(
         self,
         fig=None,
+        header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         logx: bool = False,
@@ -361,7 +367,7 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
         elif logy:
             plot_func = ax.semilogy
 
-        has_diff_lim = getattr(self._metadata, "includes_diff_lim", False)
+        has_diff_lim = getattr(self.metadata, "includes_diff_lim", False)
         cmap = cm.get_cmap(cmap, int(len(self._y.dtype.names) / 2) - int(has_diff_lim))
         colors = []
         if has_diff_lim:
@@ -400,25 +406,44 @@ Polarization: {make_flag_str(self._metadata.used_pol)}"""
 
 
 @dataclass(frozen=True)
-class _FftMtfExecMetadata(_BaseMtfExecMetadata):
+class FftMtfExecMetadata(BaseMtfExecMetadata):
+    """FFT-MTF analysis execution metadata."""
+
     surf_name: str
-    mtf_type: str
+    mtf_type: Literal["modulation", "real", "imag", "phase", "square"]
     includes_diff_lim: bool
+
+    _name_formatter = {
+        **BaseMtfExecMetadata._name_formatter,
+        "surf_name": "Surface",
+        "mtf_type": "Response Type",
+        "includes_diff_lim": "Diff. Lim. Data",
+    }
+
+    _value_formatter = {
+        **BaseMtfExecMetadata._value_formatter,
+        "mtf_type": lambda v: v.capitalize(),
+    }
+
+    _exclude_from_title = (
+        *BaseMtfExecMetadata._exclude_from_title,
+        "surf_name",
+        "includes_diff_lim",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
 
 
 class FftMtfOutput(BaseMtfOutput):
     """Analysis results class for FFT-MTF analysis executions."""
 
-    def __init__(
-        self, TheResults, metadata: _FftMtfExecMetadata, key: str = None, label: str = None
-    ):
+    def __init__(self, TheResults, metadata: FftMtfExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
-            TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, key=key, label=label
+            TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs
         )
-        self._metadata: _FftMtfExecMetadata = self._metadata
 
-    def __getitem__(self, key: Field | str):
+    def __getitem__(self, key: Field | FieldData | str):
         """Get MTF data array(s) by field object or identifying name."""
         if isinstance(key, str) and key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:
@@ -430,49 +455,48 @@ class FftMtfOutput(BaseMtfOutput):
         return super().__getitem__(key)
 
     @property
-    def description(self) -> str:
-        """A brief description of what this FFT-MTF output represents."""
-        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF at Surface: {self._metadata.surf_name}"
+    def metadata(self) -> FftMtfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
-    def title(self) -> str:
-        """Title of the FFT-MTF output."""
-        return super().title + f"\nResponse Type: {self.mtf_type.capitalize()}"
+    def description(self) -> str:
+        """A brief description of what this FFT-MTF output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF at Surface: {self.metadata.surf_name}"
 
     @property
     def has_diff_lim_data(self) -> bool:
         """Whether the output holds MTF data for the diffraction limited case."""
-        return self._metadata.includes_diff_lim
-
-    @property
-    def mtf_type(self) -> Literal["modulation", "real", "imag", "phase", "square"]:
-        """Type of response the output data correspond to."""
-        return self._metadata.mtf_type
+        return self.metadata.includes_diff_lim
 
 
 ##### Huygens MTF #####
 
 
 @dataclass(frozen=True)
-class _HuygensMtfExecMetadata(_BaseMtfExecMetadata):
-    pass
+class HuygensMtfExecMetadata(BaseMtfExecMetadata):
+    """Huygens MTF analysis execution metadata."""
+
+    _title_base_levels: ClassVar[int] = 1
 
 
 class HuygensMtfOutput(BaseMtfOutput):
     """Analysis results class for Huygens MTF analysis executions."""
 
-    def __init__(
-        self, TheResults, metadata: _HuygensMtfExecMetadata, key: str = None, label: str = None
-    ):
+    def __init__(self, TheResults, metadata: HuygensMtfExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.HuygensMtf,
             metadata=metadata,
-            key=key,
-            label=label,
+            *args,
+            **kwargs,
         )
-        self._metadata: _HuygensMtfExecMetadata = self._metadata
+
+    @property
+    def metadata(self) -> HuygensMtfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
     def description(self) -> str:
@@ -484,36 +508,48 @@ class HuygensMtfOutput(BaseMtfOutput):
 
 
 @dataclass(frozen=True)
-class _GeometricMtfExecMetadata(_BaseMtfExecMetadata):
+class GeometricMtfExecMetadata(BaseMtfExecMetadata):
+    """Geometric MTF analysis execution metadata."""
+
     mult_by_diff_lim: bool
     scattered_rays: bool
+
+    _name_formatter = {
+        **BaseMtfExecMetadata._name_formatter,
+        "mult_by_diff_lim": "Diff. Lim. Scaled",
+        "scattered_rays": "Ray Scattering",
+    }
+
+    _exclude_from_title = (
+        *BaseMtfExecMetadata._exclude_from_title,
+        "mult_by_diff_lim",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
 
 
 class GeometricMtfOutput(BaseMtfOutput):
     """Analysis results class for Geometric MTF analysis executions."""
 
-    def __init__(
-        self, TheResults, metadata: _GeometricMtfExecMetadata, key: str = None, label: str = None
-    ):
+    def __init__(self, TheResults, metadata: GeometricMtfExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.GeometricMtf,
             metadata=metadata,
-            key=key,
-            label=label,
+            *args,
+            **kwargs,
         )
-        self._metadata: _GeometricMtfExecMetadata = self._metadata
+
+    @property
+    def metadata(self) -> GeometricMtfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
     def description(self) -> str:
         """A brief description of what this Geometric MTF output represents."""
         pre = ""
-        if self._metadata.mult_by_diff_lim:
+        if self.metadata.mult_by_diff_lim:
             pre = "Diff. Lim. Scaled "
         return pre + f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Geometric MTF"
-
-    @property
-    def title(self) -> str:
-        """Title of the Huygens MTF output."""
-        return super().title + f"\nRay Scattering: {make_flag_str(self._metadata.scattered_rays)}"

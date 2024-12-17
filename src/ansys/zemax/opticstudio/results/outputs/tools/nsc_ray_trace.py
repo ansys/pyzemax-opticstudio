@@ -1,81 +1,84 @@
 """Result classes for NSC ray tracing tool executions."""
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 import weakref
 
+from .... import Quantity
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
+from ....utilities.strings import quoted
+from ..base import BaseExecMetadata
 from .generic import ToolOutput
+
+
+@dataclass(frozen=True)
+class NscRayTraceExecMetadata(BaseExecMetadata):
+    """Non-sequential ray trace execution metadata."""
+
+    total_energy: Quantity
+    lost_energy: Quantity
+    lost_thresh: Quantity
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "total_energy": "Total Energy",
+        "lost_energy": "Lost Energy",
+        "lost_thresh": "Lost Energy Threshold",
+    }
 
 
 class NscRayTraceOutput(ToolOutput):
     """Results from the execution of :meth:`.NscRayTraceTool.run`."""
 
-    def __init__(
-        self,
-        opsys,
-        total_ray_energy,
-        dead_ray_errors,
-        dead_ray_thresh,
-        key: str = None,
-        label: str = None,
-    ):
+    def __init__(self, metadata: NscRayTraceExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(ToolType.NSCRayTrace, key=key, label=label)
-        # TODO (sjr) Change these to Quantity in units of the system Source Units
-        self.__total_ray_energy = float(total_ray_energy)
-        self.__dead_ray_errors = float(dead_ray_errors)
-        self.__dead_ray_thresh = float(dead_ray_thresh)
-
-        self._opsys = weakref.ref(opsys)
+        super().__init__(ToolType.NSCRayTrace, metadata, *args, **kwargs)
 
     @property
-    def lost_energy(self):
-        """Lost energy from terminated rays."""
-        return self.__dead_ray_errors
+    def metadata(self) -> NscRayTraceExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @property
-    def lost_thresh(self):
-        """Threshold for terminated ray energy."""
-        return self.__dead_ray_thresh
+    def description(self) -> str:
+        """Brief description of the output."""
+        return "NSC Ray Trace Execution"
 
-    @property
-    def total_energy(self):
-        """Total energy of all traced rays."""
-        return self.__total_ray_energy
+
+@dataclass(frozen=True)
+class NscRayTraceGenZRDExecMetadata(NscRayTraceExecMetadata):
+    """Non-sequential ray trace, with ZRD generation, execution metadata."""
+
+    zrd_file: Path
+    zrd_format: ZRDFormatType
+
+    _name_formatter = {
+        **NscRayTraceExecMetadata._name_formatter,
+        "zrd_file": "ZRD File",
+        "zrd_format": "ZRD Format",
+    }
+
+    _value_formatter = {
+        **NscRayTraceExecMetadata._value_formatter,
+        "zrd_file": quoted,
+    }
 
 
 class NscRayTraceZRDOutput(NscRayTraceOutput):
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a ZRD file."""
 
-    def __init__(
-        self,
-        opsys,
-        total_ray_energy,
-        dead_ray_errors,
-        dead_ray_thresh,
-        zrd_file: Path,
-        zrd_format: ZRDFormatType,
-        key: str = None,
-        label: str = None,
-    ):
+    def __init__(self, metadata: NscRayTraceGenZRDExecMetadata, opsys, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh, key=key, label=label
-        )
-        self.__zrd_file = zrd_file
-        self.__zrd_format = zrd_format
+        super().__init__(metadata, *args, **kwargs)
+
+        self._opsys = weakref.ref(opsys)
 
     @property
-    def zrd_file(self) -> Path:
-        """The path of the generated ZRD file."""
-        return self.__zrd_file
-
-    @property
-    def zrd_format(self) -> ZRDFormatType:
-        """The format of the generated ZRD file."""
-        return self.__zrd_format
+    def metadata(self) -> NscRayTraceGenZRDExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
 
     @contextmanager
     def open_zrd(self, show_progress: bool = False):
@@ -115,8 +118,8 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
         from .... import _SESSION
 
         with _SESSION.zos.tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
-            zrd_reader.zrd_file = self.zrd_file
-            zrd_reader._zrd_format = self.zrd_format
+            zrd_reader.zrd_file = self.metadata.zrd_file
+            zrd_reader._zrd_format = self.metadata.zrd_format
 
             yield zrd_reader.run(show_progress=show_progress)
 
@@ -218,26 +221,31 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
             return zrd_handler.read_all()
 
 
+@dataclass(frozen=True)
+class NscRayTraceGenSourceExecMetadata(NscRayTraceExecMetadata):
+    """Non-sequential ray trace, with source file generation, execution metadata."""
+
+    source_file: Path
+
+    _name_formatter = {
+        **NscRayTraceExecMetadata._name_formatter,
+        "source_file": "Generated Source File",
+    }
+
+    _value_formatter = {
+        **NscRayTraceExecMetadata._value_formatter,
+        "source_file": quoted,
+    }
+
+
 class NscRayTraceSourceOutput(NscRayTraceOutput):
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a "source" file."""
 
-    def __init__(
-        self,
-        opsys,
-        total_ray_energy,
-        dead_ray_errors,
-        dead_ray_thresh,
-        source_file: Path,
-        key: str = None,
-        label: str = None,
-    ):
+    def __init__(self, metadata: NscRayTraceGenSourceExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            opsys, total_ray_energy, dead_ray_errors, dead_ray_thresh, key=key, label=label
-        )
-        self.__source_file = source_file
+        super().__init__(metadata, *args, **kwargs)
 
     @property
-    def source_file(self) -> Path:
-        """The path of the generated source file."""
-        return self.__source_file
+    def metadata(self) -> NscRayTraceGenSourceExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta

@@ -18,9 +18,9 @@ logger = logging.getLogger(__name__)
 class AnalysisOutput(Output):
     """Base class for storing analysis results."""
 
-    def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
         """Construct the output."""
-        super().__init__(key=key, label=label)
+        super().__init__(*args, **kwargs)
 
         self.__TheResults = TheResults
         self.__analysis_type = analysis_type
@@ -35,11 +35,6 @@ class AnalysisOutput(Output):
     def description(self) -> str:
         """A brief description of the analysis output."""
         return self.__base_descr
-
-    @property
-    def title(self) -> str:
-        """Title of the analysis output, used for automated plotting."""
-        return self.description
 
     @property
     def units_x(self) -> Unit:
@@ -74,9 +69,9 @@ class AnalysisOutput(Output):
 class MultiSeriesOutput(AnalysisOutput):
     """Output specialization for analysis results holding multiple :class:`.DataSeries`."""
 
-    def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, *args, **kwargs)
         self.__series = tuple(
             DataSeries(series, self.description) for series in self.TheResults.DataSeries
         )
@@ -91,7 +86,14 @@ class MultiSeriesOutput(AnalysisOutput):
         return self.all_series[index]
 
     @auto_process_figure()
-    def plot(self, fig=None, title: str | bool = True, show: bool = True, **kwargs):
+    def plot(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        **kwargs,
+    ):
         """Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
 
         .. note ::
@@ -107,7 +109,13 @@ class MultiSeriesOutput(AnalysisOutput):
         fig, ax = get_fig_ax(fig)
         for series in self.all_series:
             series.plot(
-                fig, title=title, show=False, append_label=self.label, add_logo=False, **kwargs
+                fig,
+                header=False,
+                title=title,
+                show=False,
+                append_label=self.label,
+                add_logo=False,
+                **kwargs,
             )
 
         return fig, ax
@@ -116,9 +124,9 @@ class MultiSeriesOutput(AnalysisOutput):
 class SingleSeriesOutput(MultiSeriesOutput):
     """Output specialization for analysis results holding a single :class:`.DataSeries`."""
 
-    def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, *args, **kwargs)
 
     @property
     def series(self) -> DataSeries:
@@ -133,9 +141,9 @@ class SingleSeriesOutput(MultiSeriesOutput):
 class MultiGridOutput(AnalysisOutput):
     """Output specialization for analysis results holding multiple :class:`.DataGrid`."""
 
-    def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, *args, **kwargs)
         self.__grids = tuple(DataGrid(grid, self.description) for grid in self.TheResults.DataGrids)
 
     @property
@@ -197,9 +205,9 @@ class MultiGridOutput(AnalysisOutput):
 class SingleGridOutput(MultiGridOutput):
     """Output specialization for analysis results holding a single :class:`.DataGrid`."""
 
-    def __init__(self, TheResults, analysis_type: AnalysisType, key: str = None, label: str = None):
+    def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type, key, label)
+        super().__init__(TheResults, analysis_type, *args, **kwargs)
 
     @property
     def grid(self) -> DataGrid:
@@ -211,11 +219,8 @@ class SingleGridOutput(MultiGridOutput):
         return self.grid
 
 
-def _make_generic_output(
-    TheResults, analysis_type: AnalysisType, key: str = None, label: str = None
-):
+def _make_generic_output(TheResults, analysis_type: AnalysisType, *args, **kwargs):
     """Construct the appropriate generic output specialization based on the data `TheResults` holds."""
-    args = (TheResults, analysis_type, key, label)
     num_data = {
         "series": int(TheResults.NumberOfDataSeries),
         "grids": int(TheResults.NumberOfDataGrids),
@@ -230,8 +235,6 @@ def _make_generic_output(
         "nsc_single_trace_data": 1 if TheResults.NSCSingleRayTraceData is not None else 0,
     }
 
-    # TODO (sjr) When this is more complete, can convert this into a for-loop over the keys of num_data
-    #            and a sequence of Output types for reduced duplication of logic.
     if n_series := num_data.pop("series"):
         if any(num_data.values()):
             logger.warning(
@@ -241,8 +244,8 @@ def _make_generic_output(
                 n_series,
             )
         if n_series > 1:
-            return MultiSeriesOutput(*args)
-        return SingleSeriesOutput(*args)
+            return MultiSeriesOutput(TheResults, analysis_type, *args, **kwargs)
+        return SingleSeriesOutput(TheResults, analysis_type, *args, **kwargs)
     if n_grids := num_data.pop("grids"):
         if any(num_data.values()):
             logger.warning(
@@ -252,14 +255,12 @@ def _make_generic_output(
                 n_grids,
             )
         if n_grids > 1:
-            return MultiGridOutput(*args)
-        return SingleGridOutput(*args)
-
-    # TODO (sjr) Implement other specializations and handle here
+            return MultiGridOutput(TheResults, analysis_type, *args, **kwargs)
+        return SingleGridOutput(TheResults, analysis_type, *args, **kwargs)
 
     logger.warning(
         "An output specialization for results with the number of data properties shown "
         "below does not yet exist. Defaulting to a base AnalysisOutput object.\n%s",
         num_data,
     )
-    return AnalysisOutput(*args)
+    return AnalysisOutput(TheResults, analysis_type, *args, **kwargs)

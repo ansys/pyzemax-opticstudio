@@ -7,7 +7,7 @@ from typing import Iterable
 from .._setting_info import _SettingInfo
 from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
-from ..results.outputs.tools.zrd import ZRDResultsReader
+from ..results.outputs.tools.zrd import ZRDReaderExecMetadata, ZRDResultsReader
 from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict
 from .tool import Tool
@@ -99,16 +99,21 @@ class RayDatabaseReaderTool(Tool):
             A results object with generator-based iterator support over rays and their segments.
         """
         settings_cache = filter_none_to_dict(zrd_file=zrd_file)
-        self._base_run(
+        base_meta = self._base_run(
             show_progress=show_progress,
             settings_cache=settings_cache,
             **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter),
         )
+
+        meta = ZRDReaderExecMetadata(
+            **base_meta.asdict(),
+            zrd_file=settings_cache.get("zrd_file") or self.zrd_file,
+            zrd_format=self._zrd_format,
+        )
         return ZRDResultsReader(
             self.TheTool.GetResults(),
+            meta,
             self,
-            settings_cache.get("zrd_file") or self.zrd_file,
-            self._zrd_format,
             key=key,
             label=label,
         )

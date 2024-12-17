@@ -120,6 +120,7 @@ class DataSeries:
     def plot(
         self,
         fig=None,
+        header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         only_columns: Iterable[int] = None,
@@ -305,6 +306,7 @@ class DataGrid:
     def plot(
         self,
         fig=None,
+        header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",

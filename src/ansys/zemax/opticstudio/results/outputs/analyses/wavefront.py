@@ -1,31 +1,57 @@
 """Wavefront output classes."""
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import ClassVar, Literal
 
 import numpy as np
 
 from .... import Unit
 from ....enums.analyses import AnalysisType
-from ....sysdata.field import Field
-from ....sysdata.wavelength import Wavelength
+from ....sysdata.field import FieldData
+from ....sysdata.wavelength import WavelengthData
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
+from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
 @dataclass(frozen=True)
-class _WavefrontMapExecMetadata:
+class WavefrontMapExecMetadata(BaseExecMetadata):
+    """Wavefront map analysis execution metadata."""
+
     surf_name: str
-    field: Field
-    wave: Wavelength
-    polarization: str
-    ref_wave: Wavelength
+    field: FieldData
+    wave: WavelengthData
+    polarization: Literal["ex", "ey", "ez"]
+    ref_wave: WavelengthData
     used_exit_pupil: bool
     removed_tilt: bool
-    subaper_x: float
-    subaper_y: float
-    subaper_r: float
+    subaper_xyr: np.ndarray[float]
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "surf_name": "Surface",
+        "field": "Field",
+        "wave": "Wavelength",
+        "polarization": "Polarization",
+        "ref_wave": "Reference Wavelength",
+        "used_exit_pupil": "Exit Pupil Shape",
+        "removed_tilt": "Tilt Removed",
+        "subaper_xyr": "Sub-aperture",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "polarization": lambda v: str(v).capitalize(),
+        "subaper_xyr": lambda v: f"(Sx, Sy) = ({v[0]:.3f}, {v[1]:.3f}), Sr = {v[2]:.3f}",
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = (
+        "surf_name",
+        "used_exit_pupil",
+        "removed_tilt",
+        "subaper_xyr",
+    )
 
 
 class WavefrontMapOutput(AnalysisOutput):
@@ -35,17 +61,9 @@ class WavefrontMapOutput(AnalysisOutput):
     __ylabel = "Y-Pupil"
     __zlabel = "Wavefront Error [waves]"
 
-    def __init__(
-        self, TheResults, metadata: _WavefrontMapExecMetadata, key: str = None, label: str = None
-    ):
+    def __init__(self, TheResults, metadata: WavefrontMapExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(TheResults, analysis_type=AnalysisType.WavefrontMap, key=key, label=label)
-        self.__metadata = metadata
-        self.__field_name = self.__metadata.field.name
-        self.__field_x = self.__metadata.field.x
-        self.__field_y = self.__metadata.field.y
-        self.__wave_value = self.__metadata.wave.value
-        self.__ref_wave_value = self.__metadata.ref_wave.value
+        super().__init__(TheResults, AnalysisType.WavefrontMap, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
         Grid = self.TheResults.DataGrids[0]
@@ -61,26 +79,17 @@ class WavefrontMapOutput(AnalysisOutput):
         self.__z = np.array(Grid.Values)
 
     @property
+    def metadata(self) -> WavefrontMapExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
     def description(self) -> str:
         """A brief description of what this wavefront map output represents."""
         rt = ""
-        if self.__metadata.removed_tilt:
+        if self.metadata.removed_tilt:
             rt = ", with tilt removed, "
-        return f"Wavefront error function{rt} at Surface: {self.__metadata.surf_name}"
-
-    @property
-    def title(self) -> str:
-        """Title of the wavefront map output."""
-        title = f"""{self.description}
-Wavelength: {f"{self.__wave_value:.3f~P}"}
-Field: {self.__field_name}: $(x, y)$ = ({self.__field_x:.3f~P}, {self.__field_y:.3f~P})
-Polarization: {self.__metadata.polarization}
-Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
-        sx, sy = self.__metadata.subaper_x, self.__metadata.subaper_y
-        sr = self.__metadata.subaper_r
-        if sx != 0 or sy != 0 or sr != 1:
-            title += f"\nSub-aperture: $(S_x, S_y)$ = ({sx}, {sy}), $S_r$ = {sr}"
-        return title
+        return f"Wavefront error function{rt} at Surface: {self.metadata.surf_name}"
 
     @property
     def dx(self) -> float:
@@ -266,6 +275,7 @@ Reference Wavelength: {f"{self.__ref_wave_value:.3f~P}"}"""
     def plot(
         self,
         fig=None,
+        header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",

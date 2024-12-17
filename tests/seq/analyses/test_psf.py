@@ -70,7 +70,7 @@ def test_exec_fft_psf_default_settings(double_gauss_sys, caplog):
     out = opsys.analyses.run_fft_psf()
 
     assert out.is_polychromatic
-    assert out.psf_type == "intensity"
+    assert out.metadata.psf_type == "intensity"
     assert out.units_x == zmx.Unit("um")
     assert out.units_y == zmx.Unit("um")
     assert out.units_z.dimensionless
@@ -151,7 +151,7 @@ def test_exec_huygens_psf_default_settings(double_gauss_sys, caplog):
     out = opsys.analyses.run_huygens_psf()
 
     assert out.is_polychromatic
-    assert out.psf_type == "intensity"
+    assert out.metadata.psf_type == "intensity"
     assert out.units_x == zmx.Unit("um")
     assert out.units_y == zmx.Unit("um")
     assert out.units_z.dimensionless

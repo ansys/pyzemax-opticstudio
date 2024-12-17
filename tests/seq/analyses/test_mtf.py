@@ -68,7 +68,7 @@ def test_exec_fft_mtf_default_settings(cooke_triplet_sys, caplog):
     out = opsys.analyses.run_fft_mtf()
 
     assert out.is_polychromatic
-    assert out.mtf_type == "modulation"
+    assert out.metadata.mtf_type == "modulation"
     assert not out.has_diff_lim_data
     assert out.units_x == opsys.system_data.units.mtf_units
     assert out.units_y.dimensionless

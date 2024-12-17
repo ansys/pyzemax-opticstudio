@@ -1,6 +1,7 @@
 """System wavelength data classes."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 import logging
 import numbers
 from typing import Literal
@@ -11,11 +12,36 @@ import numpy as np
 
 from .. import Quantity, Unit
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.data import BaseFrozenData
 from ..utilities.misc import PrintableBase, get_key
 from ..utilities.refs import get_owning_opsys
+from ..utilities.strings import indent
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class WavelengthData(BaseFrozenData):
+    """Frozen data associated with a system :class:`.Wavelength` object."""
+
+    name: str
+    number: int
+    wavelength: Quantity
+    weight: float
+
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "name": "Name",
+        "number": "Number",
+        "wavelength": "Wavelength",
+        "weight": "Weight",
+    }
+
+    @property
+    def description(self) -> str:
+        """A brief description of the wavelength data."""
+        return f"'{self.name}': " + self.format_value("wavelength", spec=".3f")
 
 
 class Wavelength(PrintableBase):
@@ -34,9 +60,7 @@ class Wavelength(PrintableBase):
         elif not self.is_active:
             special = ", INACTIVE"
 
-        return f"""Wavelength {self.number}{special}:
-    Value  : {self.value:~P}
-    Weight : {self.weight}"""
+        return f"Wavelength {self.number}{special}:\n" + indent(self.getdata())
 
     @property
     def is_active(self) -> bool:
@@ -119,6 +143,16 @@ class Wavelength(PrintableBase):
                 )
 
         return self.is_primary
+
+    def getdata(self) -> WavelengthData:
+        """Retrieve a frozen data object of the current wavelength state.
+
+        Returns
+        -------
+        data : :class:`.WavelengthData`
+            A dataclass object containing the current wavelength data.
+        """
+        return WavelengthData(self.name, self.number, self.value, self.weight)
 
 
 class SystemWavelengths(PrintableBase):

@@ -62,7 +62,7 @@ def test_exec_standard_spot_default_settings(wide_angle_sys, caplog):
 
     out = opsys.analyses.run_standard_spot()
 
-    assert out._metadata.spatial_units == opsys.lens_units
+    assert out.metadata.spatial_units == opsys.lens_units
 
     assert len(out.spot_info) == len(opsys.system_data.fields) * len(opsys.system_data.wavelengths)
     for field in opsys.system_data.fields:
