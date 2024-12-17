@@ -64,7 +64,7 @@ def launch_zos(
 
     .. code:: python
 
-        import ansys.zos.core as zmx
+        import ansys.zemax.opticstudio as zmx
 
         with zmx.launch_zos() as zos:
             # Perform tasks with zos...
@@ -148,7 +148,7 @@ def link_zos(
 
     .. code:: python
 
-        import ansys.zos.core as zmx
+        import ansys.zemax.opticstudio as zmx
 
         with zmx.link_zos() as zos:
             # Perform tasks with zos...

@@ -334,7 +334,7 @@ class ZOS:
 
         .. code:: python
 
-            import ansys.zos.core as zmx
+            import ansys.zemax.opticstudio as zmx
 
             zos = zmx.launch_zos()
             zos.load_sample("Sequential/Objectives/Doublet.zmx")
