@@ -19,6 +19,11 @@ class SourceObjectData(NscObjectData, abc.ABC):
     power: Quantity = Quantity(0.0, "W")
     wave_number: int = 0
 
+    _value_formatter = {
+        **NscObjectData._value_formatter,
+        "num_analysis_rays": lambda v: f"{Quantity(v):~#P}",
+    }
+
     def __init__(
         self,
         x: Quantity | float | str = 0.0,
@@ -48,17 +53,6 @@ class SourceObjectData(NscObjectData, abc.ABC):
         object.__setattr__(self, "num_layout_rays", num_layout_rays)
         object.__setattr__(self, "power", power)
         object.__setattr__(self, "wave_number", wave_number)
-
-    def __str__(self) -> str:
-        """Make a string representation of the source object data."""
-        return (
-            super().__str__()
-            + f"""
-    Num. Analysis Rays : {self.num_analysis_rays}
-    Num. Layout Rays   : {self.num_layout_rays}
-    Power              : {self.power:~P}
-    Wave Number        : {self.wave_number}"""
-        )
 
 
 class SourceObject(NscObject, abc.ABC):

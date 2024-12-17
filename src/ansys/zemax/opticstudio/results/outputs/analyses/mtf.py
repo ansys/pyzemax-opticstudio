@@ -7,6 +7,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Quantity, Unit
+from ....component import BasicComponentInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import WavelengthData
@@ -29,7 +30,6 @@ class BaseMtfExecMetadata(BaseExecMetadata):
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "fields": "Fields",
         "waves": "Wavelengths",
         "used_pol": "Polarization",
         "mtf_units": "Spatial Frequency Units",
@@ -409,13 +409,13 @@ class BaseMtfOutput(AnalysisOutput):
 class FftMtfExecMetadata(BaseMtfExecMetadata):
     """FFT-MTF analysis execution metadata."""
 
-    surf_name: str
+    surf_info: BasicComponentInfo
     mtf_type: Literal["modulation", "real", "imag", "phase", "square"]
     includes_diff_lim: bool
 
     _name_formatter = {
         **BaseMtfExecMetadata._name_formatter,
-        "surf_name": "Surface",
+        "surf_info": "Surface",
         "mtf_type": "Response Type",
         "includes_diff_lim": "Diff. Lim. Data",
     }
@@ -427,7 +427,7 @@ class FftMtfExecMetadata(BaseMtfExecMetadata):
 
     _exclude_from_title = (
         *BaseMtfExecMetadata._exclude_from_title,
-        "surf_name",
+        "surf_info",
         "includes_diff_lim",
     )
 
@@ -462,7 +462,10 @@ class FftMtfOutput(BaseMtfOutput):
     @property
     def description(self) -> str:
         """A brief description of what this FFT-MTF output represents."""
-        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF at Surface: {self.metadata.surf_name}"
+        return (
+            f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
+            f"at Surface: {self.metadata.surf_info.label}"
+        )
 
     @property
     def has_diff_lim_data(self) -> bool:

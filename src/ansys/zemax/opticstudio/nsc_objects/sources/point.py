@@ -48,14 +48,6 @@ class SourcePointObjectData(SourceObjectData):
 
         object.__setattr__(self, "cone_angle", to_quantity(cone_angle, "deg"))
 
-    def __str__(self) -> str:
-        """Make a string representation of the source point object data."""
-        return (
-            super().__str__()
-            + f"""
-    Cone Angle : {self.cone_angle:~P}"""
-        )
-
 
 class SourcePointObject(SourceObject, abc.ABC):
     """A point source non-sequential object type."""

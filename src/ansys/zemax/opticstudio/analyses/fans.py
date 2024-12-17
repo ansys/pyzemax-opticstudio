@@ -202,7 +202,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
                 wav.getdata()
                 for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
             ),
-            surf_name=surf.label,
+            surf_info=surf.get_basic_info(),
         )
         return OpticalPathFanOutput(TheResults, meta, key=key, label=label)
 
@@ -744,7 +744,7 @@ class RayFanAnalysis(BaseFanAnalysis):
                 wav.getdata()
                 for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
             ),
-            surf_name=surf.label,
+            surf_info=surf.get_basic_info(),
             tangential=settings_cache["tangential"],
             sagittal=settings_cache["sagittal"],
         )

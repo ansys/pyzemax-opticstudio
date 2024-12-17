@@ -8,6 +8,7 @@ from ..results.outputs.base import BaseExecMetadata
 from ..task import ConfigSettingsView, Task
 from ..utilities import com
 from ..utilities.misc import timed_op
+from ..utilities.strings import indent
 
 logger = logging.getLogger(__name__)
 
@@ -100,8 +101,15 @@ class Analysis(Task):
 
         opsys_name = self.opsys.name
         with self.temp_settings(lock=True, **kwargs):
-            logger.info("Running a %s analysis on system '%s'", self.name, opsys_name)
-            logger.debug("With the following settings:\n%s", self.settings_view)
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(
+                    "Running a %s analysis on system '%s', with the following settings:\n%s",
+                    self.name,
+                    opsys_name,
+                    indent(self.settings_view),
+                )
+            else:
+                logger.info("Running a %s analysis on system '%s'", self.name, opsys_name)
 
             if settings_cache:  # store any requested temp setting values
                 for key in settings_cache:

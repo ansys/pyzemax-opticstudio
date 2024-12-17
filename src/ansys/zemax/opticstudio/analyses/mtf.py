@@ -320,7 +320,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
             ),
             used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,
-            surf_name=surf.label,
+            surf_info=surf.get_basic_info(),
             mtf_type=settings_cache["mtf_type"],
             includes_diff_lim=settings_cache["show_diff_lim"],
         )

@@ -27,6 +27,18 @@ class EvenAsphereData(SurfaceData):
 
     _surf_type = SurfaceType.EvenAspheric
 
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "a1": "Alpha 1 (r²)",
+        "a2": "Alpha 2 (r⁴)",
+        "a3": "Alpha 3 (r⁶)",
+        "a4": "Alpha 4 (r⁸)",
+        "a5": "Alpha 5 (r¹⁰)",
+        "a6": "Alpha 6 (r¹²)",
+        "a7": "Alpha 7 (r¹⁴)",
+        "a8": "Alpha 8 (r¹⁶)",
+    }
+
     def __init__(
         self,
         chip_zone: Quantity | float | str = 0.0,
@@ -67,21 +79,6 @@ class EvenAsphereData(SurfaceData):
         object.__setattr__(self, "a6", to_quantity(a6, get_lens_units() ** -11))
         object.__setattr__(self, "a7", to_quantity(a7, get_lens_units() ** -13))
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
-
-    def __str__(self) -> str:
-        """Make a string representation of the surface data."""
-        return (
-            super().__str__()
-            + f"""
-    Alpha 1 (r^2)  : {self.a1:~P}
-    Alpha 2 (r^4)  : {self.a2:~P}
-    Alpha 3 (r^6)  : {self.a3:~P}
-    Alpha 4 (r^8)  : {self.a4:~P}
-    Alpha 5 (r^10) : {self.a5:~P}
-    Alpha 6 (r^12) : {self.a6:~P}
-    Alpha 7 (r^14) : {self.a7:~P}
-    Alpha 8 (r^16) : {self.a8:~P}"""
-        )
 
 
 class EvenAsphere(Surface):
@@ -233,6 +230,18 @@ class OddAsphereData(SurfaceData):
 
     _surf_type = SurfaceType.OddAsphere
 
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "a1": "Alpha 1 (r¹)",
+        "a2": "Alpha 2 (r²)",
+        "a3": "Alpha 3 (r³)",
+        "a4": "Alpha 4 (r⁴)",
+        "a5": "Alpha 5 (r⁵)",
+        "a6": "Alpha 6 (r⁶)",
+        "a7": "Alpha 7 (r⁷)",
+        "a8": "Alpha 8 (r⁸)",
+    }
+
     def __init__(
         self,
         chip_zone: Quantity | float | str = 0.0,
@@ -273,21 +282,6 @@ class OddAsphereData(SurfaceData):
         object.__setattr__(self, "a6", to_quantity(a6, get_lens_units() ** -5))
         object.__setattr__(self, "a7", to_quantity(a7, get_lens_units() ** -6))
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -7))
-
-    def __str__(self) -> str:
-        """Make a string representation of the surface data."""
-        return (
-            super().__str__()
-            + f"""
-    Alpha 1 (r^1) : {self.a1:~P}
-    Alpha 2 (r^2) : {self.a2:~P}
-    Alpha 3 (r^3  : {self.a3:~P}
-    Alpha 4 (r^4) : {self.a4:~P}
-    Alpha 5 (r^5) : {self.a5:~P}
-    Alpha 6 (r^6) : {self.a6:~P}
-    Alpha 7 (r^7) : {self.a7:~P}
-    Alpha 8 (r^8) : {self.a8:~P}"""
-        )
 
 
 class OddAsphere(Surface):

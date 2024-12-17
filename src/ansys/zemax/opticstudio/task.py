@@ -20,12 +20,14 @@ from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
 from .utilities import com
+from .utilities.misc import PrintableBase
 from .utilities.refs import get_owning_opsys
+from .utilities.strings import quoted
 
 logger = logging.getLogger(__name__)
 
 
-class SettingsView:
+class SettingsView(PrintableBase):
     """View of the settings of a task object."""
 
     def __init__(self, task: "Task", has_interface: bool):
@@ -66,8 +68,19 @@ class SettingsView:
 
     def __str__(self) -> str:
         """Make a string representation of the settings."""
-        # TODO (sjr) Check if getattr(self, name) has a "name" (or "short_str"?) attribute and use that if so.
-        return "\n".join((f"{name}: {getattr(self, name)}" for name in self.names))
+        s = ""
+        for name in self.names:
+            s += f"{name} : "
+            value = getattr(self, name)
+            if descr := getattr(value, "description", None):
+                s += descr
+            else:
+                if isinstance(value, (str, Path)):
+                    s += quoted(value)
+                else:
+                    s += str(value)
+            s += "\n"
+        return s.strip()
 
     def __getattr__(self, name: str):
         """Get the setting value with given `name`."""

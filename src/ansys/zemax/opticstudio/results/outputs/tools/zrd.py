@@ -7,7 +7,7 @@ import logging
 import math
 import numbers
 from pathlib import Path
-from typing import Literal, TypeAlias, Union
+from typing import ClassVar, Literal, TypeAlias, Union
 import weakref
 
 import numpy as np
@@ -18,6 +18,7 @@ from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....enums.tracing import RayStatus
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ....utilities.data import BaseFrozenData
 from ....utilities.misc import is_iterable
 from ....utilities.plotting import auto_process_figure, get_fig_ax3d
 from ....utilities.refs import get_owning_opsys
@@ -34,7 +35,7 @@ _SegmentPredicate: TypeAlias = Callable[
 
 
 @dataclass(frozen=True)
-class ZRDRaySegmentBasic:
+class ZRDRaySegmentBasic(BaseFrozenData):
     """Basic segment data held by all ZRD formats."""
 
     level: np.int32
@@ -48,8 +49,10 @@ class ZRDRaySegmentBasic:
     xy_bin: np.int32
     lm_bin: np.int32
 
-    _has_dbl_prec = False
-    _min_nbytes_file = 19  # minimum number of bytes each segment can be in the ZRD file
+    _has_dbl_prec: ClassVar[bool] = False
+    _min_nbytes_file: ClassVar[
+        int
+    ] = 19  # minimum number of bytes each segment can be in the ZRD file
 
     def asdict(self) -> dict[str, Quantity | float | complex | int]:
         """Construct a dict of all the members of this ray segment data-class.

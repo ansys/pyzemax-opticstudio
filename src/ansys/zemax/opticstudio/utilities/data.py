@@ -26,8 +26,7 @@ class BaseFrozenData(PrintableBase):
 
         s = ""
         for f in meta_fields:
-            name = nf.get(f.name) or f.name
-
+            name = self.format_name(f.name)
             pad = " " * (len_longest_name - len(name))
             s += name + pad + " : "
             s += self.format_value(f.name)
@@ -94,6 +93,21 @@ class BaseFrozenData(PrintableBase):
             field.name: getattr(self, field.name) for field in self.only_class_fields(levels=levels)
         }
 
+    def format_name(self, name: str) -> str:
+        """Return a formatted string for the given field `name`.
+
+        Parameters
+        ----------
+        name : str
+            Field name.
+
+        Returns
+        -------
+        s : str
+            The formatted field name.
+        """
+        return self._name_formatter.get(name) or _default_name_format(name)
+
     def format_value(self, name: str, spec: str = None) -> str:
         """Return a formatted string with the value of the given field `name`.
 
@@ -115,7 +129,7 @@ class BaseFrozenData(PrintableBase):
         value = getattr(self, name)
         if fmt := self._value_formatter.get(name):
             if callable(fmt):
-                return fmt(value)
+                return str(fmt(value))
             else:
                 return f"{value:{fmt}}"
 
@@ -139,3 +153,7 @@ class BaseFrozenData(PrintableBase):
             return ", ".join((_format_single(x, sp=spec) for x in value))
 
         return _format_single(value)
+
+
+def _default_name_format(name: str):
+    return " ".join((x.capitalize() for x in name.split("_")))

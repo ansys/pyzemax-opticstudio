@@ -1,62 +1,73 @@
 """Base surface type and associated logic."""
 
 import abc
-from dataclasses import dataclass, fields
-import importlib
+from dataclasses import dataclass
 import logging
 import math
-from typing import Any
 import warnings
-import weakref
 
 import numpy as np
 
 from .. import Quantity
+from ..component import Component, ComponentData
 from ..enums import SurfaceType
-from ..parameter.base import Parameter
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
 from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.com import raise_if_disconnected
 from ..utilities.math import curv_from_radius, radius_from_curv
-from ..utilities.misc import PrintableBase, classproperty, get_key
+from ..utilities.misc import classproperty, get_key
+from ..utilities.strings import indent, quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass(init=False, frozen=True)
-class SurfaceData(abc.ABC, PrintableBase):
+class SurfaceData(ComponentData, abc.ABC):
     """Data common to all sequential surfaces."""
 
-    chip_zone: Quantity = Quantity(0.0, "mm")
-    clear_sdia: Quantity = Quantity(0.0, "mm")
-    coating: str = ""
-    conic: Quantity = Quantity(0.0)
-    curv: Quantity = Quantity(0.0, "1/mm")
-    material: str = ""
-    mech_sdia: Quantity = Quantity(0.0, "mm")
     radius: Quantity = Quantity(math.inf, "mm")
-    tce: Quantity = Quantity(0.0)
+    curv: Quantity = Quantity(0.0, "1/mm")
+    conic: Quantity = Quantity(0.0)
     thickness: Quantity = Quantity(0.0, "mm")
+    material: str = ""
+    coating: str = ""
+    clear_sdia: Quantity = Quantity(0.0, "mm")
+    mech_sdia: Quantity = Quantity(0.0, "mm")
+    chip_zone: Quantity = Quantity(0.0, "mm")
+    tce: Quantity = Quantity(0.0)
 
     _surf_type = SurfaceType.Standard
 
+    _name_formatter = {
+        **ComponentData._name_formatter,
+        "curv": "Curvature",
+        "clear_sdia": "Clear SDIA",
+        "mech_sdia": "Mech SDIA",
+        "tce": "TCE",
+    }
+
+    _value_formatter = {
+        **ComponentData._value_formatter,
+        "coating": lambda v: quoted(v) if v and v.casefold() != "none" else None,
+    }
+
     def __init__(
         self,
-        chip_zone: Quantity | float | str = 0.0,
-        clear_sdia: Quantity | float | str = 0.0,
-        coating: str = "",
-        conic: Quantity | float = 0.0,
-        curv: Quantity | float | str = 0.0,
-        material: str = "",
-        mech_sdia: Quantity | float | str = 0.0,
         radius: Quantity | float | str = math.inf,
-        tce: Quantity | float = 0.0,
+        curv: Quantity | float | str = 0.0,
+        conic: Quantity | float = 0.0,
         thickness: Quantity | float | str = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: Quantity | float | str = 0.0,
+        mech_sdia: Quantity | float | str = 0.0,
+        chip_zone: Quantity | float | str = 0.0,
+        tce: Quantity | float = 0.0,
     ):
         """Construct the surface data."""
         curv = to_quantity(curv, 1 / get_lens_units())
@@ -68,63 +79,41 @@ class SurfaceData(abc.ABC, PrintableBase):
 
         # Note: have to use use object.__setattr__ here to bypass immutability
         #       otherwise enforced by using frozen=True in dataclass declaration
-        object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
-        object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
-        object.__setattr__(self, "coating", coating)
-        object.__setattr__(self, "conic", dimensionless_quantity(conic))
-        object.__setattr__(self, "curv", curv if using_curv else curv_from_radius(radius))
-        object.__setattr__(self, "material", material)
-        object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
         object.__setattr__(self, "radius", radius if not using_curv else radius_from_curv(curv))
-        object.__setattr__(self, "tce", dimensionless_quantity(tce))
+        object.__setattr__(self, "curv", curv if using_curv else curv_from_radius(radius))
+        object.__setattr__(self, "conic", dimensionless_quantity(conic))
         object.__setattr__(self, "thickness", lens_quantity(thickness))
-
-    def __str__(self) -> str:
-        """Make a string representation of the surface data."""
-        return f"""{self.surf_type.name}
-    Radius      : {self.radius:~P}
-    Curvature   : {self.curv:~P}
-    Thickness   : {self.thickness:~P}
-    Material    : {self.material}
-    Coating     : {self.coating}
-    Clear SDIA  : {self.clear_sdia:~P}
-    Mech  SDIA  : {self.mech_sdia:~P}
-    Chip Zone   : {self.chip_zone:~P}
-    Conic       : {self.conic:~P}
-    TCE         : {self.tce:~P}"""
+        object.__setattr__(self, "material", material)
+        object.__setattr__(self, "coating", coating)
+        object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
+        object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
+        object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
+        object.__setattr__(self, "tce", dimensionless_quantity(tce))
 
     @classproperty
     def surf_type(cls) -> SurfaceType:
         """Retrieve the :class:`.SurfaceType` literal."""
         return cls._surf_type
 
-    def asdict(self) -> dict[str, Quantity | Any]:
-        """Construct a dict of all the members of this surface data-class.
-
-        Returns
-        -------
-        d : dict[str, :class:`.Quantity` | Any]
-            A dict mapping the names of each member to its current value.
-        """
-        d = {}
-        for field in fields(self):
-            d[field.name] = getattr(self, field.name)
-        return d
+    @property
+    def description(self) -> str:
+        """A brief description of the surface data."""
+        rs = self.format_value("radius", spec=".3f")
+        ts = self.format_value("thickness", spec=".3f")
+        ms = self.format_value("material")
+        return f"[{self.surf_type.name}]: r = {rs}, z = {ts}, material = {ms}"
 
 
-class Surface(abc.ABC, PrintableBase):
+class Surface(Component, abc.ABC):
     """Abstract base type for a sequential mode surface."""
 
     data_class_type = SurfaceData
-
-    _disabled_params: tuple[str] = ()
+    _type_name = "Surface"
 
     def __init__(self, LDERow, opsys):
         """Construct the surface from the underlying ``ILDERow`` object."""
         self.__LDERow = LDERow
-        self.__opsys = weakref.ref(opsys)
-
-        self._init_params()
+        super().__init__(opsys)
 
     def _init_params(self):
         dp = self._disabled_params
@@ -163,12 +152,13 @@ class Surface(abc.ABC, PrintableBase):
         if self.comment:
             comment = f' ("{self.comment}")'
 
-        # TODO (sjr) Add self.opsys.name to this string to identify which system owns this surface,
-        #            *but* only do that if this wasn't called from opsys.__str__ as it would be too
-        #            verbose otherwise. May need to use inspect module for handling this.
-        return f"""Surface {self.number}{special}{comment}: {str(self.getdata())}
-
-    Global Position : {self.global_coords:~P}"""
+        data = self.getdata()
+        return (
+            f"Surface {self.number}{special}{comment}: {data.surf_type.name}\n"
+            + indent(data)
+            + "\n\n"
+            + indent(f"Global Position : {self.global_coords:~P}")
+        )
 
     @property
     def chip_zone(self) -> ChipZoneParameter:
@@ -196,15 +186,6 @@ class Surface(abc.ABC, PrintableBase):
     @coating.setter
     def coating(self, value: str):
         self.__coating.value = value
-
-    @property
-    def comment(self):
-        """Comment label given to the surface."""
-        return str(self.TheLDERow.Comment)
-
-    @comment.setter
-    def comment(self, value: str):
-        self.TheLDERow.Comment = str(value)
 
     @property
     def conic(self) -> ConicParameter:
@@ -305,7 +286,7 @@ class Surface(abc.ABC, PrintableBase):
             special = " (STOP)"
         elif self.is_image:
             special = " (IMAGE)"
-        return self.name + special
+        return quoted(self.name) + special
 
     @property
     def material(self) -> MaterialParameter:
@@ -342,12 +323,6 @@ class Surface(abc.ABC, PrintableBase):
     def number(self):
         """Number of the surface in the underlying Lens Data Editor."""
         return int(self.TheLDERow.SurfaceNumber)
-
-    @property
-    @raise_if_owner_destroyed("system", "surface")
-    def opsys(self):
-        """The :class:`.SeqSystem` which owns this surface."""
-        return self.__opsys()
 
     @property
     def radius(self) -> RadiusOfCurvParameter:
@@ -391,6 +366,15 @@ class Surface(abc.ABC, PrintableBase):
     @property
     @raise_if_disconnected
     def TheLDERow(self):
+        """The underlying LDE row object.
+
+        Type: ``ZOSAPI.Editors.LDE.ILDERow``
+        """
+        return self.__LDERow
+
+    @property
+    @raise_if_disconnected
+    def TheRow(self):
         """The underlying LDE row object.
 
         Type: ``ZOSAPI.Editors.LDE.ILDERow``
@@ -456,44 +440,6 @@ class Surface(abc.ABC, PrintableBase):
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
         self.radius = math.inf
-
-    def get_params(self) -> tuple[Parameter]:
-        """Get a tuple containing all the :class:`.Parameter` objects owned by this surface.
-
-        Returns
-        -------
-        params : tuple[:class:`.Parameter`]
-            All the :class:`.Parameter` instances associated with this surface.
-        """
-        return tuple(p for p in self.__dict__.values() if isinstance(p, Parameter))
-
-    def get_refractive_index(self) -> dict[str, float]:
-        """Extract refractive index data for the surface.
-
-        Returns
-        -------
-        data : dict[str, float]
-            Refractive index values of the surface for each system wavelength name.
-        """
-        System = importlib.import_module("System")
-
-        opsys = self.opsys
-
-        N = len(opsys.system_data.wavelengths)
-        data = np.zeros(N, dtype=np.float64)
-
-        data_NET = System.Array[System.Double](data)
-        count = opsys.LDE.GetIndex(self.number, N, data_NET)
-        if count != N:
-            logger.warning(
-                "Only %d index data entries were successfully read; expected %d "
-                "reads as this is the number of defined system wavelengths",
-                count,
-                N,
-            )
-
-        data = np.array(data_NET)
-        return {wave.name: float(nr) for wave, nr in zip(opsys.system_data.wavelengths, data)}
 
     def ignore(self):
         """Ignore this surface."""
@@ -585,26 +531,16 @@ class Surface(abc.ABC, PrintableBase):
             self.TheLDERow.IsStop = True
 
     def getdata(self) -> SurfaceData:
-        """Get a copy of the data associated with the surface.
+        """Get a frozen copy of the data associated with the surface.
 
         Returns
         -------
         data : :class:`.SurfaceData`
             The derived surface data object specific to this surface type.
         """
-        kwargs = {}
-        for field in fields(self.data_class_type()):
-            if field.name in self._disabled_params or field.name == "curv":
-                continue
+        return super().getdata()
 
-            member = getattr(self, field.name)
-            if isinstance(member, Parameter):
-                kwargs[field.name] = member.value
-            else:
-                kwargs[field.name] = member
-        return self.data_class_type(**kwargs)
-
-    def setdata(self, data: SurfaceData = None, **kwargs):
+    def setdata(self, data: SurfaceData = None, **kwargs) -> "Surface":
         """Assign values to multiple properties in one call.
 
         Parameters
@@ -620,28 +556,4 @@ class Surface(abc.ABC, PrintableBase):
         surface : :class:`.Surface`
             This surface object (`self`).
         """
-        if data is not None:
-            if data.surf_type != self.surf_type:
-                raise ValueError(
-                    f"Surface type ('{data.surf_type.name}') of data arg des not "
-                    f"match the surface type ('{self.surf_type.name}') of the surface."
-                )
-
-            for field in fields(data):
-                if field.name in self._disabled_params:
-                    continue
-
-                if field.name in kwargs:
-                    warnings.warn(
-                        f"{field.name} given in both 'data' and 'kwargs', the entry of the "
-                        "former will be overridden by the entry in the latter."
-                    )
-                setattr(self, field.name, getattr(data, field.name))
-
-        for arg, value in kwargs.items():
-            if not hasattr(self, arg):
-                warnings.warn(f"Ignoring invalid keyword argument '{arg}' passed to setdata")
-            else:
-                setattr(self, arg, value)
-
-        return self
+        return super().setdata(data, **kwargs)

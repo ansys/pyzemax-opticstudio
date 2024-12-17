@@ -345,7 +345,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
             psf_type=settings_cache["psf_type"],
             used_pol=settings_cache["use_pol"],
             normalized=settings_cache["normalize"],
-            surf_name=surf.label,
+            surf_info=surf.get_basic_info(),
         )
         return FftPsfOutput(TheResults, meta, key=key, label=label)
 

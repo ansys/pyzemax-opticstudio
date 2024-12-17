@@ -63,6 +63,11 @@ class Wavelength(PrintableBase):
         return f"Wavelength {self.number}{special}:\n" + indent(self.getdata())
 
     @property
+    def description(self) -> str:
+        """A brief description of the wavelength object."""
+        return f"Wavelength {self.number}, " + self.getdata().description
+
+    @property
     def is_active(self) -> bool:
         """Whether the wavelength is currently enabled."""
         return bool(self.TheWavelength.IsActive)

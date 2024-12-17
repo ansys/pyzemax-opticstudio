@@ -85,8 +85,13 @@ class Field(PrintableBase):
         self.TheField.Comment = str(value)
 
     @property
+    def description(self) -> str:
+        """A brief description of the field object."""
+        return f"Field {self.number}, " + self.getdata().description
+
+    @property
     def is_active(self) -> bool:
-        """Whether the wavelength is currently enabled."""
+        """Whether the field is currently enabled."""
         return bool(self.TheField.IsActive)
 
     @property

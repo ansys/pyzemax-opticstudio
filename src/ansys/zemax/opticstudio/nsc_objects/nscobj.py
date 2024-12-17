@@ -1,40 +1,43 @@
 """Base NSC object type and associated logic."""
 
 import abc
-from dataclasses import dataclass, fields
-import importlib
+from dataclasses import dataclass
 import logging
-from typing import Any
 import warnings
-import weakref
-
-import numpy as np
 
 from .. import Quantity
+from ..component import Component, ComponentData
 from ..enums import NscObjectType
-from ..parameter.base import Parameter
 from ..parameter.coord import PositionParameter, TiltParameter
 from ..parameter.material import MaterialParameter
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.misc import PrintableBase, classproperty, get_key
+from ..utilities.com import raise_if_disconnected
+from ..utilities.misc import classproperty, get_key
+from ..utilities.strings import indent, quoted
 from ..utilities.units import lens_quantity, to_quantity
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass(init=False, frozen=True)
-class NscObjectData(abc.ABC, PrintableBase):
+class NscObjectData(ComponentData, abc.ABC):
     """Data common to all non-sequential objects."""
 
-    material: str = ""
     x: Quantity = Quantity(0.0, "mm")
     y: Quantity = Quantity(0.0, "mm")
     z: Quantity = Quantity(0.0, "mm")
     tx: Quantity = Quantity(0.0, "deg")
     ty: Quantity = Quantity(0.0, "deg")
     tz: Quantity = Quantity(0.0, "deg")
+    material: str = ""
 
     _obj_type = NscObjectType.NullObject
+
+    _name_formatter = {
+        **ComponentData._name_formatter,
+        "tx": "Tilt about X",
+        "ty": "Tilt about Y",
+        "tz": "Tilt about Z",
+    }
 
     def __init__(
         self,
@@ -49,58 +52,39 @@ class NscObjectData(abc.ABC, PrintableBase):
         """Construct the object data."""
         # Note: have to use use object.__setattr__ here to bypass immutability
         #       otherwise enforced by using frozen=True in dataclass declaration
-        object.__setattr__(self, "material", material)
         object.__setattr__(self, "x", lens_quantity(x))
         object.__setattr__(self, "y", lens_quantity(y))
         object.__setattr__(self, "z", lens_quantity(z))
         object.__setattr__(self, "tx", to_quantity(tx, "deg"))
         object.__setattr__(self, "ty", to_quantity(ty, "deg"))
         object.__setattr__(self, "tz", to_quantity(tz, "deg"))
-
-    def __str__(self) -> str:
-        """Make a string representation of the object data."""
-        return f"""{self.obj_type.name}
-    X            : {self.x:~P}
-    Y            : {self.y:~P}
-    Z            : {self.z:~P}
-    Tilt About X : {self.tx:~P}
-    Tilt About Y : {self.ty:~P}
-    Tilt About Z : {self.tz:~P}
-    Material     : {self.material}
-    """
+        object.__setattr__(self, "material", material)
 
     @classproperty
     def obj_type(cls) -> NscObjectType:
         """Retrieve the :class:`.NscObjectType` literal."""
         return cls._obj_type
 
-    def asdict(self) -> dict[str, Quantity | Any]:
-        """Construct a dict of all the members of this NSC object data-class.
-
-        Returns
-        -------
-        d : dict[str, :class:`.Quantity` | Any]
-            A dict mapping the names of each member to its current value.
-        """
-        d = {}
-        for field in fields(self):
-            d[field.name] = getattr(self, field.name)
-        return d
+    @property
+    def description(self) -> str:
+        """A brief description of the object data."""
+        xs = self.format_value("x", spec=".3f")
+        ys = self.format_value("y", spec=".3f")
+        zs = self.format_value("z", spec=".3f")
+        ms = self.format_value("material")
+        return f"[{self.obj_type.name}]: (x, y, z) = ({xs}, {ys}, {zs}), material = {ms}"
 
 
-class NscObject(abc.ABC, PrintableBase):
+class NscObject(Component, abc.ABC):
     """Abstract base type for a non-sequential mode object."""
 
     data_class_type = NscObjectData
-
-    _disabled_params: tuple[str] = ()
+    _type_name = "NSC Object"
 
     def __init__(self, NCERow, opsys):
         """Construct the NSC object from the underlying ``INCERow`` object."""
         self.__NCERow = NCERow
-        self.__opsys = weakref.ref(opsys)
-
-        self._init_params()
+        super().__init__(opsys)
 
     def _init_params(self):
         dp = self._disabled_params
@@ -133,16 +117,8 @@ class NscObject(abc.ABC, PrintableBase):
         if self.comment:
             comment = f' ("{self.comment}")'
 
-        return f"Object {self.number}{comment}: {str(self.getdata())}"
-
-    @property
-    def comment(self):
-        """Comment label given to the NSC object."""
-        return str(self.TheNCERow.Comment)
-
-    @comment.setter
-    def comment(self, value: str):
-        self.TheNCERow.Comment = str(value)
+        data = self.getdata()
+        return f"Object {self.number}{comment}: {data.obj_type.name}\n" + indent(data)
 
     @property
     def has_material(self):
@@ -158,6 +134,11 @@ class NscObject(abc.ABC, PrintableBase):
     def is_source(self) -> bool:
         """Whether the object is a source."""
         return "Source" in self.obj_type.name
+
+    @property
+    def label(self) -> str:
+        """Label descriptor for the NSC object."""
+        return quoted(self.name)
 
     @property
     def material(self) -> MaterialParameter:
@@ -195,12 +176,6 @@ class NscObject(abc.ABC, PrintableBase):
     def obj_type(self) -> NscObjectType:
         """The :class:`.NscObjectType` literal corresponding to this NSC object."""
         return NscObjectType(int(self.TheNCERow.Type))
-
-    @property
-    @raise_if_owner_destroyed("system", "nsc object")
-    def opsys(self):
-        """The :class:`.NscSystem` which owns this NSC object."""
-        return self.__opsys()
 
     @property
     def x(self) -> PositionParameter:
@@ -265,6 +240,15 @@ class NscObject(abc.ABC, PrintableBase):
         """
         return self.__NCERow
 
+    @property
+    @raise_if_disconnected
+    def TheRow(self):
+        """The underlying NCE row object.
+
+        Type: ``ZOSAPI.Editors.NCE.INCERow``
+        """
+        return self.__NCERow
+
     def change_type(self, new_type: NscObjectType | str):
         """Change the NSC object type of this object.
 
@@ -294,69 +278,21 @@ class NscObject(abc.ABC, PrintableBase):
             self.__class__ = get_nsc_object_class(new_type)
             self._init_params()
 
-    def get_params(self) -> tuple[Parameter]:
-        """Get a tuple containing all the :class:`.Parameter` objects owned by this surface.
-
-        Returns
-        -------
-        params : tuple[:class:`.Parameter`]
-            All the :class:`.Parameter` instances associated with this surface.
-        """
-        return tuple(p for p in self.__dict__.values() if isinstance(p, Parameter))
-
-    def get_refractive_index(self) -> dict[str, float]:
-        """Extract refractive index data for the object.
-
-        Returns
-        -------
-        data : dict[str, float]
-            Refractive index values of the object for each system wavelength name.
-        """
-        System = importlib.import_module("System")
-
-        opsys = self.opsys
-
-        N = len(opsys.system_data.wavelengths)
-        data = np.zeros(N, dtype=np.float64)
-
-        data_NET = System.Array[System.Double](data)
-        count = opsys.NCE.GetIndex(self.number, N, data_NET)
-        if count != N:
-            logger.warning(
-                "Only %d index data entries were successfully read; expected %d "
-                "reads as this is the number of defined system wavelengths",
-                count,
-                N,
-            )
-
-        data = np.array(data_NET)
-        return {wave.name: float(nr) for wave, nr in zip(opsys.system_data.wavelengths, data)}
-
     def remove_material(self):
         """Remove the material applied to the surface."""
         self.material.clear()
 
     def getdata(self) -> NscObjectData:
-        """Get a copy of the data associated with the NSC object.
+        """Get a frozen copy of the data associated with the NSC object.
 
         Returns
         -------
         data : :class:`.NscObjectData`
             The derived object data object specific to this object type.
         """
-        kwargs = {}
-        for field in fields(self.data_class_type()):
-            if field.name in self._disabled_params or field.name.endswith("curv"):
-                continue
+        return super().getdata()
 
-            member = getattr(self, field.name)
-            if isinstance(member, Parameter):
-                kwargs[field.name] = member.value
-            else:
-                kwargs[field.name] = member
-        return self.data_class_type(**kwargs)
-
-    def setdata(self, data: NscObjectData = None, **kwargs):
+    def setdata(self, data: NscObjectData = None, **kwargs) -> "NscObject":
         """Assign values to multiple properties in one call.
 
         Parameters
@@ -372,28 +308,4 @@ class NscObject(abc.ABC, PrintableBase):
         obj : :class:`.NscObject`
             This NSC object (`self`).
         """
-        if data is not None:
-            if data.obj_type != self.obj_type:
-                raise ValueError(
-                    f"Object type ('{data.obj_type.name}') of data arg des not "
-                    f"match the object type ('{self.obj_type.name}') of the NSC object."
-                )
-
-            for field in fields(data):
-                if field.name in self._disabled_params:
-                    continue
-
-                if field.name in kwargs:
-                    warnings.warn(
-                        f"{field.name} given in both 'data' and 'kwargs', the entry of the "
-                        "former will be overridden by the entry in the latter."
-                    )
-                setattr(self, field.name, getattr(data, field.name))
-
-        for arg, value in kwargs.items():
-            if not hasattr(self, arg):
-                warnings.warn(f"Ignoring invalid keyword argument '{arg}' passed to setdata")
-            else:
-                setattr(self, arg, value)
-
-        return self
+        return super().setdata(data, **kwargs)

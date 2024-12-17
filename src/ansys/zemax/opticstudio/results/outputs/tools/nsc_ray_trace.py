@@ -23,8 +23,6 @@ class NscRayTraceExecMetadata(BaseExecMetadata):
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "total_energy": "Total Energy",
-        "lost_energy": "Lost Energy",
         "lost_thresh": "Lost Energy Threshold",
     }
 

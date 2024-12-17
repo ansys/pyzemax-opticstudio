@@ -33,6 +33,12 @@ class SourceEllipseObjectData(SourceObjectData):
 
     _obj_type = NscObjectType.SourceEllipse
 
+    _name_formatter = {
+        **SourceObjectData._name_formatter,
+        "distance": "Source Distance",
+        "cosine_exp": "Cosine Exponent",
+    }
+
     def __init__(
         self,
         x: Quantity | float | str = 0.0,
@@ -80,23 +86,6 @@ class SourceEllipseObjectData(SourceObjectData):
         object.__setattr__(self, "source_y", source_y)
         object.__setattr__(self, "min_x_half_width", lens_quantity(min_x_half_width))
         object.__setattr__(self, "min_y_half_width", lens_quantity(min_y_half_width))
-
-    def __str__(self) -> str:
-        """Make a string representation of the source ellipse object data."""
-        return (
-            super().__str__()
-            + f"""
-    X Half-Width      : {self.x_half_width:~P}
-    Y Half-Width      : {self.y_half_width:~P}
-    Source Distance   : {self.distance:~P}
-    Cosine Exponent   : {self.cosine_exp}
-    Gauss X           : {self.gauss_x}
-    Gauss Y           : {self.gauss_y}
-    Source X          : {self.source_x:~P}
-    Source Y          : {self.source_y:~P}
-    Min. X Half-Width : {self.min_x_half_width:~P}
-    Min. Y Half-Width : {self.min_y_half_width:~P}"""
-        )
 
 
 class SourceEllipseObject(SourceObject, abc.ABC):

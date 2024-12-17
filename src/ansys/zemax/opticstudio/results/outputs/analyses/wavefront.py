@@ -6,6 +6,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Unit
+from ....component import BasicComponentInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
@@ -19,7 +20,7 @@ from .generic import AnalysisOutput
 class WavefrontMapExecMetadata(BaseExecMetadata):
     """Wavefront map analysis execution metadata."""
 
-    surf_name: str
+    surf_info: BasicComponentInfo
     field: FieldData
     wave: WavelengthData
     polarization: Literal["ex", "ey", "ez"]
@@ -30,13 +31,10 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "surf_name": "Surface",
-        "field": "Field",
+        "surf_info": "Surface",
         "wave": "Wavelength",
-        "polarization": "Polarization",
         "ref_wave": "Reference Wavelength",
         "used_exit_pupil": "Exit Pupil Shape",
-        "removed_tilt": "Tilt Removed",
         "subaper_xyr": "Sub-aperture",
     }
 
@@ -47,7 +45,7 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
     }
 
     _exclude_from_title: ClassVar[tuple[str]] = (
-        "surf_name",
+        "surf_info",
         "used_exit_pupil",
         "removed_tilt",
         "subaper_xyr",
@@ -89,7 +87,7 @@ class WavefrontMapOutput(AnalysisOutput):
         rt = ""
         if self.metadata.removed_tilt:
             rt = ", with tilt removed, "
-        return f"Wavefront error function{rt} at Surface: {self.metadata.surf_name}"
+        return f"Wavefront error function{rt} at Surface: {self.metadata.surf_info.label}"
 
     @property
     def dx(self) -> float:

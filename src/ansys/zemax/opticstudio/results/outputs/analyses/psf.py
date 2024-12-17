@@ -6,6 +6,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Quantity, Unit
+from ....component import BasicComponentInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
@@ -27,11 +28,9 @@ class BasePsfExecMetadata(BaseExecMetadata):
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "field": "Field",
         "waves": "Wavelengths",
         "psf_type": "Type",
         "used_pol": "Polarization",
-        "normalized": "Normalized",
     }
 
     _value_formatter = {
@@ -281,16 +280,16 @@ class BasePsfOutput(AnalysisOutput):
 class FftPsfExecMetadata(BasePsfExecMetadata):
     """FFT-PSF analysis execution metadata."""
 
-    surf_name: str
+    surf_info: BasicComponentInfo
 
     _name_formatter = {
         **BasePsfExecMetadata._name_formatter,
-        "surf_name": "Surface",
+        "surf_info": "Surface",
     }
 
     _exclude_from_title = (
         *BasePsfExecMetadata._exclude_from_title,
-        "surf_name",
+        "surf_info",
     )
 
     _title_base_levels: ClassVar[int] = 1
@@ -317,7 +316,7 @@ class FftPsfOutput(BasePsfOutput):
     @property
     def description(self) -> str:
         """A brief description of what this FFT PSF output represents."""
-        surf = self.metadata.surf_name
+        surf = self.metadata.surf_info.label
         pre = "Normalized " if self.metadata.normalized else "Unnormalized "
         return (
             pre

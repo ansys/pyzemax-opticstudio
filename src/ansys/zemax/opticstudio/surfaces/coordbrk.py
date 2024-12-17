@@ -9,6 +9,7 @@ import numpy as np
 from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.coord import DecenterParameter, TiltParameter
+from ..utilities.strings import quoted
 from ..utilities.units import lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
 
@@ -25,6 +26,20 @@ class CoordinateBreakData(SurfaceData):
     order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt"
 
     _surf_type = SurfaceType.CoordinateBreak
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "xdec": "Decenter X",
+        "ydec": "Decenter Y",
+        "xtilt": "Tilt about X",
+        "ytilt": "Tilt about Y",
+        "ztilt": "Tilt about Z",
+    }
+
+    _value_formatter = {
+        **SurfaceData._value_formatter,
+        "order": lambda v: quoted(v.replace("_", " -> ")),
+    }
 
     def __init__(
         self,
@@ -54,19 +69,6 @@ class CoordinateBreakData(SurfaceData):
         object.__setattr__(self, "ytilt", to_quantity(ytilt, "degrees"))
         object.__setattr__(self, "ztilt", to_quantity(ztilt, "degrees"))
         object.__setattr__(self, "order", order)
-
-    def __str__(self) -> str:
-        """Make a string representation of the surface data."""
-        return (
-            super().__str__()
-            + f"""
-    Dec-x  : {self.xdec:~P}
-    Dec-y  : {self.ydec:~P}
-    Tilt-x : {self.xtilt:~P}
-    Tilt-y : {self.ytilt:~P}
-    Tilt-z : {self.ztilt:~P}
-    Order  : {self.order}"""
-        )
 
 
 class CoordinateBreak(Surface):

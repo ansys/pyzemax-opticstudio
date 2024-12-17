@@ -17,28 +17,35 @@ from .nscobj import NscObject, NscObjectData
 class StandardSurfaceObjectData(NscObjectData):
     """Data associated with a standard surface non-sequential object."""
 
-    conic: Quantity = Quantity(0.0)
+    radius: Quantity = Quantity(math.inf, "mm")
     curv: Quantity = Quantity(0.0, "1/mm")
+    conic: Quantity = Quantity(0.0)
     min_aper: Quantity = Quantity(0.0, "mm")
     max_aper: Quantity = Quantity(0.0, "mm")
-    radius: Quantity = Quantity(math.inf, "mm")
 
     _obj_type = NscObjectType.StandardSurface
 
+    _name_formatter = {
+        **NscObjectData._name_formatter,
+        "curv": "Curvature",
+        "min_aper": "Min. Aperture",
+        "max_aper": "Max. Aperture",
+    }
+
     def __init__(
         self,
-        material: str = "",
         x: Quantity | float | str = 0,
         y: Quantity | float | str = 0,
         z: Quantity | float | str = 0,
         tx: Quantity | float | str = 0,
         ty: Quantity | float | str = 0,
         tz: Quantity | float | str = 0,
-        conic: Quantity | float = 0.0,
+        material: str = "",
+        radius: Quantity | float | str = math.inf,
         curv: Quantity | float | str = 0.0,
+        conic: Quantity | float = 0.0,
         min_aper: Quantity | float | str = 0.0,
         max_aper: Quantity | float | str = 0.0,
-        radius: Quantity | float | str = math.inf,
     ):
         """Construct the surface data."""
         super().__init__(
@@ -57,23 +64,11 @@ class StandardSurfaceObjectData(NscObjectData):
             raise ValueError("Cannot specify both curv and radius arguments!")
         using_curv = curv.m != 0
 
-        object.__setattr__(self, "conic", dimensionless_quantity(conic))
+        object.__setattr__(self, "radius", radius if not using_curv else radius_from_curv(curv))
         object.__setattr__(self, "curv", curv if using_curv else curv_from_radius(radius))
+        object.__setattr__(self, "conic", dimensionless_quantity(conic))
         object.__setattr__(self, "min_aper", lens_quantity(min_aper))
         object.__setattr__(self, "max_aper", lens_quantity(max_aper))
-        object.__setattr__(self, "radius", radius if not using_curv else radius_from_curv(curv))
-
-    def __str__(self) -> str:
-        """Make a string representation of the surface data."""
-        return (
-            super().__str__()
-            + f"""
-    Radius     : {self.radius:~P}
-    Curvature  : {self.curv:~P}
-    Conic      : {self.conic:~P}
-    Min. Aper. : {self.min_aper:~P}
-    Max. Aper. : {self.max_aper:~P}"""
-        )
 
 
 class StandardSurfaceObject(NscObject):
@@ -146,37 +141,47 @@ class StandardSurfaceObject(NscObject):
 class StandardLensObjectData(NscObjectData):
     """Data associated with a standard lens non-sequential object."""
 
-    front_conic: Quantity = Quantity(0.0)
-    front_curv: Quantity = Quantity(0.0, "1/mm")
     front_radius: Quantity = Quantity(math.inf, "mm")
+    front_curv: Quantity = Quantity(0.0, "1/mm")
+    front_conic: Quantity = Quantity(0.0)
     front_clear_sdia: Quantity = Quantity(0.0, "mm")
     front_mech_sdia: Quantity = Quantity(0.0, "mm")
-    back_conic: Quantity = Quantity(0.0)
-    back_curv: Quantity = Quantity(0.0, "1/mm")
     back_radius: Quantity = Quantity(math.inf, "mm")
+    back_curv: Quantity = Quantity(0.0, "1/mm")
+    back_conic: Quantity = Quantity(0.0)
     back_clear_sdia: Quantity = Quantity(0.0, "mm")
     back_mech_sdia: Quantity = Quantity(0.0, "mm")
     thickness: Quantity = Quantity(0.0, "mm")
 
     _obj_type = NscObjectType.StandardLens
 
+    _name_formatter = {
+        **NscObjectData._name_formatter,
+        "front_curv": "Front Curvature",
+        "front_clear_sdia": "Front Clear SDIA",
+        "front_mech_sdia": "Front Mech SDIA",
+        "back_curv": "Back Curvature",
+        "back_clear_sdia": "Back Clear SDIA",
+        "back_mech_sdia": "Back Mech SDIA",
+    }
+
     def __init__(
         self,
-        material: str = "",
         x: Quantity | float | str = 0,
         y: Quantity | float | str = 0,
         z: Quantity | float | str = 0,
         tx: Quantity | float | str = 0,
         ty: Quantity | float | str = 0,
         tz: Quantity | float | str = 0,
-        front_conic: Quantity | float = 0.0,
-        front_curv: Quantity | float | str = 0.0,
+        material: str = "",
         front_radius: Quantity | float | str = math.inf,
+        front_curv: Quantity | float | str = 0.0,
+        front_conic: Quantity | float = 0.0,
         front_clear_sdia: Quantity | float | str = 0.0,
         front_mech_sdia: Quantity | float | str = 0.0,
-        back_conic: Quantity | float = 0.0,
-        back_curv: Quantity | float | str = 0.0,
         back_radius: Quantity | float | str = math.inf,
+        back_curv: Quantity | float | str = 0.0,
+        back_conic: Quantity | float = 0.0,
         back_clear_sdia: Quantity | float | str = 0.0,
         back_mech_sdia: Quantity | float | str = 0.0,
         thickness: Quantity | float | str = 0.0,
@@ -224,23 +229,6 @@ class StandardLensObjectData(NscObjectData):
         )
         object.__setattr__(self, "back_mech_sdia", lens_quantity(back_mech_sdia))
         object.__setattr__(self, "thickness", lens_quantity(thickness))
-
-    def __str__(self) -> str:
-        """Make a string representation of the standard lens data."""
-        return (
-            super().__str__()
-            + f"""
-    Front Radius     : {self.front_radius:~P}
-    Front Curvature  : {self.front_curv:~P}
-    Front Conic      : {self.front_conic:~P}
-    Front Clear SDIA : {self.front_clear_sdia:~P}
-    Front Mech  SDIA : {self.front_mech_sdia:~P}
-    Back  Radius     : {self.back_radius:~P}
-    Back  Curvature  : {self.back_curv:~P}
-    Back  Conic      : {self.back_conic:~P}
-    Back  Clear SDIA : {self.back_clear_sdia:~P}
-    Back  Mech  SDIA : {self.back_mech_sdia:~P}"""
-        )
 
 
 class StandardLensObject(NscObject):

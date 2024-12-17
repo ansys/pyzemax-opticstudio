@@ -23,9 +23,8 @@ class BaseExecMetadata(BaseFrozenData):
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
-        "zos_version": "Ansys Zemax OpticStudio Version",
+        "zos_version": "OpticStudio Version",
         "zos_license": "OpticStudio License",
-        "lens_file": "Lens File",
         "exec_time": "Time to Execute:",
     }
 
@@ -90,7 +89,7 @@ Lens File: {meta.lens_file.name}"""
             if f.name in exclude:
                 continue
 
-            name = meta._name_formatter.get(f.name) or f.name
+            name = meta.format_name(f.name)
             s += name + ": "
             s += meta.format_value(f.name)
             s += "\n"

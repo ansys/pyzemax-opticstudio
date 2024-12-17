@@ -363,7 +363,7 @@ class WavefrontMapAnalysis(Analysis):
 
         meta = WavefrontMapExecMetadata(
             **base_meta.asdict(),
-            surf_name=surf.label,
+            surf_info=surf.get_basic_info(),
             field=settings_cache["field"].getdata(),
             wave=wave.getdata(),
             polarization=settings_cache["polarization"],

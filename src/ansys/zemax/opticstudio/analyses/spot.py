@@ -286,7 +286,7 @@ class StandardSpotAnalysis(Analysis):
 
         meta = StandardSpotExecMetadata(
             **base_meta.asdict(),
-            surf_name=surf.label,
+            surf_info=surf.get_basic_info(),
             fields=tuple(
                 fld.getdata()
                 for fld in (self.opsys.system_data.fields if field == "all" else (field,))

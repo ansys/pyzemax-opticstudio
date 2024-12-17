@@ -26,7 +26,6 @@ class BaseRmsExecMetadata(BaseExecMetadata):
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "data_type": "Data Type",
         "refer_to": "Reference",
         "includes_diff_lim": "Diff. Lim Data",
         "used_pol": "Polarization",
@@ -125,11 +124,6 @@ class BaseRmsWithFieldKeyExecMetadata(BaseRmsExecMetadata):
     """Base execution metadata for RMS analyses with series by fields."""
 
     fields: tuple[FieldData]
-
-    _name_formatter = {
-        **BaseRmsExecMetadata._name_formatter,
-        "fields": "Fields",
-    }
 
     _exclude_from_title = (
         *BaseRmsExecMetadata._exclude_from_title,
@@ -350,7 +344,6 @@ class RmsFieldExecMetadata(BaseRmsExecMetadata):
     _name_formatter = {
         **BaseRmsExecMetadata._name_formatter,
         "waves": "Wavelengths",
-        "orientation": "Orientation",
     }
 
     _exclude_from_title = (*BaseRmsExecMetadata._exclude_from_title, "waves")
@@ -719,7 +712,6 @@ class RmsFocusExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     _name_formatter = {
         **BaseRmsWithFieldKeyExecMetadata._name_formatter,
         "waves": "Wavelengths",
-        "defocus_units": "Defocus Units",
     }
 
     _exclude_from_title = (*BaseRmsWithFieldKeyExecMetadata._exclude_from_title, "defocus_units")

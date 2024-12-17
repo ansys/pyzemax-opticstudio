@@ -9,6 +9,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Quantity, Unit
+from ....component import BasicComponentInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
@@ -30,7 +31,6 @@ class BaseFanExecMetadata(BaseExecMetadata):
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "fields": "Fields",
         "waves": "Wavelengths",
     }
 
@@ -389,16 +389,16 @@ class BaseFanOutput(AnalysisOutput):
 class OpdFanExecMetadata(BaseFanExecMetadata):
     """OPD Fan analysis execution metadata."""
 
-    surf_name: str
+    surf_info: BasicComponentInfo
 
     _name_formatter = {
         **BaseFanExecMetadata._name_formatter,
-        "surf_name": "Surface",
+        "surf_info": "Surface",
     }
 
     _exclude_from_title = (
         *BaseFanExecMetadata._exclude_from_title,
-        "surf_name",
+        "surf_info",
     )
 
     _title_base_levels: ClassVar[int] = 1
@@ -425,7 +425,10 @@ class OpticalPathFanOutput(BaseFanOutput):
     @property
     def description(self) -> str:
         """A brief description of the output."""
-        return f"Optical Path Difference versus Pupil Coordinates at Surface: {self.metadata.surf_name}"
+        return (
+            "Optical Path Difference versus Pupil Coordinates "
+            f"at Surface: {self.metadata.surf_info.label}"
+        )
 
     @property
     def ylabel(self) -> str:
@@ -479,20 +482,20 @@ class PupilAbberationFanOutput(BaseFanOutput):
 class RayFanExecMetadata(BaseFanExecMetadata):
     """Ray Aberration Fan analysis execution metadata."""
 
-    surf_name: str
+    surf_info: BasicComponentInfo
     tangential: Literal["x", "y"]
     sagittal: Literal["x", "y"]
 
     _name_formatter = {
         **BaseFanExecMetadata._name_formatter,
-        "surf_name": "Surface",
+        "surf_info": "Surface",
         "tangential": "Tangential Component",
         "sagittal": "Sagittal Component",
     }
 
     _exclude_from_title = (
         *BaseFanExecMetadata._exclude_from_title,
-        "surf_name",
+        "surf_info",
     )
 
     _title_base_levels: ClassVar[int] = 1
@@ -515,7 +518,10 @@ class RayFanOutput(BaseFanOutput):
     @property
     def description(self) -> str:
         """A brief description of the output."""
-        return f"Ray Aberration versus Pupil Coordinates at Surface: {self.metadata.surf_name}"
+        return (
+            "Ray Aberration versus Pupil Coordinates "
+            f"at Surface: {self.metadata.surf_info.label}"
+        )
 
     @property
     def ylabel(self) -> tuple[str, str]:

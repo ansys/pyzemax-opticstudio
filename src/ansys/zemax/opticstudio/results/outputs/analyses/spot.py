@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .... import Quantity, Unit
+from ....component import BasicComponentInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
@@ -16,7 +17,7 @@ from .generic import AnalysisOutput
 class StandardSpotExecMetadata(BaseExecMetadata):
     """Standard spot analysis execution metadata."""
 
-    surf_name: str
+    surf_info: BasicComponentInfo
     fields: tuple[FieldData]
     waves: tuple[WavelengthData]
     refer_to: Literal["chief", "centroid", "middle", "vertex"]
@@ -26,13 +27,11 @@ class StandardSpotExecMetadata(BaseExecMetadata):
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "surf_name": "Surface",
-        "fields": "Fields",
+        "surf_info": "Surface",
         "waves": "Wavelengths",
         "refer_to": "Reference",
         "used_dir_cosines": "Direction Cosines",
         "used_pol": "Polarization",
-        "spatial_units": "Spatial Units",
     }
 
     _value_formatter = {
