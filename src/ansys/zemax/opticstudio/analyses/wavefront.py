@@ -233,7 +233,7 @@ class WavefrontMapAnalysis(Analysis):
     def subaper_r(self, value: float):
         self.settings_view.subaper_r = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

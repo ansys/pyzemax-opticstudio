@@ -245,7 +245,7 @@ class NscRayTraceTool(Tool):
         """Clear any previously set random seed, so that each new ray trace uses new seed value."""
         self.TheTool.ResetRandomSeed()
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

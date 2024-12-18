@@ -227,7 +227,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
     def sampling(self, value: _TY_SAMPLING):
         self.settings_view.sampling = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,
@@ -585,7 +585,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
     def use_centroid(self, value: bool):
         self.settings_view.use_centroid = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

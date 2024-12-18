@@ -120,7 +120,12 @@ def launch_zos(
             "attempting to launch another."
         )
 
-    zos = _SESSION.open(dll_path=_determine_path_from_azos_version(version), is_standalone=True)
+    try:
+        zos = _SESSION.open(dll_path=_determine_path_from_azos_version(version), is_standalone=True)
+    except Exception as ex:
+        logger.fatal(str(ex))
+        raise
+
     if load:
         _handle_load_file(zos, load)
 
@@ -210,11 +215,16 @@ def link_zos(
             "attempting to launch another."
         )
 
-    zos = _SESSION.open(
-        dll_path=_determine_path_from_azos_version(version),
-        is_standalone=False,
-        instance_id=instance_id,
-    )
+    try:
+        zos = _SESSION.open(
+            dll_path=_determine_path_from_azos_version(version),
+            is_standalone=False,
+            instance_id=instance_id,
+        )
+    except Exception as ex:
+        logger.fatal(str(ex))
+        raise
+
     if load:
         _handle_load_file(zos, load)
 

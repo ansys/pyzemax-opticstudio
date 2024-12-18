@@ -18,6 +18,11 @@ class ToolOutput(Output):
         self.__tool_type = tool_type
 
     @property
+    def description(self) -> str:
+        """A brief, one-liner description of what the output represents."""
+        return f"{self.tool_type.name} Execution"
+
+    @property
     def tool_type(self) -> ToolType:
         """The tool type which produced this output."""
         return self.__tool_type

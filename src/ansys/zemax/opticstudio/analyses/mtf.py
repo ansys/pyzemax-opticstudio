@@ -202,7 +202,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
     def show_diff_lim(self, value: bool):
         self.settings_view.show_diff_lim = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,
@@ -560,7 +560,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
     def image_delta(self, value: Quantity | float):
         self.settings_view.image_delta = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,
@@ -880,7 +880,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
     def scatter_rays(self, value: bool):
         self.settings_view.scatter_rays = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

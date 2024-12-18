@@ -173,7 +173,7 @@ class StandardSpotAnalysis(Analysis):
     def scatter_rays(self, value: bool):
         self.settings_view.scatter_rays = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

@@ -119,7 +119,7 @@ class Tool(Task):
             exec_time=dur,
         )
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
         """Execute the tool, and wait for completion, using settings specified via keyword arguments.
 

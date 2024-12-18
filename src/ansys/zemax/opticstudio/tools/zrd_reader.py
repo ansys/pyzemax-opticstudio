@@ -58,7 +58,7 @@ class RayDatabaseReaderTool(Tool):
     def ray_filter(self, value: str):
         self.settings_view.ray_filter = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

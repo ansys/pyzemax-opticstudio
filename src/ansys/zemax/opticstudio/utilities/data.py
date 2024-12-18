@@ -6,7 +6,7 @@ from typing import Any, ClassVar
 
 from .. import Quantity, Unit
 from .misc import PrintableBase, is_iterable
-from .strings import make_flag_str
+from .strings import get_longest, make_flag_str
 
 
 @dataclass(frozen=True)
@@ -21,8 +21,7 @@ class BaseFrozenData(PrintableBase):
         meta_fields = fields(self)
         nf = self._name_formatter
 
-        longest_name_fld = max(meta_fields, key=lambda f: len(nf.get(f.name) or f.name))
-        len_longest_name = len(nf.get(longest_name_fld.name) or longest_name_fld.name)
+        len_longest_name = len(get_longest((nf.get(f.name) or f.name for f in meta_fields)))
 
         s = ""
         for f in meta_fields:

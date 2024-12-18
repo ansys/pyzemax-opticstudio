@@ -331,7 +331,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
     def remove_vign(self, value: bool):
         self.settings_view.remove_vign = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,
@@ -731,7 +731,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
     def wave_density(self, value: _TY_WAVE_DENS):
         self.settings_view.wave_density = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,
@@ -1125,7 +1125,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
     def max_defocus(self, value: Quantity | float | str):
         self.settings_view.max_defocus = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

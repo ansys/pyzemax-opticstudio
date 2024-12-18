@@ -109,7 +109,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
     def surf(self, value: Surface | int | str):
         self.settings_view.surf = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,
@@ -354,7 +354,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
         """Construct the OPD Fan analysis."""
         super().__init__(AnalysisType.PupilAberrationFan, opsys)
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,
@@ -631,7 +631,7 @@ class RayFanAnalysis(BaseFanAnalysis):
     def sagittal(self, value: _TY_ABERR_COMP_TYPE):
         self.settings_view.sagittal = value
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(
         self,
         key: str = None,

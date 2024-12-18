@@ -1,5 +1,23 @@
 """String manipulation and helper function utilities."""
 
+from typing import Iterable
+
+
+def get_longest(items: Iterable[str]) -> str:
+    """Retrieve the string with the longest length from iterable of strings.
+
+    Parameters
+    ----------
+    items : Iterable[str]
+        Iterable of string objects.
+
+    Returns
+    -------
+    s : str
+        The string from `items` with the longest length.
+    """
+    return max(items, key=lambda s: len(s))
+
 
 def indent(s: str, ind: str = "    "):
     """Return a copy of `s` indented with the given `ind` character sequence.

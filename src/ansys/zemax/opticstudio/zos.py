@@ -54,7 +54,7 @@ class ZOS:
             raise RuntimeError("Unable to acquire ZOS-API application!")
 
         if not self.TheApplication.IsValidLicenseForAPI:
-            raise RuntimeError("License is not valid for ZOS-API use!")
+            raise RuntimeError(f"License '{self.license_type.name}' is not valid for ZOS-API use!")
 
         logger.info("%s", self)
 

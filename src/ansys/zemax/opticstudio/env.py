@@ -10,6 +10,22 @@ from rich.style import Style
 from rich.theme import Theme
 import rich.themes
 
+from . import LOGGER
+
+_TY_LOG_LEVELS = Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+_TRACE_LOG_LEVEL = 5
+
+
+def _log_trace(logger: logging.Logger, message: str, *args, **kwargs):
+    if logger.isEnabledFor(_TRACE_LOG_LEVEL):
+        logger._log(_TRACE_LOG_LEVEL, message, args, **kwargs)
+
+
+# Make a new log-level, below DEBUG, named "TRACE"
+if "TRACE" not in logging.getLevelNamesMapping():
+    logging.addLevelName(_TRACE_LOG_LEVEL, "TRACE")
+    logging.Logger.trace = _log_trace
+
 
 def is_jupyter():
     """Check if code is currently executing inside a Jupter or IPython environment.
@@ -31,7 +47,7 @@ def is_jupyter():
 # TODO (sjr) Add any other necessary stuff to this, e.g., options for logging to
 #            a file, plotting style defaults, etc.
 def configure(
-    log_level: int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"] = "INFO",
+    log_level: int | _TY_LOG_LEVELS = "INFO",
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
     rich_tracebacks: bool = True,
@@ -43,7 +59,7 @@ def configure(
 
     Parameters
     ----------
-    log_level : int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+    log_level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
         The logging level to which to set the root logger.
 
         Default: "INFO", such that ``logging.INFO`` is the level used.
@@ -72,48 +88,40 @@ def configure(
         DEFAULT_STYLES["logging.level.info"] = Style(color="steel_blue")
         rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
 
-    # TODO (sjr) RichHandler results in big vertical gaps between each log entry in Jupyter
-    #            environment. Until this is fixed (will it be fixed?) in rich, may want to
-    #            derive from RichHandler and only apply the highlighter parts without using
-    #            the _log_render stuff it uses (which is probably where this issue arises).
-
-    logging.basicConfig(
-        level=log_level,
-        format="%(message)s",
-        datefmt=log_datefmt,
-        handlers=[
-            RichHandler(
-                show_time=log_datefmt is not None,
-                show_path=log_showpath,
-                rich_tracebacks=rich_tracebacks,
-                enable_link_path=not is_jpy,
-            ),
-        ],
+    handler = RichHandler(
+        show_time=log_datefmt is not None,
+        show_path=log_showpath,
+        rich_tracebacks=rich_tracebacks,
+        enable_link_path=not is_jpy,
     )
+    formatter = logging.Formatter(fmt="%(message)s", datefmt=log_datefmt)
+    handler.setFormatter(formatter)
+    LOGGER.addHandler(handler)
+    LOGGER.setLevel(log_level)
 
 
 @contextmanager
-def temp_log_level(
-    level: int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"],
-    logger_name: str = None,
-):
+def temp_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "package"):
     """Context manager to temporarily change the logging level of a logger.
 
     Parameters
     ----------
-    level : int | Literal["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+    level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
         Temporary log level to change to. Use a constant from the :mod:`logging` module,
         e.g. ``logging.WARN``, or a string corresponding to one of these (e.g. "WARN").
 
     logger_name : str
         Name of the logger to change.
 
-        Default: None, such that the root logger is used.
+        If set to `None`, then the root logger will be used.
+
+        Default: "package", such that the root PyZemax package logger is used.
     """
-    logger = logging.getLogger(logger_name)
+    if logger_name and logger_name.casefold() == "package":
+        logger = LOGGER
+    else:
+        logger = logging.getLogger(logger_name)
     prev_level = logger.getEffectiveLevel()
-    if isinstance(level, str):
-        level = getattr(logging, level)
     logger.setLevel(level)
     try:
         yield

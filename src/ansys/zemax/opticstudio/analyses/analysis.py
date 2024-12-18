@@ -158,7 +158,7 @@ class Analysis(Task):
         )
         return TheResults, meta
 
-    @Task._add_output_to_solution
+    @Task._wraps_run
     def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
         """Execute the analysis using settings specified via keyword arguments.
 

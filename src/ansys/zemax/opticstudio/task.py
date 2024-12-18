@@ -22,7 +22,7 @@ from .sysdata.wavelength import Wavelength
 from .utilities import com
 from .utilities.misc import PrintableBase
 from .utilities.refs import get_owning_opsys
-from .utilities.strings import quoted
+from .utilities.strings import get_longest, indent, quoted
 
 logger = logging.getLogger(__name__)
 
@@ -68,9 +68,13 @@ class SettingsView(PrintableBase):
 
     def __str__(self) -> str:
         """Make a string representation of the settings."""
+        names = self.names
+        len_longest_name = len(get_longest(names))
+
         s = ""
-        for name in self.names:
-            s += f"{name} : "
+        for name in names:
+            pad = " " * (len_longest_name - len(name))
+            s += name + pad + " : "
             value = getattr(self, name)
             if descr := getattr(value, "description", None):
                 s += descr
@@ -143,7 +147,9 @@ class SettingsView(PrintableBase):
             # Run the validation function, associated with the setting, on the given value
             if info.validator:
                 try:
+                    logger.trace("Value of setting '%s' before validation: %s", name, value)
                     value = info.validator(value, opsys, self)
+                    logger.trace("Value of setting '%s' after validation: %s", name, value)
                 except:
                     logger.exception("Validation of setting '%s' failed:", name)
                     raise
@@ -168,9 +174,8 @@ class SettingsView(PrintableBase):
                         if not com_name.startswith(prefix):
                             com_name = f"{prefix}_{com_name}"
 
-                value = getattr(
-                    value, "number", value
-                )  # enable use of objects like Surface, Field, etc.
+                # Enable use of objects like Surface, Field, etc.
+                value = getattr(value, "number", value)
                 if Settings.ModifySettings(str(self.__tmp_cfg_path), com_name, str(value)):
                     logger.debug(
                         "Set '%s' to %s, via temporary CFG file: '%s'",
@@ -264,8 +269,8 @@ class SettingsView(PrintableBase):
                 case _:
                     try:
                         if type(value) == value_type:
-                            logger.debug(
-                                "Setting '%s' (type: %s) with value '%s' (type: %s)",
+                            logger.trace(
+                                "Setting '%s' (type: %s) with value %s (type: %s)",
                                 com_name,
                                 value_type,
                                 value,
@@ -281,9 +286,22 @@ class SettingsView(PrintableBase):
                                     if "_" not in value:
                                         value = f"S_{value}"
 
-                                setattr(Settings, com_name, getattr(value_type, value.strip()))
+                                value = getattr(value_type, value.strip())
+                                logger.trace(
+                                    "Setting '%s' (type: %s) with value '%s'",
+                                    com_name,
+                                    value_type,
+                                    value,
+                                )
+                                setattr(Settings, com_name, value)
                             else:
                                 value = getattr(value, "value", value)
+                                logger.trace(
+                                    "Setting '%s' (type: %s) with value %s",
+                                    com_name,
+                                    value_type,
+                                    value,
+                                )
                                 setattr(Settings, com_name, value_type(value))
                     except Exception as ex:
                         if self.__in_tmp_reset_stage:
@@ -357,8 +375,16 @@ class SettingsView(PrintableBase):
                 return name
             raise TypeError(f"Cannot serialize object of {type(obj)}")
 
-        with open(Path(json_file).with_suffix(".json").resolve(), mode="w") as fp:
+        json_file = Path(json_file).with_suffix(".json").resolve()
+        with open(json_file, mode="w") as fp:
             json.dump(self.asdict(), fp, default=_custom_json_encode)
+
+        if json_file.is_file():
+            logger.info(
+                "Settings JSON file for '%s' successfully written to: '%s'",
+                self.owner.name,
+                json_file,
+            )
 
     def get(self, name: str, default=None):
         """Retrieve the value of the setting with given `name`, or `default` if not found.
@@ -725,11 +751,23 @@ class Task(abc.ABC):
         return self.__solution
 
     @staticmethod
-    def _add_output_to_solution(method):
+    def _wraps_run(method):
+        """Decorate Task.run method."""
+
         def wrapper(task: Task, *args, **kwargs):
-            result = method(task, *args, **kwargs)
+            try:
+                result = method(task, *args, **kwargs)
+            except Exception as ex:
+                logger.exception(str(ex))
+                raise
+
             if task.solution:
                 task.solution.append(result)
+
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(
+                    "Meta-data of output from %s execution:\n%s", task.name, indent(result)
+                )
 
             return result
 
