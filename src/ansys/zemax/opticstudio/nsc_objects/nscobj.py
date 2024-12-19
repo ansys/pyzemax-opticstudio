@@ -10,9 +10,8 @@ from ..component import Component, ComponentData
 from ..enums import NscObjectType
 from ..parameter.coord import PositionParameter, TiltParameter
 from ..parameter.material import MaterialParameter
-from ..utilities.com import raise_if_disconnected
-from ..utilities.misc import classproperty, get_key
-from ..utilities.strings import indent, quoted
+from ..utilities.misc import classproperty
+from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
 
 logger = logging.getLogger(__name__)
@@ -80,11 +79,7 @@ class NscObject(Component, abc.ABC):
 
     data_class_type = NscObjectData
     _type_name = "NSC Object"
-
-    def __init__(self, NCERow, opsys):
-        """Construct the NSC object from the underlying ``INCERow`` object."""
-        self.__NCERow = NCERow
-        super().__init__(opsys)
+    _attr_name = "Object"
 
     def _init_params(self):
         dp = self._disabled_params
@@ -136,11 +131,6 @@ class NscObject(Component, abc.ABC):
         return "Source" in self.obj_type.name
 
     @property
-    def label(self) -> str:
-        """Label descriptor for the NSC object."""
-        return quoted(self.name)
-
-    @property
     def material(self) -> MaterialParameter:
         """Material applied to the object."""
         return self.__material
@@ -148,29 +138,6 @@ class NscObject(Component, abc.ABC):
     @material.setter
     def material(self, value: str):
         self.__material.value = value
-
-    @property
-    def name(self) -> str:
-        """Name of the NSC object.
-
-        This will either be the alias defined in the owning :class:`.NscSystem` or, if
-        no alias has been defined, then it will be ``"O<n>"`` where ``n`` is the object
-        number as given by :attr:`.NscObject.number`.
-        """
-        return (
-            get_key(self.opsys._aliases, lambda obj: obj is self or obj.number == self.number)
-            or f"O{self.number}"
-        )
-
-    @property
-    def number(self):
-        """Number of the object in the underlying Non-sequential Component Editor."""
-        return int(self.TheNCERow.ObjectNumber)
-
-    @property
-    def object_id(self):
-        """Integer ID value."""
-        return int(self.TheNCERow.ObjectId)
 
     @property
     def obj_type(self) -> NscObjectType:
@@ -232,22 +199,12 @@ class NscObject(Component, abc.ABC):
         self.__tz.value = value
 
     @property
-    @raise_if_disconnected
     def TheNCERow(self):
         """The underlying NCE row object.
 
         Type: ``ZOSAPI.Editors.NCE.INCERow``
         """
-        return self.__NCERow
-
-    @property
-    @raise_if_disconnected
-    def TheRow(self):
-        """The underlying NCE row object.
-
-        Type: ``ZOSAPI.Editors.NCE.INCERow``
-        """
-        return self.__NCERow
+        return self.TheRow
 
     def change_type(self, new_type: NscObjectType | str):
         """Change the NSC object type of this object.

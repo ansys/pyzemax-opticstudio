@@ -22,15 +22,24 @@ from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
 from ..utilities.com import raise_if_disconnected
-from ..utilities.misc import PrintableBase, get_key
+from ..utilities.data import BaseFrozenData
+from ..utilities.misc import classproperty, get_key
 from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
 
 logger = logging.getLogger(__name__)
 
 
+_ADD_REMOVE_WARNING_MSG = (
+    "There are currently known limitations when adding / inserting / removing surfaces "
+    "via PyZemax. You may find that Surface objects which you previously cached will not "
+    "be updated correctly, and aliases may point to a different Surface than the one "
+    "which was previously set. This warning will be removed once these issues are resolved."
+)
+
+
 @dataclass(frozen=True)
-class SeqFirstOrderData(PrintableBase):
+class SeqFirstOrderData(BaseFrozenData):
     """First order data describing a sequential lens system."""
 
     efl: Quantity
@@ -39,31 +48,29 @@ class SeqFirstOrderData(PrintableBase):
     parax_im_height: Quantity
     parax_magnif: float
 
-    def __str__(self) -> str:
-        """Make a string representation of the first order data."""
-        return f"""First Order Data
-    Estimated Focal Length : {self.efl:~P}
-    Paraxial Working f#    : {self.parax_wfnum}
-    Real     Working f#    : {self.real_wfnum}
-    Paraxial Image Height  : {self.parax_im_height:~P}
-    Paraxial Magnification : {self.parax_magnif}"""
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "efl": "Estimated Focal Length",
+        "parax_wfnum": "Paraxial Working f#",
+        "real_wfnum": "Real Working f#",
+        "parax_im_height": "Paraxial Image Height",
+        "parax_magnif": "Paraxial Magnification",
+    }
 
 
 class SeqSystem(OpticalSystem):
     """A sequential optical system.
 
-    Surfaces can be accessed via the subscript-operator ``[]`` using both list and dict type indexing
-    patterns. Passing an integer to this will get the surface by its number (i.e., index) in the underlying
-    lens data editor. Alternatively, one can pass a string to access a surface by "alias" or by the comment
-    value in the editor. The alias string can be set via this class, using :meth:`.SeqSystem.alias_surface`.
-    Some example patterns for getting surfaces follow:
+    Surfaces can be accessed via dict-like lookup, specifying either an integer (for surface number) or
+    a string (for an alias to the surface). The alias string for a surface can be set via this class, using
+    :meth:`.SeqSystem.alias_surface`. Some example patterns for getting surfaces follow:
 
     .. code:: python
 
-        opsys = zos.primary_system
+        opsys: zmx.typing.SeqSystem = zos.primary_system
 
         opsys[3] # gets the 4th surface (index = 3)
-        opsys["second lens back surf"] # gets a surface by possible Comment
+        opsys["second lens back surf"] # gets a surface by possible Comment Cell string
 
         # Set an alias name for a surface, in this case the second surface in the system
         opsys.alias_surface("first_lens", 1)
@@ -83,11 +90,14 @@ class SeqSystem(OpticalSystem):
 
         conc_lenses = [surf for surf in zos.primary_system if surf.radius > 0 and not surf.is_flat]
 
-        # You can also combine with other functions such as sort, e.g. here we can easily get a list of
-        # all the surfaces representing gaps between lenses, sorted in order of ascending thickness
+    You can also combine with other functions such as sort, e.g. here we can easily get a list of
+    all the surfaces representing gaps between lenses, sorted in order of ascending thickness:
+
+    .. code:: python
+
         asc_gaps = sorted(
             filter(lambda surf: not surf.has_material, zos.primary_system),
-            key=lambda surf: surf.thickness
+            key=lambda surf: surf.thickness.value
         )
     """
 
@@ -97,10 +107,6 @@ class SeqSystem(OpticalSystem):
         """Construct the sequential system."""
         super().__init__(TheSystem)
         self._aliases: dict[str, Surface] = {}
-        # Keep a cache of Surface objects which will be populated on-demand. This keeps these surface
-        # objects alive (required for, e.g., parameter owner references to work properly), but avoids
-        # us needing to store a "parallel" list of all surfaces on which we would need to do book-keeping.
-        self.__surface_cache: list[Surface] = []
 
         self.__sysdata = SeqSystemData(self.TheSystem.SystemData, self)
 
@@ -133,12 +139,11 @@ class SeqSystem(OpticalSystem):
         if key < 0 or key >= self.num_surfaces:
             raise ValueError(f"Index {key} is not in surface range [0, {self.num_surfaces})")
 
-        if cached_surf := next((surf for surf in self.__surface_cache if surf.number == key), None):
-            return cached_surf
+        LDERow = self.LDE.GetSurfaceAt(key)
+        if LDERow is None:
+            raise RuntimeError(f"Could not retrieve LDE Row number: {key}")
 
-        surf = wrap_surface(self.LDE.GetSurfaceAt(key), self)
-        self.__surface_cache.append(surf)
-        return surf
+        return wrap_surface(LDERow, self)
 
     def __delitem__(self, key: str | int):
         """Remove a surface from the system by its LDE number, aliased name, or comment."""
@@ -267,6 +272,11 @@ class SeqSystem(OpticalSystem):
         """An interface to open and run sequential tools on the optical system."""
         raise NotImplementedError()
 
+    @classproperty
+    def reserved_aliases(cls):
+        """Reserved names for surfaces, these cannot be used as custom aliases."""
+        return cls.__reserved_surf_names
+
     @property
     @raise_if_disconnected
     def LDE(self):
@@ -279,7 +289,14 @@ class SeqSystem(OpticalSystem):
     @staticmethod
     def _change_LDERow_type(LDERow, surf_type: SurfaceType):
         if surf_type.value != int(LDERow.Type):
+            prev_type = SurfaceType(int(LDERow.Type))
             LDERow.ChangeType(LDERow.GetSurfaceTypeSettings(type(LDERow.Type)(surf_type.value)))
+            logger.trace(
+                "Changed LDERow number %d from %s -> %s",
+                LDERow.SurfaceNumber,
+                prev_type.name,
+                surf_type.name,
+            )
 
     def add_surface(
         self,
@@ -315,6 +332,14 @@ class SeqSystem(OpticalSystem):
         -------
         surface : :class:`.Surface`
             The surface which was added.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If both `surf_type` and `data` are given as not-None arguments.
+
+        ex_r : RuntimeError
+            If the surface could not be added via the underlying ZOS-API.
 
         Examples
         --------
@@ -359,18 +384,24 @@ class SeqSystem(OpticalSystem):
         """
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
-        surf_type = surf_type or (data.surf_type if data else None)
 
-        LDERow = self.LDE.AddSurface()
         if surf_type:
             if isinstance(surf_type, str):
                 surf_type = getattr(SurfaceType, surf_type)
-            self._change_LDERow_type(LDERow, surf_type)
+        else:
+            surf_type = data.surf_type if data else SurfaceType.Standard
 
-        surf_type = surf_type or SurfaceType.Standard
-        logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
+        LDERow = self.LDE.AddSurface()
+        if LDERow is None:
+            raise RuntimeError(f"Failed to add {surf_type.name} surface to system '{self.name}'")
+
+        logger.warning(_ADD_REMOVE_WARNING_MSG)
+
+        logger.trace("Added LDERow object to system '%s'", self.name)
+        self._change_LDERow_type(LDERow, surf_type)
+
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
-        self.__surface_cache.append(surf)
+        logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         if key:
             self.alias_surface(key, surf)
 
@@ -389,6 +420,13 @@ class SeqSystem(OpticalSystem):
 
         surface : :class:`.Surface` | int
             The surface, or number of the surface, to associate with the key.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If `key` is one of the reserved surface names.
+
+            If `surface` is a number which is not in the expected range.
 
         Examples
         --------
@@ -449,13 +487,19 @@ class SeqSystem(OpticalSystem):
 
         off : :class:`pint.Quantity`
             The 3x1 offset vector as a Quantity.
+
+        Raises
+        ------
+        ex_r : RuntimeError
+            If the call to the underlying global matrix ZOS-API method signals a failure.
         """
         surf = self[key]
 
         flag, R11, R12, R13, R21, R22, R23, R31, R32, R33, x, y, z = self.LDE.GetGlobalMatrix(
             surf.number
         )
-        assert flag
+        if not flag:
+            raise RuntimeError(f"Failed to retrieve global matrix for surface number {surf.number}")
 
         return (
             np.array([[R11, R12, R13], [R21, R22, R23], [R31, R32, R33]]),
@@ -482,6 +526,11 @@ class SeqSystem(OpticalSystem):
         -------
         surface : :class:`.Surface`
             The surface object, or ``None`` if `predicate` was false for all surfaces.
+
+        Raises
+        ------
+        ex_t : TypeError
+            If the given `predicate` is not a callable object.
 
         Examples
         --------
@@ -590,26 +639,48 @@ class SeqSystem(OpticalSystem):
         -------
         surface : :class:`.Surface`
             The surface which was inserted.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If `index` is a number which is not in the expected range.
+
+            If both `surf_type` and `data` are given as not-None arguments.
+
+        ex_r : RuntimeError
+            If the surface could not be inserted via the underlying ZOS-API.
         """
         if index < 0 or index >= self.num_surfaces:
             raise ValueError(f"Index {index} is not in surface range [0, {self.num_surfaces})")
 
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
-        surf_type = surf_type or (data.surf_type if data else None)
 
-        LDERow = self.LDE.InsertNewSurfaceAt(index)
         if surf_type:
             if isinstance(surf_type, str):
                 surf_type = getattr(SurfaceType, surf_type)
-            self._change_LDERow_type(LDERow, surf_type)
+        else:
+            surf_type = data.surf_type if data else SurfaceType.Standard
 
-        surf_type = surf_type or SurfaceType.Standard
+        LDERow = self.LDE.InsertNewSurfaceAt(index)
+        if LDERow is None:
+            raise RuntimeError(
+                f"Failed to insert {surf_type.name} surface at index {index} of system '{self.name}'",
+            )
+
+        logger.warning(_ADD_REMOVE_WARNING_MSG)
+
+        logger.trace(
+            "Inserted LDERow object at index %d of system '%s'",
+            index,
+            self.name,
+        )
+        self._change_LDERow_type(LDERow, surf_type)
+
+        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
         logger.info(
             "Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name
         )
-        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
-        self.__surface_cache.append(surf)
         if key:
             self.alias_surface(key, surf)
 
@@ -622,6 +693,11 @@ class SeqSystem(OpticalSystem):
         ----------
         focal_length : :class:`pint.Quantity` | float | str
             The desired focal length.
+
+        Raises
+        ------
+        ex_r : RuntimeError
+            If the execution of the Make Focal tool failed.
         """
         from .. import _SESSION
 
@@ -659,8 +735,15 @@ class SeqSystem(OpticalSystem):
         Returns
         -------
         data : :class:`.SurfaceData`
-            The data associated with the removed surface if it was removed
-            successfully, otherwise None.
+            A copy of the data associated with the removed surface.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If `surface` is a number which is not in the expected range.
+
+        ex_r : RuntimeError
+            If the surface could not be removed via the underlying ZOS-API.
         """
         if isinstance(surface, Surface):
             surface = surface.number
@@ -672,11 +755,15 @@ class SeqSystem(OpticalSystem):
             self._aliases.pop(k)
 
         data = self[surface].getdata()
-        self.__surface_cache.remove(
-            next((surf for surf in self.__surface_cache if surf.number == surface))
-        )
+        if not self.LDE.RemoveSurfaceAt(surface):
+            raise RuntimeError(
+                f"Failed to remove surface number {surface} from system '{self.name}'"
+            )
 
-        return data if self.LDE.RemoveSurfaceAt(surface) else None
+        logger.warning(_ADD_REMOVE_WARNING_MSG)
+
+        logger.info("Removed surface number %d from system '%s'", surface, self.name)
+        return data
 
     def transform_elements(
         self,

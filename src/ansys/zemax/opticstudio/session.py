@@ -127,7 +127,7 @@ class _ZOSSession:
             clr.AddReference(str(zosapi_path))
             clr.AddReference(str(zosapi_interfaces_path))
             self.__ZOSAPI = importlib.import_module("ZOSAPI")
-            logger.debug("Successfully imported ZOSAPI module.")
+            logger.trace("Successfully imported ZOSAPI module.")
 
             self.__TheConnection = self.ZOSAPI.ZOSAPI_Connection()
             if self.TheConnection is None:

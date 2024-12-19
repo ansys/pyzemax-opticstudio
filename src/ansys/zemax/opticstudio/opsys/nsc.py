@@ -18,13 +18,20 @@ from .base import OpticalSystem
 logger = logging.getLogger(__name__)
 
 
+_ADD_REMOVE_WARNING_MSG = (
+    "There are currently known limitations when adding / inserting / removing objects "
+    "via PyZemax. You may find that NscObject objects which you previously cached will not "
+    "be updated correctly, and aliases may point to a different NscObject than the one "
+    "which was previously set. This warning will be removed once these issues are resolved."
+)
+
+
 class NscSystem(OpticalSystem):
     """A non-sequential optical system.
 
-    NSC objects can be accessed via the subscript-operator ``[]`` using both list and dict type indexing
-    patterns. Passing an integer to this will get the object by its number in the underlying NCE. Alternatively,
-    one can pass a string to access an object by "alias" or by the comment value in the editor. The alias string
-    can be set via this class, using :meth:`.NscSystem.alias_object`.
+    NSC objects can be accessed via dict-like lookup, specifying either an integer (for NSC object
+    number) or a string (for an alias to the NSC object).The alias string for a surface can be set
+    via this class, using :meth:`.NscSystem.alias_object`.
 
     This class supports iteration via generator expressions, such that looping over an instance of this
     class will yield each NSC object in-turn (in the order in which they are defined in the underlying
@@ -46,10 +53,6 @@ class NscSystem(OpticalSystem):
         """Construct the non-sequential optical system."""
         super().__init__(TheSystem)
         self._aliases: dict[str, NscObject] = {}
-        # Keep a cache of NscObject objects which will be populated on-demand. This keeps these
-        # objects alive (required for, e.g., parameter owner references to work properly), but avoids
-        # us needing to store a "parallel" list of all objects on which we would need to do book-keeping.
-        self.__obj_cache: list[NscObject] = []
 
         self.__sysdata = NscSystemData(self.TheSystem.SystemData, self)
 
@@ -74,12 +77,11 @@ class NscSystem(OpticalSystem):
         if key < 1 or key > self.num_objects:
             raise ValueError(f"Index {key} is not in object range [1, {self.num_objects}]")
 
-        if cached_obj := next((obj for obj in self.__obj_cache if obj.number == key), None):
-            return cached_obj
+        NCERow = self.NCE.GetObjectAt(key)
+        if NCERow is None:
+            raise RuntimeError(f"Could not retrieve NCE Row number: {key}")
 
-        obj = wrap_nsc_object(self.NCE.GetObjectAt(key), self)
-        self.__obj_cache.append(obj)
-        return obj
+        return wrap_nsc_object(NCERow, self)
 
     def __delitem__(self, key: str | int):
         """Remove an object from the system by its NCE number, aliased name, or comment."""
@@ -150,7 +152,13 @@ class NscSystem(OpticalSystem):
     @staticmethod
     def _change_NCERow_type(NCERow, obj_type: NscObjectType):
         if obj_type.value != int(NCERow.Type):
+            prev_type = NscObjectType(int(NCERow.Type))
             NCERow.ChangeType(NCERow.GetObjectTypeSettings(type(NCERow.Type)(obj_type.value)))
+            logger.trace(
+                "Changed NCERow number %d from %s -> %s",
+                prev_type.name,
+                obj_type.name,
+            )
 
     def add_object(
         self,
@@ -186,21 +194,35 @@ class NscSystem(OpticalSystem):
         -------
         obj : :class:`.NscObject`
             The object which was added.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If both `obj_type` and `data` are given as not-None arguments.
+
+        ex_r : RuntimeError
+            If the object could not be added via the underlying ZOS-API.
         """
         if obj_type and data:
             raise ValueError("Cannot specify both 'obj_type' and 'data'!")
-        obj_type = obj_type or (data.obj_type if data else None)
 
-        NCERow = self.NCE.AddObject()
         if obj_type:
             if isinstance(obj_type, str):
                 obj_type = getattr(NscObjectType, obj_type)
-            self._change_NCERow_type(NCERow, obj_type)
+        else:
+            obj_type = data.obj_type if data else NscObjectType.NullObject
 
-        obj_type = obj_type or NscObjectType.NullObject
-        logger.info("Added a new %s object at the end of system '%s'", obj_type.name, self.name)
+        NCERow = self.NCE.AddObject()
+        if NCERow is None:
+            raise RuntimeError(f"Failed to add {obj_type.name} surface to system '{self.name}'")
+
+        logger.warning(_ADD_REMOVE_WARNING_MSG)
+
+        logger.trace("Added NCERow object to system '%s'", self.name)
+        self._change_NCERow_type(NCERow, obj_type)
+
         obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)
-        self.__obj_cache.append(obj)
+        logger.info("Added a new %s object at the end of system '%s'", obj_type.name, self.name)
         if key:
             self.alias_object(key, obj)
 
@@ -219,6 +241,13 @@ class NscSystem(OpticalSystem):
 
         obj : :class:`.NscObject` | int
             The object, or number of the object, to associate with the key.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If `key` is one of the reserved object names.
+
+            If `object` is a number which is not in the expected range.
 
         Examples
         --------
@@ -300,6 +329,11 @@ class NscSystem(OpticalSystem):
         obj : :class:`.NscObject`
             The object, or ``None`` if `predicate` was false for all objects.
 
+        Raises
+        ------
+        ex_t : TypeError
+            If the given `predicate` is not a callable object.
+
         Examples
         --------
         Get the first object which is not Null:
@@ -376,26 +410,46 @@ class NscSystem(OpticalSystem):
         -------
         object : :class:`.NscObject`
             The object which was inserted.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If `obj` is a number which is not in the expected range.
+
+            If both `obj_type` and `data` are given as not-None arguments.
+
+        ex_r : RuntimeError
+            If the object could not be inserted via the underlying ZOS-API.
         """
         if index < 1 or index > self.num_objects:
             raise ValueError(f"Index {index} is not in object range [1, {self.num_objects}]")
 
         if obj_type and data:
             raise ValueError("Cannot specify both 'obj_type' and 'data'!")
-        obj_type = obj_type or (data.obj_type if data else None)
 
-        NCERow = self.NCE.InsertNewObjectAt(index)
         if obj_type:
             if isinstance(obj_type, str):
                 obj_type = getattr(NscObjectType, obj_type)
-            self._change_NCERow_type(NCERow, obj_type)
+        else:
+            obj_type = data.obj_type if data else NscObjectType.NullObject
 
-        obj_type = obj_type or NscObjectType.NullObject
+        NCERow = self.NCE.InsertNewObjectAt(index)
+        if NCERow is None:
+            raise RuntimeError(
+                f"Failed to insert {obj_type.name} object at index {index} of system '{self.name}'"
+            )
+
+        logger.warning(_ADD_REMOVE_WARNING_MSG)
+
+        logger.trace(
+            "Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name
+        )
+        self._change_NCERow_type(NCERow, obj_type)
+
+        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)
         logger.info(
             "Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name
         )
-        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)
-        self.__obj_cache.append(obj)
         if key:
             self.alias_object(key, obj)
 
@@ -427,8 +481,15 @@ class NscSystem(OpticalSystem):
         Returns
         -------
         data : :class:`.NscObjectData`
-            The data associated with the removed object if it was removed
-            successfully, otherwise None.
+            The data associated with the removed object.
+
+        Raises
+        ------
+        ex_v : ValueError
+            If `obj` is a number which is not in the expected range.
+
+        ex_r : RuntimeError
+            If the object could not be removed via the underlying ZOS-API.
         """
         if isinstance(obj, NscObject):
             obj = obj.number
@@ -440,6 +501,10 @@ class NscSystem(OpticalSystem):
             self._aliases.pop(k)
 
         data = self[obj].getdata()
-        self.__obj_cache.remove(next((obj_ for obj_ in self.__obj_cache if obj_.number == obj)))
+        if not self.NCE.RemoveObjectAt(obj):
+            raise RuntimeError(f"Failed to remove object number {obj} from system '{self.name}'")
 
-        return data if self.NCE.RemoveObjectAt(obj) else None
+        logger.warning(_ADD_REMOVE_WARNING_MSG)
+
+        logger.info("Removed object number %d from system '%s'", obj, self.name)
+        return data

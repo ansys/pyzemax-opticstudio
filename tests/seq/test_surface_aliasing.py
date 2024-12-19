@@ -24,7 +24,7 @@ def test_alias_existing_surface(double_gauss_sys, name_number):
 
     name, number = name_number
     opsys.alias_surface(name, number)
-    assert opsys[name] is opsys[number]
+    assert opsys[name] == opsys[number]
 
 
 def test_alias_added_surface(double_gauss_sys):
@@ -33,7 +33,7 @@ def test_alias_added_surface(double_gauss_sys):
     name = "new_surf"
     # Add a surface to the end of the system, with given alias
     surf = opsys.add_surface(key="new_surf")
-    assert opsys[name] is surf
+    assert opsys[name] == surf
 
     # Remove the surface, and check that the alias has also been removed
     opsys.remove_surface(surf)
@@ -46,7 +46,7 @@ def test_alias_inserted_surface(double_gauss_sys):
     name = "new_surf"
     # Insert a surface after the STOP, with given alias
     surf = opsys.insert_surface(opsys.stop_surface.number, key="new_surf")
-    assert opsys[name] is surf
+    assert opsys[name] == surf
 
     # Remove the surface, and check that the alias has also been removed
     opsys.remove_surface(surf)
@@ -75,11 +75,11 @@ def test_reserved_name_aliases(double_gauss_sys, name):
     name_cf = name.casefold()
     match name_cf:
         case "object":
-            assert opsys[name] is opsys.object_surface
+            assert opsys[name] == opsys.object_surface
         case "image":
-            assert opsys[name] is opsys.image_surface
+            assert opsys[name] == opsys.image_surface
         case "stop":
-            assert opsys[name] is opsys.stop_surface
+            assert opsys[name] == opsys.stop_surface
         case _:
             pass
 

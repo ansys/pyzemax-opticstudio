@@ -17,9 +17,8 @@ from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvP
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
-from ..utilities.com import raise_if_disconnected
 from ..utilities.math import curv_from_radius, radius_from_curv
-from ..utilities.misc import classproperty, get_key
+from ..utilities.misc import classproperty
 from ..utilities.strings import indent, quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 
@@ -109,11 +108,7 @@ class Surface(Component, abc.ABC):
 
     data_class_type = SurfaceData
     _type_name = "Surface"
-
-    def __init__(self, LDERow, opsys):
-        """Construct the surface from the underlying ``ILDERow`` object."""
-        self.__LDERow = LDERow
-        super().__init__(opsys)
+    _attr_name = "Surface"
 
     def _init_params(self):
         dp = self._disabled_params
@@ -286,7 +281,7 @@ class Surface(Component, abc.ABC):
             special = " (STOP)"
         elif self.is_image:
             special = " (IMAGE)"
-        return quoted(self.name) + special
+        return super().label + special
 
     @property
     def material(self) -> MaterialParameter:
@@ -307,24 +302,6 @@ class Surface(Component, abc.ABC):
         self.__mech_sdia.value = value
 
     @property
-    def name(self) -> str:
-        """Name of the surface.
-
-        This will either be the alias defined in the owning :class:`.SeqSystem` or, if
-        no alias has been defined, then it will be ``"S<n>"`` where ``n`` is the surface
-        number as given by :attr:`.Surface.number`.
-        """
-        return (
-            get_key(self.opsys._aliases, lambda surf: surf is self or surf.number == self.number)
-            or f"S{self.number}"
-        )
-
-    @property
-    def number(self):
-        """Number of the surface in the underlying Lens Data Editor."""
-        return int(self.TheLDERow.SurfaceNumber)
-
-    @property
     def radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the surface."""
         return self.__radius
@@ -334,16 +311,9 @@ class Surface(Component, abc.ABC):
         self.__radius.value = value
 
     @property
-    def surf_id(self):
-        """Integer ID value."""
-        return int(self.TheLDERow.SurfaceId)
-
-    @property
     def surf_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
         return SurfaceType(int(self.TheLDERow.Type))
-        # Note: once all wrappers implemented, can just do this instead:
-        # return self.data_class_type.surf_type
 
     @property
     def tce(self) -> TCEParameter:
@@ -364,22 +334,12 @@ class Surface(Component, abc.ABC):
         self.__thickness.value = value
 
     @property
-    @raise_if_disconnected
     def TheLDERow(self):
         """The underlying LDE row object.
 
         Type: ``ZOSAPI.Editors.LDE.ILDERow``
         """
-        return self.__LDERow
-
-    @property
-    @raise_if_disconnected
-    def TheRow(self):
-        """The underlying LDE row object.
-
-        Type: ``ZOSAPI.Editors.LDE.ILDERow``
-        """
-        return self.__LDERow
+        return self.TheRow
 
     def _std_sag(
         self,

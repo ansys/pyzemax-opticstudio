@@ -6,10 +6,9 @@ from functools import wraps
 import logging
 import math
 import warnings
-import weakref
 
 from .. import Quantity
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import PrintableBase
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
@@ -75,7 +74,11 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
     def __init__(self, owner, TheCell, enabled: bool = True):
         """Construct from the underlying editor cell object."""
-        self.__owner = weakref.ref(owner)
+        from ..component import Component
+
+        # Note: Here the owning Component is kept as a *strong* reference because Component
+        #       objects are created on-demand via the OpticalSystem class.
+        self.__owner: Component = owner
         self.__TheCell = TheCell
         self.__enabled = enabled
         self._name_suffix = ""
@@ -110,10 +113,9 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         return f"{self.owner.name} {self._name + self._name_suffix}"
 
     @property
-    @raise_if_owner_destroyed("surface or nsc object", "parameter")
     def owner(self):
         """The :class:`.Surface` or :class:`.NscObject` which owns this parameter."""
-        return self.__owner()
+        return self.__owner
 
     @property
     @abc.abstractmethod

@@ -11,9 +11,9 @@ import weakref
 import numpy as np
 
 from .parameter.base import Parameter
-from .utilities.com import raise_if_owner_destroyed
+from .utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from .utilities.data import BaseFrozenData
-from .utilities.misc import PrintableBase
+from .utilities.misc import PrintableBase, get_key
 from .utilities.strings import quoted
 
 logger = logging.getLogger(__name__)
@@ -48,14 +48,29 @@ class Component(abc.ABC, PrintableBase):
     """Abstract base type for Surface and NSC Objects."""
 
     data_class_type = ComponentData
+
     _type_name: ClassVar[Literal["Surface", "NSC Object"]] = None
+    _attr_name: ClassVar[Literal["Surface", "Object"]] = None
+
     _disabled_params: ClassVar[tuple[str]] = ()
 
-    def __init__(self, opsys):
+    def __init__(self, Row, opsys):
         """Construct the component."""
+        self.__TheRow = Row
         self.__opsys = weakref.ref(opsys)
 
         self._init_params()
+
+    def __eq__(self, other: "Component") -> bool:
+        """Check equality of component objects."""
+        if type(self) == type(other):
+            return (
+                self.opsys is other.opsys
+                and self.number == other.number
+                and self.id_number == other.id_number
+                and self.data_class_type == other.data_class_type
+            )
+        return False
 
     @abc.abstractmethod
     def _init_params(self):
@@ -76,16 +91,39 @@ class Component(abc.ABC, PrintableBase):
         return f"{self._type_name} {self.number}, {self.label} " + self.getdata().description
 
     @property
+    def id_number(self) -> int:
+        """Integer ID value for the component."""
+        return int(getattr(self.TheRow, f"{self._attr_name}Id"))
+
+    @property
+    def label(self) -> str:
+        """Label descriptor for the component."""
+        return quoted(self.name)
+
+    @property
+    def name(self) -> str:
+        """Name of the component."""
+        return (
+            get_key(self.opsys._aliases, lambda surf: surf is self or surf.number == self.number)
+            or f"{self._attr_name[0]}{self.number}"
+        )
+
+    @property
+    def number(self) -> int:
+        """Number of the component in the underlying Data Editor."""
+        return int(getattr(self.TheRow, f"{self._attr_name}Number"))
+
+    @property
     @raise_if_owner_destroyed("system", "component")
     def opsys(self):
         """The :class:`.OpticalSystem` which owns this component."""
         return self.__opsys()
 
     @property
-    @abc.abstractmethod
+    @raise_if_disconnected
     def TheRow(self):
         """The underlying component editor row object."""
-        pass
+        return self.__TheRow
 
     def get_params(self) -> tuple[Parameter]:
         """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
@@ -182,7 +220,7 @@ class Component(abc.ABC, PrintableBase):
 
             if getattr(data, type_) != getattr(self, type_):
                 raise ValueError(
-                    f"{self._type_name} type ('{getattr(data, type_).name}') of data arg des not "
+                    f"{self._type_name} type ('{getattr(data, type_).name}') of data arg does not "
                     f"match the type ('{getattr(self, type_).name}') of this {self._type_name}."
                 )
 
