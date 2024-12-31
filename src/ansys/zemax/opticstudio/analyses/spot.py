@@ -287,13 +287,15 @@ class StandardSpotAnalysis(Analysis):
         meta = StandardSpotExecMetadata(
             **base_meta.asdict(),
             surf_info=surf.get_basic_info(),
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             refer_to=settings_cache["refer_to"],
             used_dir_cosines=settings_cache["use_direction_cosines"],

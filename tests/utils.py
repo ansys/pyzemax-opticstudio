@@ -37,28 +37,6 @@ def assert_no_nan_or_inf(arr: np.ndarray):
     npt.assert_(np.isfinite(arr).all(), "Data array contains NaN or inf values.")
 
 
-def assert_equal_task_settings(a: dict[str], b: dict[str]):
-    """Check that two dictionaries of settings, from a Task.settings_view, are equal."""
-    assert len(a) == len(b)
-
-    for (ka, va), (kb, vb) in zip(a.items(), b.items()):
-        assert ka == kb
-
-        assert type(va) == type(vb)
-        # If it's a "system component" type object compare name and underlying editor row number
-        if (
-            hasattr(va, "name")
-            and hasattr(va, "number")
-            and hasattr(vb, "name")
-            and hasattr(vb, "number")
-        ):
-            assert va.name == vb.name
-            assert va.number == vb.number
-        # otherwise just compare objects directly
-        else:
-            assert va == vb
-
-
 def assert_export_import_task_settings_json(task: Task, tpath: Path, **kwargs):
     """Check that exporting task settings, resetting, then re-importing works as expected."""
     temp_file = tpath / "temp_settings.json"
@@ -80,4 +58,4 @@ def assert_export_import_task_settings_json(task: Task, tpath: Path, **kwargs):
     task.import_settings(temp_file)
     final_settings = task.settings_view.asdict()
 
-    assert_equal_task_settings(initial_settings, final_settings)
+    assert initial_settings == final_settings

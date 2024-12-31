@@ -24,6 +24,8 @@ class Standard(Surface):
 
     data_class_type = StandardData
 
+    _api_data_name = "Standard"
+
     def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
         """Sag of the standard surface, as measured from the vertex along the local z-axis.
 

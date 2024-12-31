@@ -16,7 +16,7 @@ def get_longest(items: Iterable[str]) -> str:
     s : str
         The string from `items` with the longest length.
     """
-    return max(items, key=lambda s: len(s))
+    return max(items, key=lambda s: len(s), default="")
 
 
 def indent(s: str, ind: str = "    "):

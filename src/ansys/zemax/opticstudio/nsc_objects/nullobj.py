@@ -17,3 +17,5 @@ class NullObject(NscObject):
     """A null non-sequential object type."""
 
     data_class_type = NullObjectData
+
+    _api_data_name = "NullObject"

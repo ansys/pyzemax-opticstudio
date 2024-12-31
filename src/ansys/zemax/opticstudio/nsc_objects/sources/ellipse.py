@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from ... import Quantity
 from ...enums import NscObjectType
+from ...parameter.base import _ParameterInfo
 from ...parameter.coord import PositionParameter
 from ...parameter.sdia import HalfWidthParameter, MinHalfWidthParameter
 from ...parameter.sources import (
@@ -93,22 +94,25 @@ class SourceEllipseObject(SourceObject, abc.ABC):
 
     data_class_type = SourceEllipseObjectData
 
-    def _init_params(self):
-        from ... import _SESSION
+    _api_data_name = "IObjectSourceEllipse"
 
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.NCE.IObjectSourceEllipse(self.TheNCERow.ObjectData)
-        self.__x_half_width = HalfWidthParameter(self, Data.XHalfWidthCell, axis="x")
-        self.__y_half_width = HalfWidthParameter(self, Data.YHalfWidthCell, axis="y")
-        self.__min_x_half_width = MinHalfWidthParameter(self, Data.MinXHalfWidthCell, axis="x")
-        self.__min_y_half_width = MinHalfWidthParameter(self, Data.MinYHalfWidthCell, axis="y")
-        self.__source_distance = SourceDistanceParameter(self, Data.SourceDistanceCell)
-        self.__cosine_exp = CosineExponentParameter(self, Data.CosineExponentCell)
-        self.__gauss_x = GaussDistributionParameter(self, Data.GaussGXCell, axis="x")
-        self.__gauss_y = GaussDistributionParameter(self, Data.GaussGYCell, axis="y")
-        self.__source_x = PositionParameter(self, Data.SourceXCell, axis="x")
-        self.__source_y = PositionParameter(self, Data.SourceYCell, axis="y")
+    _param_metadata = {
+        **SourceObject._param_metadata,
+        "x_half_width": _ParameterInfo(HalfWidthParameter, "TheData.XHalfWidthCell", axis="x"),
+        "y_half_width": _ParameterInfo(HalfWidthParameter, "TheData.YHalfWidthCell", axis="y"),
+        "min_x_half_width": _ParameterInfo(
+            MinHalfWidthParameter, "TheData.MinXHalfWidthCell", axis="x"
+        ),
+        "min_y_half_width": _ParameterInfo(
+            MinHalfWidthParameter, "TheData.MinYHalfWidthCell", axis="y"
+        ),
+        "source_distance": _ParameterInfo(SourceDistanceParameter, "TheData.SourceDistanceCell"),
+        "cosine_exp": _ParameterInfo(CosineExponentParameter, "TheData.CosineExponentCell"),
+        "gauss_x": _ParameterInfo(GaussDistributionParameter, "TheData.GaussGXCell", axis="x"),
+        "gauss_y": _ParameterInfo(GaussDistributionParameter, "TheData.GaussGYCell", axis="y"),
+        "source_x": _ParameterInfo(PositionParameter, "TheData.SourceXCell", axis="x"),
+        "source_y": _ParameterInfo(PositionParameter, "TheData.SourceYCell", axis="y"),
+    }
 
     # TODO (sjr) Add some useful methods / warnings for below depending on what "mode" the source
     #            ellipse is in (e.g., of cosine_exp non-zero then gauss_x, gauss_y ignored, etc.)
@@ -116,89 +120,89 @@ class SourceEllipseObject(SourceObject, abc.ABC):
     @property
     def cosine_exp(self) -> CosineExponentParameter:
         """Power on the cosine term of the source distribution."""
-        return self.__cosine_exp
+        return self._cosine_exp
 
     @cosine_exp.setter
     def cosine_exp(self, value: float):
-        self.__cosine_exp.value = value
+        self._cosine_exp.value = value
 
     @property
     def distance(self) -> SourceDistanceParameter:
         """Distance along local z-axis from apparent source point to source object."""
-        return self.__source_distance
+        return self._source_distance
 
     @distance.setter
     def distance(self, value: Quantity | float | str):
-        self.__source_distance.value = value
+        self._source_distance.value = value
 
     @property
     def gauss_x(self) -> GaussDistributionParameter:
         """The x term in the source Gaussian distribution."""
-        return self.__gauss_x
+        return self._gauss_x
 
     @gauss_x.setter
     def gauss_x(self, value: float):
-        self.__gauss_x.value = value
+        self._gauss_x.value = value
 
     @property
     def gauss_y(self) -> GaussDistributionParameter:
         """The y term in the source Gaussian distribution."""
-        return self.__gauss_y
+        return self._gauss_y
 
     @gauss_y.setter
     def gauss_y(self, value: float):
-        self.__gauss_y.value = value
+        self._gauss_y.value = value
 
     @property
     def source_x(self) -> PositionParameter:
         """X coordinate of the point that emits the rays."""
-        return self.__source_x
+        return self._source_x
 
     @source_x.setter
     def source_x(self, value: Quantity | float | str):
-        self.__source_x.value = value
+        self._source_x.value = value
 
     @property
     def source_y(self) -> PositionParameter:
         """Y coordinate of the point that emits the rays."""
-        return self.__source_y
+        return self._source_y
 
     @source_y.setter
     def source_y(self, value: Quantity | float | str):
-        self.__source_y.value = value
+        self._source_y.value = value
 
     @property
     def x_half_width(self) -> HalfWidthParameter:
         """Half width in the x direction."""
-        return self.__x_half_width
+        return self._x_half_width
 
     @x_half_width.setter
     def x_half_width(self, value: Quantity | float | str):
-        self.__x_half_width.value = value
+        self._x_half_width.value = value
 
     @property
     def y_half_width(self) -> HalfWidthParameter:
         """Half width in the y direction."""
-        return self.__y_half_width
+        return self._y_half_width
 
     @y_half_width.setter
     def y_half_width(self, value: Quantity | float | str):
-        self.__y_half_width.value = value
+        self._y_half_width.value = value
 
     @property
     def min_x_half_width(self) -> MinHalfWidthParameter:
         """Minimum half width in the x direction."""
-        return self.__min_x_half_width
+        return self._min_x_half_width
 
     @min_x_half_width.setter
     def min_x_half_width(self, value: Quantity | float | str):
-        self.__min_x_half_width.value = value
+        self._min_x_half_width.value = value
 
     @property
     def min_y_half_width(self) -> MinHalfWidthParameter:
         """Minimum half width in the y direction."""
-        return self.__min_y_half_width
+        return self._min_y_half_width
 
     @min_y_half_width.setter
     def min_y_half_width(self, value: Quantity | float | str):
-        self.__min_y_half_width.value = value
+        self._min_y_half_width.value = value

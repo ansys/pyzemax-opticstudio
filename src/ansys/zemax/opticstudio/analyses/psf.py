@@ -333,14 +333,16 @@ class FftPsfAnalysis(BasePsfAnalysis):
         )
 
         surf: Surface = settings_cache["surf"]
+        field: Field = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         meta = FftPsfExecMetadata(
             **base_meta.asdict(),
-            field=settings_cache["field"].getdata(),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            field={field.name: field.getdata()},
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             psf_type=settings_cache["psf_type"],
             used_pol=settings_cache["use_pol"],
@@ -695,14 +697,16 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
             ),
         )
 
+        field: Field = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         meta = HuygensPsfExecMetadata(
             **base_meta.asdict(),
-            field=settings_cache["field"].getdata(),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            field={field.name: field.getdata()},
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             psf_type=settings_cache["psf_type"],
             used_pol=settings_cache["use_pol"],

@@ -7,13 +7,16 @@ from copy import deepcopy
 import logging
 import os
 from pathlib import Path
+from typing import ClassVar, Iterator
 import warnings
 
+from ..component import Component, ComponentData
+from ..env import _TRACE_LOG_LEVEL
 from ..parameter.base import Parameter
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
 from ..utilities.com import raise_if_disconnected
-from ..utilities.misc import PrintableBase, timed_op
+from ..utilities.misc import PrintableBase, classproperty, timed_op
 
 logger = logging.getLogger(__name__)
 
@@ -21,12 +24,48 @@ logger = logging.getLogger(__name__)
 class OpticalSystem(abc.ABC, PrintableBase):
     """Abstract base class for optical systems."""
 
+    _reserved_comp_names: ClassVar[dict[str, str]] = ()
+
     def __init__(self, TheSystem):
         """Construct the system."""
         self.__TheSystem = TheSystem
+
+        self._comps: list[Component] = []
+
         self.__ncopies: int = 0
         self._making_copy: bool = False
+
         self.__closed: str = None
+
+    def __getitem__(self, key: str | int) -> Component:
+        """Access a component by its name or comment string."""
+        if isinstance(key, str):
+            if special := self._reserved_comp_names.get(key.casefold()):
+                return getattr(self, special)
+
+            try:
+                return next(c for c in self if c.name == key or c.comment == key)
+            except StopIteration:
+                raise KeyError()
+
+        try:
+            key = int(key)
+        except ValueError:
+            raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
+
+        return self._comps[self._check_index(key)]
+
+    def __iter__(self) -> Iterator[Component]:
+        """Get an iterator for the component list."""
+        return iter(self._comps)
+
+    def __reversed__(self):
+        """Get a reverse iterator for the component list."""
+        return reversed(self._comps)
+
+    def __len__(self) -> int:
+        """Get the number of components in the system."""
+        return len(self._comps)
 
     def __enter__(self):
         """Context-manager entry point, returns this instance."""
@@ -47,16 +86,30 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """Make a deep-copy of the optical system."""
         copy_sys = type(self)(self.TheSystem.CopySystem())
         copy_sys._making_copy = True
+
         self.__ncopies += 1
         copy_sys.name = f"{self.name} Copy {self.__ncopies}"
-        logger.info("Created optical system copy: %s", copy_sys.name)
-        memo[id(self)] = copy_sys
-        # TODO (sjr) Handle the copying of all aliases, including in the SystemData
-        #            objects. Could be quite tricky.
-        logger.warning(
-            "Copying of aliases has not yet been implemented. The copied system "
-            "will, currently, have no aliases defined."
+        logger.info("Created optical system copy: '%s'", copy_sys.name)
+
+        comp_aliases = tuple(comp.name if comp.has_alias else None for comp in self)
+        for comp, alias in zip(copy_sys, comp_aliases):
+            comp.name = alias
+
+        wave_aliases = tuple(
+            wave.name if wave.has_alias else None for wave in self.system_data.wavelengths
         )
+        for wave, alias in zip(copy_sys.system_data.wavelengths, wave_aliases):
+            wave.name = alias
+
+        if self.is_seq:
+            field_aliases = tuple(
+                fld.name if fld.has_alias else None for fld in self.system_data.fields
+            )
+            for field, alias in zip(copy_sys.system_data.fields, field_aliases):
+                field.name = alias
+
+        memo[id(self)] = copy_sys
+
         copy_sys._making_copy = False
         return copy_sys
 
@@ -75,7 +128,17 @@ class OpticalSystem(abc.ABC, PrintableBase):
         special = "(Primary) " if self.is_primary else ""
         stype = "Sequential" if self.is_seq else "Non-sequential"
         holds = "surfaces" if self.is_seq else "objects"
-        return f"{special}{stype} system '{self.name}', {len(self)} {holds}"
+        s = f"{special}{stype} system '{self.name}', {len(self)} {holds}" + "\n\n"
+        s += "\n\n".join(str(comp) for comp in self)
+        return s.strip()
+
+    def _ipython_key_completions_(self):
+        return tuple(c.name for c in self) + tuple(self._reserved_comp_names.keys())
+
+    @classproperty
+    def reserved_aliases(cls) -> tuple[str]:
+        """Reserved names for components, these cannot be used as custom aliases."""
+        return tuple(cls._reserved_comp_names.keys())
 
     @property
     @abc.abstractmethod
@@ -89,11 +152,10 @@ class OpticalSystem(abc.ABC, PrintableBase):
         return Path(self.TheSystem.SystemFile)
 
     @property
+    @abc.abstractmethod
     def is_seq(self):
         """Whether the system is in sequential mode."""
-        from .. import _SESSION
-
-        return self.TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential
+        pass
 
     @property
     def is_primary(self) -> bool:
@@ -199,6 +261,77 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """
         return self.__TheSystem
 
+    @abc.abstractmethod
+    def _check_index(self, index: int) -> int:
+        pass
+
+    def _clear_all_containers(self):
+        self._clear_container()
+        self.system_data.wavelengths._clear_container()
+        if self.is_seq:
+            self.system_data.fields._clear_container()
+
+    def _clear_container(self):
+        for comp in self._comps:
+            comp._invalidate()
+        self._comps.clear()
+        logger.trace("Cleared internal component list")
+
+    def _refresh_all_containers(self):
+        self._refresh_container()
+        self.system_data.wavelengths._refresh_container()
+        if self.is_seq:
+            self.system_data.fields._refresh_container()
+
+    def _refresh_container(self):
+        self._clear_container()
+
+    def _append_component(self, comp: Component, key: str = None):
+        from .. import _SESSION
+
+        self._comps.append(comp)
+        if not _SESSION.attempting_connection and logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Appended component (%s) to internal list (size: %d)", comp.description, len(self)
+            )
+        if key:
+            comp.name = key
+
+        return comp
+
+    def _insert_component(self, comp: Component, key: str = None):
+        index = self._check_index(comp.number)
+        for comp_ in self._comps[index:]:  # increment subsequent Row handles
+            comp_._reset_row_handle(off=1)
+        self._comps.insert(index, comp)
+        if logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Inserted component (%s) at index %d of internal list (size: %d)",
+                comp.description,
+                index,
+                len(self),
+            )
+        if key:
+            comp.name = key
+
+        return comp
+
+    def _remove_component(self, number: int, data: ComponentData):
+        index = self._check_index(number)
+        for comp in self._comps[(index + 1) :]:  # decrement subsequent Row handles
+            comp._reset_row_handle(off=-1)
+        self._comps[index]._invalidate()
+        del self._comps[index]
+        if logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Deleted component (%s) at index %d, from internal list (size: %d)",
+                data.description,
+                index,
+                len(self),
+            )
+
+        return data
+
     def close(self):
         """Close the system."""
         from .. import _SESSION
@@ -212,6 +345,63 @@ class OpticalSystem(abc.ABC, PrintableBase):
             del _SESSION.zos._systems[name]
         else:
             raise RuntimeError(f"Attempt to close system '{name}' failed.")
+
+    def find(self, predicate: Callable[[Component], bool]) -> Component | None:
+        """Find the first component for which the unary `predicate` returns true.
+
+        This is functionally equivalent to:
+
+        .. code:: python
+
+            opsys = zos.primary_system
+            comp = next((comp for comp in opsys if predicate(comp)), None)
+
+        Parameters
+        ----------
+        predicate : Callable[[Component], bool]
+            A unary predicate, taking a single :class:`.Component` instance and returning
+            a bool value.
+
+        Returns
+        -------
+        comp : :class:`.Component`
+            The component object, or ``None`` if `predicate` was false for all components.
+
+        Raises
+        ------
+        ex_t : TypeError
+            If the given `predicate` is not a callable object.
+        """
+        if not callable(predicate):
+            raise TypeError(
+                "The predicate must be a unary function taking Component and returning bool"
+            )
+
+        return next(filter(predicate, self), None)
+
+    def get(self, key: str | int | Callable[[Component], bool]) -> Component | None:
+        """Get a component by its alias, number, comment, or by a unary predicate.
+
+        This is an alternative to using the ``[]`` dict look-up, where (like a dict) this method
+        will return ``None`` if `key` is invalid rather than raising an exception.
+
+        Parameters
+        ----------
+        key : str | int | Callable[[Component], bool]
+            The alias name, component number, component comment, or a unary predicate. If the latter
+            is used, the function call will be equivalent to :meth:`.SeqSystem.find`.
+
+        Returns
+        -------
+        comp : :class:`.Component`
+            The component object, or ``None`` if `key` was invalid.
+        """
+        if callable(key):
+            return self.find(key)
+        try:
+            return self[key]
+        except:
+            return None
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
@@ -232,7 +422,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """
         return self.system_data.wavelengths.get(key)
 
-    def make_copy(self, name: str = None):
+    def make_copy(self, name: str = None) -> "OpticalSystem":
         """Create a deep-copy of the optical system.
 
         .. hint::
@@ -282,7 +472,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
         copy_sys = deepcopy(self)
         if name:
             copy_sys.name = name
-            logger.info("Optical system copy name updated to: %s", copy_sys.name)
+            logger.info("Optical system copy name updated to: '%s'", copy_sys.name)
 
         return copy_sys
 

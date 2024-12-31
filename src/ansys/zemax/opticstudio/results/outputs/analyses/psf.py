@@ -6,7 +6,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Quantity, Unit
-from ....component import BasicComponentInfo
+from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
@@ -20,8 +20,8 @@ from .generic import AnalysisOutput
 class BasePsfExecMetadata(BaseExecMetadata):
     """Base metadata for PSF analysis executions."""
 
-    field: FieldData
-    waves: tuple[WavelengthData]
+    field: dict[str, FieldData]
+    waves: dict[str, WavelengthData]
     psf_type: Literal["intensity", "phase", "real", "imag"]
     used_pol: bool
     normalized: bool
@@ -280,7 +280,7 @@ class BasePsfOutput(AnalysisOutput):
 class FftPsfExecMetadata(BasePsfExecMetadata):
     """FFT-PSF analysis execution metadata."""
 
-    surf_info: BasicComponentInfo
+    surf_info: BasicEditorRowInfo
 
     _name_formatter = {
         **BasePsfExecMetadata._name_formatter,

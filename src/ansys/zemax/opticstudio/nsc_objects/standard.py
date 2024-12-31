@@ -5,6 +5,7 @@ import math
 
 from .. import Quantity
 from ..enums import NscObjectType
+from ..parameter.base import _ParameterInfo
 from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ClearSDIAParameter, MechSDIAParameter
 from ..parameter.thickness import ThicknessParameter
@@ -76,25 +77,24 @@ class StandardSurfaceObject(NscObject):
 
     data_class_type = StandardSurfaceObjectData
 
-    def _init_params(self):
-        from .. import _SESSION
+    _api_data_name = "IObjectStandardSurface"
 
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.NCE.IObjectStandardSurface(self.TheNCERow.ObjectData)
-        self.__conic = ConicParameter(self, Data.ConicCell)
-        self.__radius = RadiusOfCurvParameter(self, Data.RadiusCell)
-        self.__curvature = CurvatureParameter(self, Data.RadiusCell)
-        # TODO (sjr) Make aperture parameter class and use here for min, max aper
+    _param_metadata = {
+        **NscObject._param_metadata,
+        "conic": _ParameterInfo(ConicParameter, "TheData.ChipZoneCell"),
+        "radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.RadiusCell"),
+        "curv": _ParameterInfo(CurvatureParameter, "TheData.RadiusCell"),
+        # TODO (sjr) Make parameters for min, max aperture cells
+    }
 
     @property
     def conic(self) -> ConicParameter:
         """Conic constant value."""
-        return self.__conic
+        return self._conic
 
     @conic.setter
     def conic(self, value: float | Quantity):
-        self.__conic.value = value
+        self._conic.value = value
 
     @property
     def curv(self) -> CurvatureParameter:
@@ -112,11 +112,11 @@ class StandardSurfaceObject(NscObject):
             In short, this parameter exists as a convenient way for you to work with
             curvatures instead of radius of curvatures if you so desire.
         """
-        return self.__curvature
+        return self._curv
 
     @curv.setter
     def curv(self, value: float | Quantity | str):
-        self.__curvature.value = value
+        self._curv.value = value
 
     @property
     def is_flat(self):
@@ -126,11 +126,11 @@ class StandardSurfaceObject(NscObject):
     @property
     def radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the surface."""
-        return self.__radius
+        return self._radius
 
     @radius.setter
     def radius(self, value: float | Quantity | str):
-        self.__radius.value = value
+        self._radius.value = value
 
     def flatten(self):
         """Flatten the surface, setting the :attr:`.StandardSurfaceObject.radius` to infinite."""
@@ -236,77 +236,76 @@ class StandardLensObject(NscObject):
 
     data_class_type = StandardLensObjectData
 
-    def _init_params(self):
-        from .. import _SESSION
+    _api_data_name = "IObjectStandardLens"
 
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.NCE.IObjectStandardLens(self.TheNCERow.ObjectData)
-        self.__front_conic = ConicParameter(self, Data.Conic1Cell)
-        self.__front_radius = RadiusOfCurvParameter(self, Data.Radius1Cell)
-        self.__front_curvature = CurvatureParameter(self, Data.Radius1Cell)
-        self.__front_clear_sdia = ClearSDIAParameter(self, Data.Clear1Cell)
-        self.__front_mech_sdia = MechSDIAParameter(self, Data.Edge1Cell)
-        self.__back_conic = ConicParameter(self, Data.Conic2Cell)
-        self.__back_radius = RadiusOfCurvParameter(self, Data.Radius2Cell)
-        self.__back_curvature = CurvatureParameter(self, Data.Radius2Cell)
-        self.__back_clear_sdia = ClearSDIAParameter(self, Data.Clear2Cell)
-        self.__back_mech_sdia = MechSDIAParameter(self, Data.Edge2Cell)
-        self.__thickness = ThicknessParameter(self, Data.ThicknessCell)
+    _param_metadata = {
+        **NscObject._param_metadata,
+        "front_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear1Cell"),
+        "front_conic": _ParameterInfo(ConicParameter, "TheData.Conic1Cell"),
+        "front_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge1Cell"),
+        "front_radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.Radius1Cell"),
+        "front_curv": _ParameterInfo(CurvatureParameter, "TheData.Radius1Cell"),
+        "back_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear2Cell"),
+        "back_conic": _ParameterInfo(ConicParameter, "TheData.Conic2Cell"),
+        "back_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge2Cell"),
+        "back_radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.Radius2Cell"),
+        "back_curv": _ParameterInfo(CurvatureParameter, "TheData.Radius2Cell"),
+        "thickness": _ParameterInfo(ThicknessParameter, "TheData.ThicknessCell"),
+    }
 
     @property
     def front_clear_sdia(self) -> ClearSDIAParameter:
         """Clear semi-diameter of the front surface."""
-        return self.__front_clear_sdia
+        return self._front_clear_sdia
 
     @front_clear_sdia.setter
     def front_clear_sdia(self, value: float | Quantity | str):
-        self.__front_clear_sdia.value = value
+        self._front_clear_sdia.value = value
 
     @property
     def back_clear_sdia(self) -> ClearSDIAParameter:
         """Clear semi-diameter of the back surface."""
-        return self.__back_clear_sdia
+        return self._back_clear_sdia
 
     @back_clear_sdia.setter
     def back_clear_sdia(self, value: float | Quantity | str):
-        self.__back_clear_sdia.value = value
+        self._back_clear_sdia.value = value
 
     @property
     def front_mech_sdia(self) -> MechSDIAParameter:
         """Mechanical semi-diameter of the front surface."""
-        return self.__front_mech_sdia
+        return self._front_mech_sdia
 
     @front_mech_sdia.setter
     def front_mech_sdia(self, value: float | Quantity | str):
-        self.__front_mech_sdia.value = value
+        self._front_mech_sdia.value = value
 
     @property
     def back_mech_sdia(self) -> MechSDIAParameter:
         """Mechanical semi-diameter of the back surface."""
-        return self.__back_mech_sdia
+        return self._back_mech_sdia
 
     @back_mech_sdia.setter
     def back_mech_sdia(self, value: float | Quantity | str):
-        self.__back_mech_sdia.value = value
+        self._back_mech_sdia.value = value
 
     @property
     def front_conic(self) -> ConicParameter:
         """Conic constant value for the front surface."""
-        return self.__front_conic
+        return self._front_conic
 
     @front_conic.setter
     def front_conic(self, value: float | Quantity):
-        self.__front_conic.value = value
+        self._front_conic.value = value
 
     @property
     def back_conic(self) -> ConicParameter:
         """Conic constant value for the back surface."""
-        return self.__back_conic
+        return self._back_conic
 
     @back_conic.setter
     def back_conic(self, value: float | Quantity):
-        self.__back_conic.value = value
+        self._back_conic.value = value
 
     @property
     def front_curv(self) -> CurvatureParameter:
@@ -324,11 +323,11 @@ class StandardLensObject(NscObject):
             In short, this parameter exists as a convenient way for you to work with
             curvatures instead of radius of curvatures if you so desire.
         """
-        return self.__front_curvature
+        return self._front_curv
 
     @front_curv.setter
     def front_curv(self, value: float | Quantity | str):
-        self.__front_curvature.value = value
+        self._front_curv.value = value
 
     @property
     def back_curv(self) -> CurvatureParameter:
@@ -346,11 +345,11 @@ class StandardLensObject(NscObject):
             In short, this parameter exists as a convenient way for you to work with
             curvatures instead of radius of curvatures if you so desire.
         """
-        return self.__back_curvature
+        return self._back_curv
 
     @back_curv.setter
     def back_curv(self, value: float | Quantity | str):
-        self.__back_curvature.value = value
+        self._back_curv.value = value
 
     @property
     def is_front_flat(self):
@@ -370,29 +369,29 @@ class StandardLensObject(NscObject):
     @property
     def front_radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the front surface."""
-        return self.__front_radius
+        return self._front_radius
 
     @front_radius.setter
     def front_radius(self, value: float | Quantity | str):
-        self.__front_radius.value = value
+        self._front_radius.value = value
 
     @property
     def back_radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the back surface."""
-        return self.__back_radius
+        return self._back_radius
 
     @back_radius.setter
     def back_radius(self, value: float | Quantity | str):
-        self.__back_radius.value = value
+        self._back_radius.value = value
 
     @property
     def thickness(self) -> ThicknessParameter:
         """Thickness of the surface."""
-        return self.__thickness
+        return self._thickness
 
     @thickness.setter
     def thickness(self, value: float | Quantity | str):
-        self.__thickness.value = value
+        self._thickness.value = value
 
     def flatten_front(self):
         """Flatten the front surface."""

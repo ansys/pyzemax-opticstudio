@@ -24,7 +24,10 @@ class AnalysisOutput(Output):
 
         self.__TheResults = TheResults
         self.__analysis_type = analysis_type
-        self.__base_descr = str(self.TheResults.MetaData.FeatureDescription)
+        if MetaData := self.TheResults.MetaData:
+            self.__base_descr = str(MetaData.FeatureDescription)
+        else:
+            self.__base_descr = ""
 
     @property
     def analysis_type(self) -> AnalysisType:

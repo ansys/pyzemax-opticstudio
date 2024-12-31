@@ -23,11 +23,9 @@ def test_verify_wavefront_map_default_settings(wide_angle_sys, caplog):
     with opsys.analyses.open_wavefront_map() as an:
         assert an.is_open
 
-        assert an.surf == opsys.image_surface
-        assert an.field.name == opsys.get_field(1).name
-        assert an.field.number == opsys.get_field(1).number
-        assert an.wave.name == opsys.primary_wavelength.name
-        assert an.wave.number == opsys.primary_wavelength.number
+        assert an.surf is opsys.image_surface
+        assert an.field is opsys.get_field(1)
+        assert an.wave is opsys.primary_wavelength
         assert an.sampling == "64x64"
         assert an.polarization is None
         assert not an.ref_to_primary

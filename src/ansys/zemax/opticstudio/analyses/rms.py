@@ -461,9 +461,10 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
             refer_to=settings_cache["refer_to"],
             includes_diff_lim=settings_cache["show_diff_lim"],
             used_pol=settings_cache["use_pol"],
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             orientation=settings_cache["orientation"],
         )
@@ -846,9 +847,10 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
             refer_to=settings_cache["refer_to"],
             includes_diff_lim=settings_cache["show_diff_lim"],
             used_pol=settings_cache["use_pol"],
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
         )
         return RmsWavelengthOutput(TheResults, meta, key=key, label=label)
@@ -1253,10 +1255,11 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
             refer_to=settings_cache["refer_to"],
             includes_diff_lim=settings_cache["show_diff_lim"],
             used_pol=settings_cache["use_pol"],
-            fields=tuple(fld.getdata() for fld in self.opsys.system_data.fields),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            fields={fld.name: fld.getdata() for fld in self.opsys.system_data.fields},
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             defocus_units=self.opsys.lens_units,
         )

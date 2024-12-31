@@ -33,7 +33,7 @@ with zmx.launch_zos() as zos:
     )
     # Set an alias / name for this surface. This can be used as a look-up key, and
     # will also automatically be used as a label in automated plotting routines.
-    opsys.alias_surface("Smallest Curv Surf", surf)
+    surf.name = "Smallest Curv Surf"
 
     # Open an RMS vs Field analysis...
     with opsys.analyses.open_rms_field() as an:

@@ -8,6 +8,7 @@ import numpy as np
 from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.asphere_coeff import AsphereCoeffParameter
+from ..parameter.base import _ParameterInfo
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
 
@@ -86,92 +87,107 @@ class EvenAsphere(Surface):
 
     data_class_type = EvenAsphereData
 
-    def _init_params(self):
-        from .. import _SESSION
+    _api_data_name = "ISurfaceEvenAspheric"
 
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceEvenAspheric(self.TheLDERow.SurfaceData)
-        self.__a1 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(2), 2)
-        self.__a2 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(4), 4)
-        self.__a3 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(6), 6)
-        self.__a4 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(8), 8)
-        self.__a5 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(10), 10)
-        self.__a6 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(12), 12)
-        self.__a7 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(14), 14)
-        self.__a8 = AsphereCoeffParameter(self, Data.NthEvenOrderTermCell(16), 16)
+    _param_metadata = {
+        **Surface._param_metadata,
+        "a1": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2
+        ),
+        "a2": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4
+        ),
+        "a3": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6
+        ),
+        "a4": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8
+        ),
+        "a5": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10
+        ),
+        "a6": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12
+        ),
+        "a7": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14
+        ),
+        "a8": _ParameterInfo(
+            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16
+        ),
+    }
 
     @property
     def a1(self) -> AsphereCoeffParameter:
         """First aspheric coefficient, for :math:`r^2` term."""
-        return self.__a1
+        return self._a1
 
     @a1.setter
     def a1(self, value: float | Quantity | str):
-        self.__a1.value = value
+        self._a1.value = value
 
     @property
     def a2(self) -> AsphereCoeffParameter:
         """Second aspheric coefficient, for :math:`r^4` term."""
-        return self.__a2
+        return self._a2
 
     @a2.setter
     def a2(self, value: float | Quantity | str):
-        self.__a2.value = value
+        self._a2.value = value
 
     @property
     def a3(self) -> AsphereCoeffParameter:
         """Third aspheric coefficient, for :math:`r^6` term."""
-        return self.__a3
+        return self._a3
 
     @a3.setter
     def a3(self, value: float | Quantity | str):
-        self.__a3.value = value
+        self._a3.value = value
 
     @property
     def a4(self) -> AsphereCoeffParameter:
         """Fourth aspheric coefficient, for :math:`r^8` term."""
-        return self.__a4
+        return self._a4
 
     @a4.setter
     def a4(self, value: float | Quantity | str):
-        self.__a4.value = value
+        self._a4.value = value
 
     @property
     def a5(self) -> AsphereCoeffParameter:
         """Fifth aspheric coefficient, for :math:`r^10` term."""
-        return self.__a5
+        return self._a5
 
     @a5.setter
     def a5(self, value: float | Quantity | str):
-        self.__a5.value = value
+        self._a5.value = value
 
     @property
     def a6(self) -> AsphereCoeffParameter:
         """Sixth aspheric coefficient, for :math:`r^12` term."""
-        return self.__a6
+        return self._a6
 
     @a6.setter
     def a6(self, value: float | Quantity | str):
-        self.__a6.value = value
+        self._a6.value = value
 
     @property
     def a7(self) -> AsphereCoeffParameter:
         """Seventh aspheric coefficient, for :math:`r^14` term."""
-        return self.__a7
+        return self._a7
 
     @a7.setter
     def a7(self, value: float | Quantity | str):
-        self.__a7.value = value
+        self._a7.value = value
 
     @property
     def a8(self) -> AsphereCoeffParameter:
         """Eighth aspheric coefficient, for :math:`r^16` term."""
-        return self.__a8
+        return self._a8
 
     @a8.setter
     def a8(self, value: float | Quantity | str):
-        self.__a8.value = value
+        self._a8.value = value
 
     @property
     def has_nonzero_terms(self) -> bool:
@@ -289,92 +305,91 @@ class OddAsphere(Surface):
 
     data_class_type = OddAsphereData
 
-    def _init_params(self):
-        from .. import _SESSION
+    _api_data_name = "ISurfaceOddAsphere"
 
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceOddAsphere(self.TheLDERow.SurfaceData)
-        self.__a1 = AsphereCoeffParameter(self, Data.NthOrderTermCell(1), 1)
-        self.__a2 = AsphereCoeffParameter(self, Data.NthOrderTermCell(2), 2)
-        self.__a3 = AsphereCoeffParameter(self, Data.NthOrderTermCell(3), 3)
-        self.__a4 = AsphereCoeffParameter(self, Data.NthOrderTermCell(4), 4)
-        self.__a5 = AsphereCoeffParameter(self, Data.NthOrderTermCell(5), 5)
-        self.__a6 = AsphereCoeffParameter(self, Data.NthOrderTermCell(6), 6)
-        self.__a7 = AsphereCoeffParameter(self, Data.NthOrderTermCell(7), 7)
-        self.__a8 = AsphereCoeffParameter(self, Data.NthOrderTermCell(8), 8)
+    _param_metadata = {
+        **Surface._param_metadata,
+        "a1": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 1, radial_order=1),
+        "a2": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 2, radial_order=2),
+        "a3": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 3, radial_order=3),
+        "a4": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 4, radial_order=4),
+        "a5": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 5, radial_order=5),
+        "a6": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 6, radial_order=6),
+        "a7": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 7, radial_order=7),
+        "a8": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 8, radial_order=8),
+    }
 
     @property
     def a1(self) -> AsphereCoeffParameter:
         """First aspheric coefficient, for :math:`r^1` term."""
-        return self.__a1
+        return self._a1
 
     @a1.setter
     def a1(self, value: float | Quantity | str):
-        self.__a1.value = value
+        self._a1.value = value
 
     @property
     def a2(self) -> AsphereCoeffParameter:
         """Second aspheric coefficient, for :math:`r^2` term."""
-        return self.__a2
+        return self._a2
 
     @a2.setter
     def a2(self, value: float | Quantity | str):
-        self.__a2.value = value
+        self._a2.value = value
 
     @property
     def a3(self) -> AsphereCoeffParameter:
         """Third aspheric coefficient, for :math:`r^3` term."""
-        return self.__a3
+        return self._a3
 
     @a3.setter
     def a3(self, value: float | Quantity | str):
-        self.__a3.value = value
+        self._a3.value = value
 
     @property
     def a4(self) -> AsphereCoeffParameter:
         """Fourth aspheric coefficient, for :math:`r^4` term."""
-        return self.__a4
+        return self._a4
 
     @a4.setter
     def a4(self, value: float | Quantity | str):
-        self.__a4.value = value
+        self._a4.value = value
 
     @property
     def a5(self) -> AsphereCoeffParameter:
         """Fifth aspheric coefficient, for :math:`r^5` term."""
-        return self.__a5
+        return self._a5
 
     @a5.setter
     def a5(self, value: float | Quantity | str):
-        self.__a5.value = value
+        self._a5.value = value
 
     @property
     def a6(self) -> AsphereCoeffParameter:
         """Sixth aspheric coefficient, for :math:`r^6` term."""
-        return self.__a6
+        return self._a6
 
     @a6.setter
     def a6(self, value: float | Quantity | str):
-        self.__a6.value = value
+        self._a6.value = value
 
     @property
     def a7(self) -> AsphereCoeffParameter:
         """Seventh aspheric coefficient, for :math:`r^7` term."""
-        return self.__a7
+        return self._a7
 
     @a7.setter
     def a7(self, value: float | Quantity | str):
-        self.__a7.value = value
+        self._a7.value = value
 
     @property
     def a8(self) -> AsphereCoeffParameter:
         """Eighth aspheric coefficient, for :math:`r^8` term."""
-        return self.__a8
+        return self._a8
 
     @a8.setter
     def a8(self, value: float | Quantity | str):
-        self.__a8.value = value
+        self._a8.value = value
 
     @property
     def has_nonzero_terms(self) -> bool:

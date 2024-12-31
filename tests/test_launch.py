@@ -115,7 +115,9 @@ def test_launch_and_immediate_load(caplog, sample):
 
     _check_disconnected(zos)
 
-    assert_max_log_level(caplog.records, logging.INFO)
+    # TODO (sjr) Change to just logging.INFO once detector object wrappers implemented, as
+    #            currently a warning will be logged for not-yet-wrapped types
+    assert_max_log_level(caplog.records, logging.INFO if mode == "seq" else logging.WARNING)
 
 
 def test_launch_twice_raises(caplog):

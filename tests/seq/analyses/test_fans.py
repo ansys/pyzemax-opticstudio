@@ -29,7 +29,7 @@ def test_verify_opd_fan_default_settings(wide_angle_sys, caplog):
     with opsys.analyses.open_opd_fan() as an:
         assert an.is_open
 
-        assert an.surf == opsys.image_surface
+        assert an.surf is opsys.image_surface
         assert an.field == "all"
         assert an.wave == "all"
         assert an.num_rays == 20
@@ -201,7 +201,7 @@ def test_verify_ray_fan_default_settings(wide_angle_sys, caplog):
     with opsys.analyses.open_ray_fan() as an:
         assert an.is_open
 
-        assert an.surf == opsys.image_surface
+        assert an.surf is opsys.image_surface
         assert an.field == "all"
         assert an.wave == "all"
         assert an.num_rays == 20

@@ -23,7 +23,7 @@ def test_verify_standard_spot_default_settings(wide_angle_sys, caplog):
     with opsys.analyses.open_standard_spot() as an:
         assert an.is_open
 
-        assert an.surf == opsys.image_surface
+        assert an.surf is opsys.image_surface
         assert an.field == "all"
         assert an.wave == "all"
         assert an.ray_density == 6
@@ -69,8 +69,8 @@ def test_exec_standard_spot_default_settings(wide_angle_sys, caplog):
         for wave in opsys.system_data.wavelengths:
             info = out[(field, wave)]
 
-            assert info.field.number == field.number
-            assert info.wavelength.number == wave.number
+            assert info.field == field.getdata()
+            assert info.wavelength == wave.getdata()
 
             if field.x.m == 0:
                 assert info.x_reference.m == 0

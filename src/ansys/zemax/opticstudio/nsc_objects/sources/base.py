@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numbers
 
 from ... import Quantity
+from ...parameter.base import _ParameterInfo
 from ...parameter.sources import NumRaysParameter, PowerParameter, WavenumberParameter
 from ...utilities.units import to_quantity
 from ..nscobj import NscObject, NscObjectData
@@ -60,22 +61,20 @@ class SourceObject(NscObject, abc.ABC):
 
     data_class_type = SourceObjectData
 
+    _api_data_name = "IObjectSources"
+
+    _param_metadata = {
+        **NscObject._param_metadata,
+        "num_analysis_rays": _ParameterInfo(
+            NumRaysParameter, "TheData.NumberOfAnalysisRaysCell", rays_type="analysis"
+        ),
+        "num_layout_rays": _ParameterInfo(
+            NumRaysParameter, "TheData.NumberOfLayoutRaysCell", rays_type="layout"
+        ),
+        "power": _ParameterInfo(PowerParameter, "TheData.PowerCell"),
+        "wave_number": _ParameterInfo(WavenumberParameter, "TheData.WaveNumberCell"),
+    }
     _disabled_params = ("material",)
-
-    def _init_params(self):
-        from ... import _SESSION
-
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.NCE.IObjectSources(self.TheNCERow.ObjectData)
-        self.__num_analysis_rays = NumRaysParameter(
-            self, Data.NumberOfAnalysisRaysCell, rays_type="analysis"
-        )
-        self.__num_layout_rays = NumRaysParameter(
-            self, Data.NumberOfLayoutRaysCell, rays_type="layout"
-        )
-        self.__power = PowerParameter(self, Data.PowerCell)
-        self.__wave_number = WavenumberParameter(self, Data.WaveNumberCell)
 
     def is_source(self):
         """Return true as this NSC object is of source type."""
@@ -84,35 +83,35 @@ class SourceObject(NscObject, abc.ABC):
     @property
     def num_analysis_rays(self) -> NumRaysParameter:
         """Number of analysis rays that the source will produce."""
-        return self.__num_analysis_rays
+        return self._num_analysis_rays
 
     @num_analysis_rays.setter
     def num_analysis_rays(self, value: int):
-        self.__num_analysis_rays.value = value
+        self._num_analysis_rays.value = value
 
     @property
     def num_layout_rays(self) -> NumRaysParameter:
         """Number of layout rays that the source will produce."""
-        return self.__num_layout_rays
+        return self._num_layout_rays
 
     @num_layout_rays.setter
     def num_layout_rays(self, value: int):
-        self.__num_layout_rays.value = value
+        self._num_layout_rays.value = value
 
     @property
     def power(self) -> PowerParameter:
         """Total power of the source."""
-        return self.__power
+        return self._power
 
     @power.setter
     def power(self, value: Quantity | float | str):
-        self.__power.value = value
+        self._power.value = value
 
     @property
     def wave_number(self) -> WavenumberParameter:
         """Number of the wave source will produce (or zero for randomized polychromatic)."""
-        return self.__wave_number
+        return self._wave_number
 
     @wave_number.setter
     def wave_number(self, value: int):
-        self.__wave_number.value = value
+        self._wave_number.value = value

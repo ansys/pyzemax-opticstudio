@@ -6,7 +6,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Unit
-from ....component import BasicComponentInfo
+from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
@@ -20,11 +20,11 @@ from .generic import AnalysisOutput
 class WavefrontMapExecMetadata(BaseExecMetadata):
     """Wavefront map analysis execution metadata."""
 
-    surf_info: BasicComponentInfo
-    field: FieldData
-    wave: WavelengthData
+    surf_info: BasicEditorRowInfo
+    field: dict[str, FieldData]
+    wave: dict[str, WavelengthData]
     polarization: Literal["ex", "ey", "ez"]
-    ref_wave: WavelengthData
+    ref_wave: dict[str, WavelengthData]
     used_exit_pupil: bool
     removed_tilt: bool
     subaper_xyr: np.ndarray[float]

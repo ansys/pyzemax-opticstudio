@@ -9,7 +9,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Quantity, Unit
-from ....component import BasicComponentInfo
+from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 class BaseFanExecMetadata(BaseExecMetadata):
     """Base metadata for Fan analysis executions."""
 
-    fields: tuple[FieldData]
-    waves: tuple[WavelengthData]
+    fields: dict[str, FieldData]
+    waves: dict[str, WavelengthData]
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -56,13 +56,13 @@ class BaseFanOutput(AnalysisOutput):
         dtypes = []
         for field in self.metadata.fields:
             for wave in self.metadata.waves:
-                dtypes.append((f"{field.name}_{wave.name}_tan", float))
-                dtypes.append((f"{field.name}_{wave.name}_sag", float))
+                dtypes.append((f"{field}_{wave}_tan", float))
+                dtypes.append((f"{field}_{wave}_sag", float))
         dtypes = np.dtype(dtypes)
 
         self._labels = []
         own_label = f" [{self.label}]" if self.label else ""
-        for wave in self.metadata.waves:
+        for wave in self.metadata.waves.values():
             self._labels.append(wave.description + own_label)
 
         assert len(self.TheResults.DataSeries) == 2 * num_fields
@@ -81,7 +81,7 @@ class BaseFanOutput(AnalysisOutput):
 
             ydata = np.array(Series.YData.Data)
             for i, wave in enumerate(self.metadata.waves):
-                self._y[f"{field.name}_{wave.name}_{plane}"][:] = ydata[:, i]
+                self._y[f"{field}_{wave}_{plane}"][:] = ydata[:, i]
 
             # For single wavelength mode all other data columns should be NaNs,
             # so do a sanity check for that here
@@ -90,12 +90,7 @@ class BaseFanOutput(AnalysisOutput):
 
     def __getitem__(
         self,
-        key: tuple[Field | FieldData | str, Wavelength | WavelengthData | str]
-        | Field
-        | FieldData
-        | Wavelength
-        | WavelengthData
-        | str,
+        key: tuple[Field | str, Wavelength | str] | Field | Wavelength | str,
     ):
         """Get fan data array(s) by field, wavelength, or name."""
         y = self.y
@@ -104,18 +99,18 @@ class BaseFanOutput(AnalysisOutput):
                 raise ValueError()
 
             maybe_field, maybe_wave = key
-            if isinstance(maybe_field, (Field, FieldData)):
+            if isinstance(maybe_field, Field):
                 field = maybe_field.name
             else:
                 field = maybe_field
-            if isinstance(maybe_wave, (Wavelength, WavelengthData)):
+            if isinstance(maybe_wave, Wavelength):
                 wave = maybe_wave.name
             else:
                 wave = maybe_wave
 
-            if field not in (fld.name for fld in self.metadata.fields):
+            if field not in self.metadata.fields:
                 raise KeyError()
-            if wave not in (wav.name for wav in self.metadata.waves):
+            if wave not in self.metadata.waves:
                 raise KeyError()
 
             if isinstance(y, Quantity):
@@ -128,7 +123,7 @@ class BaseFanOutput(AnalysisOutput):
 
         if isinstance(key, Field):
             field = key.name
-            if field not in (fld.name for fld in self.metadata.fields):
+            if field not in self.metadata.fields:
                 raise KeyError()
 
             dtypes = np.dtype(
@@ -145,7 +140,7 @@ class BaseFanOutput(AnalysisOutput):
 
         if isinstance(key, Wavelength):
             wave = key.name
-            if wave not in (wav.name for wav in self.metadata.waves):
+            if wave not in self.metadata.waves:
                 raise KeyError()
 
             dtypes = np.dtype(
@@ -208,7 +203,7 @@ class BaseFanOutput(AnalysisOutput):
         except KeyError | ValueError:
             return None
 
-    def has_field_data(self, field: Field | FieldData | str) -> bool:
+    def has_field_data(self, field: Field | str) -> bool:
         """Check whether the output holds aberration data for the specified field / field-name.
 
         Parameters
@@ -221,12 +216,12 @@ class BaseFanOutput(AnalysisOutput):
         flag : bool
             True if the output holds data for the given field, False otherwise.
         """
-        if isinstance(field, (Field, FieldData)):
+        if isinstance(field, Field):
             field = field.name
 
-        return any(fld.name == field for fld in self.metadata.fields)
+        return field in self.metadata.fields
 
-    def has_wave_data(self, wave: Wavelength | WavelengthData | str) -> bool:
+    def has_wave_data(self, wave: Wavelength | str) -> bool:
         """Check whether the output holds aberration data for the specified wavelength / wave-name.
 
         Parameters
@@ -239,10 +234,10 @@ class BaseFanOutput(AnalysisOutput):
         flag : bool
             True if the output holds data for the given wave, False otherwise.
         """
-        if isinstance(wave, (Wavelength, WavelengthData)):
+        if isinstance(wave, Wavelength):
             wave = wave.name
 
-        return any(wav.name == wave for wav in self.metadata.waves)
+        return wave in self.metadata.waves
 
     @requires_package("scipy", opt_group="sci-extra")
     def make_spline(self, key: tuple[Field | str, Wavelength | str] | str, **kwargs):
@@ -264,7 +259,7 @@ class BaseFanOutput(AnalysisOutput):
         """
         from scipy.interpolate import BSpline, make_interp_spline
 
-        if isinstance(key, (Field, FieldData, Wavelength, WavelengthData)):
+        if isinstance(key, (Field, Wavelength)):
             raise NotImplementedError(
                 f"Constructing splines for structured data arrays not yet supported. Call "
                 "this method in a loop over the fields, wavelengths instead if needed."
@@ -321,8 +316,8 @@ class BaseFanOutput(AnalysisOutput):
         from matplotlib.lines import Line2D
         from matplotlib.pyplot import Axes
 
-        field_names = tuple(fld.name for fld in self.metadata.fields)
-        wave_names = tuple(wav.name for wav in self.metadata.waves)
+        field_names = tuple(self.metadata.fields.keys())
+        wave_names = tuple(self.metadata.waves.keys())
 
         N = len(field_names)
         cols = math.ceil(math.sqrt(N))
@@ -355,7 +350,7 @@ class BaseFanOutput(AnalysisOutput):
                     ax_s = ax2
                 ax_s.plot(self._x, self._y[f"{field_name}_{wave_name}_sag"], color=color, ls="--")
 
-            ax.set_title(self.metadata.fields[idx].description)
+            ax.set_title(self.metadata.fields[field_name].description)
 
             ax.grid(which="both", axis="both", alpha=grid_alpha)
             ax.autoscale(enable=True, tight=tight_autoscale)
@@ -389,7 +384,7 @@ class BaseFanOutput(AnalysisOutput):
 class OpdFanExecMetadata(BaseFanExecMetadata):
     """OPD Fan analysis execution metadata."""
 
-    surf_info: BasicComponentInfo
+    surf_info: BasicEditorRowInfo
 
     _name_formatter = {
         **BaseFanExecMetadata._name_formatter,
@@ -482,7 +477,7 @@ class PupilAbberationFanOutput(BaseFanOutput):
 class RayFanExecMetadata(BaseFanExecMetadata):
     """Ray Aberration Fan analysis execution metadata."""
 
-    surf_info: BasicComponentInfo
+    surf_info: BasicEditorRowInfo
     tangential: Literal["x", "y"]
     sagittal: Literal["x", "y"]
 

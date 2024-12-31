@@ -194,13 +194,15 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
 
         meta = OpdFanExecMetadata(
             **base_meta.asdict(),
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             surf_info=surf.get_basic_info(),
         )
@@ -431,13 +433,15 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
 
         meta = PupilAberrFanExecMetadata(
             **base_meta.asdict(),
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
         )
         return PupilAbberationFanOutput(TheResults, meta, key=key, label=label)
@@ -736,13 +740,15 @@ class RayFanAnalysis(BaseFanAnalysis):
 
         meta = RayFanExecMetadata(
             **base_meta.asdict(),
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             surf_info=surf.get_basic_info(),
             tangential=settings_cache["tangential"],

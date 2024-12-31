@@ -8,6 +8,7 @@ import numpy as np
 
 from .. import Quantity
 from ..enums import SurfaceType
+from ..parameter.base import _ParameterInfo
 from ..parameter.coord import DecenterParameter, TiltParameter
 from ..utilities.strings import quoted
 from ..utilities.units import lens_quantity, to_quantity
@@ -76,6 +77,16 @@ class CoordinateBreak(Surface):
 
     data_class_type = CoordinateBreakData
 
+    _api_data_name = "ISurfaceCoordinateBreak"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "xdec": _ParameterInfo(DecenterParameter, "TheData.Decenter_X_Cell", axis="x"),
+        "ydec": _ParameterInfo(DecenterParameter, "TheData.Decenter_Y_Cell", axis="y"),
+        "xtilt": _ParameterInfo(TiltParameter, "TheData.TiltAbout_X_Cell", axis="x"),
+        "ytilt": _ParameterInfo(TiltParameter, "TheData.TiltAbout_Y_Cell", axis="y"),
+        "ztilt": _ParameterInfo(TiltParameter, "TheData.TiltAbout_Z_Cell", axis="z"),
+    }
     _disabled_params = (
         "chip_zone",
         "clear_sdia",
@@ -87,25 +98,10 @@ class CoordinateBreak(Surface):
         "tce",
     )
 
-    def _init_params(self):
-        from .. import _SESSION
-
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceCoordinateBreak(self.TheLDERow.SurfaceData)
-        self.__xdec = DecenterParameter(self, Data.Decenter_X_Cell, "x")
-        self.__ydec = DecenterParameter(self, Data.Decenter_Y_Cell, "y")
-        self.__xtilt = TiltParameter(self, Data.TiltAbout_X_Cell, "x")
-        self.__ytilt = TiltParameter(self, Data.TiltAbout_Y_Cell, "y")
-        self.__ztilt = TiltParameter(self, Data.TiltAbout_Z_Cell, "z")
-
     @property
     def order(self) -> Literal["decenter_tilt", "tilt_decenter"]:
         """Order of transformation."""
-        from .. import _SESSION
-
-        Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceCoordinateBreak(self.TheLDERow.SurfaceData)
-        order = int(Data.Order)
+        order = int(self.TheData.Order)
         match order:
             case 0:
                 return "decenter_tilt"
@@ -114,14 +110,11 @@ class CoordinateBreak(Surface):
 
     @order.setter
     def order(self, value: Literal["decenter_tilt", "tilt_decenter"]):
-        from .. import _SESSION
-
-        Data = _SESSION.zos.ZOSAPI.Editors.LDE.ISurfaceCoordinateBreak(self.TheLDERow.SurfaceData)
         match value:
             case "decenter_tilt":
-                Data.Order = 0
+                self.TheData.Order = 0
             case "tilt_decenter":
-                Data.Order = 1
+                self.TheData.Order = 1
             case _:
                 raise ValueError(
                     f"Expected order to be either 'decenter_tilt' or 'tilt_decenter', but got {value}"
@@ -130,47 +123,47 @@ class CoordinateBreak(Surface):
     @property
     def xdec(self) -> DecenterParameter:
         """Decenter in x-direction."""
-        return self.__xdec
+        return self._xdec
 
     @xdec.setter
     def xdec(self, value: float | Quantity | str):
-        self.__xdec.value = value
+        self._xdec.value = value
 
     @property
     def ydec(self) -> DecenterParameter:
         """Decenter in y-direction."""
-        return self.__ydec
+        return self._ydec
 
     @ydec.setter
     def ydec(self, value: float | Quantity | str):
-        self.__ydec.value = value
+        self._ydec.value = value
 
     @property
     def xtilt(self) -> TiltParameter:
         """Tilt angle about the x-axis."""
-        return self.__xtilt
+        return self._xtilt
 
     @xtilt.setter
     def xtilt(self, value: float | Quantity | str):
-        self.__xtilt.value = value
+        self._xtilt.value = value
 
     @property
     def ytilt(self) -> TiltParameter:
         """Tilt angle about the y-axis."""
-        return self.__ytilt
+        return self._ytilt
 
     @ytilt.setter
     def ytilt(self, value: float | Quantity | str):
-        self.__ytilt.value = value
+        self._ytilt.value = value
 
     @property
     def ztilt(self) -> TiltParameter:
         """Tilt angle about the z-axis."""
-        return self.__ztilt
+        return self._ztilt
 
     @ztilt.setter
     def ztilt(self, value: float | Quantity | str):
-        self.__ztilt.value = value
+        self._ztilt.value = value
 
     def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
         """Sag of the coordinate break, will always return zero(es).

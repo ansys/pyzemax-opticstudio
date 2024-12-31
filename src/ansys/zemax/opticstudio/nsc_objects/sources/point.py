@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from ... import Quantity
 from ...enums import NscObjectType
+from ...parameter.base import _ParameterInfo
 from ...parameter.sources import ConeAngleParameter
 from ...utilities.units import to_quantity
 from .base import SourceObject, SourceObjectData
@@ -54,19 +55,18 @@ class SourcePointObject(SourceObject, abc.ABC):
 
     data_class_type = SourcePointObjectData
 
-    def _init_params(self):
-        from ... import _SESSION
+    _api_data_name = "IObjectSourcePoint"
 
-        super()._init_params()
-
-        Data = _SESSION.zos.ZOSAPI.Editors.NCE.IObjectSourcePoint(self.TheNCERow.ObjectData)
-        self.__cone_angle = ConeAngleParameter(self, Data.ConeAngleCell)
+    _param_metadata = {
+        **SourceObject._param_metadata,
+        "cone_angle": _ParameterInfo(ConeAngleParameter, "TheData.ConeAngleCell"),
+    }
 
     @property
     def cone_angle(self) -> ConeAngleParameter:
         """The cone angle value."""
-        return self.__cone_angle
+        return self._cone_angle
 
     @cone_angle.setter
     def cone_angle(self, value: Quantity | float | str):
-        self.__cone_angle.value = value
+        self._cone_angle.value = value

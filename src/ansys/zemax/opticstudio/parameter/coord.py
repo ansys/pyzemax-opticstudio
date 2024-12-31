@@ -13,16 +13,16 @@ class DecenterParameter(LensQuantityParameter):
 
     _name = "Dec"
 
-    def __init__(self, surf, TheCell, direction: Literal["x", "y"], enabled: bool = True):
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, TheCell, enabled=enabled)
-        self.__direction = direction
-        self._name_suffix = f"-{self.direction}"
+        super().__init__(*args, **kwargs)
+        self.__axis = axis
+        self._name_suffix = f"-{self.axis}"
 
     @property
-    def direction(self) -> Literal["x", "y"]:
+    def axis(self) -> Literal["x", "y"]:
         """The direction, either 'x' or 'y', of the decenter."""
-        return self.__direction
+        return self.__axis
 
 
 class PositionParameter(LensQuantityParameter):
@@ -30,9 +30,9 @@ class PositionParameter(LensQuantityParameter):
 
     _name = ""
 
-    def __init__(self, owner, TheCell, axis: Literal["x", "y", "z"], enabled: bool = True):
+    def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(owner, TheCell, enabled=enabled)
+        super().__init__(*args, **kwargs)
         self.__axis = axis
         self._name_suffix = f"{self.axis}"
 
@@ -48,16 +48,16 @@ class TiltParameter(NumericParameter):
 
     _name = "Tilt"
 
-    def __init__(self, surf, TheCell, direction: Literal["x", "y", "z"], enabled: bool = True):
+    def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, TheCell, enabled=enabled)
-        self.__direction = direction
-        self._name_suffix = f"-{self.direction}"
+        super().__init__(*args, **kwargs)
+        self.__axis = axis
+        self._name_suffix = f"-{self.axis}"
 
     @property
-    def direction(self) -> Literal["x", "y", "z"]:
+    def axis(self) -> Literal["x", "y", "z"]:
         """The axis about which the tilt applies, one of 'x', 'y', or 'z'."""
-        return self.__direction
+        return self.__axis
 
     @property
     def value(self) -> Quantity:

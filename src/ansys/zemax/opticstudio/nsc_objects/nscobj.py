@@ -8,10 +8,10 @@ import warnings
 from .. import Quantity
 from ..component import Component, ComponentData
 from ..enums import NscObjectType
+from ..parameter.base import _ParameterInfo
 from ..parameter.coord import PositionParameter, TiltParameter
 from ..parameter.material import MaterialParameter
 from ..utilities.misc import classproperty
-from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
 
 logger = logging.getLogger(__name__)
@@ -78,42 +78,31 @@ class NscObject(Component, abc.ABC):
     """Abstract base type for a non-sequential mode object."""
 
     data_class_type = NscObjectData
+
     _type_name = "NSC Object"
-    _attr_name = "Object"
 
-    def _init_params(self):
-        dp = self._disabled_params
+    _api_editor_name = "NCE"
+    _api_row_getter = "NCE.GetObjectAt"
 
-        self.__material = MaterialParameter(
-            self, self.TheNCERow.MaterialCell, enabled="material" not in dp
-        )
-        self.__x = PositionParameter(
-            self, self.TheNCERow.XPositionCell, axis="x", enabled="x" not in dp
-        )
-        self.__y = PositionParameter(
-            self, self.TheNCERow.YPositionCell, axis="y", enabled="y" not in dp
-        )
-        self.__z = PositionParameter(
-            self, self.TheNCERow.ZPositionCell, axis="z", enabled="z" not in dp
-        )
-        self.__tx = TiltParameter(
-            self, self.TheNCERow.TiltAboutXCell, direction="x", enabled="tx" not in dp
-        )
-        self.__ty = TiltParameter(
-            self, self.TheNCERow.TiltAboutYCell, direction="y", enabled="ty" not in dp
-        )
-        self.__tz = TiltParameter(
-            self, self.TheNCERow.TiltAboutZCell, direction="z", enabled="tz" not in dp
-        )
+    _param_metadata = {
+        **Component._param_metadata,
+        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
+        "x": _ParameterInfo(PositionParameter, "XPositionCell", axis="x"),
+        "y": _ParameterInfo(PositionParameter, "YPositionCell", axis="y"),
+        "z": _ParameterInfo(PositionParameter, "ZPositionCell", axis="z"),
+        "tx": _ParameterInfo(TiltParameter, "TiltAboutXCell", axis="x"),
+        "ty": _ParameterInfo(TiltParameter, "TiltAboutYCell", axis="y"),
+        "tz": _ParameterInfo(TiltParameter, "TiltAboutZCell", axis="z"),
+    }
 
-    def __str__(self):
-        """Make a string representation of the NSC object."""
-        comment = ""
-        if self.comment:
-            comment = f' ("{self.comment}")'
+    @classproperty
+    def _attr_name(cls):
+        return "Object"
 
-        data = self.getdata()
-        return f"Object {self.number}{comment}: {data.obj_type.name}\n" + indent(data)
+    @property
+    def data_type(self) -> NscObjectType:
+        """The :class:`.NscObjectType` literal corresponding to this NSC object."""
+        return NscObjectType(int(self.TheNCERow.Type))
 
     @property
     def has_material(self):
@@ -133,70 +122,70 @@ class NscObject(Component, abc.ABC):
     @property
     def material(self) -> MaterialParameter:
         """Material applied to the object."""
-        return self.__material
+        return self._material
 
     @material.setter
     def material(self, value: str):
-        self.__material.value = value
+        self._material.value = value
 
     @property
     def obj_type(self) -> NscObjectType:
         """The :class:`.NscObjectType` literal corresponding to this NSC object."""
-        return NscObjectType(int(self.TheNCERow.Type))
+        return self.data_type
 
     @property
     def x(self) -> PositionParameter:
         """Position along the x-axis."""
-        return self.__x
+        return self._x
 
     @x.setter
     def x(self, value: float | Quantity | str):
-        self.__x.value = value
+        self._x.value = value
 
     @property
     def y(self) -> PositionParameter:
         """Position along the y-axis."""
-        return self.__y
+        return self._y
 
     @y.setter
     def y(self, value: float | Quantity | str):
-        self.__y.value = value
+        self._y.value = value
 
     @property
     def z(self) -> PositionParameter:
         """Position along the z-axis."""
-        return self.__z
+        return self._z
 
     @z.setter
     def z(self, value: float | Quantity | str):
-        self.__z.value = value
+        self._z.value = value
 
     @property
     def tx(self) -> TiltParameter:
         """Tilt angle about the x-axis."""
-        return self.__tx
+        return self._tx
 
     @tx.setter
     def tx(self, value: float | Quantity | str):
-        self.__tx.value = value
+        self._tx.value = value
 
     @property
     def ty(self) -> TiltParameter:
         """Tilt angle about the y-axis."""
-        return self.__ty
+        return self._ty
 
     @ty.setter
     def ty(self, value: float | Quantity | str):
-        self.__ty.value = value
+        self._ty.value = value
 
     @property
     def tz(self) -> TiltParameter:
         """Tilt angle about the z-axis."""
-        return self.__tz
+        return self._tz
 
     @tz.setter
     def tz(self, value: float | Quantity | str):
-        self.__tz.value = value
+        self._tz.value = value
 
     @property
     def TheNCERow(self):

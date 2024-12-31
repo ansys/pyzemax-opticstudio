@@ -11,6 +11,7 @@ import numpy as np
 from .. import Quantity
 from ..component import Component, ComponentData
 from ..enums import SurfaceType
+from ..parameter.base import _ParameterInfo
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
 from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvParameter
@@ -107,89 +108,78 @@ class Surface(Component, abc.ABC):
     """Abstract base type for a sequential mode surface."""
 
     data_class_type = SurfaceData
+
     _type_name = "Surface"
-    _attr_name = "Surface"
 
-    def _init_params(self):
-        dp = self._disabled_params
+    _api_editor_name = "LDE"
+    _api_row_getter = "LDE.GetSurfaceAt"
 
-        Row = self.TheLDERow
-        self.__chip_zone = ChipZoneParameter(self, Row.ChipZoneCell, enabled="chip_zone" not in dp)
-        self.__clear_sdia = ClearSDIAParameter(
-            self, Row.SemiDiameterCell, enabled="clear_sdia" not in dp
-        )
-        self.__coating = CoatingParameter(self, enabled="coating" not in dp)
-        self.__conic = ConicParameter(self, Row.ConicCell, enabled="conic" not in dp)
-        self.__material = MaterialParameter(self, Row.MaterialCell, enabled="material" not in dp)
-        self.__mech_sdia = MechSDIAParameter(
-            self, Row.MechanicalSemiDiameterCell, enabled="mech_sdia" not in dp
-        )
-        self.__radius = RadiusOfCurvParameter(self, Row.RadiusCell, enabled="radius" not in dp)
-        self.__curvature = CurvatureParameter(self, Row.RadiusCell, enabled=self.radius.is_enabled)
-        self.__tce = TCEParameter(self, Row.TCECell, enabled="tce" not in dp)
-        self.__thickness = ThicknessParameter(
-            self, Row.ThicknessCell, enabled="thickness" not in dp
-        )
+    _param_metadata = {
+        **Component._param_metadata,
+        "chip_zone": _ParameterInfo(ChipZoneParameter, "ChipZoneCell"),
+        "clear_sdia": _ParameterInfo(ClearSDIAParameter, "SemiDiameterCell"),
+        "coating": _ParameterInfo(CoatingParameter, "CoatingCell"),
+        "conic": _ParameterInfo(ConicParameter, "ConicCell"),
+        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
+        "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
+        "radius": _ParameterInfo(RadiusOfCurvParameter, "RadiusCell"),
+        "curv": _ParameterInfo(CurvatureParameter, "RadiusCell"),
+        "tce": _ParameterInfo(TCEParameter, "TCECell"),
+        "thickness": _ParameterInfo(ThicknessParameter, "ThicknessCell"),
+    }
 
     # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
     #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)
 
     def __str__(self):
         """Make a string representation of the surface, containing associated surface data."""
-        special = ""
-        if self.is_object:
-            special = ", OBJECT"
-        elif self.is_stop:
-            special = ", STOP"
-        elif self.is_image:
-            special = ", IMAGE"
-        comment = ""
-        if self.comment:
-            comment = f' ("{self.comment}")'
+        return super().__str__() + "\n\n" + indent(f"Global Position : {self.global_coords:~P}")
 
-        data = self.getdata()
-        return (
-            f"Surface {self.number}{special}{comment}: {data.surf_type.name}\n"
-            + indent(data)
-            + "\n\n"
-            + indent(f"Global Position : {self.global_coords:~P}")
-        )
+    @property
+    def _special_str(self):
+        if self.is_object:
+            return " (OBJECT)"
+        if self.is_image:
+            return " (IMAGE)"
+        if self.is_stop:
+            return " (STOP)"
+        return super()._special_str
 
     @property
     def chip_zone(self) -> ChipZoneParameter:
         """Chip zone value."""
-        return self.__chip_zone
+        return self._chip_zone
 
     @chip_zone.setter
     def chip_zone(self, value: float | Quantity | str):
-        self.__chip_zone.value = value
+        self._chip_zone.value = value
 
     @property
     def clear_sdia(self) -> ClearSDIAParameter:
         """Clear semi-diameter of the surface."""
-        return self.__clear_sdia
+        return self._clear_sdia
 
     @clear_sdia.setter
     def clear_sdia(self, value: float | Quantity | str):
-        self.__clear_sdia.value = value
+        self._clear_sdia.value = value
 
     @property
     def coating(self) -> CoatingParameter:
         """Coating applied to the surface."""
-        return self.__coating
+        return self._coating
 
     @coating.setter
     def coating(self, value: str):
-        self.__coating.value = value
+        self._coating.value = value
 
     @property
     def conic(self) -> ConicParameter:
         """Conic constant value."""
-        return self.__conic
+        return self._conic
 
     @conic.setter
     def conic(self, value: float | Quantity):
-        self.__conic.value = value
+        self._conic.value = value
 
     @property
     def curv(self) -> CurvatureParameter:
@@ -207,11 +197,16 @@ class Surface(Component, abc.ABC):
             In short, this parameter exists as a convenient way for you to work with
             curvatures instead of radius of curvatures if you so desire.
         """
-        return self.__curvature
+        return self._curv
 
     @curv.setter
     def curv(self, value: float | Quantity | str):
-        self.__curvature.value = value
+        self._curv.value = value
+
+    @property
+    def data_type(self) -> SurfaceType:
+        """The :class:`.SurfaceType` literal corresponding to this surface."""
+        return SurfaceType(int(self.TheLDERow.Type))
 
     @property
     def global_coords(self) -> Quantity:
@@ -268,70 +263,54 @@ class Surface(Component, abc.ABC):
         return bool(self.TheLDERow.IsStop)
 
     @property
-    def label(self) -> str:
-        """Label descriptor for the surface.
-
-        This will be the :attr:`.Surface.name`, with any special name (such as "IMAGE" if this
-        is the image surface) appended to it.
-        """
-        special = ""
-        if self.is_object:
-            special = " (OBJECT)"
-        elif self.is_stop:
-            special = " (STOP)"
-        elif self.is_image:
-            special = " (IMAGE)"
-        return super().label + special
-
-    @property
     def material(self) -> MaterialParameter:
         """Material applied to the surface."""
-        return self.__material
+        return self._material
 
     @material.setter
     def material(self, value: str):
-        self.__material.value = value
+        self._material.value = value
 
     @property
     def mech_sdia(self) -> MechSDIAParameter:
         """Mechanical semi-diameter of the surface."""
-        return self.__mech_sdia
+        return self._mech_sdia
 
     @mech_sdia.setter
     def mech_sdia(self, value: float | Quantity | str):
-        self.__mech_sdia.value = value
+        self._mech_sdia.value = value
 
     @property
     def radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the surface."""
-        return self.__radius
+        return self._radius
 
     @radius.setter
     def radius(self, value: float | Quantity | str):
-        self.__radius.value = value
+        self._radius.value = value
 
     @property
     def surf_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
-        return SurfaceType(int(self.TheLDERow.Type))
+        return self.data_type
 
     @property
     def tce(self) -> TCEParameter:
         """TCE value."""
-        return self.__tce
+        return self._tce
 
     @tce.setter
     def tce(self, value: float):
-        self.__tce.value = value
+        self._tce.value = value
 
     @property
     def thickness(self) -> ThicknessParameter:
         """Thickness of the surface."""
-        return self.__thickness
+        return self._thickness
 
     @thickness.setter
     def thickness(self, value: float | Quantity | str):
-        self.__thickness.value = value
+        self._thickness.value = value
 
     @property
     def TheLDERow(self):

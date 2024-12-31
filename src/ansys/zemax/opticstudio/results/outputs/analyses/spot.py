@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .... import Quantity, Unit
-from ....component import BasicComponentInfo
+from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
@@ -17,9 +17,9 @@ from .generic import AnalysisOutput
 class StandardSpotExecMetadata(BaseExecMetadata):
     """Standard spot analysis execution metadata."""
 
-    surf_info: BasicComponentInfo
-    fields: tuple[FieldData]
-    waves: tuple[WavelengthData]
+    surf_info: BasicEditorRowInfo
+    fields: dict[str, FieldData]
+    waves: dict[str, WavelengthData]
     refer_to: Literal["chief", "centroid", "middle", "vertex"]
     used_dir_cosines: bool
     used_pol: bool
@@ -44,12 +44,23 @@ class StandardSpotExecMetadata(BaseExecMetadata):
 class SpotResultInfo(PrintableBase):
     """Information about spot analysis results."""
 
-    def __init__(self, output: "StandardSpotOutput", field: FieldData, wave: WavelengthData):
+    def __init__(
+        self,
+        output: "StandardSpotOutput",
+        field_number: int,
+        field_name: str,
+        field: FieldData,
+        wave_number: int,
+        wave_name: str,
+        wave: WavelengthData,
+    ):
         """Construct the info."""
         self.__field = field
+        self.__field_name = field_name
         self.__wave = wave
+        self.__wave_name = wave_name
 
-        fnum, wnum = self.field.number, self.wavelength.number
+        fnum, wnum = field_number, wave_number
 
         self.__geo_spot_size = Quantity(
             output.TheSpotData.GetGeoSpotSizeFor(fnum, wnum),
@@ -71,7 +82,7 @@ class SpotResultInfo(PrintableBase):
 
     def __str__(self) -> str:
         """Make a string representation of the spot data."""
-        return f"""Spot Info for Field '{self.field.name}', Wave '{self.wavelength.name}':
+        return f"""Spot Info for Field '{self.__field_name}', Wave '{self.__wave_name}':
     GEO Spot Radius : {self.__geo_spot_size:~P}
     RMS Spot Radius : {self.__rms_spot_size:~P}
     Reference X     : {self.__x_ref:~P}
@@ -116,9 +127,11 @@ class StandardSpotOutput(AnalysisOutput):
         super().__init__(TheResults, AnalysisType.StandardSpot, metadata, *args, **kwargs)
 
         self.__spot_info: dict[tuple[str, str], SpotResultInfo] = {}
-        for field in self.metadata.fields:
-            for wave in self.metadata.waves:
-                self.__spot_info[(field.name, wave.name)] = SpotResultInfo(self, field, wave)
+        for nf, (field, fdata) in enumerate(self.metadata.fields.items()):
+            for nw, (wave, wdata) in enumerate(self.metadata.waves.items()):
+                self.__spot_info[(field, wave)] = SpotResultInfo(
+                    self, nf + 1, field, fdata, nw + 1, wave, wdata
+                )
 
     @property
     def metadata(self) -> StandardSpotExecMetadata:
@@ -129,38 +142,30 @@ class StandardSpotOutput(AnalysisOutput):
         """Make a string representation of the spot result data."""
         return super().__str__() + "\n\n".join((str(info) for info in self.__spot_info.values()))
 
-    def __getitem__(
-        self,
-        key: tuple[Field | FieldData, Wavelength | WavelengthData]
-        | tuple[str, str]
-        | Field
-        | FieldData
-        | Wavelength
-        | WavelengthData,
-    ):
+    def __getitem__(self, key: tuple[Field, Wavelength] | tuple[str, str] | Field | Wavelength):
         """Get spot result info by field and / or wavelength."""
         if is_iterable(key):
             if len(key) != 2:
                 raise ValueError()
 
             maybe_field, maybe_wave = key
-            if not isinstance(maybe_field, (Field, FieldData, str)):
+            if not isinstance(maybe_field, (Field, str)):
                 raise TypeError()
-            if not isinstance(maybe_wave, (Wavelength, WavelengthData, str)):
+            if not isinstance(maybe_wave, (Wavelength, str)):
                 raise TypeError()
 
-            if isinstance(maybe_field, (Field, FieldData)):
+            if isinstance(maybe_field, Field):
                 field = maybe_field.name
             else:
                 field = maybe_field
-            if isinstance(maybe_wave, (Wavelength, WavelengthData)):
+            if isinstance(maybe_wave, Wavelength):
                 wave = maybe_wave.name
             else:
                 wave = maybe_wave
 
             return self.__spot_info[(field, wave)]
 
-        if isinstance(key, (Field, FieldData, Wavelength, WavelengthData)):
+        if isinstance(key, (Field, Wavelength)):
             key = key.name
             return tuple(info for k, info in self.__spot_info.items() if key in k)
 

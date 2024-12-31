@@ -123,7 +123,7 @@ class BaseRmsOutput(AnalysisOutput):
 class BaseRmsWithFieldKeyExecMetadata(BaseRmsExecMetadata):
     """Base execution metadata for RMS analyses with series by fields."""
 
-    fields: tuple[FieldData]
+    fields: dict[str, FieldData]
 
     _exclude_from_title = (
         *BaseRmsExecMetadata._exclude_from_title,
@@ -149,9 +149,9 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         dtypes = []
         self._labels = []
         own_label = f" [{self.label}]" if self.label else ""
-        for field in self.metadata.fields:
-            dtypes.append((field.name, float))
-            self._labels.append(field.description + own_label)
+        for field, fdata in self.metadata.fields.items():
+            dtypes.append((field, float))
+            self._labels.append(fdata.description + own_label)
         if has_diff_lim:
             dtypes.append(("diff_lim", float))
             self._labels.append("Diff. Lim." + own_label)
@@ -166,14 +166,14 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         for i, field_name in enumerate(dtypes.names):
             self._y[field_name][:] = ydata[:, i]
 
-    def __getitem__(self, key: Field | FieldData | str):
+    def __getitem__(self, key: Field | str):
         """Get RMS data array by field object or identifying name."""
-        if not isinstance(key, (Field, FieldData, str)):
+        if not isinstance(key, (Field, str)):
             raise TypeError("Expected key to be a Field object or a string.")
 
         y = self.y
 
-        if isinstance(key, (Field, FieldData)):
+        if isinstance(key, Field):
             return y[key.name]
 
         if key in y.dtype.names:
@@ -204,7 +204,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         """The RMS data values as a structured :class:`numpy.ndarray`."""
         return Quantity(self._y.copy(), self.units_y)
 
-    def get(self, key: Field | FieldData | str):
+    def get(self, key: Field | str):
         """Retrieve the RMS data for a given field, or other identifying name.
 
         Parameters
@@ -224,7 +224,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         except ValueError:
             return None
 
-    def has_field_data(self, field: Field | FieldData | str) -> bool:
+    def has_field_data(self, field: Field | str) -> bool:
         """Check whether the output holds RMS data for the specified field / field-name.
 
         Parameters
@@ -237,10 +237,10 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         flag : bool
             True if the output holds data for the given field, False otherwise.
         """
-        if isinstance(field, (Field, FieldData)):
+        if isinstance(field, Field):
             field = field.name
 
-        return any(fld.name == field for fld in self.metadata.fields)
+        return field in self.metadata.fields
 
     def _ipython_key_completions_(self):
         maybe_dl = ("diff_lim",) if self.has_diff_lim_data else ()
@@ -338,7 +338,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
 class RmsFieldExecMetadata(BaseRmsExecMetadata):
     """RMS vs Field analysis execution metadata."""
 
-    waves: tuple[WavelengthData]
+    waves: dict[str, WavelengthData]
     orientation: Literal["-x", "+x", "-y", "+y"]
 
     _name_formatter = {
@@ -368,9 +368,9 @@ class RmsFieldOutput(BaseRmsOutput):
         if self.has_poly_data:
             dtypes.append(("poly", float))
             self._labels.append("Polychromatic" + own_label)
-        for wave in self.metadata.waves:
-            dtypes.append((wave.name, float))
-            self._labels.append(wave.description + own_label)
+        for wave, wdata in self.metadata.waves.items():
+            dtypes.append((wave, float))
+            self._labels.append(wdata.description + own_label)
         if has_diff_lim:
             dtypes.append(("diff_lim", float))
             self._labels.append("Diff. Lim." + own_label)
@@ -385,14 +385,14 @@ class RmsFieldOutput(BaseRmsOutput):
         for i, wave_name in enumerate(dtypes.names):
             self.__y[wave_name][:] = ydata[:, i]
 
-    def __getitem__(self, key: Wavelength | WavelengthData | str):
+    def __getitem__(self, key: Wavelength | str):
         """Get RMS data array by wavelength object or identifying name."""
-        if not isinstance(key, (Wavelength, WavelengthData, str)):
+        if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
 
         y = self.y
 
-        if isinstance(key, (Wavelength, WavelengthData)):
+        if isinstance(key, Wavelength):
             return y[key.name]
 
         if key in y.dtype.names:
@@ -472,7 +472,7 @@ class RmsFieldOutput(BaseRmsOutput):
 
         ax.grid(which="both", axis="both", alpha=0.5)
 
-    def get(self, key: Wavelength | WavelengthData | str):
+    def get(self, key: Wavelength | str):
         """Retrieve the RMS data for a given wavelength, or other identifying name.
 
         Parameters
@@ -493,7 +493,7 @@ class RmsFieldOutput(BaseRmsOutput):
         except ValueError:
             return None
 
-    def has_wave_data(self, wave: Wavelength | WavelengthData | str) -> bool:
+    def has_wave_data(self, wave: Wavelength | str) -> bool:
         """Check whether the output holds RMS data for the specified wavelength / wave-name.
 
         Parameters
@@ -506,7 +506,7 @@ class RmsFieldOutput(BaseRmsOutput):
         flag : bool
             True if the output holds data for the given wave, False otherwise.
         """
-        if isinstance(wave, (Wavelength, WavelengthData)):
+        if isinstance(wave, Wavelength):
             wave = wave.name
 
         return wave in self.__y.dtype.names
@@ -706,7 +706,7 @@ class RmsWavelengthOutput(BaseRmsFieldKeyOutput):
 class RmsFocusExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     """RMS vs Focus analysis execution metadata."""
 
-    waves: tuple[Wavelength]
+    waves: dict[str, WavelengthData]
     defocus_units: Unit
 
     _name_formatter = {

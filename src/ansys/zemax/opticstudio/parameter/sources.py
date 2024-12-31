@@ -14,9 +14,9 @@ class NumRaysParameter(NumericParameter):
 
     _name = "Num"
 
-    def __init__(self, owner, TheCell, rays_type: str, enabled: bool = True):
+    def __init__(self, rays_type: str, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(owner, TheCell, enabled=enabled)
+        super().__init__(*args, **kwargs)
         self._name_suffix = f" {rays_type} rays"
 
     def __int__(self):
@@ -93,9 +93,9 @@ class GaussDistributionParameter(DimensionlessFloatParameter):
 
     _name = "Gauss"
 
-    def __init__(self, owner, TheCell, axis: Literal["x", "y"], enabled: bool = True):
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying cell object."""
-        super().__init__(owner, TheCell, enabled)
+        super().__init__(*args, **kwargs)
         self.__axis = axis
         self._name_suffix = f" {self.axis}"
 

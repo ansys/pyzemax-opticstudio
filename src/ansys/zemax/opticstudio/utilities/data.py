@@ -149,7 +149,10 @@ class BaseFrozenData(PrintableBase):
             return f"{val:{sp}}" if sp else str(val)
 
         if is_iterable(value):
-            return ", ".join((_format_single(x, sp=spec) for x in value))
+            if isinstance(value, dict):
+                return ", ".join(f"'{k}': {_format_single(v, sp=spec)}" for k, v in value.items())
+
+            return ", ".join(_format_single(x, sp=spec) for x in value)
 
         return _format_single(value)
 

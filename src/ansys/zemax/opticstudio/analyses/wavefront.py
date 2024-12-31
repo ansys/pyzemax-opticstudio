@@ -359,17 +359,18 @@ class WavefrontMapAnalysis(Analysis):
         )
 
         surf: Surface = settings_cache["surf"]
+        field: Field = settings_cache["field"]
         wave: Wavelength = settings_cache["wave"]
+
+        ref_wave = self.opsys.primary_wavelength if settings_cache["ref_to_primary"] else wave
 
         meta = WavefrontMapExecMetadata(
             **base_meta.asdict(),
             surf_info=surf.get_basic_info(),
-            field=settings_cache["field"].getdata(),
-            wave=wave.getdata(),
+            field={field.name: field.getdata()},
+            wave={wave.name: wave.getdata()},
             polarization=settings_cache["polarization"],
-            ref_wave=self.opsys.primary_wavelength.getdata()
-            if settings_cache["ref_to_primary"]
-            else wave.getdata(),
+            ref_wave={ref_wave.name: ref_wave.getdata()},
             used_exit_pupil=settings_cache["use_exit_pupil"],
             removed_tilt=settings_cache["remove_tilt"],
             subaper_xyr=np.array(

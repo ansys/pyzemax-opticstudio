@@ -12,9 +12,9 @@ class AsphereCoeffParameter(NumericParameter):
 
     _name = "Alpha"
 
-    def __init__(self, surf, TheCell, radial_order: int, enabled: bool = True):
+    def __init__(self, radial_order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, TheCell, enabled=enabled)
+        super().__init__(*args, **kwargs)
         self.__order = radial_order
         # Asphere coefficients must have units <lens_units>^{1 - n} where
         # n is the corresponding order of the radial term, in order for

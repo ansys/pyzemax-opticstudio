@@ -295,6 +295,8 @@ class ZOS:
                 else:
                     refreshed_systems[name] = system
             self._systems = refreshed_systems
+        else:
+            opsys._refresh_all_containers()
 
         if not opsys.name:
             opsys.name = default_name

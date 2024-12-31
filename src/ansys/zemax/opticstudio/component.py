@@ -1,80 +1,75 @@
 """Base objects for components of an optical system."""
 
 import abc
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 import importlib
 import logging
-from typing import ClassVar, Literal
-import warnings
-import weakref
+from typing import ClassVar
 
 import numpy as np
 
-from .parameter.base import Parameter
-from .utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from .utilities.data import BaseFrozenData
-from .utilities.misc import PrintableBase, get_key
+from .editor_row_base import EditorRowBase, EditorRowData
+from .parameter.base import Parameter, _ParameterInfo
+from .utilities.com import get_zosapi_symbol, raise_if_disconnected
 from .utilities.strings import quoted
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
-class ComponentData(BaseFrozenData, abc.ABC):
+class ComponentData(EditorRowData, abc.ABC):
     """Abstract dataclass for Surface and NSC Object data."""
 
     _value_formatter = {
-        **BaseFrozenData._value_formatter,
+        **EditorRowData._value_formatter,
         "material": lambda v: quoted(v) if v and v.casefold() != "none" else None,
     }
 
-    @property
-    @abc.abstractmethod
-    def description(self) -> str:
-        """A brief description of the component data."""
-        pass
 
-
-@dataclass(frozen=True)
-class BasicComponentInfo(BaseFrozenData):
-    """Basic metadata associated with a component."""
-
-    number: int
-    label: str
-    description: str
-
-
-class Component(abc.ABC, PrintableBase):
+class Component(EditorRowBase, abc.ABC):
     """Abstract base type for Surface and NSC Objects."""
 
     data_class_type = ComponentData
 
-    _type_name: ClassVar[Literal["Surface", "NSC Object"]] = None
-    _attr_name: ClassVar[Literal["Surface", "Object"]] = None
+    _api_data_name: ClassVar[str] = None
 
+    _param_metadata: ClassVar[dict[str, _ParameterInfo]] = {}
     _disabled_params: ClassVar[tuple[str]] = ()
 
     def __init__(self, Row, opsys):
         """Construct the component."""
-        self.__TheRow = Row
-        self.__opsys = weakref.ref(opsys)
+        super().__init__(Row, opsys)
 
         self._init_params()
 
-    def __eq__(self, other: "Component") -> bool:
-        """Check equality of component objects."""
-        if type(self) == type(other):
-            return (
-                self.opsys is other.opsys
-                and self.number == other.number
-                and self.id_number == other.id_number
-                and self.data_class_type == other.data_class_type
-            )
-        return False
-
-    @abc.abstractmethod
     def _init_params(self):
-        pass
+        # TODO (sjr) Wrap this in something like with self.__cached_data_handle(), so
+        #            that TheData returns a temporarily cached value instead of needing
+        #            to retrieve this handle for each parameter. Do same in _reset below.
+        for name, info in self._param_metadata.items():
+            setattr(
+                self,
+                f"_{name}",
+                info.ptype(
+                    owner=self,
+                    cell=info.cell,
+                    cell_func_args=info.cell_func_args,
+                    enabled=name not in self._disabled_params,
+                    **info.kwargs,
+                ),
+            )
+
+    def _reset_param_handles(self):
+        for name in self._param_metadata.keys():
+            param: Parameter = getattr(self, name)
+            param._reset_cell_handle()
+            logger.debug(
+                "Updated %s '%s' %s parameter cell handle", self.type_name, self.name, name
+            )
+
+    def _reset_row_handle(self, off: int):
+        super()._reset_row_handle(off)
+        self._reset_param_handles()
 
     @property
     def comment(self):
@@ -86,44 +81,21 @@ class Component(abc.ABC, PrintableBase):
         self.TheRow.Comment = str(value)
 
     @property
-    def description(self) -> str:
-        """A brief description of the component object."""
-        return f"{self._type_name} {self.number}, {self.label} " + self.getdata().description
-
-    @property
     def id_number(self) -> int:
         """Integer ID value for the component."""
         return int(getattr(self.TheRow, f"{self._attr_name}Id"))
 
     @property
-    def label(self) -> str:
-        """Label descriptor for the component."""
-        return quoted(self.name)
-
-    @property
-    def name(self) -> str:
-        """Name of the component."""
-        return (
-            get_key(self.opsys._aliases, lambda surf: surf is self or surf.number == self.number)
-            or f"{self._attr_name[0]}{self.number}"
-        )
-
-    @property
-    def number(self) -> int:
-        """Number of the component in the underlying Data Editor."""
-        return int(getattr(self.TheRow, f"{self._attr_name}Number"))
-
-    @property
-    @raise_if_owner_destroyed("system", "component")
     def opsys(self):
         """The :class:`.OpticalSystem` which owns this component."""
-        return self.__opsys()
+        return self.owner
 
     @property
     @raise_if_disconnected
-    def TheRow(self):
-        """The underlying component editor row object."""
-        return self.__TheRow
+    def TheData(self):
+        """The underlying component data object."""
+        DataSym = get_zosapi_symbol(f"Editors.{self._api_editor_name}.{self._api_data_name}")
+        return DataSym(getattr(self.TheRow, f"{self._attr_name}Data"))
 
     def get_params(self) -> tuple[Parameter]:
         """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
@@ -146,13 +118,11 @@ class Component(abc.ABC, PrintableBase):
         System = importlib.import_module("System")
 
         opsys = self.opsys
-        Editor = opsys.LDE if opsys.is_seq else opsys.NCE
-
         N = len(opsys.system_data.wavelengths)
         data = np.zeros(N, dtype=np.float64)
 
         data_NET = System.Array[System.Double](data)
-        count = Editor.GetIndex(self.number, N, data_NET)
+        count = getattr(opsys, self._api_editor_name).GetIndex(self.number, N, data_NET)
         if count != N:
             logger.warning(
                 "Only %d index data entries were successfully read; expected %d "
@@ -164,81 +134,8 @@ class Component(abc.ABC, PrintableBase):
         data = np.array(data_NET)
         return {wave.name: float(nr) for wave, nr in zip(opsys.system_data.wavelengths, data)}
 
-    def get_basic_info(self) -> BasicComponentInfo:
-        """Get basic metadata associated with the component.
+    def _skip_getdata_member(self, name: str):
+        return name in self._disabled_params or name.endswith("curv")
 
-        Returns
-        -------
-        info : :class:`.BasicComponentInfo`
-            The info data object.
-        """
-        return BasicComponentInfo(
-            number=self.number,
-            label=self.label,
-            description=self.description,
-        )
-
-    @abc.abstractmethod
-    def getdata(self) -> ComponentData:
-        """Get a frozen copy of the data associated with the component.
-
-        Returns
-        -------
-        data : :class:`.ComponentData`
-            The derived component data object specific to this component type.
-        """
-        kwargs = {}
-        for field in fields(self.data_class_type()):
-            if field.name in self._disabled_params or field.name.endswith("curv"):
-                continue
-
-            member = getattr(self, field.name)
-            if isinstance(member, Parameter):
-                kwargs[field.name] = member.value
-            else:
-                kwargs[field.name] = member
-        return self.data_class_type(**kwargs)
-
-    def setdata(self, data: ComponentData = None, **kwargs) -> "Component":
-        """Assign values to multiple properties in one call.
-
-        Parameters
-        ----------
-        data : Any
-            The derived component data object specific to this component type.
-
-        kwargs : Keyword Arguments
-            Arguments corresponding to parameters of the object.
-
-        Returns
-        -------
-        obj : :class:`.Component`
-            This component (`self`).
-        """
-        if data is not None:
-            type_ = "surf_type" if self._type_name == "Surface" else "obj_type"
-
-            if getattr(data, type_) != getattr(self, type_):
-                raise ValueError(
-                    f"{self._type_name} type ('{getattr(data, type_).name}') of data arg does not "
-                    f"match the type ('{getattr(self, type_).name}') of this {self._type_name}."
-                )
-
-            for field in fields(data):
-                if field.name in self._disabled_params:
-                    continue
-
-                if field.name in kwargs:
-                    warnings.warn(
-                        f"{field.name} given in both 'data' and 'kwargs', the entry of the "
-                        "former will be overridden by the entry in the latter."
-                    )
-                setattr(self, field.name, getattr(data, field.name))
-
-        for arg, value in kwargs.items():
-            if not hasattr(self, arg):
-                warnings.warn(f"Ignoring invalid keyword argument '{arg}' passed to setdata")
-            else:
-                setattr(self, arg, value)
-
-        return self
+    def _skip_setdata_member(self, name: str):
+        return name in self._disabled_params

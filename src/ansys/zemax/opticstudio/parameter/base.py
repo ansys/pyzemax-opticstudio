@@ -2,13 +2,16 @@
 
 import abc
 from contextlib import contextmanager
-from functools import wraps
+from dataclasses import dataclass
+from functools import reduce, wraps
 import logging
 import math
+from typing import Any, Type
 import warnings
+import weakref
 
 from .. import Quantity
-from ..utilities.com import raise_if_disconnected
+from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import PrintableBase
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
@@ -72,14 +75,23 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
     _name: str = "Null"
 
-    def __init__(self, owner, TheCell, enabled: bool = True):
+    def __init__(self, owner, cell: str, cell_func_args: tuple = None, enabled: bool = True):
         """Construct from the underlying editor cell object."""
         from ..component import Component
 
-        # Note: Here the owning Component is kept as a *strong* reference because Component
-        #       objects are created on-demand via the OpticalSystem class.
-        self.__owner: Component = owner
-        self.__TheCell = TheCell
+        owner: Component = owner
+        self.__owner = weakref.ref(owner)
+
+        if "." not in cell:
+            cell = "TheRow." + cell
+        self.__api_cell_name = cell
+        self.__api_cell_args = cell_func_args or tuple()
+
+        TheCellHandle = reduce(getattr, self.__api_cell_name.split("."), owner)
+        if self.__api_cell_args:
+            TheCellHandle = TheCellHandle(*self.__api_cell_args)
+        self.__TheCell = TheCellHandle
+
         self.__enabled = enabled
         self._name_suffix = ""
 
@@ -113,9 +125,10 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         return f"{self.owner.name} {self._name + self._name_suffix}"
 
     @property
+    @raise_if_owner_destroyed("component", "parameter")
     def owner(self):
         """The :class:`.Surface` or :class:`.NscObject` which owns this parameter."""
-        return self.__owner
+        return self.__owner()
 
     @property
     @abc.abstractmethod
@@ -136,6 +149,12 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         Type: ``ZOSAPI.Editors.IEditorCell``
         """
         return self.__TheCell
+
+    def _reset_cell_handle(self):
+        TheCellHandle = reduce(getattr, self.__api_cell_name.split("."), self.owner)
+        if self.__api_cell_args:
+            TheCellHandle = TheCellHandle(*self.__api_cell_args)
+        self.__TheCell = TheCellHandle
 
     @contextmanager
     def temp_value(self, value: Quantity | str = None):
@@ -288,3 +307,19 @@ class LensQuantityParameter(NumericParameter):
     @value.setter
     def value(self, value: float | Quantity | str):
         self.TheCell.DoubleValue = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
+
+
+@dataclass(init=False, frozen=True)
+class _ParameterInfo:
+    """Meta-data associated with dynamic parameter creation."""
+
+    ptype: Type[Parameter]
+    cell: str
+    cell_func_args: tuple[Any] = None
+    kwargs: dict[str] = None
+
+    def __init__(self, ptype: Type[Parameter], cell: str, *args, **kwargs):
+        object.__setattr__(self, "ptype", ptype)
+        object.__setattr__(self, "cell", cell)
+        object.__setattr__(self, "cell_func_args", args)
+        object.__setattr__(self, "kwargs", kwargs)

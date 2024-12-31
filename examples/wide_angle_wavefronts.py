@@ -12,7 +12,6 @@ import ansys.zemax.opticstudio as zmx
 
 zmx.configure()  # Set up logging and other run-time environment settings
 
-import logging
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -55,4 +54,4 @@ with zmx.launch_zos() as zos:
 # And finally save the figure to a file with the same name as this one but with a PNG extension.
 img_file = Path(__file__).with_suffix(".png")
 fig.savefig(img_file, bbox_inches="tight")
-logging.getLogger(__name__).info("Saved wavefront maps figure to: '%s'", img_file.resolve())
+zmx.LOGGER.info("Saved wavefront maps figure to: '%s'", img_file.resolve())

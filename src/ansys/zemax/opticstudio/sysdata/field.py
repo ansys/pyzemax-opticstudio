@@ -3,30 +3,27 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-import numbers
-import warnings
+from typing import Iterator
 import weakref
 
 import numpy as np
 
 from .. import Quantity, Unit
+from ..editor_row_base import EditorRowBase, EditorRowData
 from ..enums.fields import FieldNormType, FieldType
+from ..env import _TRACE_LOG_LEVEL
 from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.data import BaseFrozenData
-from ..utilities.misc import PrintableBase, get_key
+from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.refs import get_owning_opsys
-from ..utilities.strings import indent
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
-class FieldData(BaseFrozenData):
+class FieldData(EditorRowData):
     """Frozen data associated with a system :class:`.Field` object."""
 
-    name: str
-    number: int
     x: Quantity
     y: Quantity
     weight: float
@@ -38,9 +35,7 @@ class FieldData(BaseFrozenData):
     tan: float
 
     _name_formatter = {
-        **BaseFrozenData._name_formatter,
-        "name": "Name",
-        "number": "Number",
+        **EditorRowData._name_formatter,
         "x": "X",
         "y": "Y",
         "weight": "Weight",
@@ -57,23 +52,23 @@ class FieldData(BaseFrozenData):
         """A brief description of the field data."""
         xs = self.format_value("x", spec=".3f")
         ys = self.format_value("y", spec=".3f")
-        return f"'{self.name}': (x, y) = ({xs}, {ys})"
+        return f"(x, y) = ({xs}, {ys})"
 
 
 # TODO (sjr) Need to implement the SolveType stuff for X, Y properties of this class. Will do this when
 #            more generally implementing solve wrappers for parameters.
-class Field(PrintableBase):
+class Field(EditorRowBase):
     """A wrapped system explorer field instance."""
 
-    def __init__(self, TheField, owner):
-        """Construct from underlying `IField` object."""
-        self.__TheField = TheField
-        self.__owner = weakref.ref(owner)
+    data_class_type = FieldData
 
-    def __str__(self) -> str:
-        """Make a string representation of the field data."""
-        special = "" if self.is_active else ", INACTIVE"
-        return f"""Field {self.number}{special}:\n""" + indent(self.getdata())
+    _type_name = "Field"
+
+    _api_row_getter = "TheFields.GetField"
+
+    @property
+    def _special_str(self):
+        return " (INACTIVE)" if not self.is_active else super()._special_str
 
     @property
     def comment(self) -> str:
@@ -85,33 +80,9 @@ class Field(PrintableBase):
         self.TheField.Comment = str(value)
 
     @property
-    def description(self) -> str:
-        """A brief description of the field object."""
-        return f"Field {self.number}, " + self.getdata().description
-
-    @property
     def is_active(self) -> bool:
         """Whether the field is currently enabled."""
         return bool(self.TheField.IsActive)
-
-    @property
-    def name(self) -> str:
-        """Name of the field object."""
-        return (
-            get_key(self.owner._aliases, lambda fld: fld is self or fld.number == self.number)
-            or f"F{self.number}"
-        )
-
-    @property
-    def number(self) -> int:
-        """Number of the field in the system explorer."""
-        return int(self.TheField.FieldNumber)
-
-    @property
-    @raise_if_owner_destroyed("system field data", "field")
-    def owner(self):
-        """The :class:`.SystemFields` instance which owns this field."""
-        return self.__owner()
 
     @property
     def vdx(self) -> float:
@@ -201,7 +172,7 @@ class Field(PrintableBase):
 
         Type: ``ZOSAPI.SystemData.IField``
         """
-        return self.__TheField
+        return self.TheRow
 
     def enable(self):
         """Enable this field."""
@@ -211,84 +182,61 @@ class Field(PrintableBase):
         """Ignore this field."""
         self.TheField.Ignore = True
 
-    def getdata(self) -> FieldData:
-        """Retrieve a frozen data object of the current field state.
-
-        Returns
-        -------
-        data : :class:`.FieldData`
-            A dataclass object containing the current field data.
-        """
-        return FieldData(
-            self.name,
-            self.number,
-            self.x,
-            self.y,
-            self.weight,
-            self.vdx,
-            self.vdy,
-            self.vcx,
-            self.vcy,
-            self.van,
-            self.tan,
-        )
-
 
 class SystemFields(PrintableBase):
     """A wrapper around the system explorer field data."""
 
+    __reserved_field_names = ("all", "diff_lim")
+
     def __init__(self, TheFields, owner):
         """Construct the system fields wrapper."""
         self.__TheFields = TheFields
-        self._aliases: dict[str, Field] = {}
-
         self.__owner = weakref.ref(owner)
+
+        self._fields: list[Field] = []
+        self._refresh_container()
 
     def __getitem__(self, key: str | int) -> Field:
         """Access a field by its number, or aliased name."""
         if isinstance(key, str):
-            return self._aliases[key]
+            try:
+                return next(f for f in self if f.name == key)
+            except StopIteration:
+                raise KeyError()
 
         try:
             key = int(key)
         except ValueError:
             raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
 
-        if key < 1 or key > self.num:
-            raise ValueError(f"Index {key} is not in field range [1, {self.num}]")
+        return self._fields[self._check_index(key)]
 
-        return Field(self.TheFields.GetField(key), self)
+    def __iter__(self) -> Iterator[Field]:
+        """Get an iterator for the field list."""
+        return iter(self._fields)
 
-    def __iter__(self):
-        """Enable iterable support via a generator over all fields."""
-        for i in range(1, self.num + 1):
-            yield self[i]
+    def __reversed__(self):
+        """Get a reverse iterator for the field list."""
+        return reversed(self._fields)
 
     def __len__(self) -> int:
         """Get the number of fields."""
-        return self.num
+        return len(self._fields)
 
     def __str__(self):
         """Make a string representation of all the field data."""
         s = f"""Field data, {self.num} fields
 Field Type    : {self.field_type.name}
-Normalization : {self.norm.name}"""
-        for field in self:
-            s += "\n\n"
-            # Check if this field has an alias name...
-            if alias := get_key(self._aliases, lambda f: f.number == field.number):
-                # ... and prepend it in ["<alias>"] format if so
-                s += f'["{alias}"] '
-            s += str(field)
-        return s
+Normalization : {self.norm.name}\n\n"""
+        return s + "\n\n".join(str(field) for field in self)
 
     def _ipython_key_completions_(self):
-        return self._aliases.keys()
+        return tuple(f.name for f in self)
 
-    @property
-    def aliases(self):
-        """Get a dict mapping field aliases to their :class:`.Field` objects."""
-        return self._aliases.copy()
+    @classproperty
+    def reserved_aliases(cls) -> tuple[str]:
+        """Reserved names for fields, these cannot be used as custom aliases."""
+        return cls.__reserved_field_names
 
     @property
     def field_type(self) -> FieldType:
@@ -355,7 +303,7 @@ Normalization : {self.norm.name}"""
     @property
     def num(self) -> int:
         """Get the number of fields currently defined in the system."""
-        return int(self.TheFields.NumberOfFields)
+        return len(self)
 
     @property
     def units(self) -> Unit:
@@ -380,6 +328,75 @@ Normalization : {self.norm.name}"""
         Type: ``ZOSAPI.SystemData.IFields``
         """
         return self.__TheFields
+
+    def _check_index(self, index: int):
+        if index < 1 or index > self.num:
+            raise ValueError(f"Field number {index} is not in range [1, {self.num}]")
+
+        return index - 1
+
+    def _clear_container(self):
+        for field in self._fields:
+            field._invalidate()
+        self._fields.clear()
+        logger.trace("Cleared internal fields list.")
+
+    def _refresh_container(self):
+        self._clear_container()
+
+        Fields = self.TheFields
+        for i in range(Fields.NumberOfFields):
+            Fld = Fields.GetField(i + 1)
+            if Fld is None:
+                raise RuntimeError(f"Could not retrieve Field number: {i + 1}")
+
+            self._append_field(Field(Fld, self))
+
+    def _append_field(self, field: Field, key: str = None):
+        from .. import _SESSION
+
+        self._fields.append(field)
+        if not _SESSION.attempting_connection and logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Appended field (%s) to internal list (size: %d)", field.description, len(self)
+            )
+        if key:
+            field.name = key
+
+        return field
+
+    def _insert_field(self, field: Field, key: str = None):
+        index = self._check_index(field.number)
+        for fld in self._fields[index:]:  # increment subsequent field row handles
+            fld._reset_row_handle(off=1)
+        self._fields.insert(index, field)
+        if logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Inserted field (%s) at index %d of internal list (size: %d)",
+                field.description,
+                index,
+                len(self),
+            )
+        if key:
+            field.name = key
+
+        return field
+
+    def _remove_field(self, number: int, data: FieldData):
+        index = self._check_index(number)
+        for field in self._fields[(index + 1) :]:  # decrement subsequent field row handles
+            field._reset_row_handle(off=-1)
+        self._fields[index]._invalidate()
+        del self._fields[index]
+        if logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Deleted field (%s) at index %d, from internal list (size: %d)",
+                data.description,
+                index,
+                len(self),
+            )
+
+        return data
 
     def add(
         self,
@@ -422,65 +439,28 @@ Normalization : {self.norm.name}"""
         x = to_quantity(x, self.units).m
         y = to_quantity(y, self.units).m
 
-        if TheField := self.TheFields.AddField(x, y, weight):
-            field = Field(TheField, self)
-            field.vdx = vdx
-            field.vdy = vdy
-            field.vcx = vcx
-            field.vcy = vcy
-            field.van = van
-            field.tan = tan
-            if key:
-                self.alias(key, field)
-
-            logger.info(
-                "Added a new field to system '%s'. Field info: %s",
-                get_owning_opsys(self).name,
-                field,
-            )
-            return field
-
-        raise RuntimeError(
-            f"Could not add another field to system '{get_owning_opsys(self).name}', "
-            f"maximum supported number ({self.num}) reached."
-        )
-
-    def alias(self, key: str, field: Field | int):
-        """Set an alias / key for the specified field.
-
-        This method enables convenient access to any field via a dict-like
-        interface to this class.
-
-        Parameters
-        ----------
-        key : str
-            Alias name to use as a key for looking up the field.
-
-        field : :class:`.Field` | int
-            The field, or number of the field, to associate with the key.
-        """
-        if key.casefold() == "all":
-            raise ValueError(f"Cannot use reserved name '{key}' for field aliases")
-
-        if isinstance(field, numbers.Integral):
-            if field < 1 or field > self.num:
-                raise ValueError(f"Field number {field} is not in range [1, {self.num}]")
-
-            field = self[field]
-
-        if fld := self._aliases.get(key):
-            warnings.warn(
-                f"Key '{key}' currently aliases field number {fld.number}, "
-                f"replacing this with field number {field.number}."
+        opsys = get_owning_opsys(self)
+        TheField = self.TheFields.AddField(x, y, weight)
+        if TheField is None:
+            raise RuntimeError(
+                f"Could not add another field to system '{opsys.name}', "
+                f"maximum supported number ({self.num}) reached."
             )
 
+        logger.trace("Added Field object to system '%s'", opsys.name)
+        field = Field(TheField, self)
+        field.vdx = vdx
+        field.vdy = vdy
+        field.vcx = vcx
+        field.vcy = vcy
+        field.van = van
+        field.tan = tan
+        field = self._append_field(field, key=key)
         logger.info(
-            "Field number %d can now be aliased with: '%s' in data of system '%s'",
-            field.number,
-            key,
-            get_owning_opsys(self).name,
+            "Added a new field to system '%s', field info: %s", opsys.name, field.description
         )
-        self._aliases[key] = field
+
+        return field
 
     def asarray(self, units: str | Unit = None, exclude_inactive: bool = False):
         """Make a structured array of all field values with their weights and vignetting factors.
@@ -531,10 +511,6 @@ Normalization : {self.norm.name}"""
                 arr[i] = v
 
         return data
-
-    def clear_aliases(self):
-        """Remove all field aliases."""
-        self._aliases.clear()
 
     def clear_vignetting(self):
         """Clear all vignetting factors for each field."""
@@ -634,43 +610,50 @@ Normalization : {self.norm.name}"""
         field : :class:`.Field`
             The field which was added.
         """
-        if index < 1 or index > self.num:
-            raise ValueError(f"Index {index} is not in field range [1, {self.num}]")
+        self._check_index(index)
 
         x = to_quantity(x, self.units).m
         y = to_quantity(y, self.units).m
 
-        if TheField := self.TheFields.InsertField(index):
-            field = Field(TheField, self)
-            field.x = x
-            field.y = y
-            field.weight = weight
-            field.vdx = vdx
-            field.vdy = vdy
-            field.vcx = vcx
-            field.vcy = vcy
-            field.van = van
-            field.tan = tan
-            if key:
-                self.alias(key, field)
+        opsys = get_owning_opsys(self)
+        TheField = self.TheFields.InsertFieldAt(index)
+        if TheField is None:
+            raise RuntimeError(f"Failed to insert field at index {index} of system '{opsys.name}'")
 
-            logger.info(
-                "Inserted a new field to system '%s' at index %d. Field info: %s",
-                get_owning_opsys(self).name,
-                index,
-                field,
-            )
-            return field
+        logger.trace(
+            "Inserted Field object at index %d of system '%s'",
+            index,
+            opsys.name,
+        )
+        field = Field(TheField, self)
+        field.x = x
+        field.y = y
+        field.weight = weight
+        field.vdx = vdx
+        field.vdy = vdy
+        field.vcx = vcx
+        field.vcy = vcy
+        field.van = van
+        field.tan = tan
+        field = self._insert_field(field, key=key)
+        logger.info("Inserted a new field at index %d of system '%s'", index, opsys.name)
 
-        raise RuntimeError("Could not add another field, maximum supported numbed reached.")
+        return field
 
     def make_equal_area(self, num: int, maximum: float) -> bool:
         """Replace the existing system fields with new fields spread over an equal area."""
         if num < 1:
             raise ValueError("num argument must be a positive integer")
 
-        self._aliases.clear()
-        return bool(self.TheFields.MakeEqualAreaFields(num, maximum))
+        success = bool(self.TheFields.MakeEqualAreaFields(num, maximum))
+        if success:
+            self._refresh_container()
+            logger.info(
+                "Any previous Field references have been invalidated for system '%s'",
+                get_owning_opsys(self).name,
+            )
+
+        return success
 
     def remove(self, field: Field | int) -> tuple[Quantity, Quantity, float]:
         """Remove a field from the system data.
@@ -685,22 +668,21 @@ Normalization : {self.norm.name}"""
         data : tuple[:class:`pint.Quantity`, :class:`pint.Quantity`, float]
             The x, y, and weight values of the removed field.
         """
-        if self.num < 2:
+        if self.num == 1:
             raise RuntimeError("Only one field is present, it cannot be removed!")
 
         if isinstance(field, Field):
             field = field.number
 
-        if field < 1 or field > self.num:
-            raise ValueError(f"Field number {field} is not in range [1, {self.num}]")
+        index = self._check_index(field)
+        data = self._fields[index].getdata()
 
-        for k, _ in filter(lambda x: x[1].number == field, self._aliases.items()):
-            self._aliases.pop(k)
+        opsys = get_owning_opsys(self)
+        if not self.TheFields.RemoveField(field):
+            raise RuntimeError(f"Failed to remove field number {field} from system '{opsys.name}'")
 
-        fld = self[field]
-        x, y, weight = fld.x, fld.y, fld.weight
-        self.TheFields.RemoveField(field)
-        return x, y, weight
+        logger.info("Removed field number %d from system '%s'", field, opsys.name)
+        return self._remove_field(field, data)
 
     def set_auto_vignetting(self):
         """Automatically set vignetting factors for each field."""

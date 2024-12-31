@@ -7,7 +7,7 @@ from typing import ClassVar, Literal
 import numpy as np
 
 from .... import Quantity, Unit
-from ....component import BasicComponentInfo
+from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import WavelengthData
@@ -23,8 +23,8 @@ logger = logging.getLogger(__name__)
 class BaseMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
-    fields: tuple[FieldData]
-    waves: tuple[WavelengthData]
+    fields: dict[str, FieldData]
+    waves: dict[str, WavelengthData]
     used_pol: bool
     mtf_units: Unit
 
@@ -61,10 +61,10 @@ class BaseMtfOutput(AnalysisOutput):
         if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim_tan", float), ("diff_lim_sag", float)]
             self._labels = ["Diff. Lim." + own_label]
-        for field in self.metadata.fields:
-            dtypes.append((f"{field.name}_tan", float))
-            dtypes.append((f"{field.name}_sag", float))
-            self._labels.append(field.description + own_label)
+        for field_name, field_data in self.metadata.fields.items():
+            dtypes.append((f"{field_name}_tan", float))
+            dtypes.append((f"{field_name}_sag", float))
+            self._labels.append(field_data.description + own_label)
         dtypes = np.dtype(dtypes)
 
         self._x = np.array(self.TheResults.DataSeries[0].XData.Data)
@@ -81,18 +81,18 @@ class BaseMtfOutput(AnalysisOutput):
             self._y[tan][:] = ydata[:, 0]
             self._y[sag][:] = ydata[:, 1]
 
-    def __getitem__(self, key: Field | FieldData | str):
+    def __getitem__(self, key: Field | str):
         """Get MTF data array(s) by field object or identifying name."""
-        if not isinstance(key, (Field, FieldData, str)):
-            raise TypeError("Expected key to be a Field, or FieldData, object or a string.")
+        if not isinstance(key, (Field, str)):
+            raise TypeError("Expected key to be a Field, object or a string.")
 
         y = self.y
 
-        if isinstance(key, (Field, FieldData)):
+        if isinstance(key, Field):
             key = key.name
 
-        if fld := next((f for f in self.metadata.fields if f.name == key), None):
-            return np.array([y[f"{fld.name}_tan"], y[f"{fld.name}_sag"]])
+        if key in self.metadata.fields:
+            return np.array([y[f"{key}_tan"], y[f"{key}_sag"]])
 
         if key in y.dtype.names:
             return y[key]
@@ -126,7 +126,7 @@ class BaseMtfOutput(AnalysisOutput):
         if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim", float)]
         for fld in self.metadata.fields:
-            dtypes.append((fld.name, float))
+            dtypes.append((fld, float))
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
@@ -145,7 +145,7 @@ class BaseMtfOutput(AnalysisOutput):
         if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim", float)]
         for fld in self.metadata.fields:
-            dtypes.append((fld.name, float))
+            dtypes.append((fld, float))
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
@@ -189,7 +189,7 @@ class BaseMtfOutput(AnalysisOutput):
         return Unit("")
 
     def _ipython_key_completions_(self):
-        return tuple((f.name for f in self.metadata.fields)) + ("tan", "sag") + self._y.dtype.names
+        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self._y.dtype.names
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
@@ -217,7 +217,7 @@ class BaseMtfOutput(AnalysisOutput):
 
         ax.grid(which="both", axis="both", alpha=0.5)
 
-    def get(self, key: Field | FieldData | str):
+    def get(self, key: Field | str):
         """Retrieve the MTF data for a given field, or other identifying name.
 
         Parameters
@@ -247,7 +247,7 @@ class BaseMtfOutput(AnalysisOutput):
         except ValueError:
             return None
 
-    def has_field_data(self, field: Field | FieldData | str) -> bool:
+    def has_field_data(self, field: Field | str) -> bool:
         """Check whether the output holds MTF data for the specified field / field-name.
 
         Parameters
@@ -260,13 +260,13 @@ class BaseMtfOutput(AnalysisOutput):
         flag : bool
             True if the output holds data for the given field, False otherwise.
         """
-        if isinstance(field, (Field, FieldData)):
+        if isinstance(field, Field):
             field = field.name
 
-        return any(fld.name == field for fld in self.metadata.fields)
+        return field in self.metadata.fields
 
     @requires_package("scipy", opt_group="sci-extra")
-    def make_spline(self, key: Field | FieldData | str, **kwargs):
+    def make_spline(self, key: Field | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
         Parameters
@@ -294,10 +294,9 @@ class BaseMtfOutput(AnalysisOutput):
         if ax := kwargs.pop("axis", None):
             logger.warning("Ignoring 'axis=%s' argument as this is determined automatically.", ax)
 
-        fnames = tuple((f.name for f in self.metadata.fields))
         axis = 0
-        if isinstance(key, (Field, FieldData)) or (
-            isinstance(key, str) and (key in fnames or key.casefold() == "diff_lim")
+        if isinstance(key, Field) or (
+            isinstance(key, str) and (key in self.metadata.fields or key.casefold() == "diff_lim")
         ):
             # output is two arrays (tan, sag) in this case
             axis = 1
@@ -409,7 +408,7 @@ class BaseMtfOutput(AnalysisOutput):
 class FftMtfExecMetadata(BaseMtfExecMetadata):
     """FFT-MTF analysis execution metadata."""
 
-    surf_info: BasicComponentInfo
+    surf_info: BasicEditorRowInfo
     mtf_type: Literal["modulation", "real", "imag", "phase", "square"]
     includes_diff_lim: bool
 
@@ -443,7 +442,7 @@ class FftMtfOutput(BaseMtfOutput):
             TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs
         )
 
-    def __getitem__(self, key: Field | FieldData | str):
+    def __getitem__(self, key: Field | str):
         """Get MTF data array(s) by field object or identifying name."""
         if isinstance(key, str) and key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:

@@ -3,37 +3,62 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-import numbers
-from typing import Literal
-import warnings
+from typing import Iterator, Literal
 import weakref
 
 import numpy as np
 
 from .. import Quantity, Unit
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.data import BaseFrozenData
-from ..utilities.misc import PrintableBase, get_key
+from ..editor_row_base import EditorRowBase, EditorRowData
+from ..env import _TRACE_LOG_LEVEL
+from ..utilities.com import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.refs import get_owning_opsys
-from ..utilities.strings import indent
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
 
+_TY_WAVE_PRESETS = Literal[
+    "FdC_Visible",
+    "Photopic_Bright",
+    "Scotopic_Dark",
+    "HeNe_0p6328",
+    "HeNe_0p5438",
+    "Argon_0p4880",
+    "Argon_0p5145",
+    "NDYAG_1p0641",
+    "NDGlass_1p054",
+    "CO2_10p60",
+    "CrLiSAF_0p840",
+    "TiAl203_0p760",
+    "Ruby_0p6943",
+    "HeCadmium_0p4416",
+    "HeCadmium_0p3536",
+    "HeCadmium_0p3250",
+    "t_1p014",
+    "r_0p707",
+    "C_0p656",
+    "d_0p587",
+    "F_0p486",
+    "g_0p436",
+    "i_0p365",
+    "Fp_0p365",
+    "e_0p54607",
+    "Cp_0p6438469",
+    "FpeCp_Visible",
+    "THz_193p10",
+]
+
 
 @dataclass(frozen=True)
-class WavelengthData(BaseFrozenData):
+class WavelengthData(EditorRowData):
     """Frozen data associated with a system :class:`.Wavelength` object."""
 
-    name: str
-    number: int
     wavelength: Quantity
     weight: float
 
     _name_formatter = {
-        **BaseFrozenData._name_formatter,
-        "name": "Name",
-        "number": "Number",
+        **EditorRowData._name_formatter,
         "wavelength": "Wavelength",
         "weight": "Weight",
     }
@@ -41,31 +66,25 @@ class WavelengthData(BaseFrozenData):
     @property
     def description(self) -> str:
         """A brief description of the wavelength data."""
-        return f"'{self.name}': " + self.format_value("wavelength", spec=".3f")
+        return self.format_value("wavelength", spec=".3f")
 
 
-class Wavelength(PrintableBase):
+class Wavelength(EditorRowBase):
     """A wrapped system explorer wavelength instance."""
 
-    def __init__(self, TheWavelength, owner):
-        """Construct from underlying `IWavelength` object."""
-        self.__TheWavelength = TheWavelength
-        self.__owner = weakref.ref(owner)
+    data_class_type = WavelengthData
 
-    def __str__(self) -> str:
-        """Make a string representation of the wavelength data."""
-        special = ""
-        if self.is_primary:
-            special = ", PRIMARY"
-        elif not self.is_active:
-            special = ", INACTIVE"
+    _type_name = "Wavelength"
 
-        return f"Wavelength {self.number}{special}:\n" + indent(self.getdata())
+    _api_row_getter = "TheWavelengths.GetWavelength"
 
     @property
-    def description(self) -> str:
-        """A brief description of the wavelength object."""
-        return f"Wavelength {self.number}, " + self.getdata().description
+    def _special_str(self):
+        if self.is_primary:
+            return " (PRIMARY)"
+        if not self.is_active:
+            return " (INACTIVE)"
+        return super()._special_str
 
     @property
     def is_active(self) -> bool:
@@ -78,31 +97,12 @@ class Wavelength(PrintableBase):
         return bool(self.TheWavelength.IsPrimary)
 
     @property
-    def name(self) -> str:
-        """Name of the wavelength object."""
-        return (
-            get_key(self.owner._aliases, lambda wav: wav is self or wav.number == self.number)
-            or f"W{self.number}"
-        )
-
-    @property
-    def number(self) -> int:
-        """Number of the wavelength in the system explorer."""
-        return int(self.TheWavelength.WavelengthNumber)
-
-    @property
-    @raise_if_owner_destroyed("system wavelength data", "wavelength")
-    def owner(self):
-        """The :class:`.SystemWavelengths` instance which owns this wavelength."""
-        return self.__owner()
-
-    @property
-    def value(self) -> Quantity:
+    def wavelength(self) -> Quantity:
         """Value of the wavelength."""
         return to_quantity(float(self.TheWavelength.Wavelength), self.owner.units)
 
-    @value.setter
-    def value(self, value: float | Quantity | str):
+    @wavelength.setter
+    def wavelength(self, value: float | Quantity | str):
         self.TheWavelength.Wavelength = float(to_quantity(value, self.owner.units).m)
 
     @property
@@ -121,7 +121,7 @@ class Wavelength(PrintableBase):
 
         Type: ``ZOSAPI.SystemData.IWavelength``
         """
-        return self.__TheWavelength
+        return self.TheRow
 
     def make_primary(self) -> bool:
         """Set this wavelength as the primary one."""
@@ -149,16 +149,6 @@ class Wavelength(PrintableBase):
 
         return self.is_primary
 
-    def getdata(self) -> WavelengthData:
-        """Retrieve a frozen data object of the current wavelength state.
-
-        Returns
-        -------
-        data : :class:`.WavelengthData`
-            A dataclass object containing the current wavelength data.
-        """
-        return WavelengthData(self.name, self.number, self.value, self.weight)
-
 
 class SystemWavelengths(PrintableBase):
     """A wrapper around the system explorer wavelengths data."""
@@ -168,9 +158,10 @@ class SystemWavelengths(PrintableBase):
     def __init__(self, TheWavelengths, owner):
         """Construct the system wavelengths wrapper."""
         self.__TheWavelengths = TheWavelengths
-        self._aliases: dict[str, Wavelength] = {}
-
         self.__owner = weakref.ref(owner)
+
+        self._waves: list[Wavelength] = []
+        self._refresh_container()
 
     def __getitem__(self, key: str | int) -> Wavelength:
         """Access a wavelength by its number, or aliased name."""
@@ -178,61 +169,58 @@ class SystemWavelengths(PrintableBase):
             if key.casefold() == "primary":
                 return self.primary
 
-            return self._aliases[key]
+            try:
+                return next(w for w in self if w.name == key)
+            except StopIteration:
+                raise KeyError()
 
         try:
             key = int(key)
         except ValueError:
             raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
 
-        if key < 1 or key > self.num:
-            raise ValueError(f"Index {key} is not in wavlength range [1, {self.num}]")
+        return self._waves[self._check_index(key)]
 
-        return Wavelength(self.TheWavelengths.GetWavelength(key), self)
+    def __iter__(self) -> Iterator[Wavelength]:
+        """Get an iterator for the wavelength list."""
+        return iter(self._waves)
 
-    def __iter__(self):
-        """Enable iterable support via a generator over all wavelengths."""
-        for i in range(1, self.num + 1):
-            yield self[i]
+    def __reversed__(self):
+        """Get a reverse iterator for the wavelength list."""
+        return reversed(self._waves)
 
     def __len__(self) -> int:
         """Get the number of wavelengths."""
-        return self.num
+        return len(self._waves)
 
     def __str__(self) -> str:
         """Make a string representation of all the wavelength data."""
-        s = f"Wavelength data, {self.num} wavelengths"
-        for wave in self:
-            s += "\n\n"
-            # Check if this wavelength has an alias name...
-            if alias := get_key(self._aliases, lambda w: w.number == wave.number):
-                # ... and prepend it in ["<alias>"] format if so
-                s += f'["{alias}"] '
-            s += str(wave)
-        return s
+        return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(
+            str(wav) for wav in self
+        )
 
     def _ipython_key_completions_(self):
-        return tuple(self._aliases.keys()) + ("primary",)
+        return tuple(w.name for w in self) + ("primary",)
 
-    @property
-    def aliases(self):
-        """Get a dict mapping wavelength aliases to their :class:`.Wavelength` objects."""
-        return self._aliases.copy()
+    @classproperty
+    def reserved_aliases(cls) -> tuple[str]:
+        """Reserved names for wavelengths, these cannot be used as custom aliases."""
+        return cls.__reserved_wave_names
 
     @property
     def maximum(self) -> Wavelength:
         """Get the wavelength object with the maximum wavelength value."""
-        return max(self, key=lambda x: x.value)
+        return max(self, key=lambda x: x.wavelength)
 
     @property
     def minimum(self) -> Wavelength:
         """Get the wavelength object with the minimum wavelength value."""
-        return min(self, key=lambda x: x.value)
+        return min(self, key=lambda x: x.wavelength)
 
     @property
     def num(self) -> int:
         """Get the number of wavelengths currently defined in the system."""
-        return int(self.TheWavelengths.NumberOfWavelengths)
+        return len(self)
 
     @property
     @raise_if_owner_destroyed("system data", "wavelength data")
@@ -258,6 +246,58 @@ class SystemWavelengths(PrintableBase):
         Type: ``ZOSAPI.SystemData.IWavelengths``
         """
         return self.__TheWavelengths
+
+    def _check_index(self, index: int) -> int:
+        if index < 1 or index > self.num:
+            raise ValueError(f"Wavelength number {index} is not in range [1, {self.num}]")
+
+        return index - 1
+
+    def _clear_container(self):
+        for wave in self._waves:
+            wave._invalidate()
+        self._waves.clear()
+        logger.trace("Cleared internal wavelengths list.")
+
+    def _refresh_container(self):
+        self._clear_container()
+
+        Waves = self.TheWavelengths
+        for i in range(Waves.NumberOfWavelengths):
+            Wave = Waves.GetWavelength(i + 1)
+            if Wave is None:
+                raise RuntimeError(f"Could not retrieve Wavelength number: {i + 1}")
+
+            self._append_wave(Wavelength(Wave, self))
+
+    def _append_wave(self, wave: Wavelength, key: str = None):
+        from .. import _SESSION
+
+        self._waves.append(wave)
+        if not _SESSION.attempting_connection and logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Appended wave (%s) to internal list (size: %d)", wave.description, len(self)
+            )
+        if key:
+            wave.name = key
+
+        return wave
+
+    def _remove_wave(self, number: int, data: WavelengthData):
+        index = self._check_index(number)
+        for wave in self._waves[(index + 1) :]:  # decrement subsequent wavelength row handles
+            wave._reset_row_handle(off=-1)
+        self._waves[index]._invalidate()
+        del self._waves[index]
+        if logger.isEnabledFor(_TRACE_LOG_LEVEL):
+            logger.trace(
+                "Deleted wavelength (%s) at index %d, from internal list (size: %d)",
+                data.description,
+                index,
+                len(self),
+            )
+
+        return data
 
     def add(
         self, wavelength: float | Quantity | str, weight: float = 1.0, key: str = None
@@ -286,62 +326,21 @@ class SystemWavelengths(PrintableBase):
         """
         wavelength = to_quantity(wavelength, self.units).m
 
-        if TheWave := self.TheWavelengths.AddWavelength(wavelength, weight):
-            wave = Wavelength(TheWave, self)
-            if key:
-                self.alias(key, wave)
-
-            logger.info(
-                "Added a new wavelength to system '%s'. Wavelength info: %s",
-                get_owning_opsys(self).name,
-                wave,
-            )
-            return wave
-
-        raise RuntimeError(
-            f"Could not add another wavelength to system '{get_owning_opsys(self).name}', "
-            f"maximum supported number ({self.num}) reached."
-        )
-
-    def alias(self, key: str, wavelength: Wavelength | int):
-        """Set an alias / key for the specified wavelength.
-
-        This method enables convenient access to any wavelength via a dict-like
-        interface to this class.
-
-        Parameters
-        ----------
-        key : str
-            Alias name to use as a key for looking up the wavelength.
-
-        wavelength : :class:`.Wavelength` | int
-            The wavelength, or number of the wavelength, to associate with the key.
-        """
-        if key.casefold() in self.__reserved_wave_names:
-            raise ValueError(
-                "Cannot use any of the following reserved names for wavelength "
-                f"aliases: {', '.join(self.__reserved_wave_names)}"
+        opsys = get_owning_opsys(self)
+        Wave = self.TheWavelengths.AddWavelength(wavelength, weight)
+        if Wave is None:
+            raise RuntimeError(
+                f"Could not add another wavelength to system '{opsys.name}', "
+                f"maximum supported number ({self.num}) reached."
             )
 
-        if isinstance(wavelength, numbers.Integral):
-            if wavelength < 1 or wavelength > self.num:
-                raise ValueError(f"Wavelength number {wavelength} is not in range [1, {self.num}]")
-
-            wavelength = self[wavelength]
-
-        if wave := self._aliases.get(key):
-            warnings.warn(
-                f"Key '{key}' currently aliases wavelength number {wave.number}, "
-                f"replacing this with wavelength number {wavelength.number}."
-            )
-
+        logger.trace("Added Wavelength object to system '%s'", opsys.name)
+        wave = self._append_wave(Wavelength(Wave, self), key=key)
         logger.info(
-            "Wavelength number %d can now be aliased with: '%s' in data of system '%s'",
-            wavelength.number,
-            key,
-            get_owning_opsys(self).name,
+            "Added a new wavelength to system '%s', wave info: %s", opsys.name, wave.description
         )
-        self._aliases[key] = wavelength
+
+        return wave
 
     def asarray(self, units: str | Unit = None, exclude_inactive: bool = False):
         """Make a structured array of all wavelength values with their weights.
@@ -367,20 +366,16 @@ class SystemWavelengths(PrintableBase):
             units = self.units
 
         n_active = sum(wave.is_active for wave in self) if exclude_inactive else self.num
-        data = np.zeros(n_active, dtype=np.dtype([("value", float), ("weight", float)]))
+        data = np.zeros(n_active, dtype=np.dtype([("wavelength", float), ("weight", float)]))
         for name in data.dtype.names:
             arr = data[name]
             for i, wave in enumerate(self):
                 v = getattr(wave, name)
-                if name == "value":
+                if name == "wavelength":
                     v = v.to(units).m
                 arr[i] = v
 
         return data
-
-    def clear_aliases(self):
-        """Remove all wavelength aliases."""
-        self._aliases.clear()
 
     def find(self, predicate: Callable[[Wavelength], bool]) -> Wavelength | None:
         """Find the first wavelength for which the unary `predicate` returns true.
@@ -436,8 +431,6 @@ class SystemWavelengths(PrintableBase):
         flag : bool
             True if successful, false otherwise.
         """
-        from .. import _SESSION
-
         min_wave = to_quantity(min_wave, self.units).m
         max_wave = to_quantity(max_wave, self.units).m
 
@@ -448,9 +441,17 @@ class SystemWavelengths(PrintableBase):
         if num_steps not in valid_steps:
             raise ValueError(f"num_steps argument must be one of: {valid_steps}")
 
-        self._aliases.clear()
-        steps = getattr(_SESSION.ZOSAPI.SystemData.QuadratureSteps, f"S{num_steps}")
-        return bool(self.TheWavelengths.GaussianQuadrature(min_wave, max_wave, steps))
+        self._waves.clear()
+        steps = get_zosapi_symbol(f"SystemData.QuadratureSteps.S{num_steps}")
+        success = bool(self.TheWavelengths.GaussianQuadrature(min_wave, max_wave, steps))
+        if success:
+            self._refresh_container()
+            logger.info(
+                "Any previous Wavelength references have been invalidated for system '%s'",
+                get_owning_opsys(self).name,
+            )
+
+        return success
 
     def get(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get a wavelength by its alias, number, or by a unary predicate.
@@ -490,30 +491,36 @@ class SystemWavelengths(PrintableBase):
             The wavelength and weight values of the removed wavelength.
         """
         # TODO (sjr) Might need to check if the wavelength to be removed is primary?
-        if self.num < 2:
+        if self.num == 1:
             raise RuntimeError("Only one wavelength is present, it cannot be removed!")
 
         if isinstance(wavelength, Wavelength):
             wavelength = wavelength.number
 
-        if wavelength < 1 or wavelength > self.num:
-            raise ValueError(f"Wavelength number {wavelength} is not in range [1, {self.num}]")
+        index = self._check_index(wavelength)
+        data = self._waves[index].getdata()
 
-        for k, _ in filter(lambda x: x[1].number == wavelength, self._aliases.items()):
-            self._aliases.pop(k)
+        opsys = get_owning_opsys(self)
+        if not self.TheWavelengths.RemoveWavelength(wavelength):
+            raise RuntimeError(
+                f"Failed to remove wavelength number {wavelength} from system '{opsys.name}'"
+            )
 
-        wave = self[wavelength]
-        value, weight = wave.value, wave.weight
-        self.TheWavelengths.RemoveWavelength(wavelength)
-        return value, weight
+        logger.info("Removed wavelength number %d from system '%s'", wavelength, opsys.name)
+        return self._remove_wave(wavelength, data)
 
-    # TODO (sjr) Might be worth making a Pythonic enum for the WavelengthPreset and allowing that here too
-    def select_preset(self, preset: str) -> bool:
+    def select_preset(self, preset: _TY_WAVE_PRESETS) -> bool:
         """Replace all system wavelengths with a preset definition."""
-        from .. import _SESSION
+        if preset not in _TY_WAVE_PRESETS.__args__:
+            raise ValueError(f"Expected preset to be one of: {_TY_WAVE_PRESETS.__args__}")
 
-        preset = getattr(_SESSION.ZOSAPI.SystemData.WavelengthPreset, preset)
-        self._aliases.clear()
-        # TODO (sjr) Opportunities for improvement here, e.g., set aliases automatically
-        #            based on which preset was selected.
-        return bool(self.TheWavelengths.SelectWavelengthPreset(preset))
+        preset = get_zosapi_symbol(f"SystemData.WavelengthPreset.{preset}")
+        success = bool(self.TheWavelengths.SelectWavelengthPreset(preset))
+        if success:
+            self._refresh_container()
+            logger.info(
+                "Any previous Wavelength references have been invalidated for system '%s'",
+                get_owning_opsys(self).name,
+            )
+
+        return success

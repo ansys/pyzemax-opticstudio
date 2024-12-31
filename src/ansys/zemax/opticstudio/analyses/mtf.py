@@ -310,13 +310,15 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
         meta = FftMtfExecMetadata(
             **base_meta.asdict(),
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,
@@ -659,13 +661,15 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
         meta = HuygensMtfExecMetadata(
             **base_meta.asdict(),
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,
@@ -978,13 +982,15 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
         meta = GeometricMtfExecMetadata(
             **base_meta.asdict(),
-            fields=tuple(
-                fld.getdata()
-                for fld in (self.opsys.system_data.fields if field == "all" else (field,))
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
             ),
-            waves=tuple(
-                wav.getdata()
-                for wav in (self.opsys.system_data.wavelengths if wave == "all" else (wave,))
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,

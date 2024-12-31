@@ -6,6 +6,41 @@ from typing import Any
 from ..enums.analyses import AnalysisType
 
 
+def get_zosapi_module(sub_pkg: str = None):
+    """Retrieve the ZOS-API module, or a qualified sub-module of this.
+
+    Parameters
+    ----------
+    sub_pkg : str
+        Sub-module of ZOS-API namespace, qualified with dots between
+        each child name.
+
+    Returns
+    -------
+    module : ModuleType
+        The ZOS-API module, or the requested sub-module if `sub_pkg` given.
+    """
+    from .. import _SESSION
+
+    if not sub_pkg:
+        return _SESSION.ZOSAPI
+
+    return reduce(getattr, sub_pkg.split("."), _SESSION.ZOSAPI)
+
+
+def get_zosapi_symbol(name: str) -> Any:
+    """Retrieve a nested symbol within the root ZOS-API module.
+
+    Parameters
+    ----------
+    name : str
+        Name of the symbol to retrieve.
+    """
+    from .. import _SESSION
+
+    return reduce(getattr, name.split("."), _SESSION.ZOSAPI)
+
+
 def getsettingsinterface(analysis_type: AnalysisType) -> Any:
     """Retrieve the COM Interface class type corresponding to the specified analysis.
 

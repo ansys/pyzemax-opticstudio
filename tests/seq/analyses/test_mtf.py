@@ -29,7 +29,7 @@ def test_verify_fft_mtf_default_settings(cooke_triplet_sys, caplog):
     with opsys.analyses.open_fft_mtf() as an:
         assert an.is_open
 
-        assert an.surf == opsys.image_surface
+        assert an.surf is opsys.image_surface
         assert an.field == "all"
         assert an.wave == "all"
         assert an.mtf_type == "modulation"

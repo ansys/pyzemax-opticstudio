@@ -29,9 +29,8 @@ def test_verify_fft_psf_default_settings(double_gauss_sys, caplog):
     with opsys.analyses.open_fft_psf() as an:
         assert an.is_open
 
-        assert an.surf == opsys.image_surface
-        assert an.field.name == opsys.get_field(1).name
-        assert an.field.number == opsys.get_field(1).number
+        assert an.surf is opsys.image_surface
+        assert an.field is opsys.get_field(1)
         assert an.wave == "all"
         assert an.psf_type == "intensity"
         assert an.sampling == "64x64"
@@ -107,8 +106,7 @@ def test_verify_hugyens_psf_default_settings(double_gauss_sys, caplog):
     with opsys.analyses.open_huygens_psf() as an:
         assert an.is_open
 
-        assert an.field.name == opsys.get_field(1).name
-        assert an.field.number == opsys.get_field(1).number
+        assert an.field is opsys.get_field(1)
         assert an.wave == "all"
         assert an.psf_type == "intensity"
         assert an.pupil_sampling == "32x32"

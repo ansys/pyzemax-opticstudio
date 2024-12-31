@@ -11,11 +11,6 @@ class CoatingParameter(Parameter):
 
     _name = "Coating"
 
-    def __init__(self, surf, enabled: bool = True):
-        """Construct from the underlying editor cell object."""
-        super().__init__(surf, surf.TheLDERow.CoatingCell, enabled)
-        self.__TheCoatingData = surf.TheLDERow.CoatingData
-
     def __bool__(self) -> bool:
         """Check if a coating has been applied."""
         return self.is_enabled and bool(self.value) and self.value != "None"
@@ -30,7 +25,7 @@ class CoatingParameter(Parameter):
 
         Type: ``ZOSAPI.Editors.LDE.ILDECoatingData``
         """
-        return self.__TheCoatingData
+        return self.owner.TheRow.CoatingData
 
     @property
     def value(self) -> str:

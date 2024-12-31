@@ -31,9 +31,9 @@ class HalfWidthParameter(LensQuantityParameter):
 
     _name = "Half Width"
 
-    def __init__(self, surf, TheCell, axis: Literal["x", "y"], enabled: bool = True):
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(surf, TheCell, enabled=enabled)
+        super().__init__(*args, **kwargs)
         self.__axis = axis
         self._name_suffix = f" {self.axis}"
 
