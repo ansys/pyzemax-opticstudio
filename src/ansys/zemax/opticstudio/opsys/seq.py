@@ -124,10 +124,6 @@ class SeqSystem(OpticalSystem):
         """Access a surface by its LDE number, aliased name, or comment."""
         return super().__getitem__(key)
 
-    def __delitem__(self, key: str | int):
-        """Remove a surface from the system by its LDE number, aliased name, or comment."""
-        self.remove_surface(self[key])
-
     def __iter__(self) -> Iterator[Surface]:
         """Get an iterator for the surface list."""
         return super().__iter__()
@@ -255,7 +251,7 @@ class SeqSystem(OpticalSystem):
                 surf_type.name,
             )
 
-    def add_surface(
+    def append(
         self,
         surf_type: SurfaceType | str = None,
         data: SurfaceData = None,
@@ -304,10 +300,10 @@ class SeqSystem(OpticalSystem):
 
         .. code:: python
 
-            surf = opsys.add_surface()
+            surf = opsys.append()
 
             # giving a key will also automatically alias the new surface:
-            opsys.add_surface(key="S")
+            opsys.append(key="S")
             surf = opsys["S"]
 
         Add a Standard surface with radius and thickness overridden:
@@ -315,27 +311,27 @@ class SeqSystem(OpticalSystem):
         .. code:: python
 
             # 1. via kwargs:
-            surf = opsys.add_surface(radius=10, thickness=2.5)
+            surf = opsys.append(radius=10, thickness=2.5)
             # 2. via Data object (can be more convenient as the <Type>Data classes
             #    implicitly "know" what fields the surface has, so will auto-complete):
-            surf = opsys.add_surface(data=zmx.surfaces.StandardData(radius=10, thickness=2.5))
+            surf = opsys.append(data=zmx.surfaces.StandardData(radius=10, thickness=2.5))
 
             # can also specify appropriate units for any parameter:
-            surf = opsys.add_surface(radius="5.5 cm", thickness="1 in")
+            surf = opsys.append(radius="5.5 cm", thickness="1 in")
 
         Add a surface with the same data (a copy) of an existing surface:
 
         .. code:: python
 
             # here "S_front" is an alias to an existing surface in the system
-            surf = opsys.add_surface(data=opsys["S_front"].getdata())
+            surf = opsys.append(data=opsys["S_front"].getdata())
 
         For all of the above, one can also easily modify the added surface after
         it has been appended to the system:
 
         .. code:: python
 
-            surf = opsys.add_surface()
+            surf = opsys.append()
             surf.radius = -33
             surf.conic = 0.1
         """
@@ -479,7 +475,7 @@ class SeqSystem(OpticalSystem):
         """
         return self.system_data.fields.get(key)
 
-    def insert_surface(
+    def insert(
         self,
         index: int,
         surf_type: SurfaceType | str = None,
@@ -584,7 +580,7 @@ class SeqSystem(OpticalSystem):
                 f"failed with message: {status.Text}"
             )
 
-    def remove_surface(self, surface: Surface | int) -> SurfaceData:
+    def remove(self, surface: Surface | str | int) -> SurfaceData:
         """Remove a surface from the system.
 
         .. hint::
@@ -596,16 +592,16 @@ class SeqSystem(OpticalSystem):
 
                 del opsys[5]
                 # is equivalent to
-                opsys.remove_surface(5)
+                opsys.remove(5)
 
                 del opsys["rear"]
                 # is equivalent to
-                opsys.remove_surface(opsys["rear"])
+                opsys.remove(opsys["rear"])
 
         Parameters
         ----------
-        surface : :class:`.Surface` | int
-            The surface, or number of the surface, to remove.
+        surface : :class:`.Surface` | str | int
+            The surface, surface name, or number of the surface, to remove.
 
         Returns
         -------
@@ -622,6 +618,8 @@ class SeqSystem(OpticalSystem):
         """
         if isinstance(surface, Surface):
             surface = surface.number
+        else:
+            surface = self[surface].number
 
         index = self._check_index(surface)
         data = self._comps[index].getdata()
@@ -631,7 +629,9 @@ class SeqSystem(OpticalSystem):
                 f"Failed to remove surface number {surface} from system '{self.name}'"
             )
 
-        logger.info("Removed surface number %d from system '%s'", surface, self.name)
+        logger.info(
+            "Removed surface number %d (%s) from system '%s'", surface, data.description, self.name
+        )
         return self._remove_component(surface, data)
 
     def transform_elements(

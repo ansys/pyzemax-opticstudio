@@ -235,7 +235,7 @@ def test_run_nsc_trace_generate_default_zrd_no_sources(
     with opsys.make_copy() as opsys_copy:
         source = opsys_copy.find(lambda obj: obj.is_source)
         source_obj_type = source.obj_type
-        removed_data = opsys_copy.remove_object(source)
+        removed_data = opsys_copy.remove(source)
         assert removed_data is not None
         assert removed_data.obj_type == source_obj_type
 

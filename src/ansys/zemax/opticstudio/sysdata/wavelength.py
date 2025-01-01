@@ -153,7 +153,7 @@ class Wavelength(EditorRowBase):
 class SystemWavelengths(PrintableBase):
     """A wrapper around the system explorer wavelengths data."""
 
-    __reserved_wave_names = ("all", "primary")
+    __reserved_wave_names = ("all", "primary", "poly")
 
     def __init__(self, TheWavelengths, owner):
         """Construct the system wavelengths wrapper."""
@@ -180,6 +180,10 @@ class SystemWavelengths(PrintableBase):
             raise TypeError(f"Expected key to be of type str | int, but got: {type(key)}")
 
         return self._waves[self._check_index(key)]
+
+    def __delitem__(self, key: Wavelength | str | int):
+        """Remove a wavelength from the system data."""
+        self.remove(key)
 
     def __iter__(self) -> Iterator[Wavelength]:
         """Get an iterator for the wavelength list."""
@@ -299,7 +303,7 @@ class SystemWavelengths(PrintableBase):
 
         return data
 
-    def add(
+    def append(
         self, wavelength: float | Quantity | str, weight: float = 1.0, key: str = None
     ) -> Wavelength:
         """Append a new wavelength to the system data.
@@ -337,7 +341,7 @@ class SystemWavelengths(PrintableBase):
         logger.trace("Added Wavelength object to system '%s'", opsys.name)
         wave = self._append_wave(Wavelength(Wave, self), key=key)
         logger.info(
-            "Added a new wavelength to system '%s', wave info: %s", opsys.name, wave.description
+            "Added a new wavelength to system '%s'; wave info: %s", opsys.name, wave.description
         )
 
         return wave
@@ -445,10 +449,16 @@ class SystemWavelengths(PrintableBase):
         steps = get_zosapi_symbol(f"SystemData.QuadratureSteps.S{num_steps}")
         success = bool(self.TheWavelengths.GaussianQuadrature(min_wave, max_wave, steps))
         if success:
+            opsys = get_owning_opsys(self)
             self._refresh_container()
             logger.info(
                 "Any previous Wavelength references have been invalidated for system '%s'",
-                get_owning_opsys(self).name,
+                opsys.name,
+            )
+            logger.info(
+                "New wavelengths in system '%s':\n\n%s",
+                opsys.name,
+                "\n\n".join(str(wav) for wav in self),
             )
 
         return success
@@ -477,18 +487,18 @@ class SystemWavelengths(PrintableBase):
         except:
             return None
 
-    def remove(self, wavelength: Wavelength | int) -> tuple[Quantity, float]:
+    def remove(self, wavelength: Wavelength | str | int) -> WavelengthData:
         """Remove a wavelength from the system data.
 
         Parameters
         ----------
-        wavelength : :class:`.Wavelength` | int
-            The wavelength, or number of the wavelength, to remove.
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength, wavelength name, or number of the wavelength, to remove.
 
         Returns
         -------
-        data : tuple[:class:`pint.Quantity`, float]
-            The wavelength and weight values of the removed wavelength.
+        data : :class:`.WavelengthData`
+            A copy of the data associated with the removed wavelength.
         """
         # TODO (sjr) Might need to check if the wavelength to be removed is primary?
         if self.num == 1:
@@ -496,6 +506,8 @@ class SystemWavelengths(PrintableBase):
 
         if isinstance(wavelength, Wavelength):
             wavelength = wavelength.number
+        else:
+            wavelength = self[wavelength].number
 
         index = self._check_index(wavelength)
         data = self._waves[index].getdata()
@@ -506,7 +518,12 @@ class SystemWavelengths(PrintableBase):
                 f"Failed to remove wavelength number {wavelength} from system '{opsys.name}'"
             )
 
-        logger.info("Removed wavelength number %d from system '%s'", wavelength, opsys.name)
+        logger.info(
+            "Removed wavelength number %d (%s) from system '%s'",
+            wavelength,
+            data.description,
+            opsys.name,
+        )
         return self._remove_wave(wavelength, data)
 
     def select_preset(self, preset: _TY_WAVE_PRESETS) -> bool:

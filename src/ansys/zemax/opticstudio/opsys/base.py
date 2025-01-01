@@ -55,6 +55,10 @@ class OpticalSystem(abc.ABC, PrintableBase):
 
         return self._comps[self._check_index(key)]
 
+    def __delitem__(self, key: Component | str | int):
+        """Remove a component from the system."""
+        self.remove(key)
+
     def __iter__(self) -> Iterator[Component]:
         """Get an iterator for the component list."""
         return iter(self._comps)
@@ -332,6 +336,11 @@ class OpticalSystem(abc.ABC, PrintableBase):
 
         return data
 
+    @abc.abstractmethod
+    def append(self, *args, **kwargs) -> Component:
+        """Append a new component to the end of the optical system."""
+        pass
+
     def close(self):
         """Close the system."""
         from .. import _SESSION
@@ -422,6 +431,11 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """
         return self.system_data.wavelengths.get(key)
 
+    @abc.abstractmethod
+    def insert(self, index: int, *args, **kwargs) -> Component:
+        """Insert a new component at the specified index of the optical system."""
+        pass
+
     def make_copy(self, name: str = None) -> "OpticalSystem":
         """Create a deep-copy of the optical system.
 
@@ -475,6 +489,11 @@ class OpticalSystem(abc.ABC, PrintableBase):
             logger.info("Optical system copy name updated to: '%s'", copy_sys.name)
 
         return copy_sys
+
+    @abc.abstractmethod
+    def remove(self, comp: Component | str | int) -> ComponentData:
+        """Remove a component from the optical system."""
+        pass
 
     def save(self, filename: str | Path = None):
         """Save the current system.

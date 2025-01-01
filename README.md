@@ -337,7 +337,7 @@ one to the system:
 
 ```python
 # This will add a new surface, of the same type as front_lens and with the same surface data (i.e. a copy)
-opsys.add_surface(data=front_lens_data)
+opsys.append(data=front_lens_data)
 ```
 
 ### Changing a surface type

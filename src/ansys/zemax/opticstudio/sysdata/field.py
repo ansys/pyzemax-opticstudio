@@ -211,6 +211,10 @@ class SystemFields(PrintableBase):
 
         return self._fields[self._check_index(key)]
 
+    def __delitem__(self, key: Field | str | int):
+        """Remove a field from the system data."""
+        self.remove(key)
+
     def __iter__(self) -> Iterator[Field]:
         """Get an iterator for the field list."""
         return iter(self._fields)
@@ -398,7 +402,7 @@ Normalization : {self.norm.name}\n\n"""
 
         return data
 
-    def add(
+    def append(
         self,
         x: float | Quantity | str,
         y: float | Quantity | str,
@@ -457,7 +461,7 @@ Normalization : {self.norm.name}\n\n"""
         field.tan = tan
         field = self._append_field(field, key=key)
         logger.info(
-            "Added a new field to system '%s', field info: %s", opsys.name, field.description
+            "Added a new field to system '%s'; field info: %s", opsys.name, field.description
         )
 
         return field
@@ -636,7 +640,12 @@ Normalization : {self.norm.name}\n\n"""
         field.van = van
         field.tan = tan
         field = self._insert_field(field, key=key)
-        logger.info("Inserted a new field at index %d of system '%s'", index, opsys.name)
+        logger.info(
+            "Inserted a new field at index %d of system '%s'; field info: %s",
+            index,
+            opsys.name,
+            field.description,
+        )
 
         return field
 
@@ -647,32 +656,40 @@ Normalization : {self.norm.name}\n\n"""
 
         success = bool(self.TheFields.MakeEqualAreaFields(num, maximum))
         if success:
+            opsys = get_owning_opsys(self)
             self._refresh_container()
             logger.info(
                 "Any previous Field references have been invalidated for system '%s'",
-                get_owning_opsys(self).name,
+                opsys.name,
+            )
+            logger.info(
+                "New fields in system '%s':\n\n%s",
+                opsys.name,
+                "\n\n".join(str(fld) for fld in self),
             )
 
         return success
 
-    def remove(self, field: Field | int) -> tuple[Quantity, Quantity, float]:
+    def remove(self, field: Field | str | int) -> FieldData:
         """Remove a field from the system data.
 
         Parameters
         ----------
         field : :class:`.Field` | int
-            The field, or number of the field, to remove.
+            The field, field name, or number of the field, to remove.
 
         Returns
         -------
-        data : tuple[:class:`pint.Quantity`, :class:`pint.Quantity`, float]
-            The x, y, and weight values of the removed field.
+        data : :class:`.FieldData`
+            A copy of the data associated with the removed field.
         """
         if self.num == 1:
             raise RuntimeError("Only one field is present, it cannot be removed!")
 
         if isinstance(field, Field):
             field = field.number
+        else:
+            field = self[field].number
 
         index = self._check_index(field)
         data = self._fields[index].getdata()
@@ -681,7 +698,9 @@ Normalization : {self.norm.name}\n\n"""
         if not self.TheFields.RemoveField(field):
             raise RuntimeError(f"Failed to remove field number {field} from system '{opsys.name}'")
 
-        logger.info("Removed field number %d from system '%s'", field, opsys.name)
+        logger.info(
+            "Removed field number %d (%s) from system '%s'", field, data.description, opsys.name
+        )
         return self._remove_field(field, data)
 
     def set_auto_vignetting(self):

@@ -63,7 +63,7 @@ class Component(EditorRowBase, abc.ABC):
         for name in self._param_metadata.keys():
             param: Parameter = getattr(self, name)
             param._reset_cell_handle()
-            logger.debug(
+            logger.trace(
                 "Updated %s '%s' %s parameter cell handle", self.type_name, self.name, name
             )
 

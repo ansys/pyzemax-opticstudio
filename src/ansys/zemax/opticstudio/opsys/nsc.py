@@ -66,10 +66,6 @@ class NscSystem(OpticalSystem):
         """Access a NSC object by its NCE number, aliased name, or comment."""
         return super().__getitem__(key)
 
-    def __delitem__(self, key: str | int):
-        """Remove an object from the system by its NCE number, aliased name, or comment."""
-        self.remove_object(self[key])
-
     def __iter__(self) -> Iterator[NscObject]:
         """Enable iterable support via a generator over all objects."""
         return super().__iter__()
@@ -123,7 +119,7 @@ class NscSystem(OpticalSystem):
                 obj_type.name,
             )
 
-    def add_object(
+    def append(
         self,
         obj_type: NscObjectType | str = None,
         data: NscObjectData = None,
@@ -265,7 +261,7 @@ class NscSystem(OpticalSystem):
         """Create a deep-copy of the sequential system."""
         return super().make_copy(name=name)
 
-    def insert_object(
+    def insert(
         self,
         index: int,
         obj_type: NscObjectType | str = None,
@@ -341,7 +337,7 @@ class NscSystem(OpticalSystem):
         )
         return self._insert_component(obj, key=key)
 
-    def remove_object(self, obj: NscObject | int) -> NscObjectData:
+    def remove(self, obj: NscObject | str | int) -> NscObjectData:
         """Remove a NSC object from the system.
 
         .. hint::
@@ -353,16 +349,16 @@ class NscSystem(OpticalSystem):
 
                 del opsys[5]
                 # is equivalent to
-                opsys.remove_object(5)
+                opsys.remove(5)
 
                 del opsys["rear"]
                 # is equivalent to
-                opsys.remove_object(opsys["rear"])
+                opsys.remove(opsys["rear"])
 
         Parameters
         ----------
         obj : :class:`.NscObject` | int
-            The object, or number of the object, to remove.
+            The object, object name, or number of the object, to remove.
 
         Returns
         -------
@@ -379,6 +375,8 @@ class NscSystem(OpticalSystem):
         """
         if isinstance(obj, NscObject):
             obj = obj.number
+        else:
+            obj = self[obj].number
 
         index = self._check_index(obj)
         data = self._comps[index].getdata()
@@ -386,5 +384,7 @@ class NscSystem(OpticalSystem):
         if not self.NCE.RemoveObjectAt(obj):
             raise RuntimeError(f"Failed to remove object number {obj} from system '{self.name}'")
 
-        logger.info("Removed object number %d from system '%s'", obj, self.name)
+        logger.info(
+            "Removed object number %d (%s) from system '%s'", obj, data.description, self.name
+        )
         return self._remove_component(obj, data)

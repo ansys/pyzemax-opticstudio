@@ -33,11 +33,11 @@ def test_alias_added_surface(double_gauss_sys):
 
     name = "new_surf"
     # Add a surface to the end of the system, with given alias
-    surf = opsys.add_surface(key="new_surf")
+    surf = opsys.append(key="new_surf")
     assert opsys[name] is surf
 
     # Remove the surface, and check that the alias has also been removed
-    opsys.remove_surface(surf)
+    opsys.remove(surf)
     assert opsys.get(name) is None
 
 
@@ -46,11 +46,11 @@ def test_alias_inserted_surface(double_gauss_sys):
 
     name = "new_surf"
     # Insert a surface after the STOP, with given alias
-    surf = opsys.insert_surface(opsys.stop_surface.number, key="new_surf")
+    surf = opsys.insert(opsys.stop_surface.number, key="new_surf")
     assert opsys[name] is surf
 
     # Remove the surface, and check that the alias has also been removed
-    opsys.remove_surface(surf)
+    opsys.remove(surf)
     assert opsys.get(name) is None
 
 
