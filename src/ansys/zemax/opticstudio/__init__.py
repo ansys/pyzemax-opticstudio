@@ -35,5 +35,5 @@ from .enums.nscobjects import NscObjectType
 from .enums.surfaces import SurfaceType
 from .enums.tracing import RayStatus
 from .env import configure, temp_log_level
-from .launcher import close_zos, get_zos, launch_zos, link_zos
+from .launcher import close_zos, get_zos, launch_zos, link_zos, list_zos_versions
 from .tools.arghelpers import SourceFileOption, ZRDFileOption

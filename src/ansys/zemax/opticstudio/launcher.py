@@ -245,31 +245,29 @@ def close_zos():
         _SESSION.close()
 
 
-def _determine_path_from_azos_version(azos_version: str | Path):
-    if is_path_like(azos_version):
-        azos_version = Path(azos_version)
-        if not azos_version.is_dir():
-            raise ValueError(f"The specified version path '{azos_version}' does not exist!")
+def list_zos_versions() -> tuple[str]:
+    """Retrieve a tuple of strings identifying which Ansys Zemax OpticStudio versions are installed.
 
-        return azos_version
+    Returns
+    -------
+    versions : tuple[str]
+        The versions of AZOS which are currently installed within the Program Files directory.
 
-    pattern = re.compile(r"(\d+)\s?r(\d+)(\.\d{2})?\s?((?:alpha|beta) \d{4}-\d{2}-\d{2})?")
+    Raises
+    ------
+    ex_r : RuntimeError
+        If the Program Files directory could not be located.
+    """
+    return tuple(m.group().upper() for _, m in _get_installed_zos_versions())
 
-    version = str(azos_version).casefold()
-    match version:
-        case "stable" | "latest":
-            pass
-        case _:
-            if av_match := pattern.match(version):
-                logger.debug("Attempting to find version matching: %s", av_match.group())
-                av_year = av_match.group(1)
-                if len(av_year) == 2:
-                    av_year = "20" + av_year
-                av_major = av_match.group(2)
-                av_patch = av_match.group(3)
-                av_cand = av_match.group(4)
-            else:
-                raise ValueError(f"Invalid version argument: '{azos_version}'")
+
+def _compile_zos_version_pattern():
+    return re.compile(r"(\d+)\s?r(\d+)(\.\d{2})?\s?((?:alpha|beta) \d{4}-\d{2}-\d{2})?")
+
+
+def _get_installed_zos_versions(pattern: re.Pattern = None):
+    if not pattern:
+        pattern = _compile_zos_version_pattern()
 
     def _match_sort_key(x: tuple[Path, re.Match[str]]):
         """Sort key function for matched AZOS versions in descending order of version number."""
@@ -290,7 +288,6 @@ def _determine_path_from_azos_version(azos_version: str | Path):
 
     if program_files := os.environ.get("ProgramFiles"):
         program_files = Path(program_files)
-        dll_path = None
         matches: list[tuple[Path, re.Match[str]]] = []
         for subdir in program_files.iterdir():
             name = subdir.name.casefold()
@@ -298,58 +295,82 @@ def _determine_path_from_azos_version(azos_version: str | Path):
                 if sd_match := pattern.search(name):
                     matches.append((subdir, sd_match))
 
+        return sorted(matches, key=_match_sort_key)
+
+    raise RuntimeError("Could not locate Program Files directory!")
+
+
+def _determine_path_from_azos_version(azos_version: str | Path):
+    if is_path_like(azos_version):
+        azos_version = Path(azos_version)
+        if not azos_version.is_dir():
+            raise ValueError(f"The specified version path '{azos_version}' does not exist!")
+
+        return azos_version
+
+    pattern = _compile_zos_version_pattern()
+
+    version = str(azos_version).casefold()
+    match version:
+        case "stable" | "latest":
+            pass
+        case _:
+            if av_match := pattern.match(version):
+                logger.debug("Attempting to find version matching: %s", av_match.group())
+                av_year = av_match.group(1)
+                if len(av_year) == 2:
+                    av_year = "20" + av_year
+                av_major = av_match.group(2)
+                av_patch = av_match.group(3)
+                av_cand = av_match.group(4)
+            else:
+                raise ValueError(f"Invalid version argument: '{azos_version}'")
+
+    matches = _get_installed_zos_versions(pattern)
+    if matches:
         logger.debug(
             "Detected versions: %s; installed in '%s'",
             ", ".join((m.group().upper() for _, m in matches)),
-            program_files,
+            Path(os.environ.get("ProgramFiles")),
         )
 
-        match version:
-            case "stable":
-                if smatches := sorted(
-                    ((p, m) for (p, m) in matches if m.group(4) is None),
-                    key=_match_sort_key,
-                ):
-                    dll_path = smatches[0][0]
-            case "latest":
-                if smatches := sorted(matches, key=_match_sort_key):
-                    dll_path = smatches[0][0]
-            case _:
-                for subdir, sd_match in matches:
-                    sd_year = sd_match.group(1)
-                    sd_major = sd_match.group(2)
-                    sd_patch = sd_match.group(3)
-                    sd_cand = sd_match.group(4)
+    dll_path = None
+    match version:
+        case "stable":
+            dll_path = next((p for p, m in matches if m.group(4) is None), None)
+        case "latest":
+            dll_path = next((p for p, _ in matches), None)
+        case _:
+            for subdir, sd_match in matches:
+                sd_year = sd_match.group(1)
+                sd_major = sd_match.group(2)
+                sd_patch = sd_match.group(3)
+                sd_cand = sd_match.group(4)
 
-                    if sd_year == av_year and sd_major == av_major:
-                        if (not av_patch or sd_patch == av_patch) and (
-                            not av_cand or av_cand == sd_cand
-                        ):
-                            dll_path = subdir
-                            break
+                if sd_year == av_year and sd_major == av_major:
+                    if (not av_patch or sd_patch == av_patch) and (
+                        not av_cand or av_cand == sd_cand
+                    ):
+                        dll_path = subdir
+                        break
 
-        if not dll_path:
-            if matches:
-                msg = "The following installed versions were detected: " + ", ".join(
-                    (m.group().upper() for _, m in matches)
-                )
-            else:
-                msg = (
-                    "There are no versions in the Program Files directory. Try specifying a "
-                    "manual path as the version argument if you have OpticStudio version(s) "
-                    "installed in a non-standard location."
-                )
-            raise ValueError(f"Could not locate Ansys Zemax OpticStudio {azos_version}. " + msg)
-        else:
-            logger.debug(
-                "Determined DLL path '%s' for requested version: '%s'",
-                dll_path,
-                version,
+    if not dll_path:
+        if matches:
+            msg = "The following installed versions were detected: " + ", ".join(
+                (m.group().upper() for _, m in matches)
             )
+        else:
+            msg = (
+                "There are no versions in the Program Files directory. Try specifying a "
+                "manual path as the version argument if you have OpticStudio version(s) "
+                "installed in a non-standard location."
+            )
+        raise ValueError(f"Could not locate Ansys Zemax OpticStudio {azos_version}. " + msg)
     else:
-        raise RuntimeError(
-            "Could not locate Program Files directory! Try specifying a manual path to an "
-            "OpticStudio install location via the version arg given to launch_zos or link_zos."
+        logger.debug(
+            "Determined DLL path '%s' for requested version: '%s'",
+            dll_path,
+            version,
         )
 
     return dll_path

@@ -45,6 +45,10 @@ def _check_disconnected(zos: ZOS):
     assert zos.primary_system is None
 
 
+def test_list_zos_versions_non_empty():
+    assert zmx.list_zos_versions()
+
+
 def test_launch_with_manual_close(caplog):
     zos = zmx.launch_zos()
     _check_default_connected(zos)
