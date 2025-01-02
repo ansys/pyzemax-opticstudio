@@ -35,6 +35,21 @@ class DataSeries:
         self.__name = str(self.TheSeries.Description)
         self.__series_labels = tuple(str(label) for label in self.TheSeries.SeriesLabels)
 
+    def __getstate__(self):
+        """Copy object state with underlying API attributes removed."""
+        state = self.__dict__.copy()
+
+        api_attrs = tuple(filter(lambda name: "The" in name, state.keys()))
+        for attr_name in api_attrs:
+            del state[attr_name]
+
+        return state
+
+    def __setstate__(self, state):
+        """Restore instance attributes."""
+        self.__dict__.update(state)
+        self.__TheSeries = None
+
     def __getitem__(self, key: str | int):
         """Retrieve the data column by named key or index.
 
@@ -204,6 +219,21 @@ class DataGrid:
         self.__ylabel = str(self.TheGrid.YLabel)
         self.__zlabel = description
         self.__name = str(self.TheGrid.Description)
+
+    def __getstate__(self):
+        """Copy object state with underlying API attributes removed."""
+        state = self.__dict__.copy()
+
+        api_attrs = tuple(filter(lambda name: "The" in name, state.keys()))
+        for attr_name in api_attrs:
+            del state[attr_name]
+
+        return state
+
+    def __setstate__(self, state):
+        """Restore instance attributes."""
+        self.__dict__.update(state)
+        self.__TheGrid = None
 
     @property
     @raise_if_disconnected

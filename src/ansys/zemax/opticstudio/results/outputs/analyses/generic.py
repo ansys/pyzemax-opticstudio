@@ -29,6 +29,11 @@ class AnalysisOutput(Output):
         else:
             self.__base_descr = ""
 
+    def __setstate__(self, state):
+        """Restore instance attributes."""
+        super().__setstate__(state)
+        self.__TheResults = None
+
     @property
     def analysis_type(self) -> AnalysisType:
         """The analysis type which produced this output."""

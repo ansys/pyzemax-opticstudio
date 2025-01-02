@@ -57,7 +57,7 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
 
             header_ = kwargs.pop("header", add_header)
             if header_ == True:
-                header_ = getattr(self, "header", default_header_text())
+                header_ = getattr(self, "header", None) or default_header_text()
             if header_:
                 fig.suptitle(header_, color="#3d3d3d")
 

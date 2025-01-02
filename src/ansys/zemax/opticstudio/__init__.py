@@ -25,7 +25,7 @@ _SESSION = _ZOSSession()
 
 # Import the objects & functions which should be conveniently exposed
 # to the user, such that they can be accessed via zmx.<name>
-from . import analyses, nsc_objects, parameter, surfaces, typing, utilities
+from . import analyses, nsc_objects, parameter, results, surfaces, typing, utilities
 from .enums.analyses import AnalysisType
 from .enums.apertures import ApodizationType, SystemApertureType
 from .enums.conn import ZOSConnectionType

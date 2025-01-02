@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import logging
 from pathlib import Path
+import pickle
 
 from ... import Quantity
 from ...utilities.data import BaseFrozenData
@@ -60,6 +61,20 @@ class Output(PrintableBase):
             return descr + "\n" + indent(meta_str)
         return meta_str
 
+    def __getstate__(self):
+        """Copy object state with underlying API attributes removed."""
+        state = self.__dict__.copy()
+
+        api_attrs = tuple(filter(lambda name: "The" in name, state.keys()))
+        for attr_name in api_attrs:
+            del state[attr_name]
+
+        return state
+
+    def __setstate__(self, state):
+        """Restore instance attributes."""
+        self.__dict__.update(state)
+
     @property
     def metadata(self) -> BaseExecMetadata:
         """Meta-data associated with the output."""
@@ -112,6 +127,22 @@ Lens File: {meta.lens_file.name}"""
     def label(self) -> str | None:
         """The label that was given to the output object on creation."""
         return self.__label
+
+    def save(self, filename: str | Path):
+        """Save the output, via :mod:`pickle`, to a binary file.
+
+        Parameters
+        ----------
+        filename : str | Path
+            Name, optionally including path, of file to save to. The extension
+            ".pkl" will automatically be appended to this if not already present.
+        """
+        filename = Path(filename).with_suffix(".pkl").resolve()
+        if filename.is_file():
+            logger.warning("The file '%s' already exists, and will be overwritten.", filename)
+        with open(filename, "wb") as f:
+            pickle.dump(self, f, pickle.HIGHEST_PROTOCOL)
+            logger.info("Successfully saved %s to: '%s'", type(self).__name__, filename)
 
     def save_plot(self, filename: str | Path, **kwargs):
         """Save the resulting figure from a :meth:`.Output.plot` call to `filename`.
@@ -192,3 +223,30 @@ Lens File: {meta.lens_file.name}"""
             The corresponding axes object(s).
         """
         logger.error("Output class %s has no plotting functionality defined.", type(self).__name__)
+
+
+def load_output(filename: str | Path):
+    """Load a pickled binary file containing an output object.
+
+    Parameters
+    ----------
+    filename : str | Path
+        Name, optionally including path, of file to load from.
+
+    Returns
+    -------
+    out : :class:`.Output`
+        The output object loaded from the file.
+    """
+    filename = Path(filename).resolve()
+    if not filename.is_file():
+        raise FileNotFoundError(f"The file '{filename}' could not be found.")
+
+    with open(filename, "rb") as f:
+        output = pickle.load(f)
+        if not isinstance(output, Output):
+            raise TypeError(f"Unrecognized serialized object in: {filename}")
+
+        logger.info("Successfully loaded %s from: '%s'", type(output).__name__, filename)
+
+    return output

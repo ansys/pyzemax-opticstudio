@@ -7,6 +7,16 @@ from .nsc_objects.sources.ellipse import SourceEllipseObject
 from .nsc_objects.sources.point import SourcePointObject
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .opsys import NscSystem, SeqSystem
+from .results.outputs.analyses.fans import (
+    OpticalPathFanOutput,
+    PupilAbberationFanOutput,
+    RayFanOutput,
+)
+from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput
+from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
+from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
+from .results.outputs.analyses.spot import StandardSpotOutput
+from .results.outputs.analyses.wavefront import WavefrontMapOutput
 from .surfaces.asphere import EvenAsphere, OddAsphere
 from .surfaces.coordbrk import CoordinateBreak
 from .surfaces.standard import Standard

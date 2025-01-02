@@ -192,4 +192,6 @@ class StandardSpotOutput(AnalysisOutput):
 
         Type: ``ZOSAPI.Analysis.Data.IAR_SpotDataResultMatrix``
         """
-        return self.TheResults.SpotData
+        if TheResults := self.TheResults:
+            return TheResults.SpotData
+        return None
