@@ -1,5 +1,6 @@
 """Utility functions for common testing operations."""
 
+from dataclasses import fields
 import logging
 from pathlib import Path
 from typing import List
@@ -8,6 +9,7 @@ import numpy as np
 import numpy.testing as npt
 
 from ansys.zemax.opticstudio.task import Task
+from ansys.zemax.opticstudio.utilities.data import BaseFrozenData
 
 
 def assert_max_log_level(logs: List[logging.LogRecord], level: int | str):
@@ -25,6 +27,11 @@ def assert_count_log_level(logs: List[logging.LogRecord], level: int | str, expe
         level = getattr(logging, level)
 
     assert sum(rec.levelno == level for rec in logs) == expect_count
+
+
+def assert_entries_in_data_str(data_str: str, dc_type: type[BaseFrozenData]):
+    for f in fields(dc_type):
+        assert dc_type.format_name(f.name) in data_str
 
 
 def assert_max_at_center(arr: np.ndarray, off: int = 0):

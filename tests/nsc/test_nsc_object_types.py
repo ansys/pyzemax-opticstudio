@@ -1,0 +1,91 @@
+"""Test basic properties and functionality of different nsc object types."""
+
+from dataclasses import fields
+import math
+
+import pytest
+
+import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.parameter.base import Parameter
+from ansys.zemax.opticstudio.parameter.radius import CurvatureParameter, RadiusOfCurvParameter
+
+from ..utils import assert_entries_in_data_str
+
+
+@pytest.fixture(scope="module")
+def default_nsc_sys(zos_conn):
+    zos_conn.reset_system(mode="nsc")
+    opsys_: zmx.typing.NscSystem = zos_conn.primary_system
+    yield opsys_
+
+
+@pytest.fixture(autouse=True)
+def reset_to_default(zos_conn, default_nsc_sys):
+    yield default_nsc_sys
+    zos_conn.reset_system(default_nsc_sys, mode="nsc")
+
+
+@pytest.mark.parametrize(
+    "type_info",
+    (
+        (zmx.NscObjectType.NullObject, zmx.typing.NullObject),
+        (zmx.nsc_objects.NullObjectData, zmx.typing.NullObject),
+        (zmx.NscObjectType.StandardLens, zmx.typing.StandardLensObject),
+        (zmx.nsc_objects.StandardLensObjectData, zmx.typing.StandardLensObject),
+        (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
+        (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
+        (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
+        (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
+    ),
+)
+def test_nsc_object_type_objects(default_nsc_sys, type_info):
+    opsys = default_nsc_sys
+
+    obj_type_or_data, expect_cls = type_info
+
+    if isinstance(obj_type_or_data, zmx.NscObjectType):
+        obj_type = obj_type_or_data
+        obj = opsys.append(obj_type=obj_type)
+    else:
+        assert issubclass(obj_type_or_data, zmx.nsc_objects.NscObjectData)
+        obj_type = obj_type_or_data.obj_type
+        obj = opsys.append(data=obj_type_or_data())
+
+    assert isinstance(obj, expect_cls)
+    assert obj.data_type == obj_type
+    assert obj.obj_type == obj_type
+    assert obj.data_class_type == expect_cls.data_class_type
+
+    default_data = expect_cls.data_class_type()
+    for field in fields(expect_cls.data_class_type):
+        assert hasattr(obj, field.name)
+        p = getattr(obj, field.name)
+        expect = getattr(default_data, field.name)
+        if isinstance(p, Parameter):
+            if not p.is_enabled:
+                if isinstance(expect, zmx.Quantity):
+                    assert isinstance(p.value, zmx.Quantity)
+                    assert math.isnan(p.value.m)
+                else:
+                    assert isinstance(p.value, str)
+                    assert not p.value
+
+                assert "DISABLED" in str(p)
+
+                continue
+
+            assert "DISABLED" not in str(p)
+
+            if isinstance(p, (RadiusOfCurvParameter, CurvatureParameter)):
+                assert p.value.m == 0 or math.isinf(p.value.m)
+                continue
+
+            p = p.value
+        if isinstance(p, str) and p.casefold() == "none":
+            p = ""
+
+        assert p == expect
+
+    assert not obj.has_material
+
+    assert_entries_in_data_str(str(obj), expect_cls.data_class_type)

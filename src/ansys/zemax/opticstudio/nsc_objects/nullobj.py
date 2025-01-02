@@ -19,3 +19,5 @@ class NullObject(NscObject):
     data_class_type = NullObjectData
 
     _api_data_name = "NullObject"
+
+    _disabled_params = ("material",)

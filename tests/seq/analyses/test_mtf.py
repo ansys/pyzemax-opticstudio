@@ -9,6 +9,7 @@ import pytest
 import ansys.zemax.opticstudio as zmx
 
 from ...utils import (
+    assert_entries_in_data_str,
     assert_export_import_task_settings_json,
     assert_max_log_level,
     assert_no_nan_or_inf,
@@ -106,6 +107,8 @@ def test_exec_fft_mtf_default_settings(cooke_triplet_sys, caplog):
 
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -205,6 +208,8 @@ def test_exec_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
     # Symmetric system so on-axis field should give equal results in tan, sag planes
     onax_tan, onax_sag = out[opsys.get_field(1)]
     assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -307,6 +312,8 @@ def test_exec_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
     # ... but only trial this up to max_freq of 400 cycles/mm as diff. mtf "rings" above this
     mask = x < 400
     assert_array_almost_equal(onax_tan[mask], onax_sag[mask], decimal=10)
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 

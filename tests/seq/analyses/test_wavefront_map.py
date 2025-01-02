@@ -6,7 +6,11 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 
-from ...utils import assert_export_import_task_settings_json, assert_max_log_level
+from ...utils import (
+    assert_entries_in_data_str,
+    assert_export_import_task_settings_json,
+    assert_max_log_level,
+)
 
 
 @pytest.fixture(scope="module")
@@ -73,5 +77,7 @@ def test_exec_wavefront_map_default_settings(wide_angle_sys, caplog):
 
     Z = out.z
     assert Z.shape == out.shape
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)

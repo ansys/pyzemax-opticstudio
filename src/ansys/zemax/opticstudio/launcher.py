@@ -245,20 +245,21 @@ def close_zos():
         _SESSION.close()
 
 
-def list_zos_versions() -> tuple[str]:
-    """Retrieve a tuple of strings identifying which Ansys Zemax OpticStudio versions are installed.
+def where_zos_versions() -> dict[str, Path]:
+    """Retrieve a dict mapping AZOS versions to their installation paths.
 
     Returns
     -------
-    versions : tuple[str]
-        The versions of AZOS which are currently installed within the Program Files directory.
+    versions : dict[str, Path]
+        The versions of AZOS which are currently installed, with their
+        corresponding installation paths.
 
     Raises
     ------
     ex_r : RuntimeError
         If the Program Files directory could not be located.
     """
-    return tuple(m.group().upper() for _, m in _get_installed_zos_versions())
+    return {m.group().upper(): p for p, m in _get_installed_zos_versions()}
 
 
 def _compile_zos_version_pattern():

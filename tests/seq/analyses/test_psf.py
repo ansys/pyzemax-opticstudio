@@ -8,6 +8,7 @@ import pytest
 import ansys.zemax.opticstudio as zmx
 
 from ...utils import (
+    assert_entries_in_data_str,
     assert_export_import_task_settings_json,
     assert_max_at_center,
     assert_max_log_level,
@@ -80,6 +81,8 @@ def test_exec_fft_psf_default_settings(double_gauss_sys, caplog):
     assert z.shape == out.shape
     assert_no_nan_or_inf(z)
     assert_max_at_center(z, off=1)
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -160,6 +163,8 @@ def test_exec_huygens_psf_default_settings(double_gauss_sys, caplog):
     assert z.shape == out.shape
     assert_no_nan_or_inf(z)
     assert_max_at_center(z)
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 

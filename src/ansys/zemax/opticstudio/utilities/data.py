@@ -92,7 +92,8 @@ class BaseFrozenData(PrintableBase):
             field.name: getattr(self, field.name) for field in self.only_class_fields(levels=levels)
         }
 
-    def format_name(self, name: str) -> str:
+    @classmethod
+    def format_name(cls, name: str) -> str:
         """Return a formatted string for the given field `name`.
 
         Parameters
@@ -105,7 +106,7 @@ class BaseFrozenData(PrintableBase):
         s : str
             The formatted field name.
         """
-        return self._name_formatter.get(name) or _default_name_format(name)
+        return cls._name_formatter.get(name) or _default_name_format(name)
 
     def format_value(self, name: str, spec: str = None) -> str:
         """Return a formatted string with the value of the given field `name`.

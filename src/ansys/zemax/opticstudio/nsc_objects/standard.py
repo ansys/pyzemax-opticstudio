@@ -177,14 +177,14 @@ class StandardLensObjectData(NscObjectData):
         front_radius: Quantity | float | str = math.inf,
         front_curv: Quantity | float | str = 0.0,
         front_conic: Quantity | float = 0.0,
-        front_clear_sdia: Quantity | float | str = 0.0,
-        front_mech_sdia: Quantity | float | str = 0.0,
+        front_clear_sdia: Quantity | float | str = 1.0,
+        front_mech_sdia: Quantity | float | str = 1.0,
         back_radius: Quantity | float | str = math.inf,
         back_curv: Quantity | float | str = 0.0,
         back_conic: Quantity | float = 0.0,
-        back_clear_sdia: Quantity | float | str = 0.0,
-        back_mech_sdia: Quantity | float | str = 0.0,
-        thickness: Quantity | float | str = 0.0,
+        back_clear_sdia: Quantity | float | str = 1.0,
+        back_mech_sdia: Quantity | float | str = 1.0,
+        thickness: Quantity | float | str = 1.0,
     ):
         """Construct the standard lens data."""
         super().__init__(

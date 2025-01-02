@@ -48,7 +48,7 @@ class SourceEllipseObjectData(SourceObjectData):
         tx: Quantity | float | str = 0.0,
         ty: Quantity | float | str = 0.0,
         tz: Quantity | float | str = 0.0,
-        num_analysis_rays: int = 10000,
+        num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
         power: Quantity | float | str = 1.0,
         wave_number: int = 0,

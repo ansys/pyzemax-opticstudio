@@ -8,6 +8,7 @@ import pytest
 import ansys.zemax.opticstudio as zmx
 
 from ...utils import (
+    assert_entries_in_data_str,
     assert_export_import_task_settings_json,
     assert_max_log_level,
     assert_no_nan_or_inf,
@@ -93,6 +94,8 @@ def test_exec_rms_field_default_settings(wide_angle_sys, caplog):
 
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -187,6 +190,8 @@ def test_exec_rms_focus_default_settings(wide_angle_sys, caplog):
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
 
+    assert_entries_in_data_str(str(out), type(out.metadata))
+
     assert_max_log_level(caplog.records, logging.INFO)
 
 
@@ -272,6 +277,8 @@ def test_exec_rms_wavelength_default_settings(wide_angle_sys, caplog):
 
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
