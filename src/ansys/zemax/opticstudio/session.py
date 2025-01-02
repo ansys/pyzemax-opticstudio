@@ -26,6 +26,15 @@ class _ZOSSession:
     a reference to the current ZOS (wrapper around the OpticStudio instance) object.
     """
 
+    _instance = None
+
+    def __new__(cls, *args, **kwargs):
+        """Create, or get, the session singleton."""
+        if cls._instance is None:
+            cls._instance = super(_ZOSSession, cls).__new__(cls, *args, **kwargs)
+
+        return cls._instance
+
     def __init__(self):
         self.__dll_path = None
         self.__TheConnection = None  # ZOS-API connection object
