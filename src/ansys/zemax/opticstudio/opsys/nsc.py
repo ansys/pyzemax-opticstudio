@@ -38,9 +38,9 @@ class NscSystem(OpticalSystem):
         sources = sorted((obj for obj in opsys if obj.is_source), key=lambda obj: -obj.num_analysis_rays)
     """
 
-    def __init__(self, TheSystem):
+    def __init__(self, TheSystem, name: str):
         """Construct the non-sequential optical system."""
-        super().__init__(TheSystem)
+        super().__init__(TheSystem, name)
         self.__sysdata = NscSystemData(self.TheSystem.SystemData, self)
 
         self._refresh_all_containers()

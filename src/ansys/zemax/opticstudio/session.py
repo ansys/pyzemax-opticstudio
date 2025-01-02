@@ -142,7 +142,6 @@ class _ZOSSession:
 
             # Make the ZOS instance
             self.__zos = ZOS(instance_id=instance_id)
-            self.__zos._initialize()
         finally:
             self.__attempting_connection = False
 

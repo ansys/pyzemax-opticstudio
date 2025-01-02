@@ -4,7 +4,6 @@ import logging
 import numbers
 from pathlib import Path
 from typing import Literal
-import warnings
 
 from .analyses.ops import AnalysesInterface
 from .enums.conn import LicenseType, ZOSConnectionType
@@ -62,15 +61,7 @@ class ZOS:
         if TheSystem is None:
             raise RuntimeError("Unable to acquire Primary System!")
 
-        self.__opsys = _wrap_system(TheSystem)
-        self._systems: dict[str, SeqSystem | NscSystem] = {}
-
-    def _initialize(self):
-        """Carry out any necessary set-up required after initialization of the ZOS object."""
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            self.primary_system.name = "primary"
-        self._systems.setdefault(self.primary_system.name, self.primary_system)
+        self._systems = {"Primary": _wrap_system(TheSystem, "Primary")}
 
     def __del__(self):
         """Shuts down the ZOS application on deletion."""
@@ -137,7 +128,7 @@ class ZOS:
         This will be a :class:`.SeqSystem` instance if the system mode is
         sequential, otherwise it will be a :class:`.NscSystem` object.
         """
-        return self.__opsys
+        return self._systems.get("Primary")
 
     @property
     def tools(self):
@@ -169,6 +160,17 @@ class ZOS:
 
         return _SESSION.ZOSAPI
 
+    def _check_name(self, name: str):
+        if not isinstance(name, str) or not name:
+            raise ValueError("Name must not be a non-empty string.")
+        if exist_sys := self._systems.get(name):
+            raise ValueError(
+                f"A system ({repr(exist_sys)}) with name '{name}' already exists. System "
+                "names must be unique."
+            )
+        if name.casefold() == "primary":
+            raise ValueError("Name must not be 'primary' (in any combination of cases).")
+
     def _shutdown(self):
         try:
             conn_type = self.connection_type
@@ -182,7 +184,6 @@ class ZOS:
                 logger.info("Successfully closed the OpticStudio application instance.")
             self.__TheApplication = None
 
-        self.__opsys = None
         self._systems.clear()
 
     def close(self):
@@ -223,6 +224,9 @@ class ZOS:
             If `key` is not in range [0, :attr:`.ZOS.num_systems`).
         """
         if isinstance(key, str):
+            if key.casefold() == "primary":
+                return self.primary_system
+
             return self._systems[key]
 
         if not isinstance(key, numbers.Integral):
@@ -265,41 +269,23 @@ class ZOS:
         if not filename.is_file():
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
-        is_primary = opsys is None
         if opsys is None:
             opsys = self.primary_system
         if not isinstance(opsys, (SeqSystem, NscSystem)):
             opsys = self.get_system(opsys)
 
-        prev_name = opsys.name
         prev_mode = int(opsys.TheSystem.Mode)
-        logger.info("Loading the lens file '%s' into system '%s'", filename, prev_name)
+        logger.info("Loading the lens file '%s' into system '%s'", filename, opsys.name)
         dur, success = timed_op(lambda: opsys.TheSystem.LoadFile(str(filename), False))
         if not success:
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
         logger.info(f"Lens file loaded in {dur:.3f~#P}")
 
-        default_name = "primary" if is_primary else prev_name
         if int(opsys.TheSystem.Mode) != prev_mode:
-            opsys = _wrap_system(opsys.TheSystem)
-            if is_primary:
-                self.__opsys = opsys
-
-            # Preserve the original ordering of the systems dict, just updating the
-            # old key name to the new name and updated primary system wrapper. This
-            # is vital for ensuring that each system maintains an up-to-date index.
-            refreshed_systems: dict[str, SeqSystem | NscSystem] = {}
-            for name, system in self._systems.items():
-                if name == prev_name:
-                    refreshed_systems[opsys.name or default_name] = opsys
-                else:
-                    refreshed_systems[name] = system
-            self._systems = refreshed_systems
+            opsys = _wrap_system(opsys.TheSystem, opsys.name)
+            self._systems[opsys.name] = opsys
         else:
             opsys._refresh_all_containers()
-
-        if not opsys.name:
-            opsys.name = default_name
 
         return opsys
 
@@ -343,7 +329,7 @@ class ZOS:
         """
         return self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys)
 
-    def load_new_system(self, filename: str | Path, name: str = None) -> SeqSystem | NscSystem:
+    def load_new_system(self, filename: str | Path, name: str) -> SeqSystem | NscSystem:
         """Load a lens system (.zmx) file into a new optical system.
 
         Parameters
@@ -356,8 +342,6 @@ class ZOS:
             Name to assign to the optical system. This will allow you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
 
-            Default: None, such that the underlying name of the loaded system is used.
-
         Returns
         -------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
@@ -368,31 +352,20 @@ class ZOS:
         if not filename.is_file():
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
+        self._check_name(name)
+
         logger.info("Loading the lens file '%s' into a new system.", filename)
         dur, TheSystem = timed_op(lambda: self.TheApplication.LoadNewSystem(str(filename)))
         if TheSystem is None:
             raise RuntimeError(f"The file '{filename}' could not be loaded into a new system.")
 
-        if TheSystem.Mode == self.ZOSAPI.SystemType.Sequential:
-            opsys = SeqSystem(TheSystem)
-        else:
-            opsys = NscSystem(TheSystem)
+        opsys = _wrap_system(TheSystem, name)
+        self._systems[opsys.name] = opsys
 
-        if name:
-            opsys.name = name
+        logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
+        return opsys
 
-        if not opsys.name:
-            logger.error(
-                "The loaded system has no name, and a name was not passed to load_new_system. All "
-                "systems must have a non-empty string name, so the new system has been closed. Please "
-                "re-call load_new_system with a name argument specified."
-            )
-            self.TheApplication.CloseSystemAt(len(self._systems), False)
-        else:
-            logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
-            return self._systems.setdefault(opsys.name, self)
-
-    def load_new_sample_system(self, filename: str | Path, name: str = None):
+    def load_new_sample_system(self, filename: str | Path, name: str):
         """Load a lens system file from the Zemax/Samples directory into a new optical system.
 
         Parameters
@@ -404,8 +377,6 @@ class ZOS:
             Name to assign to the optical system. This will allow you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
 
-            Default: None, such that the underlying name of the loaded system is used.
-
         Returns
         -------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
@@ -414,20 +385,19 @@ class ZOS:
         """
         return self.load_new_system(Path(self.TheApplication.SamplesDir) / filename, name=name)
 
-    def make_new_system(
-        self, mode: Literal["seq", "sequential", "nsc", "nsq", "nonseq"], name: str
-    ) -> SeqSystem | NscSystem:
+    def make_new_system(self, mode: Literal["seq", "nsc"], name: str) -> SeqSystem | NscSystem:
         """Construct a new empty optical system in the specified mode.
 
         .. hint::
 
-            It is better to explicitly use :meth:`.ZOS.make_new_seq_system` if you want a new sequential system,
-            or :meth:`.ZOS.make_new_nsc_system` if you want a new non-sequential system, as you will then get
-            type hints and auto-completion on the exact system class rather than it being either or.
+            It is better to explicitly use :meth:`.ZOS.make_new_seq_system` if you want a new
+            sequential system, or :meth:`.ZOS.make_new_nsc_system` if you want a new non-sequential
+            system, as you will then get type hints and auto-completion on the exact system class
+            rather than it being either or.
 
         Parameters
         ----------
-        mode : Literal["seq", "sequential", "nsc", "nsq", "nonseq"]
+        mode : Literal["seq", "nsc"]
             The system type mode.
 
         name : str
@@ -439,19 +409,18 @@ class ZOS:
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The newly constructed optical system.
         """
+        self._check_name(name)
         TheApp = self.TheApplication
-        mode = mode.casefold()
-        if mode in ("seq", "sequential"):
-            opsys = SeqSystem(TheApp.CreateNewSystem(self.ZOSAPI.SystemType.Sequential))
-        elif mode in ("nsq", "nsc", "nonseq"):
-            opsys = NscSystem(TheApp.CreateNewSystem(self.ZOSAPI.SystemType.NonSequential))
+        ZAPI = self.ZOSAPI
+        match mode.casefold():
+            case "seq":
+                opsys = SeqSystem(TheApp.CreateNewSystem(ZAPI.SystemType.Sequential), name)
+            case "nsc":
+                opsys = NscSystem(TheApp.CreateNewSystem(ZAPI.SystemType.NonSequential), name)
+            case _:
+                raise ValueError(f"Unexpected value for argument mode: {mode}")
 
-        try:
-            opsys.name = name
-        except ValueError:
-            TheApp.CloseSystemAt(len(self._systems), False)
-            raise
-
+        self._systems[opsys.name] = opsys
         return opsys
 
     def make_new_seq_system(self, name: str) -> SeqSystem:
@@ -509,6 +478,63 @@ class ZOS:
         """
         self.get_system(key).close()
 
+    def reset_system(
+        self,
+        opsys: str | int | SeqSystem | NscSystem = None,
+        mode: Literal["seq", "nsc"] | None = None,
+    ) -> SeqSystem | NscSystem:
+        """Reset the specified optical system to a default state in its current mode.
+
+        Parameters
+        ----------
+        opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
+            The optical system to reset. If not given then this will default to the primary
+            system as given by :attr:`.ZOS.primary_system`.
+
+            If a string or integer is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+            Default: None, such that :attr:`.ZOS.primary_system` will be used.
+
+        mode : Literal["seq", "nsc"]
+            The system type mode to reset to.
+
+            Default: None, such that current mode of `opsys` is used.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+            The reset optical system.
+        """
+        if opsys is None:
+            opsys = self.primary_system
+        if not isinstance(opsys, (SeqSystem, NscSystem)):
+            opsys = self.get_system(opsys)
+
+        prev_mode = int(opsys.TheSystem.Mode)
+        logger.info("Resetting system '%s' to a default state.", opsys.name)
+        opsys.TheSystem.New(False)
+
+        if mode:
+            match mode.casefold():
+                case "seq":
+                    opsys.TheSystem.MakeSequential()
+                case "nsc":
+                    opsys.TheSystem.MakeNonSequential()
+                case _:
+                    raise ValueError(f"Unexpected value for argument mode: {mode}")
+
+        if int(opsys.TheSystem.Mode) != prev_mode:
+            opsys = _wrap_system(opsys.TheSystem, opsys.name)
+            self._systems[opsys.name] = opsys
+        else:
+            opsys._refresh_all_containers()
+        logger.info(
+            "System '%s' reset to a default state with file: '%s'", opsys.name, opsys.filepath
+        )
+
+        return opsys
+
     def save(self, filename: str | Path = None, opsys: str | int | SeqSystem | NscSystem = None):
         """Save the specified optical system (defaults as :attr:`.ZOS.primary_system`).
 
@@ -537,10 +563,10 @@ class ZOS:
         opsys.save(filename)
 
 
-def _wrap_system(TheSystem):
+def _wrap_system(TheSystem, name: str):
     from . import _SESSION
 
     if TheSystem.Mode == _SESSION.ZOSAPI.SystemType.Sequential:
-        return SeqSystem(TheSystem)
+        return SeqSystem(TheSystem, name)
 
-    return NscSystem(TheSystem)
+    return NscSystem(TheSystem, name)

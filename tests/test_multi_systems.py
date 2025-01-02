@@ -6,21 +6,15 @@ import pytest
 
 
 @pytest.mark.parametrize("method", ("deepcopy", "make_copy"))
-@pytest.mark.parametrize("name", (None, "copytest"))
-def test_primary_system_copy(zos_conn, method, name):
+def test_primary_system_copy(zos_conn, method):
     zos = zos_conn
     opsys = zos.primary_system
     assert opsys.is_seq
 
     if method == "deepcopy":
         opsys_copy = copy.deepcopy(opsys)
-        if name:
-            opsys_copy.name = name
-            assert opsys_copy.name == name
     else:
-        opsys_copy = opsys.make_copy(name=name)
-        if name:
-            assert opsys_copy.name == name
+        opsys_copy = opsys.make_copy()
 
     assert len(zos.optical_systems) == 2
     assert zos.get_system(opsys_copy.name) is opsys_copy

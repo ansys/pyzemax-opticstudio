@@ -96,9 +96,9 @@ class SeqSystem(OpticalSystem):
         "image": "image_surface",
     }
 
-    def __init__(self, TheSystem):
+    def __init__(self, TheSystem, name: str):
         """Construct the sequential system."""
-        super().__init__(TheSystem)
+        super().__init__(TheSystem, name)
         self.__sysdata = SeqSystemData(self.TheSystem.SystemData, self)
 
         self._refresh_all_containers()

@@ -81,7 +81,7 @@ class StandardSurfaceObject(NscObject):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "conic": _ParameterInfo(ConicParameter, "TheData.ChipZoneCell"),
+        "conic": _ParameterInfo(ConicParameter, "TheData.ConicCell"),
         "radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.RadiusCell"),
         "curv": _ParameterInfo(CurvatureParameter, "TheData.RadiusCell"),
         # TODO (sjr) Make parameters for min, max aperture cells

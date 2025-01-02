@@ -8,7 +8,6 @@ import logging
 import os
 from pathlib import Path
 from typing import ClassVar, Iterator
-import warnings
 
 from ..component import Component, ComponentData
 from ..env import _TRACE_LOG_LEVEL
@@ -17,6 +16,7 @@ from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
 from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import PrintableBase, classproperty, timed_op
+from ..utilities.strings import indent, quoted
 
 logger = logging.getLogger(__name__)
 
@@ -24,16 +24,16 @@ logger = logging.getLogger(__name__)
 class OpticalSystem(abc.ABC, PrintableBase):
     """Abstract base class for optical systems."""
 
-    _reserved_comp_names: ClassVar[dict[str, str]] = ()
+    _reserved_comp_names: ClassVar[dict[str, str]] = {}
 
-    def __init__(self, TheSystem):
+    def __init__(self, TheSystem, name: str):
         """Construct the system."""
         self.__TheSystem = TheSystem
+        self.__name = name
 
         self._comps: list[Component] = []
 
         self.__ncopies: int = 0
-        self._making_copy: bool = False
 
         self.__closed: str = None
 
@@ -88,11 +88,13 @@ class OpticalSystem(abc.ABC, PrintableBase):
 
     def __deepcopy__(self, memo):
         """Make a deep-copy of the optical system."""
-        copy_sys = type(self)(self.TheSystem.CopySystem())
-        copy_sys._making_copy = True
+        from .. import _SESSION
 
         self.__ncopies += 1
-        copy_sys.name = f"{self.name} Copy {self.__ncopies}"
+        name = memo.get("custom_copy_name") or f"{self.name} Copy {self.__ncopies}"
+
+        copy_sys = type(self)(self.TheSystem.CopySystem(), name)
+
         logger.info("Created optical system copy: '%s'", copy_sys.name)
 
         comp_aliases = tuple(comp.name if comp.has_alias else None for comp in self)
@@ -112,9 +114,9 @@ class OpticalSystem(abc.ABC, PrintableBase):
             for field, alias in zip(copy_sys.system_data.fields, field_aliases):
                 field.name = alias
 
-        memo[id(self)] = copy_sys
+        _SESSION.zos._systems[copy_sys.name] = copy_sys
 
-        copy_sys._making_copy = False
+        memo[id(self)] = copy_sys
         return copy_sys
 
     def __getattribute__(self, attr):
@@ -129,10 +131,11 @@ class OpticalSystem(abc.ABC, PrintableBase):
 
     def __str__(self) -> str:
         """Make a string representation of the system."""
-        special = "(Primary) " if self.is_primary else ""
         stype = "Sequential" if self.is_seq else "Non-sequential"
+        descr = f' ("{self.description}")' if self.description else ""
         holds = "surfaces" if self.is_seq else "objects"
-        s = f"{special}{stype} system '{self.name}', {len(self)} {holds}" + "\n\n"
+        s = f'["{self.name}"] {stype} system{descr}, {len(self)} {holds}\n'
+        s += indent(f"Lens File : {quoted(self.filepath)}") + "\n\n"
         s += "\n\n".join(str(comp) for comp in self)
         return s.strip()
 
@@ -149,6 +152,15 @@ class OpticalSystem(abc.ABC, PrintableBase):
     def analyses(self):
         """An interface to open and run analyses on the optical system."""
         pass
+
+    @property
+    def description(self) -> str:
+        """Get or set a description of the system."""
+        return str(self.TheSystem.SystemName)
+
+    @description.setter
+    def description(self, value: str):
+        self.TheSystem.SystemName = str(value)
 
     @property
     def filepath(self):
@@ -195,39 +207,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
 
         This can be used to access any open optical system through :meth:`.ZOS.get_system`.
         """
-        return str(self.TheSystem.SystemName)
-
-    @name.setter
-    def name(self, value: str):
-        from .. import _SESSION
-
-        curr_name = self.name
-        new_name = str(value)
-        if not new_name:
-            raise ValueError("System name must not be an empty string.")
-        if new_name == curr_name:
-            warnings.warn(f"System is already named '{curr_name}', doing nothing")
-        else:
-            systems = _SESSION.zos._systems
-
-            if exist_sys := systems.get(new_name):
-                if exist_sys is not self:
-                    raise ValueError(
-                        f"A system named '{new_name}' already exists, system names must be unique"
-                    )
-
-            if not self._making_copy and curr_name in systems:
-                refreshed_systems = {}
-                for name, system in systems.items():
-                    if name == curr_name:
-                        refreshed_systems[new_name] = system
-                    else:
-                        refreshed_systems[name] = system
-                _SESSION.zos._systems = refreshed_systems
-            else:
-                systems[new_name] = self
-
-            self.TheSystem.SystemName = new_name
+        return self.__name
 
     @property
     def primary_wavelength(self) -> Wavelength:
@@ -483,11 +463,8 @@ class OpticalSystem(abc.ABC, PrintableBase):
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The copy of this system.
         """
-        copy_sys = deepcopy(self)
-        if name:
-            copy_sys.name = name
-            logger.info("Optical system copy name updated to: '%s'", copy_sys.name)
-
+        memo = {"custom_copy_name": name}
+        copy_sys = deepcopy(self, memo)
         return copy_sys
 
     @abc.abstractmethod

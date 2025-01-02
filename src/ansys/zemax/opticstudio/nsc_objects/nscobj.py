@@ -224,6 +224,8 @@ class NscObject(Component, abc.ABC):
             self.__class__ = get_nsc_object_class(new_type)
             self._init_params()
 
+        return self
+
     def remove_material(self):
         """Remove the material applied to the surface."""
         self.material.clear()
