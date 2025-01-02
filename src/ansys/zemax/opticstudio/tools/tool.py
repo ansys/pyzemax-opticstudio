@@ -116,6 +116,7 @@ class Tool(Task):
             zos_version=_SESSION.zos.version,
             zos_license=_SESSION.zos.license_type.name,
             lens_file=self.opsys.filepath,
+            system_descr=self.opsys.description,
             exec_time=dur,
         )
 

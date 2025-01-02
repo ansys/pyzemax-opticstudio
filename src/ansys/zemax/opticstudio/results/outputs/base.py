@@ -19,18 +19,21 @@ class BaseExecMetadata(BaseFrozenData):
     zos_version: str
     zos_license: str
     lens_file: Path
+    system_descr: str
     exec_time: Quantity
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
         "zos_version": "OpticStudio Version",
         "zos_license": "OpticStudio License",
-        "exec_time": "Time to Execute:",
+        "system_descr": "System Description",
+        "exec_time": "Time to Execute",
     }
 
     _value_formatter = {
         **BaseFrozenData._value_formatter,
         "lens_file": quoted,
+        "system_descr": quoted,
         "exec_time": ".3f~#P",
     }
 

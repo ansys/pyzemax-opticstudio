@@ -1,5 +1,7 @@
 """Wrappers around the OpticStudio instance."""
 
+from dataclasses import dataclass
+from datetime import date
 import logging
 import numbers
 from pathlib import Path
@@ -10,12 +12,43 @@ from .enums.conn import LicenseType, ZOSConnectionType
 from .opsys import NscSystem, SeqSystem
 from .tools.ops import ToolsInterface
 from .utilities.com import raise_if_disconnected
-from .utilities.misc import timed_op
+from .utilities.data import BaseFrozenData
+from .utilities.misc import PrintableBase, timed_op
+from .utilities.strings import indent, quoted
 
 logger = logging.getLogger(__name__)
 
 
-class ZOS:
+@dataclass(frozen=True)
+class ZOSApplicationMetadata(BaseFrozenData):
+    """Meta-data associated with an OpticStudio application instance."""
+
+    zos_version: str
+    zos_license: LicenseType
+    is_subscription: bool
+    expiration_date: date
+    program_dir: Path
+    data_dir: Path
+
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "zos_version": "Version",
+        "zos_license": "License Status",
+        "is_subscription": "Is Subscription License",
+        "program_dir": "Program Directory",
+        "data_dir": "Data Directory",
+    }
+
+    _value_formatter = {
+        **BaseFrozenData._value_formatter,
+        "zos_license": lambda v: v.name,
+        "is_subscription": lambda v: v,
+        "program_dir": quoted,
+        "data_dir": quoted,
+    }
+
+
+class ZOS(PrintableBase):
     """The main point of interaction, this class represents the OpticStudio instance as a Python wrapper.
 
     Construction of this object occurs automatically when calling :func:`.launch_zos`. Manual
@@ -55,6 +88,16 @@ class ZOS:
         if not self.TheApplication.IsValidLicenseForAPI:
             raise RuntimeError(f"License '{self.license_type.name}' is not valid for ZOS-API use!")
 
+        App = self.TheApplication
+        self.__meta = ZOSApplicationMetadata(
+            zos_version=self.version,
+            zos_license=self.license_type,
+            is_subscription=self.is_subscription_license,
+            expiration_date=date(App.ExpirationYear, App.ExpirationMonth, App.ExpirationDay),
+            program_dir=App.ProgramDir,
+            data_dir=App.ZemaxDataDir,
+        )
+
         logger.info("%s", self)
 
         TheSystem = self.TheApplication.PrimarySystem
@@ -80,14 +123,10 @@ class ZOS:
 
     def __str__(self) -> str:
         """Make a string of meta-data associated with the running OpticStudio instance."""
-        App = self.TheApplication
-        return f"""Ansys Zemax OpticStudio (connected in {self.connection_type.name} mode)
-    Version                 : {self.version}
-    License Status          : {self.license_type.name}
-    Is Subscription License : {self.is_subscription_license}
-    Expiration Date         : {App.ExpirationYear}/{App.ExpirationMonth:0>2d}/{App.ExpirationDay:0>2d}
-    Program Directory       : '{App.ProgramDir}'
-    Data Directory          : '{App.ZemaxDataDir}'"""
+        return (
+            f"Ansys Zemax OpticStudio (connected in {self.connection_type.name} mode)\n"
+            + indent(self.metadata)
+        )
 
     @property
     def analyses(self):
@@ -110,6 +149,11 @@ class ZOS:
     def license_type(self) -> LicenseType:
         """Type or status of the Ansys Zemax OpticStudio instance license."""
         return LicenseType(int(self.TheApplication.LicenseStatus))
+
+    @property
+    def metadata(self) -> ZOSApplicationMetadata:
+        """Meta-data associated with the running application."""
+        return self.__meta
 
     @property
     def num_systems(self) -> int:

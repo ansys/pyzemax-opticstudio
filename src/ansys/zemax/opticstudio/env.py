@@ -18,6 +18,7 @@ _TRACE_LOG_LEVEL = 5
 
 def _log_trace(logger: logging.Logger, message: str, *args, **kwargs):
     if logger.isEnabledFor(_TRACE_LOG_LEVEL):
+        kwargs.setdefault("stacklevel", 2)
         logger._log(_TRACE_LOG_LEVEL, message, args, **kwargs)
 
 
