@@ -1,9 +1,13 @@
 """Control environment settings for PyZemax."""
 
 from contextlib import contextmanager
+import inspect
 import logging
+import os
+from pathlib import Path
 from typing import Literal
 
+from rich.console import Console
 from rich.default_styles import DEFAULT_STYLES
 from rich.logging import RichHandler
 from rich.style import Style
@@ -49,6 +53,8 @@ def is_jupyter():
 #            a file, plotting style defaults, etc.
 def configure(
     log_level: int | _TY_LOG_LEVELS = "INFO",
+    log_to_stream: Literal["stdout", "stderr"] | bool = "stdout",
+    log_to_file: Path | str | bool = False,
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
     rich_tracebacks: bool = True,
@@ -65,19 +71,42 @@ def configure(
 
         Default: "INFO", such that ``logging.INFO`` is the level used.
 
+    log_to_stream : Literal["stdout", "stderr"] | bool
+        Whether to log to a stream, with optional specification of which standard stream to use.
+
+        Setting this to ``True`` has the same effect as "stdout".
+
+        Default: "stdout", such that ``sys.stdout`` is used.
+
+    log_to_file : Path | str | bool
+        Whether to log to a file, with optional specification of the file path.
+
+        If this is set to ``True``, then:
+
+        - if the current environment is IPython (such as a Jupyter Notebook) or a shell, the log-file
+          will be "messages.pyzemax.log" in the current working directory.
+        - otherwise, the log-file will have a path and name equal to the file from which this function
+          was called, and with a ".pyzemax.log" extension.
+
+        Default: False
+
     log_datefmt : str | None
         Use the specified date/time format. Set to ``None`` to omit date/time column in the logs.
 
-        Default: `"[%X]"`, such that the time is shown and the date is omitted.
+        Default: `"[%X]"`, such that the date-time format used is the locale's time ("HH:MM:SS").
 
     log_showpath : bool
         Whether to show the path to the original log call for each log entry.
+
+        This argument only applies to stream logging mode, it is not used for file logging.
 
         Default: True
 
     rich_tracebacks : bool
         Whether to enable tracebacks with syntax highlighting and formatting, provided
         via :class:`rich.logging.RichHandler`.
+
+        This argument only applies to stream logging mode, it is not used for file logging.
 
         Default: True
     """
@@ -89,16 +118,52 @@ def configure(
         DEFAULT_STYLES["logging.level.info"] = Style(color="steel_blue")
         rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
 
-    handler = RichHandler(
-        show_time=log_datefmt is not None,
-        show_path=log_showpath,
-        rich_tracebacks=rich_tracebacks,
-        enable_link_path=not is_jpy,
-    )
-    formatter = logging.Formatter(fmt="%(message)s", datefmt=log_datefmt)
-    handler.setFormatter(formatter)
-    LOGGER.addHandler(handler)
     LOGGER.setLevel(log_level)
+
+    if log_to_stream:
+        match log_to_stream:
+            case "stdout" | True:
+                stderr = False
+            case "stderr":
+                stderr = True
+            case _:
+                raise ValueError()
+
+        handler = RichHandler(
+            console=Console(stderr=stderr),
+            show_time=log_datefmt is not None,
+            show_path=log_showpath,
+            rich_tracebacks=rich_tracebacks,
+            enable_link_path=not is_jpy,
+        )
+        handler.setFormatter(logging.Formatter(fmt="%(message)s", datefmt=log_datefmt))
+
+        LOGGER.addHandler(handler)
+
+    if log_to_file:
+        if log_to_file == True:
+            if is_jpy:
+                filename = Path(os.getcwd()) / "messages"
+            else:
+                # Get the file path of the stack frame which called configure
+                caller_frame = inspect.stack()[1]
+                filename = caller_frame.filename
+                if "<" in filename or ">" in filename:
+                    # this means we're in a shell (so there is no file)
+                    filename = Path(os.getcwd()) / "messages"
+            log_to_file = Path(filename).with_suffix(".pyzemax.log")
+
+        log_to_file = Path(log_to_file).resolve()
+        handler = logging.FileHandler(log_to_file)
+        handler.setFormatter(
+            logging.Formatter(
+                "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+                datefmt=log_datefmt,
+            )
+        )
+        LOGGER.info("Log messages will be written to the file: '%s'", log_to_file)
+
+        LOGGER.addHandler(handler)
 
 
 @contextmanager
