@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 class ZOSApplicationMetadata(BaseFrozenData):
     """Meta-data associated with an OpticStudio application instance."""
 
-    zos_version: str
+    zos_version: tuple[int, int, int]
     zos_license: LicenseType
     is_subscription: bool
     expiration_date: date
@@ -41,7 +41,8 @@ class ZOSApplicationMetadata(BaseFrozenData):
 
     _value_formatter = {
         **BaseFrozenData._value_formatter,
-        "zos_license": lambda v: v.name,
+        "zos_version": lambda v: f"{v[0]}R{v[1]}.{v[2]:0>2d}",
+        "zos_license": lambda v: v.name.replace("Edition", " Edition"),
         "is_subscription": lambda v: v,
         "program_dir": quoted,
         "data_dir": quoted,
@@ -89,8 +90,11 @@ class ZOS(PrintableBase):
             raise RuntimeError(f"License '{self.license_type.name}' is not valid for ZOS-API use!")
 
         App = self.TheApplication
+        vmajor = App.ZOSMajorVersion
+        vminor = App.ZOSMinorVersion
+        vpatch = App.ZOSSPVersion
         self.__meta = ZOSApplicationMetadata(
-            zos_version=self.version,
+            zos_version=(vmajor, vminor, vpatch),
             zos_license=self.license_type,
             is_subscription=self.is_subscription_license,
             expiration_date=date(App.ExpirationYear, App.ExpirationMonth, App.ExpirationDay),
@@ -182,8 +186,7 @@ class ZOS(PrintableBase):
     @property
     def version(self) -> str:
         """The version of the Ansys Zemax OpticStudio instance."""
-        App = self.TheApplication
-        return f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
+        return self.metadata.format_value("zos_version")
 
     @property
     @raise_if_disconnected

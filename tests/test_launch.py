@@ -14,13 +14,15 @@ from .utils import assert_entries_in_data_str, assert_max_log_level
 ##       checking the functionality of launching and closing ZOS.
 
 
-def _check_default_connected(zos: ZOS):
+def _check_default_connected(zos: ZOS, expect_version: str):
     """Sanity checks on a just-launched ZOS instance."""
     assert zos is not None
     assert zos.ZOSAPI is not None
     assert zos.TheApplication is not None
 
     assert zos.connection_type == zmx.ZOSConnectionType.Standalone
+
+    assert zos.version in expect_version.replace(" ", "")
 
     assert len(zos.optical_systems) == 1
     assert zos.get_system("primary") is zos.primary_system
@@ -51,9 +53,9 @@ def test_list_zos_versions_non_empty():
     assert zmx.where_zos_versions()
 
 
-def test_launch_with_manual_close(caplog):
-    zos = zmx.launch_zos()
-    _check_default_connected(zos)
+def test_launch_with_manual_close(zos_version, caplog):
+    zos = zmx.launch_zos(version=zos_version)
+    _check_default_connected(zos, expect_version=zos_version)
 
     zmx.close_zos()
     _check_disconnected(zos)
@@ -61,9 +63,9 @@ def test_launch_with_manual_close(caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_launch_with_other_manual_close(caplog):
-    zos = zmx.launch_zos()
-    _check_default_connected(zos)
+def test_launch_with_other_manual_close(zos_version, caplog):
+    zos = zmx.launch_zos(version=zos_version)
+    _check_default_connected(zos, expect_version=zos_version)
 
     zos.close()
     _check_disconnected(zos)
@@ -71,35 +73,60 @@ def test_launch_with_other_manual_close(caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_launch_with_auto_close(caplog):
-    with zmx.launch_zos() as zos:
-        _check_default_connected(zos)
+def test_launch_with_auto_close(zos_version, caplog):
+    with zmx.launch_zos(version=zos_version) as zos:
+        _check_default_connected(zos, expect_version=zos_version)
 
     _check_disconnected(zos)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_launch_latest_version(caplog):
-    with zmx.launch_zos(version="latest") as zos:
-        _check_default_connected(zos)
-
-    _check_disconnected(zos)
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-@pytest.mark.parametrize("use_path", (True, False))
-def test_launch_specific_version(caplog, use_path):
-    versions = zmx.where_zos_versions()
-
-    if use_path:
-        version = tuple(versions.values())[0]
+def test_launch_stable_version(zos_version, caplog):
+    latest_stable = tuple(zmx.where_zos_versions(only="stable").keys())[0]
+    if zos_version != latest_stable:
+        pytest.skip(
+            reason=(
+                "Skipping execution of 'test_launch_stable_version' as the AZOS "
+                f"version ({zos_version}) being used for this test run is not "
+                f"the same as the latest 'stable' version ({latest_stable}); and "
+                "different versions cannot be tested during the same Python run-time."
+            )
+        )
     else:
-        version = tuple(versions.keys())[0]
+        with zmx.launch_zos() as zos:
+            _check_default_connected(zos, expect_version=zos_version)
 
-    with zmx.launch_zos(version=version) as zos:
-        _check_default_connected(zos)
+        _check_disconnected(zos)
+
+        assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_launch_latest_version(zos_version, caplog):
+    latest = tuple(zmx.where_zos_versions().keys())[0]
+    if zos_version != latest:
+        pytest.skip(
+            reason=(
+                "Skipping execution of 'test_launch_latest_version' as the AZOS "
+                f"version ({zos_version}) being used for this test run is not "
+                f"the same as the 'latest' version ({latest}); and different versions"
+                "cannot be tested during the same Python run-time."
+            )
+        )
+    else:
+        with zmx.launch_zos(version="latest") as zos:
+            _check_default_connected(zos, expect_version=zos_version)
+
+        _check_disconnected(zos)
+
+        assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_launch_version_via_path(zos_version, caplog):
+    version_path = zmx.where_zos_versions()[zos_version]
+
+    with zmx.launch_zos(version=version_path) as zos:
+        _check_default_connected(zos, expect_version=zos_version)
 
     _check_disconnected(zos)
 
@@ -114,9 +141,9 @@ def test_launch_specific_version(caplog, use_path):
         ("Samples/NSC_Data1.zmx", "nsc"),
     ],
 )
-def test_launch_and_immediate_load(caplog, sample):
+def test_launch_and_immediate_load(zos_version, caplog, sample):
     filename, mode = sample
-    with zmx.launch_zos(load=filename) as zos:
+    with zmx.launch_zos(version=zos_version, load=filename) as zos:
         assert zos is not None
         assert zos.ZOSAPI is not None
         assert zos.TheApplication is not None
@@ -143,12 +170,12 @@ def test_launch_and_immediate_load(caplog, sample):
     assert_max_log_level(caplog.records, logging.INFO if mode == "seq" else logging.WARNING)
 
 
-def test_launch_twice_raises(caplog):
-    with zmx.launch_zos() as zos:
+def test_launch_twice_raises(zos_version, caplog):
+    with zmx.launch_zos(version=zos_version) as zos:
         with pytest.raises(RuntimeError, match="already active"):
             zmx.launch_zos()
 
-        _check_default_connected(zos)
+        _check_default_connected(zos, expect_version=zos_version)
 
     _check_disconnected(zos)
 
@@ -160,9 +187,9 @@ def test_close_without_launch_warns():
         zmx.close_zos()
 
 
-def test_close_twice_warns():
-    with zmx.launch_zos() as zos:
-        _check_default_connected(zos)
+def test_close_twice_warns(zos_version):
+    with zmx.launch_zos(version=zos_version) as zos:
+        _check_default_connected(zos, expect_version=zos_version)
 
     _check_disconnected(zos)
 
@@ -185,3 +212,18 @@ def test_launch_not_installed_version_raises(version):
     assert version not in zmx.where_zos_versions()
     with pytest.raises(ValueError, match=f"Could not locate.*{version}"):
         zmx.launch_zos(version=version)
+
+
+def test_launch_different_version_raises(zos_version):
+    versions = zmx.where_zos_versions()
+    if len(versions) == 1:
+        pytest.skip(
+            reason=(
+                "Skipping execution of 'test_launch_different_version_raises' as only "
+                f"one version ({zos_version}) of AZOS is installed."
+            )
+        )
+    else:
+        diff_version = next(v for v in versions if v != zos_version)
+        with pytest.raises(RuntimeError, match=f"Cannot launch.*different version"):
+            zmx.launch_zos(version=diff_version)

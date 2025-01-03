@@ -5,14 +5,34 @@ import pytest
 import ansys.zemax.opticstudio as zmx
 
 
+def pytest_addoption(parser):
+    """Add a zos_version option to enable specification of AZOS version for test-run."""
+    parser.addoption(
+        "--zos_version",
+        action="store",
+        default=None,
+        help="Specify the Ansys Zemax OpticStudio application version to use for testing.",
+    )
+
+
 @pytest.fixture(scope="session")
-def zos_conn():
+def zos_version(request):
+    version = request.config.getoption("--zos_version")
+    if not version:  # default to latest stable version
+        version = tuple(zmx.where_zos_versions(only="stable").keys())[0]
+    if version not in zmx.where_zos_versions():
+        pytest.exit(reason=f"Specified --zos_version={version} is invalid / not installed.")
+    return version
+
+
+@pytest.fixture(scope="session")
+def zos_conn(zos_version):
     """Fixture to open a connection to the API and launch ZOS.
 
     This has a "session" scope so that any test which needs a connection can
     reuse this application instance.
     """
-    with zmx.launch_zos() as zos:
+    with zmx.launch_zos(version=zos_version) as zos:
         yield zos
 
 
@@ -22,7 +42,7 @@ def zos_conn():
 @pytest.fixture(scope="session", autouse=True)
 def auto_configure():
     """Fixture, used by all tests, to set-up some PyZemax environment setting defaults."""
-    zmx.configure()
+    zmx.configure(log_level="TRACE")
     yield
 
 

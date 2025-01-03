@@ -114,7 +114,7 @@ class _ZOSSession:
         try:
             self.__attempting_connection = True
             start = time.time()
-            logger.info("Attempting to open connection to ZOS-API.")
+            logger.info("Opening connection to ZOS-API.")
 
             dll_path = Path(dll_path).resolve()
             if self.__dll_path is not None and dll_path != self.__dll_path:

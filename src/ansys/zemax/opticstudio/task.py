@@ -709,7 +709,10 @@ class Task(abc.ABC):
 
     def __del__(self):
         """Close the underlying analysis on deletion."""
-        self.close()
+        try:
+            self.close()
+        except AttributeError:
+            pass
 
     def __enter__(self):
         """Context-manager entry point, returns this instance."""

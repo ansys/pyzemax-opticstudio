@@ -245,8 +245,15 @@ def close_zos():
         _SESSION.close()
 
 
-def where_zos_versions() -> dict[str, Path]:
+def where_zos_versions(only: Literal["stable", "pre-release"] = None) -> dict[str, Path]:
     """Retrieve a dict mapping AZOS versions to their installation paths.
+
+    Parameters
+    ----------
+    only : Literal["stable", "pre-release"]
+        Optionally match to only "stable" or only "pre-release" versions.
+
+        Default: None
 
     Returns
     -------
@@ -259,7 +266,14 @@ def where_zos_versions() -> dict[str, Path]:
     ex_r : RuntimeError
         If the Program Files directory could not be located.
     """
-    return {m.group().upper(): p for p, m in _get_installed_zos_versions()}
+    versions = _get_installed_zos_versions()
+    match only:
+        case "stable":
+            return {m.group().upper(): p for p, m in versions if m.group(4) is None}
+        case "pre-release":
+            return {m.group().upper(): p for p, m in versions if m.group(4) is not None}
+        case _:
+            return {m.group().upper(): p for p, m in versions}
 
 
 def _compile_zos_version_pattern():

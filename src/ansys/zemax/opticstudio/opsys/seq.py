@@ -245,7 +245,7 @@ class SeqSystem(OpticalSystem):
             prev_type = SurfaceType(int(LDERow.Type))
             LDERow.ChangeType(LDERow.GetSurfaceTypeSettings(type(LDERow.Type)(surf_type.value)))
             logger.trace(
-                "Changed LDERow number %d from %s -> %s",
+                "Changed surface type of LDERow number %d from %s -> %s",
                 LDERow.SurfaceNumber,
                 prev_type.name,
                 surf_type.name,

@@ -2,9 +2,13 @@
 
 from functools import wraps
 import importlib
+import logging
 import re
 
 from ..enums.conn import LicenseType
+from ..utilities.strings import quoted
+
+logger = logging.getLogger(__name__)
 
 
 def requires_package(pkg_name: str, opt_group: str = None):
@@ -40,6 +44,7 @@ def requires_package(pkg_name: str, opt_group: str = None):
                         f"    pip install ansys-zemax-opticstudio[{opt_group}]"
                     )
 
+                logger.error(msg)
                 raise ModuleNotFoundError(msg)
 
         return wrapper
@@ -47,7 +52,7 @@ def requires_package(pkg_name: str, opt_group: str = None):
     return decorator
 
 
-def requires_zos_version(version: str):
+def requires_zos_version(version: str, feature_name: str = None):
     """Check if AZOS application instance version is satisfied.
 
     Parameters
@@ -77,18 +82,25 @@ def requires_zos_version(version: str):
                 if major >= reqs_major and minor >= reqs_minor and patch >= reqs_patch:
                     return function(self, *args, **kwargs)
 
-            raise RuntimeError(
-                f"To use the method '{function.__name__}', a minimum Ansys Zemax "
-                f"OpticStudio version of '{version}' is required. The version of the "
-                f"current application instance is '{actual_ver}'."
+            msg = "To use "
+            if feature_name:
+                msg += "the feature " + quoted(feature_name)
+            else:
+                msg += "the method " + quoted(function.__name__)
+            msg += (
+                f", a minimum Ansys Zemax OpticStudio version of '{version}' is required. "
+                f"The version of the current application instance is '{actual_ver}'."
             )
+
+            logger.error(msg)
+            raise RuntimeError(msg)
 
         return wrapper
 
     return decorator
 
 
-def requires_zos_license(license: LicenseType):
+def requires_zos_license(license: LicenseType, feature_name: str = None):
     """Check if AZOS license level is sufficient.
 
     Parameters
@@ -105,12 +117,19 @@ def requires_zos_license(license: LicenseType):
             curr_license = get_zos().license_type
             if curr_license.is_sufficient_for(license):
                 return function(self, *args, **kwargs)
+
+            msg = "To use "
+            if feature_name:
+                msg += "the feature " + quoted(feature_name)
             else:
-                raise RuntimeError(
-                    f"To use the method '{function.__name__}', a minimum Ansys Zemax "
-                    f"OpticStudio license of '{license.name}' is required. The current "
-                    f"license level is '{curr_license.name}'."
-                )
+                msg += "the method " + quoted(function.__name__)
+            msg += (
+                f"a minimum Ansys Zemax OpticStudio license of '{license.name}' is required. "
+                f"The current license level is '{curr_license.name}'."
+            )
+
+            logger.error(msg)
+            raise RuntimeError(msg)
 
         return wrapper
 

@@ -114,7 +114,8 @@ class NscSystem(OpticalSystem):
             prev_type = NscObjectType(int(NCERow.Type))
             NCERow.ChangeType(NCERow.GetObjectTypeSettings(type(NCERow.Type)(obj_type.value)))
             logger.trace(
-                "Changed NCERow number %d from %s -> %s",
+                "Changed nsc object type of NCERow number %d from %s -> %s",
+                NCERow.ObjectNumber,
                 prev_type.name,
                 obj_type.name,
             )

@@ -33,6 +33,7 @@ class BaseExecMetadata(BaseFrozenData):
 
     _value_formatter = {
         **BaseFrozenData._value_formatter,
+        "zos_license": lambda v: v.replace("Edition", " Edition"),
         "lens_file": quoted,
         "system_descr": quoted,
         "exec_time": ".3f~#P",
@@ -140,6 +141,9 @@ Lens File: {meta.lens_file.name}"""
         filename = Path(filename).with_suffix(".pkl").resolve()
         if filename.is_file():
             logger.warning("The file '%s' already exists, and will be overwritten.", filename)
+
+        # TODO (sjr) Sign the output data with a secure key, e.g. using HMAC, before writing it.
+
         with open(filename, "wb") as f:
             pickle.dump(self, f, pickle.HIGHEST_PROTOCOL)
             logger.info("Successfully saved %s to: '%s'", type(self).__name__, filename)
@@ -241,6 +245,10 @@ def load_output(filename: str | Path):
     filename = Path(filename).resolve()
     if not filename.is_file():
         raise FileNotFoundError(f"The file '{filename}' could not be found.")
+
+    # TODO (sjr) Once output signing implemented, check the signature of loaded
+    #            data here, e.g. using hmac.compare_digest, and raise exception
+    #            if this integrity check fails.
 
     with open(filename, "rb") as f:
         output = pickle.load(f)
