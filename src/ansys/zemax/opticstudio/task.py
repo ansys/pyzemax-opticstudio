@@ -11,7 +11,6 @@ from typing import Iterable
 import warnings
 import weakref
 
-from . import Quantity
 from ._setting_info import _SettingInfo
 from .opsys import OpticalSystem
 from .results import Output
@@ -20,6 +19,7 @@ from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
 from .utilities import com
+from .utilities.json import CustomEncoder, custom_object_hook
 from .utilities.misc import PrintableBase
 from .utilities.refs import get_owning_opsys
 from .utilities.strings import get_longest, indent, quoted
@@ -357,7 +357,7 @@ class SettingsView(PrintableBase):
         """
         return {name: getattr(self, name) for name in self.names}
 
-    def export_json(self, json_file: str | Path):
+    def export_json(self, json_file: str | Path, **kwargs):
         """Export the settings to a JSON file.
 
         Parameters
@@ -365,19 +365,9 @@ class SettingsView(PrintableBase):
         json_file : str | Path
             The name (possibly including path) of the JSON file to write to.
         """
-
-        def _custom_json_encode(obj):
-            if isinstance(obj, Quantity):
-                return obj.m
-            if number := getattr(obj, "number", None):
-                return number
-            if name := getattr(obj, "name", None):
-                return name
-            raise TypeError(f"Cannot serialize object of {type(obj)}")
-
         json_file = Path(json_file).with_suffix(".json").resolve()
         with open(json_file, mode="w") as fp:
-            json.dump(self.asdict(), fp, default=_custom_json_encode)
+            json.dump(self.asdict(), fp, cls=CustomEncoder, **kwargs)
 
         if json_file.is_file():
             logger.info(
@@ -418,7 +408,12 @@ class SettingsView(PrintableBase):
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         with open(Path(json_file).with_suffix(".json").resolve(), mode="r") as fp:
-            data = json.load(fp)
+            data = json.load(fp, object_hook=custom_object_hook)
+            if not isinstance(data, dict):
+                raise RuntimeError(
+                    f"Expected loaded data from '{json_file}' to be a dict "
+                    "mapping setting names to their values."
+                )
             for name, value in data.items():
                 setattr(self, name, value)
 

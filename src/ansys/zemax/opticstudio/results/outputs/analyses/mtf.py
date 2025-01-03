@@ -67,13 +67,15 @@ class BaseMtfOutput(AnalysisOutput):
             self._labels.append(field_data.description + own_label)
         dtypes = np.dtype(dtypes)
 
-        self._x = np.array(self.TheResults.DataSeries[0].XData.Data)
+        self._x = Quantity(
+            np.array(self.TheResults.DataSeries[0].XData.Data), self.metadata.mtf_units
+        )
         num_points = self._x.size
         self._y = np.zeros(num_points, dtype=dtypes)
 
         p_iter = iter(dtypes.names)
         for (tan, sag), Series in zip(zip(p_iter, p_iter), self.TheResults.DataSeries):
-            assert np.allclose(self._x, np.array(Series.XData.Data))
+            assert np.allclose(self._x.m, np.array(Series.XData.Data))
             assert Series.YData.Rows == num_points
             assert Series.YData.Cols == 2
 
@@ -160,7 +162,7 @@ class BaseMtfOutput(AnalysisOutput):
     @property
     def x(self):
         """The spatial frequency values."""
-        return Quantity(self._x.copy(), self.metadata.mtf_units)
+        return self._x.copy()
 
     @property
     def xlabel(self) -> str:
@@ -203,8 +205,8 @@ class BaseMtfOutput(AnalysisOutput):
 
         p_iter = iter(self._y.dtype.names)
         for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
-            ax.plot(self._x, self._y[tan], color=color, ls="-")
-            ax.plot(self._x, self._y[sag], color=color, ls="--")
+            ax.plot(self._x.m, self._y[tan], color=color, ls="-")
+            ax.plot(self._x.m, self._y[sag], color=color, ls="--")
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
@@ -301,7 +303,7 @@ class BaseMtfOutput(AnalysisOutput):
             # output is two arrays (tan, sag) in this case
             axis = 1
 
-        spl: BSpline = make_interp_spline(self._x, self[key], axis=axis, **kwargs)
+        spl: BSpline = make_interp_spline(self._x.m, self[key], axis=axis, **kwargs)
         return spl
 
     @auto_process_figure()
@@ -376,8 +378,8 @@ class BaseMtfOutput(AnalysisOutput):
         p_iter = iter(self._y.dtype.names)
         legend_elements = []
         for (tan, sag), label, color in zip(zip(p_iter, p_iter), self._labels, colors):
-            plot_func(self._x, self._y[tan], color=color, ls="-")
-            plot_func(self._x, self._y[sag], color=color, ls="--")
+            plot_func(self._x.m, self._y[tan], color=color, ls="-")
+            plot_func(self._x.m, self._y[sag], color=color, ls="--")
             legend_elements.extend(
                 (
                     Line2D([0], [0], color=color, lw=3, label=label),

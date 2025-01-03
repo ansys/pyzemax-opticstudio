@@ -1,0 +1,129 @@
+"""JSON encoding and decoding helper utilities."""
+
+import json
+from pathlib import Path
+import re
+
+import numpy as np
+
+from .. import Quantity, Unit
+
+
+def array_to_dict(arr: np.ndarray):
+    """Construct a JSON-serializable dict from a :mod:`numpy` array."""
+    if arr.dtype.names is None:
+        return non_struct_array_to_dict(arr)
+    return struct_array_to_dict(arr)
+
+
+def non_struct_array_to_dict(arr: np.ndarray):
+    """Construct a JSON-serializable dict from a non-structured :mod:`numpy` array."""
+    if arr.dtype.names is not None:
+        raise ValueError("arr is a structured array, use struct_array_to_dict instead")
+
+    return {
+        "data": arr.tolist(),
+        "dtype": str(arr.dtype),
+        "shape": arr.shape,
+    }
+
+
+def struct_array_to_dict(arr: np.ndarray[np.void]):
+    """Construct a JSON-serializable dict from a structured :mod:`numpy` array."""
+    names: tuple[str] = arr.dtype.names
+    if names is None:
+        raise ValueError("arr is not a structured array, use non_struct_array_to_dict instead")
+
+    return {
+        "__struct_names__": list(names),
+        "__struct_types__": list(str(arr[name].dtype) for name in names),
+        **{name: non_struct_array_to_dict(arr[name]) for name in names},
+    }
+
+
+class CustomEncoder(json.JSONEncoder):
+    """A custom JSON encoder for PyZemax types and their dependencies."""
+
+    def default(self, obj):
+        """Convert `obj` to serializable format for JSON encoding."""
+        from ..results.outputs.base import Output
+
+        if isinstance(obj, Output):
+
+            def _clean_key(key: str):
+                if m := re.search("^(_.*__)", key):  # remove name-mangling
+                    key = key.replace(m.group(1), "")
+                return key.removeprefix("_")
+
+            state = obj.__getstate__()
+            # For portability, clean-up the key strings: removing prefixed
+            # underscores and any name-mangling for "private" attributes
+            cleaned_state = {_clean_key(k): v for k, v in state.items()}
+            # Maintain map of cleaned keys (in the JSON repr of these data)
+            # to the actual attribute names so that we can easily restore
+            # an Output object from the JSON repr later on
+            attr_name_map = {k1: k2 for k1, k2 in zip(cleaned_state, state)}
+            return {
+                "__type__": f"{obj.__class__.__module__}.{obj.__class__.__name__}",
+                "__attr_names__": attr_name_map,
+                **cleaned_state,
+            }
+        if asdict_method := getattr(obj, "asdict", None):
+            if callable(asdict_method):
+                return {
+                    "__type__": f"{obj.__class__.__module__}.{obj.__class__.__name__}",
+                    **obj.asdict(),
+                }
+        if isinstance(obj, Quantity):
+            return {"magnitude": obj.m, "units": str(obj.u)}
+        if isinstance(obj, Unit):
+            return {"units": str(obj)}
+        if isinstance(obj, np.ndarray):
+            return array_to_dict(obj)
+        if isinstance(obj, Path):
+            return str(obj.as_posix())
+        if hasattr(obj, "number"):
+            return obj.number
+        if name := getattr(obj, "name", None):
+            return name
+
+        return super().default(obj)
+
+
+def custom_object_hook(dct: dict):
+    """Convert deserialized JSON objects to appropriate types."""
+    if "__type__" in dct:
+        type_name: str = dct.pop("__type__")
+        mod_name, class_name = type_name.rsplit(".", 1)
+        module = __import__(mod_name, fromlist=[class_name])
+        cls = getattr(module, class_name)
+
+        if "__attr_names__" in dct:
+            attr_name_map: dict[str, str] = dct.pop("__attr_names__")
+            state = {attr_name_map[k]: v for k, v in dct.items()}
+
+            instance = cls.__new__(cls)
+            instance.__setstate__(state)
+        else:
+            instance = cls(**dct)
+
+        return instance
+    if "magnitude" in dct and "units" in dct:
+        return Quantity(dct["magnitude"], dct["units"])
+    if "units" in dct:
+        return Unit(dct["units"])
+    if "__struct_names__" in dct and "__struct_types__" in dct:
+        names = dct.pop("__struct_names__")
+        types = dct.pop("__struct_types__")
+        dtype = np.dtype([(name, np.dtype(dtype)) for name, dtype in zip(names, types)])
+
+        struct_arr = np.empty(0, dtype=dtype)
+        for name in names:
+            struct_arr.resize(dct[name].shape)
+            struct_arr[name] = dct[name]
+
+        return struct_arr
+    if "data" in dct and "dtype" in dct and "shape" in dct:
+        return np.array(dct["data"], dtype=dct["dtype"]).reshape(dct["shape"])
+
+    return dct

@@ -1,12 +1,14 @@
 """Base output object and associated logic."""
 
 from dataclasses import dataclass
+import json
 import logging
 from pathlib import Path
 import pickle
 
 from ... import Quantity
 from ...utilities.data import BaseFrozenData
+from ...utilities.json import CustomEncoder, custom_object_hook
 from ...utilities.misc import PrintableBase
 from ...utilities.strings import indent, quoted
 
@@ -76,6 +78,11 @@ class Output(PrintableBase):
         """Restore instance attributes."""
         self.__dict__.update(state)
 
+        # Here is where we do any "fix-up" operations to automatically restore
+        # the correct types from generic deserialization routines.
+        if not isinstance(self.metadata.lens_file, Path):
+            object.__setattr__(self.metadata, "lens_file", Path(self.metadata.lens_file))
+
     @property
     def metadata(self) -> BaseExecMetadata:
         """Meta-data associated with the output."""
@@ -129,24 +136,35 @@ Lens File: {meta.lens_file.name}"""
         """The label that was given to the output object on creation."""
         return self.__label
 
-    def save(self, filename: str | Path):
-        """Save the output, via :mod:`pickle`, to a binary file.
+    def save(self, filename: str | Path, **kwargs):
+        """Save the output to a file with a format selected based on `filename` extension.
 
         Parameters
         ----------
         filename : str | Path
             Name, optionally including path, of file to save to. The extension
-            ".pkl" will automatically be appended to this if not already present.
+            of this filename will be used to determine the format in which the
+            output will be saved (see above).
         """
-        filename = Path(filename).with_suffix(".pkl").resolve()
+        filename = Path(filename).resolve()
         if filename.is_file():
             logger.warning("The file '%s' already exists, and will be overwritten.", filename)
 
-        # TODO (sjr) Sign the output data with a secure key, e.g. using HMAC, before writing it.
+        match filename.suffix.casefold():
+            case ".json":
+                with open(filename, "w") as f:
+                    json.dump(self, f, cls=CustomEncoder, **kwargs)
+            case ".pkl" | "":
+                filename = filename.with_suffix(".pkl")
 
-        with open(filename, "wb") as f:
-            pickle.dump(self, f, pickle.HIGHEST_PROTOCOL)
-            logger.info("Successfully saved %s to: '%s'", type(self).__name__, filename)
+                # TODO (sjr) Sign the output data with a secure key, e.g. using HMAC, before writing it.
+
+                with open(filename, "wb") as f:
+                    pickle.dump(self, f, pickle.HIGHEST_PROTOCOL)
+            case _:
+                raise ValueError(f"Unrecognized file extension '{filename.suffix}', cannot save!")
+
+        logger.info("Successfully saved %s to: '%s'", type(self).__name__, filename)
 
     def save_plot(self, filename: str | Path, **kwargs):
         """Save the resulting figure from a :meth:`.Output.plot` call to `filename`.
@@ -246,15 +264,22 @@ def load_output(filename: str | Path):
     if not filename.is_file():
         raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
-    # TODO (sjr) Once output signing implemented, check the signature of loaded
-    #            data here, e.g. using hmac.compare_digest, and raise exception
-    #            if this integrity check fails.
+    match filename.suffix.casefold():
+        case ".json":
+            with open(filename, "r") as f:
+                output = json.load(f, object_hook=custom_object_hook)
+        case ".pkl" | "":
+            # TODO (sjr) Once output signing implemented, check the signature of loaded
+            #            data here, e.g. using hmac.compare_digest, and raise exception
+            #            if this integrity check fails.
+            with open(filename, "rb") as f:
+                output = pickle.load(f)
 
-    with open(filename, "rb") as f:
-        output = pickle.load(f)
-        if not isinstance(output, Output):
-            raise TypeError(f"Unrecognized serialized object in: {filename}")
+                logger.info("Successfully loaded %s from: '%s'", type(output).__name__, filename)
+        case _:
+            raise ValueError(f"Unrecognized file extension '{filename.suffix}', cannot load!")
 
-        logger.info("Successfully loaded %s from: '%s'", type(output).__name__, filename)
+    if not isinstance(output, Output):
+        raise TypeError(f"Unrecognized serialized object in: {filename}")
 
     return output

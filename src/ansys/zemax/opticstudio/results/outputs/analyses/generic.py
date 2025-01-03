@@ -34,6 +34,9 @@ class AnalysisOutput(Output):
         super().__setstate__(state)
         self.__TheResults = None
 
+        if not isinstance(self.__analysis_type, AnalysisType):
+            self.__analysis_type = getattr(AnalysisType, self.__analysis_type)
+
     @property
     def analysis_type(self) -> AnalysisType:
         """The analysis type which produced this output."""

@@ -1,7 +1,7 @@
 """Data-class utilities."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, fields
+from dataclasses import Field, dataclass, fields
 from typing import Any, ClassVar
 
 from .. import Quantity, Unit
@@ -56,7 +56,7 @@ class BaseFrozenData(PrintableBase):
         return None
 
     @classmethod
-    def only_class_fields(cls, levels: int = 0):
+    def only_class_fields(cls, levels: int = 0) -> tuple[Field]:
         """Return a tuple of the fields of this dataclass and all those of `levels` above.
 
         Parameters
@@ -66,12 +66,27 @@ class BaseFrozenData(PrintableBase):
 
             Default: 0, such that only fields from this exact dataclass instance are included.
         """
+        if levels < 0:
+            # set to some arbitrary large value (there won't be more bases in hierarchy than this)
+            levels = 1000
 
-        def _check_origin(fld):
-            orig = cls.datafield_origin(fld.name)
-            return orig is cls or orig in cls.__bases__[:levels]
+        acc = []
+        for f in fields(cls):
+            orig = cls.datafield_origin(f.name)
 
-        return tuple(filter(_check_origin, fields(cls)))
+            if orig == cls:
+                acc.append(f)
+            else:
+                base = cls.__base__
+                lvl = levels
+                while lvl and base != object:
+                    if orig == base:
+                        acc.append(f)
+                        break
+                    base = base.__base__
+                    lvl -= 1
+
+        return tuple(acc)
 
     def asdict(self, levels: int = -1) -> dict[str]:
         """Construct a dict of the fields of this dataclass and all those of `levels` above.
