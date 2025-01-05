@@ -7,12 +7,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 
-from ...utils import (
-    assert_entries_in_data_str,
-    assert_export_import_task_settings_json,
-    assert_max_log_level,
-    assert_no_nan_or_inf,
-)
+from ...utils import assert_max_log_level, assert_no_nan_or_inf
 
 
 @pytest.fixture(scope="module")
@@ -39,26 +34,6 @@ def test_verify_rms_field_default_settings(wide_angle_sys, caplog):
         assert not an.show_diff_lim
         assert not an.use_pol
         assert an.remove_vign
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-def test_rms_field_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
-    opsys = wide_angle_sys
-
-    new_settings = {
-        "data_type": "spot",
-        "field_density": 80,
-        "method": "rect_array",
-        "ray_density": "256x256",
-        "refer_to": "chief",
-        "use_pol": True,
-        "remove_vign": False,
-    }
-    with opsys.analyses.open_rms_field() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 
@@ -94,8 +69,6 @@ def test_exec_rms_field_default_settings(wide_angle_sys, caplog):
 
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -142,27 +115,6 @@ def test_verify_rms_focus_default_settings(wide_angle_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_rms_focus_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
-    opsys = wide_angle_sys
-
-    new_settings = {
-        "data_type": "spot",
-        "focus_density": 50,
-        "method": "rect_array",
-        "ray_density": "256x256",
-        "refer_to": "chief",
-        "use_pol": True,
-        "min_defocus": "-100 um",
-        "max_defocus": "100 um",
-    }
-    with opsys.analyses.open_rms_focus() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
 def test_exec_rms_focus_default_settings(wide_angle_sys, caplog):
     opsys = wide_angle_sys
 
@@ -189,8 +141,6 @@ def test_exec_rms_focus_default_settings(wide_angle_sys, caplog):
 
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -233,25 +183,6 @@ def test_verify_rms_wavelength_default_settings(wide_angle_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_rms_wavelength_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
-    opsys = wide_angle_sys
-
-    new_settings = {
-        "data_type": "spot",
-        "wave_density": 95,
-        "method": "rect_array",
-        "ray_density": "1024x1024",
-        "refer_to": "chief",
-        "use_pol": True,
-    }
-    with opsys.analyses.open_rms_wavelength() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
 def test_exec_rms_wavelength_default_settings(wide_angle_sys, caplog):
     opsys = wide_angle_sys
 
@@ -277,8 +208,6 @@ def test_exec_rms_wavelength_default_settings(wide_angle_sys, caplog):
 
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 

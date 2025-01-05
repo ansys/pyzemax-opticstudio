@@ -63,8 +63,8 @@ class RayDatabaseReaderTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         zrd_file: str | Path = None,
         ray_filter: str = None,
@@ -73,12 +73,6 @@ class RayDatabaseReaderTool(Tool):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         show_progress : bool
             Whether to display a progress bar of the ray database reader tool progress.
 
@@ -112,13 +106,7 @@ class RayDatabaseReaderTool(Tool):
             zrd_file=settings_cache.get("zrd_file") or self.zrd_file,
             zrd_format=self._zrd_format,
         )
-        return ZRDResultsReader(
-            self.TheTool.GetResults(),
-            meta,
-            self,
-            key=key,
-            label=label,
-        )
+        return ZRDResultsReader(self.TheTool.GetResults(), meta, self, name=name)
 
     def settings(
         self,

@@ -248,8 +248,8 @@ class NscRayTraceTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = None,
@@ -265,12 +265,6 @@ class NscRayTraceTool(Tool):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         show_progress : bool | "auto"
             Whether to display a progress bar of the NSC Ray Trace progress. If set to "auto",
             then a progress bar will be displayed if the total number of rays to trace is
@@ -394,7 +388,7 @@ class NscRayTraceTool(Tool):
                 lost_energy=Quantity(self.TheTool.DeadRayErrors, source_units),
                 lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
             )
-            return NscRayTraceOutput(meta, key=key, label=label)
+            return NscRayTraceOutput(meta, name=name)
 
         rayfile: ZRDFileOption | SourceFileOption = settings_cache.get("rayfile")
         if isinstance(rayfile, ZRDFileOption):
@@ -414,7 +408,7 @@ class NscRayTraceTool(Tool):
                 zrd_file=zrd_file,
                 zrd_format=rayfile.format_type,
             )
-            return NscRayTraceZRDOutput(meta, self.opsys, key=key, label=label)
+            return NscRayTraceZRDOutput(meta, self.opsys, name=name)
 
         if proj_dir := self.opsys.project_directory:
             source_files_path = proj_dir / "Objects/Sources/Source Files"
@@ -439,7 +433,7 @@ class NscRayTraceTool(Tool):
             lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
             source_file=source_file,
         )
-        return NscRayTraceSourceOutput(meta, key=key, label=label)
+        return NscRayTraceSourceOutput(meta, name=name)
 
     def settings(
         self,

@@ -6,11 +6,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 
-from ...utils import (
-    assert_entries_in_data_str,
-    assert_export_import_task_settings_json,
-    assert_max_log_level,
-)
+from ...utils import assert_max_log_level
 
 
 @pytest.fixture(scope="module")
@@ -44,25 +40,6 @@ def test_verify_wavefront_map_default_settings(wide_angle_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_wavefront_map_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
-    opsys = wide_angle_sys
-
-    new_settings = {
-        "field": 3,
-        "wave": 1,
-        "sampling": "256x256",
-        "polarization": "ey",
-        "ref_to_primary": True,
-        "remove_tilt": True,
-    }
-    with opsys.analyses.open_wavefront_map() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
 def test_exec_wavefront_map_default_settings(wide_angle_sys, caplog):
     opsys = wide_angle_sys
 
@@ -77,7 +54,5 @@ def test_exec_wavefront_map_default_settings(wide_angle_sys, caplog):
 
     Z = out.z
     assert Z.shape == out.shape
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)

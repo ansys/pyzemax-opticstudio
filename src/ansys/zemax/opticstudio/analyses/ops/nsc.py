@@ -57,6 +57,8 @@ class NscAnalyses(Analyses):
     def run_nsc_surface_sag(
         cls,
         opsys: NscSystem | str = None,
+        name: str = None,
+        *,
         obj: int = None,
         surf: int = None,
         sampling: _TY_SAMPLING = "129x129",
@@ -178,6 +180,7 @@ class NscAnalyses(Analyses):
         """
         with cls.open_nsc_surface_sag(opsys) as an:
             return an.run(
+                name=name,
                 obj=obj,
                 surf=surf,
                 sampling=sampling,
@@ -215,6 +218,8 @@ class NscSystemAnalyses(SystemAnalyses):
 
     def run_nsc_surface_sag(
         self,
+        name: str = None,
+        *,
         obj: int = None,
         surf: int = None,
         sampling: _TY_SAMPLING = "129x129",
@@ -329,6 +334,7 @@ class NscSystemAnalyses(SystemAnalyses):
         """
         return NscAnalyses.run_nsc_surface_sag(
             self.opsys,
+            name=name,
             obj=obj,
             surf=surf,
             sampling=sampling,

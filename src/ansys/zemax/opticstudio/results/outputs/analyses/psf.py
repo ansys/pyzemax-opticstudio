@@ -1,6 +1,5 @@
 """PSF output classes."""
 
-from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 import numpy as np
@@ -10,13 +9,14 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
+from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class BasePsfExecMetadata(BaseExecMetadata):
     """Base metadata for PSF analysis executions."""
 
@@ -276,7 +276,7 @@ class BasePsfOutput(AnalysisOutput):
 ##### FFT-PSF #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class FftPsfExecMetadata(BasePsfExecMetadata):
     """FFT-PSF analysis execution metadata."""
 
@@ -390,7 +390,7 @@ class FftPsfOutput(BasePsfOutput):
 ##### Huygens PSF #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class HuygensPsfExecMetadata(BasePsfExecMetadata):
     """Huygens PSF analysis execution metadata."""
 

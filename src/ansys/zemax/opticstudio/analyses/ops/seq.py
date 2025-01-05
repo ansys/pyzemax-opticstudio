@@ -60,6 +60,8 @@ class SeqAnalyses(Analyses):
     def run_standard_spot(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -139,6 +141,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_standard_spot(opsys) as an:
             return an.run(
+                name=name,
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -176,6 +179,8 @@ class SeqAnalyses(Analyses):
     def run_opd_fan(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -237,6 +242,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_opd_fan(opsys) as an:
             return an.run(
+                name=name,
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -269,6 +275,8 @@ class SeqAnalyses(Analyses):
     def run_pupil_aberration_fan(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         num_rays: int = 20,
@@ -322,6 +330,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_pupil_aberration_fan(opsys) as an:
             return an.run(
+                name=name,
                 field=field,
                 wave=wave,
                 num_rays=num_rays,
@@ -353,6 +362,8 @@ class SeqAnalyses(Analyses):
     def run_ray_fan(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -426,6 +437,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_ray_fan(opsys) as an:
             return an.run(
+                name=name,
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -478,6 +490,8 @@ class SeqAnalyses(Analyses):
     def run_fft_mtf(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -554,6 +568,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_fft_mtf(opsys) as an:
             return an.run(
+                name=name,
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -588,6 +603,8 @@ class SeqAnalyses(Analyses):
     def run_huygens_mtf(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
@@ -660,6 +677,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_huygens_mtf(opsys) as an:
             return an.run(
+                name=name,
                 field=field,
                 wave=wave,
                 image_sampling=image_sampling,
@@ -693,6 +711,8 @@ class SeqAnalyses(Analyses):
     def run_geometric_mtf(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
@@ -761,6 +781,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_geometric_mtf(opsys) as an:
             return an.run(
+                name=name,
                 field=field,
                 wave=wave,
                 sampling=sampling,
@@ -796,6 +817,8 @@ class SeqAnalyses(Analyses):
     def run_fft_psf(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
@@ -874,6 +897,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_fft_psf(opsys) as an:
             return an.run(
+                name=name,
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -909,6 +933,8 @@ class SeqAnalyses(Analyses):
     def run_huygens_psf(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
@@ -992,6 +1018,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_huygens_psf(opsys) as an:
             return an.run(
+                name=name,
                 field=field,
                 wave=wave,
                 psf_type=psf_type,
@@ -1030,6 +1057,8 @@ class SeqAnalyses(Analyses):
     def run_rms_field(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
@@ -1124,6 +1153,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_rms_field(opsys) as an:
             return an.run(
+                name=name,
                 wave=wave,
                 data_type=data_type,
                 field_density=field_density,
@@ -1160,6 +1190,8 @@ class SeqAnalyses(Analyses):
     def run_rms_focus(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         focus_density: _TY_FOCUS_DENS = 15,
@@ -1253,6 +1285,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_rms_focus(opsys) as an:
             return an.run(
+                name=name,
                 wave=wave,
                 data_type=data_type,
                 focus_density=focus_density,
@@ -1289,6 +1322,8 @@ class SeqAnalyses(Analyses):
     def run_rms_wavelength(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         wave_density: _TY_WAVE_DENS = 75,
@@ -1371,6 +1406,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_rms_wavelength(opsys) as an:
             return an.run(
+                name=name,
                 field=field,
                 data_type=data_type,
                 wave_density=wave_density,
@@ -1407,6 +1443,8 @@ class SeqAnalyses(Analyses):
     def run_wavefront_map(
         cls,
         opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "primary",
@@ -1499,6 +1537,7 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_wavefront_map(opsys) as an:
             return an.run(
+                name=name,
                 surf=surf,
                 field=field,
                 wave=wave,
@@ -1534,6 +1573,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_standard_spot(
         self,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -1606,6 +1647,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_standard_spot(
             self.opsys,
+            name=name,
             surf=surf,
             field=field,
             wave=wave,
@@ -1631,6 +1673,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_opd_fan(
         self,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -1685,6 +1729,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_opd_fan(
             self.opsys,
+            name=name,
             surf=surf,
             field=field,
             wave=wave,
@@ -1705,6 +1750,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_pupil_aberration_fan(
         self,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         num_rays: int = 20,
@@ -1751,6 +1798,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_pupil_aberration_fan(
             self.opsys,
+            name=name,
             field=field,
             wave=wave,
             num_rays=num_rays,
@@ -1770,6 +1818,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_ray_fan(
         self,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -1836,6 +1886,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_ray_fan(
             self.opsys,
+            name=name,
             surf=surf,
             field=field,
             wave=wave,
@@ -1860,6 +1911,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_fft_mtf(
         self,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -1929,6 +1982,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_fft_mtf(
             self.opsys,
+            name=name,
             surf=surf,
             field=field,
             wave=wave,
@@ -1951,6 +2005,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_huygens_mtf(
         self,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
@@ -2016,6 +2072,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_huygens_mtf(
             self.opsys,
+            name=name,
             field=field,
             wave=wave,
             image_sampling=image_sampling,
@@ -2037,6 +2094,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_geometric_mtf(
         self,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
@@ -2098,6 +2157,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_geometric_mtf(
             self.opsys,
+            name=name,
             field=field,
             wave=wave,
             sampling=sampling,
@@ -2121,6 +2181,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_fft_psf(
         self,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
@@ -2192,6 +2254,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_fft_psf(
             self.opsys,
+            name=name,
             surf=surf,
             field=field,
             wave=wave,
@@ -2215,6 +2278,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_huygens_psf(
         self,
+        name: str = None,
+        *,
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
@@ -2291,6 +2356,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_huygens_psf(
             self.opsys,
+            name=name,
             field=field,
             wave=wave,
             psf_type=psf_type,
@@ -2317,6 +2383,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_rms_field(
         self,
+        name: str = None,
+        *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
@@ -2404,6 +2472,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_rms_field(
             self.opsys,
+            name=name,
             wave=wave,
             data_type=data_type,
             field_density=field_density,
@@ -2428,6 +2497,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_rms_focus(
         self,
+        name: str = None,
+        *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         focus_density: _TY_FOCUS_DENS = 15,
@@ -2514,6 +2585,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_rms_focus(
             self.opsys,
+            name=name,
             wave=wave,
             data_type=data_type,
             focus_density=focus_density,
@@ -2538,6 +2610,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_rms_wavelength(
         self,
+        name: str = None,
+        *,
         field: Field | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         wave_density: _TY_WAVE_DENS = 75,
@@ -2613,6 +2687,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_rms_wavelength(
             self.opsys,
+            name=name,
             field=field,
             data_type=data_type,
             wave_density=wave_density,
@@ -2637,6 +2712,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_wavefront_map(
         self,
+        name: str = None,
+        *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "primary",
@@ -2722,6 +2799,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.run_wavefront_map(
             self.opsys,
+            name=name,
             surf=surf,
             field=field,
             wave=wave,

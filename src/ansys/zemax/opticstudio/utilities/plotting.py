@@ -34,9 +34,10 @@ def add_logo_to_figure(fig, **kwargs):
     kwargs.setdefault("alpha", 0.8)
     kwargs.setdefault("xo", 2)
     kwargs.setdefault("yo", 2)
-    with pkg_resources.path("ansys.zemax.opticstudio._assets", "pyzos_logo_dark.png") as path:
-        logo = mpimg.imread(path)
-        return fig.figimage(logo, **kwargs)
+    logo = mpimg.imread(
+        pkg_resources.files("ansys.zemax.opticstudio._assets") / "pyzos_logo_dark.png"
+    )
+    return fig.figimage(logo, **kwargs)
 
 
 def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bool = True):
@@ -76,8 +77,8 @@ def auto_plot_output_2D_data(
     cmap: str = None,
 ):
     """Automatically plot 2D data from the `z` attribute of the object `out`."""
-    import matplotlib.cm as _cm
     import matplotlib.colors as _colors
+    import matplotlib.pyplot as plt
     from matplotlib.pyplot import Axes
 
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
@@ -92,7 +93,7 @@ def auto_plot_output_2D_data(
     if not isinstance(z, np.ndarray) or z.ndim != 2:
         raise RuntimeError(f"Expected 'z' attribute of object {repr(out)} to be a 2D numpy array")
 
-    cmap = _cm.get_cmap(cmap)
+    cmap = plt.get_cmap(cmap)
     norm = _colors.LogNorm() if log else None
 
     im_kwargs = {"origin": "lower", "cmap": cmap, "norm": norm}
@@ -179,7 +180,24 @@ def get_fig_ax(fig=None, **kwargs):
     else:
         if not isinstance(fig, plt.Figure):
             raise TypeError("Expected fig to be a matplotlib Figure object")
-        ax = fig.gca()
+
+        reqd_rows = kwargs.get("nrows", 0)
+        reqd_cols = kwargs.get("ncols", 0)
+
+        if reqd_rows or reqd_cols:
+            reqd_rows = max(reqd_rows, 1)
+            reqd_cols = max(reqd_cols, 1)
+
+            num_axes = len(fig.axes)
+            reqd_axes = reqd_rows * reqd_cols
+            if num_axes < reqd_axes:
+                for _ in range(reqd_axes - num_axes):
+                    fig.add_subplot(reqd_rows, reqd_cols, num_axes + 1)
+                    num_axes += 1
+
+            ax = np.array(fig.axes).reshape(reqd_rows, reqd_cols)
+        else:
+            ax = fig.gca()
 
     return fig, ax
 

@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, fields
+from dataclasses import fields
 import logging
 import math
 import numbers
@@ -18,7 +18,7 @@ from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....enums.tracing import RayStatus
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
-from ....utilities.data import BaseFrozenData
+from ....utilities.data import BaseFrozenData, derived_frozen_dataclass
 from ....utilities.misc import is_iterable
 from ....utilities.plotting import auto_process_figure, get_fig_ax3d
 from ....utilities.refs import get_owning_opsys
@@ -34,7 +34,7 @@ _SegmentPredicate: TypeAlias = Callable[
 ]
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class ZRDRaySegmentBasic(BaseFrozenData):
     """Basic segment data held by all ZRD formats."""
 
@@ -53,19 +53,6 @@ class ZRDRaySegmentBasic(BaseFrozenData):
     _min_nbytes_file: ClassVar[
         int
     ] = 19  # minimum number of bytes each segment can be in the ZRD file
-
-    def asdict(self) -> dict[str, Quantity | float | complex | int]:
-        """Construct a dict of all the members of this ray segment data-class.
-
-        Returns
-        -------
-        d : dict[str, :class:`pint.Quantity` | float | complex | int]
-            A dict mapping the names of each member to its current value.
-        """
-        d = {}
-        for field in fields(self):
-            d[field.name] = getattr(self, field.name)
-        return d
 
     @classmethod
     def get_dtype(cls, quantity_as_float: bool = False) -> np.dtype:
@@ -97,7 +84,7 @@ class ZRDRaySegmentBasic(BaseFrozenData):
         )
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
@@ -121,7 +108,7 @@ class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     _min_nbytes_file = 46
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class ZRDRaySegmentFull(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
@@ -323,7 +310,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         ax : :class:`matplotlib.Axes`
             The corresponding axes object.
         """
-        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
         from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
         fig, ax = get_fig_ax3d(fig)
@@ -335,7 +322,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         points = np.array([z.m, x.m, y.m]).T.reshape(-1, 1, 3)
         segments = np.concatenate([points[:-1], points[1:]], axis=1)
 
-        lc = Line3DCollection(segments, colors=cm.get_cmap(cmap)(np.linspace(0, 1, len(segments))))
+        lc = Line3DCollection(segments, colors=plt.get_cmap(cmap)(np.linspace(0, 1, len(segments))))
         ax.add_collection(lc)
 
         zb_l, zb_u = ax.get_xlim()
@@ -735,7 +722,7 @@ class StructuredZRDRayData:
         return fig, ax
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class ZRDReaderExecMetadata(BaseExecMetadata):
     """ZRD Results Reader tool execution metadata."""
 

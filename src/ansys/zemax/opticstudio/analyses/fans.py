@@ -112,8 +112,8 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
@@ -126,12 +126,6 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         surf : :class:`.Surface` | int | str
             Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -206,7 +200,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
             ),
             surf_info=surf.get_basic_info(),
         )
-        return OpticalPathFanOutput(TheResults, meta, key=key, label=label)
+        return OpticalPathFanOutput(TheResults, meta, name=name)
 
     def settings(
         self,
@@ -359,8 +353,8 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
@@ -372,12 +366,6 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
@@ -444,7 +432,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
                 else {wave.name: wave.getdata()}
             ),
         )
-        return PupilAbberationFanOutput(TheResults, meta, key=key, label=label)
+        return PupilAbberationFanOutput(TheResults, meta, name=name)
 
     def settings(
         self,
@@ -638,8 +626,8 @@ class RayFanAnalysis(BaseFanAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
@@ -654,12 +642,6 @@ class RayFanAnalysis(BaseFanAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         surf : :class:`.Surface` | int | str
             Surface at which the fan is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -754,7 +736,7 @@ class RayFanAnalysis(BaseFanAnalysis):
             tangential=settings_cache["tangential"],
             sagittal=settings_cache["sagittal"],
         )
-        return RayFanOutput(TheResults, meta, key=key, label=label)
+        return RayFanOutput(TheResults, meta, name=name)
 
     def settings(
         self,

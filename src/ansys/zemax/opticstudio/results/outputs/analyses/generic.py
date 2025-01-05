@@ -124,7 +124,7 @@ class MultiSeriesOutput(AnalysisOutput):
                 header=False,
                 title=title,
                 show=False,
-                append_label=self.label,
+                append_label=self.name,
                 add_logo=False,
                 **kwargs,
             )
@@ -196,8 +196,8 @@ class MultiGridOutput(AnalysisOutput):
             del kwargs["title"]
 
         for idx, grid in enumerate(self.all_grids):
-            if self.label:
-                title = f"{grid.name} ({self.label})"
+            if self.name:
+                title = f"{grid.name} ({self.name})"
             else:
                 title = grid.name
 

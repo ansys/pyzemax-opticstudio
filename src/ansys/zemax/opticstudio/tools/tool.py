@@ -121,7 +121,7 @@ class Tool(Task):
         )
 
     @Task._wraps_run
-    def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
+    def run(self, name: str = None, *, show_progress: bool = False, **kwargs):
         """Execute the tool, and wait for completion, using settings specified via keyword arguments.
 
         Any settings specified here will be reset to their values prior to this method call on
@@ -139,4 +139,4 @@ class Tool(Task):
             An output for the tool execution.
         """
         meta = self._base_run(show_progress=show_progress, **kwargs)
-        return ToolOutput(self.tool_type, meta, key=key, label=label)
+        return ToolOutput(self.tool_type, meta, name=name)

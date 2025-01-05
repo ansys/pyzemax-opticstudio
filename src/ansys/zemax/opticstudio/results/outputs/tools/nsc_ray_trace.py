@@ -1,19 +1,19 @@
 """Result classes for NSC ray tracing tool executions."""
 
 from contextlib import contextmanager
-from dataclasses import dataclass
 from pathlib import Path
 import weakref
 
 from .... import Quantity
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
+from ....utilities.data import derived_frozen_dataclass
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class NscRayTraceExecMetadata(BaseExecMetadata):
     """Non-sequential ray trace execution metadata."""
 
@@ -45,7 +45,7 @@ class NscRayTraceOutput(ToolOutput):
         return "NSC Ray Trace Execution"
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class NscRayTraceGenZRDExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with ZRD generation, execution metadata."""
 
@@ -219,7 +219,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
             return zrd_handler.read_all()
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class NscRayTraceGenSourceExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with source file generation, execution metadata."""
 

@@ -1,6 +1,9 @@
 """Logic associated with holding and performing convenient actions on multiple outputs."""
 
+from collections import defaultdict
+from itertools import chain
 import logging
+from typing import Iterable
 
 from .. import Quantity
 from ..env import is_jupyter
@@ -31,11 +34,11 @@ class OutputSolution(Solution):
     """A wrapper around multiple :class:`.Output` (or output-like) objects.
 
     This provides a convenient interface through which results from several analysis
-    executions can be accessed, serialized, and plotted. If a `key` was provided to
+    executions can be accessed, serialized, and plotted. If a `name` was provided to
     an :class:`.Output` when performing the analysis run call, then the corresponding
-    output can be obtained from the solution via ``solution[key]``.
+    output can be obtained from the solution via ``solution[name]`` or ``solution.get(name)``.
 
-    A typical pattern with this class is to inform an :class:`.Analysis` instance
+    An example pattern with this class is to inform an :class:`.Analysis` instance
     to use a solution via :meth:`.Analysis.attach_solution`. All :class:`.Output` objects,
     generated via calls to :meth:`.Analysis.run`, will then be stored in the solution
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
@@ -44,30 +47,57 @@ class OutputSolution(Solution):
     def __init__(self, name: str):
         """Construct the solution."""
         super().__init__(name)
-        self.__outputs: dict[type, list[Output]] = {}
-        self.__aliases: dict[str, Output] = {}
+        self.__outputs: defaultdict[type, list[Output]] = defaultdict(list)
 
     def __getitem__(self, key: str | type[Output]):
         """Retrieve the :class:`.Output` object by alias."""
+        if isinstance(key, str):
+            for outs in self.__outputs.values():
+                if out := next((obj for obj in outs if obj.name == key)):
+                    return out
+
+            raise KeyError(f"No output in solution '{self.name}' with name: {key}")
+
         try:
-            return self.__aliases.get(key) or tuple(self.__outputs[key])
+            return self.__outputs[key].copy()
         except KeyError:
-            raise KeyError(f"Could not find an Output object corresponding to key / type: {key}")
+            raise KeyError(f"No output(s) in solution '{self.name}' with type: {key.__name__}")
 
     def _ipython_key_completions_(self):
-        return self.__aliases.keys()
+        return tuple(out.name for out in chain.from_iterable(self.__outputs.values()) if out.name)
+
+    @classmethod
+    def from_iterable(cls, name: str, outputs: Iterable[Output]) -> "OutputSolution":
+        """Construct an instance of this solution from an iterable of output objects.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the solution.
+
+        outputs : Iterable[:class:`.Output`]
+            A sequence of outputs to append to the solution.
+
+        Returns
+        -------
+        soln : :class:`.OutputSolution`
+            The solution generated from `outputs`.
+        """
+        soln = cls(name)
+        for out in outputs:
+            soln.append(out)
+
+        return soln
 
     def append(self, output: Output):
         """Add the specified `output` object to this solution."""
         typ = type(output)
-        self.__outputs.setdefault(typ, list())
         self.__outputs[typ].append(output)
 
-        if output.key:
-            self.__aliases[output.key] = output
-            logger.debug("Added an output (key: '%s') to solution \"%s\"", output.key, self.name)
+        if output.name:
+            logger.debug("Added an output (name: '%s') to solution '%s'", output.name, self.name)
         else:
-            logger.debug('Added an output to solution "%s"', self.name)
+            logger.debug("Added an output to solution '%s'", self.name)
 
     def plot(self, show: bool = True, **kwargs):
         """Plot all output objects which have the same type on the same figure.
@@ -93,14 +123,15 @@ class OutputSolution(Solution):
             if not hasattr(typ, "plot"):
                 continue
 
-            fig = plt.figure()
+            fig, _ = plt.subplots(constrained_layout=True)
             for out in outputs:
-                out.plot(fig=fig, title=False, show=False, **kwargs)
+                out.plot(fig=fig, header=False, show=False, **kwargs)
+
+            fig.suptitle(self.name)
 
         if show and not is_jupyter():
             plt.show(block=True)
 
-        plt.title(self.name)
         return figs
 
 
@@ -238,7 +269,7 @@ class OutputParamScanSolution(ParamScanSolution):
         else:
             cmap_names = ("viridis", "cividis", "plasma", "inferno", "magma")
         cmaps = tuple(  # Construct the Colormap objects that we need
-            cm.get_cmap(cmap, self.num_points) for i, cmap in enumerate(cmap_names) if i < n_maps
+            plt.get_cmap(cmap, self.num_points) for i, cmap in enumerate(cmap_names) if i < n_maps
         )
         # Get the colors themselves from these maps for each point in the scan range
         all_colors = [tuple(cmap(i) for cmap in cmaps) for i in range(self.num_points)]

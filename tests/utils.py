@@ -8,6 +8,7 @@ from typing import List
 import numpy as np
 import numpy.testing as npt
 
+import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.task import Task
 from ansys.zemax.opticstudio.utilities.data import BaseFrozenData
 
@@ -66,3 +67,26 @@ def assert_export_import_task_settings_json(task: Task, tpath: Path, **kwargs):
     final_settings = task.settings_view.asdict()
 
     assert initial_settings == final_settings
+
+
+def assert_task_output_serialization_correct(task: Task, tpath: Path, **kwargs):
+    """Check that serializing the result of `task.run` works correctly."""
+    assert task.is_open
+
+    out = task.run(**kwargs)
+
+    out.save(tpath)
+
+    restored_out = zmx.results.load_output(tpath)
+
+    assert restored_out == out
+
+
+def assert_task_output_generate_plot_image(task: Task, tpath: Path, **kwargs):
+    """Check that serializing the result of `task.run` works correctly."""
+    assert task.is_open
+
+    out = task.run(**kwargs)
+    out.save_plot(tpath)
+
+    assert tpath.is_file()

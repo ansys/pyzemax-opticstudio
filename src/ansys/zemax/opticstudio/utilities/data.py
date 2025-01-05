@@ -4,7 +4,10 @@ from collections.abc import Callable
 from dataclasses import Field, dataclass, fields
 from typing import Any, ClassVar
 
+import numpy as np
+
 from .. import Quantity, Unit
+from .arrays import check_arrays_match
 from .misc import PrintableBase, is_iterable
 from .strings import get_longest, make_flag_str
 
@@ -32,6 +35,36 @@ class BaseFrozenData(PrintableBase):
             s += "\n"
 
         return s.strip()
+
+    def __eq__(self, other) -> bool:
+        """Check equality of frozen data objects."""
+        if self is other:
+            return True
+
+        if type(self) == type(other):
+            for fs, fc in zip(fields(self), fields(other)):
+                if fs.name != fc.name:
+                    return False
+
+                vs = getattr(self, fs.name)
+                vo = getattr(other, fc.name)
+
+                if type(vs) != type(vo):
+                    return False
+
+                if isinstance(vs, np.ndarray):
+                    vals_equal = check_arrays_match(vs, vo)
+                else:
+                    vals_equal = vs == vo
+                    if is_iterable(vals_equal):
+                        vals_equal = np.array(vals_equal).flatten().all()
+
+                if not vals_equal:
+                    return False
+
+            return True
+
+        return False
 
     @classmethod
     def datafield_origin(cls, name: str):
@@ -175,3 +208,8 @@ class BaseFrozenData(PrintableBase):
 
 def _default_name_format(name: str):
     return " ".join((x.capitalize() for x in name.split("_")))
+
+
+def derived_frozen_dataclass(cls, eq=False):
+    """Wrap the dataclass decorator, setting `frozen=True` and `eq=eq` (defaults to False)."""
+    return dataclass(cls, frozen=True, eq=eq)

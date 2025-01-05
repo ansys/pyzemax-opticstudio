@@ -375,8 +375,8 @@ class NscSurfaceSagAnalysis(Analysis):
 
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         obj: int = None,
         face: int = None,
@@ -398,12 +398,6 @@ class NscSurfaceSagAnalysis(Analysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         obj : int
             Object number.
 
@@ -498,8 +492,7 @@ class NscSurfaceSagAnalysis(Analysis):
             An object containing the results from the analysis execution.
         """
         return super().run(
-            key,
-            label,
+            name=name,
             show_progress=show_progress,
             **self.__make_kwargs(
                 obj=obj,

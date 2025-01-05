@@ -1,6 +1,5 @@
 """MTF output classes."""
 
-from dataclasses import dataclass
 import logging
 from typing import ClassVar, Literal
 
@@ -11,6 +10,7 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import WavelengthData
+from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
@@ -19,7 +19,7 @@ from .generic import AnalysisOutput
 logger = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class BaseMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
@@ -57,7 +57,7 @@ class BaseMtfOutput(AnalysisOutput):
 
         dtypes = []
         self._labels = []
-        own_label = f" [{self.label}]" if self.label else ""
+        own_label = f" [{self.name}]" if self.name else ""
         if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim_tan", float), ("diff_lim_sag", float)]
             self._labels = ["Diff. Lim." + own_label]
@@ -355,8 +355,8 @@ class BaseMtfOutput(AnalysisOutput):
 
             Default: 0.5
         """
-        import matplotlib.cm as cm
         from matplotlib.lines import Line2D
+        import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
 
@@ -369,7 +369,7 @@ class BaseMtfOutput(AnalysisOutput):
             plot_func = ax.semilogy
 
         has_diff_lim = getattr(self.metadata, "includes_diff_lim", False)
-        cmap = cm.get_cmap(cmap, int(len(self._y.dtype.names) / 2) - int(has_diff_lim))
+        cmap = plt.get_cmap(cmap, int(len(self._y.dtype.names) / 2) - int(has_diff_lim))
         colors = []
         if has_diff_lim:
             colors.append("k")
@@ -406,7 +406,7 @@ class BaseMtfOutput(AnalysisOutput):
 ##### FFT-MTF #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class FftMtfExecMetadata(BaseMtfExecMetadata):
     """FFT-MTF analysis execution metadata."""
 
@@ -477,7 +477,7 @@ class FftMtfOutput(BaseMtfOutput):
 ##### Huygens MTF #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class HuygensMtfExecMetadata(BaseMtfExecMetadata):
     """Huygens MTF analysis execution metadata."""
 
@@ -511,7 +511,7 @@ class HuygensMtfOutput(BaseMtfOutput):
 ##### Geometric MTF #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class GeometricMtfExecMetadata(BaseMtfExecMetadata):
     """Geometric MTF analysis execution metadata."""
 

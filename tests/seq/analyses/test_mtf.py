@@ -8,12 +8,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 
-from ...utils import (
-    assert_entries_in_data_str,
-    assert_export_import_task_settings_json,
-    assert_max_log_level,
-    assert_no_nan_or_inf,
-)
+from ...utils import assert_max_log_level, assert_no_nan_or_inf
 
 
 @pytest.fixture(scope="module")
@@ -38,25 +33,6 @@ def test_verify_fft_mtf_default_settings(cooke_triplet_sys, caplog):
         assert not an.show_diff_lim
         assert not an.use_pol
         assert an.max_freq.m == 0
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-def test_fft_mtf_export_import_settings_json(cooke_triplet_sys, tmp_path, caplog):
-    opsys = cooke_triplet_sys
-
-    new_settings = {
-        "field": 2,
-        "wave": opsys.primary_wavelength,
-        "mtf_type": "phase",
-        "sampling": "512x512",
-        "show_diff_lim": True,
-        "use_pol": True,
-    }
-    with opsys.analyses.open_fft_mtf() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 
@@ -108,8 +84,6 @@ def test_exec_fft_mtf_default_settings(cooke_triplet_sys, caplog):
     with pytest.raises(ValueError, match="does not contain diffraction limited"):
         out["diff_lim"]
 
-    assert_entries_in_data_str(str(out), type(out.metadata))
-
     assert_max_log_level(caplog.records, logging.INFO)
 
 
@@ -144,25 +118,6 @@ def test_verify_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
         assert not an.use_pol
         assert not an.scatter_rays
         assert an.max_freq.m == 0
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-def test_geometric_mtf_export_import_settings_json(cooke_triplet_sys, tmp_path, caplog):
-    opsys = cooke_triplet_sys
-
-    new_settings = {
-        "field": 2,
-        "wave": opsys.primary_wavelength,
-        "sampling": "512x512",
-        "multiply_by_diff_lim": False,
-        "use_pol": True,
-        "scatter_rays": True,
-    }
-    with opsys.analyses.open_geometric_mtf() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 
@@ -209,8 +164,6 @@ def test_exec_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
     onax_tan, onax_sag = out[opsys.get_field(1)]
     assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
 
-    assert_entries_in_data_str(str(out), type(out.metadata))
-
     assert_max_log_level(caplog.records, logging.INFO)
 
 
@@ -245,25 +198,6 @@ def test_verify_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
         assert an.image_delta.m == 0
         assert not an.use_pol
         assert an.max_freq.m == 0
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-def test_huygens_mtf_export_import_settings_json(cooke_triplet_sys, tmp_path, caplog):
-    opsys = cooke_triplet_sys
-
-    new_settings = {
-        "field": 3,
-        "wave": opsys.primary_wavelength,
-        "image_sampling": "512x512",
-        "pupil_sampling": "256x256",
-        "use_pol": True,
-        "image_delta": 0.1,
-    }
-    with opsys.analyses.open_huygens_mtf() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 
@@ -312,8 +246,6 @@ def test_exec_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
     # ... but only trial this up to max_freq of 400 cycles/mm as diff. mtf "rings" above this
     mask = x < 400
     assert_array_almost_equal(onax_tan[mask], onax_sag[mask], decimal=10)
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 

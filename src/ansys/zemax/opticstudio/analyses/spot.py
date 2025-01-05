@@ -176,8 +176,8 @@ class StandardSpotAnalysis(Analysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
@@ -193,12 +193,6 @@ class StandardSpotAnalysis(Analysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         surf : :class:`.Surface` | int | str
             Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -302,7 +296,7 @@ class StandardSpotAnalysis(Analysis):
             used_pol=settings_cache["use_pol"],
             spatial_units=self.opsys.lens_units,
         )
-        return StandardSpotOutput(TheResults, meta, key=key, label=label)
+        return StandardSpotOutput(TheResults, meta, name=name)
 
     def settings(
         self,

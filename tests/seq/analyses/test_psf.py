@@ -7,13 +7,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 
-from ...utils import (
-    assert_entries_in_data_str,
-    assert_export_import_task_settings_json,
-    assert_max_at_center,
-    assert_max_log_level,
-    assert_no_nan_or_inf,
-)
+from ...utils import assert_max_at_center, assert_max_log_level, assert_no_nan_or_inf
 
 
 @pytest.fixture(scope="module")
@@ -45,25 +39,6 @@ def test_verify_fft_psf_default_settings(double_gauss_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_fft_psf_export_import_settings_json(double_gauss_sys, tmp_path, caplog):
-    opsys = double_gauss_sys
-
-    new_settings = {
-        "field": 3,
-        "wave": opsys.primary_wavelength,
-        "psf_type": "real",
-        "sampling": "256x256",
-        "use_pol": True,
-        "image_delta": 0.01,
-    }
-    with opsys.analyses.open_fft_psf() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
 def test_exec_fft_psf_default_settings(double_gauss_sys, caplog):
     opsys = double_gauss_sys
 
@@ -81,8 +56,6 @@ def test_exec_fft_psf_default_settings(double_gauss_sys, caplog):
     assert z.shape == out.shape
     assert_no_nan_or_inf(z)
     assert_max_at_center(z, off=1)
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -125,27 +98,6 @@ def test_verify_hugyens_psf_default_settings(double_gauss_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_huygens_psf_export_import_settings_json(double_gauss_sys, tmp_path, caplog):
-    opsys = double_gauss_sys
-
-    new_settings = {
-        "field": 2,
-        "wave": opsys.primary_wavelength,
-        "psf_type": "real",
-        "image_sampling": "256x256",
-        "pupil_sampling": "512x512",
-        "use_pol": True,
-        "image_delta": 0.01,
-        "use_centroid": True,
-    }
-    with opsys.analyses.open_huygens_psf() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
 def test_exec_huygens_psf_default_settings(double_gauss_sys, caplog):
     opsys = double_gauss_sys
 
@@ -163,8 +115,6 @@ def test_exec_huygens_psf_default_settings(double_gauss_sys, caplog):
     assert z.shape == out.shape
     assert_no_nan_or_inf(z)
     assert_max_at_center(z)
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 

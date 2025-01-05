@@ -1,8 +1,11 @@
 """JSON encoding and decoding helper utilities."""
 
+import importlib
 import json
 from pathlib import Path
 import re
+from typing import IO
+import warnings
 
 import numpy as np
 
@@ -37,6 +40,7 @@ def struct_array_to_dict(arr: np.ndarray[np.void]):
     return {
         "__struct_names__": list(names),
         "__struct_types__": list(str(arr[name].dtype) for name in names),
+        "__struct_arr_shape__": arr.shape,
         **{name: non_struct_array_to_dict(arr[name]) for name in names},
     }
 
@@ -95,7 +99,10 @@ def custom_object_hook(dct: dict):
     if "__type__" in dct:
         type_name: str = dct.pop("__type__")
         mod_name, class_name = type_name.rsplit(".", 1)
-        module = __import__(mod_name, fromlist=[class_name])
+        if not mod_name.startswith("ansys"):
+            raise ValueError(f"Type '{type_name}' is outside the 'ansys' package scope.")
+
+        module = importlib.import_module(mod_name)
         cls = getattr(module, class_name)
 
         if "__attr_names__" in dct:
@@ -112,14 +119,14 @@ def custom_object_hook(dct: dict):
         return Quantity(dct["magnitude"], dct["units"])
     if "units" in dct:
         return Unit(dct["units"])
-    if "__struct_names__" in dct and "__struct_types__" in dct:
+    if "__struct_names__" in dct and "__struct_types__" in dct and "__struct_arr_shape__" in dct:
         names = dct.pop("__struct_names__")
         types = dct.pop("__struct_types__")
+        shape = dct.pop("__struct_arr_shape__")
         dtype = np.dtype([(name, np.dtype(dtype)) for name, dtype in zip(names, types)])
 
-        struct_arr = np.empty(0, dtype=dtype)
+        struct_arr = np.zeros(shape, dtype=dtype)
         for name in names:
-            struct_arr.resize(dct[name].shape)
             struct_arr[name] = dct[name]
 
         return struct_arr
@@ -127,3 +134,59 @@ def custom_object_hook(dct: dict):
         return np.array(dct["data"], dtype=dct["dtype"]).reshape(dct["shape"])
 
     return dct
+
+
+def dump(obj, fp: IO[str], **kwargs):
+    """Serialize `obj` as a JSON formatted stream to `fp`.
+
+    This overload uses :class:`.CustomEncoder` as the JSON encoder class.
+    """
+    if kcls := kwargs.pop("cls", None):
+        warnings.warn(
+            f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already "
+            "being used as a JSON encoder."
+        )
+
+    return json.dump(obj, fp, cls=CustomEncoder, **kwargs)
+
+
+def dumps(obj, **kwargs):
+    """Serialize `obj` to a JSON formatted str.
+
+    This overload uses :class:`.CustomEncoder` as the JSON encoder class.
+    """
+    if kcls := kwargs.pop("cls", None):
+        warnings.warn(
+            f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already "
+            "being used as a JSON encoder."
+        )
+
+    return json.dumps(obj, **kwargs)
+
+
+def load(fp: IO[str], **kwargs):
+    """Deserialize a file containing a JSON document to a Python object.
+
+    This overload uses :func:`.custom_object_hook` as the JSON object decoding hook function.
+    """
+    if hook := kwargs.pop("object_hook", None):
+        warnings.warn(
+            f"Ignoring keyword argument 'object_hook={hook}' as {custom_object_hook} is already "
+            "being used as a decoding hook."
+        )
+
+    return json.load(fp, object_hook=custom_object_hook, **kwargs)
+
+
+def loads(s: str, **kwargs):
+    """Deserialize a string containing a JSON document to a Python object.
+
+    This overload uses :func:`.custom_object_hook` as the JSON object decoding hook function.
+    """
+    if hook := kwargs.pop("object_hook", None):
+        warnings.warn(
+            f"Ignoring keyword argument 'object_hook={hook}' as {custom_object_hook} is already "
+            "being used as a decoding hook."
+        )
+
+    return json.loads(s, object_hook=custom_object_hook, **kwargs)

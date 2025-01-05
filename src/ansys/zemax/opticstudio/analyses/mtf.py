@@ -205,8 +205,8 @@ class FftMtfAnalysis(BaseMtfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
@@ -221,12 +221,6 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         surf : :class:`.Surface` | int | str
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -326,7 +320,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
             mtf_type=settings_cache["mtf_type"],
             includes_diff_lim=settings_cache["show_diff_lim"],
         )
-        return FftMtfOutput(TheResults, meta, key=key, label=label)
+        return FftMtfOutput(TheResults, meta, name=name)
 
     def settings(
         self,
@@ -565,8 +559,8 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
@@ -580,12 +574,6 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
@@ -674,7 +662,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
             used_pol=settings_cache["use_pol"],
             mtf_units=self.opsys.system_data.units.mtf_units,
         )
-        return HuygensMtfOutput(TheResults, meta, key=key, label=label)
+        return HuygensMtfOutput(TheResults, meta, name=name)
 
     def settings(
         self,
@@ -887,8 +875,8 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         field: Field | int | str = None,
         wave: Wavelength | int | str = None,
@@ -902,12 +890,6 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
@@ -997,7 +979,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
             mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
             scattered_rays=settings_cache["scatter_rays"],
         )
-        return GeometricMtfOutput(TheResults, meta, key=key, label=label)
+        return GeometricMtfOutput(TheResults, meta, name=name)
 
     def settings(
         self,

@@ -2,7 +2,6 @@
 
 import abc
 from contextlib import contextmanager
-import json
 import logging
 from pathlib import Path
 import shutil
@@ -19,7 +18,8 @@ from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
 from .utilities import com
-from .utilities.json import CustomEncoder, custom_object_hook
+from .utilities.json import dump as _json_dump
+from .utilities.json import load as _json_load
 from .utilities.misc import PrintableBase
 from .utilities.refs import get_owning_opsys
 from .utilities.strings import get_longest, indent, quoted
@@ -367,7 +367,7 @@ class SettingsView(PrintableBase):
         """
         json_file = Path(json_file).with_suffix(".json").resolve()
         with open(json_file, mode="w") as fp:
-            json.dump(self.asdict(), fp, cls=CustomEncoder, **kwargs)
+            _json_dump(self.asdict(), fp, **kwargs)
 
         if json_file.is_file():
             logger.info(
@@ -408,7 +408,7 @@ class SettingsView(PrintableBase):
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         with open(Path(json_file).with_suffix(".json").resolve(), mode="r") as fp:
-            data = json.load(fp, object_hook=custom_object_hook)
+            data = _json_load(fp)
             if not isinstance(data, dict):
                 raise RuntimeError(
                     f"Expected loaded data from '{json_file}' to be a dict "
@@ -771,6 +771,44 @@ class Task(abc.ABC):
 
         return wrapper
 
+    def attach_solution(self, solution: OutputSolution = None, name: str = None) -> OutputSolution:
+        """Tells the task to store any outputs in the specified :class:`.Solution` instance.
+
+        If no object is specified then a new :class:`.Solution` instance is created.
+
+        Parameters
+        ----------
+        solution : :class:`.OutputSolution`
+            A solution object handle to use in this task. If not specified, a new
+            solution instance is created and returned.
+
+        Returns
+        -------
+        soln : :class:`.OutputSolution`
+            The solution object to be used by this task.
+        """
+        if solution is None:
+            solution = OutputSolution(name or self.name)
+        else:
+            if name is not None:
+                warnings.warn(
+                    "Ignoring 'name' arg passed to attach_solution as this is only used "
+                    "if no 'solution' object is passed to this method."
+                )
+
+        if self.solution:
+            logger.info(
+                "Replacing the existing solution object '%s' kept by the analysis '%s'.",
+                self.solution.name,
+                self.name,
+            )
+
+        self.__solution = solution
+        logger.debug(
+            "Associated solution '%s' with the analysis '%s'.", self.solution.name, self.name
+        )
+        return self.solution
+
     @abc.abstractmethod
     def close(self):
         """Close the underlying resource."""
@@ -807,9 +845,7 @@ class Task(abc.ABC):
         self.settings_view.import_json(json_file)
 
     @abc.abstractmethod
-    def run(
-        self, key: str = None, label: str = None, show_progress: bool = False, **kwargs
-    ) -> Output:
+    def run(self, name: str = None, *, show_progress: bool = False, **kwargs) -> Output:
         """Execute the task, using optional settings specified via keyword arguments.
 
         .. note::
@@ -820,19 +856,8 @@ class Task(abc.ABC):
 
         Parameters
         ----------
-        key : str | None
-            An optional key to assign to the returned :class:`.Output` object. This can be used
-            to look-up the output if it is being stored in a :class:`.Solution` instance.
-
-            If not specified, but `label` is, then `key` will get automatically set to `label`.
-
-            Default: None
-
-        label : str | None
-            An optional label to assign to the returned :class:`.Output` object. This label may
-            be used in the automated plotting routines.
-
-            If not specified, but `key` is, then `label` will get automatically set to `key`.
+        name : str | None
+            Optional name to assign to the :class:`.Output` object returned by this method.
 
             Default: None
 
@@ -898,44 +923,6 @@ class Task(abc.ABC):
         """
         with self.settings_view.temp(lock=lock, **kwargs):
             yield self.settings_view
-
-    def attach_solution(self, solution: OutputSolution = None, name: str = None):
-        """Tells the task to store any outputs in the specified :class:`.Solution` instance.
-
-        If no object is specified then a new :class:`.Solution` instance is created.
-
-        Parameters
-        ----------
-        solution : :class:`.Solution`
-            A solution object handle to use in this task. If not specified, a new
-            solution instance is created and returned.
-
-        Returns
-        -------
-        soln : :class:`.Solution`
-            The solution object to be used by this task.
-        """
-        if solution is None:
-            solution = OutputSolution(name or self.name)
-        else:
-            if name is not None:
-                warnings.warn(
-                    "Ignoring 'name' arg passed to attach_solution as this is only used "
-                    "if no 'solution' object is passed to this method."
-                )
-
-        if self.solution:
-            logger.info(
-                "Replacing the existing solution object '%s' kept by the analysis '%s'.",
-                self.solution.name,
-                self.name,
-            )
-
-        self.__solution = solution
-        logger.debug(
-            "Associated solution '%s' with the analysis '%s'.", self.solution.name, self.name
-        )
-        return self.solution
 
 
 def _get_lock_names(lock, named_settings):

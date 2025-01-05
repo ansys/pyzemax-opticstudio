@@ -160,7 +160,7 @@ class Analysis(Task):
         return TheResults, meta
 
     @Task._wraps_run
-    def run(self, key: str = None, label: str = None, show_progress: bool = False, **kwargs):
+    def run(self, name: str = None, *, show_progress: bool = False, **kwargs):
         """Execute the analysis using settings specified via keyword arguments.
 
         Any settings specified here will be reset to their values prior to this method call
@@ -168,21 +168,8 @@ class Analysis(Task):
 
         Parameters
         ----------
-        key : str | None
-            An optional key to assign to the :class:`.Output` object generated from
-            this run call. This can be used to conveniently access the results when
-            storing the outputs in a :class:`.Solution` instance. If this is not
-            specified, but ``label`` is, then the ``key`` will be set equal to the
-            ``label``.
-
-            Default: None
-
-        label : str | None
-            An optional label to assign to the :class:`.Output` object generated from
-            this run call. If the output is stored in a :class:`.Solution` instance,
-            then this label is grabbed when performing the automated plotting from that
-            object. If this is not specified, but ``key`` is, then the ``label`` will
-            be set equal to the ``key``.
+        name : str | None
+            Optional name to assign to the :class:`.Output` object returned by this method.
 
             Default: None
 
@@ -195,4 +182,4 @@ class Analysis(Task):
             An object containing the results from the analysis execution.
         """
         TheResults, meta = self._base_run(show_progress=show_progress, **kwargs)
-        return _make_generic_output(TheResults, self.analysis_type, meta, key=key, label=label)
+        return _make_generic_output(TheResults, self.analysis_type, meta, name=name)

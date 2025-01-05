@@ -1,6 +1,5 @@
 """Aberration fan output classes."""
 
-from dataclasses import dataclass
 import itertools
 import logging
 import math
@@ -13,6 +12,7 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
+from ....utilities.data import derived_frozen_dataclass
 from ....utilities.misc import is_iterable
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
@@ -22,7 +22,7 @@ from .generic import AnalysisOutput
 logger = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class BaseFanExecMetadata(BaseExecMetadata):
     """Base metadata for Fan analysis executions."""
 
@@ -61,7 +61,7 @@ class BaseFanOutput(AnalysisOutput):
         dtypes = np.dtype(dtypes)
 
         self._labels = []
-        own_label = f" [{self.label}]" if self.label else ""
+        own_label = f" [{self.name}]" if self.name else ""
         for wave in self.metadata.waves.values():
             self._labels.append(wave.description + own_label)
 
@@ -312,8 +312,8 @@ class BaseFanOutput(AnalysisOutput):
 
             Default: 0.5
         """
-        import matplotlib.cm as cm
         from matplotlib.lines import Line2D
+        import matplotlib.pyplot as plt
         from matplotlib.pyplot import Axes
 
         field_names = tuple(self.metadata.fields.keys())
@@ -324,7 +324,7 @@ class BaseFanOutput(AnalysisOutput):
         rows = math.ceil(N / cols)
 
         fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
-        cmap = cm.get_cmap(cmap, len(wave_names))
+        cmap = plt.get_cmap(cmap, len(wave_names))
         colors = [cmap(i) for i in range(cmap.N)]
 
         for idx in range(N):
@@ -380,7 +380,7 @@ class BaseFanOutput(AnalysisOutput):
 ##### Optical Path Difference #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class OpdFanExecMetadata(BaseFanExecMetadata):
     """OPD Fan analysis execution metadata."""
 
@@ -434,7 +434,7 @@ class OpticalPathFanOutput(BaseFanOutput):
 ##### Pupil Aberration #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class PupilAberrFanExecMetadata(BaseFanExecMetadata):
     """Pupil Aberration Fan analysis execution metadata."""
 
@@ -473,7 +473,7 @@ class PupilAbberationFanOutput(BaseFanOutput):
 ##### Ray Aberration #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class RayFanExecMetadata(BaseFanExecMetadata):
     """Ray Aberration Fan analysis execution metadata."""
 

@@ -8,12 +8,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 
-from ...utils import (
-    assert_entries_in_data_str,
-    assert_export_import_task_settings_json,
-    assert_max_log_level,
-    assert_no_nan_or_inf,
-)
+from ...utils import assert_max_log_level, assert_no_nan_or_inf
 
 
 @pytest.fixture(scope="module")
@@ -36,24 +31,6 @@ def test_verify_opd_fan_default_settings(wide_angle_sys, caplog):
         assert an.num_rays == 20
         assert an.vignette_pupil
         assert an.check_aper
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-def test_opd_fan_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
-    opsys = wide_angle_sys
-
-    new_settings = {
-        "surf": opsys.stop_surface,
-        "field": opsys.system_data.fields.maximum_y,
-        "wave": opsys.primary_wavelength,
-        "num_rays": 50,
-        "check_aper": False,
-    }
-    with opsys.analyses.open_opd_fan() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
 
     assert not an.is_open
 
@@ -88,8 +65,6 @@ def test_exec_opd_fan_default_settings(wide_angle_sys, caplog):
             tan, sag = data
             assert_array_equal(tan, out[f"{field.name}_{wave.name}_tan"])
             assert_array_equal(sag, out[f"{field.name}_{wave.name}_sag"])
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -130,23 +105,6 @@ def test_verify_pupil_fan_default_settings(wide_angle_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_pupil_fan_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
-    opsys = wide_angle_sys
-
-    new_settings = {
-        "field": opsys.system_data.fields.minimum_y,
-        "wave": opsys.system_data.wavelengths.maximum,
-        "num_rays": 30,
-        "vignette_pupil": False,
-    }
-    with opsys.analyses.open_pupil_aberration_fan() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
 def test_exec_pupil_fan_default_settings(wide_angle_sys, caplog):
     opsys = wide_angle_sys
     sys_fields = opsys.system_data.fields
@@ -175,8 +133,6 @@ def test_exec_pupil_fan_default_settings(wide_angle_sys, caplog):
             tan, sag = data
             assert_array_equal(tan, out[f"{field.name}_{wave.name}_tan"])
             assert_array_equal(sag, out[f"{field.name}_{wave.name}_sag"])
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -220,23 +176,6 @@ def test_verify_ray_fan_default_settings(wide_angle_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_ray_fan_export_import_settings_json(wide_angle_sys, tmp_path, caplog):
-    opsys = wide_angle_sys
-
-    new_settings = {
-        "surf": opsys.stop_surface.number + 1,
-        "field": opsys.system_data.fields.maximum_mag,
-        "num_rays": 90,
-        "check_aper": False,
-    }
-    with opsys.analyses.open_ray_fan() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **new_settings)
-
-    assert not an.is_open
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
 def test_exec_ray_fan_default_settings(wide_angle_sys, caplog):
     opsys = wide_angle_sys
     sys_fields = opsys.system_data.fields
@@ -268,8 +207,6 @@ def test_exec_ray_fan_default_settings(wide_angle_sys, caplog):
             tan, sag = data
             assert_array_equal(tan.m, out[f"{field.name}_{wave.name}_tan"].m)
             assert_array_equal(sag.m, out[f"{field.name}_{wave.name}_sag"].m)
-
-    assert_entries_in_data_str(str(out), type(out.metadata))
 
     assert_max_log_level(caplog.records, logging.INFO)
 

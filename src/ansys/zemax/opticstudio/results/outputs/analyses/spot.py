@@ -1,6 +1,5 @@
 """Spot diagram output classes."""
 
-from dataclasses import dataclass
 from typing import Literal
 
 from .... import Quantity, Unit
@@ -8,12 +7,13 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
+from ....utilities.data import derived_frozen_dataclass
 from ....utilities.misc import PrintableBase, is_iterable
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class StandardSpotExecMetadata(BaseExecMetadata):
     """Standard spot analysis execution metadata."""
 

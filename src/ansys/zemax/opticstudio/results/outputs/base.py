@@ -1,21 +1,24 @@
 """Base output object and associated logic."""
 
-from dataclasses import dataclass
-import json
 import logging
 from pathlib import Path
 import pickle
+from typing import Iterable
+
+import numpy as np
 
 from ... import Quantity
-from ...utilities.data import BaseFrozenData
-from ...utilities.json import CustomEncoder, custom_object_hook
-from ...utilities.misc import PrintableBase
+from ...utilities.arrays import check_arrays_match
+from ...utilities.data import BaseFrozenData, derived_frozen_dataclass
+from ...utilities.json import dump as _json_dump
+from ...utilities.json import load as _json_load
+from ...utilities.misc import PrintableBase, is_iterable
 from ...utilities.strings import indent, quoted
 
 logger = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class BaseExecMetadata(BaseFrozenData):
     """Base class for task execution meta-data."""
 
@@ -45,17 +48,10 @@ class BaseExecMetadata(BaseFrozenData):
 class Output(PrintableBase):
     """Base class for storing any kind of results."""
 
-    def __init__(self, meta: BaseExecMetadata, key: str = None, label: str = None):
+    def __init__(self, meta: BaseExecMetadata, name: str = None):
         """Construct the output."""
         self._meta = meta
-
-        if key is None and label:
-            key = label
-        elif label is None and key:
-            label = key
-
-        self.__key = key
-        self.__label = label
+        self.__name = str(name) if name else None
 
     def __str__(self) -> str:
         """Make a string representation of the output."""
@@ -63,6 +59,39 @@ class Output(PrintableBase):
         if descr := self.description:
             return descr + "\n" + indent(meta_str)
         return meta_str
+
+    def __eq__(self, other) -> bool:
+        """Check equality of output objects."""
+        if self is other:
+            return True
+
+        if type(self) == type(other):
+            sstate = self.__getstate__()
+            ostate = other.__getstate__()
+
+            if len(sstate) != len(ostate):
+                return False
+
+            for (ks, vs), (ko, vo) in zip(sstate.items(), ostate.items()):
+                if ks != ko:
+                    return False
+
+                if type(vs) != type(vo):
+                    return False
+
+                if isinstance(vs, np.ndarray):
+                    vals_equal = check_arrays_match(vs, vo)
+                else:
+                    vals_equal = vs == vo
+                    if is_iterable(vals_equal):
+                        vals_equal = np.array(vals_equal).flatten().all()
+
+                if not vals_equal:
+                    return False
+
+            return True
+
+        return False
 
     def __getstate__(self):
         """Copy object state with underlying API attributes removed."""
@@ -127,17 +156,18 @@ Lens File: {meta.lens_file.name}"""
         return pre_str + s
 
     @property
-    def key(self) -> str | None:
-        """The key that was given to the output object on creation."""
-        return self.__key
-
-    @property
-    def label(self) -> str | None:
-        """The label that was given to the output object on creation."""
-        return self.__label
+    def name(self) -> str | None:
+        """The name that was assigned to this output object on creation (if any)."""
+        return self.__name
 
     def save(self, filename: str | Path, **kwargs):
         """Save the output to a file with a format selected based on `filename` extension.
+
+        The mappings for the extension of `filename` to the serialization format
+        used are given here:
+
+        - ".json": output saved in JSON representation
+        - ".pkl" | "": output saved in pickle (binary) format
 
         Parameters
         ----------
@@ -145,6 +175,13 @@ Lens File: {meta.lens_file.name}"""
             Name, optionally including path, of file to save to. The extension
             of this filename will be used to determine the format in which the
             output will be saved (see above).
+
+        kwargs : Keyword Arguments
+            Arguments to forward to the relevant serialization function. The underlying
+            serialization function is dependent on the extension of `filename`:
+
+            - ".json": :func:`json.dump`
+            - ".pkl" | "": :func:`pickle.dump`
         """
         filename = Path(filename).resolve()
         if filename.is_file():
@@ -153,14 +190,14 @@ Lens File: {meta.lens_file.name}"""
         match filename.suffix.casefold():
             case ".json":
                 with open(filename, "w") as f:
-                    json.dump(self, f, cls=CustomEncoder, **kwargs)
+                    _json_dump(self, f, **kwargs)
             case ".pkl" | "":
                 filename = filename.with_suffix(".pkl")
 
                 # TODO (sjr) Sign the output data with a secure key, e.g. using HMAC, before writing it.
 
                 with open(filename, "wb") as f:
-                    pickle.dump(self, f, pickle.HIGHEST_PROTOCOL)
+                    pickle.dump(self, f, pickle.HIGHEST_PROTOCOL, **kwargs)
             case _:
                 raise ValueError(f"Unrecognized file extension '{filename.suffix}', cannot save!")
 
@@ -247,13 +284,102 @@ Lens File: {meta.lens_file.name}"""
         logger.error("Output class %s has no plotting functionality defined.", type(self).__name__)
 
 
-def load_output(filename: str | Path):
-    """Load a pickled binary file containing an output object.
+def export_json_outputs(
+    filename: str | Path,
+    outputs: Iterable[Output] | dict[str, Output],
+    **kwargs,
+):
+    """Export a sequence of :class:`.Output` objects to a file in JSON format.
+
+    Parameters
+    ----------
+    filename : str | Path
+        Name, optionally including path, of file to save to. If the filename
+        does not have the extension ".json", then this will automatically be
+        added to it.
+
+    outputs : Iterable[:class:`.Output`] | dict[str, Output]
+        A sequence of output objects to serialize to JSON format. If a dict
+        is given, then the keys will be the names of each output entry in
+        the resulting JSON file; otherwise, the :attr:`.Output.name` of each
+        output object will be used for these.
+
+    kwargs : Keyword Arguments
+        Arguments to forward to :func:`json.dump`.
+    """
+    if not isinstance(outputs, dict):
+        outputs = {out.name: out for out in outputs}
+
+    filename = Path(filename).with_suffix(".json").resolve()
+    if filename.is_file():
+        logger.warning("The file '%s' already exists, and will be overwritten.", filename)
+
+    with open(filename, "w") as f:
+        _json_dump(outputs, f, **kwargs)
+
+    logger.info("Successfully saved %s to: '%s'", ", ".join(outputs.keys()), filename)
+
+
+def import_json_outputs(filename: str | Path) -> list[Output]:
+    """Load a JSON file potentially containing multiple output objects.
+
+    All objects loaded from `filename` which are of type :class:`.Output` will
+    be present in the list returned from this function. Any other data in the
+    file will be effectively ignored.
+
+    .. hint::
+
+        Use :meth:`.OutputSolution.from_iterable` on the result of this function
+        call to generate a :class:`.OutputSolution` object containing all the
+        loaded outputs categorized by their types.
+
+    Parameters
+    ----------
+    filename : str | Path
+        Name, optionally including path, of file to load from. If the filename
+        does not have the extension ".json", then this will automatically be
+        added to it.
+
+    Returns
+    -------
+    outs : list[:class:`.Output`]
+        The output objects loaded from the file.
+    """
+    filename = Path(filename).with_suffix(".json").resolve()
+    if not filename.is_file():
+        raise FileNotFoundError(f"The file '{filename}' could not be found.")
+
+    with open(filename, "r") as f:
+        data = _json_load(f)
+        if isinstance(data, dict):
+            outs = tuple(data.values())
+        else:
+            outs = (data,)
+
+    outputs = [obj for obj in outs if isinstance(obj, Output)]
+    logger.info("Successfully loaded %d output objects from: '%s'", len(outputs), filename)
+    return outputs
+
+
+def load_output(filename: str | Path, searchname: str = None) -> Output:
+    """Load a file containing an output object.
+
+    The mappings for the extension of `filename` to the de-serialization format
+    used are given here:
+
+    - ".json": output loaded from JSON representation
+    - ".pkl" | "": output loaded from pickle (binary) format
 
     Parameters
     ----------
     filename : str | Path
         Name, optionally including path, of file to load from.
+
+    searchname : str | None
+        Optional output name to search for if the file contains multiple
+        output objects.
+
+        Default: None
 
     Returns
     -------
@@ -267,19 +393,35 @@ def load_output(filename: str | Path):
     match filename.suffix.casefold():
         case ".json":
             with open(filename, "r") as f:
-                output = json.load(f, object_hook=custom_object_hook)
+                data = _json_load(f)
+                if isinstance(data, dict):
+                    if not searchname:
+                        raise ValueError(
+                            f"The file '{filename}' contains multiple objects, so the argument "
+                            "searchname needs to be specified to look-up the desired output by "
+                            "its name. Alternatively, use import_json_outputs to load all the "
+                            "output objects, from this JSON file, into a list."
+                        )
+
+                    output = data.get(searchname)
+                    if output is None:
+                        raise KeyError(
+                            f"No output entry with name '{searchname}' is present in the file "
+                            f"'{filename}'. The following keys were found: {data.keys()}"
+                        )
+                else:
+                    output = data
         case ".pkl" | "":
             # TODO (sjr) Once output signing implemented, check the signature of loaded
             #            data here, e.g. using hmac.compare_digest, and raise exception
             #            if this integrity check fails.
             with open(filename, "rb") as f:
                 output = pickle.load(f)
-
-                logger.info("Successfully loaded %s from: '%s'", type(output).__name__, filename)
         case _:
             raise ValueError(f"Unrecognized file extension '{filename.suffix}', cannot load!")
 
     if not isinstance(output, Output):
         raise TypeError(f"Unrecognized serialized object in: {filename}")
 
+    logger.info("Successfully loaded %s from: '%s'", type(output).__name__, filename)
     return output

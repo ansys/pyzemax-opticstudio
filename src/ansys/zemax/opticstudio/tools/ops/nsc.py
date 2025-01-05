@@ -36,6 +36,8 @@ class NscTools(Tools):
     def run_nsc_ray_trace(
         cls,
         opsys: NscSystem | str = None,
+        name: str = None,
+        *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
@@ -125,6 +127,7 @@ class NscTools(Tools):
         """
         with cls.open_nsc_ray_trace(opsys) as tool:
             return tool.run(
+                name=name,
                 show_progress=show_progress,
                 clear_detectors=clear_detectors,
                 num_cores=num_cores,
@@ -141,6 +144,8 @@ class NscTools(Tools):
     def run_nsc_ray_trace_zrd(
         cls,
         opsys: NscSystem | str = None,
+        name: str = None,
+        *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
@@ -163,6 +168,7 @@ class NscTools(Tools):
 
         return cls.run_nsc_ray_trace(
             opsys,
+            name=name,
             show_progress=show_progress,
             clear_detectors=clear_detectors,
             num_cores=num_cores,
@@ -215,6 +221,8 @@ class NscSystemTools(SystemTools):
 
     def run_nsc_ray_trace(
         self,
+        name: str = None,
+        *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
@@ -297,6 +305,7 @@ class NscSystemTools(SystemTools):
         """
         return NscTools.run_nsc_ray_trace(
             self.opsys,
+            name=name,
             show_progress=show_progress,
             clear_detectors=clear_detectors,
             num_cores=num_cores,
@@ -311,6 +320,8 @@ class NscSystemTools(SystemTools):
 
     def run_nsc_ray_trace_zrd(
         self,
+        name: str = None,
+        *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
         num_cores: int | Literal["auto"] = "auto",
@@ -330,6 +341,7 @@ class NscSystemTools(SystemTools):
         """
         return NscTools.run_nsc_ray_trace_zrd(
             self.opsys,
+            name=name,
             show_progress=show_progress,
             clear_detectors=clear_detectors,
             num_cores=num_cores,

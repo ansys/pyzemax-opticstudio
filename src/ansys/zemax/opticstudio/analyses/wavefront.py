@@ -236,8 +236,8 @@ class WavefrontMapAnalysis(Analysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         surf: Surface | int | str = None,
         field: Field | int | str = None,
@@ -255,12 +255,6 @@ class WavefrontMapAnalysis(Analysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         surf : :class:`.Surface` | int | str
             Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -381,7 +375,7 @@ class WavefrontMapAnalysis(Analysis):
                 ]
             ),
         )
-        return WavefrontMapOutput(TheResults, meta, key=key, label=label)
+        return WavefrontMapOutput(TheResults, meta, name=name)
 
     def settings(
         self,

@@ -334,8 +334,8 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         wave: Wavelength | int | str = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
@@ -352,12 +352,6 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
@@ -468,7 +462,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
             ),
             orientation=settings_cache["orientation"],
         )
-        return RmsFieldOutput(TheResults, meta, key=key, label=label)
+        return RmsFieldOutput(TheResults, meta, name=name)
 
     def settings(
         self,
@@ -735,8 +729,8 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         field: Field | int | str = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
@@ -751,12 +745,6 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
@@ -853,7 +841,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
                 else {field.name: field.getdata()}
             ),
         )
-        return RmsWavelengthOutput(TheResults, meta, key=key, label=label)
+        return RmsWavelengthOutput(TheResults, meta, name=name)
 
     def settings(
         self,
@@ -1130,8 +1118,8 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
     @Task._wraps_run
     def run(
         self,
-        key: str = None,
-        label: str = None,
+        name: str = None,
+        *,
         show_progress: bool = False,
         wave: Wavelength | int | str = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
@@ -1148,12 +1136,6 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
 
         Parameters
         ----------
-        key : str | None
-            See :meth:`.Task.run`.
-
-        label : str | None
-            See :meth:`.Task.run`.
-
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
@@ -1263,7 +1245,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
             ),
             defocus_units=self.opsys.lens_units,
         )
-        return RmsFocusOutput(TheResults, meta, key=key, label=label)
+        return RmsFocusOutput(TheResults, meta, name=name)
 
     def settings(
         self,

@@ -792,7 +792,7 @@ class SeqSystem(OpticalSystem):
         table : :class:`rich.table.Table`
             The generated table.
         """
-        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
 
         if surf_type != SurfaceType.Standard:
             raise NotImplementedError()
@@ -815,10 +815,10 @@ class SeqSystem(OpticalSystem):
         table.add_column(f"Conic")
         table.add_column(f"TCE x 1E-6")
 
-        radius_cm = cm.get_cmap("coolwarm")
-        thick_cm = cm.get_cmap("Reds")
-        csdia_cm = cm.get_cmap("Oranges")
-        msdia_cm = cm.get_cmap("Oranges")
+        radius_cm = plt.get_cmap("coolwarm")
+        thick_cm = plt.get_cmap("Reds")
+        csdia_cm = plt.get_cmap("Oranges")
+        msdia_cm = plt.get_cmap("Oranges")
 
         min_radius = float("inf")
         max_radius = -1 * float("inf")

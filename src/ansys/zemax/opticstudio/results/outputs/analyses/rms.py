@@ -1,6 +1,5 @@
 """RMS output classes."""
 
-from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 import numpy as np
@@ -9,13 +8,14 @@ from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
+from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class BaseRmsExecMetadata(BaseExecMetadata):
     """Base metadata for RMS analysis executions."""
 
@@ -119,7 +119,7 @@ class BaseRmsOutput(AnalysisOutput):
         return spl
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class BaseRmsWithFieldKeyExecMetadata(BaseRmsExecMetadata):
     """Base execution metadata for RMS analyses with series by fields."""
 
@@ -148,7 +148,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
 
         dtypes = []
         self._labels = []
-        own_label = f" [{self.label}]" if self.label else ""
+        own_label = f" [{self.name}]" if self.name else ""
         for field, fdata in self.metadata.fields.items():
             dtypes.append((field, float))
             self._labels.append(fdata.description + own_label)
@@ -300,11 +300,11 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
 
             Default: 0.5
         """
-        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
 
-        cmap = cm.get_cmap(cmap, len(self._y.dtype.names) - int(self.has_diff_lim_data))
+        cmap = plt.get_cmap(cmap, len(self._y.dtype.names) - int(self.has_diff_lim_data))
         colors = [cmap(i) for i in range(cmap.N)]
         if self.has_diff_lim_data:
             colors.append("gray")
@@ -334,7 +334,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
 ##### RMS vs Field #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class RmsFieldExecMetadata(BaseRmsExecMetadata):
     """RMS vs Field analysis execution metadata."""
 
@@ -364,7 +364,7 @@ class RmsFieldOutput(BaseRmsOutput):
 
         dtypes = []
         self._labels = []
-        own_label = f" [{self.label}]" if self.label else ""
+        own_label = f" [{self.name}]" if self.name else ""
         if self.has_poly_data:
             dtypes.append(("poly", float))
             self._labels.append("Polychromatic" + own_label)
@@ -616,12 +616,11 @@ class RmsFieldOutput(BaseRmsOutput):
 
             Default: 0.5
         """
-        import matplotlib.cm as cm
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
 
-        cmap = cm.get_cmap(
+        cmap = plt.get_cmap(
             cmap, len(self.__y.dtype.names) - int(self.has_poly_data) - int(self.has_diff_lim_data)
         )
         colors = []
@@ -658,7 +657,7 @@ class RmsFieldOutput(BaseRmsOutput):
 ##### RMS vs Wavelength #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class RmsWaveExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     """RMS vs Wavelength analysis execution metadata."""
 
@@ -702,7 +701,7 @@ class RmsWavelengthOutput(BaseRmsFieldKeyOutput):
 ##### RMS vs Focus #####
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class RmsFocusExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     """RMS vs Focus analysis execution metadata."""
 
