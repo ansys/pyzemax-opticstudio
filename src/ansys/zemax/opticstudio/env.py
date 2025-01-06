@@ -110,6 +110,8 @@ def configure(
 
         Default: True
     """
+    from . import _SESSION
+
     is_jpy = is_jupyter()
     if is_jpy:
         # The default "blue" defined for INFO level logging in rich is hard to read
@@ -164,6 +166,8 @@ def configure(
         LOGGER.info("Log messages will be written to the file: '%s'", log_to_file)
 
         LOGGER.addHandler(handler)
+
+    LOGGER.debug("%s", _SESSION)
 
 
 @contextmanager

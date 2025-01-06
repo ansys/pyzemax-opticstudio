@@ -3,20 +3,44 @@
 import importlib
 import logging
 from pathlib import Path
+import platform
 import time
 import warnings
 
 import clr
 
-from . import Quantity
+from . import Quantity, __version__
 from .enums.conn import ZOSConnectionType
 from .utilities.com import raise_if_disconnected
+from .utilities.data import BaseFrozenData, derived_frozen_dataclass
+from .utilities.strings import indent, quoted
 from .zos import ZOS
 
 # NOTE (sjr) This file must not eagerly import any modules which themselves
 #            eagerly import the SESSION singleton instantiated in __init__.py
 
 logger = logging.getLogger(__name__)
+
+
+@derived_frozen_dataclass
+class SessionMetadata(BaseFrozenData):
+    """Meta-data associated with the PyZemax session."""
+
+    platform_version: str
+    python_version: str
+    pyzemax_version: str
+
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "pyzemax_version": "PyZemax Version",
+    }
+
+    _value_formatter = {
+        **BaseFrozenData._value_formatter,
+        "platform_version": quoted,
+        "python_version": quoted,
+        "pyzemax_version": quoted,
+    }
 
 
 class _ZOSSession:
@@ -47,9 +71,19 @@ class _ZOSSession:
 
         self.__cache = {}
 
+        self.__meta = SessionMetadata(
+            platform_version=platform.platform(),
+            python_version=platform.python_version(),
+            pyzemax_version=__version__,
+        )
+
     def __del__(self):
         self.__is_being_deleted = True
         self.close()
+
+    def __str__(self) -> str:
+        """Make a string of meta-data associated with the running PyZemax session."""
+        return "PyZemax session meta-data:\n" + indent(self.metadata)
 
     @property
     def active(self):
@@ -75,6 +109,10 @@ class _ZOSSession:
     def COM_defined_types(self):
         """Type info for all the types exposed by the ZOSAPI_Interfaces assembly."""
         return self.__defined_types
+
+    @property
+    def metadata(self) -> SessionMetadata:
+        return self.__meta
 
     @property
     @raise_if_disconnected

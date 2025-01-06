@@ -1,6 +1,5 @@
 """Wrappers around the OpticStudio instance."""
 
-from dataclasses import dataclass
 from datetime import date
 import logging
 import numbers
@@ -12,14 +11,14 @@ from .enums.conn import LicenseType, ZOSConnectionType
 from .opsys import NscSystem, SeqSystem
 from .tools.ops import ToolsInterface
 from .utilities.com import raise_if_disconnected
-from .utilities.data import BaseFrozenData
+from .utilities.data import BaseFrozenData, derived_frozen_dataclass
 from .utilities.misc import PrintableBase, timed_op
 from .utilities.strings import indent, quoted
 
 logger = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True)
+@derived_frozen_dataclass
 class ZOSApplicationMetadata(BaseFrozenData):
     """Meta-data associated with an OpticStudio application instance."""
 
