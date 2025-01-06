@@ -44,13 +44,16 @@ class OutputSolution(Solution):
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
     """
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, outputs: Iterable[Output] = None):
         """Construct the solution."""
         super().__init__(name)
+
         self.__outputs: defaultdict[type, list[Output]] = defaultdict(list)
+        for out in outputs:
+            self.append(out)
 
     def __getitem__(self, key: str | type[Output]):
-        """Retrieve the :class:`.Output` object by alias."""
+        """Retrieve a :class:`.Output` object by name, or a list of outputs by type."""
         if isinstance(key, str):
             for outs in self.__outputs.values():
                 if out := next((obj for obj in outs if obj.name == key)):
@@ -66,29 +69,6 @@ class OutputSolution(Solution):
     def _ipython_key_completions_(self):
         return tuple(out.name for out in chain.from_iterable(self.__outputs.values()) if out.name)
 
-    @classmethod
-    def from_iterable(cls, name: str, outputs: Iterable[Output]) -> "OutputSolution":
-        """Construct an instance of this solution from an iterable of output objects.
-
-        Parameters
-        ----------
-        name : str
-            Name to assign to the solution.
-
-        outputs : Iterable[:class:`.Output`]
-            A sequence of outputs to append to the solution.
-
-        Returns
-        -------
-        soln : :class:`.OutputSolution`
-            The solution generated from `outputs`.
-        """
-        soln = cls(name)
-        for out in outputs:
-            soln.append(out)
-
-        return soln
-
     def append(self, output: Output):
         """Add the specified `output` object to this solution."""
         typ = type(output)
@@ -98,6 +78,24 @@ class OutputSolution(Solution):
             logger.debug("Added an output (name: '%s') to solution '%s'", output.name, self.name)
         else:
             logger.debug("Added an output to solution '%s'", self.name)
+
+    def get(self, key: str | type[Output]) -> Output | list[Output] | None:
+        """Retrieve a :class:`.Output` object by name, or a list of outputs by type.
+
+        Parameters
+        ----------
+        key : str | type[:class:`.Output`]
+            The name of an output, or an output class type.
+
+        Returns
+        -------
+        out : :class:`.Output` | list[:class:`.Output`] | None
+            An output object (by name), or list of these (by type); or None if no matches.
+        """
+        try:
+            return self[key]
+        except KeyError:
+            return None
 
     def plot(self, show: bool = True, **kwargs):
         """Plot all output objects which have the same type on the same figure.

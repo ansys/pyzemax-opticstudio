@@ -10,7 +10,7 @@ import numpy as np
 from ... import Quantity
 from ...utilities.arrays import check_arrays_match
 from ...utilities.data import BaseFrozenData, derived_frozen_dataclass
-from ...utilities.json import dump as _json_dump
+from ...utilities.json import dump_with_metadata as _json_dump
 from ...utilities.json import load as _json_load
 from ...utilities.misc import PrintableBase, is_iterable
 from ...utilities.strings import indent, quoted
@@ -190,7 +190,7 @@ Lens File: {meta.lens_file.name}"""
         match filename.suffix.casefold():
             case ".json":
                 with open(filename, "w") as f:
-                    _json_dump(self, f, **kwargs)
+                    _json_dump({"output": self}, f, **kwargs)
             case ".pkl" | "":
                 filename = filename.with_suffix(".pkl")
 
@@ -329,9 +329,9 @@ def import_json_outputs(filename: str | Path) -> list[Output]:
 
     .. hint::
 
-        Use :meth:`.OutputSolution.from_iterable` on the result of this function
-        call to generate a :class:`.OutputSolution` object containing all the
-        loaded outputs categorized by their types.
+        Use :class:`.OutputSolution` on the result of this function call to
+        generate a :class:`.OutputSolution` object containing all the loaded
+        outputs categorized by their types.
 
     Parameters
     ----------

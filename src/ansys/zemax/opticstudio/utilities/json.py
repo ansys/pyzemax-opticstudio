@@ -2,6 +2,7 @@
 
 import importlib
 import json
+import logging
 from pathlib import Path
 import re
 from typing import IO
@@ -9,7 +10,9 @@ import warnings
 
 import numpy as np
 
-from .. import Quantity, Unit
+from .. import Quantity, Unit, __version__
+
+logger = logging.getLogger(__name__)
 
 
 def array_to_dict(arr: np.ndarray):
@@ -38,8 +41,7 @@ def struct_array_to_dict(arr: np.ndarray[np.void]):
         raise ValueError("arr is not a structured array, use non_struct_array_to_dict instead")
 
     return {
-        "__struct_names__": list(names),
-        "__struct_types__": list(str(arr[name].dtype) for name in names),
+        "__struct_dtype__": arr.dtype.descr,
         "__struct_arr_shape__": arr.shape,
         **{name: non_struct_array_to_dict(arr[name]) for name in names},
     }
@@ -119,14 +121,10 @@ def custom_object_hook(dct: dict):
         return Quantity(dct["magnitude"], dct["units"])
     if "units" in dct:
         return Unit(dct["units"])
-    if "__struct_names__" in dct and "__struct_types__" in dct and "__struct_arr_shape__" in dct:
-        names = dct.pop("__struct_names__")
-        types = dct.pop("__struct_types__")
-        shape = dct.pop("__struct_arr_shape__")
-        dtype = np.dtype([(name, np.dtype(dtype)) for name, dtype in zip(names, types)])
-
-        struct_arr = np.zeros(shape, dtype=dtype)
-        for name in names:
+    if "__struct_dtype__" in dct and "__struct_arr_shape__" in dct:
+        dtype = [tuple(entry) for entry in dct["__struct_dtype__"]]
+        struct_arr = np.zeros(dct["__struct_arr_shape__"], dtype=dtype)
+        for name in struct_arr.dtype.names:
             struct_arr[name] = dct[name]
 
         return struct_arr
@@ -136,18 +134,33 @@ def custom_object_hook(dct: dict):
     return dct
 
 
-def dump(obj, fp: IO[str], **kwargs):
-    """Serialize `obj` as a JSON formatted stream to `fp`.
-
-    This overload uses :class:`.CustomEncoder` as the JSON encoder class.
-    """
+def _warn_on_cls_specified(kwargs: dict[str]):
     if kcls := kwargs.pop("cls", None):
         warnings.warn(
             f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already "
             "being used as a JSON encoder."
         )
 
+
+def dump(obj, fp: IO[str], **kwargs):
+    """Serialize `obj` as a JSON formatted stream to `fp`.
+
+    This overload uses :class:`.CustomEncoder` as the JSON encoder class.
+    """
+    _warn_on_cls_specified(kwargs)
     return json.dump(obj, fp, cls=CustomEncoder, **kwargs)
+
+
+def dump_with_metadata(obj: dict[str], fp: IO[str], **kwargs):
+    """Serialize `obj`, alongside package metadata, as a JSON formatted stream to `fp`."""
+    return dump(
+        {
+            "metadata": {"pyzemax_version": __version__},
+            **obj,
+        },
+        fp,
+        **kwargs,
+    )
 
 
 def dumps(obj, **kwargs):
@@ -155,27 +168,54 @@ def dumps(obj, **kwargs):
 
     This overload uses :class:`.CustomEncoder` as the JSON encoder class.
     """
-    if kcls := kwargs.pop("cls", None):
-        warnings.warn(
-            f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already "
-            "being used as a JSON encoder."
-        )
-
+    _warn_on_cls_specified(kwargs)
     return json.dumps(obj, **kwargs)
 
 
-def load(fp: IO[str], **kwargs):
-    """Deserialize a file containing a JSON document to a Python object.
+def dumps_with_metadata(obj: dict[str], **kwargs):
+    """Serialize `obj`, alongside package metadata, to a JSON formatted str."""
+    return dumps(
+        {
+            "metadata": {"pyzemax_version": __version__},
+            **obj,
+        },
+        **kwargs,
+    )
 
-    This overload uses :func:`.custom_object_hook` as the JSON object decoding hook function.
-    """
+
+def _warn_on_object_hook_specified(kwargs: dict[str]):
     if hook := kwargs.pop("object_hook", None):
         warnings.warn(
             f"Ignoring keyword argument 'object_hook={hook}' as {custom_object_hook} is already "
             "being used as a decoding hook."
         )
 
-    return json.load(fp, object_hook=custom_object_hook, **kwargs)
+
+def load(fp: IO[str], strip_metadata: bool = True, **kwargs):
+    """Deserialize a file containing a JSON document to a Python object.
+
+    This overload uses :func:`.custom_object_hook` as the JSON object decoding hook function.
+    """
+    _warn_on_object_hook_specified(kwargs)
+    data = json.load(fp, object_hook=custom_object_hook, **kwargs)
+    if strip_metadata:
+        if isinstance(data, dict):
+            if metadata := data.pop("metadata", None):
+                if pyzmx_version := metadata.get("pyzemax_version"):
+                    if pyzmx_version != __version__:
+                        logger.warning(
+                            "The file '%s' was generated using PyZemax version '%s', which is "
+                            "different to the installed PyZemax version '%s'. You may encounter "
+                            "errors, or otherwise experience difficulties, with the loaded data.",
+                            fp.name,
+                            pyzmx_version,
+                            __version__,
+                        )
+
+            if len(data) == 1:
+                data = next(obj for obj in data.values())
+
+    return data
 
 
 def loads(s: str, **kwargs):
