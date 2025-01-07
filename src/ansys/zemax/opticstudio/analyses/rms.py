@@ -59,7 +59,7 @@ def _validate_data_type(value, opsys, sview):
             case "yspot" | "spoty":
                 return "Spot_Y"
             case "strehl" | "strehlration":
-                if sview.wave == "all":
+                if hasattr(sview, "wave") and sview.wave == "all":
                     logger.warning(
                         "Switching wave from 'all' to primary in RMS analysis as Strehl Ratio type is being used."
                     )

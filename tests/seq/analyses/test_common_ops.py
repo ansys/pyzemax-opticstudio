@@ -1,6 +1,5 @@
 """Test common analysis operations."""
 
-from functools import reduce
 import logging
 
 import pytest
@@ -13,6 +12,7 @@ from ...utils import (
     assert_max_log_level,
     assert_task_output_generate_plot_image,
     assert_task_output_serialization_correct,
+    evaluate_lazy_settings,
 )
 
 
@@ -178,16 +178,10 @@ def test_analysis_export_import_settings_json(
     opsys = wide_angle_sys
 
     name, settings = analysis_name_settings
-    an_settings = {
-        sname: (
-            reduce(getattr, svalue.split(".")[1:], opsys)
-            if isinstance(svalue, str) and svalue.startswith("opsys.")
-            else svalue
-        )
-        for sname, svalue in settings.items()
-    }
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
     with getattr(opsys.analyses, f"open_{name}")() as an:
-        assert_export_import_task_settings_json(an, tmp_path, **an_settings)
+        assert_export_import_task_settings_json(an, tmp_path, **settings)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -248,27 +242,39 @@ def test_analysis_output_serialize(wide_angle_sys, analysis_name, ext, tmp_path,
 
 
 @pytest.mark.parametrize(
-    "analysis_name",
+    "analysis_name_plot_settings",
     (
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
         "fft_mtf",
+        ("fft_mtf", {"logy": True}),
         "huygens_mtf",
         "geometric_mtf",
         "fft_psf",
+        ("fft_psf", {"plot_type": "surface"}),
         "huygens_psf",
+        ("huygens_psf", {"plot_type": "contourf"}),
         "rms_field",
         "rms_focus",
         "rms_wavelength",
         "wavefront_map",
+        ("wavefront_map", {"plot_type": "contour"}),
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))
-def test_analysis_output_generate_plot_image(wide_angle_sys, analysis_name, ext, tmp_path, caplog):
+def test_analysis_output_generate_plot_image(
+    wide_angle_sys, analysis_name_plot_settings, ext, tmp_path, caplog
+):
     opsys = wide_angle_sys
 
-    with getattr(opsys.analyses, f"open_{analysis_name}")() as an:
-        assert_task_output_generate_plot_image(an, (tmp_path / analysis_name).with_suffix(ext))
+    try:
+        name, settings = analysis_name_plot_settings
+    except ValueError:
+        name = analysis_name_plot_settings
+        settings = {}
+
+    with getattr(opsys.analyses, f"open_{name}")() as an:
+        assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
 
     assert_max_log_level(caplog.records, logging.INFO)

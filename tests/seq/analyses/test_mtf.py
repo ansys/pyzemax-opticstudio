@@ -7,8 +7,14 @@ from numpy.testing import assert_array_almost_equal, assert_array_equal
 import pytest
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.sysdata.field import Field
 
-from ...utils import assert_max_log_level, assert_no_nan_or_inf
+from ...utils import (
+    assert_max_log_level,
+    assert_no_nan_or_inf,
+    evaluate_lazy_settings,
+    get_expected_fields,
+)
 
 
 @pytest.fixture(scope="module")
@@ -39,68 +45,82 @@ def test_verify_fft_mtf_default_settings(cooke_triplet_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_exec_fft_mtf_default_settings(cooke_triplet_sys, caplog):
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"field": "opsys.system_data.fields.maximum_mag", "mtf_type": "square", "use_pol": True},
+        {"wave": "opsys.primary_wavelength", "max_freq": 300, "sampling": "512x512"},
+        {"field": 1, "show_diff_lim": True, "mtf_type": "phase", "surf": "opsys.stop_surface"},
+        {"mtf_type": "real", "show_diff_lim": True},
+        {"wave": "opsys.system_data.wavelengths.minimum", "field": 2, "use_pol": True},
+    ),
+)
+def test_exec_fft_mtf(cooke_triplet_sys, settings, caplog):
     opsys = cooke_triplet_sys
 
-    out = opsys.analyses.run_fft_mtf()
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
 
-    assert out.is_polychromatic
-    assert out.metadata.mtf_type == "modulation"
-    assert not out.has_diff_lim_data
+    out = opsys.analyses.run_fft_mtf(**settings)
+
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
+    assert out.metadata.mtf_type == settings.get("mtf_type", "modulation")
+    assert out.has_diff_lim_data == settings.get("show_diff_lim", False)
     assert out.units_x == opsys.system_data.units.mtf_units
     assert out.units_y.dimensionless
 
+    expect_fields = get_expected_fields(settings, opsys=opsys)
+    if settings.get("show_diff_lim", False):
+        expect_fields = ("diff_lim",) + expect_fields
+
     y = out.y
-    assert len(y.dtype.names) == 2 * len(opsys.system_data.fields)  # tan, sag for each field
+    assert len(y.dtype.names) == 2 * len(expect_fields)  # tan, sag for each field
     tan_data = out.tan
     sag_data = out.sag
-    assert len(tan_data.dtype.names) == len(opsys.system_data.fields)
-    assert len(sag_data.dtype.names) == len(opsys.system_data.fields)
+    if len(expect_fields) == 1:  # only one field; so tan, sag will be non-structured arrays
+        assert tan_data.dtype.names is None
+        assert sag_data.dtype.names is None
+    else:
+        assert len(tan_data.dtype.names) == len(expect_fields)
+        assert len(sag_data.dtype.names) == len(expect_fields)
 
     p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(opsys.system_data.fields, zip(p_iter, p_iter)):
-        assert tan_name == f"{field.name}_tan"
-        assert sag_name == f"{field.name}_sag"
+    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
+        if isinstance(field, Field):
+            fld_name = field.name
 
-        assert out.has_field_data(field)
-        assert out.has_field_data(field.name)
+            assert out.has_field_data(field)
+            assert out.has_field_data(fld_name)
+        else:
+            fld_name = field
+
+        assert tan_name == f"{fld_name}_tan"
+        assert sag_name == f"{fld_name}_sag"
 
         fdata = out.get(field)
         assert isinstance(fdata, np.ndarray) and len(fdata) == 2
         ftan, fsag = fdata
-        assert_array_equal(ftan, y[f"{field.name}_tan"])
-        assert_array_equal(fsag, y[f"{field.name}_sag"])
+        assert_array_equal(ftan, y[f"{fld_name}_tan"])
+        assert_array_equal(fsag, y[f"{fld_name}_sag"])
 
-        assert_array_equal(tan_data[field.name], ftan)
-        assert_array_equal(sag_data[field.name], fsag)
+        if len(expect_fields) == 1:
+            assert_array_equal(tan_data, ftan)
+            assert_array_equal(sag_data, fsag)
+        else:
+            assert_array_equal(tan_data[fld_name], ftan)
+            assert_array_equal(sag_data[fld_name], fsag)
 
         assert_no_nan_or_inf(ftan)
         assert_no_nan_or_inf(fsag)
 
     # Symmetric system so on-axis field should give equal results in tan, sag planes
-    onax_tan, onax_sag = out[opsys.get_field(1)]
-    assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
+    if out.has_field_data(1):
+        onax_tan, onax_sag = out[opsys.get_field(1)]
+        assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
 
-    with pytest.raises(ValueError, match="does not contain diffraction limited"):
-        out["diff_lim"]
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-def test_exec_fft_mtf_spline_output(cooke_triplet_sys, caplog):
-    opsys = cooke_triplet_sys
-
-    out = opsys.analyses.run_fft_mtf()
-    x = out.x
-
-    for field in opsys.system_data.fields:
-        y = out[field]
-        y_spl = out.make_spline(field)
-
-        y_spl_test = y_spl(x.m)
-
-        # Check that spline evaluates to same as data at reference points
-        assert_array_almost_equal(y_spl_test, y)
+    if not settings.get("show_diff_lim", False):
+        with pytest.raises(ValueError, match="does not contain diffraction limited"):
+            out["diff_lim"]
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -124,24 +144,42 @@ def test_verify_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_exec_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"field": "opsys.system_data.fields.minimum_x", "use_pol": True},
+        {"wave": "opsys.primary_wavelength", "max_freq": 300, "sampling": "512x512"},
+        {"field": 1, "multiply_by_diff_lim": True},
+        {"wave": "opsys.system_data.wavelengths.maximum", "field": 2, "scatter_rays": True},
+    ),
+)
+def test_exec_geometric_mtf(cooke_triplet_sys, settings, caplog):
     opsys = cooke_triplet_sys
 
-    out = opsys.analyses.run_geometric_mtf()
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
 
-    assert out.is_polychromatic
+    out = opsys.analyses.run_geometric_mtf(**settings)
+
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
     assert out.units_x == opsys.system_data.units.mtf_units
     assert out.units_y.dimensionless
 
+    expect_fields = get_expected_fields(settings, opsys=opsys)
+
     y = out.y
-    assert len(y.dtype.names) == 2 * len(opsys.system_data.fields)  # tan, sag for each field
+    assert len(y.dtype.names) == 2 * len(expect_fields)  # tan, sag for each field
     tan_data = out.tan
     sag_data = out.sag
-    assert len(tan_data.dtype.names) == len(opsys.system_data.fields)
-    assert len(sag_data.dtype.names) == len(opsys.system_data.fields)
+    if len(expect_fields) == 1:  # only one field; so tan, sag will be non-structured arrays
+        assert tan_data.dtype.names is None
+        assert sag_data.dtype.names is None
+    else:
+        assert len(tan_data.dtype.names) == len(expect_fields)
+        assert len(sag_data.dtype.names) == len(expect_fields)
 
     p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(opsys.system_data.fields, zip(p_iter, p_iter)):
+    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
         assert tan_name == f"{field.name}_tan"
         assert sag_name == f"{field.name}_sag"
 
@@ -154,33 +192,20 @@ def test_exec_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
         assert_array_equal(ftan, y[f"{field.name}_tan"])
         assert_array_equal(fsag, y[f"{field.name}_sag"])
 
-        assert_array_equal(tan_data[field.name], ftan)
-        assert_array_equal(sag_data[field.name], fsag)
+        if len(expect_fields) == 1:
+            assert_array_equal(tan_data, ftan)
+            assert_array_equal(sag_data, fsag)
+        else:
+            assert_array_equal(tan_data[field.name], ftan)
+            assert_array_equal(sag_data[field.name], fsag)
 
         assert_no_nan_or_inf(ftan)
         assert_no_nan_or_inf(fsag)
 
     # Symmetric system so on-axis field should give equal results in tan, sag planes
-    onax_tan, onax_sag = out[opsys.get_field(1)]
-    assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
-
-    assert_max_log_level(caplog.records, logging.INFO)
-
-
-def test_exec_geometric_mtf_spline_output(cooke_triplet_sys, caplog):
-    opsys = cooke_triplet_sys
-
-    out = opsys.analyses.run_geometric_mtf()
-    x = out.x
-
-    for field in opsys.system_data.fields:
-        y = out[field]
-        y_spl = out.make_spline(field)
-
-        y_spl_test = y_spl(x.m)
-
-        # Check that spline evaluates to same as data at reference points
-        assert_array_almost_equal(y_spl_test, y)
+    if out.has_field_data(1):
+        onax_tan, onax_sag = out[opsys.get_field(1)]
+        assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -204,24 +229,42 @@ def test_verify_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_exec_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"field": "opsys.system_data.fields.maximum_y", "use_pol": True},
+        {"wave": 1, "max_freq": 300, "image_sampling": "256x256", "pupil_sampling": "64x64"},
+        {"field": 2, "image_delta": 0.1, "use_pol": True},
+        {"wave": "opsys.system_data.wavelengths.maximum", "field": 2},
+    ),
+)
+def test_exec_huygens_mtf(cooke_triplet_sys, settings, caplog):
     opsys = cooke_triplet_sys
 
-    out = opsys.analyses.run_huygens_mtf()
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
 
-    assert out.is_polychromatic
+    out = opsys.analyses.run_huygens_mtf(**settings)
+
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
     assert out.units_x == opsys.system_data.units.mtf_units
     assert out.units_y.dimensionless
 
+    expect_fields = get_expected_fields(settings, opsys=opsys)
+
     y = out.y
-    assert len(y.dtype.names) == 2 * len(opsys.system_data.fields)  # tan, sag for each field
+    assert len(y.dtype.names) == 2 * len(expect_fields)  # tan, sag for each field
     tan_data = out.tan
     sag_data = out.sag
-    assert len(tan_data.dtype.names) == len(opsys.system_data.fields)
-    assert len(sag_data.dtype.names) == len(opsys.system_data.fields)
+    if len(expect_fields) == 1:  # only one field; so tan, sag will be non-structured arrays
+        assert tan_data.dtype.names is None
+        assert sag_data.dtype.names is None
+    else:
+        assert len(tan_data.dtype.names) == len(expect_fields)
+        assert len(sag_data.dtype.names) == len(expect_fields)
 
     p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(opsys.system_data.fields, zip(p_iter, p_iter)):
+    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
         assert tan_name == f"{field.name}_tan"
         assert sag_name == f"{field.name}_sag"
 
@@ -234,26 +277,32 @@ def test_exec_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
         assert_array_equal(ftan, y[f"{field.name}_tan"])
         assert_array_equal(fsag, y[f"{field.name}_sag"])
 
-        assert_array_equal(tan_data[field.name], ftan)
-        assert_array_equal(sag_data[field.name], fsag)
+        if len(expect_fields) == 1:
+            assert_array_equal(tan_data, ftan)
+            assert_array_equal(sag_data, fsag)
+        else:
+            assert_array_equal(tan_data[field.name], ftan)
+            assert_array_equal(sag_data[field.name], fsag)
 
         assert_no_nan_or_inf(ftan)
         assert_no_nan_or_inf(fsag)
 
     # Symmetric system so on-axis field should give equal results in tan, sag planes...
-    onax_tan, onax_sag = out[opsys.get_field(1)]
-    x = out.x.m
-    # ... but only trial this up to max_freq of 400 cycles/mm as diff. mtf "rings" above this
-    mask = x < 400
-    assert_array_almost_equal(onax_tan[mask], onax_sag[mask], decimal=10)
+    if out.has_field_data(1):
+        onax_tan, onax_sag = out[opsys.get_field(1)]
+        x = out.x.m
+        # ... but only trial this up to max_freq of 400 cycles/mm as diff. mtf "rings" above this
+        mask = x < 400
+        assert_array_almost_equal(onax_tan[mask], onax_sag[mask], decimal=10)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_exec_huygens_mtf_spline_output(cooke_triplet_sys, caplog):
+@pytest.mark.parametrize("mtf_analysis", ("fft", "geometric", "huygens"))
+def test_exec_mtf_spline_output(cooke_triplet_sys, mtf_analysis, caplog):
     opsys = cooke_triplet_sys
 
-    out = opsys.analyses.run_huygens_mtf()
+    out = getattr(opsys.analyses, f"run_{mtf_analysis}_mtf")()
     x = out.x
 
     for field in opsys.system_data.fields:

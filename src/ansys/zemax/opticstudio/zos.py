@@ -312,6 +312,8 @@ class ZOS(PrintableBase):
             If the specified file could not be loaded.
         """
         filename = Path(filename).with_suffix(".zmx").resolve()
+        if filename.is_dir():
+            raise ValueError(f"The path '{filename}' is a directory, not a file!")
         if not filename.is_file():
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 
@@ -395,6 +397,8 @@ class ZOS(PrintableBase):
             its name via :meth:`.ZOS.get_system`.
         """
         filename = Path(filename).with_suffix(".zmx").resolve()
+        if filename.is_dir():
+            raise ValueError(f"The path '{filename}' is a directory, not a file!")
         if not filename.is_file():
             raise FileNotFoundError(f"The file '{filename}' could not be found.")
 

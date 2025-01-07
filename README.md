@@ -203,6 +203,9 @@ opsys = zos.primary_system
 # This class has string representation support, so the below can be used to
 # get a convenient, compact report on all the surface data:
 print(opsys)
+
+# Or, for rich text highlighting support, preferably use:
+opsys.print()
 ```
 
 The optical system class has dict-like lookup enabled, so that you can easily retrieve
@@ -210,11 +213,13 @@ a surface (for a `SeqSystem`) or object (for a `NscSystem`):
 
 ```python
 surf = opsys[1] # by surface number
-rear_surf = opsys["back of lens"] # by a Comment string
+rear_surf = opsys["back of lens"] # by a Comment string or alias
 
-# Alias a surface with a key...
-opsys.alias_surface("LensA", opsys[3])
-# ... so that it can be looked up with this name
+# Alias a surface with a name...
+opsys[3].name = "LensA"
+# ... so that it can be looked up with this name. Also the name
+# will automatically be used instead of the default S<n> format
+# in automated plot labels, and string reports.
 lens_a = opsys["LensA"]
 
 # Like with dicts, there is also a get method defined which will
@@ -349,7 +354,7 @@ front_lens.change_type(zmx.SurfaceType.EvenAspheric)
 
 # The first_lens object will now be of type EvenAsphere, so we can
 # use it as expected - e.g., get all the aspheric coefficients:
-front_lens_terms = first_lens.coeffs # np.array of the parameters
+front_lens_terms = front_lens.coeffs # np.array of the parameters
 ```
 </details>
 
@@ -370,10 +375,19 @@ specified settings:
 out_mtf = opsys.analyses.run_fft_mtf(sampling="256x256", use_pol=True)
 
 # Run FFT-PSF with field set to one aliased as "onax", and with phase calculations performed
-out_psf = opsys.analyses.run_fft_psf(field=opsys.get_field("onax"), psf_type="phase")
+out_psf = opsys.analyses.run_huygens_psf(field=opsys.get_field("onax"), psf_type="phase")
 
 # Run RMS vs. Field on primary wavelength, and with custom ray_density
 out_rms_field = opsys.analyses.run_rms_field(wave=opsys.primary_wavelength, ray_density=15)
+
+# Most analysis output objects have automated plotting implemented:
+out_mtf.plot() # plot the FFT-MTF results with default plot args
+out_psf.plot(plot_type="surface") # plot the Huygens PSF results as a surface on 3D axes
+out_rms_field.plot(cmap="plasma") # plot the RMS vs Field results using specific colormap
+
+# And they can also be saved in JSON or Pickle (binary) formats:
+out_mtf.save("mtf_results.pkl") # save FFT-MTF results to a pickle file
+out_rms_field.save("rms_field_results.json") # save RMS vs Field results to a JSON file
 ```
 
 or, e.g., open analyses and execute multiple times:
@@ -381,9 +395,10 @@ or, e.g., open analyses and execute multiple times:
 ```python
 import matplotlib.pyplot as plt
 
+# Define our plotting space: a figure with number of columns equal to number of system fields
 fig, axes = plt.subplots(ncols=len(opsys.system_data.fields))
 
-# Open a wavefront map analysis
+# Open a wavefront map analysis, auto-closing it on exit from the context scope
 with opsys.analyses.open_wavefront_map() as an:
     # Set some settings to use for all executions below
     an.settings(sampling="512x512", remove_tilt=True)
@@ -392,7 +407,8 @@ with opsys.analyses.open_wavefront_map() as an:
     for ax, field in zip(axes, opsys.system_data.fields):
         out = an.run(field=field)
 
-        # ... and add plotted results to figure
+        # ... and add plotted results to figure. This results in a neat figure displaying
+        # the wavefront map results for each field defined in the system data.
         fig.sca(ax)
         out.plot(fig=fig, show=False)
 

@@ -170,6 +170,14 @@ def test_launch_and_immediate_load(zos_version, caplog, sample):
     assert_max_log_level(caplog.records, logging.INFO if mode == "seq" else logging.WARNING)
 
 
+def test_launch_with_empty_load_warns(zos_version):
+    with pytest.warns(UserWarning, match="Ignoring empty load argument"):
+        with zmx.launch_zos(version=zos_version, load="") as zos:
+            _check_default_connected(zos, expect_version=zos_version)
+
+    _check_disconnected(zos)
+
+
 def test_launch_twice_raises(zos_version, caplog):
     with zmx.launch_zos(version=zos_version) as zos:
         with pytest.raises(RuntimeError, match="already active"):

@@ -46,7 +46,8 @@ def get_zos():
 
 def launch_zos(
     version: Literal["stable", "latest"] | str | Path = "stable",
-    load: str | Path = None,
+    *,
+    load: str | Path | None = None,
 ):
     """Launch a new Ansys Zemax OpticStudio instance from the local machine.
 
@@ -94,7 +95,7 @@ def launch_zos(
 
         Default: "stable", such that the most recent release version of OpticStudio is used.
 
-    load : str | Path
+    load : str | Path | None
         An optional path to a lens file (``.zmx``) to load immediately after opening the
         application. If the root directory of this path is "Samples", then the corresponding
         file will be automatically loaded from your Zemax/Samples directory.
@@ -126,16 +127,20 @@ def launch_zos(
         logger.fatal(str(ex))
         raise
 
-    if load:
-        _handle_load_file(zos, load)
+    if load is not None:
+        if not load:
+            warnings.warn("Ignoring empty load argument passed to launch_zos")
+        else:
+            _handle_load_file(zos, load)
 
     return zos
 
 
 def link_zos(
     version: Literal["stable", "latest"] | str | Path = "stable",
-    load: str | Path = None,
-    instance_id: int = None,
+    *,
+    load: str | Path | None = None,
+    instance_id: int | None = None,
 ):
     """Connect to a running Ansys Zemax OpticStudio instance on the local machine.
 
@@ -184,7 +189,7 @@ def link_zos(
 
         Default: "stable", such that the most recent release version of OpticStudio is used.
 
-    load : str | Path
+    load : str | Path | None
         An optional path to a lens file (``.zmx``) to load immediately after connecting to the
         application. If the root directory of this path is "Samples", then the corresponding
         file will be automatically loaded from your Zemax/Samples directory.
@@ -225,8 +230,11 @@ def link_zos(
         logger.fatal(str(ex))
         raise
 
-    if load:
-        _handle_load_file(zos, load)
+    if load is not None:
+        if not load:
+            warnings.warn("Ignoring empty load argument passed to link_zos")
+        else:
+            _handle_load_file(zos, load)
 
     return zos
 
@@ -392,10 +400,8 @@ def _determine_path_from_azos_version(azos_version: str | Path):
 
 
 def _handle_load_file(zos, load: str | Path):
-    if parts := Path(load).parts:
-        if parts[0] == "Samples":
-            zos.load_sample(str(Path(*parts[1:])))
-        else:
-            zos.load(load)
+    root, *rest = Path(load).parts
+    if root == "Samples":
+        zos.load_sample(Path(*rest))
     else:
-        raise ValueError("Empty str / Path given as load argument.")
+        zos.load(load)

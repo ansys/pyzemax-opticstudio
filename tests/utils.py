@@ -1,6 +1,7 @@
 """Utility functions for common testing operations."""
 
 from dataclasses import fields
+from functools import reduce
 import logging
 from pathlib import Path
 from typing import List
@@ -9,6 +10,8 @@ import numpy as np
 import numpy.testing as npt
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.sysdata.field import Field
+from ansys.zemax.opticstudio.sysdata.wavelength import Wavelength
 from ansys.zemax.opticstudio.task import Task
 from ansys.zemax.opticstudio.utilities.data import BaseFrozenData
 
@@ -86,7 +89,38 @@ def assert_task_output_generate_plot_image(task: Task, tpath: Path, **kwargs):
     """Check that serializing the result of `task.run` works correctly."""
     assert task.is_open
 
-    out = task.run(**kwargs)
-    out.save_plot(tpath)
+    out = task.run()
+    out.save_plot(tpath, **kwargs)
 
     assert tpath.is_file()
+
+
+def evaluate_lazy_settings(settings: dict[str], opsys):
+    return {
+        name: (
+            reduce(getattr, value.split(".")[1:], opsys)
+            if isinstance(value, str) and value.startswith("opsys.")
+            else value
+        )
+        for name, value in settings.items()
+    }
+
+
+def get_expected_fields(settings: dict[str], opsys: zmx.typing.SeqSystem):
+    if sfield := settings.get("field"):
+        if sfield == "all":
+            return tuple(opsys.system_data.fields)
+        elif isinstance(sfield, Field):
+            return (sfield,)
+        return (opsys.get_field(sfield),)
+    return tuple(opsys.system_data.fields)
+
+
+def get_expected_waves(settings: dict[str], opsys: zmx.typing.SeqSystem | zmx.typing.NscSystem):
+    if swave := settings.get("wave"):
+        if swave == "all":
+            return tuple(opsys.system_data.wavelengths)
+        elif isinstance(swave, Wavelength):
+            return (swave,)
+        return (opsys.get_wavelength(swave),)
+    return tuple(opsys.system_data.wavelengths)

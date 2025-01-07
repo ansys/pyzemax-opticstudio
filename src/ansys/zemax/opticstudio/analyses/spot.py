@@ -56,7 +56,7 @@ def _validate_refer_to(value, *_):
             case "middle":
                 return "Middle"
             case "vertex":
-                return "vertex"
+                return "Vertex"
 
     raise ValueError(f"Expected refer to to be one of: {_TY_REFER_TO.__args__}")
 
