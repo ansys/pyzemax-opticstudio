@@ -7,7 +7,7 @@ Importing and auto-configuring
 ------------------------------
 
 The first step is to import the package in the standard Pythonic way. It is also recommended
-to call :func:`.configure` immediately after importing, as this will set-up some logging
+to call :func:`.auto_configure` immediately after importing, as this will set-up some logging
 defaults and other environment settings. See the function definition for details on how these
 options can be overridden.
 
@@ -15,7 +15,7 @@ options can be overridden.
 
     import ansys.zemax.opticstudio as zmx
     # Set-up logging (defaults to level: INFO) and other environment settings
-    zmx.configure()
+    zmx.auto_configure()
 
 Launching
 ---------

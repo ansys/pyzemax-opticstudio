@@ -1,0 +1,11 @@
+# Grids
+axes.grid: True
+axes.grid.which: both
+grid.color: 444444
+grid.alpha: 0.3
+
+# Legend
+legend.frameon: True
+
+# Savefig
+savefig.dpi: 300

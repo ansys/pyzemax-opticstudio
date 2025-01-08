@@ -2,12 +2,16 @@
 
 from functools import wraps
 import importlib.resources as pkg_resources
+import logging
+from pathlib import Path
 from typing import Literal
 
 import numpy as np
 
 from .. import Quantity
 from ..env import is_jupyter
+
+logger = logging.getLogger(__name__)
 
 
 def add_logo_to_figure(fig, **kwargs):
@@ -34,9 +38,14 @@ def add_logo_to_figure(fig, **kwargs):
     kwargs.setdefault("alpha", 0.8)
     kwargs.setdefault("xo", 2)
     kwargs.setdefault("yo", 2)
-    logo = mpimg.imread(
-        pkg_resources.files("ansys.zemax.opticstudio._assets") / "pyzos_logo_dark.png"
-    )
+
+    assets_root = pkg_resources.files("ansys.zemax.opticstudio._assets")
+    if has_dark_background():
+        file = assets_root / "pyzemax_logo_light.png"
+    else:
+        file = assets_root / "pyzemax_logo_dark.png"
+
+    logo = mpimg.imread(file)
     return fig.figimage(logo, **kwargs)
 
 
@@ -52,15 +61,15 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
             if add_logo_:
                 add_logo_to_figure(fig)
 
-            show_ = kwargs.pop("show", show)
-            if show_ and not is_jupyter():
-                plt.show(block=True)
-
             header_ = kwargs.pop("header", add_header)
             if header_ == True:
                 header_ = getattr(self, "header", None) or default_header_text()
             if header_:
-                fig.suptitle(header_, color="#3d3d3d")
+                fig.suptitle(header_, color="#E6B800", alpha=0.5)
+
+            show_ = kwargs.pop("show", show)
+            if show_ and not is_jupyter():
+                plt.show(block=True)
 
             return fig, ax
 
@@ -236,6 +245,65 @@ def get_fig_ax3d(fig=None):
     return fig, ax
 
 
+def has_dark_background(color: tuple[float] | str = None, lum_thresh: float = 0.5) -> bool:
+    """Check whether the background `color` is dark.
+
+    Parameters
+    ----------
+    color : tuple[float] | str
+        A color value.
+
+        Default: None, such that ``matplotlib.rcParams["figure.facecolor"]`` is used.
+
+    lum_thresh : float
+        The threshold for luminance. If the luminance of `color` is below `lum_thresh`
+        then the color will be considered dark.
+
+        Default: 0.5
+
+    Returns
+    -------
+    flag : bool
+        True if the luminance of `color` is less than `lum_thresh`, False otherwise.
+    """
+    import matplotlib as mpl
+    from matplotlib.colors import to_rgba
+
+    if color is None:
+        color = mpl.rcParams["figure.facecolor"]
+
+    r, g, b, _ = to_rgba(color)
+
+    # standard formula for luminance
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return luminance < lum_thresh
+
+
+def load_style_sheet(style: str | dict[str] | Path):
+    """Load a matplotlib style sheet via :func:`matplotlib.style.use`.
+
+    Parameters
+    ----------
+    style : str | dict[str] | Path
+        The style specification to use. This is simply forwarded to the
+        function :func:`matplotlib.style.use`, except in the cases where
+        `style` matches a `.mplstyle` file name in the assets of this
+        package. In that case, the matching style sheet file will be used.
+    """
+    import matplotlib.pyplot as plt
+
+    if isinstance(style, str):
+        assets_root = pkg_resources.files("ansys.zemax.opticstudio._assets")
+
+        for file in assets_root.iterdir():
+            if file.is_file() and file.name == f"{style}.mplstyle":
+                style = file
+                break
+
+    plt.style.use(style)
+    logger.info("Using matplotlib style: '%s'", style)
+
+
 def make_scaled_colorbar(
     ax,
     mappable,
@@ -283,14 +351,17 @@ def default_header_text(opsys=None) -> str:
         version = _SESSION.zos.version
         lens_file = opsys.filepath
     else:
-        license = _SESSION.cache["license"]
-        version = _SESSION.cache["zos_version"]
+        license = _SESSION.cache.get("license")
+        version = _SESSION.cache.get("zos_version")
         lens_file = None  # currently no way to tell which file an output came from after closing
 
-    license = license.name.replace("Edition", "")
-
-    txt = f"Ansys ZemaxOpticStudio {license} {version}"
+    txt = "Ansys Zemax OpticStudio"
+    if license:
+        license = license.name.replace("Edition", "")
+        txt += " " + license
+    if version:
+        txt += " " + version
     if lens_file:
-        txt += f"\nLens File: {lens_file.name}"
+        txt += "\n" + lens_file.name
 
     return txt

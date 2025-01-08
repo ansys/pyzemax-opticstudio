@@ -284,7 +284,6 @@ class BaseFanOutput(AnalysisOutput):
         show: bool = True,
         cmap: str = None,
         tight_autoscale: bool = True,
-        grid_alpha=0.5,
     ):
         """Plot the OPD fan output results on a single figure.
 
@@ -305,12 +304,6 @@ class BaseFanOutput(AnalysisOutput):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
-
-        grid_alpha : float
-            Alpha value for the grid lines. Zero means fully transparent (no grid), and unity
-            is fully opaque.
-
-            Default: 0.5
         """
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
@@ -337,6 +330,7 @@ class BaseFanOutput(AnalysisOutput):
                 ax.set_ylabel(ylabel_t)
                 ax2 = ax.twinx()
                 ax2.set_ylabel(ylabel_s)
+                ax2.grid(False)
             else:
                 ax2 = None
                 ax.set_ylabel(ylabel)
@@ -352,7 +346,6 @@ class BaseFanOutput(AnalysisOutput):
 
             ax.set_title(self.metadata.fields[field_name].description)
 
-            ax.grid(which="both", axis="both", alpha=grid_alpha)
             ax.autoscale(enable=True, tight=tight_autoscale)
 
         for idx in range(N, rows * cols):

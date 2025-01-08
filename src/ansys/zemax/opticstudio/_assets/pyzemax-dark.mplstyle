@@ -1,0 +1,32 @@
+# Figures
+figure.facecolor: 1e1e1e
+
+# Axes
+axes.facecolor: 1e1e1e
+axes.edgecolor: cccccc
+
+# Grids
+axes.grid: True
+axes.grid.which: both
+grid.color: 444444
+grid.alpha: 0.3
+
+# Text and labels
+text.color: ffffff
+axes.labelcolor: ffffff
+xtick.color: cccccc
+ytick.color: cccccc
+
+# Lines and markers
+lines.color: 00ffcc
+axes.prop_cycle: cycler('color', ['00ffcc', 'ff9900', '66ff33', 'ff6699', '6699ff', 'ffcc00'])
+
+# Legend
+legend.frameon: True
+legend.facecolor: 2e2e2e
+legend.edgecolor: cccccc
+
+# Savefig
+savefig.facecolor: 1e1e1e
+savefig.edgecolor: 1e1e1e
+savefig.dpi: 300

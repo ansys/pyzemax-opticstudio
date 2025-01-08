@@ -141,7 +141,6 @@ class DataSeries:
         only_columns: Iterable[int] = None,
         append_label: str = None,
         tight_autoscale: bool = True,
-        grid_alpha: float = 0.5,
         **kwargs,
     ):
         """Automated plotting for the data-series.
@@ -157,11 +156,6 @@ class DataSeries:
             Passed to the ``tight`` argument of :meth:`matplotlib.axes.Axes.autoscale`.
 
             Default: True
-
-        grid_alpha : float
-            Alpha value of the grid (0 = fully transparent, 1 = opaque).
-
-            Default: 0.5
         """
         fig, ax = get_fig_ax(fig)
 
@@ -191,7 +185,6 @@ class DataSeries:
         if title:
             ax.set_title(title)
 
-        ax.grid(which="both", axis="both", alpha=grid_alpha)
         ax.legend()
         ax.autoscale(enable=True, tight=tight_autoscale)
 

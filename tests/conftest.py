@@ -42,7 +42,7 @@ def zos_conn(zos_version):
 @pytest.fixture(scope="session", autouse=True)
 def auto_configure():
     """Fixture, used by all tests, to set-up some PyZemax environment setting defaults."""
-    zmx.configure(log_level="TRACE")
+    zmx.auto_configure(log_level="TRACE")
     yield
 
 

@@ -126,8 +126,10 @@ class Output(PrintableBase):
     def header(self) -> str:
         """Super title of the analysis output, used for Figure suptitle in automated plots."""
         meta = self.metadata
-        return f"""Ansys Zemax OpticStudio {meta.zos_license.replace("Edition", "")} {meta.zos_version}
-Lens File: {meta.lens_file.name}"""
+        return (
+            f"Ansys Zemax OpticStudio {meta.zos_license.replace('Edition', '')} {meta.zos_version}"
+            f"\n{meta.lens_file.name}"
+        )
 
     @property
     def title(self) -> str:

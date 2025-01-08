@@ -49,34 +49,73 @@ def is_jupyter():
         return False
 
 
-# TODO (sjr) Add any other necessary stuff to this, e.g., options for logging to
-#            a file, plotting style defaults, etc.
-def configure(
+def auto_configure(
+    *,
     log_level: int | _TY_LOG_LEVELS = "INFO",
     log_to_stream: Literal["stdout", "stderr"] | bool = "stdout",
     log_to_file: Path | str | bool = False,
+    log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
+    plot_style: dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"] = "pyzemax-default",
     rich_tracebacks: bool = True,
+):
+    """Configure PyZemax run-time environment settings with a sensible set of defaults.
+
+    This function can be called immediately after importing PyZemax to automatically set-up
+    some useful environment settings such as logging, and plotting styles.
+
+    All arguments are simply forwarded to :func:`.configure`, see the documentation for that
+    function on details of each argument.
+    """
+    return configure(
+        log_level=log_level,
+        log_to_stream=log_to_stream,
+        log_to_file=log_to_file,
+        log_file_open_mode=log_file_open_mode,
+        log_datefmt=log_datefmt,
+        log_showpath=log_showpath,
+        plot_style=plot_style,
+        rich_tracebacks=rich_tracebacks,
+    )
+
+
+def configure(
+    *,
+    log_level: int | _TY_LOG_LEVELS | None = None,
+    log_to_stream: Literal["stdout", "stderr"] | bool = False,
+    log_to_file: Path | str | bool = False,
+    log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
+    log_datefmt: str | None = None,
+    log_showpath: bool = False,
+    plot_style: dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"] | None = None,
+    rich_tracebacks: bool = False,
 ):
     """Configure PyZemax run-time environment settings.
 
-    This function can be called immediately after importing PyZemax to set-up
-    some useful environment settings.
+    Calling this function with no arguments is effectively a no-op, as nothing will
+    be configured in the default case.
+
+    .. hint::
+
+        This function is intended for users wanting to customize the environment settings
+        carefully. If you just want to automatically configure these settings to some
+        sensible defaults, use :func:`.auto_configure`.
 
     Parameters
     ----------
     log_level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
-        The logging level to which to set the root logger.
+        The logging level to which to set the root package logger.
 
-        Default: "INFO", such that ``logging.INFO`` is the level used.
+        Default: None, such that the log-level of the package logger is not changed.
 
     log_to_stream : Literal["stdout", "stderr"] | bool
         Whether to log to a stream, with optional specification of which standard stream to use.
 
-        Setting this to ``True`` has the same effect as "stdout".
+        Setting this to ``True`` has the same effect as "stdout"; both translating to using
+        ``sys.stdout`` as the stream to log to.
 
-        Default: "stdout", such that ``sys.stdout`` is used.
+        Default: False, such that no stream-based logging is set up.
 
     log_to_file : Path | str | bool
         Whether to log to a file, with optional specification of the file path.
@@ -88,19 +127,37 @@ def configure(
         - otherwise, the log-file will have a path and name equal to the file from which this function
           was called, and with a ".pyzemax.log" extension.
 
-        Default: False
+        Default: False, such that no file-based logging is set up.
+
+    log_file_open_mode : Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"]
+        The mode for opening the log file if `log_to_file` evaluates to a true value. See
+        the standard Python :func:`open` function docs for details on this argument.
+
+        This argument is ignored if `log_to_file` is False.
+
+        Default: "a", such that the specified log-file (or default log-file if `log_to_file == True`)
+        is opened in append-mode. This retains any existing data in the log-file, appending messages
+        to the end of it.
 
     log_datefmt : str | None
         Use the specified date/time format. Set to ``None`` to omit date/time column in the logs.
 
-        Default: `"[%X]"`, such that the date-time format used is the locale's time ("HH:MM:SS").
+        Default: None
 
     log_showpath : bool
         Whether to show the path to the original log call for each log entry.
 
         This argument only applies to stream logging mode, it is not used for file logging.
 
-        Default: True
+        Default: False
+
+    plot_style : dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"]
+        Matplotlib style specification to use when plotting.
+
+        Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
+        "pyzemax-dark" for a version of this in dark mode.
+
+        Default: None
 
     rich_tracebacks : bool
         Whether to enable tracebacks with syntax highlighting and formatting, provided
@@ -108,21 +165,22 @@ def configure(
 
         This argument only applies to stream logging mode, it is not used for file logging.
 
-        Default: True
+        Default: False
     """
     from . import _SESSION
 
-    is_jpy = is_jupyter()
-    if is_jpy:
-        # The default "blue" defined for INFO level logging in rich is hard to read
-        # on a dark background, so here is a workaround to re-define the style for
-        # this entry and re-set the default rich theme accordingly.
-        DEFAULT_STYLES["logging.level.info"] = Style(color="steel_blue")
-        rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
-
-    LOGGER.setLevel(log_level)
+    if log_level is not None:
+        LOGGER.setLevel(log_level)
 
     if log_to_stream:
+        is_jpy = is_jupyter()
+        if is_jpy:
+            # The default "blue" defined for INFO level logging in rich is hard to read
+            # on a dark background, so here is a workaround to re-define the style for
+            # this entry and re-set the default rich theme accordingly.
+            DEFAULT_STYLES["logging.level.info"] = Style(color="steel_blue")
+            rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
+
         match log_to_stream:
             case "stdout" | True:
                 stderr = False
@@ -156,16 +214,26 @@ def configure(
             log_to_file = Path(filename).with_suffix(".pyzemax.log")
 
         log_to_file = Path(log_to_file).resolve()
-        handler = logging.FileHandler(log_to_file)
+        handler = logging.FileHandler(log_to_file, mode=log_file_open_mode)
         handler.setFormatter(
             logging.Formatter(
                 "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
                 datefmt=log_datefmt,
             )
         )
-        LOGGER.info("Log messages will be written to the file: '%s'", log_to_file)
+
+        if "a" in log_file_open_mode:
+            action = "appended"
+        else:
+            action = "written"
+        LOGGER.info("Log messages will be %s to the file: '%s'", action, log_to_file)
 
         LOGGER.addHandler(handler)
+
+    if plot_style:
+        from .utilities.plotting import load_style_sheet
+
+        load_style_sheet(plot_style)
 
     LOGGER.debug("%s", _SESSION)
 

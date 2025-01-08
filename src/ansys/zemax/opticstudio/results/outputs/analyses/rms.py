@@ -9,7 +9,7 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities.data import derived_frozen_dataclass
-from ....utilities.plotting import auto_process_figure, get_fig_ax
+from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -261,8 +261,6 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
-        ax.grid(which="both", axis="both", alpha=0.5)
-
     @auto_process_figure()
     def plot(
         self,
@@ -272,7 +270,6 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         show: bool = True,
         cmap: str = None,
         tight_autoscale: bool = True,
-        grid_alpha=0.5,
     ):
         """Plot the RMS output results on a single figure.
 
@@ -293,12 +290,6 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
-
-        grid_alpha : float
-            Alpha value for the grid lines. Zero means fully transparent (no grid), and unity
-            is fully opaque.
-
-            Default: 0.5
         """
         import matplotlib.pyplot as plt
 
@@ -325,7 +316,6 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         if title:
             ax.set_title(title)
 
-        ax.grid(which="both", axis="both", alpha=grid_alpha)
         ax.autoscale(enable=True, tight=tight_autoscale)
 
         return fig, ax
@@ -470,8 +460,6 @@ class RmsFieldOutput(BaseRmsOutput):
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
-        ax.grid(which="both", axis="both", alpha=0.5)
-
     def get(self, key: Wavelength | str):
         """Retrieve the RMS data for a given wavelength, or other identifying name.
 
@@ -572,7 +560,7 @@ class RmsFieldOutput(BaseRmsOutput):
 
                 ax_d.plot(x_new.m, dy_new, '--', label="1st derivative")
                 ax_d.legend()
-                ax_d.set_ylabel(f"dRMS {out.data_type.capitalize()}/dField [Waves/deg]")
+                ax_d.set_ylabel(f"dRMS {out.metadata.data_type.capitalize()}/dField [Waves/deg]")
                 ax_d.set_xlabel(out.xlabel)
 
                 fig.set_size_inches(1.5 * fig.get_size_inches())
@@ -588,7 +576,6 @@ class RmsFieldOutput(BaseRmsOutput):
         show: bool = True,
         cmap: str = None,
         tight_autoscale: bool = True,
-        grid_alpha=0.5,
     ):
         """Plot the RMS vs Field output results on a single figure.
 
@@ -609,12 +596,6 @@ class RmsFieldOutput(BaseRmsOutput):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
-
-        grid_alpha : float
-            Alpha value for the grid lines. Zero means fully transparent (no grid), and unity
-            is fully opaque.
-
-            Default: 0.5
         """
         import matplotlib.pyplot as plt
 
@@ -625,7 +606,7 @@ class RmsFieldOutput(BaseRmsOutput):
         )
         colors = []
         if self.has_poly_data:
-            colors.append("k")
+            colors.append("w" if has_dark_background() else "k")
         colors.extend([cmap(i) for i in range(cmap.N)])
         if self.has_diff_lim_data:
             colors.append("gray")
@@ -648,7 +629,6 @@ class RmsFieldOutput(BaseRmsOutput):
         if title:
             ax.set_title(title)
 
-        ax.grid(which="both", axis="both", alpha=grid_alpha)
         ax.autoscale(enable=True, tight=tight_autoscale)
 
         return fig, ax

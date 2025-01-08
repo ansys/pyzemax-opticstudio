@@ -217,8 +217,6 @@ class BaseMtfOutput(AnalysisOutput):
             ]
         )
 
-        ax.grid(which="both", axis="both", alpha=0.5)
-
     def get(self, key: Field | str):
         """Retrieve the MTF data for a given field, or other identifying name.
 
@@ -317,7 +315,6 @@ class BaseMtfOutput(AnalysisOutput):
         logy: bool = False,
         cmap: str = None,
         tight_autoscale: bool = True,
-        grid_alpha=0.5,
     ):
         """Plot the MTF versus spatial frequency output results on a single figure.
 
@@ -348,12 +345,6 @@ class BaseMtfOutput(AnalysisOutput):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
-
-        grid_alpha : float
-            Alpha value for the grid lines. Zero means fully transparent (no grid), and unity
-            is fully opaque.
-
-            Default: 0.5
         """
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
@@ -397,7 +388,6 @@ class BaseMtfOutput(AnalysisOutput):
         if title:
             ax.set_title(title)
 
-        ax.grid(which="both", axis="both", alpha=grid_alpha)
         ax.autoscale(enable=True, tight=tight_autoscale)
 
         return fig, ax

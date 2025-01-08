@@ -113,13 +113,18 @@ import ansys.zemax.opticstudio as zmx
 After importing, you will typically want to call:
 
 ```python
-zmx.configure()
+zmx.auto_configure()
 ```
 
-to set-up some useful environment defaults. Currently this just sets up the logging to use
-`logging.INFO` as the level (but can be changed with relevant arg to `configure`) and sets
-a default format for the log message entries. In the future this function will probably also
-set up some other useful things like using a custom (PyAnsys) style-sheet for `matplotlib`.
+to configure some useful run-time environment defaults. This will set up stream-based logging
+for the package (streaming to stdout by default), setting the log-level to INFO (which can
+be changed via the `log_level` argument to this function). It also selects the "pyzemax-default"
+matplotlib style sheet to use for plotting; this is a file included in the assets of PyZemax. One
+could also set `plot_style="pyzemax-dark"` to use a dark-theme for plotting instead.
+
+If you prefer to carefully customize the logging and plotting configuration yourself, then you
+can also use `zmx.configure()` with the relevant arguments (this function does not do any
+auto-configuration without explicitly setting these arguments).
 
 <details>
 <summary>Launching</summary>

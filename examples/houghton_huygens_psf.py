@@ -11,7 +11,7 @@ Steps:
 
 import ansys.zemax.opticstudio as zmx
 
-zmx.configure()
+zmx.auto_configure(plot_style="pyzemax-dark")
 
 with zmx.launch_zos(load="Samples/Sequential/Telescopes/Houghton.zmx") as zos:
     out = zos.analyses.seq.run_huygens_psf()

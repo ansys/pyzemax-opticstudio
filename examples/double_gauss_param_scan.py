@@ -15,7 +15,7 @@ Steps:
 
 import ansys.zemax.opticstudio as zmx
 
-zmx.configure()  # Set up logging and other run-time environment settings
+zmx.auto_configure()  # Set up logging and other run-time environment settings
 
 import matplotlib.pyplot as plt
 
