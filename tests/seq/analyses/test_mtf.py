@@ -6,7 +6,6 @@ import numpy as np
 from numpy.testing import assert_array_almost_equal, assert_array_equal
 import pytest
 
-import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.sysdata.field import Field
 
 from ...utils import (
@@ -17,16 +16,8 @@ from ...utils import (
 )
 
 
-@pytest.fixture(scope="module")
-def cooke_triplet_sys(zos_conn):
-    zos_conn.load_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
-    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
-
-    yield opsys_
-
-
-def test_verify_fft_mtf_default_settings(cooke_triplet_sys, caplog):
-    opsys = cooke_triplet_sys
+def test_verify_fft_mtf_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_fft_mtf() as an:
         assert an.is_open
@@ -56,8 +47,8 @@ def test_verify_fft_mtf_default_settings(cooke_triplet_sys, caplog):
         {"wave": "opsys.system_data.wavelengths.minimum", "field": 2, "use_pol": True},
     ),
 )
-def test_exec_fft_mtf(cooke_triplet_sys, settings, caplog):
-    opsys = cooke_triplet_sys
+def test_exec_fft_mtf(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -125,8 +116,8 @@ def test_exec_fft_mtf(cooke_triplet_sys, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_verify_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
-    opsys = cooke_triplet_sys
+def test_verify_geometric_mtf_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_geometric_mtf() as an:
         assert an.is_open
@@ -154,8 +145,8 @@ def test_verify_geometric_mtf_default_settings(cooke_triplet_sys, caplog):
         {"wave": "opsys.system_data.wavelengths.maximum", "field": 2, "scatter_rays": True},
     ),
 )
-def test_exec_geometric_mtf(cooke_triplet_sys, settings, caplog):
-    opsys = cooke_triplet_sys
+def test_exec_geometric_mtf(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -210,8 +201,8 @@ def test_exec_geometric_mtf(cooke_triplet_sys, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_verify_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
-    opsys = cooke_triplet_sys
+def test_verify_huygens_mtf_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_huygens_mtf() as an:
         assert an.is_open
@@ -239,8 +230,8 @@ def test_verify_huygens_mtf_default_settings(cooke_triplet_sys, caplog):
         {"wave": "opsys.system_data.wavelengths.maximum", "field": 2},
     ),
 )
-def test_exec_huygens_mtf(cooke_triplet_sys, settings, caplog):
-    opsys = cooke_triplet_sys
+def test_exec_huygens_mtf(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -299,8 +290,8 @@ def test_exec_huygens_mtf(cooke_triplet_sys, settings, caplog):
 
 
 @pytest.mark.parametrize("mtf_analysis", ("fft", "geometric", "huygens"))
-def test_exec_mtf_spline_output(cooke_triplet_sys, mtf_analysis, caplog):
-    opsys = cooke_triplet_sys
+def test_exec_mtf_spline_output(seq_sys_for_analyses, mtf_analysis, caplog):
+    opsys = seq_sys_for_analyses
 
     out = getattr(opsys.analyses, f"run_{mtf_analysis}_mtf")()
     x = out.x

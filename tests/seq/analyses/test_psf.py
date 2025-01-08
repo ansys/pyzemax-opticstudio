@@ -15,16 +15,8 @@ from ...utils import (
 )
 
 
-@pytest.fixture(scope="module")
-def double_gauss_sys(zos_conn):
-    zos_conn.load_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
-    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
-
-    yield opsys_
-
-
-def test_verify_fft_psf_default_settings(double_gauss_sys, caplog):
-    opsys = double_gauss_sys
+def test_verify_fft_psf_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_fft_psf() as an:
         assert an.is_open
@@ -50,13 +42,13 @@ def test_verify_fft_psf_default_settings(double_gauss_sys, caplog):
         {},
         {"field": "opsys.system_data.fields.maximum_mag", "use_pol": True},
         {"wave": "opsys.primary_wavelength", "normalize": True, "sampling": "512x512"},
-        {"field": 1, "psf_type": "phase", "surf": "opsys.stop_surface"},
-        {"psf_type": "real", "image_delta": 0.1},
+        {"field": 1, "psf_type": "phase", "surf": "opsys.stop_surface", "sampling": "256x256"},
+        {"psf_type": "real", "image_delta": 0.1, "sampling": "1024x1024"},
         {"wave": "opsys.system_data.wavelengths.minimum", "field": 2, "use_pol": True},
     ),
 )
-def test_exec_fft_psf(double_gauss_sys, settings, caplog):
-    opsys = double_gauss_sys
+def test_exec_fft_psf(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -82,6 +74,7 @@ def test_exec_fft_psf(double_gauss_sys, settings, caplog):
     if (
         settings.get("psf_type", "intensity") != "phase"
         and settings.get("image_delta", 0) == 0
+        and out.is_polychromatic
         and field_data.x.m == 0
         and field_data.y.m == 0
     ):
@@ -90,8 +83,8 @@ def test_exec_fft_psf(double_gauss_sys, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_verify_hugyens_psf_default_settings(double_gauss_sys, caplog):
-    opsys = double_gauss_sys
+def test_verify_hugyens_psf_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_huygens_psf() as an:
         assert an.is_open
@@ -123,8 +116,8 @@ def test_verify_hugyens_psf_default_settings(double_gauss_sys, caplog):
         {"wave": "opsys.system_data.wavelengths.minimum", "field": 2, "use_pol": True},
     ),
 )
-def test_exec_huygens_psf(double_gauss_sys, settings, caplog):
-    opsys = double_gauss_sys
+def test_exec_huygens_psf(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -159,8 +152,8 @@ def test_exec_huygens_psf(double_gauss_sys, settings, caplog):
 
 
 @pytest.mark.parametrize("psf_analysis", ("fft", "huygens"))
-def test_exec_psf_grid_interp_output(double_gauss_sys, psf_analysis, caplog):
-    opsys = double_gauss_sys
+def test_exec_psf_grid_interp_output(seq_sys_for_analyses, psf_analysis, caplog):
+    opsys = seq_sys_for_analyses
 
     out = getattr(opsys.analyses, f"run_{psf_analysis}_psf")()
     X, Y = out.grid.m

@@ -18,16 +18,8 @@ from ...utils import (
 )
 
 
-@pytest.fixture(scope="module")
-def wide_angle_sys(zos_conn):
-    zos_conn.load_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
-    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
-
-    yield opsys_
-
-
-def test_verify_rms_field_default_settings(wide_angle_sys, caplog):
-    opsys = wide_angle_sys
+def test_verify_rms_field_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_rms_field() as an:
         assert an.is_open
@@ -62,8 +54,8 @@ def test_verify_rms_field_default_settings(wide_angle_sys, caplog):
         {"wave": "opsys.primary_wavelength", "data_type": "strehl", "remove_vign": False},
     ),
 )
-def test_exec_rms_field(wide_angle_sys, settings, caplog):
-    opsys = wide_angle_sys
+def test_exec_rms_field(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -117,8 +109,8 @@ def test_exec_rms_field(wide_angle_sys, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_verify_rms_focus_default_settings(wide_angle_sys, caplog):
-    opsys = wide_angle_sys
+def test_verify_rms_focus_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_rms_focus() as an:
         assert an.is_open
@@ -156,8 +148,8 @@ def test_verify_rms_focus_default_settings(wide_angle_sys, caplog):
         {"min_defocus": "-25 um", "max_defocus": "25 um", "use_pol": True},
     ),
 )
-def test_exec_rms_focus(wide_angle_sys, settings, caplog):
-    opsys = wide_angle_sys
+def test_exec_rms_focus(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -204,8 +196,8 @@ def test_exec_rms_focus(wide_angle_sys, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_verify_rms_wavelength_default_settings(wide_angle_sys, caplog):
-    opsys = wide_angle_sys
+def test_verify_rms_wavelength_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_rms_wavelength() as an:
         assert an.is_open
@@ -239,8 +231,8 @@ def test_verify_rms_wavelength_default_settings(wide_angle_sys, caplog):
         {"field": 2, "show_diff_lim": True, "use_pol": True},
     ),
 )
-def test_exec_rms_wavelength(wide_angle_sys, settings, caplog):
-    opsys = wide_angle_sys
+def test_exec_rms_wavelength(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -286,8 +278,8 @@ def test_exec_rms_wavelength(wide_angle_sys, settings, caplog):
 
 
 @pytest.mark.parametrize("rms_analysis", ("field", "wavelength", "focus"))
-def test_exec_rms_spline_output(wide_angle_sys, rms_analysis, caplog):
-    opsys = wide_angle_sys
+def test_exec_rms_spline_output(seq_sys_for_analyses, rms_analysis, caplog):
+    opsys = seq_sys_for_analyses
 
     out = getattr(opsys.analyses, f"run_rms_{rms_analysis}")()
     x = out.x

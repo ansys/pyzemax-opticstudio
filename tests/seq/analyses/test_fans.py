@@ -17,16 +17,8 @@ from ...utils import (
 )
 
 
-@pytest.fixture(scope="module")
-def wide_angle_sys(zos_conn):
-    zos_conn.load_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
-    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
-
-    yield opsys_
-
-
-def test_verify_opd_fan_default_settings(wide_angle_sys, caplog):
-    opsys = wide_angle_sys
+def test_verify_opd_fan_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_opd_fan() as an:
         assert an.is_open
@@ -53,8 +45,8 @@ def test_verify_opd_fan_default_settings(wide_angle_sys, caplog):
         {"check_aper": False, "num_rays": 78},
     ),
 )
-def test_exec_opd_fan(wide_angle_sys, settings, caplog):
-    opsys = wide_angle_sys
+def test_exec_opd_fan(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -88,8 +80,8 @@ def test_exec_opd_fan(wide_angle_sys, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_verify_pupil_fan_default_settings(wide_angle_sys, caplog):
-    opsys = wide_angle_sys
+def test_verify_pupil_fan_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_pupil_aberration_fan() as an:
         assert an.is_open
@@ -115,8 +107,8 @@ def test_verify_pupil_fan_default_settings(wide_angle_sys, caplog):
         {"check_aper": False, "num_rays": 64},
     ),
 )
-def test_exec_pupil_fan(wide_angle_sys, settings, caplog):
-    opsys = wide_angle_sys
+def test_exec_pupil_fan(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -150,8 +142,8 @@ def test_exec_pupil_fan(wide_angle_sys, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-def test_verify_ray_fan_default_settings(wide_angle_sys, caplog):
-    opsys = wide_angle_sys
+def test_verify_ray_fan_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_ray_fan() as an:
         assert an.is_open
@@ -176,12 +168,12 @@ def test_verify_ray_fan_default_settings(wide_angle_sys, caplog):
         {},
         {"field": "opsys.system_data.fields.maximum_mag", "num_rays": 120},
         {"wave": "opsys.primary_wavelength", "vignette_pupil": False},
-        {"field": 2, "wave": 1, "surf": "opsys.stop_surface"},
+        {"field": 1, "wave": 1, "surf": "opsys.stop_surface"},
         {"check_aper": False, "num_rays": 78, "tangential": "x", "sagittal": "y"},
     ),
 )
-def test_exec_ray_fan(wide_angle_sys, settings, caplog):
-    opsys = wide_angle_sys
+def test_exec_ray_fan(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -219,8 +211,8 @@ def test_exec_ray_fan(wide_angle_sys, settings, caplog):
 
 
 @pytest.mark.parametrize("fan_analysis", ("opd", "pupil_aberration", "ray"))
-def test_exec_mtf_spline_output(wide_angle_sys, fan_analysis, caplog):
-    opsys = wide_angle_sys
+def test_exec_mtf_spline_output(seq_sys_for_analyses, fan_analysis, caplog):
+    opsys = seq_sys_for_analyses
 
     out = getattr(opsys.analyses, f"run_{fan_analysis}_fan")()
     x = out.x

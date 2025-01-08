@@ -4,21 +4,11 @@ import logging
 
 import pytest
 
-import ansys.zemax.opticstudio as zmx
-
 from ...utils import assert_max_log_level, evaluate_lazy_settings
 
 
-@pytest.fixture(scope="module")
-def wide_angle_sys(zos_conn):
-    zos_conn.load_sample("Sequential/Objectives/Wide angle lens 200 degree field.zmx")
-    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
-
-    yield opsys_
-
-
-def test_verify_wavefront_map_default_settings(wide_angle_sys, caplog):
-    opsys = wide_angle_sys
+def test_verify_wavefront_map_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
 
     with opsys.analyses.open_wavefront_map() as an:
         assert an.is_open
@@ -52,8 +42,8 @@ def test_verify_wavefront_map_default_settings(wide_angle_sys, caplog):
         {"subaper_x": 0.25, "subaper_y": -0.5, "subaper_r": 0.2},
     ),
 )
-def test_exec_wavefront_map(wide_angle_sys, settings, caplog):
-    opsys = wide_angle_sys
+def test_exec_wavefront_map(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 

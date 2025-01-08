@@ -4,8 +4,6 @@ import logging
 
 import pytest
 
-import ansys.zemax.opticstudio as zmx
-
 from ...utils import (
     assert_entries_in_data_str,
     assert_export_import_task_settings_json,
@@ -14,14 +12,6 @@ from ...utils import (
     assert_task_output_serialization_correct,
     evaluate_lazy_settings,
 )
-
-
-@pytest.fixture(scope="module")
-def wide_angle_sys(zos_conn):
-    zos_conn.load_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
-    opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
-
-    yield opsys_
 
 
 @pytest.mark.parametrize(
@@ -69,7 +59,7 @@ def wide_angle_sys(zos_conn):
         (
             "fft_mtf",
             {
-                "field": 2,
+                "field": "opsys.system_data.fields.maximum_x",
                 "wave": "opsys.primary_wavelength",
                 "mtf_type": "phase",
                 "sampling": "512x512",
@@ -80,7 +70,7 @@ def wide_angle_sys(zos_conn):
         (
             "huygens_mtf",
             {
-                "field": 3,
+                "field": "opsys.system_data.fields.minimum_x",
                 "wave": "opsys.primary_wavelength",
                 "image_sampling": "512x512",
                 "pupil_sampling": "256x256",
@@ -91,7 +81,7 @@ def wide_angle_sys(zos_conn):
         (
             "geometric_mtf",
             {
-                "field": 2,
+                "field": 1,
                 "wave": "opsys.primary_wavelength",
                 "sampling": "512x512",
                 "multiply_by_diff_lim": False,
@@ -102,7 +92,7 @@ def wide_angle_sys(zos_conn):
         (
             "fft_psf",
             {
-                "field": 3,
+                "field": 1,
                 "wave": "opsys.primary_wavelength",
                 "psf_type": "real",
                 "sampling": "256x256",
@@ -113,7 +103,7 @@ def wide_angle_sys(zos_conn):
         (
             "huygens_psf",
             {
-                "field": 2,
+                "field": "opsys.system_data.fields.maximum_mag",
                 "wave": "opsys.primary_wavelength",
                 "psf_type": "real",
                 "image_sampling": "256x256",
@@ -162,7 +152,7 @@ def wide_angle_sys(zos_conn):
         (
             "wavefront_map",
             {
-                "field": 3,
+                "field": 1,
                 "wave": 1,
                 "sampling": "256x256",
                 "polarization": "ey",
@@ -173,9 +163,9 @@ def wide_angle_sys(zos_conn):
     ),
 )
 def test_analysis_export_import_settings_json(
-    wide_angle_sys, analysis_name_settings, tmp_path, caplog
+    seq_sys_for_analyses, analysis_name_settings, tmp_path, caplog
 ):
-    opsys = wide_angle_sys
+    opsys = seq_sys_for_analyses
 
     name, settings = analysis_name_settings
     settings = evaluate_lazy_settings(settings, opsys=opsys)
@@ -204,8 +194,8 @@ def test_analysis_export_import_settings_json(
         "wavefront_map",
     ),
 )
-def test_analysis_output_metadata_str(wide_angle_sys, analysis_name, caplog):
-    opsys = wide_angle_sys
+def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_analyses
 
     out = getattr(opsys.analyses, f"run_{analysis_name}")()
 
@@ -232,8 +222,8 @@ def test_analysis_output_metadata_str(wide_angle_sys, analysis_name, caplog):
     ),
 )
 @pytest.mark.parametrize("ext", (".json", ".pkl"))
-def test_analysis_output_serialize(wide_angle_sys, analysis_name, ext, tmp_path, caplog):
-    opsys = wide_angle_sys
+def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp_path, caplog):
+    opsys = seq_sys_for_analyses
 
     with getattr(opsys.analyses, f"open_{analysis_name}")() as an:
         assert_task_output_serialization_correct(an, (tmp_path / analysis_name).with_suffix(ext))
@@ -264,9 +254,9 @@ def test_analysis_output_serialize(wide_angle_sys, analysis_name, ext, tmp_path,
 )
 @pytest.mark.parametrize("ext", (".png",))
 def test_analysis_output_generate_plot_image(
-    wide_angle_sys, analysis_name_plot_settings, ext, tmp_path, caplog
+    seq_sys_for_analyses, analysis_name_plot_settings, ext, tmp_path, caplog
 ):
-    opsys = wide_angle_sys
+    opsys = seq_sys_for_analyses
 
     try:
         name, settings = analysis_name_plot_settings
