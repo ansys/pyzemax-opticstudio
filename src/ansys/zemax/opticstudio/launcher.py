@@ -325,7 +325,7 @@ def _get_installed_zos_versions(pattern: re.Pattern = None):
 
 def _determine_path_from_azos_version(azos_version: str | Path):
     if is_path_like(azos_version):
-        azos_version = Path(azos_version)
+        azos_version = Path(azos_version).expanduser().resolve()
         if not azos_version.is_dir():
             raise ValueError(f"The specified version path '{azos_version}' does not exist!")
 

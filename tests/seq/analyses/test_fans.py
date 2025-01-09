@@ -59,7 +59,9 @@ def test_exec_opd_fan(seq_sys_for_analyses, settings, caplog):
     expect_waves = get_expected_waves(settings, opsys=opsys)
 
     x = out.x
-    y = out.y
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
 
     assert len(y.dtype.names) == 2 * len(expect_fields) * len(expect_waves)
 
@@ -69,13 +71,14 @@ def test_exec_opd_fan(seq_sys_for_analyses, settings, caplog):
             assert out.has_wave_data(wave)
 
             data = out.get((field, wave))
-            assert isinstance(data, np.ndarray)
-            assert data.shape == (2, x.size)
-            assert_no_nan_or_inf(data)
+            assert isinstance(data, zmx.Quantity)
+            assert isinstance(data.m, np.ndarray)
+            assert data.m.shape == (2, x.size)
+            assert_no_nan_or_inf(data.m)
 
-            tan, sag = data
-            assert_array_equal(tan, out[f"{field.name}_{wave.name}_tan"])
-            assert_array_equal(sag, out[f"{field.name}_{wave.name}_sag"])
+            tan, sag = data.m
+            assert_array_equal(tan, out[f"{field.name}_{wave.name}_tan"].m)
+            assert_array_equal(sag, out[f"{field.name}_{wave.name}_sag"].m)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -121,7 +124,9 @@ def test_exec_pupil_fan(seq_sys_for_analyses, settings, caplog):
     expect_waves = get_expected_waves(settings, opsys=opsys)
 
     x = out.x
-    y = out.y
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
 
     assert len(y.dtype.names) == 2 * len(expect_fields) * len(expect_waves)
 
@@ -131,13 +136,14 @@ def test_exec_pupil_fan(seq_sys_for_analyses, settings, caplog):
             assert out.has_wave_data(wave)
 
             data = out.get((field, wave))
-            assert isinstance(data, np.ndarray)
-            assert data.shape == (2, x.size)
-            assert_no_nan_or_inf(data)
+            assert isinstance(data, zmx.Quantity)
+            assert isinstance(data.m, np.ndarray)
+            assert data.m.shape == (2, x.size)
+            assert_no_nan_or_inf(data.m)
 
-            tan, sag = data
-            assert_array_equal(tan, out[f"{field.name}_{wave.name}_tan"])
-            assert_array_equal(sag, out[f"{field.name}_{wave.name}_sag"])
+            tan, sag = data.m
+            assert_array_equal(tan, out[f"{field.name}_{wave.name}_tan"].m)
+            assert_array_equal(sag, out[f"{field.name}_{wave.name}_sag"].m)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -200,7 +206,7 @@ def test_exec_ray_fan(seq_sys_for_analyses, settings, caplog):
             data = out.get((field, wave))
             assert isinstance(data, zmx.Quantity)
             assert isinstance(data.m, np.ndarray)
-            assert data.shape == (2, x.size)
+            assert data.m.shape == (2, x.size)
             assert_no_nan_or_inf(data.m)
 
             tan, sag = data
@@ -225,8 +231,6 @@ def test_exec_mtf_spline_output(seq_sys_for_analyses, fan_analysis, caplog):
             y_spl_test = y_spl(x)
 
             # Check that spline evaluates to same as data at reference points
-            if isinstance(y, zmx.Quantity):
-                y = y.m
-            assert_array_almost_equal(y_spl_test, y)
+            assert_array_almost_equal(y_spl_test, y.m)
 
     assert_max_log_level(caplog.records, logging.INFO)

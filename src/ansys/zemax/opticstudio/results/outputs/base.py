@@ -79,6 +79,13 @@ class Output(PrintableBase):
                 if type(vs) != type(vo):
                     return False
 
+                if isinstance(vs, Quantity) and isinstance(vs.m, np.ndarray):
+                    if vs.units != vo.units:
+                        return False
+
+                    vs = vs.m
+                    vo = vo.m
+
                 if isinstance(vs, np.ndarray):
                     vals_equal = check_arrays_match(vs, vo)
                 else:

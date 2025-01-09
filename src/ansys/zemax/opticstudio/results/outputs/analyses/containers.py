@@ -5,6 +5,7 @@ from typing import Iterable, Literal
 
 import numpy as np
 
+from ....utilities._type_aliases import DoubleArrayTy
 from ....utilities.com import raise_if_disconnected
 from ....utilities.misc import is_iterable
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
@@ -60,7 +61,7 @@ class DataSeries:
             or the direct integer index of the column.
         """
         try:
-            key = self.keys.index(key)
+            key = self.series_labels.index(key)
         except ValueError:
             pass
 
@@ -71,7 +72,47 @@ class DataSeries:
         return self.y[:, key]
 
     def _ipython_key_completions_(self):
-        return self.keys
+        return self.series_labels
+
+    @property
+    def description(self) -> str:
+        """String describing what this data series represents."""
+        return f"{self.ylabel}, {self.name}"
+
+    @property
+    def name(self) -> str:
+        """Name of the data series."""
+        return self.__name
+
+    @property
+    def num_series(self) -> int:
+        """Number of data columns in the y-data."""
+        return self.__num_series
+
+    @property
+    def series_labels(self) -> str:
+        """Description labels for each data column."""
+        return self.__series_labels
+
+    @property
+    def x(self) -> DoubleArrayTy:
+        """The x-axis data as a :class:`numpy.ndarray`."""
+        return self.__xdata
+
+    @property
+    def y(self) -> DoubleArrayTy:
+        """The full y-axis data (all columns) as a :class:`numpy.ndarray`."""
+        return self.__ydata
+
+    @property
+    def xlabel(self) -> str:
+        """Description label for the x-axis data."""
+        return self.__xlabel
+
+    @property
+    def ylabel(self) -> str:
+        """Description label for the y-axis data."""
+        return self.__ylabel
 
     @property
     @raise_if_disconnected
@@ -81,55 +122,6 @@ class DataSeries:
         Type: ``ZOSAPI.Analysis.Data.IAR_DataSeries``
         """
         return self.__TheSeries
-
-    @property
-    def description(self):
-        """String describing what this data series represents."""
-        return f"{self.ylabel}, {self.name}"
-
-    @property
-    def keys(self) -> tuple[str]:
-        """The alias 'names' of each column of the :attr:`.DataSeries.y` data.
-
-        These can be used to query this DataSeries object like a dict, i.e. get the column data
-        corresponding to the name of a column.
-        """
-        return self.series_labels
-
-    @property
-    def name(self):
-        """Name of the data series."""
-        return self.__name
-
-    @property
-    def num_series(self):
-        """Number of data columns in the y-data."""
-        return self.__num_series
-
-    @property
-    def series_labels(self):
-        """Description labels for each data column."""
-        return self.__series_labels
-
-    @property
-    def x(self):
-        """The x-axis data as a :class:`numpy.ndarray`."""
-        return self.__xdata
-
-    @property
-    def y(self):
-        """The full y-axis data (all columns) as a :class:`numpy.ndarray`."""
-        return self.__ydata
-
-    @property
-    def xlabel(self):
-        """Description label for the x-axis data."""
-        return self.__xlabel
-
-    @property
-    def ylabel(self):
-        """Description label for the y-axis data."""
-        return self.__ylabel
 
     @auto_process_figure()
     def plot(
@@ -229,31 +221,22 @@ class DataGrid:
         self.__TheGrid = None
 
     @property
-    @raise_if_disconnected
-    def TheGrid(self):
-        """The underlying ZOS-API grid data object.
-
-        Type: ``ZOSAPI.Analysis.Data.IAR_DataGrid``
-        """
-        return self.__TheGrid
-
-    @property
-    def description(self):
+    def description(self) -> str:
         """String describing what this data grid represents."""
         return f"{self.zlabel}, {self.__name}"
 
     @property
-    def dx(self):
+    def dx(self) -> float:
         """Grid spacing in x-direction."""
         return self.__dx
 
     @property
-    def dy(self):
+    def dy(self) -> float:
         """Grid spacing in y-direction."""
         return self.__dy
 
     @property
-    def extent(self):
+    def extent(self) -> DoubleArrayTy:
         """Extent of the grid as a :class:`numpy.ndarray`.
 
         Equal to: [xmin, xmax, ymin, ymax].
@@ -261,69 +244,78 @@ class DataGrid:
         return np.array([self.xmin, self.xmax, self.ymin, self.ymax])
 
     @property
-    def mesh(self):
+    def mesh(self) -> DoubleArrayTy:
         """A mesh-grid of the underlying grid data coordinates."""
         return np.mgrid[self.xmin : self.xmax : self.nx * 1j, self.ymin : self.ymax : self.ny * 1j]
 
     @property
-    def name(self):
+    def name(self) -> str:
         """Name of the data series."""
         return self.__name
 
     @property
-    def nx(self):
+    def nx(self) -> int:
         """Number of elements along x-direction."""
         return self.__nx
 
     @property
-    def ny(self):
+    def ny(self) -> int:
         """Number of elements along y-direction."""
         return self.__ny
 
     @property
-    def shape(self):
+    def shape(self) -> tuple[int, int]:
         """Resolution of the grid, equivalent to (nx, ny)."""
         return self.nx, self.ny
 
     @property
-    def xlabel(self):
+    def xlabel(self) -> str:
         """Description label for the x-axis data."""
         return self.__xlabel
 
     @property
-    def ylabel(self):
+    def ylabel(self) -> str:
         """Description label for the y-axis data."""
         return self.__ylabel
 
     @property
-    def zlabel(self):
+    def zlabel(self) -> str:
         """Description label for the z-axis data (i.e. the results)."""
         return self.__zlabel
 
     @property
-    def xmin(self):
+    def xmin(self) -> float:
         """Smallest grid coordinate along x-axis."""
         return self.__xmin
 
     @property
-    def xmax(self):
+    def xmax(self) -> float:
         """Largest grid coordinate along x-axis."""
         return self.__xmax
 
     @property
-    def ymin(self):
+    def ymin(self) -> float:
         """Smallest grid coordinate along y-axis."""
         return self.__ymin
 
     @property
-    def ymax(self):
+    def ymax(self) -> float:
         """Largest grid coordinate along y-axis."""
         return self.__ymax
 
     @property
-    def z(self):
+    def z(self) -> DoubleArrayTy:
         """The results as a 2D :class:`numpy.ndarray`."""
         return self.__values
+
+    @property
+    @raise_if_disconnected
+    def TheGrid(self):
+        """The underlying ZOS-API grid data object.
+
+        Type: ``ZOSAPI.Analysis.Data.IAR_DataGrid``
+        """
+        return self.__TheGrid
 
     @auto_process_figure()
     def plot(

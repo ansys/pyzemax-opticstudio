@@ -10,6 +10,11 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import WavelengthData
+from ....utilities._type_aliases import (
+    DoubleArrayQuantityTy,
+    DoubleOrStructArrayQuantityTy,
+    StructArrayQuantityTy,
+)
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
@@ -67,11 +72,11 @@ class BaseMtfOutput(AnalysisOutput):
             self._labels.append(field_data.description + own_label)
         dtypes = np.dtype(dtypes)
 
-        self._x = Quantity(
-            np.array(self.TheResults.DataSeries[0].XData.Data), self.metadata.mtf_units
+        self._x: DoubleArrayQuantityTy = Quantity(
+            np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x
         )
-        num_points = self._x.size
-        self._y = np.zeros(num_points, dtype=dtypes)
+        num_points = self._x.m.size
+        y = np.zeros(num_points, dtype=dtypes)
 
         p_iter = iter(dtypes.names)
         for (tan, sag), Series in zip(zip(p_iter, p_iter), self.TheResults.DataSeries):
@@ -80,13 +85,15 @@ class BaseMtfOutput(AnalysisOutput):
             assert Series.YData.Cols == 2
 
             ydata = np.array(Series.YData.Data)
-            self._y[tan][:] = ydata[:, 0]
-            self._y[sag][:] = ydata[:, 1]
+            y[tan][:] = ydata[:, 0]
+            y[sag][:] = ydata[:, 1]
 
-    def __getitem__(self, key: Field | str):
+        self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
+
+    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
         """Get MTF data array(s) by field object or identifying name."""
         if not isinstance(key, (Field, str)):
-            raise TypeError("Expected key to be a Field, object or a string.")
+            raise TypeError("Expected key to be a Field object or a string.")
 
         y = self.y
 
@@ -94,9 +101,11 @@ class BaseMtfOutput(AnalysisOutput):
             key = key.name
 
         if key in self.metadata.fields:
-            return np.array([y[f"{key}_tan"], y[f"{key}_sag"]])
+            ym = y.m
+            y_tan, y_sag = ym[f"{key}_tan"], ym[f"{key}_sag"]
+            return Quantity(np.array([y_tan, y_sag]), self.units_y)
 
-        if key in y.dtype.names:
+        if key in y.m.dtype.names:
             return y[key]
 
         if key.casefold() == "tan":
@@ -104,7 +113,7 @@ class BaseMtfOutput(AnalysisOutput):
         if key.casefold() == "sag":
             return self.sag
 
-        raise ValueError(f"Invalid key string: '{key}'")
+        raise KeyError(f"Invalid key string: '{key}'")
 
     @property
     def metadata(self) -> BaseMtfExecMetadata:
@@ -112,17 +121,12 @@ class BaseMtfOutput(AnalysisOutput):
         return self._meta
 
     @property
-    def keys(self) -> tuple[str]:
-        """The keys identifying each column of the underlying structured array of results."""
-        return self._y.dtype.names
-
-    @property
     def is_polychromatic(self) -> bool:
         """Whether the output represents polychromatic MTF data."""
         return len(self.metadata.waves) > 1
 
     @property
-    def sag(self):
+    def sag(self) -> DoubleOrStructArrayQuantityTy:
         """An array mapping field names to sagittal MTF data."""
         dtypes = []
         if getattr(self.metadata, "includes_diff_lim", False):
@@ -132,16 +136,16 @@ class BaseMtfOutput(AnalysisOutput):
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
-            return self._y[f"{name}_sag"]
+            return self.y[f"{name}_sag"]
 
         dtypes = np.dtype(dtypes)
-        arr = np.zeros(self._x.size, dtype=dtypes)
+        arr = np.zeros(self._x.m.size, dtype=dtypes)
         for name in dtypes.names:
-            arr[name][:] = self._y[f"{name}_sag"]
-        return arr
+            arr[name][:] = self._y.m[f"{name}_sag"]
+        return Quantity(arr, self.units_y)
 
     @property
-    def tan(self):
+    def tan(self) -> DoubleOrStructArrayQuantityTy:
         """An array mapping field names to tangential MTF data."""
         dtypes = []
         if getattr(self.metadata, "includes_diff_lim", False):
@@ -151,16 +155,16 @@ class BaseMtfOutput(AnalysisOutput):
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
-            return self._y[f"{name}_tan"]
+            return self.y[f"{name}_tan"]
 
         dtypes = np.dtype(dtypes)
-        arr = np.zeros(self._x.size, dtype=dtypes)
+        arr = np.zeros(self._x.m.size, dtype=dtypes)
         for name in dtypes.names:
-            arr[name][:] = self._y[f"{name}_tan"]
-        return arr
+            arr[name][:] = self._y.m[f"{name}_tan"]
+        return Quantity(arr, self.units_y)
 
     @property
-    def x(self):
+    def x(self) -> DoubleArrayQuantityTy:
         """The spatial frequency values."""
         return self._x.copy()
 
@@ -171,7 +175,7 @@ class BaseMtfOutput(AnalysisOutput):
         return f"{self.__xlabel} [{mtf_u_str}]"
 
     @property
-    def y(self):
+    def y(self) -> StructArrayQuantityTy:
         """The Modulus of the OFT (MTF) values as a structured :class:`numpy.ndarray`."""
         return self._y.copy()
 
@@ -187,11 +191,13 @@ class BaseMtfOutput(AnalysisOutput):
 
     @property
     def units_y(self) -> Unit:
-        """Units of the y (MTF) data (always dimensionless)."""
+        """Units of the y (MTF) data."""
+        if getattr(self.metadata, "mtf_type", None) == "phase":
+            return Unit("degrees")
         return Unit("")
 
     def _ipython_key_completions_(self):
-        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self._y.dtype.names
+        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self._y.m.dtype.names
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
@@ -203,10 +209,10 @@ class BaseMtfOutput(AnalysisOutput):
 
         ax = fig.gca()
 
-        p_iter = iter(self._y.dtype.names)
+        p_iter = iter(self._y.m.dtype.names)
         for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
-            ax.plot(self._x.m, self._y[tan], color=color, ls="-")
-            ax.plot(self._x.m, self._y[sag], color=color, ls="--")
+            ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
+            ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
@@ -217,7 +223,7 @@ class BaseMtfOutput(AnalysisOutput):
             ]
         )
 
-    def get(self, key: Field | str):
+    def get(self, key: Field | str) -> DoubleOrStructArrayQuantityTy | None:
         """Retrieve the MTF data for a given field, or other identifying name.
 
         Parameters
@@ -244,7 +250,7 @@ class BaseMtfOutput(AnalysisOutput):
         """
         try:
             return self[key]
-        except ValueError:
+        except KeyError:
             return None
 
     def has_field_data(self, field: Field | str) -> bool:
@@ -301,7 +307,7 @@ class BaseMtfOutput(AnalysisOutput):
             # output is two arrays (tan, sag) in this case
             axis = 1
 
-        spl: BSpline = make_interp_spline(self._x.m, self[key], axis=axis, **kwargs)
+        spl: BSpline = make_interp_spline(self._x.m, self[key].m, axis=axis, **kwargs)
         return spl
 
     @auto_process_figure()
@@ -360,17 +366,17 @@ class BaseMtfOutput(AnalysisOutput):
             plot_func = ax.semilogy
 
         has_diff_lim = getattr(self.metadata, "includes_diff_lim", False)
-        cmap = plt.get_cmap(cmap, int(len(self._y.dtype.names) / 2) - int(has_diff_lim))
+        cmap = plt.get_cmap(cmap, int(len(self._y.m.dtype.names) / 2) - int(has_diff_lim))
         colors = []
         if has_diff_lim:
             colors.append("k")
         colors.extend([cmap(i) for i in range(cmap.N)])
 
-        p_iter = iter(self._y.dtype.names)
+        p_iter = iter(self._y.m.dtype.names)
         legend_elements = []
         for (tan, sag), label, color in zip(zip(p_iter, p_iter), self._labels, colors):
-            plot_func(self._x.m, self._y[tan], color=color, ls="-")
-            plot_func(self._x.m, self._y[sag], color=color, ls="--")
+            plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
+            plot_func(self._x.m, self._y.m[sag], color=color, ls="--")
             legend_elements.extend(
                 (
                     Line2D([0], [0], color=color, lw=3, label=label),
@@ -434,14 +440,15 @@ class FftMtfOutput(BaseMtfOutput):
             TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs
         )
 
-    def __getitem__(self, key: Field | str):
+    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
         """Get MTF data array(s) by field object or identifying name."""
         if isinstance(key, str) and key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:
-                raise ValueError("This FFT-MTF output does not contain diffraction limited data.")
+                raise KeyError("This FFT-MTF output does not contain diffraction limited data.")
 
-            y = self.y
-            return np.array([y["diff_lim_tan"], y["diff_lim_sag"]])
+            ym = self.y.m
+            y_tan, y_sag = ym["diff_lim_tan"], ym["diff_lim_sag"]
+            return Quantity(np.array([y_tan, y_sag]), self.units_y)
 
         return super().__getitem__(key)
 

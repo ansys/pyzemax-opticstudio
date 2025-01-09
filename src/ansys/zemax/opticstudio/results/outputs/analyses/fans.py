@@ -12,6 +12,11 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
+from ....utilities._type_aliases import (
+    DoubleArrayTy,
+    DoubleOrStructArrayQuantityTy,
+    StructArrayQuantityTy,
+)
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.misc import is_iterable
 from ....utilities.plotting import auto_process_figure, get_fig_ax
@@ -20,6 +25,8 @@ from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 logger = logging.getLogger(__name__)
+
+_Ty_FanLookUp = tuple[Field | str, Wavelength | str] | Field | Wavelength | str
 
 
 @derived_frozen_dataclass
@@ -69,6 +76,7 @@ class BaseFanOutput(AnalysisOutput):
 
         self._x = np.array(self.TheResults.DataSeries[0].XData.Data)
         num_points = self._x.size
+        y = np.zeros(num_points, dtype=dtypes)
         self._y = np.zeros(num_points, dtype=dtypes)
 
         for field, plane, Series in zip(
@@ -81,22 +89,25 @@ class BaseFanOutput(AnalysisOutput):
 
             ydata = np.array(Series.YData.Data)
             for i, wave in enumerate(self.metadata.waves):
-                self._y[f"{field}_{wave}_{plane}"][:] = ydata[:, i]
+                y[f"{field}_{wave}_{plane}"][:] = ydata[:, i]
 
             # For single wavelength mode all other data columns should be NaNs,
             # so do a sanity check for that here
             for i in range(num_waves, Series.NumSeries):
                 assert np.isnan(ydata[:, i]).all()
 
-    def __getitem__(
-        self,
-        key: tuple[Field | str, Wavelength | str] | Field | Wavelength | str,
-    ):
+        self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
+
+    def __getitem__(self, key: _Ty_FanLookUp) -> DoubleOrStructArrayQuantityTy:
         """Get fan data array(s) by field, wavelength, or name."""
         y = self.y
+
         if is_iterable(key):
             if len(key) != 2:
-                raise ValueError()
+                raise TypeError(
+                    "Expected key to be a tuple of the (field, wavelength), a single "
+                    "field, a single wavelength, or an identifying name."
+                )
 
             maybe_field, maybe_wave = key
             if isinstance(maybe_field, Field):
@@ -109,22 +120,18 @@ class BaseFanOutput(AnalysisOutput):
                 wave = maybe_wave
 
             if field not in self.metadata.fields:
-                raise KeyError()
+                raise KeyError(f"No output exists for field named '{field}'")
             if wave not in self.metadata.waves:
-                raise KeyError()
+                raise KeyError(f"No output exists for wavelength named '{wave}'")
 
-            if isinstance(y, Quantity):
-                return Quantity(
-                    np.array([y[f"{field}_{wave}_tan"].m, y[f"{field}_{wave}_sag"].m]),
-                    self.units_y,
-                )
-
-            return np.array([y[f"{field}_{wave}_tan"], y[f"{field}_{wave}_sag"]])
+            ym = y.m
+            y_tan, y_sag = ym[f"{field}_{wave}_tan"], ym[f"{field}_{wave}_sag"]
+            return Quantity(np.array([y_tan, y_sag]), self.units_y)
 
         if isinstance(key, Field):
             field = key.name
             if field not in self.metadata.fields:
-                raise KeyError()
+                raise KeyError(f"No output exists for field named '{field}'")
 
             dtypes = np.dtype(
                 [
@@ -135,13 +142,13 @@ class BaseFanOutput(AnalysisOutput):
             )
             arr = np.zeros(self._x.size, dtype=dtypes)
             for name in dtypes.names:
-                arr[name][:] = y[f"{field}_{name}"]
-            return arr
+                arr[name][:] = y.m[f"{field}_{name}"]
+            return Quantity(arr, self.units_y)
 
         if isinstance(key, Wavelength):
             wave = key.name
             if wave not in self.metadata.waves:
-                raise KeyError()
+                raise KeyError(f"No output exists for wavelength named '{wave}'")
 
             dtypes = np.dtype(
                 [
@@ -152,16 +159,16 @@ class BaseFanOutput(AnalysisOutput):
             )
             arr = np.zeros(self._x.size, dtype=dtypes)
             for name in dtypes.names:
-                arr[name][:] = y[name.replace("_", f"_{wave}_")]
-            return arr
+                arr[name][:] = y.m[name.replace("_", f"_{wave}_")]
+            return Quantity(arr, self.units_y)
 
-        if isinstance(key, str):
-            if key in y.dtype.names:
-                return y[key]
+        if not isinstance(key, str):
+            raise TypeError(
+                "Expected key to be a tuple of the (field, wavelength), a single "
+                "field, a single wavelength, or an identifying name."
+            )
 
-            raise KeyError()
-
-        raise TypeError()
+        return y[key]
 
     @property
     def metadata(self) -> BaseFanExecMetadata:
@@ -174,33 +181,28 @@ class BaseFanOutput(AnalysisOutput):
         return super().header + "\n\n" + self.title
 
     @property
-    def keys(self) -> tuple[str]:
-        """The keys identifying each column of the underlying structured array of results."""
-        return self._y.dtype.names
-
-    @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
         return "Pupil"
 
     @property
-    def x(self):
+    def x(self) -> DoubleArrayTy:
         """The normalized pupil coordinate values."""
         return self._x.copy()
 
     @property
-    def y(self):
+    def y(self) -> StructArrayQuantityTy:
         """The aberration data as a structured :class:`numpy.ndarray`."""
         return self._y.copy()
 
     def _ipython_key_completions_(self):
-        return self._y.dtype.names
+        return self._y.m.dtype.names
 
-    def get(self, key: tuple[Field | str, Wavelength | str] | Field | Wavelength | str):
+    def get(self, key: _Ty_FanLookUp) -> DoubleOrStructArrayQuantityTy:
         """Retrieve the fan data for a given field, wavelength combination, or other identifier."""
         try:
             return self[key]
-        except KeyError | ValueError:
+        except KeyError:
             return None
 
     def has_field_data(self, field: Field | str) -> bool:
@@ -268,11 +270,9 @@ class BaseFanOutput(AnalysisOutput):
         if ax := kwargs.pop("axis", None):
             logger.warning("Ignoring 'axis=%s' argument as this is determined automatically.", ax)
 
-        y = self[key]
-        if isinstance(y, Quantity):
-            y = y.m
-
-        spl: BSpline = make_interp_spline(self._x, y, axis=1 if is_iterable(key) else 0, **kwargs)
+        spl: BSpline = make_interp_spline(
+            self._x, self[key].m, axis=1 if is_iterable(key) else 0, **kwargs
+        )
         return spl
 
     @auto_process_figure()
@@ -337,12 +337,12 @@ class BaseFanOutput(AnalysisOutput):
 
             field_name = field_names[idx]
             for wave_name, color in zip(wave_names, colors):
-                ax.plot(self._x, self._y[f"{field_name}_{wave_name}_tan"], color=color, ls="-")
+                ax.plot(self._x, self._y.m[f"{field_name}_{wave_name}_tan"], color=color, ls="-")
                 if ax2 is None:
                     ax_s = ax
                 else:
                     ax_s = ax2
-                ax_s.plot(self._x, self._y[f"{field_name}_{wave_name}_sag"], color=color, ls="--")
+                ax_s.plot(self._x, self._y.m[f"{field_name}_{wave_name}_sag"], color=color, ls="--")
 
             ax.set_title(self.metadata.fields[field_name].description)
 
@@ -515,11 +515,6 @@ class RayFanOutput(BaseFanOutput):
     def ylabel(self) -> tuple[str, str]:
         """Labels for the y-axes."""
         return (f"e{self.metadata.tangential} (tan)", f"e{self.metadata.sagittal} (sag)")
-
-    @property
-    def y(self) -> Quantity:
-        """The ray aberration data as a structured :class:`numpy.ndarray` wrapped in a Quantity."""
-        return Quantity(super().y, self.units_y)
 
     @property
     def units_y(self) -> Unit:

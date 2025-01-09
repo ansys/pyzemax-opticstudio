@@ -17,6 +17,17 @@ from .... import Quantity, Unit
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....enums.tracing import RayStatus
+from ....utilities._type_aliases import (
+    AnyArrayTy,
+    ComplexArrayTy,
+    ComplexFloatArrayTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    FloatArrayQuantityTy,
+    FloatArrayTy,
+    Int32ArrayTy,
+    StructArrayTy,
+)
 from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.data import BaseFrozenData, derived_frozen_dataclass
 from ....utilities.misc import is_iterable
@@ -31,6 +42,25 @@ logger = logging.getLogger(__name__)
 
 _SegmentPredicate: TypeAlias = Callable[
     [Union["StructuredZRDSegmentBasicData", "StructuredZRDSegmentData"]], np.ndarray[bool]
+]
+
+_Ty_SegmentBasicDataItem = Union[
+    "StructuredZRDSegmentBasicData", AnyArrayTy | Int32ArrayTy | FloatArrayQuantityTy | np.void
+]
+
+_Ty_SegmentDataItem = Union[
+    "StructuredZRDSegmentData",
+    (
+        AnyArrayTy
+        | Int32ArrayTy
+        | FloatArrayTy
+        | DoubleArrayTy
+        | FloatArrayQuantityTy
+        | DoubleArrayQuantityTy
+        | ComplexFloatArrayTy
+        | ComplexArrayTy
+        | np.void
+    ),
 ]
 
 
@@ -49,10 +79,10 @@ class ZRDRaySegmentBasic(BaseFrozenData):
     xy_bin: np.int32
     lm_bin: np.int32
 
+    # Whether the float values are single or double precision
     _has_dbl_prec: ClassVar[bool] = False
-    _min_nbytes_file: ClassVar[
-        int
-    ] = 19  # minimum number of bytes each segment can be in the ZRD file
+    # Minimum number of bytes each segment can be in the ZRD file
+    _min_nbytes_file: ClassVar[int] = 19
 
     @classmethod
     def get_dtype(cls, quantity_as_float: bool = False) -> np.dtype:
@@ -138,7 +168,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
 
     _segment_dataclass = ZRDRaySegmentBasic
 
-    def __new__(cls, input_array: np.ndarray, units_map: dict[str, Unit]):
+    def __new__(cls, input_array: StructArrayTy, units_map: dict[str, Unit]):
         """Construct the structured data."""
         obj = np.asarray(input_array, copy=False).view(cls)
         obj.__units_map = units_map
@@ -167,9 +197,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
             "xy_bin",
             "lm_bin",
         ],
-    ) -> Union[
-        "StructuredZRDSegmentBasicData", Quantity | np.ndarray[int | float | complex] | np.void
-    ]:
+    ) -> _Ty_SegmentBasicDataItem:
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         x = super().__getitem__(key)
 
@@ -183,52 +211,52 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return x
 
     @property
-    def level(self) -> np.ndarray[int]:
+    def level(self) -> Int32ArrayTy:
         """The segments' level data."""
         return self["level"]
 
     @property
-    def parent(self) -> np.ndarray[int]:
+    def parent(self) -> Int32ArrayTy:
         """The segments' parent data."""
         return self["parent"]
 
     @property
-    def hit_obj(self) -> np.ndarray[int]:
+    def hit_obj(self) -> Int32ArrayTy:
         """The segments' hit object number data."""
         return self["hit_obj"]
 
     @property
-    def status(self) -> np.ndarray:
+    def status(self) -> AnyArrayTy:
         """The segments' ray status data."""
         return self["status"]
 
     @property
-    def x(self) -> Quantity:
+    def x(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' x coordinate data."""
         return self["x"]
 
     @property
-    def y(self) -> Quantity:
+    def y(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' y coordinate data."""
         return self["y"]
 
     @property
-    def z(self) -> Quantity:
+    def z(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' z coordinate data."""
         return self["z"]
 
     @property
-    def intensity(self) -> Quantity:
+    def intensity(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' intensity data."""
         return self["intensity"]
 
     @property
-    def xy_bin(self) -> np.ndarray[int]:
+    def xy_bin(self) -> Int32ArrayTy:
         """The segments' x,y bin data."""
         return self["xy_bin"]
 
     @property
-    def lm_bin(self) -> np.ndarray[int]:
+    def lm_bin(self) -> Int32ArrayTy:
         """The segments' l,m bin data."""
         return self["lm_bin"]
 
@@ -364,87 +392,87 @@ class StructuredZRDSegmentData(StructuredZRDSegmentBasicData):
             "phase_of",
             "phase_at",
         ],
-    ) -> Union["StructuredZRDSegmentData", Quantity | np.ndarray[int | float | complex] | np.void]:
+    ) -> _Ty_SegmentDataItem:
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         return super().__getitem__(key)
 
     @property
-    def hit_face(self) -> np.ndarray[int]:
+    def hit_face(self) -> Int32ArrayTy:
         """The segments' hit face number data."""
         return self["hit_face"]
 
     @property
-    def inside_of(self) -> np.ndarray[int]:
+    def inside_of(self) -> Int32ArrayTy:
         """The segments' inside of object number data."""
         return self["inside_of"]
 
     @property
-    def l(self) -> np.ndarray[float]:
+    def l(self) -> FloatArrayTy | DoubleArrayTy:
         """The segments' l direction cosine data."""
         return self["l"]
 
     @property
-    def m(self) -> np.ndarray[float]:
+    def m(self) -> FloatArrayTy | DoubleArrayTy:
         """The segments' m direction cosine data."""
         return self["m"]
 
     @property
-    def n(self) -> np.ndarray[float]:
+    def n(self) -> FloatArrayTy | DoubleArrayTy:
         """The segments' n direction cosine data."""
         return self["n"]
 
     @property
-    def ex(self) -> np.ndarray[complex]:
+    def ex(self) -> ComplexFloatArrayTy | ComplexArrayTy:
         """The segments' electric field data in x-direction."""
         return self["ex"]
 
     @property
-    def ey(self) -> np.ndarray[complex]:
+    def ey(self) -> ComplexFloatArrayTy | ComplexArrayTy:
         """The segments' electric field data in y-direction."""
         return self["ey"]
 
     @property
-    def ez(self) -> np.ndarray[complex]:
+    def ez(self) -> ComplexFloatArrayTy | ComplexArrayTy:
         """The segments' electric field data in z-direction."""
         return self["ez"]
 
     @property
-    def path_length(self) -> Quantity:
+    def path_length(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' path length length data."""
         return self["path_length"]
 
     @property
-    def xnorm(self) -> np.ndarray[float]:
+    def xnorm(self) -> FloatArrayTy | DoubleArrayTy:
         """The segments' x-norm data."""
         return self["xnorm"]
 
     @property
-    def ynorm(self) -> np.ndarray[float]:
+    def ynorm(self) -> FloatArrayTy | DoubleArrayTy:
         """The segments' y-norm data."""
         return self["ynorm"]
 
     @property
-    def znorm(self) -> np.ndarray[float]:
+    def znorm(self) -> FloatArrayTy | DoubleArrayTy:
         """The segments' z-norm data."""
         return self["znorm"]
 
     @property
-    def nr(self) -> np.ndarray[float]:
+    def nr(self) -> FloatArrayTy | DoubleArrayTy:
         """The segments refractive index data."""
         return self["nr"]
 
     @property
-    def phase_init(self) -> Quantity:
+    def phase_init(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' initial phase data."""
         return self["phase_init"]
 
     @property
-    def phase_of(self) -> Quantity:
+    def phase_of(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' phase of data."""
         return self["phase_of"]
 
     @property
-    def phase_at(self) -> Quantity:
+    def phase_at(self) -> FloatArrayQuantityTy | DoubleArrayQuantityTy:
         """The segments' phase at data."""
         return self["phase_at"]
 
@@ -467,9 +495,9 @@ class StructuredZRDRayData:
     def __init__(
         self,
         zrd_format: ZRDFormatType,
-        data: np.ndarray,
-        segs_per_ray: np.ndarray[int],
-        wavelengths: np.ndarray[float],
+        data: StructArrayTy,
+        segs_per_ray: Int32ArrayTy,
+        wavelengths: FloatArrayQuantityTy,
         units_map: dict[str, Unit],
     ):
         """Construct the ray data object from the segment data array."""
@@ -540,12 +568,12 @@ class StructuredZRDRayData:
         return self.__num_rays
 
     @property
-    def num_segs_per_ray(self) -> np.ndarray[int]:
+    def num_segs_per_ray(self) -> Int32ArrayTy:
         """Number of segments per ray for each ray in the data block."""
         return self.__num_segs_per_ray.copy()
 
     @property
-    def wavelengths(self) -> Quantity:
+    def wavelengths(self) -> FloatArrayQuantityTy:
         """Wavelength of each ray in the data block."""
         return self.__wavelengths
 
@@ -816,7 +844,7 @@ class ZRDResultsReader(ToolOutput):
             case ZRDFormatType.CompressedBasicData:
                 return ZRDRaySegmentBasic
 
-    def __read_ray_into_array_basic(self, Results, arr: np.ndarray, idx: int):
+    def __read_ray_into_array_basic(self, Results, arr: StructArrayTy, idx: int):
         num_segs: int = Results.NumSegments
         if num_segs > 0:
             if idx + num_segs > arr.size:
@@ -860,6 +888,9 @@ class ZRDResultsReader(ToolOutput):
                     _,
                     _,
                     _,
+                    # Unpack any extras into an unused list, allowing this reading code to still
+                    # work if more data are added to the ZRD segment struct in the core application
+                    *_,
                 ) = seg_data
                 if not success:
                     break
@@ -881,7 +912,7 @@ class ZRDResultsReader(ToolOutput):
         self.__num_rays_read += 1
         return num_segs
 
-    def __read_ray_into_array_full(self, Results, arr: np.ndarray, idx: int):
+    def __read_ray_into_array_full(self, Results, arr: StructArrayTy, idx: int):
         num_segs: int = Results.NumSegments
         if num_segs > 0:
             if idx + num_segs > arr.size:
@@ -922,6 +953,9 @@ class ZRDResultsReader(ToolOutput):
                     start_phase,
                     phase_of,
                     phase_at,
+                    # Unpack any extras into an unused list, allowing this reading code to still
+                    # work if more data are added to the ZRD segment struct in the core application
+                    *_,
                 ) = seg_data
                 if not success:
                     break

@@ -18,10 +18,14 @@ def pytest_addoption(parser):
 @pytest.fixture(scope="session")
 def zos_version(request):
     version = request.config.getoption("--zos_version")
+
     if not version:  # default to latest stable version
         version = tuple(zmx.where_zos_versions(only="stable").keys())[0]
-    if version not in zmx.where_zos_versions():
-        pytest.exit(reason=f"Specified --zos_version={version} is invalid / not installed.")
+    else:
+        installed = zmx.where_zos_versions()
+        if not zmx.utilities.misc.is_path_like(version) and version not in installed:
+            pytest.exit(reason=f"Specified --zos_version={version} is invalid / not installed.")
+
     return version
 
 

@@ -311,7 +311,7 @@ class ZOS(PrintableBase):
         ex_r : RuntimeError
             If the specified file could not be loaded.
         """
-        filename = Path(filename).with_suffix(".zmx").resolve()
+        filename = Path(filename).expanduser().resolve().with_suffix(".zmx")
         if filename.is_dir():
             raise ValueError(f"The path '{filename}' is a directory, not a file!")
         if not filename.is_file():
@@ -396,7 +396,7 @@ class ZOS(PrintableBase):
             The newly loaded optical system. You can also access this system using
             its name via :meth:`.ZOS.get_system`.
         """
-        filename = Path(filename).with_suffix(".zmx").resolve()
+        filename = Path(filename).expanduser().resolve().with_suffix(".zmx")
         if filename.is_dir():
             raise ValueError(f"The path '{filename}' is a directory, not a file!")
         if not filename.is_file():

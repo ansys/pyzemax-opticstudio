@@ -3,8 +3,6 @@
 import logging
 import math
 
-import numpy as np
-
 from .. import Output
 from .... import Unit
 from ....enums.analyses import AnalysisType
@@ -167,7 +165,7 @@ class MultiGridOutput(AnalysisOutput):
         return self.all_grids[index]
 
     @auto_process_figure()
-    def plot(self, show: bool = True, cmap: str = None, **kwargs):
+    def plot(self, show: bool = True, **kwargs):
         """Automated plotting for all data-grids, i.e. all entries in :attr:`.MultiGridOutput.grids`.
 
         .. note ::
@@ -179,18 +177,11 @@ class MultiGridOutput(AnalysisOutput):
         kwargs : Keyword Arguments
             See :meth:`.DataGrid.plot` for the available arguments to pass on.
         """
-        import matplotlib.pyplot as plt
-
         N = len(self.all_grids)
         cols = math.ceil(math.sqrt(N))
         rows = math.ceil(N / cols)
 
-        fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 5 * rows))
-
-        if rows == 1:
-            axes = np.expand_dims(axes, axis=0)
-        if cols == 1:
-            axes = np.expand_dims(axes, axis=1)
+        fig, axes = get_fig_ax(nrows=rows, ncols=cols, squeeze=False)
 
         if "title" in kwargs:
             del kwargs["title"]

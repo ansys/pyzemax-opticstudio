@@ -9,6 +9,7 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
+from ....utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
@@ -66,7 +67,7 @@ class BasePsfOutput(AnalysisOutput):
         self._xmax = self._xmin + (self.nx - 1) * self.dx
         self._ymin = Quantity(float(Grid.MinY), self.units_y)
         self._ymax = self._ymin + (self.ny - 1) * self.dy
-        self._z = Quantity(np.array(Grid.Values), self.units_z)
+        self._z: DoubleArrayQuantityTy = Quantity(np.array(Grid.Values), self.units_z)
 
     @property
     def metadata(self) -> BasePsfExecMetadata:
@@ -79,17 +80,17 @@ class BasePsfOutput(AnalysisOutput):
         return len(self.metadata.waves) > 1
 
     @property
-    def dx(self) -> Quantity:
+    def dx(self) -> RealQuantityTy:
         """Grid spacing in x-direction."""
         return self._dx
 
     @property
-    def dy(self) -> Quantity:
+    def dy(self) -> RealQuantityTy:
         """Grid spacing in y-direction."""
         return self._dy
 
     @property
-    def extent(self) -> Quantity:
+    def extent(self) -> DoubleArrayQuantityTy:
         """Extent of the grid as a quantity-wrapped :class:`numpy.ndarray`.
 
         Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
@@ -99,12 +100,12 @@ class BasePsfOutput(AnalysisOutput):
         )
 
     @property
-    def grid(self) -> Quantity:
+    def grid(self) -> DoubleArrayQuantityTy:
         """An alias to :attr:`.FftPsfOutput.mesh`."""
         return self.mesh
 
     @property
-    def mesh(self) -> Quantity:
+    def mesh(self) -> DoubleArrayQuantityTy:
         """A mesh-grid of the underlying grid data coordinates."""
         return Quantity(
             np.mgrid[
@@ -129,17 +130,17 @@ class BasePsfOutput(AnalysisOutput):
         return self.nx, self.ny
 
     @property
-    def x(self) -> Quantity:
+    def x(self) -> DoubleArrayQuantityTy:
         """The x-position values of the grid coordinates."""
         return Quantity(np.linspace(self.xmin.m, self.xmax.m, self.nx), self.units_x)
 
     @property
-    def y(self) -> Quantity:
+    def y(self) -> DoubleArrayQuantityTy:
         """The y-position values of the grid coordinates."""
         return Quantity(np.linspace(self.ymin.m, self.ymax.m, self.ny), self.units_y)
 
     @property
-    def z(self) -> Quantity:
+    def z(self) -> DoubleArrayQuantityTy:
         """The PSF data as a quantity-wrapped 2D :class:`numpy.ndarray`."""
         return self._z
 
@@ -167,22 +168,22 @@ class BasePsfOutput(AnalysisOutput):
                 return f"PSF Phase [{self.units_z:~P}]"
 
     @property
-    def xmin(self) -> Quantity:
+    def xmin(self) -> RealQuantityTy:
         """Smallest grid coordinate along x-axis."""
         return self._xmin
 
     @property
-    def xmax(self) -> Quantity:
+    def xmax(self) -> RealQuantityTy:
         """Largest grid coordinate along x-axis."""
         return self._xmax
 
     @property
-    def ymin(self) -> Quantity:
+    def ymin(self) -> RealQuantityTy:
         """Smallest grid coordinate along y-axis."""
         return self._ymin
 
     @property
-    def ymax(self) -> Quantity:
+    def ymax(self) -> RealQuantityTy:
         """Largest grid coordinate along y-axis."""
         return self._ymax
 

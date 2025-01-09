@@ -22,7 +22,8 @@ def _check_default_connected(zos: ZOS, expect_version: str):
 
     assert zos.connection_type == zmx.ZOSConnectionType.Standalone
 
-    assert zos.version in expect_version.replace(" ", "")
+    if not zmx.utilities.misc.is_path_like(expect_version):
+        assert zos.version in expect_version.replace(" ", "")
 
     assert len(zos.optical_systems) == 1
     assert zos.get_system("primary") is zos.primary_system
@@ -123,14 +124,22 @@ def test_launch_latest_version(zos_version, caplog):
 
 
 def test_launch_version_via_path(zos_version, caplog):
-    version_path = zmx.where_zos_versions()[zos_version]
+    if zmx.utilities.misc.is_path_like(zos_version):
+        pytest.skip(
+            reason=(
+                "Skipping execution of 'test_launch_version_via_path' as the AZOS "
+                f"version ({zos_version}) being used for this test run is already a path."
+            )
+        )
+    else:
+        version_path = zmx.where_zos_versions()[zos_version]
 
-    with zmx.launch_zos(version=version_path) as zos:
-        _check_default_connected(zos, expect_version=zos_version)
+        with zmx.launch_zos(version=version_path) as zos:
+            _check_default_connected(zos, expect_version=zos_version)
 
-    _check_disconnected(zos)
+        _check_disconnected(zos)
 
-    assert_max_log_level(caplog.records, logging.INFO)
+        assert_max_log_level(caplog.records, logging.INFO)
 
 
 @pytest.mark.parametrize(

@@ -92,18 +92,18 @@ def test_exec_rms_field(seq_sys_for_analyses, settings, caplog):
             wav_name = wave
 
         assert entry_name == wav_name
-        assert_no_nan_or_inf(out[wave])
+        assert_no_nan_or_inf(out[wave].m)
 
     if out.has_poly_data:
-        assert_no_nan_or_inf(out["poly"])
+        assert_no_nan_or_inf(out["poly"].m)
     else:
-        with pytest.raises(ValueError, match="does not contain polychromatic"):
+        with pytest.raises(KeyError, match="does not contain polychromatic"):
             out["poly"]
 
     if out.has_diff_lim_data:
-        assert_no_nan_or_inf(out["diff_lim"])
+        assert_no_nan_or_inf(out["diff_lim"].m)
     else:
-        with pytest.raises(ValueError, match="does not contain diffraction limited"):
+        with pytest.raises(KeyError, match="does not contain diffraction limited"):
             out["diff_lim"]
 
     assert_max_log_level(caplog.records, logging.INFO)
@@ -185,12 +185,12 @@ def test_exec_rms_focus(seq_sys_for_analyses, settings, caplog):
             fld_name = field
 
         assert entry_name == fld_name
-        assert_no_nan_or_inf(out[field])
+        assert_no_nan_or_inf(out[field].m)
 
     if out.has_diff_lim_data:
-        assert_no_nan_or_inf(out["diff_lim"])
+        assert_no_nan_or_inf(out["diff_lim"].m)
     else:
-        with pytest.raises(ValueError, match="does not contain diffraction limited"):
+        with pytest.raises(KeyError, match="does not contain diffraction limited"):
             out["diff_lim"]
 
     assert_max_log_level(caplog.records, logging.INFO)
@@ -266,12 +266,12 @@ def test_exec_rms_wavelength(seq_sys_for_analyses, settings, caplog):
             fld_name = field
 
         assert entry_name == fld_name
-        assert_no_nan_or_inf(out[field])
+        assert_no_nan_or_inf(out[field].m)
 
     if out.has_diff_lim_data:
-        assert_no_nan_or_inf(out["diff_lim"])
+        assert_no_nan_or_inf(out["diff_lim"].m)
     else:
-        with pytest.raises(ValueError, match="does not contain diffraction limited"):
+        with pytest.raises(KeyError, match="does not contain diffraction limited"):
             out["diff_lim"]
 
     assert_max_log_level(caplog.records, logging.INFO)

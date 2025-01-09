@@ -9,6 +9,7 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
+from ....utilities._type_aliases import DoubleArrayTy
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
@@ -74,7 +75,7 @@ class WavefrontMapOutput(AnalysisOutput):
         self.__xmax = self.__xmin + (self.nx - 1) * self.dx
         self.__ymin = float(Grid.MinY)
         self.__ymax = self.__ymin + (self.ny - 1) * self.dy
-        self.__z = np.array(Grid.Values)
+        self.__z: DoubleArrayTy = np.array(Grid.Values)
 
     @property
     def metadata(self) -> WavefrontMapExecMetadata:
@@ -100,7 +101,7 @@ class WavefrontMapOutput(AnalysisOutput):
         return self.__dy
 
     @property
-    def extent(self) -> np.ndarray[float]:
+    def extent(self) -> DoubleArrayTy:
         """Extent of the pupil grid as a :class:`numpy.ndarray`.
 
         Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
@@ -108,12 +109,12 @@ class WavefrontMapOutput(AnalysisOutput):
         return np.array([self.xmin, self.xmax, self.ymin, self.ymax])
 
     @property
-    def grid(self) -> np.ndarray[float]:
+    def grid(self) -> DoubleArrayTy:
         """An alias to :attr:`.WavefrontMapOutput.mesh`."""
         return self.mesh
 
     @property
-    def mesh(self) -> np.ndarray[float]:
+    def mesh(self) -> DoubleArrayTy:
         """A mesh-grid of the underlying pupil grid data coordinates."""
         return np.mgrid[self.xmin : self.xmax : self.nx * 1j, self.ymin : self.ymax : self.ny * 1j]
 
@@ -133,17 +134,17 @@ class WavefrontMapOutput(AnalysisOutput):
         return self.nx, self.ny
 
     @property
-    def x(self) -> np.ndarray[float]:
+    def x(self) -> DoubleArrayTy:
         """The x-pupil values of the grid."""
         return np.linspace(self.xmin, self.xmax, self.nx)
 
     @property
-    def y(self) -> np.ndarray[float]:
+    def y(self) -> DoubleArrayTy:
         """The y-pupil values of the grid."""
         return np.linspace(self.ymin, self.ymax, self.ny)
 
     @property
-    def z(self) -> np.ndarray[float]:
+    def z(self) -> DoubleArrayTy:
         """The wavefront error data as a 2D :class:`numpy.ndarray`."""
         return self.__z
 

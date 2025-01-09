@@ -6,6 +6,7 @@ import numpy as np
 from numpy.testing import assert_array_almost_equal, assert_array_equal
 import pytest
 
+import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.sysdata.field import Field
 
 from ...utils import (
@@ -58,16 +59,22 @@ def test_exec_fft_mtf(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.mtf_type == settings.get("mtf_type", "modulation")
     assert out.has_diff_lim_data == settings.get("show_diff_lim", False)
     assert out.units_x == opsys.system_data.units.mtf_units
-    assert out.units_y.dimensionless
+    if settings.get("mtf_type", "modulation") == "phase":
+        assert out.units_y == zmx.Unit("degrees")
+    else:
+        assert out.units_y.dimensionless
 
     expect_fields = get_expected_fields(settings, opsys=opsys)
     if settings.get("show_diff_lim", False):
         expect_fields = ("diff_lim",) + expect_fields
 
-    y = out.y
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
+
     assert len(y.dtype.names) == 2 * len(expect_fields)  # tan, sag for each field
-    tan_data = out.tan
-    sag_data = out.sag
+    tan_data = out.tan.m
+    sag_data = out.sag.m
     if len(expect_fields) == 1:  # only one field; so tan, sag will be non-structured arrays
         assert tan_data.dtype.names is None
         assert sag_data.dtype.names is None
@@ -89,8 +96,8 @@ def test_exec_fft_mtf(seq_sys_for_analyses, settings, caplog):
         assert sag_name == f"{fld_name}_sag"
 
         fdata = out.get(field)
-        assert isinstance(fdata, np.ndarray) and len(fdata) == 2
-        ftan, fsag = fdata
+        assert isinstance(fdata.m, np.ndarray) and len(fdata.m) == 2
+        ftan, fsag = fdata.m
         assert_array_equal(ftan, y[f"{fld_name}_tan"])
         assert_array_equal(fsag, y[f"{fld_name}_sag"])
 
@@ -106,11 +113,11 @@ def test_exec_fft_mtf(seq_sys_for_analyses, settings, caplog):
 
     # Symmetric system so on-axis field should give equal results in tan, sag planes
     if out.has_field_data(1):
-        onax_tan, onax_sag = out[opsys.get_field(1)]
+        onax_tan, onax_sag = out[opsys.get_field(1)].m
         assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
 
     if not settings.get("show_diff_lim", False):
-        with pytest.raises(ValueError, match="does not contain diffraction limited"):
+        with pytest.raises(KeyError, match="does not contain diffraction limited"):
             out["diff_lim"]
 
     assert_max_log_level(caplog.records, logging.INFO)
@@ -158,10 +165,13 @@ def test_exec_geometric_mtf(seq_sys_for_analyses, settings, caplog):
 
     expect_fields = get_expected_fields(settings, opsys=opsys)
 
-    y = out.y
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
+
     assert len(y.dtype.names) == 2 * len(expect_fields)  # tan, sag for each field
-    tan_data = out.tan
-    sag_data = out.sag
+    tan_data = out.tan.m
+    sag_data = out.sag.m
     if len(expect_fields) == 1:  # only one field; so tan, sag will be non-structured arrays
         assert tan_data.dtype.names is None
         assert sag_data.dtype.names is None
@@ -178,8 +188,8 @@ def test_exec_geometric_mtf(seq_sys_for_analyses, settings, caplog):
         assert out.has_field_data(field.name)
 
         fdata = out.get(field)
-        assert isinstance(fdata, np.ndarray) and len(fdata) == 2
-        ftan, fsag = fdata
+        assert isinstance(fdata.m, np.ndarray) and len(fdata.m) == 2
+        ftan, fsag = fdata.m
         assert_array_equal(ftan, y[f"{field.name}_tan"])
         assert_array_equal(fsag, y[f"{field.name}_sag"])
 
@@ -195,7 +205,7 @@ def test_exec_geometric_mtf(seq_sys_for_analyses, settings, caplog):
 
     # Symmetric system so on-axis field should give equal results in tan, sag planes
     if out.has_field_data(1):
-        onax_tan, onax_sag = out[opsys.get_field(1)]
+        onax_tan, onax_sag = out[opsys.get_field(1)].m
         assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
 
     assert_max_log_level(caplog.records, logging.INFO)
@@ -243,10 +253,13 @@ def test_exec_huygens_mtf(seq_sys_for_analyses, settings, caplog):
 
     expect_fields = get_expected_fields(settings, opsys=opsys)
 
-    y = out.y
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
+
     assert len(y.dtype.names) == 2 * len(expect_fields)  # tan, sag for each field
-    tan_data = out.tan
-    sag_data = out.sag
+    tan_data = out.tan.m
+    sag_data = out.sag.m
     if len(expect_fields) == 1:  # only one field; so tan, sag will be non-structured arrays
         assert tan_data.dtype.names is None
         assert sag_data.dtype.names is None
@@ -263,8 +276,8 @@ def test_exec_huygens_mtf(seq_sys_for_analyses, settings, caplog):
         assert out.has_field_data(field.name)
 
         fdata = out.get(field)
-        assert isinstance(fdata, np.ndarray) and len(fdata) == 2
-        ftan, fsag = fdata
+        assert isinstance(fdata.m, np.ndarray) and len(fdata.m) == 2
+        ftan, fsag = fdata.m
         assert_array_equal(ftan, y[f"{field.name}_tan"])
         assert_array_equal(fsag, y[f"{field.name}_sag"])
 
@@ -280,7 +293,7 @@ def test_exec_huygens_mtf(seq_sys_for_analyses, settings, caplog):
 
     # Symmetric system so on-axis field should give equal results in tan, sag planes...
     if out.has_field_data(1):
-        onax_tan, onax_sag = out[opsys.get_field(1)]
+        onax_tan, onax_sag = out[opsys.get_field(1)].m
         x = out.x.m
         # ... but only trial this up to max_freq of 400 cycles/mm as diff. mtf "rings" above this
         mask = x < 400
@@ -303,6 +316,6 @@ def test_exec_mtf_spline_output(seq_sys_for_analyses, mtf_analysis, caplog):
         y_spl_test = y_spl(x.m)
 
         # Check that spline evaluates to same as data at reference points
-        assert_array_almost_equal(y_spl_test, y)
+        assert_array_almost_equal(y_spl_test, y.m)
 
     assert_max_log_level(caplog.records, logging.INFO)

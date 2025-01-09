@@ -7,6 +7,7 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
+from ....utilities._type_aliases import RealQuantityTy
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.misc import PrintableBase, is_iterable
 from ..base import BaseExecMetadata
@@ -99,22 +100,22 @@ class SpotResultInfo(PrintableBase):
         return self.__wave
 
     @property
-    def geo_spot_size(self) -> Quantity:
+    def geo_spot_size(self) -> RealQuantityTy:
         """Radius of the circle, centered at the reference point, which encloses all the rays."""
         return self.__geo_spot_size
 
     @property
-    def rms_spot_size(self) -> Quantity:
+    def rms_spot_size(self) -> RealQuantityTy:
         """The root-mean-square radial size."""
         return self.__rms_spot_size
 
     @property
-    def x_reference(self) -> Quantity:
+    def x_reference(self) -> RealQuantityTy:
         """Reference point x coordinate."""
         return self.__x_ref
 
     @property
-    def y_reference(self) -> Quantity:
+    def y_reference(self) -> RealQuantityTy:
         """Reference point y coordinate."""
         return self.__y_ref
 
@@ -144,15 +145,20 @@ class StandardSpotOutput(AnalysisOutput):
 
     def __getitem__(self, key: tuple[Field, Wavelength] | tuple[str, str] | Field | Wavelength):
         """Get spot result info by field and / or wavelength."""
+        _make_type_error = lambda: TypeError(
+            "Expected key to be a tuple of the (field, wavelength), or the names "
+            "of the field, wavelength; or a single field, or single wavelength."
+        )
+
         if is_iterable(key):
             if len(key) != 2:
-                raise ValueError()
+                raise _make_type_error()
 
             maybe_field, maybe_wave = key
             if not isinstance(maybe_field, (Field, str)):
-                raise TypeError()
+                raise _make_type_error()
             if not isinstance(maybe_wave, (Wavelength, str)):
-                raise TypeError()
+                raise _make_type_error()
 
             if isinstance(maybe_field, Field):
                 field = maybe_field.name
@@ -169,11 +175,7 @@ class StandardSpotOutput(AnalysisOutput):
             key = key.name
             return tuple(info for k, info in self.__spot_info.items() if key in k)
 
-        raise TypeError(
-            "Expected key to be a tuple of Field, Wavelength objects; a tuple of two "
-            "strings corresponding to the field, wave names; a single Field object; or "
-            "a single Wavelength object."
-        )
+        raise _make_type_error()
 
     @property
     def description(self) -> str:

@@ -206,7 +206,10 @@ def configure(
                 filename = Path(os.getcwd()) / "messages"
             else:
                 # Get the file path of the stack frame which called configure
-                caller_frame = inspect.stack()[1]
+                frame_stack = inspect.stack()
+                caller_frame = frame_stack[1]
+                if caller_frame.function == "auto_configure":
+                    caller_frame = frame_stack[2]
                 filename = caller_frame.filename
                 if "<" in filename or ">" in filename:
                     # this means we're in a shell (so there is no file)
