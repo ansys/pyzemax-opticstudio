@@ -23,7 +23,7 @@ class AnalysisOutput(Output):
         self.__TheResults = TheResults
         self.__analysis_type = analysis_type
         if MetaData := self.TheResults.MetaData:
-            self.__base_descr = str(MetaData.FeatureDescription)
+            self.__base_descr = str(MetaData.FeatureDescription).strip()
         else:
             self.__base_descr = ""
 
@@ -44,6 +44,11 @@ class AnalysisOutput(Output):
     def description(self) -> str:
         """A brief description of the analysis output."""
         return self.__base_descr
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels representing possible legend entries for plotting."""
+        return ()
 
     @property
     def units_x(self) -> Unit:

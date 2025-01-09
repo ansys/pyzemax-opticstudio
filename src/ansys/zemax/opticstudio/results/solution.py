@@ -244,28 +244,40 @@ class OutputParamScanSolution(ParamScanSolution):
         from mpl_toolkits.axes_grid1 import make_axes_locatable
 
         if not hasattr(self.__output_type, "_scan_solution_plot_hook"):
-            logger.error(
-                "Output class %s has no plot hook method for scan solution plotting functionality.",
-                self.__output_type.__name__,
+            msg = (
+                f"Output class {self.__output_type.__name__} has no plot hook method "
+                "for scan solution plotting functionality."
             )
-            return
+            logger.error(msg)
+            raise RuntimeError(msg)
 
         fig, ax = get_fig_ax()
 
-        # TODO (sjr) Error handling and warnings. Need to limit the number of color-maps
-        #            to get created (5 currently), and inform of this.
-        cmap_labels = getattr(
-            self.outputs[0],
-            "_labels",
-            tuple(
-                "",
-            ),
-        )
-        n_maps = len(cmap_labels)
+        # Define a sequence of cmaps which will be used for each colorbar corresponding
+        # to each entry of the list of labels which the Output produces
         if self.was_delta_scan:  # Use diverging colormaps for delta scans
             cmap_names = ("seismic", "BrBG", "PiYG", "Spectral", "RdGy")
         else:
             cmap_names = ("viridis", "cividis", "plasma", "inferno", "magma")
+
+        cmap_labels: list[str] = getattr(self.outputs[0], "labels", None)
+        if not cmap_labels:
+            msg = (
+                f"Output class {self.__output_type.__name__} has no labels property, or this "
+                "is an empty list. Cannot continue with scan solution plotting."
+            )
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        n_maps = len(cmap_labels)
+        if n_maps > len(cmap_names):
+            msg = (
+                f"Output class {self.__output_type.__name__} has {n_maps} labels, which is greater"
+                f" than the current limit ({len(cmap_names)}). Aborting scan solution plotting."
+            )
+            logger.error(msg)
+            raise RuntimeError(msg)
+
         cmaps = tuple(  # Construct the Colormap objects that we need
             plt.get_cmap(cmap, self.num_points) for i, cmap in enumerate(cmap_names) if i < n_maps
         )

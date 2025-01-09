@@ -16,7 +16,7 @@ from ....utilities._type_aliases import (
     StructArrayQuantityTy,
 )
 from ....utilities.data import derived_frozen_dataclass
-from ....utilities.plotting import auto_process_figure, get_fig_ax
+from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -61,15 +61,11 @@ class BaseMtfOutput(AnalysisOutput):
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         dtypes = []
-        self._labels = []
-        own_label = f" [{self.name}]" if self.name else ""
         if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim_tan", float), ("diff_lim_sag", float)]
-            self._labels = ["Diff. Lim." + own_label]
-        for field_name, field_data in self.metadata.fields.items():
+        for field_name in self.metadata.fields:
             dtypes.append((f"{field_name}_tan", float))
             dtypes.append((f"{field_name}_sag", float))
-            self._labels.append(field_data.description + own_label)
         dtypes = np.dtype(dtypes)
 
         self._x: DoubleArrayQuantityTy = Quantity(
@@ -119,6 +115,18 @@ class BaseMtfOutput(AnalysisOutput):
     def metadata(self) -> BaseMtfExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels for each field."""
+        own_label = f" [{self.name}]" if self.name else ""
+
+        labels = []
+        if getattr(self.metadata, "includes_diff_lim", False):
+            labels.append("Diff. Lim." + own_label)
+        for field_data in self.metadata.fields.values():
+            labels.append(field_data.description + own_label)
+        return labels
 
     @property
     def is_polychromatic(self) -> bool:
@@ -216,10 +224,11 @@ class BaseMtfOutput(AnalysisOutput):
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
+        def_color = "w" if has_dark_background() else "k"
         ax.legend(
             handles=[
-                Line2D([0], [0], color="k", linestyle="-", label="Tangential"),
-                Line2D([0], [0], color="k", linestyle="--", label="Sagittal"),
+                Line2D([0], [0], color=def_color, linestyle="-", label="Tangential"),
+                Line2D([0], [0], color=def_color, linestyle="--", label="Sagittal"),
             ]
         )
 
@@ -270,6 +279,10 @@ class BaseMtfOutput(AnalysisOutput):
             field = field.name
 
         return field in self.metadata.fields
+
+    def keys(self) -> tuple[str]:
+        """Retrieve the entry names of the structured array :attr:`.BaseMtfOutput.y`."""
+        return self._y.m.dtype.names
 
     @requires_package("scipy", opt_group="sci-extra")
     def make_spline(self, key: Field | str, **kwargs):
@@ -374,7 +387,7 @@ class BaseMtfOutput(AnalysisOutput):
 
         p_iter = iter(self._y.m.dtype.names)
         legend_elements = []
-        for (tan, sag), label, color in zip(zip(p_iter, p_iter), self._labels, colors):
+        for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
             plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
             plot_func(self._x.m, self._y.m[sag], color=color, ls="--")
             legend_elements.extend(

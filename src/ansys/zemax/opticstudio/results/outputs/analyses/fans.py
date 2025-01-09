@@ -67,11 +67,6 @@ class BaseFanOutput(AnalysisOutput):
                 dtypes.append((f"{field}_{wave}_sag", float))
         dtypes = np.dtype(dtypes)
 
-        self._labels = []
-        own_label = f" [{self.name}]" if self.name else ""
-        for wave in self.metadata.waves.values():
-            self._labels.append(wave.description + own_label)
-
         assert len(self.TheResults.DataSeries) == 2 * num_fields
 
         self._x = np.array(self.TheResults.DataSeries[0].XData.Data)
@@ -174,6 +169,12 @@ class BaseFanOutput(AnalysisOutput):
     def metadata(self) -> BaseFanExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels for each wavelength."""
+        own_label = f" [{self.name}]" if self.name else ""
+        return [wave.description + own_label for wave in self.metadata.waves.values()]
 
     @property
     def header(self) -> str:
@@ -352,7 +353,7 @@ class BaseFanOutput(AnalysisOutput):
             axes[divmod(idx, cols)].axis("off")
 
         legend_elements = []
-        for label, color in zip(self._labels, colors):
+        for label, color in zip(self.labels, colors):
             legend_elements.extend(
                 (
                     Line2D([0], [0], color=color, lw=3, label=label),

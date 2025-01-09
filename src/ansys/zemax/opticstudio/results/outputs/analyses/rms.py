@@ -148,14 +148,10 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         has_diff_lim = self.metadata.includes_diff_lim
 
         dtypes = []
-        self._labels = []
-        own_label = f" [{self.name}]" if self.name else ""
-        for field, fdata in self.metadata.fields.items():
+        for field in self.metadata.fields:
             dtypes.append((field, float))
-            self._labels.append(fdata.description + own_label)
         if has_diff_lim:
             dtypes.append(("diff_lim", float))
-            self._labels.append("Diff. Lim." + own_label)
         dtypes = np.dtype(dtypes)
 
         Series = self.TheResults.DataSeries[0]
@@ -196,6 +192,18 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
     def metadata(self) -> BaseRmsWithFieldKeyExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels for each field."""
+        own_label = f" [{self.name}]" if self.name else ""
+
+        labels = []
+        for fdata in self.metadata.fields.values():
+            labels.append(fdata.description + own_label)
+        if self.metadata.includes_diff_lim:
+            labels.append("Diff. Lim." + own_label)
+        return labels
 
     @property
     def y(self) -> StructArrayQuantityTy:
@@ -239,6 +247,10 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
             field = field.name
 
         return field in self.metadata.fields
+
+    def keys(self) -> tuple[str]:
+        """Retrieve the entry names of the structured array :attr:`.BaseRmsFieldKeyOutput.y`."""
+        return self._y.m.dtype.names
 
     def _ipython_key_completions_(self):
         maybe_dl = ("diff_lim",) if self.has_diff_lim_data else ()
@@ -298,7 +310,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
         if self.has_diff_lim_data:
             colors.append("gray")
 
-        for field_name, label, color in zip(self._y.m.dtype.names, self._labels, colors):
+        for field_name, label, color in zip(self._y.m.dtype.names, self.labels, colors):
             if field_name == "diff_lim":
                 ls = "--"
             else:
@@ -351,17 +363,12 @@ class RmsFieldOutput(BaseRmsOutput):
         has_diff_lim = self.metadata.includes_diff_lim
 
         dtypes = []
-        self._labels = []
-        own_label = f" [{self.name}]" if self.name else ""
         if self.has_poly_data:
             dtypes.append(("poly", float))
-            self._labels.append("Polychromatic" + own_label)
-        for wave, wdata in self.metadata.waves.items():
+        for wave in self.metadata.waves:
             dtypes.append((wave, float))
-            self._labels.append(wdata.description + own_label)
         if has_diff_lim:
             dtypes.append(("diff_lim", float))
-            self._labels.append("Diff. Lim." + own_label)
         dtypes = np.dtype(dtypes)
 
         Series = self.TheResults.DataSeries[0]
@@ -407,6 +414,20 @@ class RmsFieldOutput(BaseRmsOutput):
     def metadata(self) -> RmsFieldExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels for each wavelength."""
+        own_label = f" [{self.name}]" if self.name else ""
+
+        labels = []
+        if self.has_poly_data:
+            labels.append("Polychromatic" + own_label)
+        for wdata in self.metadata.waves.values():
+            labels.append(wdata.description + own_label)
+        if self.metadata.includes_diff_lim:
+            labels.append("Diff. Lim." + own_label)
+        return labels
 
     @property
     def description(self) -> str:
@@ -493,6 +514,10 @@ class RmsFieldOutput(BaseRmsOutput):
             wave = wave.name
 
         return wave in self.__y.m.dtype.names
+
+    def keys(self) -> tuple[str]:
+        """Retrieve the entry names of the structured array :attr:`.RmsFieldOutput.y`."""
+        return self.__y.m.dtype.names
 
     def make_spline(self, key: Wavelength | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
@@ -607,7 +632,7 @@ class RmsFieldOutput(BaseRmsOutput):
             colors.append("gray")
 
         default_lw = plt.rcParams["lines.linewidth"]
-        for wave_name, label, color in zip(y.dtype.names, self._labels, colors):
+        for wave_name, label, color in zip(y.dtype.names, self.labels, colors):
             lw = 2 * default_lw if wave_name == "poly" else default_lw
             if wave_name == "diff_lim":
                 ls = "--"
