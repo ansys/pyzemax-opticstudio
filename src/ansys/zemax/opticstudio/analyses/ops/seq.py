@@ -7,6 +7,7 @@ from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
+from ..color import LateralColorAnalysis
 from ..fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from ..longitudinal import LongitudinalAberrationAnalysis
 from ..mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
@@ -453,7 +454,7 @@ class SeqAnalyses(Analyses):
 
     @staticmethod
     def open_longitudinal_aberration(opsys: SeqSystem = None) -> LongitudinalAberrationAnalysis:
-        """Open a new longitudinal aberration analysis.
+        """Open a new Longitudinal Aberration analysis.
 
         Parameters
         ----------
@@ -473,7 +474,7 @@ class SeqAnalyses(Analyses):
 
     @classmethod
     def run_longitudinal_aberration(cls, opsys: SeqSystem | str = None, name: str = None):
-        """Execute a new longitudinal aberration analysis with the specified settings.
+        """Execute a new Longitudinal Aberration analysis with the specified settings.
 
         Parameters
         ----------
@@ -491,6 +492,77 @@ class SeqAnalyses(Analyses):
         """
         with cls.open_longitudinal_aberration(opsys) as an:
             return an.run(name=name)
+
+    @staticmethod
+    def open_lateral_color(opsys: SeqSystem = None) -> LateralColorAnalysis:
+        """Open a new Lateral Color analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.LateralColorAnalysis`
+            The newly instantiated analysis object.
+        """
+        return LateralColorAnalysis(opsys)
+
+    @classmethod
+    def run_lateral_color(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        all_waves: bool = False,
+        use_real_rays: bool = True,
+        include_airy_disk: bool = True,
+    ):
+        """Execute a new Lateral Color analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        all_waves : bool
+            Whether to compute lateral color for all wavelengths.
+
+            If False, then the difference between the shortest and longest wavelength rays will be used.
+
+            Default: False
+
+        use_real_rays : bool
+            Whether to use real or paraxial rays.
+
+            Default: True
+
+        include_airy_disk : bool
+            Whether to include the Airy disk radius in the results data.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.LateralColorOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_lateral_color(opsys) as an:
+            return an.run(
+                name=name,
+                all_waves=all_waves,
+                use_real_rays=use_real_rays,
+                include_airy_disk=include_airy_disk,
+            )
 
     ##### MTF #####
 
@@ -1944,7 +2016,7 @@ class SeqSystemAnalyses(SystemAnalyses):
     ##### Aberration #####
 
     def open_longitudinal_aberration(self) -> LongitudinalAberrationAnalysis:
-        """Open a new longitudinal aberration analysis.
+        """Open a new Longitudinal Aberration analysis.
 
         Returns
         -------
@@ -1954,7 +2026,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         return SeqAnalyses.open_longitudinal_aberration(self.opsys)
 
     def run_longitudinal_aberration(self, name: str = None):
-        """Execute a new longitudinal aberration analysis with the specified settings.
+        """Execute a new Longitudinal Aberration analysis with the specified settings.
 
         Returns
         -------
@@ -1962,6 +2034,58 @@ class SeqSystemAnalyses(SystemAnalyses):
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_longitudinal_aberration(self.opsys, name=name)
+
+    def open_lateral_color(self) -> LateralColorAnalysis:
+        """Open a new Lateral Color analysis.
+
+        Returns
+        -------
+        analysis : :class:`.LateralColorAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_lateral_color(self.opsys)
+
+    def run_lateral_color(
+        self,
+        name: str = None,
+        *,
+        all_waves: bool = False,
+        use_real_rays: bool = True,
+        include_airy_disk: bool = True,
+    ):
+        """Execute a new Lateral Color analysis with the specified settings.
+
+        Parameters
+        ----------
+        all_waves : bool
+            Whether to compute lateral color for all wavelengths.
+
+            If False, then the difference between the shortest and longest wavelength rays will be used.
+
+            Default: False
+
+        use_real_rays : bool
+            Whether to use real or paraxial rays.
+
+            Default: True
+
+        include_airy_disk : bool
+            Whether to include the Airy disk radius in the results data.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.LateralColorOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_lateral_color(
+            self.opsys,
+            name=name,
+            all_waves=all_waves,
+            use_real_rays=use_real_rays,
+            include_airy_disk=include_airy_disk,
+        )
 
     ##### MTF #####
 

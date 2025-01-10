@@ -20,6 +20,7 @@ class Analyses:
         AnalysisType.PupilAberrationFan: "pupil_aberration_fan",
         AnalysisType.RayFan: "ray_fan",
         AnalysisType.LongitudinalAberration: "longitudinal_aberration",
+        AnalysisType.LateralColor: "lateral_color",
         AnalysisType.FftMtf: "fft_mtf",
         AnalysisType.HuygensMtf: "huygens_mtf",
         AnalysisType.GeometricMtf: "geometric_mtf",

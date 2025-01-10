@@ -58,6 +58,14 @@ from ...utils import (
         ),
         ("longitudinal_aberration", {}),
         (
+            "lateral_color",
+            {
+                "all_waves": True,
+                "use_real_rays": False,
+                "include_airy_disk": False,
+            },
+        ),
+        (
             "fft_mtf",
             {
                 "field": "opsys.system_data.fields.maximum_x",
@@ -185,6 +193,7 @@ def test_analysis_export_import_settings_json(
         "pupil_aberration_fan",
         "ray_fan",
         "longitudinal_aberration",
+        "lateral_color",
         "fft_mtf",
         "huygens_mtf",
         "geometric_mtf",
@@ -213,6 +222,7 @@ def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplo
         "pupil_aberration_fan",
         "ray_fan",
         "longitudinal_aberration",
+        "lateral_color",
         "fft_mtf",
         "huygens_mtf",
         "geometric_mtf",
@@ -241,6 +251,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "pupil_aberration_fan",
         "ray_fan",
         "longitudinal_aberration",
+        "lateral_color",
         "fft_mtf",
         ("fft_mtf", {"logy": True}),
         "huygens_mtf",

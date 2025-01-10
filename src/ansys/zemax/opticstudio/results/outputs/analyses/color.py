@@ -1,0 +1,272 @@
+"""Color aberration output classes."""
+
+from typing import ClassVar, Literal
+
+import numpy as np
+
+from .... import Quantity, Unit
+from ....enums.analyses import AnalysisType
+from ....sysdata.wavelength import Wavelength, WavelengthData
+from ....utilities._type_aliases import (
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    DoubleOrStructArrayQuantityTy,
+)
+from ....utilities.data import derived_frozen_dataclass
+from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
+from ..base import BaseExecMetadata
+from .generic import AnalysisOutput
+
+
+@derived_frozen_dataclass
+class LateralColorExecMetadata(BaseExecMetadata):
+    """Metadata for Lateral Color analysis executions."""
+
+    mode: Literal["Shortest-Longest Wavelengths Difference", "Polychromatic"]
+    waves: dict[str, WavelengthData]
+    units: Unit
+    included_airy: bool
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "waves": "Wavelengths",
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = ("waves", "units", "included_airy")
+
+    @property
+    def is_afocal_mode(self) -> bool:
+        """Whether the output is from an afocal system."""
+        return self.units.dimensionless
+
+
+class LateralColorOutput(AnalysisOutput):
+    """Analysis results class for Lateral Color analysis executions."""
+
+    def __init__(self, TheResults, metadata: LateralColorExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.LateralColor, metadata, *args, **kwargs)
+
+        if self.metadata.mode == "Polychromatic":
+            dtypes = [(wave, float) for wave in self.metadata.waves]
+            if self.metadata.included_airy:
+                dtypes.extend([("airy+", float), ("airy-", float)])
+            num_entries = len(dtypes)
+            dtypes = np.dtype(dtypes)
+        else:
+            if not self.metadata.included_airy:
+                dtypes = float
+                num_entries = 1
+            else:
+                dtypes = np.dtype([("lateral", float), ("airy+", float), ("airy-", float)])
+                num_entries = 3
+
+        assert len(self.TheResults.DataSeries) == 1
+        Series = self.TheResults.DataSeries[0]
+        self._x: DoubleArrayTy = np.array(Series.XData.Data)
+        num_points = self._x.size
+
+        assert Series.YData.Rows == num_points
+        assert Series.YData.Cols == num_entries
+        y = np.zeros(num_points, dtype=dtypes)
+
+        ydata = np.array(Series.YData.Data)
+        if dtypes == float:
+            y[:] = ydata[:, 0]
+        else:
+            for i, wave_name in enumerate(dtypes.names):
+                y[wave_name][:] = ydata[:, i]
+
+        self._y: DoubleOrStructArrayQuantityTy = Quantity(y, self.units_y)
+
+    def __getitem__(self, key: Wavelength | str) -> DoubleArrayQuantityTy:
+        """Get Lateral Color, or Airy disk, data by wavelength object or name."""
+        if not isinstance(key, (Wavelength, str)):
+            raise TypeError("Expected key to be a Wavelength object or a string.")
+
+        if isinstance(key, Wavelength):
+            key = key.name
+
+        return self.y[key]
+
+    @property
+    def metadata(self) -> LateralColorExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels for each wavelength."""
+        own_label = f" [{self.name}]" if self.name else ""
+
+        if self.metadata.mode == "Polychromatic":
+            labels = [wave.description + own_label for wave in self.metadata.waves.values()]
+        else:
+            short_wave, long_wave = self.metadata.waves.values()
+            labels = [f"{short_wave.description} - {long_wave.description} difference"]
+
+        return labels
+
+    @property
+    def description(self) -> str:
+        """Description of the output."""
+        return "Lateral Color versus Field Height"
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return "Normalized distance to entrance pupil edge"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        if self.metadata.is_afocal_mode:
+            return f"Angle between chief rays [{self.units_y:~P}]"
+        return f"Distance between chief rays intercepts [{self.units_y:~P}]"
+
+    @property
+    def x(self) -> DoubleArrayTy:
+        """The values for the normalized distance to entrance pupil edge."""
+        return self._x.copy()
+
+    @property
+    def y(self) -> DoubleOrStructArrayQuantityTy:
+        """The lateral color data for each wavelength (or extremes), and possible Airy disk data.
+
+        This represents different data in focal, afocal systems:
+
+        - Focal: distance between chief ray intercepts.
+        - Afocal: angle between chief rays.
+        """
+        return self._y.copy()
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the y data."""
+        return self.metadata.units
+
+    def _ipython_key_completions_(self):
+        return self.keys()
+
+    def get(self, key: Wavelength | str) -> DoubleArrayQuantityTy | None:
+        """Retrieve the Lateral Color, or Airy disk, data for a given wavelength or name.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            This can be: a wavelength object or the name of a wavelength.
+
+        Returns
+        -------
+        out : :class:`numpy.ndarray` | None
+            The array containing the relevant data, as outlined above. If the output does
+            not hold data corresponding to `key`, then `None` will be returned instead.
+        """
+        try:
+            return self[key]
+        except KeyError:
+            return None
+
+    def has_wave_data(self, wave: Wavelength | str) -> bool:
+        """Check whether the output holds data for the specified wavelength or its name.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | str
+            The wave object, or name of the wave, to query this object for.
+
+        Returns
+        -------
+        flag : bool
+            True if the output holds data for the given wave, False otherwise.
+        """
+        if isinstance(wave, Wavelength):
+            wave = wave.name
+
+        return wave in self._y.m.dtype.names
+
+    def keys(self) -> tuple[str]:
+        """Retrieve the entry names of the structured array :attr:`LateralColorOutput.y`."""
+        return self._y.m.dtype.names or ()
+
+    @auto_process_figure()
+    def plot(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        cmap: str = None,
+        tight_autoscale: bool = True,
+    ):
+        """Plot the Lateral Color output results on a single figure.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
+
+        Parameters
+        ----------
+        cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+        """
+        import matplotlib.pyplot as plt
+
+        fig, ax = get_fig_ax(fig)
+
+        keys = self.keys()
+        if not keys:
+            keys = ("__auto_y__",)
+
+        cmap = plt.get_cmap(cmap, len(keys) - (2 if self.metadata.included_airy else 0))
+        colors = [cmap(i) for i in range(cmap.N)]
+        if self.metadata.included_airy:
+            colors.extend(["w" if has_dark_background() else "k"] * 2)
+
+        default_lw = plt.rcParams["lines.linewidth"]
+        ax_x_max = 0
+        for entry_name, label, color in zip(keys, self.labels, colors):
+            y = self._y.m if entry_name == "__auto_y__" else self._y.m[entry_name]
+            ax_x_max = max(ax_x_max, np.max(np.abs(y)))
+
+            if "airy" in entry_name:
+                ls = "--"
+                lw = max(1, 0.5 * default_lw)
+            else:
+                ls = "-"
+                lw = default_lw
+            ax.plot(y, self._x, color=color, lw=lw, ls=ls, label=label)
+
+        if self.metadata.included_airy:
+            ax.fill_betweenx(
+                self._x,
+                self._y.m["airy+"],
+                self._y.m["airy-"],
+                color="gray",
+                alpha=0.5,
+                label="Airy Disk",
+            )
+
+        ax.set_xlim(-ax_x_max, ax_x_max)
+
+        ax.set_xlabel(self.ylabel)
+        ax.set_ylabel(self.xlabel)
+        ax.legend()
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
+
+        ax.autoscale(enable=True, axis="y", tight=tight_autoscale)
+
+        return fig, ax

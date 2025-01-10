@@ -1,0 +1,87 @@
+"""Test color analyses."""
+
+import logging
+
+import numpy as np
+import pytest
+
+import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.sysdata.wavelength import Wavelength
+
+from ...utils import (
+    assert_max_log_level,
+    assert_no_nan_or_inf,
+    evaluate_lazy_settings,
+    get_expected_waves,
+)
+
+
+def test_verify_lateral_color_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_lateral_color() as an:
+        assert an.is_open
+
+        assert not an.all_waves
+        assert an.use_real_rays
+        assert an.include_airy_disk
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"all_waves": True, "use_real_rays": False},
+        {"include_airy_disk": False},
+        {"all_waves": True, "include_airy_disk": False},
+    ),
+)
+def test_exec_lateral_color(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
+
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
+    out = opsys.analyses.run_lateral_color(**settings)
+
+    assert out.units_x.dimensionless
+    assert out.units_y == opsys.lens_units
+
+    x = out.x
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
+
+    if settings.get("all_waves", False):
+        expect_entries = get_expected_waves({}, opsys=opsys)
+        if settings.get("include_airy_disk", True):
+            expect_entries = expect_entries + ("airy+", "airy-")
+    else:
+        if settings.get("include_airy_disk", True):
+            expect_entries = ("lateral", "airy+", "airy-")
+        else:
+            expect_entries = None
+
+            assert isinstance(y, np.ndarray)
+            assert y.dtype.names is None  # not a structured array in this case
+            assert y.shape == x.shape
+            assert_no_nan_or_inf(y)
+
+    if expect_entries:
+        assert len(y.dtype.names) == len(expect_entries)
+
+        for entry in expect_entries:
+            if isinstance(entry, Wavelength):
+                assert out.has_wave_data(entry)
+
+            data = out.get(entry)
+            assert isinstance(data, zmx.Quantity)
+            assert isinstance(data.m, np.ndarray)
+            assert data.units == out.units_y
+            assert data.m.shape == x.shape
+            assert_no_nan_or_inf(data.m)
+
+    assert_max_log_level(caplog.records, logging.INFO)

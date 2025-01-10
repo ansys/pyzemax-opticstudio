@@ -10,7 +10,7 @@ from .analysis import Analysis
 
 
 class LongitudinalAberrationAnalysis(Analysis):
-    """A sequential mode longitudinal aberration analysis."""
+    """A sequential mode Longitudinal Aberration analysis."""
 
     _only_enabled_for = "seq"
 
@@ -20,7 +20,7 @@ class LongitudinalAberrationAnalysis(Analysis):
 
     @Task._wraps_run
     def run(self, name: str = None, *, show_progress: bool = False) -> LongitudinalAberrationOutput:
-        """Execute the longitudinal aberration analysis with the specified settings.
+        """Execute the Longitudinal Aberration analysis with the specified settings.
 
         Returns
         -------
@@ -33,6 +33,6 @@ class LongitudinalAberrationAnalysis(Analysis):
         meta = LongitudinalAberrationExecMetadata(
             **base_meta.asdict(),
             waves={wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths},
-            units_x=1 / lens_units if self.opsys.system_data.is_afocal else lens_units,
+            units=1 / lens_units if self.opsys.system_data.is_afocal else lens_units,
         )
         return LongitudinalAberrationOutput(TheResults, meta, name=name)

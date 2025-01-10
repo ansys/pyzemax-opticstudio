@@ -7,7 +7,7 @@ import numpy as np
 from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength, WavelengthData
-from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, StructArrayTy
+from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, StructArrayQuantityTy
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata
@@ -16,26 +16,26 @@ from .generic import AnalysisOutput
 
 @derived_frozen_dataclass
 class LongitudinalAberrationExecMetadata(BaseExecMetadata):
-    """Metadata for longitudinal aberration analysis executions."""
+    """Metadata for Longitudinal Aberration analysis executions."""
 
     waves: dict[str, WavelengthData]
-    units_x: Unit
-
-    @property
-    def is_afocal_mode(self) -> bool:
-        """Whether the output is from an afocal system."""
-        return self.units_x.dimensionality["[length]"] == -1
+    units: Unit
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
         "waves": "Wavelengths",
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("waves", "units_x")
+    _exclude_from_title: ClassVar[tuple[str]] = ("waves", "units")
+
+    @property
+    def is_afocal_mode(self) -> bool:
+        """Whether the output is from an afocal system."""
+        return self.units.dimensionality["[length]"] == -1
 
 
 class LongitudinalAberrationOutput(AnalysisOutput):
-    """Analysis results class for longitudinal aberration analysis executions."""
+    """Analysis results class for Longitudinal Aberration analysis executions."""
 
     def __init__(self, TheResults, metadata: LongitudinalAberrationExecMetadata, *args, **kwargs):
         """Construct the output."""
@@ -51,19 +51,21 @@ class LongitudinalAberrationOutput(AnalysisOutput):
 
         assert len(self.TheResults.DataSeries) == 1
         Series = self.TheResults.DataSeries[0]
-        self._x: DoubleArrayQuantityTy = Quantity(np.array(Series.XData.Data), self.units_x)
-        num_points = self._x.m.size
+        self._x: DoubleArrayTy = np.array(Series.XData.Data)
+        num_points = self._x.size
 
         assert Series.YData.Rows == num_points
         assert Series.YData.Cols == len(self.metadata.waves)
-        self._y: StructArrayTy = np.zeros(self._x.m.size, dtype=dtypes)
+        y = np.zeros(num_points, dtype=dtypes)
 
         ydata = np.array(Series.YData.Data)
         for i, wave_name in enumerate(dtypes.names):
-            self._y[wave_name][:] = ydata[:, i]
+            y[wave_name][:] = ydata[:, i]
 
-    def __getitem__(self, key: Wavelength | str) -> DoubleArrayTy:
-        """Get longitudinal aberration data by wavelength object or name."""
+        self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
+
+    def __getitem__(self, key: Wavelength | str) -> DoubleArrayQuantityTy:
+        """Get Longitudinal Aberration data by wavelength object or name."""
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
 
@@ -97,35 +99,35 @@ class LongitudinalAberrationOutput(AnalysisOutput):
     def ylabel(self) -> str:
         """Label for the y-axis."""
         if self.metadata.is_afocal_mode:
-            return f"Power required to collimate rays [{self.units_x:~P}]"
-        return f"Distance from image surface to zonal marginal ray focus [{self.units_x:~P}]"
+            return f"Power required to collimate rays [{self.units_y:~P}]"
+        return f"Distance from image surface to zonal marginal ray focus [{self.units_y:~P}]"
 
     @property
-    def x(self) -> DoubleArrayQuantityTy:
-        """The x-axis values.
+    def x(self) -> DoubleArrayTy:
+        """The values for the normalized distance to entrance pupil edge."""
+        return self._x.copy()
+
+    @property
+    def y(self) -> StructArrayQuantityTy:
+        """The Longitudinal Aberration data for each wavelength.
 
         This represents different data in focal, afocal systems:
 
         - Focal: distance from image surface to the point where the ray crosses the optical axis.
         - Afocal: diopters of power required to bring the rays to collimation.
         """
-        return self._x.copy()
-
-    @property
-    def y(self) -> StructArrayTy:
-        """The longitudinal aberration data for each wavelength."""
         return self._y.copy()
 
     @property
-    def units_x(self) -> Unit:
-        """Units of the x data."""
-        return self.metadata.units_x
+    def units_y(self) -> Unit:
+        """Units of the y data."""
+        return self.metadata.units
 
     def _ipython_key_completions_(self):
         return tuple(self.metadata.waves.keys())
 
-    def get(self, key: Wavelength | str) -> DoubleArrayTy | None:
-        """Retrieve the longitudinal aberration data for a given wavelength or its name.
+    def get(self, key: Wavelength | str) -> DoubleArrayQuantityTy | None:
+        """Retrieve the Longitudinal Aberration data for a given wavelength or its name.
 
         Parameters
         ----------
@@ -159,11 +161,11 @@ class LongitudinalAberrationOutput(AnalysisOutput):
         if isinstance(wave, Wavelength):
             wave = wave.name
 
-        return wave in self._y.dtype.names
+        return wave in self._y.m.dtype.names
 
     def keys(self) -> tuple[str]:
         """Retrieve the entry names of the structured array :attr:`LongitudinalAberrationOutput.y`."""
-        return self.y.dtype.names
+        return self._y.m.dtype.names
 
     @auto_process_figure()
     def plot(
@@ -175,7 +177,7 @@ class LongitudinalAberrationOutput(AnalysisOutput):
         cmap: str = None,
         tight_autoscale: bool = True,
     ):
-        """Plot the longitudinal aberration output results on a single figure.
+        """Plot the Longitudinal Aberration output results on a single figure.
 
         .. note ::
 
@@ -199,13 +201,14 @@ class LongitudinalAberrationOutput(AnalysisOutput):
 
         fig, ax = get_fig_ax(fig)
 
-        cmap = plt.get_cmap(cmap, len(self.keys()))
+        keys = self.keys()
+        cmap = plt.get_cmap(cmap, len(keys))
         colors = [cmap(i) for i in range(cmap.N)]
 
         ax_x_max = 0
-        for wave_name, label, color in zip(self._y.dtype.names, self.labels, colors):
-            ax_x_max = max(ax_x_max, np.max(np.abs(self._y[wave_name])))
-            ax.plot(self._y[wave_name], self._x.m, color=color, label=label)
+        for wave_name, label, color in zip(keys, self.labels, colors):
+            ax_x_max = max(ax_x_max, np.max(np.abs(self._y.m[wave_name])))
+            ax.plot(self._y.m[wave_name], self._x, color=color, label=label)
 
         ax.axvline(
             color="w" if has_dark_background() else "k",
