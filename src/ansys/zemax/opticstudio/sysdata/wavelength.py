@@ -534,10 +534,16 @@ class SystemWavelengths(PrintableBase):
         preset = get_zosapi_symbol(f"SystemData.WavelengthPreset.{preset}")
         success = bool(self.TheWavelengths.SelectWavelengthPreset(preset))
         if success:
+            opsys = get_owning_opsys(self)
             self._refresh_container()
             logger.info(
                 "Any previous Wavelength references have been invalidated for system '%s'",
-                get_owning_opsys(self).name,
+                opsys.name,
+            )
+            logger.info(
+                "New wavelengths in system '%s':\n\n%s",
+                opsys.name,
+                "\n\n".join(str(wav) for wav in self),
             )
 
         return success

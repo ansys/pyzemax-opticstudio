@@ -742,15 +742,21 @@ class SeqSystem(OpticalSystem):
         ToolSettings.PivotY = lens_quantity(pivot_y, opsys=self).m
         ToolSettings.PivotZ = lens_quantity(pivot_z, opsys=self).m
 
-        # TODO (sjr) This tool adds rows to the LDE, so I will need to update the _comps
-        #            list accordingly after execution.
-
         status = self.LDE.RunTool_TiltDecenterElements(ToolSettings)
         if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
             raise RuntimeError(
                 f"Execution of Tilt/Decenter Element tool, on system '{self.name}', "
                 f"failed with message: {status.Text}"
             )
+
+        logger.info(
+            "Any previous Surface references have been invalidated for system '%s'. This is "
+            "due to the LDE being significantly altered by the Tilt/Decenter Element tool, "
+            "so the Surface list is being refreshed. Future work may avoid the need for this "
+            "refresh if the references can be updated deterministically.",
+            self.name,
+        )
+        self._refresh_container()
 
     def tabulate(
         self,
