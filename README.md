@@ -6,7 +6,7 @@ A prototype Python package wrapping the existing (.NET based) ZOS-API.
 
 ### Pre-requisites
 
-- A minimum Python version of 3.10
+- A Python version: `>= 3.10`, `< 3.14`
 - Ansys Zemax OpticStudio with a license that supports ZOS-API usage
 
 ### Quick install
