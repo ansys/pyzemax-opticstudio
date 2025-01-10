@@ -19,6 +19,7 @@ class Analyses:
         AnalysisType.OpticalPathFan: "opd_fan",
         AnalysisType.PupilAberrationFan: "pupil_aberration_fan",
         AnalysisType.RayFan: "ray_fan",
+        AnalysisType.LongitudinalAberration: "longitudinal_aberration",
         AnalysisType.FftMtf: "fft_mtf",
         AnalysisType.HuygensMtf: "huygens_mtf",
         AnalysisType.GeometricMtf: "geometric_mtf",

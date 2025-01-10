@@ -8,6 +8,7 @@ from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ..fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
+from ..longitudinal import LongitudinalAberrationAnalysis
 from ..mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..psf import FftPsfAnalysis, HuygensPsfAnalysis
@@ -34,7 +35,7 @@ from .base import Analyses, SystemAnalyses
 class SeqAnalyses(Analyses):
     """An interface through which to open and run sequential mode analyses on any open system."""
 
-    ##### Spot ####
+    ##### Spot #####
 
     @staticmethod
     def open_standard_spot(opsys: SeqSystem = None) -> StandardSpotAnalysis:
@@ -447,6 +448,49 @@ class SeqAnalyses(Analyses):
                 tangential=tangential,
                 sagittal=sagittal,
             )
+
+    ##### Aberration #####
+
+    @staticmethod
+    def open_longitudinal_aberration(opsys: SeqSystem = None) -> LongitudinalAberrationAnalysis:
+        """Open a new longitudinal aberration analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.LongitudinalAberrationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return LongitudinalAberrationAnalysis(opsys)
+
+    @classmethod
+    def run_longitudinal_aberration(cls, opsys: SeqSystem | str = None, name: str = None):
+        """Execute a new longitudinal aberration analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        out : :class:`.LongitudinalAberrationOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_longitudinal_aberration(opsys) as an:
+            return an.run(name=name)
 
     ##### MTF #####
 
@@ -1559,7 +1603,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
 
-    ##### Spot ####
+    ##### Spot #####
 
     def open_standard_spot(self) -> StandardSpotAnalysis:
         """Open a new Standard Spot analysis.
@@ -1896,6 +1940,28 @@ class SeqSystemAnalyses(SystemAnalyses):
             tangential=tangential,
             sagittal=sagittal,
         )
+
+    ##### Aberration #####
+
+    def open_longitudinal_aberration(self) -> LongitudinalAberrationAnalysis:
+        """Open a new longitudinal aberration analysis.
+
+        Returns
+        -------
+        analysis : :class:`.LongitudinalAberrationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_longitudinal_aberration(self.opsys)
+
+    def run_longitudinal_aberration(self, name: str = None):
+        """Execute a new longitudinal aberration analysis with the specified settings.
+
+        Returns
+        -------
+        out : :class:`.LongitudinalAberrationOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_longitudinal_aberration(self.opsys, name=name)
 
     ##### MTF #####
 

@@ -56,6 +56,7 @@ from ...utils import (
                 "check_aper": False,
             },
         ),
+        ("longitudinal_aberration", {}),
         (
             "fft_mtf",
             {
@@ -183,6 +184,7 @@ def test_analysis_export_import_settings_json(
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
+        "longitudinal_aberration",
         "fft_mtf",
         "huygens_mtf",
         "geometric_mtf",
@@ -210,6 +212,7 @@ def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplo
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
+        "longitudinal_aberration",
         "fft_mtf",
         "huygens_mtf",
         "geometric_mtf",
@@ -237,6 +240,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
+        "longitudinal_aberration",
         "fft_mtf",
         ("fft_mtf", {"logy": True}),
         "huygens_mtf",
