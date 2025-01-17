@@ -742,10 +742,10 @@ class StructuredZRDRayData:
 
         if num is None or int(num) >= self.num_rays:
             for ray in self:
-                ray.plot(fig=fig, header=False, show=False, cmap=cmap, add_logo=False)
+                ray.plot(fig=fig, header=False, show=False, cmap=cmap)
         else:
             for idx in np.random.randint(self.num_rays, size=int(num)):
-                self[idx].plot(fig=fig, header=False, show=False, cmap=cmap, add_logo=False)
+                self[idx].plot(fig=fig, header=False, show=False, cmap=cmap)
 
         return fig, ax
 

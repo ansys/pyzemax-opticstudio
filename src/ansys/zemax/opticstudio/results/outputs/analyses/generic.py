@@ -128,7 +128,6 @@ class MultiSeriesOutput(AnalysisOutput):
                 title=title,
                 show=False,
                 append_label=self.name,
-                add_logo=False,
                 **kwargs,
             )
 
@@ -199,7 +198,7 @@ class MultiGridOutput(AnalysisOutput):
 
             ax = axes[divmod(idx, cols)]
             fig.sca(ax)
-            grid.plot(fig=fig, title=title, show=False, add_logo=False, **kwargs)
+            grid.plot(fig=fig, title=title, show=False, **kwargs)
 
         for idx in range(N, rows * cols):
             axes[divmod(idx, cols)].axis("off")

@@ -35,6 +35,9 @@ def add_logo_to_figure(fig, **kwargs):
 
     assert isinstance(fig, plt.Figure)
 
+    if getattr(fig, "has_pyzemax_logo", False):
+        return
+
     kwargs.setdefault("alpha", 0.8)
     kwargs.setdefault("xo", 2)
     kwargs.setdefault("yo", 2)
@@ -46,7 +49,10 @@ def add_logo_to_figure(fig, **kwargs):
         file = assets_root / "pyzemax_logo_dark.png"
 
     logo = mpimg.imread(file)
-    return fig.figimage(logo, **kwargs)
+    img = fig.figimage(logo, **kwargs)
+
+    fig.has_pyzemax_logo = True
+    return img
 
 
 def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bool = True):
