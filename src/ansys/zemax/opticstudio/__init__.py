@@ -33,6 +33,7 @@ from .enums.fields import FieldNormType, FieldType
 from .enums.files import ZRDFormatType
 from .enums.nscobjects import NscObjectType
 from .enums.surfaces import SurfaceType
+from .enums.tools import ToolType
 from .enums.tracing import RayStatus
 from .env import auto_configure, configure, temp_log_level
 from .launcher import close_zos, get_zos, launch_zos, link_zos, where_zos_versions
