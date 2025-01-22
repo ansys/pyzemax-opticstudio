@@ -1,7 +1,10 @@
 """Helper functions for dealing with conversions to / from COM API types and objects."""
 
 from functools import reduce, wraps
+import importlib
 from typing import Any
+
+import numpy as np
 
 from ..enums.analyses import AnalysisType
 
@@ -154,3 +157,50 @@ def raise_if_owner_destroyed(owner_type_name: str, self_type_name: str):
         return wrapper
 
     return decorator
+
+
+def make_dotnet_list(*args, dtype: type = None):
+    """Construct a ``System.Collections.Generic.List`` from the given arguments.
+
+    Parameters
+    ----------
+    args : tuple
+        A sequence of arguments to construct the List from. All arguments must
+        be convertible to `dtype` (see below) for this function to work.
+
+    dtype : type
+        The inner type of the elements in the created container. All items in
+        `args` will be converted to this type before being added to the container.
+
+        Default: None, such that the type of the first item in `args` is used.
+
+    Returns
+    -------
+    net_list : System.Collections.Generic.List
+        A .NET List object containing the data from `args`.
+    """
+    System = importlib.import_module("System")
+
+    if dtype is None:
+        if not args:
+            raise ValueError("No arguments given, and no dtype specified - cannot create List!")
+        dtype = type(args[0])
+
+    dtype = {
+        float: System.Double,
+        np.float64: System.Double,
+        np.float32: System.Single,
+        int: System.Int64,
+        np.int64: System.Int64,
+        np.int32: System.Int32,
+        np.uint64: System.UInt64,
+        np.uint32: System.UInt32,
+        str: System.String,
+    }.get(dtype) or dtype
+
+    net_list = System.Collections.Generic.List[dtype]()
+    for item in args:
+        if type(item) != dtype:  # explicit conversion for non-identical types
+            item = dtype(item)
+        net_list.Add(item)
+    return net_list
