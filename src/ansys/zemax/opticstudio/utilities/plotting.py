@@ -10,6 +10,7 @@ import numpy as np
 
 from .. import Quantity
 from ..env import is_jupyter
+from .misc import is_path_like
 
 logger = logging.getLogger(__name__)
 
@@ -307,7 +308,7 @@ def load_style_sheet(style: str | dict[str] | Path):
                 break
 
     plt.style.use(style)
-    logger.info("Using matplotlib style: '%s'", style)
+    logger.info("Using matplotlib style: '%s'", Path(style).name if is_path_like(style) else style)
 
 
 def make_scaled_colorbar(

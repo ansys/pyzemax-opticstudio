@@ -190,7 +190,7 @@ def make_dotnet_list(*args, dtype: type = None):
         float: System.Double,
         np.float64: System.Double,
         np.float32: System.Single,
-        int: System.Int64,
+        int: System.Int32,
         np.int64: System.Int64,
         np.int32: System.Int32,
         np.uint64: System.UInt64,

@@ -107,9 +107,17 @@ class Tool(Task):
                 )
 
             if not success:
-                # TODO (sjr) Add error message, need to see where to grab this from
                 raise RuntimeError(
-                    f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed"
+                    f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed "
+                    f"with message: {self.TheTool.ErrorMessage}"
+                )
+
+            if status := self.TheTool.Status:
+                logger.warning(
+                    "%s tool execution, on system '%s', resulted in the message:\n\t%s",
+                    self.name,
+                    opsys_name,
+                    status,
                 )
 
         return BaseExecMetadata(
