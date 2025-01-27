@@ -115,13 +115,28 @@ def getsettingnames(COM_settings, unreadable=None):
     names : tuple[str]
         The names of all the settings associated with the COM settings object.
     """
+    notsettings = (  # these are generic Tool properties not to be interpreted as settings
+        "CanCancel",
+        "ErrorMessage",
+        "IsAsynchronous",
+        "IsFiniteDuration",
+        "IsRunning",
+        "IsValid",
+        "Progress",
+        "Status",
+        "Succeeded",
+    )
+
     if not unreadable:
         unreadable = ()
 
     return tuple(
         m
         for m in dir(COM_settings)
-        if m not in unreadable and m[0].isupper() and not callable(getattr(COM_settings, m))
+        if m not in unreadable
+        and m not in notsettings
+        and m[0].isupper()
+        and not callable(getattr(COM_settings, m))
     )
 
 
