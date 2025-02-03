@@ -11,10 +11,10 @@ import warnings
 import weakref
 
 from ._setting_info import _SettingInfo
+from .component import Component
 from .opsys import OpticalSystem
 from .results import Output
 from .results.solution import OutputSolution
-from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
 from .utilities import com
@@ -218,7 +218,7 @@ class SettingsView(PrintableBase):
                             SurfaceSettings.SetSurfaceNumber(opsys.object_surface.number)
                         else:
                             SurfaceSettings.SetSurfaceNumber(opsys[value].number)
-                    elif isinstance(value, Surface):
+                    elif isinstance(value, Component):
                         if get_owning_opsys(value) is not opsys:
                             raise ValueError(
                                 f"Surface {value} is associated with a different optical "
@@ -229,7 +229,10 @@ class SettingsView(PrintableBase):
                         SurfaceSettings.SetSurfaceNumber(int(value))
                 case "Detector":
                     # TODO (sjr) Make block like above once Detector class implemented
-                    Settings.Detector.SetDetectorNumber(int(value))
+                    if hasattr(value, "GetDetectorNumber"):  # this is a temporary workaround
+                        Settings.Detector.SetDetectorNumber(value.GetDetectorNumber())
+                    else:
+                        Settings.Detector.SetDetectorNumber(int(value))
                 case "Field":
                     FieldSettings = Settings.Field
                     if isinstance(value, str):
