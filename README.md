@@ -11,7 +11,8 @@ A prototype Python package wrapping the existing (.NET based) ZOS-API.
 
 ### Quick install
 
-If you're not interested in the installation process details, then you can simply run:
+If you're not interested in the installation process details, then (after cloning the
+repository) you can simply run:
 
 ```bash
 .\quick_install.bat
@@ -22,6 +23,9 @@ should be exactly the same as following the below steps. If you run into issues 
 script, try repeating it with a command prompt launched as Administrator. If that still
 does not work, then report an issue here and try following the manual steps below in the
 meantime.
+
+Once the installation is complete, go to Step 5 of the list below to verify that the package
+install is working correctly.
 
 ### Steps
 
@@ -85,7 +89,7 @@ meantime.
     enter a Python environment and try:
 
     ```python
-    import ansys.zemax.opticstudio as zmx
+    import ansys.zemax.opticstudio
     ```
 
     If this succeeds, then you should be ready to start using PyZemax!
@@ -135,7 +139,7 @@ To launch ZOS in Standalone Application mode:
 
 ```python
 zos = zmx.launch_zos() # Use default (latest stable release) version for OpticStudio
-zos = zmx.launch_zos(version="24R2.02") # Or specify an OpticStudio version to use
+zos = zmx.launch_zos(version="25R1.01") # Or specify an OpticStudio version to use
 
 # We can close the application with
 zos.close()
@@ -156,7 +160,7 @@ Interactive Application mode) via the `zmx.link_zos` function:
 
 ```python
 zos = zmx.link_zos()
-zos = zmx.link_zos(version="25R1") # Again, can specify a version override if needed
+zos = zmx.link_zos(version="24R2") # Again, can specify a version override if needed
 
 # And, as before, close the API connection (but not the application itself this time) with
 zos.close()
@@ -443,6 +447,19 @@ with zos.analyses.open(zmx.AnalysisType.RelativeIllumination) as rel_im_an:
     out_x = rel_im_an.run(ScanType="Plus_X")
     out_y = rel_im_an.run(ScanType="Plus_Y")
 ```
+
+### Aside: one-liner script to run and plot analysis results!
+
+If you have a very basic workflow in which you simply want to execute an analysis on a lens file and plot the
+results, then you can achieve this with one line of code (excluding the package import):
+
+```python
+zmx.launch_zos(load="lens_file.zmx").analyses.seq.run_fft_mtf().plot()
+
+# or, equivalently:
+zmx.launch_zos(load="lens_file.zmx").primary_system.analyses.run_fft_mtf().plot()
+```
+
 </details>
 
 <details>
@@ -506,7 +523,7 @@ rays = out.read_all_rays()
 # of all rays...
 segments = rays.data
 
-# ... which then lets us use, e.g., conditional indexing. For example, we could
+# ... which then lets us use, e.g., boolean masking. For example, we could
 # retrieve all the segments which hit a detector object via:
 segments_at_detector = segments[segments.hit_obj == detector.number]
 

@@ -22,9 +22,12 @@ def zos_version(request):
     if not version:  # default to latest stable version
         version = tuple(zmx.where_zos_versions(only="stable").keys())[0]
     else:
-        installed = zmx.where_zos_versions()
-        if not zmx.utilities.misc.is_path_like(version) and version not in installed:
-            pytest.exit(reason=f"Specified --zos_version={version} is invalid / not installed.")
+        if not zmx.utilities.misc.is_path_like(version):
+            version = zmx.versioning.AZOSVersion(version)
+            if version not in zmx.where_zos_versions():
+                pytest.exit(
+                    reason=f"Specified --zos_version={version.info} is invalid / not installed."
+                )
 
     return version
 

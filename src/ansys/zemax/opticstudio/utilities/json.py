@@ -11,6 +11,7 @@ import warnings
 import numpy as np
 
 from .. import Quantity, Unit, __version__
+from ..versioning import AZOSVersion
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,8 @@ class CustomEncoder(json.JSONEncoder):
             return {"units": str(obj)}
         if isinstance(obj, np.ndarray):
             return array_to_dict(obj)
+        if isinstance(obj, AZOSVersion):
+            return str(obj)
         if isinstance(obj, Path):
             return str(obj.as_posix())
         if hasattr(obj, "number"):

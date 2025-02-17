@@ -14,6 +14,7 @@ from ...utilities.json import dump_with_metadata as _json_dump
 from ...utilities.json import load as _json_load
 from ...utilities.misc import PrintableBase, is_iterable
 from ...utilities.strings import indent, quoted
+from ...versioning import AZOSVersion
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,7 @@ logger = logging.getLogger(__name__)
 class BaseExecMetadata(BaseFrozenData):
     """Base class for task execution meta-data."""
 
-    zos_version: str
+    zos_version: AZOSVersion
     zos_license: str
     lens_file: Path
     system_descr: str
@@ -38,6 +39,7 @@ class BaseExecMetadata(BaseFrozenData):
 
     _value_formatter = {
         **BaseFrozenData._value_formatter,
+        "zos_version": lambda v: str(v.info),
         "zos_license": lambda v: v.replace("Edition", " Edition"),
         "lens_file": quoted,
         "system_descr": quoted,
@@ -118,6 +120,8 @@ class Output(PrintableBase):
         # the correct types from generic deserialization routines.
         if not isinstance(self.metadata.lens_file, Path):
             object.__setattr__(self.metadata, "lens_file", Path(self.metadata.lens_file))
+        if not isinstance(self.metadata.zos_version, AZOSVersion):
+            object.__setattr__(self.metadata, "zos_version", AZOSVersion(self.metadata.zos_version))
 
     @property
     def metadata(self) -> BaseExecMetadata:
@@ -134,7 +138,7 @@ class Output(PrintableBase):
         """Super title of the analysis output, used for Figure suptitle in automated plots."""
         meta = self.metadata
         return (
-            f"Ansys Zemax OpticStudio {meta.zos_license.replace('Edition', '')} {meta.zos_version}"
+            f"Ansys Zemax OpticStudio {meta.zos_license.replace('Edition', '')} {meta.zos_version.info}"
             f"\n{meta.lens_file.name}"
         )
 

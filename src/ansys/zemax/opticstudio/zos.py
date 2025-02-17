@@ -14,6 +14,7 @@ from .utilities.com import raise_if_disconnected
 from .utilities.data import BaseFrozenData, derived_frozen_dataclass
 from .utilities.misc import PrintableBase, timed_op
 from .utilities.strings import indent, quoted
+from .versioning import AZOSVersion
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,7 @@ logger = logging.getLogger(__name__)
 class ZOSApplicationMetadata(BaseFrozenData):
     """Meta-data associated with an OpticStudio application instance."""
 
-    zos_version: tuple[int, int, int]
+    zos_version: AZOSVersion
     zos_license: LicenseType
     is_subscription: bool
     expiration_date: date
@@ -40,7 +41,7 @@ class ZOSApplicationMetadata(BaseFrozenData):
 
     _value_formatter = {
         **BaseFrozenData._value_formatter,
-        "zos_version": lambda v: f"{v[0]}R{v[1]}.{v[2]:0>2d}",
+        "zos_version": lambda v: str(v.info),
         "zos_license": lambda v: v.name.replace("Edition", " Edition"),
         "is_subscription": lambda v: v,
         "program_dir": quoted,
@@ -55,7 +56,7 @@ class ZOS(PrintableBase):
     instantiation of classes of this type should never be required nor desired.
     """
 
-    def __init__(self, instance_id=None):
+    def __init__(self, version: AZOSVersion | date, instance_id=None):
         """Construct the ZOS instance."""
         from . import _SESSION
 
@@ -89,11 +90,15 @@ class ZOS(PrintableBase):
             raise RuntimeError(f"License '{self.license_type.name}' is not valid for ZOS-API use!")
 
         App = self.TheApplication
-        vmajor = App.ZOSMajorVersion
-        vminor = App.ZOSMinorVersion
-        vpatch = App.ZOSSPVersion
+        version_str = f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
+        if isinstance(version, date):
+            version_str += f"ALPHA {version}"
+        else:
+            if version.is_prerelease:
+                version_str += f"{version.pre_spec} {version.pre_build_date}"
+
         self.__meta = ZOSApplicationMetadata(
-            zos_version=(vmajor, vminor, vpatch),
+            zos_version=AZOSVersion(version_str),
             zos_license=self.license_type,
             is_subscription=self.is_subscription_license,
             expiration_date=date(App.ExpirationYear, App.ExpirationMonth, App.ExpirationDay),
@@ -183,9 +188,9 @@ class ZOS(PrintableBase):
         return ToolsInterface
 
     @property
-    def version(self) -> str:
+    def version(self) -> AZOSVersion:
         """The version of the Ansys Zemax OpticStudio instance."""
-        return self.metadata.format_value("zos_version")
+        return self.metadata.zos_version
 
     @property
     @raise_if_disconnected
@@ -503,7 +508,7 @@ class ZOS(PrintableBase):
         opsys : :class:`.NscSystem`
             The newly constructed non-sequential mode optical system.
         """
-        return self.make_new_system("nsq", name)
+        return self.make_new_system("nsc", name)
 
     def remove_system(self, key: str | int):
         """Remove an optical system by name or index.

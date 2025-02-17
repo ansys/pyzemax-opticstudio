@@ -3,10 +3,10 @@
 from functools import wraps
 import importlib
 import logging
-import re
 
 from ..enums.conn import LicenseType
 from ..utilities.strings import quoted
+from ..versioning import AZOSVersion
 
 logger = logging.getLogger(__name__)
 
@@ -60,13 +60,7 @@ def requires_zos_version(version: str, feature_name: str = None):
     version : str
         Required OpticStudio version, formatted as "<YY>R<M>.<nm>".
     """
-    pattern = re.compile(r"(\d+)R(\d+)\.(\d{2})")
-    if reqs_m := pattern.match(version):
-        reqs_major = int(reqs_m.group(1))
-        reqs_minor = int(reqs_m.group(2))
-        reqs_patch = int(reqs_m.group(3))
-    else:
-        raise ValueError(f"Badly formatted version string: '{version}'")
+    req_version = AZOSVersion(version)
 
     def decorator(function):
         @wraps(function)
@@ -74,13 +68,8 @@ def requires_zos_version(version: str, feature_name: str = None):
             from ..launcher import get_zos
 
             actual_ver = get_zos().version
-            if m := pattern.match(actual_ver):
-                major = int(m.group(1))
-                minor = int(m.group(2))
-                patch = int(m.group(3))
-
-                if major >= reqs_major and minor >= reqs_minor and patch >= reqs_patch:
-                    return function(self, *args, **kwargs)
+            if actual_ver >= req_version:
+                return function(self, *args, **kwargs)
 
             msg = "To use "
             if feature_name:
@@ -88,8 +77,8 @@ def requires_zos_version(version: str, feature_name: str = None):
             else:
                 msg += "the method " + quoted(function.__name__)
             msg += (
-                f", a minimum Ansys Zemax OpticStudio version of '{version}' is required. "
-                f"The version of the current application instance is '{actual_ver}'."
+                f", a minimum Ansys Zemax OpticStudio version of '{str(req_version.info)}' is "
+                f"required. The version of the current application instance is '{str(actual_ver.info)}'."
             )
 
             logger.error(msg)

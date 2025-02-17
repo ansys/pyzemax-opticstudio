@@ -367,7 +367,7 @@ def default_header_text(opsys=None) -> str:
         license = license.name.replace("Edition", "")
         txt += " " + license
     if version:
-        txt += " " + version
+        txt += " " + str(version.info)
     if lens_file:
         txt += "\n" + lens_file.name
 

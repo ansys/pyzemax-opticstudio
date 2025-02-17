@@ -14,7 +14,7 @@ from .utils import assert_entries_in_data_str, assert_max_log_level
 ##       checking the functionality of launching and closing ZOS.
 
 
-def _check_default_connected(zos: ZOS, expect_version: str):
+def _check_default_connected(zos: ZOS, expect_version: zmx.versioning.AZOSVersion | Path | str):
     """Sanity checks on a just-launched ZOS instance."""
     assert zos is not None
     assert zos.ZOSAPI is not None
@@ -23,7 +23,7 @@ def _check_default_connected(zos: ZOS, expect_version: str):
     assert zos.connection_type == zmx.ZOSConnectionType.Standalone
 
     if not zmx.utilities.misc.is_path_like(expect_version):
-        assert zos.version in expect_version.replace(" ", "")
+        assert zos.version == expect_version
 
     assert len(zos.optical_systems) == 1
     assert zos.get_system("primary") is zos.primary_system
@@ -84,13 +84,18 @@ def test_launch_with_auto_close(zos_version, caplog):
 
 
 def test_launch_stable_version(zos_version, caplog):
-    latest_stable = tuple(zmx.where_zos_versions(only="stable").keys())[0]
-    if zos_version != latest_stable:
+    stable_ver, stable_path = tuple(zmx.where_zos_versions(only="stable").items())[0]
+    if zmx.utilities.misc.is_path_like(zos_version):
+        ver_comp = lambda: zos_version == stable_path
+    else:
+        ver_comp = lambda: zos_version == stable_ver
+
+    if not ver_comp():
         pytest.skip(
             reason=(
                 "Skipping execution of 'test_launch_stable_version' as the AZOS "
                 f"version ({zos_version}) being used for this test run is not "
-                f"the same as the latest 'stable' version ({latest_stable}); and "
+                f"the same as the latest 'stable' version ({stable_ver}); and "
                 "different versions cannot be tested during the same Python run-time."
             )
         )
@@ -104,13 +109,18 @@ def test_launch_stable_version(zos_version, caplog):
 
 
 def test_launch_latest_version(zos_version, caplog):
-    latest = tuple(zmx.where_zos_versions().keys())[0]
-    if zos_version != latest:
+    latest_ver, latest_path = tuple(zmx.where_zos_versions().items())[0]
+    if zmx.utilities.misc.is_path_like(zos_version):
+        ver_comp = lambda: zos_version == latest_path
+    else:
+        ver_comp = lambda: zos_version == latest_ver
+
+    if not ver_comp():
         pytest.skip(
             reason=(
                 "Skipping execution of 'test_launch_latest_version' as the AZOS "
                 f"version ({zos_version}) being used for this test run is not "
-                f"the same as the 'latest' version ({latest}); and different versions"
+                f"the same as the 'latest' version ({latest_ver}); and different versions"
                 "cannot be tested during the same Python run-time."
             )
         )
@@ -215,7 +225,7 @@ def test_close_twice_warns(zos_version):
 
 
 def test_launch_invalid_version_arg_raises():
-    with pytest.raises(ValueError, match="Invalid version"):
+    with pytest.raises(ValueError, match="Invalid formatting for.*version"):
         zmx.launch_zos(version="badly formed")
 
 
@@ -226,7 +236,7 @@ def test_launch_nonexistent_path_raises():
 
 @pytest.mark.parametrize("version", ("97R1", "2004R2.01", "1965R1.00 BETA 1965-08-30"))
 def test_launch_not_installed_version_raises(version):
-    assert version not in zmx.where_zos_versions()
+    assert zmx.versioning.AZOSVersion(version) not in zmx.where_zos_versions()
     with pytest.raises(ValueError, match=f"Could not locate.*{version}"):
         zmx.launch_zos(version=version)
 

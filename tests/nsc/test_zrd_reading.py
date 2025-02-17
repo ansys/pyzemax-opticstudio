@@ -62,7 +62,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all(
     assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
     assert out.metadata.zrd_format == zrd_format
 
-    if zmx.get_zos().metadata.zos_version[0] < 24:
+    if zmx.get_zos().metadata.zos_version.epoch < 24:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             out.read_all_rays()
     else:
@@ -96,7 +96,7 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
     assert out.metadata.zrd_file == opsys.filepath.with_name(name).with_suffix(".ZRD")
     assert out.metadata.zrd_format == zrd_format
 
-    if zmx.get_zos().metadata.zos_version[0] < 24:
+    if zmx.get_zos().metadata.zos_version.epoch < 24:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             out.read_all_rays()
     else:
@@ -138,7 +138,7 @@ def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
 
     blocks = 5
     rays_per_block = int(expect_num / blocks)
-    if zmx.get_zos().metadata.zos_version[0] < 24:
+    if zmx.get_zos().metadata.zos_version.epoch < 24:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             with out.open_zrd() as zrd_handler:
                 pass
@@ -182,7 +182,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
     assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
     assert out.metadata.zrd_format == zrd_format
 
-    if zmx.get_zos().metadata.zos_version[0] < 24:
+    if zmx.get_zos().metadata.zos_version.epoch < 24:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             out.read_all_rays()
     else:
@@ -227,7 +227,7 @@ def test_run_nsc_trace_generate_default_zrd_no_rays(
     opsys = nsc_data_sys
     source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
 
-    ver_maj = zmx.get_zos().metadata.zos_version[0]
+    ver_maj = zmx.get_zos().metadata.zos_version.epoch
 
     initial_rays = source.num_analysis_rays.value
     with source.num_analysis_rays.temp_value(0):
@@ -258,7 +258,7 @@ def test_run_nsc_trace_generate_default_zrd_no_sources(
 ):
     opsys = nsc_data_sys
 
-    ver_maj = zmx.get_zos().metadata.zos_version[0]
+    ver_maj = zmx.get_zos().metadata.zos_version.epoch
 
     with opsys.make_copy() as opsys_copy:
         source = opsys_copy.find(lambda obj: obj.is_source)

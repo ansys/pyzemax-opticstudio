@@ -1,10 +1,13 @@
 """Logic relating to the creation of a connection to the ZOS-API."""
 
+import datetime
 import importlib
 import logging
+import os
 from pathlib import Path
 import platform
 import time
+from typing import Literal
 import warnings
 
 import clr
@@ -13,7 +16,9 @@ from . import Quantity, __version__
 from .enums.conn import ZOSConnectionType
 from .utilities.com import raise_if_disconnected
 from .utilities.data import BaseFrozenData, derived_frozen_dataclass
+from .utilities.misc import is_path_like
 from .utilities.strings import indent, quoted
+from .versioning import AZOSVersion
 from .zos import ZOS
 
 # NOTE (sjr) This file must not eagerly import any modules which themselves
@@ -147,14 +152,20 @@ class _ZOSSession:
         interfaces_ref = Reflection.Assembly.LoadFile(str(interfaces_path))
         self.__defined_types = tuple(interfaces_ref.DefinedTypes)
 
-    def open(self, dll_path: Path, is_standalone: bool, instance_id: int = None) -> ZOS:
+    def open(
+        self,
+        version: str | Path | AZOSVersion,
+        is_standalone: bool,
+        instance_id: int = None,
+    ) -> ZOS:
         """Open a connection to the ZOS-API."""
+        version, dll_path = self.determine_dll_path(version)
+
         try:
             self.__attempting_connection = True
             start = time.time()
             logger.info("Opening connection to ZOS-API.")
 
-            dll_path = Path(dll_path).resolve()
             if self.__dll_path is not None and dll_path != self.__dll_path:
                 raise RuntimeError(
                     "Cannot launch a new session using a different version of AZOS to the one "
@@ -188,7 +199,7 @@ class _ZOSSession:
             self.__load_defined_types(zosapi_interfaces_path)
 
             # Make the ZOS instance
-            self.__zos = ZOS(instance_id=instance_id)
+            self.__zos = ZOS(version, instance_id=instance_id)
         finally:
             self.__attempting_connection = False
 
@@ -214,3 +225,98 @@ class _ZOSSession:
             if not self.__is_being_deleted:
                 logger.info("Successfully closed connection to ZOS-API.")
         self.__conn_type = ZOSConnectionType.NotConnected
+
+    @classmethod
+    def determine_dll_path(
+        cls, version: str | Path | AZOSVersion
+    ) -> tuple[AZOSVersion | datetime.date, Path]:
+        if is_path_like(version):
+            dll_path = Path(version).expanduser().resolve()
+            if not dll_path.exists():
+                raise ValueError(f"The specified version path '{dll_path}' does not exist!")
+            if not dll_path.is_dir():
+                raise ValueError(f"The specified version path '{dll_path}' is not a directory!")
+
+            try:
+                # Attempt to parse the version from the final path component
+                version = AZOSVersion(dll_path.name)
+            except:
+                # otherwise just determine the modified date of the ZOSAPI.dll file
+                # in the directory, this will then be used later on in ZOS.__init__
+                # to construct an AZOSVersion object using the app version info
+                zosapi_dll = dll_path / "ZOSAPI.dll"
+                if zosapi_dll.is_file():
+                    version = datetime.datetime.fromtimestamp(zosapi_dll.stat().st_mtime).date()
+        else:
+            versions = cls.where_zos_versions()
+            if not versions:
+                raise RuntimeError(
+                    "There are no versions in the Program Files directory. Try specifying a "
+                    "manual path as the version argument if you have OpticStudio version(s) "
+                    "installed in a non-standard location."
+                )
+            logger.debug(
+                "Detected versions: %s; installed in '%s'",
+                ", ".join((str(v.info) for v in versions)),
+                Path(os.environ.get("ProgramFiles")),
+            )
+
+            match version:
+                case "stable":
+                    match = next(((v, p) for v, p in versions.items() if v.is_stable), None)
+                    if not match:
+                        raise ValueError(
+                            "No 'stable' versions are installed; only pre-releases! The following "
+                            "installed versions were detected: "
+                            + ", ".join((str(v.info) for v in versions))
+                        )
+                    version, dll_path = match
+                case "latest":
+                    version, dll_path = next(p for p in versions.items())
+                case _:
+                    if not isinstance(version, AZOSVersion):
+                        version = AZOSVersion(version)
+
+                    dll_path = versions.get(version)
+                    if not dll_path:
+                        raise ValueError(
+                            f"Could not locate {version}. The following installed versions "
+                            "were detected: " + ", ".join((str(v.info) for v in versions))
+                        )
+
+            logger.debug(
+                "Determined DLL path '%s' for requested version: '%s'",
+                dll_path,
+                version,
+            )
+
+        return version, Path(dll_path).resolve()
+
+    @staticmethod
+    def where_zos_versions(
+        only: Literal["stable", "pre-release"] = None
+    ) -> dict[AZOSVersion, Path]:
+        program_files = os.environ.get("ProgramFiles")
+        if not program_files:
+            raise RuntimeError("Could not locate Program Files directory!")
+
+        versions = {
+            ver: path
+            for ver, path in sorted(
+                (
+                    (AZOSVersion(sd.name), sd)
+                    for sd in Path(program_files).iterdir()
+                    if sd.is_dir() and sd.name.casefold().startswith("ansys zemax opticstudio")
+                ),
+                # sort versions in descending order
+                key=lambda x: x[0],
+                reverse=True,
+            )
+        }
+        match only:
+            case "stable":
+                return {v: p for v, p in versions.items() if v.is_stable}
+            case "pre-release":
+                return {v: p for v, p in versions.items() if v.is_prerelease}
+
+        return versions
