@@ -22,6 +22,7 @@ class Tool(Task):
 
     def __init__(self, tool_type: ToolType, opsys=None):
         """Construct the tool."""
+        tool_type.verify_version()
         super().__init__(opsys=opsys)
 
         self.__tool_type = tool_type

@@ -1,9 +1,11 @@
 """Enums for analysis types."""
 
-from enum import Enum, auto
+from enum import auto
+
+from .base import VersionedEnum
 
 
-class AnalysisType(Enum):
+class AnalysisType(VersionedEnum):
     """The type of an analysis.
 
     The names and values of all instances of this enum match those of the corresponding

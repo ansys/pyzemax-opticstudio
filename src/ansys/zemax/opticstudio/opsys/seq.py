@@ -343,6 +343,7 @@ class SeqSystem(OpticalSystem):
                 surf_type = getattr(SurfaceType, surf_type)
         else:
             surf_type = data.surf_type if data else SurfaceType.Standard
+        surf_type.verify_version()
 
         LDERow = self.LDE.AddSurface()
         if LDERow is None:
@@ -533,6 +534,7 @@ class SeqSystem(OpticalSystem):
                 surf_type = getattr(SurfaceType, surf_type)
         else:
             surf_type = data.surf_type if data else SurfaceType.Standard
+        surf_type.verify_version()
 
         LDERow = self.LDE.InsertNewSurfaceAt(index)
         if LDERow is None:

@@ -1,9 +1,11 @@
 """Enums for non-sequential objects."""
 
-from enum import Enum, auto
+from enum import auto
+
+from .base import VersionedEnum
 
 
-class NscObjectType(Enum):
+class NscObjectType(VersionedEnum):
     """Available non-sequential object types."""
 
     AnnularAsphericLens = 0
@@ -127,3 +129,9 @@ class NscObjectType(Enum):
     CompoundLens = auto()
     QTypeAsphereSurface = auto()
     OffAxisMirror = auto()
+    StopAnnulus = auto()
+
+    @staticmethod
+    def get_version_constraints() -> dict[str, str]:
+        """Retrieve a map of enum member names to their minimum required AZOS versions."""
+        return {"OffAxisMirror": "24R2", "StopAnnulus": "25R2"}

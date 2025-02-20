@@ -1,9 +1,11 @@
 """Enums for sequential surfaces."""
 
-from enum import Enum, auto
+from enum import auto
+
+from .base import VersionedEnum
 
 
-class SurfaceType(Enum):
+class SurfaceType(VersionedEnum):
     """Available sequential surface types."""
 
     ABCD = 0

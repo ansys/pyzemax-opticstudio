@@ -1,9 +1,11 @@
 """Enums for tool types."""
 
-from enum import Enum, auto
+from enum import auto
+
+from .base import VersionedEnum
 
 
-class ToolType(Enum):
+class ToolType(VersionedEnum):
     """The type of an tool."""
 
     # TODO (sjr) Add literals for other tools here. Note that these must be named such
@@ -40,3 +42,10 @@ class ToolType(Enum):
     ExportToSpeosWhitebox = auto()
     RayDatabaseReader = auto()
     SequenceSelector = auto()
+
+    @staticmethod
+    def get_version_constraints() -> dict[str, str]:
+        """Retrieve a map of enum member names to their minimum required AZOS versions."""
+        return {
+            "SequenceSelector": "25R2",
+        }

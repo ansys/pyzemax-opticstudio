@@ -171,6 +171,7 @@ class NscSystem(OpticalSystem):
                 obj_type = getattr(NscObjectType, obj_type)
         else:
             obj_type = data.obj_type if data else NscObjectType.NullObject
+        obj_type.verify_version()
 
         NCERow = self.NCE.AddObject()
         if NCERow is None:
@@ -320,6 +321,7 @@ class NscSystem(OpticalSystem):
                 obj_type = getattr(NscObjectType, obj_type)
         else:
             obj_type = data.obj_type if data else NscObjectType.NullObject
+        obj_type.verify_version()
 
         NCERow = self.NCE.InsertNewObjectAt(index)
         if NCERow is None:

@@ -28,14 +28,13 @@ class Analysis(Task):
 
     def __init__(self, analysis_type: AnalysisType, opsys=None):
         """Construct the analysis."""
-        from .. import _SESSION
-
+        analysis_type.verify_version()
         super().__init__(opsys=opsys)
 
         self.__analysis_type = analysis_type
         # Get the AnalysisIDM enum corresponding to analysis_type...
-        COM_idm = _SESSION.ZOSAPI.Analysis.AnalysisIDM(self.analysis_type.value)
-        self.__TheAnalysis = self.opsys.TheSystem.Analyses.New_Analysis_SettingsFirst(COM_idm)
+        TheIDM = com.get_zosapi_symbol("Analysis.AnalysisIDM")(self.analysis_type.value)
+        self.__TheAnalysis = self.opsys.TheSystem.Analyses.New_Analysis_SettingsFirst(TheIDM)
 
         Settings = self.TheAnalysis.GetSettings()
         try:  # ... and also the COM interface type (if one exists)

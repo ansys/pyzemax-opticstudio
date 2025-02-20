@@ -62,7 +62,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all(
     assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
     assert out.metadata.zrd_format == zrd_format
 
-    if zmx.get_zos().metadata.zos_version.epoch < 24:
+    if zmx.get_zos().version.epoch < 2024:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             out.read_all_rays()
     else:
@@ -96,7 +96,7 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
     assert out.metadata.zrd_file == opsys.filepath.with_name(name).with_suffix(".ZRD")
     assert out.metadata.zrd_format == zrd_format
 
-    if zmx.get_zos().metadata.zos_version.epoch < 24:
+    if zmx.get_zos().version.epoch < 2024:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             out.read_all_rays()
     else:
@@ -138,7 +138,7 @@ def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(
 
     blocks = 5
     rays_per_block = int(expect_num / blocks)
-    if zmx.get_zos().metadata.zos_version.epoch < 24:
+    if zmx.get_zos().version.epoch < 2024:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             with out.open_zrd() as zrd_handler:
                 pass
@@ -182,7 +182,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
     assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
     assert out.metadata.zrd_format == zrd_format
 
-    if zmx.get_zos().metadata.zos_version.epoch < 24:
+    if zmx.get_zos().version.epoch < 2024:
         with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
             out.read_all_rays()
     else:
@@ -227,13 +227,13 @@ def test_run_nsc_trace_generate_default_zrd_no_rays(
     opsys = nsc_data_sys
     source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
 
-    ver_maj = zmx.get_zos().metadata.zos_version.epoch
+    ver_maj = zmx.get_zos().version.epoch
 
     initial_rays = source.num_analysis_rays.value
     with source.num_analysis_rays.temp_value(0):
         assert source.num_analysis_rays.value == 0
 
-        if ver_maj < 24:
+        if ver_maj < 2024:
             with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
                 opsys.tools.run_nsc_ray_trace_zrd(
                     rayfile=zmx.ZRDFileOption(format_type=zrd_format)
@@ -247,7 +247,7 @@ def test_run_nsc_trace_generate_default_zrd_no_rays(
     assert_count_log_level(caplog.records, "ERROR", expect_count=3)
     assert "zero analysis rays" in caplog.text
     assert "ZRD file was not written" in caplog.text
-    if ver_maj >= 24:
+    if ver_maj >= 2024:
         assert "Validation of setting 'zrd_file' failed"
 
     assert source.num_analysis_rays.value == initial_rays
@@ -258,7 +258,7 @@ def test_run_nsc_trace_generate_default_zrd_no_sources(
 ):
     opsys = nsc_data_sys
 
-    ver_maj = zmx.get_zos().metadata.zos_version.epoch
+    ver_maj = zmx.get_zos().version.epoch
 
     with opsys.make_copy() as opsys_copy:
         source = opsys_copy.find(lambda obj: obj.is_source)
@@ -267,7 +267,7 @@ def test_run_nsc_trace_generate_default_zrd_no_sources(
         assert removed_data is not None
         assert removed_data.obj_type == source_obj_type
 
-        if ver_maj < 24:
+        if ver_maj < 2024:
             with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
                 opsys_copy.tools.run_nsc_ray_trace_zrd().read_all_rays()
         else:
@@ -277,5 +277,5 @@ def test_run_nsc_trace_generate_default_zrd_no_sources(
         assert_count_log_level(caplog.records, "ERROR", expect_count=3)
         assert "No sources defined" in caplog.text
         assert "ZRD file was not written" in caplog.text
-        if ver_maj >= 24:
+        if ver_maj >= 2024:
             assert "Validation of setting 'zrd_file' failed" in caplog.text

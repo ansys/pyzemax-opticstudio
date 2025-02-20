@@ -10,7 +10,7 @@ from ..enums.tools import ToolType
 from ..results.outputs.tools.zrd import ZRDReaderExecMetadata, ZRDResultsReader
 from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict
-from ..utilities.reqs import requires_zos_version
+from ..utilities.reqs import requires_zos_version, unavailable_in_zos_version
 from .tool import Tool
 
 
@@ -34,7 +34,12 @@ class RayDatabaseReaderTool(Tool):
     }
     _unreadable_settings = ("zrd_file",)
 
-    @requires_zos_version("24R1.00", feature_name="RayDatabaseReaderTool")
+    @requires_zos_version("24R1", feature_name="RayDatabaseReaderTool")
+    @unavailable_in_zos_version(
+        "25R1",
+        feature_name="RayDatabaseReaderTool",
+        reason="a critical issue with reading ZRD files via the ZOS-API",
+    )
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.RayDatabaseReader, opsys)

@@ -1,5 +1,7 @@
 """Hooks for modifying test configuration and fixtures shared by all tests."""
 
+from pathlib import Path
+
 import pytest
 
 import ansys.zemax.opticstudio as zmx
@@ -8,7 +10,7 @@ import ansys.zemax.opticstudio as zmx
 def pytest_addoption(parser):
     """Add a zos_version option to enable specification of AZOS version for test-run."""
     parser.addoption(
-        "--zos_version",
+        "--zos-version",
         action="store",
         default=None,
         help="Specify the Ansys Zemax OpticStudio application version to use for testing.",
@@ -17,16 +19,31 @@ def pytest_addoption(parser):
 
 @pytest.fixture(scope="session")
 def zos_version(request):
-    version = request.config.getoption("--zos_version")
+    version = request.config.getoption("--zos-version")
 
     if not version:  # default to latest stable version
         version = tuple(zmx.where_zos_versions(only="stable").keys())[0]
     else:
-        if not zmx.utilities.misc.is_path_like(version):
-            version = zmx.versioning.AZOSVersion(version)
-            if version not in zmx.where_zos_versions():
+        if zmx.utilities.misc.is_path_like(version):
+            version = Path(version).expanduser().resolve()
+            if not version.exists():
+                pytest.exit(reason=f"Specified path --zos-version={version} does not exist!")
+            if not version.is_dir():
+                pytest.exit(reason=f"Specified path --zos-version={version} is not a directory!")
+            if not (version / "ZOSAPI.dll").is_file():
                 pytest.exit(
-                    reason=f"Specified --zos_version={version.info} is invalid / not installed."
+                    reason=f"Specified path --zos-version={version} does not contain a ZOSAPI.dll file!"
+                )
+        else:
+            version = zmx.versioning.AZOSVersion(version)
+            installed = zmx.where_zos_versions()
+            if version not in installed:
+                pytest.exit(
+                    reason=(
+                        f"Specified --zos-version={version.info} is invalid / not installed. "
+                        "The following installed versions were detected: "
+                        + ", ".join((str(v.info) for v in installed))
+                    )
                 )
 
     return version
