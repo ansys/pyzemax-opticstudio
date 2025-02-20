@@ -10,9 +10,9 @@ from .analyses.ops import AnalysesInterface
 from .enums.conn import LicenseType, ZOSConnectionType
 from .opsys import NscSystem, SeqSystem
 from .tools.ops import ToolsInterface
-from .utilities.com import raise_if_disconnected
 from .utilities.data import BaseFrozenData, derived_frozen_dataclass
 from .utilities.misc import PrintableBase, timed_op
+from .utilities.net import raise_if_disconnected
 from .utilities.strings import indent, quoted
 from .versioning import AZOSVersion
 

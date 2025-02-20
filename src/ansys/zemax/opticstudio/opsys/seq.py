@@ -19,8 +19,8 @@ from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
-from ..utilities.com import raise_if_disconnected
 from ..utilities.data import BaseFrozenData
+from ..utilities.net import raise_if_disconnected
 from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
 

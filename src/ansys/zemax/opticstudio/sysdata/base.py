@@ -3,8 +3,8 @@
 import abc
 import weakref
 
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import PrintableBase
+from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from .materials import MaterialCatalogs
 from .units import SystemUnits
 from .wavelength import SystemWavelengths

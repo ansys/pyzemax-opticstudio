@@ -4,7 +4,7 @@ import logging
 import weakref
 
 from .. import Unit, ureg
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)

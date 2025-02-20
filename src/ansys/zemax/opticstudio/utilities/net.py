@@ -1,4 +1,4 @@
-"""Helper functions for dealing with conversions to / from COM API types and objects."""
+"""Helper functions for dealing with conversions to / from Dot Net API types and objects."""
 
 from functools import reduce, wraps
 import importlib
@@ -45,7 +45,7 @@ def get_zosapi_symbol(name: str) -> Any:
 
 
 def getsettingsinterface(analysis_type: AnalysisType) -> Any:
-    """Retrieve the COM Interface class type corresponding to the specified analysis.
+    """Retrieve the ZOS-API interface class type corresponding to the specified analysis.
 
     Parameters
     ----------
@@ -55,7 +55,7 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
     Returns
     -------
     IAS_Object : Any
-        The COM settings interface type for the analysis.
+        The ZOS-API settings interface type for the analysis.
     """
     from .. import _SESSION
 
@@ -72,7 +72,7 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
             name = analysis_type.name
 
     try:
-        COM_typeinfo = next(filter(lambda t: t.Name == f"IAS_{name}", _SESSION.COM_defined_types))
+        NET_TypeInfo = next(filter(lambda t: t.Name == f"IAS_{name}", _SESSION.COM_defined_types))
     except StopIteration:
         raise RuntimeError(
             f"Could not find the settings interface symbol: IAS_{name} "
@@ -80,7 +80,7 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
         )
 
     try:
-        return reduce(getattr, COM_typeinfo.FullName.split("."), _SESSION.zos)
+        return reduce(getattr, NET_TypeInfo.FullName.split("."), _SESSION.zos)
     except AttributeError:  # this should never happen, but check anyway
         raise RuntimeError(
             f"Found settings interface symbol 'IAS_{name}', but could "
@@ -102,18 +102,18 @@ def getsettingstypecodeprefix(analysis_type: AnalysisType) -> str:
     return ""
 
 
-def getsettingnames(COM_settings, unreadable=None):
-    """Get the COM names of the settings associated with the given COM settings object.
+def getsettingnames(TheSettings, unreadable=None) -> tuple[str]:
+    """Get the ZOS-API names of the settings associated with the given ZOS-API settings object.
 
     Parameters
     ----------
-    COM_settings : Any
-        The COM API settings object (deriving from ``ZOSAPI.Analysis.Settings.IAS_``).
+    TheSettings : Any
+        The .NET API settings, or settings-like, object.
 
     Returns
     -------
     names : tuple[str]
-        The names of all the settings associated with the COM settings object.
+        The names of all the settings associated with the settings object.
     """
     notsettings = (  # these are generic Tool properties not to be interpreted as settings
         "CanCancel",
@@ -132,11 +132,11 @@ def getsettingnames(COM_settings, unreadable=None):
 
     return tuple(
         m
-        for m in dir(COM_settings)
+        for m in dir(TheSettings)
         if m not in unreadable
         and m not in notsettings
         and m[0].isupper()
-        and not callable(getattr(COM_settings, m))
+        and not callable(getattr(TheSettings, m))
     )
 
 

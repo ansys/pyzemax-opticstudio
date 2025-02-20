@@ -9,7 +9,7 @@ from ..nsc_objects import NscObject, NscObjectData
 from ..nsc_objects.sources import SourceObject
 from ..nsc_objects.tools import wrap_nsc_object
 from ..sysdata import NscSystemData
-from ..utilities.com import raise_if_disconnected
+from ..utilities.net import raise_if_disconnected
 from .base import OpticalSystem
 
 logger = logging.getLogger(__name__)

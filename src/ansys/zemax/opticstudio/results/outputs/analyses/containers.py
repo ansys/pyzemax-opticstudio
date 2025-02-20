@@ -6,8 +6,8 @@ from typing import Iterable, Literal
 import numpy as np
 
 from ....utilities._type_aliases import DoubleArrayTy
-from ....utilities.com import raise_if_disconnected
 from ....utilities.misc import is_iterable
+from ....utilities.net import raise_if_disconnected
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 
 logger = logging.getLogger(__name__)

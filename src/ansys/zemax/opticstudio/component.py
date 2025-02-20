@@ -10,7 +10,7 @@ import numpy as np
 
 from .editor_row_base import EditorRowBase, EditorRowData
 from .parameter.base import Parameter, _ParameterInfo
-from .utilities.com import get_zosapi_symbol, raise_if_disconnected
+from .utilities.net import get_zosapi_symbol, raise_if_disconnected
 from .utilities.strings import quoted
 
 logger = logging.getLogger(__name__)

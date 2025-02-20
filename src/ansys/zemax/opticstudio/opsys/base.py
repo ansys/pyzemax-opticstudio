@@ -14,8 +14,8 @@ from ..env import _TRACE_LOG_LEVEL
 from ..parameter.base import Parameter
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
-from ..utilities.com import raise_if_disconnected
 from ..utilities.misc import PrintableBase, classproperty, timed_op
+from ..utilities.net import raise_if_disconnected
 from ..utilities.strings import indent, quoted
 
 logger = logging.getLogger(__name__)

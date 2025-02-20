@@ -8,9 +8,9 @@ from typing import ClassVar, Type
 import warnings
 import weakref
 
-from .utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from .utilities.data import BaseFrozenData
 from .utilities.misc import PrintableBase, classproperty
+from .utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from .utilities.refs import get_owning_opsys
 from .utilities.strings import indent, quoted
 

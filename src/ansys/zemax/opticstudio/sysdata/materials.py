@@ -4,8 +4,8 @@ import logging
 import numbers
 import weakref
 
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import get_key
+from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)

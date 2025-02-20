@@ -5,7 +5,7 @@ import weakref
 
 from ...enums.analyses import AnalysisType
 from ...opsys import NscSystem, SeqSystem
-from ...utilities.com import raise_if_owner_destroyed
+from ...utilities.net import raise_if_owner_destroyed
 from ..analysis import Analysis
 
 logger = logging.getLogger(__name__)

@@ -6,7 +6,7 @@ import math
 from .. import Output
 from .... import Unit
 from ....enums.analyses import AnalysisType
-from ....utilities.com import raise_if_disconnected
+from ....utilities.net import raise_if_disconnected
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from .containers import DataGrid, DataSeries
 

@@ -1,3 +1,3 @@
 """Utility classes and functions."""
 
-from . import com, math, misc, plotting, units, zrd
+from . import math, misc, net, plotting, units, zrd

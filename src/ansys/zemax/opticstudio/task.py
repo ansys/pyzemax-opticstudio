@@ -17,7 +17,7 @@ from .results import Output
 from .results.solution import OutputSolution
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
-from .utilities import com
+from .utilities import net
 from .utilities.json import dump as _json_dump
 from .utilities.json import load as _json_load
 from .utilities.misc import PrintableBase
@@ -39,7 +39,7 @@ class SettingsView(PrintableBase):
 
         unreadable = tuple(task._setting_metadata[name].name for name in task._unreadable_settings)
         if self.__has_interface:
-            self.__COMNames = com.getsettingnames(task._TheSettingsInterface, unreadable=unreadable)
+            self.__COMNames = net.getsettingnames(task._TheSettingsInterface, unreadable=unreadable)
         else:
             self.__COMNames = ()
 
@@ -170,7 +170,7 @@ class SettingsView(PrintableBase):
             if not self.__has_interface:
                 com_name = com_name.upper()
                 if an_type := getattr(task, "analysis_type", None):
-                    if prefix := com.getsettingstypecodeprefix(an_type):
+                    if prefix := net.getsettingstypecodeprefix(an_type):
                         if not com_name.startswith(prefix):
                             com_name = f"{prefix}_{com_name}"
 
@@ -345,7 +345,7 @@ class SettingsView(PrintableBase):
         return tuple(self.owner._setting_metadata.keys()) or self.__COMNames
 
     @property
-    @com.raise_if_owner_destroyed("analysis or tool", "settings view")
+    @net.raise_if_owner_destroyed("analysis or tool", "settings view")
     def owner(self):
         """The :class:`.Analysis` or :class:`.Tool` which owns with these settings."""
         return self.__task()
@@ -732,7 +732,7 @@ class Task(abc.ABC):
         pass
 
     @property
-    @com.raise_if_owner_destroyed("system", "analysis or tool")
+    @net.raise_if_owner_destroyed("system", "analysis or tool")
     def opsys(self):
         """The :class:`.OpticalSystem` associated with this task."""
         return self.__opsys()

@@ -10,7 +10,7 @@ from ..enums.tools import ToolType
 from ..results.outputs.base import BaseExecMetadata
 from ..results.outputs.tools import ToolOutput
 from ..task import Task
-from ..utilities import com
+from ..utilities import net
 from ..utilities.misc import timed_op
 from ..utilities.strings import indent
 
@@ -46,7 +46,7 @@ class Tool(Task):
         return self.__tool_type
 
     @property
-    @com.raise_if_disconnected
+    @net.raise_if_disconnected
     def TheTool(self):
         """The underlying ZOS-API tool object.
 

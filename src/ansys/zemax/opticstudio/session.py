@@ -14,9 +14,9 @@ import clr
 
 from . import Quantity, __version__
 from .enums.conn import ZOSConnectionType
-from .utilities.com import raise_if_disconnected
 from .utilities.data import BaseFrozenData, derived_frozen_dataclass
 from .utilities.misc import is_path_like
+from .utilities.net import raise_if_disconnected
 from .utilities.strings import indent, quoted
 from .versioning import AZOSVersion
 from .zos import ZOS

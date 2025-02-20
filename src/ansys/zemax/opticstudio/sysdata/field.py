@@ -12,8 +12,8 @@ from .. import Quantity, Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
 from ..enums.fields import FieldNormType, FieldType
 from ..env import _TRACE_LOG_LEVEL
-from ..utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.misc import PrintableBase, classproperty
+from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import to_quantity
 

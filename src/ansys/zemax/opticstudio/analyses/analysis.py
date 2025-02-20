@@ -6,7 +6,7 @@ from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses import _make_generic_output
 from ..results.outputs.base import BaseExecMetadata
 from ..task import ConfigSettingsView, Task
-from ..utilities import com
+from ..utilities import net
 from ..utilities.misc import timed_op
 from ..utilities.strings import indent
 
@@ -33,12 +33,12 @@ class Analysis(Task):
 
         self.__analysis_type = analysis_type
         # Get the AnalysisIDM enum corresponding to analysis_type...
-        TheIDM = com.get_zosapi_symbol("Analysis.AnalysisIDM")(self.analysis_type.value)
+        TheIDM = net.get_zosapi_symbol("Analysis.AnalysisIDM")(self.analysis_type.value)
         self.__TheAnalysis = self.opsys.TheSystem.Analyses.New_Analysis_SettingsFirst(TheIDM)
 
         Settings = self.TheAnalysis.GetSettings()
         try:  # ... and also the COM interface type (if one exists)
-            SettingsInterface = com.getsettingsinterface(self.analysis_type)
+            SettingsInterface = net.getsettingsinterface(self.analysis_type)
             self.__TheSettings = SettingsInterface(Settings)
             has_interface = True
         except RuntimeError:
@@ -71,7 +71,7 @@ class Analysis(Task):
         return super().settings_view
 
     @property
-    @com.raise_if_disconnected
+    @net.raise_if_disconnected
     def TheAnalysis(self):
         """The underlying ZOS-API analysis object.
 
@@ -80,7 +80,7 @@ class Analysis(Task):
         return self.__TheAnalysis
 
     @property
-    @com.raise_if_disconnected
+    @net.raise_if_disconnected
     def TheSettings(self):
         """The underlying ZOS-API analysis settings object.
 

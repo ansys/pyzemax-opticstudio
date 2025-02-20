@@ -2,7 +2,7 @@
 
 import difflib
 
-from ..utilities.com import raise_if_disconnected
+from ..utilities.net import raise_if_disconnected
 from .base import Parameter
 
 

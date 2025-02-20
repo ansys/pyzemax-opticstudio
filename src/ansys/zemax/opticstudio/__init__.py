@@ -38,3 +38,4 @@ from .enums.tracing import RayStatus
 from .env import auto_configure, configure, temp_log_level
 from .launcher import close_zos, get_zos, launch_zos, link_zos, where_zos_versions
 from .tools.arghelpers import SourceFileOption, ZRDFileOption
+from .utilities.net import get_zosapi_module, get_zosapi_symbol

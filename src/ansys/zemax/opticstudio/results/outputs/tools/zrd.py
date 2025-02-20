@@ -28,9 +28,9 @@ from ....utilities._type_aliases import (
     Int32ArrayTy,
     StructArrayTy,
 )
-from ....utilities.com import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.data import BaseFrozenData, derived_frozen_dataclass
 from ....utilities.misc import is_iterable
+from ....utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.plotting import auto_process_figure, get_fig_ax3d
 from ....utilities.refs import get_owning_opsys
 from ....utilities.strings import quoted

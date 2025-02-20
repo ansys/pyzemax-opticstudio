@@ -5,7 +5,7 @@ import weakref
 
 from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
-from ...utilities.com import raise_if_owner_destroyed
+from ...utilities.net import raise_if_owner_destroyed
 from ..tool import Tool
 
 logger = logging.getLogger(__name__)
