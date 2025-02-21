@@ -9,6 +9,7 @@ from typing import IO
 import warnings
 
 import numpy as np
+from packaging.version import Version
 
 from .. import Quantity, Unit, __version__
 from ..versioning import AZOSVersion
@@ -87,7 +88,7 @@ class CustomEncoder(json.JSONEncoder):
             return {"units": str(obj)}
         if isinstance(obj, np.ndarray):
             return array_to_dict(obj)
-        if isinstance(obj, AZOSVersion):
+        if isinstance(obj, (AZOSVersion, Version)):
             return str(obj)
         if isinstance(obj, Path):
             return str(obj.as_posix())
@@ -156,9 +157,11 @@ def dump(obj, fp: IO[str], **kwargs):
 
 def dump_with_metadata(obj: dict[str], fp: IO[str], **kwargs):
     """Serialize `obj`, alongside package metadata, as a JSON formatted stream to `fp`."""
+    from .. import _SESSION
+
     return dump(
         {
-            "metadata": {"pyzemax_version": __version__},
+            "metadata": _SESSION.metadata,
             **obj,
         },
         fp,
@@ -177,9 +180,11 @@ def dumps(obj, **kwargs):
 
 def dumps_with_metadata(obj: dict[str], **kwargs):
     """Serialize `obj`, alongside package metadata, to a JSON formatted str."""
+    from .. import _SESSION
+
     return dumps(
         {
-            "metadata": {"pyzemax_version": __version__},
+            "metadata": _SESSION.metadata,
             **obj,
         },
         **kwargs,
@@ -194,6 +199,29 @@ def _warn_on_object_hook_specified(kwargs: dict[str]):
         )
 
 
+def _strip_metadata_from_loaded_json(data, filename: str = None):
+    if isinstance(data, dict):
+        if metadata := data.pop("metadata", None):
+            if str(metadata.pyzemax_version) != __version__:
+                if filename:
+                    pre_msg = f"The file '{filename}'"
+                else:
+                    pre_msg = "The JSON document"
+
+                logger.warning(
+                    pre_msg + " was generated using PyZemax version '%s', which is "
+                    "different to the current PyZemax version '%s'. You may encounter "
+                    "errors, or otherwise experience difficulties, with the loaded data.",
+                    metadata.pyzemax_version,
+                    __version__,
+                )
+
+        if len(data) == 1:
+            data = next(obj for obj in data.values())
+
+    return data
+
+
 def load(fp: IO[str], strip_metadata: bool = True, **kwargs):
     """Deserialize a file containing a JSON document to a Python object.
 
@@ -202,34 +230,19 @@ def load(fp: IO[str], strip_metadata: bool = True, **kwargs):
     _warn_on_object_hook_specified(kwargs)
     data = json.load(fp, object_hook=custom_object_hook, **kwargs)
     if strip_metadata:
-        if isinstance(data, dict):
-            if metadata := data.pop("metadata", None):
-                if pyzmx_version := metadata.get("pyzemax_version"):
-                    if pyzmx_version != __version__:
-                        logger.warning(
-                            "The file '%s' was generated using PyZemax version '%s', which is "
-                            "different to the installed PyZemax version '%s'. You may encounter "
-                            "errors, or otherwise experience difficulties, with the loaded data.",
-                            fp.name,
-                            pyzmx_version,
-                            __version__,
-                        )
-
-            if len(data) == 1:
-                data = next(obj for obj in data.values())
+        data = _strip_metadata_from_loaded_json(data, filename=fp.name)
 
     return data
 
 
-def loads(s: str, **kwargs):
+def loads(s: str, strip_metadata: bool = True, **kwargs):
     """Deserialize a string containing a JSON document to a Python object.
 
     This overload uses :func:`.custom_object_hook` as the JSON object decoding hook function.
     """
-    if hook := kwargs.pop("object_hook", None):
-        warnings.warn(
-            f"Ignoring keyword argument 'object_hook={hook}' as {custom_object_hook} is already "
-            "being used as a decoding hook."
-        )
+    _warn_on_object_hook_specified(kwargs)
+    data = json.loads(s, object_hook=custom_object_hook, **kwargs)
+    if strip_metadata:
+        data = _strip_metadata_from_loaded_json(data)
 
-    return json.loads(s, object_hook=custom_object_hook, **kwargs)
+    return data

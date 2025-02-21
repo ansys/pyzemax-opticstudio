@@ -43,7 +43,7 @@ class VersionInfo:
 
     def __str__(self) -> str:
         """Make a string representation of the version info."""
-        vstr = f"{self.epoch}R{self.major}.{self.patch:0>2d}"
+        vstr = f"{self.epoch} R{self.major}.{self.patch:0>2d}"
         if self.pre:
             spec, bdate = self.pre
             vstr += f" {spec.upper()} {bdate}"

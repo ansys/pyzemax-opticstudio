@@ -11,6 +11,7 @@ from typing import Literal
 import warnings
 
 import clr
+from packaging.version import Version
 
 from . import Quantity, __version__
 from .enums.conn import ZOSConnectionType
@@ -32,8 +33,8 @@ class SessionMetadata(BaseFrozenData):
     """Meta-data associated with the PyZemax session."""
 
     platform_version: str
-    python_version: str
-    pyzemax_version: str
+    python_version: Version
+    pyzemax_version: Version
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -78,8 +79,8 @@ class _ZOSSession:
 
         self.__meta = SessionMetadata(
             platform_version=platform.platform(),
-            python_version=platform.python_version(),
-            pyzemax_version=__version__,
+            python_version=Version(platform.python_version()),
+            pyzemax_version=Version(__version__),
         )
 
     def __del__(self):

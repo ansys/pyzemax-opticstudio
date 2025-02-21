@@ -237,7 +237,7 @@ def test_launch_nonexistent_path_raises():
 @pytest.mark.parametrize("version", ("97R1", "2004R2.01", "1965R1.00 BETA 1965-08-30"))
 def test_launch_not_installed_version_raises(version):
     assert zmx.versioning.AZOSVersion(version) not in zmx.where_zos_versions()
-    with pytest.raises(ValueError, match=f"Could not locate.*{version}"):
+    with pytest.raises(ValueError, match=f"Could not locate.*{version.replace('R', ' R')}"):
         zmx.launch_zos(version=version)
 
 
