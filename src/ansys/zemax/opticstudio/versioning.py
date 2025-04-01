@@ -39,7 +39,7 @@ class VersionInfo:
     epoch: int
     major: int
     patch: int
-    pre: tuple[Literal["ALPHA", "BETA"], date] | None
+    pre: tuple[Literal["ALPHA", "BETA"], date] | tuple
 
     def __str__(self) -> str:
         """Make a string representation of the version info."""
@@ -81,7 +81,7 @@ class AZOSVersion:
             yyyy, mm, dd = match.group("date").split("-")
             pre = (spec.upper(), date(int(yyyy), int(mm), int(dd)))
         else:
-            pre = None
+            pre = ()
 
         self.__version = VersionInfo(
             epoch=epoch,
@@ -214,7 +214,7 @@ class AZOSVersion:
         >>> AZOSVersion("26R2 BETA 2026-02-18").is_prerelease
         True
         """
-        return self.info.pre is not None
+        return bool(self.info.pre)
 
     @property
     def is_stable(self) -> bool:
