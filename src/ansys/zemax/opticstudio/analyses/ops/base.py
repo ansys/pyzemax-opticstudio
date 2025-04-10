@@ -1,5 +1,6 @@
 """Generic analysis launchers and executors."""
 
+import importlib
 import logging
 import weakref
 
@@ -14,22 +15,28 @@ logger = logging.getLogger(__name__)
 class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
-    __specialized = {
-        AnalysisType.StandardSpot: "standard_spot",
-        AnalysisType.OpticalPathFan: "opd_fan",
-        AnalysisType.PupilAberrationFan: "pupil_aberration_fan",
-        AnalysisType.RayFan: "ray_fan",
-        AnalysisType.LongitudinalAberration: "longitudinal_aberration",
-        AnalysisType.LateralColor: "lateral_color",
-        AnalysisType.FftMtf: "fft_mtf",
-        AnalysisType.HuygensMtf: "huygens_mtf",
-        AnalysisType.GeometricMtf: "geometric_mtf",
-        AnalysisType.FftPsf: "fft_psf",
-        AnalysisType.RMSField: "rms_field",
-        AnalysisType.RMSFocus: "rms_focus",
-        AnalysisType.RMSLambdaDiagram: "rms_wavelength",
-        AnalysisType.WavefrontMap: "wavefront_map",
-        AnalysisType.NSCSurfaceSag: "nsc_surface_sag",
+    __specialized: dict[AnalysisType, tuple[str, str]] = {
+        AnalysisType.StandardSpot: ("spot.StandardSpotAnalysis", "standard_spot"),
+        AnalysisType.OpticalPathFan: ("fans.OpticalPathFanAnalysis", "opd_fan"),
+        AnalysisType.PupilAberrationFan: (
+            "fans.PupilAberrationFanAnalysis",
+            "pupil_aberration_fan",
+        ),
+        AnalysisType.RayFan: ("fans.RayFanAnalysis", "ray_fan"),
+        AnalysisType.LongitudinalAberration: (
+            "longitudinal.LongitudinalAberrationAnalysis",
+            "longitudinal_aberration",
+        ),
+        AnalysisType.LateralColor: ("color.LateralColorAnalysis", "lateral_color"),
+        AnalysisType.FftMtf: ("mtf.FftMtfAnalysis", "fft_mtf"),
+        AnalysisType.HuygensMtf: ("mtf.HuygensMtfAnalysis", "huygens_mtf"),
+        AnalysisType.GeometricMtf: ("mtf.GeometricMtfAnalysis", "geometric_mtf"),
+        AnalysisType.FftPsf: ("psf.FftPsfAnalysis", "fft_psf"),
+        AnalysisType.RMSField: ("rms.RmsFieldAnalysis", "rms_field"),
+        AnalysisType.RMSFocus: ("rms.RmsFocusAnalysis", "rms_focus"),
+        AnalysisType.RMSLambdaDiagram: ("rms.RmsWavelengthAnalysis", "rms_wavelength"),
+        AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
+        AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
     }
 
     @classmethod
@@ -80,13 +87,19 @@ class Analyses:
         if not isinstance(analysis_type, AnalysisType):
             raise TypeError("Expected analysis_type to be of type AnalysisType or str.")
         if spec := cls.__specialized.get(analysis_type):
+            qualcls, intername = spec
             logger.warning(
-                "A specialized Analysis class exists for %s analyses. Use the corresponding "
-                "open_%s and run_%s methods for this analysis for a much better experience.",
+                "A specialized Analysis class exists for %s analyses, automatically redirecting "
+                "to this. Note that you can use the specific open_%s and run_%s methods, instead "
+                "of the generic open and run methods, to get, e.g., better auto-complete "
+                "suggestions (and to avoid seeing this warning).",
                 analysis_type.name,
-                spec,
-                spec,
+                intername,
+                intername,
             )
+            mod_name, class_name = qualcls.rsplit(".", 1)
+            module = importlib.import_module(f"ansys.zemax.opticstudio.analyses.{mod_name}")
+            return getattr(module, class_name)(opsys)
 
         return Analysis(analysis_type, opsys=opsys)
 
