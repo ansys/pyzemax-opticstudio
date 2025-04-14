@@ -57,8 +57,8 @@ class SurfacePhaseAnalysis(Analysis):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None):
-        """Construct the wavefront map analysis."""
-        super().__init__(AnalysisType.WavefrontMap, opsys)
+        """Construct the Surface Phase analysis."""
+        super().__init__(AnalysisType.SurfacePhase, opsys)
 
     @property
     def surf(self) -> Surface:
@@ -198,7 +198,7 @@ class SurfacePhaseAnalysis(Analysis):
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ):
-        with super().settings(
+        with super().temp_settings(
             lock,
             **filter_none_to_dict(
                 surf=surf,
