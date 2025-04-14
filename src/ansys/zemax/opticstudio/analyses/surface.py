@@ -10,6 +10,7 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
+from ..results.outputs.analyses.surface import SurfacePhaseExecMetadata, SurfacePhaseOutput
 from ..surfaces import Surface
 from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
@@ -151,6 +152,17 @@ class SurfacePhaseAnalysis(Analysis):
         )
 
         surf: Surface = settings_cache["surf"]
+
+        meta = SurfacePhaseExecMetadata(
+            **base_meta.asdict(),
+            surf_info=surf.get_basic_info(),
+            remove_piston=settings_cache["remove_piston"],
+            remove_tilt_x=settings_cache["remove_tilt_x"],
+            remove_tilt_y=settings_cache["remove_tilt_y"],
+            remove_power=settings_cache["remove_power"],
+        )
+
+        return SurfacePhaseOutput(TheResults, meta, name=name)
 
         
     def settings(
