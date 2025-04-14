@@ -37,6 +37,7 @@ class Analyses:
         AnalysisType.RMSLambdaDiagram: ("rms.RmsWavelengthAnalysis", "rms_wavelength"),
         AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
+        AnalysisType.SurfacePhase: ("surface.SurfacePhaseAnalysis", "surface_phase"),
     }
 
     @classmethod
