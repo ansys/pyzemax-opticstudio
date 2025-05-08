@@ -3,8 +3,6 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
-import numpy as np
-
 from .._setting_info import (
     _SURF_SETTING_INFO,
     _SettingInfo,
@@ -127,9 +125,7 @@ class SurfacePhaseAnalysis(Analysis):
         remove_tilt_y: bool = None,
         remove_power: bool = None,
 
-    ):        
-        """TODO: Add SurfacePhaseOutput and SurfacePhaseExecMetaData"""
-
+    ):
         settings_cache = {
             "surf": None,
             "remove_piston": None,
