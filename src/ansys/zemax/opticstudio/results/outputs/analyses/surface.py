@@ -1,4 +1,4 @@
-"""Wavefront output classes."""
+"""Surface output classes."""
 
 from typing import ClassVar, Literal
 
@@ -7,8 +7,6 @@ import numpy as np
 from .... import Unit
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
-from ....sysdata.field import FieldData
-from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import DoubleArrayTy
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax

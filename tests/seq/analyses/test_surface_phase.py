@@ -29,10 +29,11 @@ def test_verify_surface_phase_default_settings(seq_sys_for_phase_analyses, caplo
     "settings",
     (
         {},
+        {"remove_power": True, "remove_tilt_y": True},
         {"surf": 3, "remove_piston": True},
         {"surf": 3, "remove_tilt_x": True, "remove_tilt_y": True},
-        {"remove_piston": True, "remove_power": True},
-        {"remove_power": True, "remove_tilt_y": True},
+        {"surf": 3, "sampling": "129x129", "remove_tilt_x": True, "remove_tilt_y": True},
+        {"surf": 3, "sampling": "129x129", "remove_piston": True, "remove_power": True},
     ),
 )
 def test_exec_surface_phase(seq_sys_for_phase_analyses, settings, caplog):
@@ -51,5 +52,6 @@ def test_exec_surface_phase(seq_sys_for_phase_analyses, settings, caplog):
     assert out.metadata.remove_tilt_y == settings.get("remove_tilt_y", False)
     assert out.metadata.remove_power == settings.get("remove_power", False)
 
+    assert out.z.shape == out.shape
 
     assert_max_log_level(caplog.records, logging.INFO)
