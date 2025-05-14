@@ -38,8 +38,8 @@ def _convert_sampling(value, *_):
     return value.removeprefix("S_")
 
 
-class SurfacePhaseAnalysis(Analysis):
-    """A sequential mode surface phase map analysis."""
+class BaseSurfacePhaseAnalysis(Analysis):
+    """Base class for Surface Phase analysis types."""
 
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
@@ -54,13 +54,9 @@ class SurfacePhaseAnalysis(Analysis):
 
     _only_enabled_for = "seq"
 
-    def __init__(self, opsys=None):
-        """Construct the Surface Phase analysis."""
-        super().__init__(AnalysisType.SurfacePhase, opsys)
-
     @property
     def surf(self) -> Surface:
-        """Surface at which the wavefront is evaluated."""
+        """Surface at which the phase is evaluated."""
         return self.settings_view.surf
 
     @surf.setter
@@ -112,6 +108,14 @@ class SurfacePhaseAnalysis(Analysis):
     def remove_power(self, value: bool):
         self.settings_view.remove_power = value
 
+class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
+    """A sequential mode surface phase map analysis."""
+
+    def __init__(self, opsys=None):
+        """Construct the Surface Phase analysis."""
+        super().__init__(AnalysisType.SurfacePhase, opsys)
+
+    
     @Task._wraps_run
     def run(
         self,
@@ -124,8 +128,50 @@ class SurfacePhaseAnalysis(Analysis):
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
         remove_power: bool = None,
-
     ):
+        """Execute the Surface Phase analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.surf` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.sampling` is used.
+
+        remove_piston : bool
+            Remove the Piston, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.remove_piston` is used.
+
+        remove_tilt_x : bool
+            Remove the Tilt X, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.remove_tilt_x` is used.
+
+        remove_tilt_y : bool
+            Remove the Tilt Y, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.remove_tilt_y` is used.
+
+        remove_power : bool
+            Remove the Power, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.remove_power` is used.
+
+
+        Returns
+        -------
+        out : :class:`.SurfacePhaseOutput`
+            An object containing the results from the analysis execution.
+        """
         settings_cache = {
             "surf": None,
             "remove_piston": None,
@@ -171,6 +217,51 @@ class SurfacePhaseAnalysis(Analysis):
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Surface Phase analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, meaning this setting will not updated.
+
+        remove_piston : bool
+            Remove the Piston, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_tilt_x : bool
+            Remove the Tilt X, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_tilt_y : bool
+            Remove the Tilt Y, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_power : bool
+            Remove the Power, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
         return super().settings(
             lock,
             **filter_none_to_dict(
@@ -194,6 +285,46 @@ class SurfacePhaseAnalysis(Analysis):
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, meaning this setting will not updated.
+
+        remove_piston : bool
+            Remove the Piston, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_tilt_x : bool
+            Remove the Tilt X, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_tilt_y : bool
+            Remove the Tilt Y, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+
+        remove_power : bool
+            Remove the Power, which is calculated using a Zernike decomposition.
+
+            Default: None, meaning this setting will not updated.
+        """
         with super().temp_settings(
             lock,
             **filter_none_to_dict(

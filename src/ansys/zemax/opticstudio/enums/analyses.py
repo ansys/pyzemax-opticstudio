@@ -166,3 +166,5 @@ class AnalysisType(VersionedEnum):
     DiffEfficiencyChromatic = auto()
     NSCSurfaceSag = auto()
     NSCSingleRayTrace = auto()
+    SurfacePhaseSlope = auto()
+    SurfacePhaseSlopeCross = auto()
