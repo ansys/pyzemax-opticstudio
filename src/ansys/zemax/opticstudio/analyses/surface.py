@@ -202,6 +202,7 @@ class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
             remove_tilt_x=settings_cache["remove_tilt_x"],
             remove_tilt_y=settings_cache["remove_tilt_y"],
             remove_power=settings_cache["remove_power"],
+            lens_units=self.opsys.lens_units
         )
 
         return SurfacePhaseOutput(TheResults, meta, name=name)

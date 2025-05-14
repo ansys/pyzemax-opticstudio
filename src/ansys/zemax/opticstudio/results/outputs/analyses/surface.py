@@ -24,6 +24,7 @@ class SurfacePhaseExecMetadata(BaseExecMetadata):
     remove_tilt_x: bool
     remove_tilt_y: bool
     remove_power: bool
+    lens_units: Unit
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -36,27 +37,19 @@ class SurfacePhaseExecMetadata(BaseExecMetadata):
 
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
-        "polarization": lambda v: str(v).capitalize(),
-        "remove_piston": lambda v: f"Remove Piston: {v}",
-        "remove_tilt_x": lambda v: f"Remove Tilt X: {v}",
-        "remove_tilt_y": lambda v: f"Remove Tilt Y: {v}",
-        "remove_power": lambda v: f"Remove Power: {v}",
     }
 
     _exclude_from_title: ClassVar[tuple[str]] = (
         "surf_info",
-        "remove_piston",
-        "remove_tilt_x",
-        "remove_tilt_y",
-        "remove_power",
+        "lens_units"
     )
 
 class SurfacePhaseOutput(AnalysisOutput):
     """Analysis results class for surface phase analysis executions."""
 
-    __xlabel = "X-Millimeters"
-    __ylabel = "Y-Millimeters"
-    __zlabel = ""
+    __xlabel = "X"
+    __ylabel = "Y"
+    __zlabel = "Surface Phase"
 
     def __init__(self, TheResults, metadata: SurfacePhaseExecMetadata, *args, **kwargs):
         """Construct the output."""
@@ -83,33 +76,7 @@ class SurfacePhaseOutput(AnalysisOutput):
     @property
     def description(self) -> str:
         """A brief description of what this surface phase output represents."""
-        removed_count = 0
-        rm_item_strs = []
-        if any([self.metadata.remove_piston, self.metadata.remove_tilt_x, self.metadata.remove_tilt_y, self.metadata.remove_power]):
-            rt_start = ", with"
-            rt_end = "removed, "
-        if self.metadata.remove_piston:
-            rm_item_strs.append("piston")
-            removed_count += 1
-        if self.metadata.remove_tilt_x:
-            rm_item_strs.append("tilt x")
-            removed_count += 1
-        if self.metadata.remove_tilt_y:
-            rm_item_strs.append("tilt y")
-            removed_count += 1
-        if self.metadata.remove_power:
-            rm_item_strs.append("remove")
-            removed_count += 1
-
-        if removed_count > 1:
-            last_item = rm_item_strs.pop()
-            rm_item_str = ", ".join(rm_item_strs)
-            rt = f"{rt_start} {rm_item_str}, and {last_item} {rt_end}"
-        elif removed_count == 1:
-            rt = f"{rt_start} {rm_item_strs[0]} {rt_end}"
-        else:
-            rt = ""
-        return f"Surface phase function{rt} at Surface: {self.metadata.surf_info.label}"
+        return f"Surface phase function at Surface: {self.metadata.surf_info.label}"
     
     @property
     def dx(self) -> float:
@@ -177,12 +144,14 @@ class SurfacePhaseOutput(AnalysisOutput):
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        return self.__xlabel
+        unit = str(self.metadata.lens_units).capitalize() + "s"
+        return f"{self.__xlabel}-{unit}"
 
     @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
-        return self.__ylabel
+        unit = str(self.metadata.lens_units).capitalize() + "s"
+        return f"{self.__ylabel}-{unit}"
 
     @property
     def zlabel(self) -> str:
@@ -211,13 +180,13 @@ class SurfacePhaseOutput(AnalysisOutput):
 
     @property
     def units_x(self) -> Unit:
-        """Units of the x axis data (millimeter)."""
-        return Unit("mm")  # millimeter
+        """Units of the x axis data."""
+        return self.metadata.lens_units
 
     @property
     def units_y(self) -> Unit:
-        """Units of the y axis data (millimeter)."""
-        return Unit("mm")  # millimeter
+        """Units of the y axis data"""
+        return self.metadata.lens_units
 
     @property
     def units_z(self) -> Unit:
