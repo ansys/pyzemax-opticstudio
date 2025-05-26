@@ -1,6 +1,7 @@
 """Surface analysis classes."""
 
 from contextlib import contextmanager
+from pickle import NONE
 from typing import Iterable, Literal
 
 from .._setting_info import (
@@ -107,6 +108,26 @@ class BaseSurfacePhaseAnalysis(Analysis):
     @remove_power.setter
     def remove_power(self, value: bool):
         self.settings_view.remove_power = value
+
+
+##### Phase Slope #####
+_TY_PHASE_SLOPE_DATA = Literal[
+    "PhaseSlopeTangential",
+    "PhaseSlopeSagittal",
+    "PhaseSlopeX",
+    "PhaseSlopeY",
+    "PhaseSlopeModulus",
+]
+
+def _validate_mtf_type(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "mod" | "modulation" | "PhaseSlopeModulus":
+                return "Modulation"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_PHASE_SLOPE_DATA.__args__}")
+
+##### Surface Phase #####
 
 class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
     """A sequential mode surface phase map analysis."""
@@ -338,3 +359,112 @@ class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
             ),
         ):
             yield
+
+
+class SurfacePhaseSlopeAnalysis(BaseSurfacePhaseAnalysis):
+    """A sequential mode surface phase map analysis."""
+
+    def __init__(self, opsys=None):
+        """Construct the Surface Phase analysis."""
+        super().__init__(AnalysisType.SurfacePhaseSlope, opsys)
+
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        data: _TY_PHASE_SLOPE_DATA = None,
+        remove_piston: bool = None,
+        remove_tilt_x: bool = None,
+        remove_tilt_y: bool = None,
+        remove_power: bool = None,
+    ):
+        """Execute the Surface Phase analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.surf` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
+
+        data: str
+            The data of the surface slope. Can be any of: "PhaseSlopeTangential", "PhaseSlopeSagittal", 
+            "PhaseSlopeX", "PhaseSlopeY", "PhaseSlopeModulus",
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
+
+        remove_piston : bool
+            Remove the Piston, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is used.
+
+        remove_tilt_x : bool
+            Remove the Tilt X, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is used.
+
+        remove_tilt_y : bool
+            Remove the Tilt Y, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is used.
+
+        remove_power : bool
+            Remove the Power, which is calculated using a Zernike decomposition.
+
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is used.
+
+
+        Returns
+        -------
+        out : :class:`.SurfacePhaseOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "surf": None,
+            "data": None,
+            "remove_piston": None,
+            "remove_tilt_x": None,
+            "remove_tilt_y": None,
+            "remove_power": None,
+        }
+
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                remove_piston=remove_piston,
+                remove_tilt_x=remove_tilt_x,
+                remove_tilt_y=remove_tilt_y,
+                remove_power=remove_power,
+            ),
+        )
+
+        surf: Surface = settings_cache["surf"]
+
+        meta = SurfacePhaseExecMetadata(
+            **base_meta.asdict(),
+            surf_info=surf.get_basic_info(),
+            remove_piston=settings_cache["remove_piston"],
+            remove_tilt_x=settings_cache["remove_tilt_x"],
+            remove_tilt_y=settings_cache["remove_tilt_y"],
+            remove_power=settings_cache["remove_power"],
+            lens_units=self.opsys.lens_units
+        )
+
+        return SurfacePhaseOutput(TheResults, meta, name=name)
