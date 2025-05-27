@@ -30,8 +30,9 @@ from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
 from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
 from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
-from ..surface import SurfacePhaseAnalysis
+from ..surface import SurfacePhaseAnalysis, SurfacePhaseSlopeAnalysis
 from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
+from ..surface import _TY_PHASE_SLOPE_DATA
 from .base import Analyses, SystemAnalyses
 
 
@@ -1766,6 +1767,108 @@ class SeqAnalyses(Analyses):
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             )
+        
+    @staticmethod
+    def open_surface_phase_slope(opsys: SeqSystem = None) -> SurfacePhaseSlopeAnalysis:
+        """Open a new Surface Phase Slope analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfacePhaseSlopeAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfacePhaseSlopeAnalysis(opsys)
+    
+        
+    @classmethod
+    def run_surface_phase_slope(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        remove_piston: bool = False,
+        remove_tilt_x: bool = False,
+        remove_tilt_y: bool = False,
+        remove_power: bool = False,
+    ):
+        """Execute a new Surface Phase analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x256", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        data : str
+            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+
+            Default: "tangential"
+
+        remove_piston : bool
+            Whether to remove piston from the data.
+
+            Default: False
+
+        remove_tilt_x : bool
+            Whether to remove X-tilt from the data.
+
+            Default: False
+
+        remove_tilt_y : bool
+            Whether to remove Y-tilt from the data.
+
+            Default: False
+
+        remove_power : bool
+            Whether to remove power term from the data.
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfacePhaseAnalysis`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_phase_slope(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                remove_piston=remove_piston,
+                remove_tilt_x=remove_tilt_x,
+                remove_tilt_y=remove_tilt_y,
+                remove_power=remove_power,
+            )
 
 
 class SeqSystemAnalyses(SystemAnalyses):
@@ -3175,6 +3278,90 @@ class SeqSystemAnalyses(SystemAnalyses):
             name=name,
             surf=surf,
             sampling=sampling,
+            remove_piston=remove_piston,
+            remove_tilt_x=remove_tilt_x,
+            remove_tilt_y=remove_tilt_y,
+            remove_power=remove_power,
+        )
+    
+    def open_surface_phase_slope(self) -> SurfacePhaseAnalysis:
+        """Open a new Surface Phase Slope analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfacePhaseSlopeAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_surface_phase_slope(self.opsys)
+    
+
+    def run_surface_phase_slope(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        remove_piston: bool = False,
+        remove_tilt_x: bool = False,
+        remove_tilt_y: bool = False,
+        remove_power: bool = False,
+    ):
+        """Execute a new Surface Phase analysis with the specified settings.
+
+        Parameters
+        ----------
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x256", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        data : str
+            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+
+            Default: "tangential"
+
+        remove_piston : bool
+            Whether to remove piston from the data.
+
+            Default: False
+
+        remove_tilt_x : bool
+            Whether to remove X-tilt from the data.
+
+            Default: False
+
+        remove_tilt_y : bool
+            Whether to remove Y-tilt from the data.
+
+            Default: False
+
+        remove_power : bool
+            Whether to remove power term from the data.
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfacePhaseAnalysis`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_phase_slope(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            data=data,
             remove_piston=remove_piston,
             remove_tilt_x=remove_tilt_x,
             remove_tilt_y=remove_tilt_y,

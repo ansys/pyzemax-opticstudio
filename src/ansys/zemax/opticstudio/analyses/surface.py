@@ -9,7 +9,12 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
-from ..results.outputs.analyses.surface import SurfacePhaseExecMetadata, SurfacePhaseOutput
+from ..results.outputs.analyses.surface import (
+    SurfacePhaseExecMetadata,
+    SurfacePhaseOutput,
+    SurfacePhaseSlopeExecMetadata,
+    SurfacePhaseSlopeOutput,
+)
 from ..surfaces import Surface
 from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
@@ -29,6 +34,7 @@ _TY_SAMPLING = Literal[
     "16385x16385",
 ]
 
+
 def _validate_sampling(value, *_):
     if value not in _TY_SAMPLING.__args__:
         raise ValueError(f"Expected sampling to be one of: {_TY_SAMPLING.__args__}")
@@ -39,21 +45,53 @@ def _convert_sampling(value, *_):
     return value.removeprefix("S_")
 
 
-class BaseSurfacePhaseAnalysis(Analysis):
-    """Base class for Surface Phase analysis types."""
+_TY_PHASE_SLOPE_DATA = Literal[
+    "tangential",
+    "sagittal",
+    "x",
+    "y",
+    "modulus",
+]
 
+
+def _validate_phase_slope_type(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "tan" | "tangential" | "phase_slope_tangential":
+                return "PhaseSlopeTangential"
+            case "sag" | "sagittal" | "phase_slope_sagittal":
+                return "PhaseSlopeSagittal"
+            case "x" | "phase_slope_x":
+                return "PhaseSlopeX"
+            case "y" | "phase_slope_y":
+                return "PhaseSlopeY"
+            case "mod" | "modulus" | "phase_slope_modulus":
+                return "PhaseSlopeModulus"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_PHASE_SLOPE_DATA.__args__}")
+
+
+def _convert_phase_slope_type(value, *_):
+    match value:
+        case "PhaseSlopeTangential":
+            return "tangential"
+        case "PhaseSlopeSagittal":
+            return "sagittal"
+        case "PhaseSlopeX":
+            return "x"
+        case "PhaseSlopeY":
+            return "y"
+        case "PhaseSlopeModulus":
+            return "modulus"
+
+
+class BaseSurfaceAnalysis(Analysis):
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
         "sampling": _SettingInfo(
             "Sampling", validator=_validate_sampling, converter=_convert_sampling
         ),
-        "remove_piston": _SettingInfo("RemovePiston"),
-        "remove_tilt_x": _SettingInfo("RemoveTiltX"),
-        "remove_tilt_y": _SettingInfo("RemoveTiltY"),
-        "remove_power": _SettingInfo("RemovePower"),
     }
-
-    _only_enabled_for = "seq"
 
     @property
     def surf(self) -> Surface:
@@ -72,6 +110,20 @@ class BaseSurfacePhaseAnalysis(Analysis):
     @sampling.setter
     def sampling(self, value: _TY_SAMPLING):
         self.settings_view.sampling = value
+
+
+class BaseSurfacePhaseAnalysis(BaseSurfaceAnalysis):
+    """Base class for Surface Phase analysis types."""
+
+    _setting_metadata = {
+        **BaseSurfaceAnalysis._setting_metadata,
+        "remove_piston": _SettingInfo("RemovePiston"),
+        "remove_tilt_x": _SettingInfo("RemoveTiltX"),
+        "remove_tilt_y": _SettingInfo("RemoveTiltY"),
+        "remove_power": _SettingInfo("RemovePower"),
+    }
+
+    _only_enabled_for = "seq"
 
     @property
     def remove_piston(self) -> bool:
@@ -110,24 +162,8 @@ class BaseSurfacePhaseAnalysis(Analysis):
         self.settings_view.remove_power = value
 
 
-##### Phase Slope #####
-_TY_PHASE_SLOPE_DATA = Literal[
-    "PhaseSlopeTangential",
-    "PhaseSlopeSagittal",
-    "PhaseSlopeX",
-    "PhaseSlopeY",
-    "PhaseSlopeModulus",
-]
-
-def _validate_mtf_type(value, *_):
-    if isinstance(value, str):
-        match value.casefold():
-            case "mod" | "modulation" | "PhaseSlopeModulus":
-                return "Modulation"
-
-    raise ValueError(f"Expected data_type to be one of: {_TY_PHASE_SLOPE_DATA.__args__}")
-
 ##### Surface Phase #####
+
 
 class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
     """A sequential mode surface phase map analysis."""
@@ -136,7 +172,6 @@ class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
         """Construct the Surface Phase analysis."""
         super().__init__(AnalysisType.SurfacePhase, opsys)
 
-    
     @Task._wraps_run
     def run(
         self,
@@ -223,12 +258,11 @@ class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
             remove_tilt_x=settings_cache["remove_tilt_x"],
             remove_tilt_y=settings_cache["remove_tilt_y"],
             remove_power=settings_cache["remove_power"],
-            lens_units=self.opsys.lens_units
+            lens_units=self.opsys.lens_units,
         )
 
         return SurfacePhaseOutput(TheResults, meta, name=name)
 
-        
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
@@ -295,7 +329,7 @@ class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
                 remove_power=remove_power,
             ),
         )
-    
+
     @contextmanager
     def temp_settings(
         self,
@@ -361,13 +395,20 @@ class SurfacePhaseAnalysis(BaseSurfacePhaseAnalysis):
             yield
 
 
+##### Phase Slope #####
 class SurfacePhaseSlopeAnalysis(BaseSurfacePhaseAnalysis):
-    """A sequential mode surface phase map analysis."""
+    """A sequential mode surface phase slope map analysis."""
+
+    _setting_metadata = {
+        **BaseSurfacePhaseAnalysis._setting_metadata,
+        "data": _SettingInfo(
+            "Data", validator=_validate_phase_slope_type, converter=_convert_phase_slope_type
+        ),
+    }
 
     def __init__(self, opsys=None):
-        """Construct the Surface Phase analysis."""
+        """Construct the Surface Phase Slope analysis."""
         super().__init__(AnalysisType.SurfacePhaseSlope, opsys)
-
 
     @Task._wraps_run
     def run(
@@ -383,7 +424,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfacePhaseAnalysis):
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ):
-        """Execute the Surface Phase analysis with the specified settings.
+        """Execute the Surface Phase Slope analysis with the specified settings.
 
         Parameters
         ----------
@@ -400,9 +441,8 @@ class SurfacePhaseSlopeAnalysis(BaseSurfacePhaseAnalysis):
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
 
-        data: str
-            The data of the surface slope. Can be any of: "PhaseSlopeTangential", "PhaseSlopeSagittal", 
-            "PhaseSlopeX", "PhaseSlopeY", "PhaseSlopeModulus",
+        data : str
+            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
 
@@ -457,14 +497,15 @@ class SurfacePhaseSlopeAnalysis(BaseSurfacePhaseAnalysis):
 
         surf: Surface = settings_cache["surf"]
 
-        meta = SurfacePhaseExecMetadata(
+        meta = SurfacePhaseSlopeExecMetadata(
             **base_meta.asdict(),
             surf_info=surf.get_basic_info(),
+            data=settings_cache["data"],
             remove_piston=settings_cache["remove_piston"],
             remove_tilt_x=settings_cache["remove_tilt_x"],
             remove_tilt_y=settings_cache["remove_tilt_y"],
             remove_power=settings_cache["remove_power"],
-            lens_units=self.opsys.lens_units
+            lens_units=self.opsys.lens_units,
         )
 
-        return SurfacePhaseOutput(TheResults, meta, name=name)
+        return SurfacePhaseSlopeOutput(TheResults, meta, name=name)
