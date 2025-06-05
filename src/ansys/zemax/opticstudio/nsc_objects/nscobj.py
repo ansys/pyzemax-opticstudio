@@ -3,6 +3,7 @@
 import abc
 from dataclasses import dataclass
 import logging
+from typing import Union
 import warnings
 
 from .. import Quantity
@@ -132,6 +133,18 @@ class NscObject(Component, abc.ABC):
     def obj_type(self) -> NscObjectType:
         """The :class:`.NscObjectType` literal corresponding to this NSC object."""
         return self.data_type
+
+    @property
+    def ref_object(self) -> Union["NscObject", None]:
+        """The :class:`.NscObject` that this NSC object references, if any."""
+        ref_objnum = self.TheNCERow.RefObject
+        return self.opsys[ref_objnum] if ref_objnum else None
+
+    @property
+    def inside_object(self) -> Union["NscObject", None]:
+        """The :class:`.NscObject` that this NSC object is inside of, if any."""
+        ref_objnum = self.TheNCERow.InsideOf
+        return self.opsys[ref_objnum] if ref_objnum else None
 
     @property
     def x(self) -> PositionParameter:

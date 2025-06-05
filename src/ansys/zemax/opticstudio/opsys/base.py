@@ -9,14 +9,19 @@ import os
 from pathlib import Path
 from typing import ClassVar, Iterator
 
+import numpy as np
+
+from .. import Quantity
 from ..component import Component, ComponentData
 from ..env import _TRACE_LOG_LEVEL
 from ..parameter.base import Parameter
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
+from ..utilities._type_aliases import FloatArrayTy
 from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
 from ..utilities.strings import indent, quoted
+from ..utilities.units import lens_quantity
 
 logger = logging.getLogger(__name__)
 
@@ -334,6 +339,45 @@ class OpticalSystem(abc.ABC, PrintableBase):
             del _SESSION.zos._systems[name]
         else:
             raise RuntimeError(f"Attempt to close system '{name}' failed.")
+
+    def construct_global_matrix(self, key: str | int) -> tuple[FloatArrayTy, Quantity]:
+        """Make the rotation matrix and offset vector for converting to global coordinates at a component.
+
+        Parameters
+        ----------
+        key : str | int
+            The component alias name, number, or comment.
+
+        Returns
+        -------
+        rot : :class:`numpy.ndarray`
+            The 3x3 rotation matrix.
+
+        off : :class:`pint.Quantity`
+            The 3x1 offset vector as a Quantity.
+
+        Raises
+        ------
+        ex_r : RuntimeError
+            If the call to the underlying global matrix ZOS-API method signals a failure.
+        """
+        comp = self[key]
+
+        if self.is_seq:
+            Func = self.LDE.GetGlobalMatrix
+        else:
+            Func = self.NCE.GetMatrix
+
+        flag, R11, R12, R13, R21, R22, R23, R31, R32, R33, x, y, z = Func(comp.number)
+        if not flag:
+            raise RuntimeError(
+                f"Failed to retrieve global matrix for component number {comp.number}"
+            )
+
+        return (
+            np.array([[R11, R12, R13], [R21, R22, R23], [R31, R32, R33]]),
+            lens_quantity(np.array([x, y, z]), opsys=self),
+        )
 
     def find(self, predicate: Callable[[Component], bool]) -> Component | None:
         """Find the first component for which the unary `predicate` returns true.

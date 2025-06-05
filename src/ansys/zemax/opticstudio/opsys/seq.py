@@ -5,7 +5,6 @@ from dataclasses import dataclass
 import logging
 from typing import Iterator, Literal
 
-import numpy as np
 import rich
 from rich import box as _rich_Box
 from rich.table import Table as _rich_Table
@@ -355,40 +354,6 @@ class SeqSystem(OpticalSystem):
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
-
-    def construct_global_matrix(self, key: str | int) -> tuple[np.ndarray[float], Quantity]:
-        """Make the rotation matrix and offset vector for converting to global coordinates at a surface.
-
-        Parameters
-        ----------
-        key : str | int
-            The surface alias name, surface number, or surface comment.
-
-        Returns
-        -------
-        rot : :class:`numpy.ndarray`
-            The 3x3 rotation matrix.
-
-        off : :class:`pint.Quantity`
-            The 3x1 offset vector as a Quantity.
-
-        Raises
-        ------
-        ex_r : RuntimeError
-            If the call to the underlying global matrix ZOS-API method signals a failure.
-        """
-        surf = self[key]
-
-        flag, R11, R12, R13, R21, R22, R23, R31, R32, R33, x, y, z = self.LDE.GetGlobalMatrix(
-            surf.number
-        )
-        if not flag:
-            raise RuntimeError(f"Failed to retrieve global matrix for surface number {surf.number}")
-
-        return (
-            np.array([[R11, R12, R13], [R21, R22, R23], [R31, R32, R33]]),
-            lens_quantity(np.array([x, y, z]), opsys=self),
-        )
 
     def find(self, predicate: Callable[[Surface], bool]) -> Surface | None:
         """Find the first surface for which the unary `predicate` returns true.

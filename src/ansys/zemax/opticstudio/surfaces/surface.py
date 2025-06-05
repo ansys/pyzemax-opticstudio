@@ -20,7 +20,7 @@ from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import classproperty
-from ..utilities.strings import indent, quoted
+from ..utilities.strings import quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 
 logger = logging.getLogger(__name__)
@@ -131,10 +131,6 @@ class Surface(Component, abc.ABC):
     # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
     #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)
 
-    def __str__(self):
-        """Make a string representation of the surface, containing associated surface data."""
-        return super().__str__() + "\n\n" + indent(f"Global Position : {self.global_coords:~P}")
-
     @property
     def _special_str(self):
         if self.is_object:
@@ -207,15 +203,6 @@ class Surface(Component, abc.ABC):
     def data_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
         return SurfaceType(int(self.TheLDERow.Type))
-
-    @property
-    def global_coords(self) -> Quantity:
-        """The global coordinates at which the vertex of this surface lies."""
-        from ..opsys import SeqSystem
-
-        opsys: SeqSystem = self.opsys
-        rot, off = opsys.construct_global_matrix(self.number)
-        return rot @ off
 
     @property
     def has_coating(self):

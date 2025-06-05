@@ -8,6 +8,7 @@ from typing import ClassVar
 
 import numpy as np
 
+from . import Quantity
 from .editor_row_base import EditorRowBase, EditorRowData
 from .parameter.base import Parameter, _ParameterInfo
 from .utilities.net import get_zosapi_symbol, raise_if_disconnected
@@ -41,6 +42,11 @@ class Component(EditorRowBase, abc.ABC):
         super().__init__(Row, opsys)
 
         self._init_params()
+
+    def __str__(self):
+        """Make a string representation of the component, containing associated component data."""
+        # TODO (sjr) Re-enable global position in string once sorted out properly
+        return super().__str__() + "\n\n"  #  + indent(f"Global Position : {self.global_coords:~P}")
 
     def _init_params(self):
         # TODO (sjr) Wrap this in something like with self.__cached_data_handle(), so
@@ -79,6 +85,16 @@ class Component(EditorRowBase, abc.ABC):
     @comment.setter
     def comment(self, value: str):
         self.TheRow.Comment = str(value)
+
+    @property
+    def global_coords(self) -> Quantity:
+        """The global coordinates at which the vertex of this component lies."""
+        from .opsys.base import OpticalSystem
+
+        opsys: OpticalSystem = self.opsys
+        rot, off = opsys.construct_global_matrix(self.number)
+        # FIXME (sjr) This is not correct in general
+        return rot @ off
 
     @property
     def id_number(self) -> int:
