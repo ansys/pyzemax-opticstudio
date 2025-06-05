@@ -42,10 +42,12 @@ class ToolType(VersionedEnum):
     ExportToSpeosWhitebox = auto()
     RayDatabaseReader = auto()
     SequenceSelector = auto()
+    NSCQuickFocus = auto()
 
     @staticmethod
     def get_version_constraints() -> dict[str, str]:
         """Retrieve a map of enum member names to their minimum required AZOS versions."""
         return {
             "SequenceSelector": "25R2",
+            "NSCQuickFocus": "26R1",
         }

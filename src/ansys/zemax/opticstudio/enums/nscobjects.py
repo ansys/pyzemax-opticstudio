@@ -129,9 +129,14 @@ class NscObjectType(VersionedEnum):
     CompoundLens = auto()
     QTypeAsphereSurface = auto()
     OffAxisMirror = auto()
-    StopAnnulus = auto()
+    StopElliptical = auto()
+    StopRectangular = auto()
 
     @staticmethod
     def get_version_constraints() -> dict[str, str]:
         """Retrieve a map of enum member names to their minimum required AZOS versions."""
-        return {"OffAxisMirror": "24R2", "StopAnnulus": "25R2"}
+        return {
+            "OffAxisMirror": "24R2",
+            "StopElliptical": "25R2.02",
+            "StopRectangular": "25R2.02",
+        }
