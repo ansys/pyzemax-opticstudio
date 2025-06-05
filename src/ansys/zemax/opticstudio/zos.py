@@ -87,7 +87,13 @@ class ZOS(PrintableBase):
             raise RuntimeError("Unable to acquire ZOS-API application!")
 
         if not self.TheApplication.IsValidLicenseForAPI:
-            raise RuntimeError(f"License '{self.license_type.name}' is not valid for ZOS-API use!")
+            msg = f"License '{self.license_type.name}' is not valid for ZOS-API use!"
+            if _SESSION.connection_type == ZOSConnectionType.Interactive:
+                msg += (
+                    "\n\nHint: Remember to launch OpticStudio and put it in Interactive Mode "
+                    "via Programming -> Interactive Extension, before calling link_zos."
+                )
+            raise RuntimeError(msg)
 
         App = self.TheApplication
         version_str = f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
