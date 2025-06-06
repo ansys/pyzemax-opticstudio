@@ -21,6 +21,7 @@ from .utilities import net
 from .utilities.json import dump as _json_dump
 from .utilities.json import load as _json_load
 from .utilities.misc import PrintableBase
+from .utilities.net import get_zosapi_symbol
 from .utilities.refs import get_owning_opsys
 from .utilities.strings import get_longest, indent, quoted
 
@@ -118,12 +119,19 @@ class SettingsView(PrintableBase):
         # Handle some special cases, return a nice object rather than an obscure .NET type
         match com_name:
             case "Surface":
-                surf_num = int(value.GetSurfaceNumber())
+                if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Surface")):
+                    surf_num = int(value.GetSurfaceNumber())
+                else:
+                    surf_num = int(value)
                 return task.opsys[surf_num] if surf_num > 0 else task.opsys.image_surface
             case "Field":
-                return task.opsys.get_field(value.GetFieldNumber()) or "all"
+                if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Field")):
+                    return task.opsys.get_field(value.GetFieldNumber()) or "all"
+                return task.opsys.get_field(int(value)) if int(value) > 0 else "all"
             case "Wavelength":
-                return task.opsys.get_wavelength(value.GetWavelengthNumber()) or "all"
+                if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")):
+                    return task.opsys.get_wavelength(value.GetWavelengthNumber()) or "all"
+                return task.opsys.get_wavelength(int(value)) if int(value) > 0 else "all"
             case "SampleSize" | "Sampling":
                 return str(value).replace("S_", "")
 
@@ -209,66 +217,130 @@ class SettingsView(PrintableBase):
             match com_name:
                 case "Surface":
                     SurfaceSettings = Settings.Surface
+                    is_special_type = isinstance(
+                        SurfaceSettings, get_zosapi_symbol("Analysis.Settings.IAS_Surface")
+                    )
                     if isinstance(value, str):
                         if value.casefold() == "image":
-                            SurfaceSettings.UseImageSurface()
+                            if is_special_type:
+                                SurfaceSettings.UseImageSurface()
+                            else:
+                                SurfaceSettings = opsys.image_surface.number
                         elif value.casefold() == "stop":
-                            SurfaceSettings.SetSurfaceNumber(opsys.stop_surface.number)
+                            if is_special_type:
+                                SurfaceSettings.SetSurfaceNumber(opsys.stop_surface.number)
+                            else:
+                                SurfaceSettings = opsys.stop_surface.number
                         elif value.casefold() == "object":
-                            SurfaceSettings.SetSurfaceNumber(opsys.object_surface.number)
+                            if is_special_type:
+                                SurfaceSettings.SetSurfaceNumber(opsys.object_surface.number)
+                            else:
+                                SurfaceSettings = opsys.object_surface.number
                         else:
-                            SurfaceSettings.SetSurfaceNumber(opsys[value].number)
+                            if is_special_type:
+                                SurfaceSettings.SetSurfaceNumber(opsys[value].number)
+                            else:
+                                SurfaceSettings = opsys[value].number
                     elif isinstance(value, Component):
                         if get_owning_opsys(value) is not opsys:
                             raise ValueError(
                                 f"Surface {value} is associated with a different optical "
                                 "system to the analysis!"
                             )
-                        SurfaceSettings.SetSurfaceNumber(value.number)
+                        if is_special_type:
+                            SurfaceSettings.SetSurfaceNumber(value.number)
+                        else:
+                            SurfaceSettings = value.number
                     else:
-                        SurfaceSettings.SetSurfaceNumber(int(value))
+                        if is_special_type:
+                            SurfaceSettings.SetSurfaceNumber(int(value))
+                        else:
+                            SurfaceSettings = int(value)
                 case "Detector":
                     # TODO (sjr) Make block like above once Detector class implemented
+                    DetectorSettings = Settings.Detector
+                    is_special_type = isinstance(
+                        DetectorSettings, get_zosapi_symbol("Analysis.Settings.IAS_Detector")
+                    )
                     if hasattr(value, "GetDetectorNumber"):  # this is a temporary workaround
-                        Settings.Detector.SetDetectorNumber(value.GetDetectorNumber())
+                        if is_special_type:
+                            DetectorSettings.SetDetectorNumber(value.GetDetectorNumber())
+                        else:
+                            DetectorSettings = value.GetDetectorNumber()
                     else:
-                        Settings.Detector.SetDetectorNumber(int(value))
+                        if is_special_type:
+                            DetectorSettings.SetDetectorNumber(int(value))
+                        else:
+                            DetectorSettings = int(value)
                 case "Field":
                     FieldSettings = Settings.Field
+                    is_special_type = isinstance(
+                        FieldSettings, get_zosapi_symbol("Analysis.Settings.IAS_Field")
+                    )
                     if isinstance(value, str):
                         if value.casefold() == "all":
-                            FieldSettings.UseAllFields()
+                            if is_special_type:
+                                FieldSettings.UseAllFields()
+                            else:
+                                FieldSettings = 0
                         else:
-                            FieldSettings.SetFieldNumber(opsys.system_data.fields[value].number)
+                            if is_special_type:
+                                FieldSettings.SetFieldNumber(opsys.system_data.fields[value].number)
+                            else:
+                                FieldSettings = opsys.system_data.fields[value].number
                     elif isinstance(value, Field):
                         if get_owning_opsys(value) is not opsys:
                             raise ValueError(
                                 f"Field {value} is associated with a different optical "
                                 "system to the analysis!"
                             )
-                        FieldSettings.SetFieldNumber(value.number)
+                        if is_special_type:
+                            FieldSettings.SetFieldNumber(value.number)
+                        else:
+                            FieldSettings = value.number
                     else:
-                        FieldSettings.SetFieldNumber(int(value))
+                        if is_special_type:
+                            FieldSettings.SetFieldNumber(int(value))
+                        else:
+                            FieldSettings = int(value)
                 case "Wavelength":
                     WaveSettings = Settings.Wavelength
+                    is_special_type = isinstance(
+                        WaveSettings, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")
+                    )
                     if isinstance(value, str):
                         if value.casefold() == "all":
-                            WaveSettings.UseAllWavelengths()
+                            if is_special_type:
+                                WaveSettings.UseAllWavelengths()
+                            else:
+                                WaveSettings = 0
                         elif value.casefold() == "primary":
-                            WaveSettings.SetWavelengthNumber(opsys.primary_wavelength.number)
+                            if is_special_type:
+                                WaveSettings.SetWavelengthNumber(opsys.primary_wavelength.number)
+                            else:
+                                WaveSettings = opsys.primary_wavelength.number
                         else:
-                            WaveSettings.SetWavelengthNumber(
-                                opsys.system_data.wavelengths[value].number
-                            )
+                            if is_special_type:
+                                WaveSettings.SetWavelengthNumber(
+                                    opsys.system_data.wavelengths[value].number
+                                )
+                            else:
+                                WaveSettings = opsys.system_data.wavelengths[value].number
                     elif isinstance(value, Wavelength):
                         if get_owning_opsys(value) is not opsys:
                             raise ValueError(
                                 f"Wavelength {value} is associated with a different optical "
                                 "system to the analysis!"
                             )
-                        WaveSettings.SetWavelengthNumber(value.number)
+                        if is_special_type:
+                            WaveSettings.SetWavelengthNumber(value.number)
+                        else:
+                            WaveSettings = value.number
                     else:
-                        WaveSettings.SetWavelengthNumber(int(value))
+                        if is_special_type:
+                            WaveSettings.SetWavelengthNumber(int(value))
+                        else:
+                            WaveSettings = int(value)
                 case _:
                     try:
                         if type(value) == value_type:
