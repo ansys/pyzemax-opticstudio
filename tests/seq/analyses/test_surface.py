@@ -15,10 +15,10 @@ def test_verify_surface_phase_default_settings(seq_sys_for_phase_analyses, caplo
 
         assert an.surf.id_number == 1
         assert an.sampling == "65x65"
-        assert an.remove_piston == False
-        assert an.remove_tilt_x == False
-        assert an.remove_tilt_y == False
-        assert an.remove_power == False
+        assert not an.remove_piston
+        assert not an.remove_tilt_x
+        assert not an.remove_tilt_y
+        assert not an.remove_power
 
     assert not an.is_open
 

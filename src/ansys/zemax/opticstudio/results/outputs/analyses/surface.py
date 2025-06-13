@@ -16,38 +16,57 @@ from .generic import AnalysisOutput
 
 
 @derived_frozen_dataclass
-class BaseSurfacePhaseExecMetadata(BaseExecMetadata):
-    """Surface Phase analysis execution metadata."""
-
+class BaseSurfaceExecMetadata(BaseExecMetadata):
     surf_info: BasicEditorRowInfo
-    remove_piston: bool
-    remove_tilt_x: bool
-    remove_tilt_y: bool
-    remove_power: bool
     lens_units: Unit
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
         "surf_info": "Surface",
+        "lens_units": "Lens Units",
+    }
+
+
+@derived_frozen_dataclass
+class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
+    angle: float
+
+    _name_formatter = {
+        **BaseSurfaceExecMetadata._name_formatter,
+        "angle": "Angle",
+    }
+
+
+@derived_frozen_dataclass
+class BasePhaseExecMetadata(BaseExecMetadata):
+    remove_piston: bool
+    remove_tilt_x: bool
+    remove_tilt_y: bool
+    remove_power: bool
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
         "remove_piston": "Remove Piston",
         "remove_tilt_x": "Remove Tilt X",
         "remove_tilt_y": "Remove Tilt Y",
         "remove_power": "Remove Power",
-        "lens_units": "Lens Units"
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = (
-        "surf_info",
-        "lens_units"
-    )
 
-class BaseSurfacePhaseOutput(AnalysisOutput):
+class BaseSurfaceOutput(AnalysisOutput):
     """Analysis results class for surface phase analysis executions."""
 
     __xlabel = "X"
     __ylabel = "Y"
 
-    def __init__(self, TheResults, analysis_type: AnalysisType, metadata: BaseSurfacePhaseExecMetadata, *args, **kwargs):
+    def __init__(
+        self,
+        TheResults,
+        analysis_type: AnalysisType,
+        metadata: BaseSurfaceExecMetadata,
+        *args,
+        **kwargs,
+    ):
         """Construct the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
@@ -65,10 +84,10 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
         self.__z: DoubleArrayTy = np.array(Grid.Values)
 
     @property
-    def metadata(self) -> BaseSurfacePhaseExecMetadata:
+    def metadata(self) -> BaseSurfaceExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
-    
+
     @property
     def dx(self) -> float:
         """Surface grid spacing in x-direction."""
@@ -78,7 +97,7 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
     def dy(self) -> float:
         """Surface grid spacing in y-direction."""
         return self.__dy
-    
+
     @property
     def extent(self) -> DoubleArrayTy:
         """Extent of the surface grid as a :class:`numpy.ndarray`.
@@ -86,12 +105,12 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
         Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
         """
         return np.array([self.xmin, self.xmax, self.ymin, self.ymax])
-    
+
     @property
     def grid(self) -> DoubleArrayTy:
         """An alias to :attr:`.SurfacePhase.mesh`."""
         return self.mesh
-    
+
     @property
     def mesh(self) -> DoubleArrayTy:
         """A mesh-grid of the underlying surface grid data coordinates."""
@@ -106,7 +125,7 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
     def ny(self) -> int:
         """Number of elements along y-direction."""
         return self.__ny
-    
+
     @property
     def shape(self) -> tuple[int, int]:
         """Resolution of the surface grid, equivalent to ``(nx, ny)``."""
@@ -121,17 +140,17 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
     def y(self) -> DoubleArrayTy:
         """The y values of the grid."""
         return np.linspace(self.ymin, self.ymax, self.ny)
-    
+
     @property
     def z(self) -> DoubleArrayTy:
-        """The surface phase data as a 2D :class:`numpy.ndarray`."""
+        """The surface data as a 2D :class:`numpy.ndarray`."""
         return self.__z
 
     @property
     def z_masked(self) -> np.ma.MaskedArray:
-        """The surface phase data, with NaNs masked, as a :class:`numpy.ma.MaskedArray`."""
+        """The surface data, with NaNs masked, as a :class:`numpy.ma.MaskedArray`."""
         return np.ma.masked_invalid(self.z)
-    
+
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
@@ -177,8 +196,8 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
     @property
     def units_z(self) -> Unit:
         """Units of the computed phase error data (dimensionless)."""
-        return Unit("")  # dimensionless
-    
+        return self.metadata.lens_units  # dimensionless
+
     @requires_package("scipy", opt_group="sci-extra")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolating map grid space for the results.
@@ -245,7 +264,7 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
         from scipy.interpolate import RegularGridInterpolator
 
         return RegularGridInterpolator([self.x, self.y], self.z_masked.filled(0), **kwargs)
-    
+
     @auto_process_figure()
     def plot(
         self,
@@ -288,22 +307,33 @@ class BaseSurfacePhaseOutput(AnalysisOutput):
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
-        if title == True:
+        if title:
             title = self.title
         if title:
             ax.set_title(title)
 
         return fig, ax
-    
+
+
+class BaseCrossOutput(AnalysisOutput):
+    pass
+
 
 ##### Surface Phase #####
-
-
 @derived_frozen_dataclass
-class SurfacePhaseExecMetadata(BaseSurfacePhaseExecMetadata):
+class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata, BasePhaseExecMetadata):
+
     _title_base_levels: ClassVar[int] = 1
 
-class SurfacePhaseOutput(BaseSurfacePhaseOutput):
+    _name_formatter = {
+        **BaseSurfaceExecMetadata._name_formatter,
+        **BasePhaseExecMetadata._name_formatter,
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+
+
+class SurfacePhaseOutput(BaseSurfaceOutput):
     __zlabel = "Surface Phase"
 
     def __init__(self, TheResults, metadata: SurfacePhaseExecMetadata, *args, **kwargs):
@@ -311,6 +341,11 @@ class SurfacePhaseOutput(BaseSurfacePhaseOutput):
         super().__init__(
             TheResults, analysis_type=AnalysisType.SurfacePhase, metadata=metadata, *args, **kwargs
         )
+
+    @property
+    def z(self) -> DoubleArrayTy:
+        """The surface phase as a 2D :class:`numpy.ndarray`."""
+        return super().z
 
     @property
     def metadata(self) -> SurfacePhaseExecMetadata:
@@ -326,34 +361,64 @@ class SurfacePhaseOutput(BaseSurfacePhaseOutput):
     def zlabel(self) -> str:
         """Label for the z-axis."""
         return self.__zlabel
-    
+
+    @property
+    def units_z(self) -> Unit:
+        """Units of the computed phase error data (dimensionless)."""
+        return Unit("")  # dimensionless
+
+
+##### Surface Phase Cross #####
+@derived_frozen_dataclass
+class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata, BasePhaseExecMetadata):
+    """Surface Phase analysis execution metadata."""
+
+    _name_formatter = {
+        **BaseCrossExecMetadata._name_formatter,
+        **BasePhaseExecMetadata._name_formatter,
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+
 
 ##### Surface Phase Slope #####
 
+
 @derived_frozen_dataclass
-class SurfacePhaseSlopeExecMetadata(BaseSurfacePhaseExecMetadata):
+class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata, BasePhaseExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
     data: str
 
     _name_formatter = {
-        **BaseSurfacePhaseExecMetadata._name_formatter,
+        **BaseSurfaceExecMetadata._name_formatter,
+        **BasePhaseExecMetadata._name_formatter,
         "data": "Data",
     }
 
     _value_formatter = {
-        **BaseSurfacePhaseExecMetadata._value_formatter,
+        **BasePhaseExecMetadata._value_formatter,
         "data": lambda v: v.capitalize(),
     }
 
-class SurfacePhaseSlopeOutput(BaseSurfacePhaseOutput):
+
+class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
     __zlabel = "Surface Phase Slope"
 
     def __init__(self, TheResults, metadata: SurfacePhaseSlopeExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
-            TheResults, analysis_type=AnalysisType.SurfacePhaseSlope, metadata=metadata, *args, **kwargs
+            TheResults,
+            analysis_type=AnalysisType.SurfacePhaseSlope,
+            metadata=metadata,
+            *args,
+            **kwargs,
         )
+
+    @property
+    def z(self) -> DoubleArrayTy:
+        """The surface phase slope as a 2D :class:`numpy.ndarray`."""
+        return super().z
 
     @property
     def metadata(self) -> SurfacePhaseSlopeExecMetadata:
@@ -369,3 +434,8 @@ class SurfacePhaseSlopeOutput(BaseSurfacePhaseOutput):
     def zlabel(self) -> str:
         """Label for the z-axis."""
         return self.__zlabel
+
+    @property
+    def units_z(self) -> Unit:
+        """Units of the computed phase slope data."""
+        return Unit("") / self.metadata.lens_units
