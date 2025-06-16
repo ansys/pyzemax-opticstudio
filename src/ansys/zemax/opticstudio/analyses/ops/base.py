@@ -38,7 +38,9 @@ class Analyses:
         AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
         AnalysisType.SurfacePhase: ("surface.SurfacePhaseAnalysis", "surface_phase"),
+        AnalysisType.SurfacePhaseCross: ("surface.SurfacePhaseCrossAnalysis", "surface_phase_cross"),
         AnalysisType.SurfacePhaseSlope: ("surface.SurfacePhaseSlopeAnalysis", "surface_phase_slope"),
+        AnalysisType.SurfacePhaseSlopeCross: ("surface.SurfacePhaseSlopeCrossAnalysis", "surface_phase_slope_cross"),
     }
 
     @classmethod

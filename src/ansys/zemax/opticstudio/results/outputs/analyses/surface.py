@@ -415,14 +415,13 @@ class BaseCrossOutput(AnalysisOutput):
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
-        ax.legend()
 
         if title == True:
             title = self.title
         if title:
             ax.set_title(title)
 
-        ax.autoscale(enable=True, axis="y", tight=tight_autoscale)
+        ax.autoscale(enable=True, axis="both", tight=tight_autoscale)
 
         return fig, ax
 
@@ -603,3 +602,68 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
     def units_z(self) -> Unit:
         """Units of the computed phase slope data."""
         return Unit("") / self.metadata.lens_units
+
+
+##### Surface Phase Slope Cross #####
+@derived_frozen_dataclass
+class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
+    _title_base_levels: ClassVar[int] = 1
+
+    remove_piston: bool
+    remove_tilt_x: bool
+    remove_tilt_y: bool
+    remove_power: bool
+
+    data: str
+
+    _name_formatter = {
+        **BaseCrossExecMetadata._name_formatter,
+        "remove_piston": "Remove Piston",
+        "remove_tilt_x": "Remove Tilt X",
+        "remove_tilt_y": "Remove Tilt Y",
+        "remove_power": "Remove Power",
+        "angle": "Angle",
+        "data": "Data",
+    }
+
+    _value_formatter = {
+        **BaseCrossExecMetadata._value_formatter,
+        "data": lambda v: v.capitalize(),
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+
+
+class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
+    __ylabel = "Surface Phase Slope"
+
+    def __init__(self, TheResults, metadata: SurfacePhaseSlopeCrossExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults, analysis_type=AnalysisType.SurfacePhaseSlopeCross, metadata=metadata, *args, **kwargs
+        )
+
+    @property
+    def y(self) -> DoubleArrayTy:
+        """The surface phase slope cross section as a :class:`numpy.ndarray`."""
+        return super().y
+
+    @property
+    def metadata(self) -> SurfacePhaseSlopeCrossExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface phase cross output represents."""
+        return f"Surface phase cross at Surface: {self.metadata.surf_info.label}"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the computed phase error data (dimensionless)."""
+        return Unit("")  # dimensionless

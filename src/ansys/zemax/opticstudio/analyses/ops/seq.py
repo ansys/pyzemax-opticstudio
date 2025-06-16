@@ -30,9 +30,9 @@ from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
 from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
 from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
-from ..surface import SurfacePhaseAnalysis, SurfacePhaseSlopeAnalysis, SurfacePhaseCrossAnalysis
+from ..surface import SurfacePhaseAnalysis, SurfacePhaseSlopeAnalysis, SurfacePhaseCrossAnalysis, SurfacePhaseSlopeCrossAnalysis
 from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
-from ..surface import _TY_SAMPLING_CROSS
+from ..surface import _TY_CROSS_SAMPLING
 from ..surface import _TY_PHASE_SLOPE_DATA
 from .base import Analyses, SystemAnalyses
 
@@ -1796,7 +1796,7 @@ class SeqAnalyses(Analyses):
         name: str = None,
         *,
         surf: Surface | int | str = "image",
-        sampling: _TY_SAMPLING_CROSS = "129",
+        sampling: _TY_CROSS_SAMPLING = "129",
         angle: float = 0.0,
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
@@ -1923,7 +1923,7 @@ class SeqAnalyses(Analyses):
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x256", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
 
             Default: "129x129"
 
@@ -1959,6 +1959,108 @@ class SeqAnalyses(Analyses):
             An object containing the results from the analysis execution.
         """
         with cls.open_surface_phase_slope(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                remove_piston=remove_piston,
+                remove_tilt_x=remove_tilt_x,
+                remove_tilt_y=remove_tilt_y,
+                remove_power=remove_power,
+            )
+        
+    @staticmethod
+    def open_surface_phase_slope_cross(opsys: SeqSystem = None) -> SurfacePhaseSlopeCrossAnalysis:
+        """Open a new Surface Phase Slope Cross analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfacePhaseSlopeCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfacePhaseSlopeCrossAnalysis(opsys)
+    
+        
+    @classmethod
+    def run_surface_phase_slope_cross(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        remove_piston: bool = False,
+        remove_tilt_x: bool = False,
+        remove_tilt_y: bool = False,
+        remove_power: bool = False,
+    ):
+        """Execute a new Surface Phase analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x256", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        data : str
+            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+
+            Default: "tangential"
+
+        remove_piston : bool
+            Whether to remove piston from the data.
+
+            Default: False
+
+        remove_tilt_x : bool
+            Whether to remove X-tilt from the data.
+
+            Default: False
+
+        remove_tilt_y : bool
+            Whether to remove Y-tilt from the data.
+
+            Default: False
+
+        remove_power : bool
+            Whether to remove power term from the data.
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfacePhaseAnalysis`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_phase_slope_cross(opsys) as an:
             return an.run(
                 name=name,
                 surf=surf,
@@ -3343,7 +3445,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x256", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
 
             Default: "129x129"
 
@@ -3378,6 +3480,89 @@ class SeqSystemAnalyses(SystemAnalyses):
             name=name,
             surf=surf,
             sampling=sampling,
+            remove_piston=remove_piston,
+            remove_tilt_x=remove_tilt_x,
+            remove_tilt_y=remove_tilt_y,
+            remove_power=remove_power,
+        )
+    
+    def open_surface_phase_cross(self) -> SurfacePhaseCrossAnalysis:
+        """Open a new Surface Phase analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfacePhaseAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_surface_phase_cross(self.opsys)
+    
+    def run_surface_phase_cross(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        angle: float = 0.0,
+        remove_piston: bool = False,
+        remove_tilt_x: bool = False,
+        remove_tilt_y: bool = False,
+        remove_power: bool = False,
+    ):
+        """Execute a new Surface Phase analysis with the specified settings.
+
+        Parameters
+        ----------
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        angle: float
+            The direction of the cross section
+
+            Default: 0.0
+
+        remove_piston : bool
+            Whether to remove piston from the data.
+
+            Default: False
+
+        remove_tilt_x : bool
+            Whether to remove X-tilt from the data.
+
+            Default: False
+
+        remove_tilt_y : bool
+            Whether to remove Y-tilt from the data.
+
+            Default: False
+
+        remove_power : bool
+            Whether to remove power term from the data.
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfacePhaseAnalysis`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_phase_cross(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            angle=angle,
             remove_piston=remove_piston,
             remove_tilt_x=remove_tilt_x,
             remove_tilt_y=remove_tilt_y,
@@ -3421,7 +3606,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x256", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
 
             Default: "129x129"
 
@@ -3467,4 +3652,111 @@ class SeqSystemAnalyses(SystemAnalyses):
             remove_tilt_y=remove_tilt_y,
             remove_power=remove_power,
         )
+    
+    def open_surface_phase_slope_cross(opsys: SeqSystem = None) -> SurfacePhaseSlopeCrossAnalysis:
+        """Open a new Surface Phase Slope Cross analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfacePhaseSlopeCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_surface_phase_slope_cross(opsys)
+    
+        
+    def run_surface_phase_slope_cross(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        angle: float = 0.0,
+        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        remove_piston: bool = False,
+        remove_tilt_x: bool = False,
+        remove_tilt_y: bool = False,
+        remove_power: bool = False,
+    ):
+        """Execute a new Surface Phase Slope Cross analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        angle: float
+            The direction of the cross section
+
+            Default: 0.0
+
+        data : str
+            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+
+            Default: "tangential"
+
+        remove_piston : bool
+            Whether to remove piston from the data.
+
+            Default: False
+
+        remove_tilt_x : bool
+            Whether to remove X-tilt from the data.
+
+            Default: False
+
+        remove_tilt_y : bool
+            Whether to remove Y-tilt from the data.
+
+            Default: False
+
+        remove_power : bool
+            Whether to remove power term from the data.
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfacePhaseSlopeCrossAnalysis`
+            An object containing the results from the analysis execution.
+        """
+        with SeqAnalyses.open_surface_phase_slope_cross(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                angle=angle,
+                data=data,
+                remove_piston=remove_piston,
+                remove_tilt_x=remove_tilt_x,
+                remove_tilt_y=remove_tilt_y,
+                remove_power=remove_power,
+            )
             
