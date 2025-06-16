@@ -733,6 +733,14 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         """Construct the Surface Phase Slope analysis."""
         super().__init__(AnalysisType.SurfacePhaseSlope, opsys)
 
+    @property
+    def data(self):
+        return self.settings_view.data
+    
+    @data.setter
+    def data(self, value):
+        self.settings_view.data = value
+
     @Task._wraps_run
     def run(
         self,
@@ -994,6 +1002,14 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
     def __init__(self, opsys=None):
         """Construct the Surface Phase Slope Cross analysis."""
         super().__init__(AnalysisType.SurfacePhaseSlopeCross, opsys)
+
+    @property
+    def data(self):
+        return self.settings_view.data
+    
+    @data.setter
+    def data(self, value):
+        self.settings_view.data = value
 
     @Task._wraps_run
     def run(

@@ -3569,7 +3569,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             remove_power=remove_power,
         )
     
-    def open_surface_phase_slope(self) -> SurfacePhaseAnalysis:
+    def open_surface_phase_slope(self) -> SurfacePhaseSlopeAnalysis:
         """Open a new Surface Phase Slope analysis.
 
         Returns
@@ -3653,29 +3653,19 @@ class SeqSystemAnalyses(SystemAnalyses):
             remove_power=remove_power,
         )
     
-    def open_surface_phase_slope_cross(opsys: SeqSystem = None) -> SurfacePhaseSlopeCrossAnalysis:
+    def open_surface_phase_slope_cross(self) -> SurfacePhaseSlopeCrossAnalysis:
         """Open a new Surface Phase Slope Cross analysis.
-
-        Parameters
-        ----------
-        opsys : :class:`.SeqSystem` | str
-            The optical system to open the analysis on. If not given then this will
-            default to the primary system as given by :attr:`.ZOS.primary_system`.
-
-            If a string is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
 
         Returns
         -------
         analysis : :class:`.SurfacePhaseSlopeCrossAnalysis`
             The newly instantiated analysis object.
         """
-        return SeqAnalyses.open_surface_phase_slope_cross(opsys)
+        return SeqAnalyses.open_surface_phase_slope_cross(self.opsys)
     
         
     def run_surface_phase_slope_cross(
-        cls,
-        opsys: SeqSystem | str = None,
+        self,
         name: str = None,
         *,
         surf: Surface | int | str = "image",
@@ -3747,7 +3737,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         out : :class:`.SurfacePhaseSlopeCrossAnalysis`
             An object containing the results from the analysis execution.
         """
-        with SeqAnalyses.open_surface_phase_slope_cross(opsys) as an:
+        with SeqAnalyses.open_surface_phase_slope_cross(self.opsys) as an:
             return an.run(
                 name=name,
                 surf=surf,
