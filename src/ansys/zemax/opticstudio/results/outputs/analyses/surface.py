@@ -9,7 +9,7 @@ from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....utilities._type_aliases import DoubleArrayTy
 from ....utilities.data import derived_frozen_dataclass
-from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
+from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -34,22 +34,6 @@ class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
         "angle": "Angle",
-    }
-
-
-@derived_frozen_dataclass
-class BasePhaseExecMetadata(BaseExecMetadata):
-    remove_piston: bool
-    remove_tilt_x: bool
-    remove_tilt_y: bool
-    remove_power: bool
-
-    _name_formatter = {
-        **BaseExecMetadata._name_formatter,
-        "remove_piston": "Remove Piston",
-        "remove_tilt_x": "Remove Tilt X",
-        "remove_tilt_y": "Remove Tilt Y",
-        "remove_power": "Remove Power",
     }
 
 
@@ -307,7 +291,7 @@ class BaseSurfaceOutput(AnalysisOutput):
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
-        if title:
+        if title == True:
             title = self.title
         if title:
             ax.set_title(title)
@@ -316,20 +300,150 @@ class BaseSurfaceOutput(AnalysisOutput):
 
 
 class BaseCrossOutput(AnalysisOutput):
-    pass
+    def __init__(
+        self,
+        TheResults,
+        analysis_type: AnalysisType,
+        metadata: BaseSurfaceExecMetadata,
+        *args,
+        **kwargs,
+    ):
+        """Construct the output."""
+        super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
+
+        assert len(self.TheResults.DataSeries) == 1
+        Series = self.TheResults.DataSeries[0]
+        
+        self._x_coor: DoubleArrayTy = np.array(Series.XData.Data)
+        num_points = self._x_coor.size
+
+        assert Series.YData.Rows == num_points
+
+        y = np.zeros(num_points, dtype=np.float64)
+        val = np.zeros(num_points, dtype=np.float64)
+
+        ydata = np.array(Series.YData.Data)
+        y[:] = ydata[:, 0]
+        val[:] = ydata[:, 1]
+
+        self._y_coor: DoubleArrayTy = np.array(y)
+        self._val: DoubleArrayTy = np.array(val)
+
+
+    @property
+    def metadata(self) -> BaseCrossExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def x_coor(self) -> DoubleArrayTy:
+        """The values for the x coordinate"""
+        return self._x_coor.copy()
+
+    @property
+    def y_coor(self) -> DoubleArrayTy:
+        """The values for the y coordinate"""
+        return self._y_coor.copy()
+    
+    @property
+    def x(self) -> DoubleArrayTy:
+        x_start = self.x_coor[0] - self.x_coor[len(self.x_coor)//2]
+        y_start = self.y_coor[0] - self.y_coor[len(self.y_coor)//2]
+        
+        r = np.sqrt(np.pow(x_start, 2) + np.pow(y_start, 2))
+        res = np.linspace(-r, r, num=len(self.x_coor))
+        return res
+
+    @property
+    def y(self) -> DoubleArrayTy:
+        """The values for the cross section"""
+        return self._val.copy()
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        unit = str(self.metadata.lens_units).capitalize() + "s"
+        return f"Position in {unit}"    
+
+    @property
+    def units_x(self) -> Unit:
+        """Units of the x axis data."""
+        return self.metadata.lens_units
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the y axis data"""
+        return self.metadata.lens_units
+    
+    @auto_process_figure()
+    def plot(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        cmap: str = None,
+        tight_autoscale: bool = True,
+    ):
+        """Plot the cross section output results on a single figure.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
+
+        Parameters
+        ----------
+        cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+        """
+        fig, ax = get_fig_ax(fig)
+
+        ax.plot(self.x, self.y)
+        ax.axvline(
+            color="w" if has_dark_background() else "k",
+            linestyle="--",
+        )
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+        ax.legend()
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
+
+        ax.autoscale(enable=True, axis="y", tight=tight_autoscale)
+
+        return fig, ax
 
 
 ##### Surface Phase #####
 @derived_frozen_dataclass
-class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata, BasePhaseExecMetadata):
-
-    _title_base_levels: ClassVar[int] = 1
+class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata):
+    remove_piston: bool
+    remove_tilt_x: bool
+    remove_tilt_y: bool
+    remove_power: bool
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
-        **BasePhaseExecMetadata._name_formatter,
+        "remove_piston": "Remove Piston",
+        "remove_tilt_x": "Remove Tilt X",
+        "remove_tilt_y": "Remove Tilt Y",
+        "remove_power": "Remove Power",
     }
 
+    _title_base_levels: ClassVar[int] = 1
     _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
 
 
@@ -370,36 +484,86 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
 
 ##### Surface Phase Cross #####
 @derived_frozen_dataclass
-class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata, BasePhaseExecMetadata):
+class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata):
     """Surface Phase analysis execution metadata."""
+
+    remove_piston: bool
+    remove_tilt_x: bool
+    remove_tilt_y: bool
+    remove_power: bool
 
     _name_formatter = {
         **BaseCrossExecMetadata._name_formatter,
-        **BasePhaseExecMetadata._name_formatter,
+        "remove_piston": "Remove Piston",
+        "remove_tilt_x": "Remove Tilt X",
+        "remove_tilt_y": "Remove Tilt Y",
+        "remove_power": "Remove Power",
     }
-
+    _title_base_levels: ClassVar[int] = 1
     _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+
+class SurfacePhaseCrossOutput(BaseCrossOutput):
+    __ylabel = "Surface Phase"
+
+    def __init__(self, TheResults, metadata: SurfacePhaseCrossExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults, analysis_type=AnalysisType.SurfacePhaseCross, metadata=metadata, *args, **kwargs
+        )
+
+    @property
+    def y(self) -> DoubleArrayTy:
+        """The surface phase cross section as a :class:`numpy.ndarray`."""
+        return super().y
+
+    @property
+    def metadata(self) -> SurfacePhaseCrossExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface phase cross output represents."""
+        return f"Surface phase cross at Surface: {self.metadata.surf_info.label}"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the computed phase error data (dimensionless)."""
+        return Unit("")  # dimensionless
 
 
 ##### Surface Phase Slope #####
-
-
 @derived_frozen_dataclass
-class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata, BasePhaseExecMetadata):
+class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata):
     _title_base_levels: ClassVar[int] = 1
+
+    remove_piston: bool
+    remove_tilt_x: bool
+    remove_tilt_y: bool
+    remove_power: bool
 
     data: str
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
-        **BasePhaseExecMetadata._name_formatter,
+        "remove_piston": "Remove Piston",
+        "remove_tilt_x": "Remove Tilt X",
+        "remove_tilt_y": "Remove Tilt Y",
+        "remove_power": "Remove Power",
         "data": "Data",
     }
 
     _value_formatter = {
-        **BasePhaseExecMetadata._value_formatter,
+        **BaseSurfaceExecMetadata._value_formatter,
         "data": lambda v: v.capitalize(),
     }
+
+    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
 
 
 class SurfacePhaseSlopeOutput(BaseSurfaceOutput):

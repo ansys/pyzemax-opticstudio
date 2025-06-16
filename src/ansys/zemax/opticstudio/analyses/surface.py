@@ -13,6 +13,8 @@ from ..results.outputs.analyses.surface import (
     SurfacePhaseOutput,
     SurfacePhaseSlopeExecMetadata,
     SurfacePhaseSlopeOutput,
+    SurfacePhaseCrossExecMetadata,
+    SurfacePhaseCrossOutput
 )
 from ..surfaces import Surface
 from ..task import ConfigSettingsView, Task
@@ -54,7 +56,7 @@ def _validate_sampling(value, *_):
 
 
 def _validate_sampling_cross(value, *_):
-    if value not in _TY_SAMPLING.__args__:
+    if value not in _TY_SAMPLING_CROSS.__args__:
         raise ValueError(f"Expected sampling to be one of: {_TY_SAMPLING_CROSS.__args__}")
     return f"S_{value}"
 
@@ -136,7 +138,9 @@ class BaseSurfaceCrossAnalysis(Analysis):
         "sampling": _SettingInfo(
             "Sampling", validator=_validate_sampling_cross, converter=_convert_sampling
         ),
-        "angle": float
+        "angle": _SettingInfo(
+            "Angle"
+        ),
     }
 
     @property
@@ -472,7 +476,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         *,
         show_progress: bool = False,
         surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
+        sampling: _TY_SAMPLING_CROSS = None,
         angle: float = 0.0,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -491,8 +495,8 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.surf` is used.
 
         sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
 
@@ -529,7 +533,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         """
         settings_cache = {
             "surf": None,
-            "data": None,
+            "angle": None,
             "remove_piston": None,
             "remove_tilt_x": None,
             "remove_tilt_y": None,
