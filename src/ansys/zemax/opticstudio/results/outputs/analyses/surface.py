@@ -320,6 +320,8 @@ class BaseSurfaceOutput(AnalysisOutput):
 class BaseCrossOutput(AnalysisOutput):
     """Base class for the surface-cross-related-output."""
 
+    __xlabel = "Position"
+
     def __init__(
         self,
         TheResults,
@@ -386,7 +388,7 @@ class BaseCrossOutput(AnalysisOutput):
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        return f"Position in {self.units_x}"
+        return f"{self.__xlabel} [{self.units_x}]"
 
     @property
     def units_x(self) -> Unit:
