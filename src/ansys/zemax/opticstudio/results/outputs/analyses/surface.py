@@ -17,7 +17,6 @@ from ....utilities.plotting import (
     has_dark_background,
 )
 from ....utilities.reqs import requires_package
-from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
@@ -68,13 +67,13 @@ class BaseSurfaceOutput(AnalysisOutput):
         assert len(self.TheResults.DataGrids) == 1
         Grid = self.TheResults.DataGrids[0]
 
-        self.__dx = float(Grid.Dx)
-        self.__dy = float(Grid.Dy)
+        self.__dx = Quantity(float(Grid.Dx), self.units_x)
+        self.__dy = Quantity(float(Grid.Dy), self.units_y)
         self.__nx = int(Grid.Nx)
         self.__ny = int(Grid.Ny)
-        self.__xmin = float(Grid.MinX)
+        self.__xmin = Quantity(float(Grid.MinX), self.units_x)
         self.__xmax = self.__xmin + (self.nx - 1) * self.dx
-        self.__ymin = float(Grid.MinY)
+        self.__ymin = Quantity(float(Grid.MinY), self.units_y)
         self.__ymax = self.__ymin + (self.ny - 1) * self.dy
         self.__z: DoubleArrayTy = np.array(Grid.Values)
 
@@ -99,7 +98,7 @@ class BaseSurfaceOutput(AnalysisOutput):
 
         Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
         """
-        return to_quantity(
+        return Quantity(
             np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.metadata.lens_units
         )
 
@@ -111,7 +110,7 @@ class BaseSurfaceOutput(AnalysisOutput):
     @property
     def mesh(self) -> DoubleArrayQuantityTy:
         """A mesh-grid of the underlying surface grid data coordinates."""
-        return to_quantity(
+        return Quantity(
             np.mgrid[
                 self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j
             ],
@@ -136,12 +135,12 @@ class BaseSurfaceOutput(AnalysisOutput):
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The x values of the grid."""
-        return to_quantity(np.linspace(self.xmin, self.xmax, self.nx), self.metadata.lens_units)
+        return Quantity(np.linspace(self.xmin, self.xmax, self.nx), self.units_x)
 
     @property
     def y(self) -> DoubleArrayQuantityTy:
         """The y values of the grid."""
-        return to_quantity(np.linspace(self.ymin, self.ymax, self.ny), self.metadata.lens_units)
+        return Quantity(np.linspace(self.ymin, self.ymax, self.ny), self.units_y)
 
     @property
     def z(self) -> DoubleArrayTy:
@@ -156,34 +155,32 @@ class BaseSurfaceOutput(AnalysisOutput):
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        unit = str(self.metadata.lens_units).capitalize() + "s"
-        return f"{self.__xlabel}[{unit}]"
+        return f"{self.__xlabel} [{self.units_x}]"
 
     @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
-        unit = str(self.metadata.lens_units).capitalize() + "s"
-        return f"{self.__ylabel}[{unit}]"
+        return f"{self.__ylabel} [{self.units_y}]"
 
     @property
     def xmin(self) -> Quantity:
         """Smallest surface grid coordinate along x-axis."""
-        return to_quantity(self.__xmin, self.metadata.lens_units)
+        return self.__xmin
 
     @property
     def xmax(self) -> Quantity:
         """Largest surface grid coordinate along x-axis."""
-        return to_quantity(self.__xmax, self.metadata.lens_units)
+        return self.__xmax
 
     @property
     def ymin(self) -> Quantity:
         """Smallest surface grid coordinate along y-axis."""
-        return to_quantity(self.__ymin, self.metadata.lens_units)
+        return self.__ymin
 
     @property
     def ymax(self) -> Quantity:
         """Largest surface grid coordinate along y-axis."""
-        return to_quantity(self.__ymax, self.metadata.lens_units)
+        return self.__ymax
 
     @property
     def units_x(self) -> Unit:
@@ -194,6 +191,14 @@ class BaseSurfaceOutput(AnalysisOutput):
     def units_y(self) -> Unit:
         """Units of the y axis data."""
         return self.metadata.lens_units
+
+    @property
+    @abstractmethod
+    def units_z(self) -> Unit:
+        """Units of the z axis data."""
+        raise NotImplementedError(
+            "The property units_z is not implemented because it is a base class."
+        )
 
     @requires_package("scipy", opt_group="sci-extra")
     def make_grid_interp(self, **kwargs):
@@ -329,7 +334,7 @@ class BaseCrossOutput(AnalysisOutput):
         assert len(self.TheResults.DataSeries) == 1
         Series = self.TheResults.DataSeries[0]
 
-        self._x_coor: DoubleArrayQuantityTy = to_quantity(
+        self._x_coor: DoubleArrayQuantityTy = Quantity(
             np.array(Series.XData.Data), metadata.lens_units
         )
 
@@ -344,7 +349,7 @@ class BaseCrossOutput(AnalysisOutput):
         y[:] = ydata[:, 0]
         val[:] = ydata[:, 1]
 
-        self._y_coor: DoubleArrayQuantityTy = to_quantity(y, metadata.lens_units)
+        self._y_coor: DoubleArrayQuantityTy = Quantity(y, metadata.lens_units)
         self._val: DoubleArrayTy = np.array(val)
 
     @property
@@ -381,8 +386,7 @@ class BaseCrossOutput(AnalysisOutput):
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        unit = str(self.metadata.lens_units).capitalize() + "s"
-        return f"Position in {unit}"
+        return f"Position in {self.units_x}"
 
     @property
     def units_x(self) -> Unit:
@@ -476,12 +480,12 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
     @property
     def z(self) -> DoubleArrayQuantityTy:
         """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return to_quantity(super().z, self.units_z)
+        return Quantity(super().z, self.units_z)
 
     @property
     def z_masked(self) -> DoubleArrayQuantityTy:
         """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return to_quantity(super().z_masked, self.units_z)
+        return Quantity(super().z_masked, self.units_z)
 
     @property
     def metadata(self) -> SurfacePhaseExecMetadata:
@@ -496,7 +500,7 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
     @property
     def zlabel(self) -> str:
         """Label for the z-axis."""
-        return self.__zlabel
+        return f"{self.__zlabel} [{self.units_z}]"
 
     @property
     def units_z(self) -> Unit:
@@ -543,7 +547,7 @@ class SurfacePhaseCrossOutput(BaseCrossOutput):
     @property
     def y(self) -> DoubleArrayQuantityTy:
         """The surface phase cross section as a :class:`numpy.ndarray`."""
-        return to_quantity(self._val, self.units_y)
+        return Quantity(self._val, self.units_y)
 
     @property
     def metadata(self) -> SurfacePhaseCrossExecMetadata:
@@ -558,7 +562,7 @@ class SurfacePhaseCrossOutput(BaseCrossOutput):
     @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
-        return self.__ylabel
+        return f"{self.__ylabel} [{self.units_y}]"
 
     @property
     def units_y(self) -> Unit:
@@ -615,12 +619,12 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
     @property
     def z(self) -> DoubleArrayQuantityTy:
         """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return to_quantity(super().z, self.units_z)
+        return Quantity(super().z, self.units_z)
 
     @property
     def z_masked(self) -> DoubleArrayQuantityTy:
         """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return to_quantity(super().z_masked, self.units_z)
+        return Quantity(super().z_masked, self.units_z)
 
     @property
     def metadata(self) -> SurfacePhaseSlopeExecMetadata:
@@ -635,7 +639,7 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
     @property
     def zlabel(self) -> str:
         """Label for the z-axis."""
-        return self.__zlabel
+        return f"{self.__zlabel} [{self.units_z}]"
 
     @property
     def units_z(self) -> Unit:
@@ -692,7 +696,7 @@ class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
     @property
     def y(self) -> DoubleArrayQuantityTy:
         """The surface phase slope cross section as a :class:`numpy.ndarray`."""
-        return to_quantity(self._val, self.units_y)
+        return Quantity(self._val, self.units_y)
 
     @property
     def metadata(self) -> SurfacePhaseSlopeCrossExecMetadata:
@@ -707,7 +711,7 @@ class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
     @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
-        return self.__ylabel
+        return f"{self.__ylabel} [{self.units_y}]"
 
     @property
     def units_y(self) -> Unit:
