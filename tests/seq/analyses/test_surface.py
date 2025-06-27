@@ -24,6 +24,7 @@ def test_verify_surface_phase_default_settings(seq_sys_for_phase_analyses, caplo
 
     assert_max_log_level(caplog.records, logging.INFO)
 
+
 def test_verify_surface_phase_cross_default_settings(seq_sys_for_phase_analyses, caplog):
     opsys = seq_sys_for_phase_analyses
 
@@ -42,6 +43,7 @@ def test_verify_surface_phase_cross_default_settings(seq_sys_for_phase_analyses,
 
     assert_max_log_level(caplog.records, logging.INFO)
 
+
 def test_verify_surface_phase_slope_default_settings(seq_sys_for_phase_analyses, caplog):
     opsys = seq_sys_for_phase_analyses
 
@@ -59,6 +61,7 @@ def test_verify_surface_phase_slope_default_settings(seq_sys_for_phase_analyses,
     assert not an.is_open
 
     assert_max_log_level(caplog.records, logging.INFO)
+
 
 def test_verify_surface_phase_slope_cross_default_settings(seq_sys_for_phase_analyses, caplog):
     opsys = seq_sys_for_phase_analyses
@@ -141,6 +144,7 @@ def test_exec_surface_phase_cross(seq_sys_for_phase_analyses, settings, caplog):
 
     assert_max_log_level(caplog.records, logging.INFO)
 
+
 @pytest.mark.parametrize(
     "settings",
     (
@@ -150,7 +154,13 @@ def test_exec_surface_phase_cross(seq_sys_for_phase_analyses, settings, caplog):
         {"surf": 3, "remove_tilt_x": True, "remove_tilt_y": True},
         {"surf": 3, "sampling": "129x129", "remove_tilt_x": True, "remove_tilt_y": True},
         {"surf": 3, "sampling": "257x257", "remove_piston": True, "remove_power": True},
-        {"surf": 3, "sampling": "129x129", "remove_piston": True, "remove_power": True, "data": "x"},
+        {
+            "surf": 3,
+            "sampling": "129x129",
+            "remove_piston": True,
+            "remove_power": True,
+            "data": "x",
+        },
     ),
 )
 def test_exec_surface_phase_slope(seq_sys_for_phase_analyses, settings, caplog):
@@ -174,6 +184,7 @@ def test_exec_surface_phase_slope(seq_sys_for_phase_analyses, settings, caplog):
 
     assert_max_log_level(caplog.records, logging.INFO)
 
+
 @pytest.mark.parametrize(
     "settings",
     (
@@ -184,7 +195,14 @@ def test_exec_surface_phase_slope(seq_sys_for_phase_analyses, settings, caplog):
         {"surf": 3, "sampling": "129", "remove_tilt_x": True, "remove_tilt_y": True},
         {"surf": 3, "sampling": "129", "remove_piston": True, "remove_power": True},
         {"surf": 3, "sampling": "257", "angle": 30, "remove_piston": True, "remove_power": True},
-        {"surf": 3, "sampling": "257", "angle": 30, "remove_piston": True, "remove_power": True, "data": "y"},
+        {
+            "surf": 3,
+            "sampling": "257",
+            "angle": 30,
+            "remove_piston": True,
+            "remove_power": True,
+            "data": "y",
+        },
     ),
 )
 def test_exec_surface_phase_slope_cross(seq_sys_for_phase_analyses, settings, caplog):

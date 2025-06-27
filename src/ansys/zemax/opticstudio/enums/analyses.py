@@ -175,4 +175,4 @@ class AnalysisType(VersionedEnum):
     STARPerfChange = auto()
     STARIndexVsTemp = auto()
     STARInspectFEA = auto()
-    UserDefinedCOM  = auto()
+    UserDefinedCOM = auto()

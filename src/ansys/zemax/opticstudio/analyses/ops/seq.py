@@ -27,13 +27,17 @@ from ..rms import (
 from ..spot import StandardSpotAnalysis
 from ..spot import _TY_PATTERN as _TY_SPOT_PATTERN
 from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
+from ..surface import (
+    SurfacePhaseAnalysis,
+    SurfacePhaseCrossAnalysis,
+    SurfacePhaseSlopeAnalysis,
+    SurfacePhaseSlopeCrossAnalysis,
+)
+from ..surface import _TY_CROSS_SAMPLING, _TY_PHASE_SLOPE_DATA
+from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
 from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
 from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
-from ..surface import SurfacePhaseAnalysis, SurfacePhaseSlopeAnalysis, SurfacePhaseCrossAnalysis, SurfacePhaseSlopeCrossAnalysis
-from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
-from ..surface import _TY_CROSS_SAMPLING
-from ..surface import _TY_PHASE_SLOPE_DATA
 from .base import Analyses, SystemAnalyses
 
 
@@ -1670,8 +1674,7 @@ class SeqAnalyses(Analyses):
                 subaper_y=subaper_y,
                 subaper_r=subaper_r,
             )
-    
-        
+
     ##### Surface #####
 
     @staticmethod
@@ -1693,7 +1696,6 @@ class SeqAnalyses(Analyses):
             The newly instantiated analysis object.
         """
         return SurfacePhaseAnalysis(opsys)
-    
 
     @classmethod
     def run_surface_phase(
@@ -1768,7 +1770,7 @@ class SeqAnalyses(Analyses):
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             )
-        
+
     @staticmethod
     def open_surface_phase_cross(opsys: SeqSystem = None) -> SurfacePhaseCrossAnalysis:
         """Open a new Surface Phase Cross analysis.
@@ -1788,7 +1790,7 @@ class SeqAnalyses(Analyses):
             The newly instantiated analysis object.
         """
         return SurfacePhaseCrossAnalysis(opsys)
-    
+
     @classmethod
     def run_surface_phase_cross(
         cls,
@@ -1797,7 +1799,7 @@ class SeqAnalyses(Analyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: float = 0.0,
+        angle: Quantity | float = 0.0,
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -1827,7 +1829,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle: float
+        angle: :class:`pint.Quantity` | float
             The cross section angle
 
         remove_piston : bool
@@ -1867,7 +1869,7 @@ class SeqAnalyses(Analyses):
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             )
-        
+
     @staticmethod
     def open_surface_phase_slope(opsys: SeqSystem = None) -> SurfacePhaseSlopeAnalysis:
         """Open a new Surface Phase Slope analysis.
@@ -1887,8 +1889,7 @@ class SeqAnalyses(Analyses):
             The newly instantiated analysis object.
         """
         return SurfacePhaseSlopeAnalysis(opsys)
-    
-        
+
     @classmethod
     def run_surface_phase_slope(
         cls,
@@ -1969,7 +1970,7 @@ class SeqAnalyses(Analyses):
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             )
-        
+
     @staticmethod
     def open_surface_phase_slope_cross(opsys: SeqSystem = None) -> SurfacePhaseSlopeCrossAnalysis:
         """Open a new Surface Phase Slope Cross analysis.
@@ -1989,8 +1990,7 @@ class SeqAnalyses(Analyses):
             The newly instantiated analysis object.
         """
         return SurfacePhaseSlopeCrossAnalysis(opsys)
-    
-        
+
     @classmethod
     def run_surface_phase_slope_cross(
         cls,
@@ -1999,6 +1999,7 @@ class SeqAnalyses(Analyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
+        angle: Quantity | float = 0.0,
         data: _TY_PHASE_SLOPE_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
@@ -2066,6 +2067,7 @@ class SeqAnalyses(Analyses):
                 surf=surf,
                 sampling=sampling,
                 data=data,
+                angle=angle,
                 remove_piston=remove_piston,
                 remove_tilt_x=remove_tilt_x,
                 remove_tilt_y=remove_tilt_y,
@@ -3419,7 +3421,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             The newly instantiated analysis object.
         """
         return SeqAnalyses.open_surface_phase(self.opsys)
-    
+
     def run_surface_phase(
         self,
         name: str = None,
@@ -3435,7 +3437,6 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Parameters
         ----------
-
         surf : :class:`.Surface` | int | str
             Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -3485,7 +3486,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             remove_tilt_y=remove_tilt_y,
             remove_power=remove_power,
         )
-    
+
     def open_surface_phase_cross(self) -> SurfacePhaseCrossAnalysis:
         """Open a new Surface Phase analysis.
 
@@ -3495,7 +3496,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             The newly instantiated analysis object.
         """
         return SeqAnalyses.open_surface_phase_cross(self.opsys)
-    
+
     def run_surface_phase_cross(
         self,
         name: str = None,
@@ -3512,7 +3513,6 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Parameters
         ----------
-
         surf : :class:`.Surface` | int | str
             Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -3568,7 +3568,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             remove_tilt_y=remove_tilt_y,
             remove_power=remove_power,
         )
-    
+
     def open_surface_phase_slope(self) -> SurfacePhaseSlopeAnalysis:
         """Open a new Surface Phase Slope analysis.
 
@@ -3578,7 +3578,6 @@ class SeqSystemAnalyses(SystemAnalyses):
             The newly instantiated analysis object.
         """
         return SeqAnalyses.open_surface_phase_slope(self.opsys)
-    
 
     def run_surface_phase_slope(
         self,
@@ -3596,7 +3595,6 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Parameters
         ----------
-
         surf : :class:`.Surface` | int | str
             Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
@@ -3652,7 +3650,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             remove_tilt_y=remove_tilt_y,
             remove_power=remove_power,
         )
-    
+
     def open_surface_phase_slope_cross(self) -> SurfacePhaseSlopeCrossAnalysis:
         """Open a new Surface Phase Slope Cross analysis.
 
@@ -3662,8 +3660,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             The newly instantiated analysis object.
         """
         return SeqAnalyses.open_surface_phase_slope_cross(self.opsys)
-    
-        
+
     def run_surface_phase_slope_cross(
         self,
         name: str = None,
@@ -3749,4 +3746,3 @@ class SeqSystemAnalyses(SystemAnalyses):
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             )
-            

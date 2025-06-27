@@ -4,12 +4,17 @@ from typing import ClassVar, Literal
 
 import numpy as np
 
-from .... import Unit
+from .... import Quantity, Unit
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....utilities._type_aliases import DoubleArrayTy
 from ....utilities.data import derived_frozen_dataclass
-from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax, has_dark_background
+from ....utilities.plotting import (
+    auto_plot_output_2D_data,
+    auto_process_figure,
+    get_fig_ax,
+    has_dark_background,
+)
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -17,6 +22,8 @@ from .generic import AnalysisOutput
 
 @derived_frozen_dataclass
 class BaseSurfaceExecMetadata(BaseExecMetadata):
+    """The base of surface-related analyses."""
+
     surf_info: BasicEditorRowInfo
     lens_units: Unit
 
@@ -29,7 +36,9 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
 
 @derived_frozen_dataclass
 class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
-    angle: float
+    """Base of surface-cross-related analyses."""
+
+    angle: Quantity | float
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -174,7 +183,7 @@ class BaseSurfaceOutput(AnalysisOutput):
 
     @property
     def units_y(self) -> Unit:
-        """Units of the y axis data"""
+        """Units of the y axis data."""
         return self.metadata.lens_units
 
     @property
@@ -300,6 +309,8 @@ class BaseSurfaceOutput(AnalysisOutput):
 
 
 class BaseCrossOutput(AnalysisOutput):
+    """Base class for the surface-cross-related-output."""
+
     def __init__(
         self,
         TheResults,
@@ -313,7 +324,7 @@ class BaseCrossOutput(AnalysisOutput):
 
         assert len(self.TheResults.DataSeries) == 1
         Series = self.TheResults.DataSeries[0]
-        
+
         self._x_coor: DoubleArrayTy = np.array(Series.XData.Data)
         num_points = self._x_coor.size
 
@@ -329,7 +340,6 @@ class BaseCrossOutput(AnalysisOutput):
         self._y_coor: DoubleArrayTy = np.array(y)
         self._val: DoubleArrayTy = np.array(val)
 
-
     @property
     def metadata(self) -> BaseCrossExecMetadata:
         """Meta-data associated with the output."""
@@ -337,33 +347,34 @@ class BaseCrossOutput(AnalysisOutput):
 
     @property
     def x_coor(self) -> DoubleArrayTy:
-        """The values for the x coordinate"""
+        """Values for the x coordinate."""
         return self._x_coor.copy()
 
     @property
     def y_coor(self) -> DoubleArrayTy:
-        """The values for the y coordinate"""
+        """Values for the y coordinate."""
         return self._y_coor.copy()
-    
+
     @property
     def x(self) -> DoubleArrayTy:
-        x_start = self.x_coor[0] - self.x_coor[len(self.x_coor)//2]
-        y_start = self.y_coor[0] - self.y_coor[len(self.y_coor)//2]
-        
+        """Positions for the cross section."""
+        x_start = self.x_coor[0] - self.x_coor[len(self.x_coor) // 2]
+        y_start = self.y_coor[0] - self.y_coor[len(self.y_coor) // 2]
+
         r = np.sqrt(np.pow(x_start, 2) + np.pow(y_start, 2))
         res = np.linspace(-r, r, num=len(self.x_coor))
         return res
 
     @property
     def y(self) -> DoubleArrayTy:
-        """The values for the cross section"""
+        """Values for the cross section."""
         return self._val.copy()
 
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
         unit = str(self.metadata.lens_units).capitalize() + "s"
-        return f"Position in {unit}"    
+        return f"Position in {unit}"
 
     @property
     def units_x(self) -> Unit:
@@ -372,9 +383,9 @@ class BaseCrossOutput(AnalysisOutput):
 
     @property
     def units_y(self) -> Unit:
-        """Units of the y axis data"""
-        return self.metadata.lens_units
-    
+        """Units of the y axis data."""
+        return Unit("")  ## dimenstionless
+
     @auto_process_figure()
     def plot(
         self,
@@ -429,6 +440,8 @@ class BaseCrossOutput(AnalysisOutput):
 ##### Surface Phase #####
 @derived_frozen_dataclass
 class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata):
+    """The Surface Phase analysis metadata."""
+
     remove_piston: bool
     remove_tilt_x: bool
     remove_tilt_y: bool
@@ -447,6 +460,8 @@ class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata):
 
 
 class SurfacePhaseOutput(BaseSurfaceOutput):
+    """Surface phase analysis output class."""
+
     __zlabel = "Surface Phase"
 
     def __init__(self, TheResults, metadata: SurfacePhaseExecMetadata, *args, **kwargs):
@@ -457,7 +472,7 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
 
     @property
     def z(self) -> DoubleArrayTy:
-        """The surface phase as a 2D :class:`numpy.ndarray`."""
+        """Surface phase as a 2D :class:`numpy.ndarray`."""
         return super().z
 
     @property
@@ -501,13 +516,20 @@ class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata):
     _title_base_levels: ClassVar[int] = 1
     _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
 
+
 class SurfacePhaseCrossOutput(BaseCrossOutput):
+    """Surface phase cross analysis output class."""
+
     __ylabel = "Surface Phase"
 
     def __init__(self, TheResults, metadata: SurfacePhaseCrossExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
-            TheResults, analysis_type=AnalysisType.SurfacePhaseCross, metadata=metadata, *args, **kwargs
+            TheResults,
+            analysis_type=AnalysisType.SurfacePhaseCross,
+            metadata=metadata,
+            *args,
+            **kwargs,
         )
 
     @property
@@ -539,6 +561,8 @@ class SurfacePhaseCrossOutput(BaseCrossOutput):
 ##### Surface Phase Slope #####
 @derived_frozen_dataclass
 class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata):
+    """Surface phase slope analysis execution metadata."""
+
     _title_base_levels: ClassVar[int] = 1
 
     remove_piston: bool
@@ -566,6 +590,8 @@ class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata):
 
 
 class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
+    """Surface phase slope analysis output class."""
+
     __zlabel = "Surface Phase Slope"
 
     def __init__(self, TheResults, metadata: SurfacePhaseSlopeExecMetadata, *args, **kwargs):
@@ -607,6 +633,8 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
 ##### Surface Phase Slope Cross #####
 @derived_frozen_dataclass
 class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
+    """Surface phase slope cross analysis metadata."""
+
     _title_base_levels: ClassVar[int] = 1
 
     remove_piston: bool
@@ -622,7 +650,6 @@ class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
         "remove_tilt_x": "Remove Tilt X",
         "remove_tilt_y": "Remove Tilt Y",
         "remove_power": "Remove Power",
-        "angle": "Angle",
         "data": "Data",
     }
 
@@ -635,12 +662,18 @@ class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
 
 
 class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
+    """Surface phase slope cross analysis output."""
+
     __ylabel = "Surface Phase Slope"
 
     def __init__(self, TheResults, metadata: SurfacePhaseSlopeCrossExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
-            TheResults, analysis_type=AnalysisType.SurfacePhaseSlopeCross, metadata=metadata, *args, **kwargs
+            TheResults,
+            analysis_type=AnalysisType.SurfacePhaseSlopeCross,
+            metadata=metadata,
+            *args,
+            **kwargs,
         )
 
     @property
@@ -665,5 +698,5 @@ class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
 
     @property
     def units_y(self) -> Unit:
-        """Units of the computed phase error data (dimensionless)."""
-        return Unit("")  # dimensionless
+        """Units of the computed phase slope data."""
+        return Unit("") / self.metadata.lens_units

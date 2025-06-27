@@ -35,9 +35,7 @@ def seq_sys_for_analyses(zos_conn, request):
 
 @pytest.fixture(
     scope="package",
-    params=(
-        "Sequential/Diffractive components/Grating.zmx",
-    ),
+    params=("Sequential/Diffractive components/Grating.zmx",),
 )
 def seq_sys_for_phase_analyses(zos_conn, request):
     """Fixture yielding a sequential system loaded from a sample file.

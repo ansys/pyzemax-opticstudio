@@ -3,26 +3,24 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
-from .._setting_info import (
-    _SURF_SETTING_INFO,
-    _SettingInfo,
-)
+from .. import Quantity, ureg
+from .._setting_info import _SURF_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.surface import (
-    SurfacePhaseExecMetadata,
-    SurfacePhaseOutput,
-    SurfacePhaseSlopeExecMetadata,
-    SurfacePhaseSlopeOutput,
     SurfacePhaseCrossExecMetadata,
     SurfacePhaseCrossOutput,
+    SurfacePhaseExecMetadata,
+    SurfacePhaseOutput,
     SurfacePhaseSlopeCrossExecMetadata,
-    SurfacePhaseSlopeCrossOutput
+    SurfacePhaseSlopeCrossOutput,
+    SurfacePhaseSlopeExecMetadata,
+    SurfacePhaseSlopeOutput,
 )
 from ..surfaces import Surface
 from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
+from ..utilities.units import to_quantity
 from .analysis import Analysis
-
 
 _TY_SAMPLING = Literal[
     "33x33",
@@ -107,7 +105,18 @@ def _convert_phase_slope_type(value, *_):
             return "modulus"
 
 
+def _validate_angle(value, *_):
+    value = to_quantity(value, ureg("deg")).m
+    return value
+
+
+def _convert_angle(value, *_):
+    return to_quantity(value, ureg("deg"))
+
+
 class BaseSurfaceAnalysis(Analysis):
+    """Base class of surface-related analysis."""
+
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
         "sampling": _SettingInfo(
@@ -135,14 +144,14 @@ class BaseSurfaceAnalysis(Analysis):
 
 
 class BaseSurfaceCrossAnalysis(Analysis):
+    """Base class of surface-cross-related analysis."""
+
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
         "sampling": _SettingInfo(
             "Sampling", validator=_validate_sampling_cross, converter=_convert_sampling
         ),
-        "angle": _SettingInfo(
-            "Angle"
-        ),
+        "angle": _SettingInfo("Angle", validator=_validate_angle, converter=_convert_angle),
     }
 
     @property
@@ -164,12 +173,13 @@ class BaseSurfaceCrossAnalysis(Analysis):
         self.settings_view.sampling = value
 
     @property
-    def angle(self) -> float:
-        return self.settings_view.angle 
+    def angle(self) -> Quantity:
+        """Orientation angle in degrees relative to the local x axis for the cross section."""
+        return self.settings_view.angle
 
     @angle.setter
-    def angle(self, value: float):
-        self.settings_view.angle = value
+    def angle(self, value: Quantity | float):
+        self.settings_view.angle = to_quantity(value, ureg("deg"))
 
 
 class BaseSurfacePhaseAnalysis(Analysis):
@@ -226,6 +236,7 @@ class BaseSurfacePhaseAnalysis(Analysis):
 
 class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     """A sequential mode surface phase map analysis."""
+
     _setting_metadata = {
         **BaseSurfaceAnalysis._setting_metadata,
         **BaseSurfacePhaseAnalysis._setting_metadata,
@@ -479,7 +490,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         show_progress: bool = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: float = 0.0,
+        angle: Quantity | float = 0.0,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -502,7 +513,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
 
-        angle : float
+        angle : :class:`pint.Quantity` | float
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -510,22 +521,26 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is
+            used.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is
+            used.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is
+            used.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is
+            used.
 
 
         Returns
@@ -572,78 +587,78 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         return SurfacePhaseCrossOutput(TheResults, meta, name=name)
 
     def settings(
-            self,
-            lock: bool | str | Iterable[str] = False,
-            surf: Surface | int | str = None,
-            sampling: _TY_CROSS_SAMPLING = None,
-            angle: float = 0.0,
-            remove_piston: bool = None,
-            remove_tilt_x: bool = None,
-            remove_tilt_y: bool = None,
-            remove_power: bool = None,
-        ) -> ConfigSettingsView:
-            """Specify / retrieve values for the Surface Phase analysis settings.
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str = None,
+        sampling: _TY_CROSS_SAMPLING = None,
+        angle: Quantity | float = 0.0,
+        remove_piston: bool = None,
+        remove_tilt_x: bool = None,
+        remove_tilt_y: bool = None,
+        remove_power: bool = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Surface Phase analysis settings.
 
-            Parameters
-            ----------
-            lock : bool | str | Iterable[str]
-                See :meth:`.Task.settings`.
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
 
-            surf : :class:`.Surface` | int | str
-                Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-                instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-                to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | int | str
+            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
 
-                Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not updated.
 
-            sampling : str
-                Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-                "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
 
-                Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not updated.
 
-            angle: float
-                The direction of the cross section
+        angle: float
+            The direction of the cross section
 
-                Default: 0.0
+            Default: 0.0
 
-            remove_piston : bool
-                Remove the Piston, which is calculated using a Zernike decomposition.
+        remove_piston : bool
+            Remove the Piston, which is calculated using a Zernike decomposition.
 
-                Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not updated.
 
-            remove_tilt_x : bool
-                Remove the Tilt X, which is calculated using a Zernike decomposition.
+        remove_tilt_x : bool
+            Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-                Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not updated.
 
-            remove_tilt_y : bool
-                Remove the Tilt Y, which is calculated using a Zernike decomposition.
+        remove_tilt_y : bool
+            Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-                Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not updated.
 
-            remove_power : bool
-                Remove the Power, which is calculated using a Zernike decomposition.
+        remove_power : bool
+            Remove the Power, which is calculated using a Zernike decomposition.
 
-                Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not updated.
 
-            Returns
-            -------
-            settings : :class:`.ConfigSettingsView`
-                A view object of the underlying settings.
-            """
-            return super().settings(
-                lock,
-                **filter_none_to_dict(
-                    surf=surf,
-                    sampling=sampling,
-                    angle=angle,
-                    remove_piston=remove_piston,
-                    remove_tilt_x=remove_tilt_x,
-                    remove_tilt_y=remove_tilt_y,
-                    remove_power=remove_power,
-                ),
-            )
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock,
+            **filter_none_to_dict(
+                surf=surf,
+                sampling=sampling,
+                angle=angle,
+                remove_piston=remove_piston,
+                remove_tilt_x=remove_tilt_x,
+                remove_tilt_y=remove_tilt_y,
+                remove_power=remove_power,
+            ),
+        )
 
     @contextmanager
     def temp_settings(
@@ -735,8 +750,9 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
 
     @property
     def data(self):
+        """Data option used for surface phase slope analysis."""
         return self.settings_view.data
-    
+
     @data.setter
     def data(self, value):
         self.settings_view.data = value
@@ -780,22 +796,26 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is
+            used.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is
+            used.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is
+            used.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is
+            used.
 
 
         Returns
@@ -840,7 +860,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         )
 
         return SurfacePhaseSlopeOutput(TheResults, meta, name=name)
-    
+
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
@@ -1005,8 +1025,9 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
 
     @property
     def data(self):
+        """Data option used for surface phase slope cross analysis."""
         return self.settings_view.data
-    
+
     @data.setter
     def data(self, value):
         self.settings_view.data = value
@@ -1019,7 +1040,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         show_progress: bool = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: float = 0.0,
+        angle: Quantity | float = None,
         data: _TY_PHASE_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -1043,6 +1064,11 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
 
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: None
+
         data : str
             The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
@@ -1051,22 +1077,26 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is
+            used.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is
+            used.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is
+            used.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is
+            used.
 
 
         Returns
@@ -1104,7 +1134,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         meta = SurfacePhaseSlopeCrossExecMetadata(
             **base_meta.asdict(),
             surf_info=surf.get_basic_info(),
-            angle=angle,
+            angle=settings_cache["angle"],
             data=settings_cache["data"],
             remove_piston=settings_cache["remove_piston"],
             remove_tilt_x=settings_cache["remove_tilt_x"],
@@ -1114,13 +1144,13 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         )
 
         return SurfacePhaseSlopeCrossOutput(TheResults, meta, name=name)
-    
+
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: float = 0.0,
+        angle: Quantity | float = 0.0,
         data: _TY_PHASE_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -1147,8 +1177,8 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
 
             Default: None, meaning this setting will not updated.
 
-        angle: float
-            The direciton of the cross section, 0 means x-axis, y means y-axis.   
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
@@ -1202,7 +1232,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: float = 0.0,
+        angle: Quantity | float = None,
         data: _TY_PHASE_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -1229,10 +1259,10 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
 
             Default: None, meaning this setting will not updated.
 
-        angle: float
-            The direciton of the cross section, 0 means x-axis, y means y-axis.   
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: 0.0
+            Default: None
 
         data : str
             The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
