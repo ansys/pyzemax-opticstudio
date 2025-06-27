@@ -8,7 +8,7 @@ from ...utils import assert_max_log_level, evaluate_lazy_settings
 
 
 def test_verify_surface_phase_default_settings(seq_sys_for_phase_analyses, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, *_ = seq_sys_for_phase_analyses
 
     with opsys.analyses.open_surface_phase() as an:
         assert an.is_open
@@ -26,14 +26,14 @@ def test_verify_surface_phase_default_settings(seq_sys_for_phase_analyses, caplo
 
 
 def test_verify_surface_phase_cross_default_settings(seq_sys_for_phase_analyses, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, *_ = seq_sys_for_phase_analyses
 
     with opsys.analyses.open_surface_phase_cross() as an:
         assert an.is_open
 
         assert an.surf.id_number == 1
         assert an.sampling == "65"
-        assert an.angle == 0.0
+        assert an.angle.m == 0.0
         assert not an.remove_piston
         assert not an.remove_tilt_x
         assert not an.remove_tilt_y
@@ -45,7 +45,7 @@ def test_verify_surface_phase_cross_default_settings(seq_sys_for_phase_analyses,
 
 
 def test_verify_surface_phase_slope_default_settings(seq_sys_for_phase_analyses, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, *_ = seq_sys_for_phase_analyses
 
     with opsys.analyses.open_surface_phase_slope() as an:
         assert an.is_open
@@ -64,14 +64,14 @@ def test_verify_surface_phase_slope_default_settings(seq_sys_for_phase_analyses,
 
 
 def test_verify_surface_phase_slope_cross_default_settings(seq_sys_for_phase_analyses, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, *_ = seq_sys_for_phase_analyses
 
     with opsys.analyses.open_surface_phase_slope_cross() as an:
         assert an.is_open
 
         assert an.surf.id_number == 1
         assert an.sampling == "65"
-        assert an.angle == 0.0
+        assert an.angle.m == 0.0
         assert not an.remove_piston
         assert not an.remove_tilt_x
         assert not an.remove_tilt_y
@@ -94,9 +94,11 @@ def test_verify_surface_phase_slope_cross_default_settings(seq_sys_for_phase_ana
     ),
 )
 def test_exec_surface_phase(seq_sys_for_phase_analyses, settings, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, surf = seq_sys_for_phase_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
+    if settings.get("surf") and settings.get("surf") != surf:
+        settings["surf"] = surf
 
     out = opsys.analyses.run_surface_phase(**settings)
 
@@ -127,16 +129,18 @@ def test_exec_surface_phase(seq_sys_for_phase_analyses, settings, caplog):
     ),
 )
 def test_exec_surface_phase_cross(seq_sys_for_phase_analyses, settings, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, surf = seq_sys_for_phase_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
+    if settings.get("surf") and settings.get("surf") != surf:
+        settings["surf"] = surf
 
     out = opsys.analyses.run_surface_phase_cross(**settings)
 
     assert not out.units_x.dimensionless
     assert out.units_y.dimensionless
     assert out.metadata.surf_info.number == settings.get("surf", opsys.image_surface.id_number)
-    assert out.metadata.angle == settings.get("angle", 0.0)
+    assert out.metadata.angle.m == settings.get("angle", 0.0)
     assert out.metadata.remove_piston == settings.get("remove_piston", False)
     assert out.metadata.remove_tilt_x == settings.get("remove_tilt_x", False)
     assert out.metadata.remove_tilt_y == settings.get("remove_tilt_y", False)
@@ -164,9 +168,11 @@ def test_exec_surface_phase_cross(seq_sys_for_phase_analyses, settings, caplog):
     ),
 )
 def test_exec_surface_phase_slope(seq_sys_for_phase_analyses, settings, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, surf = seq_sys_for_phase_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
+    if settings.get("surf") and settings.get("surf") != surf:
+        settings["surf"] = surf
 
     out = opsys.analyses.run_surface_phase_slope(**settings)
 
@@ -206,16 +212,18 @@ def test_exec_surface_phase_slope(seq_sys_for_phase_analyses, settings, caplog):
     ),
 )
 def test_exec_surface_phase_slope_cross(seq_sys_for_phase_analyses, settings, caplog):
-    opsys = seq_sys_for_phase_analyses
+    opsys, surf = seq_sys_for_phase_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
+    if settings.get("surf") and settings.get("surf") != surf:
+        settings["surf"] = surf
 
     out = opsys.analyses.run_surface_phase_slope_cross(**settings)
 
     assert not out.units_x.dimensionless
-    assert out.units_y.dimensionless
+    assert not out.units_y.dimensionless
     assert out.metadata.surf_info.number == settings.get("surf", opsys.image_surface.id_number)
-    assert out.metadata.angle == settings.get("angle", 0.0)
+    assert out.metadata.angle.m == settings.get("angle", 0.0)
     assert out.metadata.remove_piston == settings.get("remove_piston", False)
     assert out.metadata.remove_tilt_x == settings.get("remove_tilt_x", False)
     assert out.metadata.remove_tilt_y == settings.get("remove_tilt_y", False)

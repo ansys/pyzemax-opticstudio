@@ -35,17 +35,21 @@ def seq_sys_for_analyses(zos_conn, request):
 
 @pytest.fixture(
     scope="package",
-    params=("Sequential/Diffractive components/Grating.zmx",),
+    params=(
+        ("Sequential/Diffractive components/Grating.zmx", 3),
+        ("Sequential/Diffractive components/Achromatic singlet.zmx", 2),
+    ),
 )
 def seq_sys_for_phase_analyses(zos_conn, request):
-    """Fixture yielding a sequential system loaded from a sample file.
+    """Fixture yielding a sequential system loaded from a phase related file.
 
     This has a "package" level scope meaning it can be shared across any analysis
     test in this directory. A sequence of sample files is provided in the params
     of the fixture, resulting in any analysis test (which uses this fixture) being
     executed for each sample file automatically.
     """
-    zos_conn.load_sample(request.param)
+    sample, surf = request.param
+    zos_conn.load_sample(sample)
     opsys: zmx.typing.SeqSystem = zos_conn.primary_system
 
-    yield opsys
+    yield opsys, surf
