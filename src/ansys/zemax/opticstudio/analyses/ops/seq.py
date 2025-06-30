@@ -1757,7 +1757,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseAnalysis`
+        out : :class:`.SurfacePhaseOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_surface_phase(opsys) as an:
@@ -1829,8 +1829,10 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle: :class:`pint.Quantity` | float
-            The cross section angle
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
 
         remove_piston : bool
             Whether to remove piston from the data.
@@ -1855,7 +1857,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseAnalysis`
+        out : :class:`.SurfacePhaseCrossOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_surface_phase_cross(opsys) as an:
@@ -1956,7 +1958,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseAnalysis`
+        out : :class:`.SurfacePhaseSlopeOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_surface_phase_slope(opsys) as an:
@@ -2030,6 +2032,11 @@ class SeqAnalyses(Analyses):
 
             Default: "129x129"
 
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
+
         data : str
             The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
@@ -2058,7 +2065,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseAnalysis`
+        out : :class:`.SurfacePhaseSlopeCrossOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_surface_phase_slope_cross(opsys) as an:
@@ -3473,7 +3480,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseAnalysis`
+        out : :class:`.SurfacePhaseOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_surface_phase(
@@ -3503,7 +3510,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: float = 0.0,
+        angle: Quantity | float = 0.0,
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -3526,8 +3533,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "129"
 
-        angle: float
-            The direction of the cross section
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
@@ -3554,7 +3561,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseAnalysis`
+        out : :class:`.SurfacePhaseCrossOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_surface_phase_cross(
@@ -3636,7 +3643,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseAnalysis`
+        out : :class:`.SurfacePhaseSlopeOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_surface_phase_slope(
@@ -3667,7 +3674,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: float = 0.0,
+        angle: Quantity | float = 0.0,
         data: _TY_PHASE_SLOPE_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
@@ -3698,8 +3705,8 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "129"
 
-        angle: float
-            The direction of the cross section
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
 
@@ -3731,7 +3738,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseSlopeCrossAnalysis`
+        out : :class:`.SurfacePhaseSlopeCrossOutput`
             An object containing the results from the analysis execution.
         """
         with SeqAnalyses.open_surface_phase_slope_cross(self.opsys) as an:
