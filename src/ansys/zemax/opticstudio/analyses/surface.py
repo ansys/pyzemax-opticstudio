@@ -490,7 +490,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         show_progress: bool = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = 0.0,
+        angle: Quantity | float = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -516,7 +516,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         angle : :class:`pint.Quantity` | float
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: 0.0
+            Default: None
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
@@ -591,7 +591,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = 0.0,
+        angle: Quantity | float = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -617,7 +617,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
 
             Default: None, meaning this setting will not updated.
 
-        angle: float
+        angle: :class:`pint.Quantity` | float
             The direction of the cross section
 
             Default: 0.0
@@ -666,7 +666,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: float = 0.0,
+        angle: Quantity | float = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -692,10 +692,10 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
 
             Default: None, meaning this setting will not updated.
 
-        angle: float
+        angle: :class:`pint.Quantity` | float
             The direction of the cross section
 
-            Default: 0.0
+            Default: None
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
@@ -1150,7 +1150,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = 0.0,
+        angle: Quantity | float = None,
         data: _TY_PHASE_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -1180,7 +1180,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         angle : :class:`pint.Quantity` | float
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: 0.0
+            Default: None
 
         data : str
             The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
