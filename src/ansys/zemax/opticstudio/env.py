@@ -5,6 +5,7 @@ import inspect
 import logging
 import os
 from pathlib import Path
+import sys
 from typing import Literal
 
 from rich.console import Console
@@ -26,8 +27,15 @@ def _log_trace(logger: logging.Logger, message: str, *args, **kwargs):
         logger._log(_TRACE_LOG_LEVEL, message, args, **kwargs)
 
 
+def _get_levela_names_mapping():
+    if sys.version_info.minor < 11:
+        return {name: level for level, name in logging._levelToName.items()}
+    else:
+        return logging.getLevelNamesMapping()
+
+
 # Make a new log-level, below DEBUG, named "TRACE"
-if "TRACE" not in logging.getLevelNamesMapping():
+if "TRACE" not in _get_levela_names_mapping():
     logging.addLevelName(_TRACE_LOG_LEVEL, "TRACE")
     logging.Logger.trace = _log_trace
 

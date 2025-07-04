@@ -186,6 +186,66 @@ def test_analysis_export_import_settings_json(
 
 
 @pytest.mark.parametrize(
+    "analysis_name_settings",
+    (
+        (
+            "surface_phase",
+            {
+                "surf": 2,
+                "sampling": "257x257",
+                "remove_piston": True,
+                "remove_tilt_x": True,
+            },
+        ),
+        (
+            "surface_phase_cross",
+            {
+                "surf": 2,
+                "angle": 35.5,
+                "sampling": "513",
+                "remove_tilt_x": True,
+                "remove_tilt_y": True,
+            },
+        ),
+        (
+            "surface_phase_slope",
+            {
+                "surf": 2,
+                "sampling": "129x129",
+                "remove_piston": True,
+                "remove_power": True,
+            },
+        ),
+        (
+            "surface_phase_slope_cross",
+            {
+                "surf": 2,
+                "angle": 35.5,
+                "sampling": "257",
+                "remove_tilt_x": True,
+                "remove_tilt_y": True,
+                "remove_power": True,
+            },
+        ),
+    ),
+)
+def test_phase_analysis_export_import_settings_json(
+    seq_sys_for_phase_analyses, analysis_name_settings, tmp_path, caplog
+):
+    opsys, surf = seq_sys_for_phase_analyses
+
+    name, settings = analysis_name_settings
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+    if settings.get("surf") and settings.get("surf") != surf:
+        settings["surf"] = surf
+
+    with getattr(opsys.analyses, f"open_{name}")() as an:
+        assert_export_import_task_settings_json(an, tmp_path, **settings)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
     "analysis_name",
     (
         "standard_spot",
@@ -203,6 +263,10 @@ def test_analysis_export_import_settings_json(
         "rms_focus",
         "rms_wavelength",
         "wavefront_map",
+        "surface_phase",
+        "surface_phase_cross",
+        "surface_phase_slope",
+        "surface_phase_slope_cross",
     ),
 )
 def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
@@ -232,6 +296,10 @@ def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplo
         "rms_focus",
         "rms_wavelength",
         "wavefront_map",
+        "surface_phase",
+        "surface_phase_cross",
+        "surface_phase_slope",
+        "surface_phase_slope_cross",
     ),
 )
 @pytest.mark.parametrize("ext", (".json", ".pkl"))
@@ -280,6 +348,36 @@ def test_analysis_output_generate_plot_image(
         settings = {}
 
     with getattr(opsys.analyses, f"open_{name}")() as an:
+        assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "analysis_name_plot_settings",
+    (
+        "surface_phase",
+        ("surface_phase", {"plot_type": "contour"}),
+        "surface_phase_cross",
+        "surface_phase_slope",
+        ("surface_phase_slope", {"plot_type": "contour"}),
+        "surface_phase_slope_cross",
+    ),
+)
+@pytest.mark.parametrize("ext", (".png",))
+def test_phase_analysis_output_generate_plot_image(
+    seq_sys_for_phase_analyses, analysis_name_plot_settings, ext, tmp_path, caplog
+):
+    opsys, surf = seq_sys_for_phase_analyses
+
+    try:
+        name, settings = analysis_name_plot_settings
+    except ValueError:
+        name = analysis_name_plot_settings
+        settings = {}
+
+    with getattr(opsys.analyses, f"open_{name}")() as an:
+        an.settings(surf=surf)
         assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
 
     assert_max_log_level(caplog.records, logging.INFO)
