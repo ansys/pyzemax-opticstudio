@@ -15,6 +15,8 @@ from ..results.outputs.analyses.surface import (
     SurfacePhaseSlopeCrossOutput,
     SurfacePhaseSlopeExecMetadata,
     SurfacePhaseSlopeOutput,
+    SurfaceSagExecMetadata,
+    SurfaceSagOutput,
 )
 from ..surfaces import Surface
 from ..task import ConfigSettingsView, Task
@@ -65,6 +67,20 @@ def _convert_sampling(value: str, *_):
     return value.removeprefix("S_")
 
 
+_TY_REMOVE_OPITONS = Literal[
+    "none",
+    "radius",
+    "bfs",
+    "base_sag",
+    "composite_sag",
+]
+
+_TY_BFS_OPTIONS = Literal[
+    "minimum_volume",
+    "minimum_rms",
+    "minimum_rms_with_offset",
+]
+
 _TY_PHASE_SLOPE_DATA = Literal[
     "tangential",
     "sagittal",
@@ -72,6 +88,60 @@ _TY_PHASE_SLOPE_DATA = Literal[
     "y",
     "modulus",
 ]
+
+
+def _validate_remove_option(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "none":
+                return "None"
+            case "radius" | "base_radius" | "base_roc":
+                return "BaseROC"
+            case "bfs" | "best_fit_sphere":
+                return "BestFitSphere"
+            case "base_sag":
+                return "BaseSag"
+            case "composite_sag":
+                return "CompositeSag"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_REMOVE_OPITONS.__args__}")
+
+
+def _convert_remove_option(value, *_):
+    match value:
+        case "None":
+            return "none"
+        case "BaseROC":
+            return "radius"
+        case "BestFitSphere":
+            return "bfs"
+        case "BaseSag":
+            return "base_sag"
+        case "composite_sag":
+            return "CompositeSag"
+
+
+def _validate_bfs(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "vol" | "volume" | "min_volume" | "min_vol" | "minimum_volume":
+                return "MinimumVolume"
+            case "rms" | "min_rms" | "minimum_rms":
+                return "MinimumRMS"
+            case "rms_offset" | "min_rms_with_offset" | "minimum_rms_with_offset":
+                return "MinimumRMSWithOffset"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_BFS_OPTIONS.__args__}")
+
+
+def _convert_bfs(value, *_):
+    match value:
+        case "MinimumVolume":
+            return "minimum_volume"
+        case "MinimumRMS":
+            return "minimum_rms"
+        case "MinimumRMSWithOffset":
+            return "minimum_rms_with_offset"
 
 
 def _validate_phase_slope_type(value, *_):
@@ -182,6 +252,59 @@ class BaseSurfaceCrossAnalysis(Analysis):
         self.settings_view.angle = to_quantity(value, ureg("deg"))
 
 
+class BaseSurfaceSagAnalysis(Analysis):
+    """Bas class for Sruface Sag analysis types."""
+
+    _setting_metadata = {
+        "remove_option": _SettingInfo(
+            "RemoveOption", validator=_validate_remove_option, converter=_convert_remove_option
+        ),
+        "criterion": _SettingInfo(
+            "BestFitSphereOption", validator=_validate_bfs, converter=_convert_bfs
+        ),
+        "off_axis_aperture": _SettingInfo("ConsiderOffAxisAperture"),
+        "reversed": _SettingInfo("ReverseDirection"),
+    }
+
+    _only_enabled_for = "seq"
+
+    @property
+    def remove_option(self) -> str:
+        """Which remove option is used."""
+        return self.settings_view.remove_option
+
+    @remove_option.setter
+    def remove_option(self, value: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]):
+        self.settings_view.remove_option = value
+
+    @property
+    def criterion(self) -> str:
+        """Which best fit sphere option is used."""
+        return self.settings_view.criterion
+
+    @criterion.setter
+    def criterion(self, value: Literal["min_volume", "rms", "rms_offset"]):
+        self.settings_view.criterion = value
+
+    @property
+    def consider_off_axis_aperture(self) -> bool:
+        """Whether to consider the off-axis aperture."""
+        return self.settings_view.off_axis_aperture
+
+    @consider_off_axis_aperture.setter
+    def consider_off_axis_aperture(self, value: bool):
+        self.settings_view.off_axis_aperture = value
+
+    @property
+    def reversed(self) -> bool:
+        """Which direction when trying to remove minimum best fit sphere sag, and the criterion is 'Minimum value'."""
+        return self.settings_view.reversed
+
+    @reversed.setter
+    def reversed(self, value: bool):
+        self.settings_view.reversed = value
+
+
 class BaseSurfacePhaseAnalysis(Analysis):
     """Base class for Surface Phase analysis types."""
 
@@ -229,6 +352,321 @@ class BaseSurfacePhaseAnalysis(Analysis):
     @remove_power.setter
     def remove_power(self, value: bool):
         self.settings_view.remove_power = value
+
+
+##### Surface Sag #####
+class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
+    """A sequential mode surface sag map analysis."""
+
+    _setting_metadata = {
+        **BaseSurfaceAnalysis._setting_metadata,
+        **BaseSurfaceSagAnalysis._setting_metadata,
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the Surface Sag analysis."""
+        super().__init__(AnalysisType.SurfaceSag, opsys)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
+        consider_off_axis_aperture: bool = None,
+        reversed: bool = None,
+    ):
+        """Execute the Surface Sag analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.surf` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.sampling` is used.
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                • in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                • in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.remove_option` is used.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.criterion` is used.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: None, such that the current value as given by
+            :attr:`.SurfaceSagAnalysis.consider_off_axis_aperture` is used.
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.reversed` is used.
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSagOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "surf": None,
+            "remove_option": None,
+            "criterion": None,
+            "off_axis_aperture": None,
+            "reversed": None,
+        }
+
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                surf=surf,
+                sampling=sampling,
+                remove_option=remove_option,
+                criterion=criterion,
+                off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            ),
+        )
+
+        surf: Surface = settings_cache["surf"]
+
+        meta = SurfaceSagExecMetadata(
+            **base_meta.asdict(),
+            surf_info=surf.get_basic_info(),
+            remove_option=settings_cache["remove_option"],
+            criterion=settings_cache["criterion"],
+            off_axis_aperture=settings_cache["off_axis_aperture"],
+            reversed=settings_cache["reversed"],
+            lens_units=self.opsys.lens_units,
+        )
+
+        return SurfaceSagOutput(TheResults, meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
+        consider_off_axis_aperture: bool = None,
+        reversed: bool = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Surface Sag analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, meaning this setting will not updated.
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                • in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                • in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: None, meaning this setting will not updated.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: None, meaning this setting will not updated.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: None, meaning this setting will not updated.
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock,
+            **filter_none_to_dict(
+                surf=surf,
+                sampling=sampling,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
+        consider_off_axis_aperture: bool = None,
+        reversed: bool = None,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, meaning this setting will not updated.
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                • in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                • in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: None, meaning this setting will not updated.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: None, meaning this setting will not updated.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: None, meaning this setting will not updated.
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: None, meaning this setting will not updated.
+        """
+        with super().temp_settings(
+            lock,
+            **filter_none_to_dict(
+                surf=surf,
+                sampling=sampling,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            ),
+        ):
+            yield
 
 
 ##### Surface Phase #####
@@ -471,7 +909,7 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
 
 ##### Surface Phase Cross #####
 class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalysis):
-    """A sequential mode surface phase cross map analysis."""
+    """A sequential mode surface phase cross analysis."""
 
     _setting_metadata = {
         **BaseSurfaceCrossAnalysis._setting_metadata,
@@ -496,7 +934,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ):
-        """Execute the Surface Phase Slope analysis with the specified settings.
+        """Execute the Surface Phase Cross analysis with the specified settings.
 
         Parameters
         ----------
@@ -505,47 +943,47 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.surf` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.surf` is used.
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
             "257", "513", "1025", "2049", "4097", "8193", "16385".
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.sampling` is used.
 
         angle : :class:`pint.Quantity` | float
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.angle` is used.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.remove_piston` is
             used.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.remove_tilt_x` is
             used.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.remove_tilt_y` is
             used.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.remove_power` is
             used.
 
 
         Returns
         -------
-        out : :class:`.SurfacePhaseOutput`
+        out : :class:`.SurfacePhaseCrossOutput`
             An object containing the results from the analysis execution.
         """
         settings_cache = {
@@ -597,7 +1035,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ) -> ConfigSettingsView:
-        """Specify / retrieve values for the Surface Phase analysis settings.
+        """Specify / retrieve values for the Surface Phase Cross analysis settings.
 
         Parameters
         ----------
@@ -620,7 +1058,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         angle: :class:`pint.Quantity` | float
             The direction of the cross section
 
-            Default: 0.0
+            Default: None, meaning this setting will not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
@@ -695,7 +1133,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         angle: :class:`pint.Quantity` | float
             The direction of the cross section
 
-            Default: None
+            Default: None, meaning this setting will not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
@@ -789,7 +1227,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
 
         data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
 
@@ -820,7 +1258,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
 
         Returns
         -------
-        out : :class:`.SurfacePhaseOutput`
+        out : :class:`.SurfacePhaseSlopeOutput`
             An object containing the results from the analysis execution.
         """
         settings_cache = {
@@ -872,7 +1310,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ) -> ConfigSettingsView:
-        """Specify / retrieve values for the Surface Phase analysis settings.
+        """Specify / retrieve values for the Surface Phase Slope analysis settings.
 
         Parameters
         ----------
@@ -893,9 +1331,9 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
             Default: None, meaning this setting will not updated.
 
         data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
+            Default: None, meaning this setting will not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
@@ -968,9 +1406,9 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
             Default: None, meaning this setting will not updated.
 
         data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
+            Default: None, meaning this setting will not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
@@ -1056,13 +1494,14 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.surf` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeCrossAnalysis.surf` is used.
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
             "257", "513", "1025", "2049", "4097", "8193", "16385".
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
+            Default: None, such that the current value as given by
+            :attr:`.SurfacePhaseSlopeCrossAnalysis.sampling` is used.
 
         angle : :class:`pint.Quantity` | float
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
@@ -1070,38 +1509,38 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
             Default: None
 
         data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
+            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeCrossAnalysis.data` is used.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_piston` is
-            used.
+            Default: None, such that the current value as given by
+            :attr:`.SurfacePhaseSlopeCrossAnalysis.remove_piston` is used.
 
         remove_tilt_x : bool
             Remove the Tilt X, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_x` is
-            used.
+            Default: None, such that the current value as given by
+            :attr:`.SurfacePhaseSlopeCrossAnalysis.remove_tilt_x` is used.
 
         remove_tilt_y : bool
             Remove the Tilt Y, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_tilt_y` is
-            used.
+            Default: None, such that the current value as given by
+            :attr:`.SurfacePhaseSlopeCrossAnalysis.remove_tilt_y` is used.
 
         remove_power : bool
             Remove the Power, which is calculated using a Zernike decomposition.
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is
-            used.
+            Default: None, such that the current value as given by
+            :attr:`.SurfacePhaseSlopeCrossAnalysis.remove_power` is used.
 
 
         Returns
         -------
-        out : :class:`.SurfacePhaseOutput`
+        out : :class:`.SurfacePhaseSlopeCrossOutput`
             An object containing the results from the analysis execution.
         """
         settings_cache = {
@@ -1157,7 +1596,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         remove_tilt_y: bool = None,
         remove_power: bool = None,
     ) -> ConfigSettingsView:
-        """Specify / retrieve values for the Surface Phase analysis settings.
+        """Specify / retrieve values for the Surface Phase Slope Cross analysis settings.
 
         Parameters
         ----------
@@ -1180,12 +1619,12 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         angle : :class:`pint.Quantity` | float
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None
+            Default: None, meaning this setting will not updated.
 
         data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
+            Default: None, meaning this setting will not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
@@ -1262,12 +1701,12 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         angle : :class:`pint.Quantity` | float
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None
+            Default: None, meaning this setting will not updated.
 
         data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
 
-            Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
+            Default: None, meaning this setting will not updated.
 
         remove_piston : bool
             Remove the Piston, which is calculated using a Zernike decomposition.
