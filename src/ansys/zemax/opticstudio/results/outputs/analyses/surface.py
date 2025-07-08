@@ -449,7 +449,7 @@ class BaseCrossOutput(AnalysisOutput):
 ##### Surface Sag #####
 @derived_frozen_dataclass
 class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
-    """The Surface Phase analysis metadata."""
+    """The surface sag analysis metadata."""
 
     remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
@@ -546,6 +546,108 @@ class SurfaceSagOutput(BaseSurfaceOutput):
     @property
     def units_z(self) -> Unit:
         """Units of the computed surface sag data."""
+        return self.metadata.lens_units
+
+
+##### Surface Sag Cross #####
+@derived_frozen_dataclass
+class SurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
+    """The surface sag cross analysis metadata."""
+
+    remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    off_axis_aperture: bool
+    reversed: bool
+
+    _name_formatter = {
+        **BaseCrossExecMetadata._name_formatter,
+        "remove_option": "Remove",
+        "criterion": "Criterion",
+        "off_axis_aperture": "Off Axis Coordinate",
+        "reversed": "Reversed Direction",
+    }
+
+    _title_base_levels: ClassVar[int] = 1
+    _exclude_from_title: ClassVar[tuple[str]] = (
+        "surf_info",
+        "lens_units",
+        "remove_option",
+        "criterion",
+        "reversed",
+    )
+
+
+class SurfaceSagCrossOutput(BaseCrossOutput):
+    """Surface sag cross analysis output class."""
+
+    __ylabel = "Surface Sag"
+
+    def __init__(self, TheResults, metadata: SurfaceSagCrossExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.SurfaceSagCross,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The surface phase cross section as a :class:`numpy.ndarray`."""
+        return Quantity(self._val, self.units_y)
+
+    @property
+    def metadata(self) -> SurfaceSagCrossExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface sag output represents."""
+
+        def convert_name(value: str):
+            match value.casefold():
+                case "minimum_volume":
+                    return "Minimum Volume"
+                case "minimum_rms":
+                    return "RMS, no offset"
+                case "minimum_rms_with_offset":
+                    return "RMS, with offset"
+                case "none":
+                    return "None"
+                case "radius":
+                    return "Base Radius"
+                case "bfs":
+                    return "Best Fit Sphere"
+                case "base_sag":
+                    return "Base Sag"
+                case "composite_sag":
+                    return "Composite Sag"
+
+        surf = f"Surface sag function at Surface: {self.metadata.surf_info.label}"
+        removed_option = f"Remove: {convert_name(self.metadata.remove_option)}"
+        criterion = f"Criterion: {convert_name(self.metadata.criterion)}"
+        reverse = f"Reversed: {self.metadata.reversed}"
+
+        if self.metadata.remove_option == "bfs":
+            if self.metadata.criterion == "minimum_volume":
+                res = f"{surf}\n{removed_option}\n{criterion}\n{reverse}"
+            else:
+                res = f"{surf}\n{removed_option}\n{criterion}"
+        else:
+            res = f"{surf}\n{removed_option}"
+
+        return res
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return f"{self.__ylabel} [{self.units_y}]"
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the computed phase error data (dimensionless)."""
         return self.metadata.lens_units
 
 
