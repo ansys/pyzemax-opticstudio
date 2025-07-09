@@ -39,6 +39,11 @@ class Analyses:
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
         AnalysisType.SurfaceSag: ("surface.SurfaceSagAnalysis", "surface_sag"),
         AnalysisType.SurfaceSagCross: ("surface.SurfaceSagCrossAnalysis", "surface_sag_cross"),
+        AnalysisType.SurfaceSlope: ("surface.SurfaceSlopeAnalysis", "surface_slope"),
+        AnalysisType.SurfaceSlopeCross: (
+            "surface.SurfaceSlopeCrossAnalysis",
+            "surface_slope_cross",
+        ),
         AnalysisType.SurfacePhase: ("surface.SurfacePhaseAnalysis", "surface_phase"),
         AnalysisType.SurfacePhaseCross: (
             "surface.SurfacePhaseCrossAnalysis",

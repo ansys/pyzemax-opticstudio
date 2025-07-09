@@ -689,8 +689,8 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
 
     @property
     def description(self) -> str:
-        """A brief description of what this surface sag output represents."""
-        surf = f"Surface sag at Surface: {self.metadata.surf_info.label}"
+        """A brief description of what this surface slope output represents."""
+        surf = f"Surface slope at Surface: {self.metadata.surf_info.label}"
         removed_option = f"Remove: {_convert_option_name(self.metadata.remove_option)}"
         criterion = f"Criterion: {_convert_option_name(self.metadata.criterion)}"
         reverse = f"Reversed: {self.metadata.reversed}"
@@ -712,6 +712,90 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
 
     @property
     def units_z(self) -> Unit:
+        """Units of the surface slope data (dimensionless)."""
+        return Unit("")
+
+
+##### Surface Slope Cross #####
+@derived_frozen_dataclass
+class SurfaceSlopeCrossExecMetadata(BaseCrossExecMetadata):
+    """The surface slope cross analysis metadata."""
+
+    remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    data: Literal["tangential", "sagittal", "x", "y", "modulus"]
+    consider_off_axis_aperture: bool
+    reversed: bool
+
+    _name_formatter = {
+        **BaseCrossExecMetadata._name_formatter,
+        "data": "Data",
+        "remove_option": "Remove",
+        "criterion": "Criterion",
+        "consider_off_axis_aperture": "Off Axis Coordinate",
+        "reversed": "Reversed Direction",
+    }
+
+    _title_base_levels: ClassVar[int] = 1
+    _exclude_from_title: ClassVar[tuple[str]] = (
+        "surf_info",
+        "lens_units",
+        "remove_option",
+        "criterion",
+        "reversed",
+    )
+
+
+class SurfaceSlopeCrossOutput(BaseCrossOutput):
+    """Surface slope cross analysis output class."""
+
+    __ylabel = "Surface Slope"
+
+    def __init__(self, TheResults, metadata: SurfaceSlopeCrossExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.SurfaceSlopeCross,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The surface phase cross section as a :class:`numpy.ndarray`."""
+        return Quantity(self._val, self.units_y)
+
+    @property
+    def metadata(self) -> SurfaceSlopeCrossExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface sag output represents."""
+        surf = f"Surface slope at Surface: {self.metadata.surf_info.label}"
+        removed_option = f"Remove: {_convert_option_name(self.metadata.remove_option)}"
+        criterion = f"Criterion: {_convert_option_name(self.metadata.criterion)}"
+        reverse = f"Reversed: {self.metadata.reversed}"
+
+        if self.metadata.remove_option == "bfs":
+            if self.metadata.criterion == "minimum_volume":
+                res = f"{surf}\n{removed_option}\n{criterion}\n{reverse}"
+            else:
+                res = f"{surf}\n{removed_option}\n{criterion}"
+        else:
+            res = f"{surf}\n{removed_option}"
+
+        return res
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return f"{self.__ylabel} [{self.units_y}]"
+
+    @property
+    def units_y(self) -> Unit:
         """Units of the surface slope data (dimensionless)."""
         return Unit("")
 
