@@ -19,6 +19,8 @@ from ..results.outputs.analyses.surface import (
     SurfaceSagCrossOutput,
     SurfaceSagExecMetadata,
     SurfaceSagOutput,
+    SurfaceSlopeExecMetadata,
+    SurfaceSlopeOutput,
 )
 from ..surfaces import Surface
 from ..task import ConfigSettingsView, Task
@@ -83,7 +85,7 @@ _TY_BFS_OPTIONS = Literal[
     "minimum_rms_with_offset",
 ]
 
-_TY_PHASE_SLOPE_DATA = Literal[
+_TY_SLOPE_DATA = Literal[
     "tangential",
     "sagittal",
     "x",
@@ -119,8 +121,8 @@ def _convert_remove_option(value, *_):
             return "bfs"
         case "BaseSag":
             return "base_sag"
-        case "composite_sag":
-            return "CompositeSag"
+        case "CompositeSag":
+            return "composite_sag"
 
 
 def _validate_bfs(value, *_):
@@ -146,6 +148,37 @@ def _convert_bfs(value, *_):
             return "minimum_rms_with_offset"
 
 
+def _validate_sag_slope_type(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "tan" | "tangential" | "tangential_slope":
+                return "TangentialSlope"
+            case "sag" | "sagittal" | "sagittal_slope":
+                return "SagittalSlope"
+            case "x" | "x_slope":
+                return "XSlope"
+            case "y" | "y_slope":
+                return "YSlope"
+            case "mod" | "modulus" | "slope_modulus":
+                return "SlopeModulus"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_SLOPE_DATA.__args__}")
+
+
+def _convert_sag_slope_type(value, *_):
+    match value:
+        case "TangentialSlope":
+            return "tangential"
+        case "SagittalSlope":
+            return "sagittal"
+        case "XSlope":
+            return "x"
+        case "YSlope":
+            return "y"
+        case "SlopeModulus":
+            return "modulus"
+
+
 def _validate_phase_slope_type(value, *_):
     if isinstance(value, str):
         match value.casefold():
@@ -160,7 +193,7 @@ def _validate_phase_slope_type(value, *_):
             case "mod" | "modulus" | "phase_slope_modulus":
                 return "PhaseSlopeModulus"
 
-    raise ValueError(f"Expected data_type to be one of: {_TY_PHASE_SLOPE_DATA.__args__}")
+    raise ValueError(f"Expected data_type to be one of: {_TY_SLOPE_DATA.__args__}")
 
 
 def _convert_phase_slope_type(value, *_):
@@ -255,7 +288,7 @@ class BaseSurfaceCrossAnalysis(Analysis):
 
 
 class BaseSurfaceSagAnalysis(Analysis):
-    """Bas class for Sruface Sag analysis types."""
+    """Base class for Sruface Sag analysis types."""
 
     _setting_metadata = {
         "remove_option": _SettingInfo(
@@ -264,7 +297,7 @@ class BaseSurfaceSagAnalysis(Analysis):
         "criterion": _SettingInfo(
             "BestFitSphereOption", validator=_validate_bfs, converter=_convert_bfs
         ),
-        "off_axis_aperture": _SettingInfo("ConsiderOffAxisAperture"),
+        "consider_off_axis_aperture": _SettingInfo("ConsiderOffAxisAperture"),
         "reversed": _SettingInfo("ReverseDirection"),
     }
 
@@ -291,11 +324,11 @@ class BaseSurfaceSagAnalysis(Analysis):
     @property
     def consider_off_axis_aperture(self) -> bool:
         """Whether to consider the off-axis aperture."""
-        return self.settings_view.off_axis_aperture
+        return self.settings_view.consider_off_axis_aperture
 
     @consider_off_axis_aperture.setter
     def consider_off_axis_aperture(self, value: bool):
-        self.settings_view.off_axis_aperture = value
+        self.settings_view.consider_off_axis_aperture = value
 
     @property
     def reversed(self) -> bool:
@@ -456,7 +489,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             "surf": None,
             "remove_option": None,
             "criterion": None,
-            "off_axis_aperture": None,
+            "consider_off_axis_aperture": None,
             "reversed": None,
         }
 
@@ -480,7 +513,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             surf_info=surf.get_basic_info(),
             remove_option=settings_cache["remove_option"],
             criterion=settings_cache["criterion"],
-            off_axis_aperture=settings_cache["off_axis_aperture"],
+            consider_off_axis_aperture=settings_cache["consider_off_axis_aperture"],
             reversed=settings_cache["reversed"],
             lens_units=self.opsys.lens_units,
         )
@@ -779,7 +812,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
             "angle": None,
             "remove_option": None,
             "criterion": None,
-            "off_axis_aperture": None,
+            "consider_off_axis_aperture": None,
             "reversed": None,
         }
 
@@ -805,7 +838,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
             angle=settings_cache["angle"],
             remove_option=settings_cache["remove_option"],
             criterion=settings_cache["criterion"],
-            off_axis_aperture=settings_cache["off_axis_aperture"],
+            consider_off_axis_aperture=settings_cache["consider_off_axis_aperture"],
             reversed=settings_cache["reversed"],
             lens_units=self.opsys.lens_units,
         )
@@ -1010,9 +1043,152 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
             yield
 
 
+##### Surface Slope #####
+class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
+    """A sequential mode surface sag map analysis."""
+
+    _setting_metadata = {
+        **BaseSurfaceAnalysis._setting_metadata,
+        **BaseSurfaceSagAnalysis._setting_metadata,
+        "data": _SettingInfo(
+            "Data", validator=_validate_sag_slope_type, converter=_convert_sag_slope_type
+        ),
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the Surface Sag analysis."""
+        super().__init__(AnalysisType.SurfaceSlope, opsys)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        data: _TY_SLOPE_DATA = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
+        consider_off_axis_aperture: bool = None,
+        reversed: bool = None,
+    ):
+        """Execute the Surface Slope analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.surf` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.sampling` is used.
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the slope vector.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.data` is used.
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.remove_option` is used.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.criterion` is used.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: None, such that the current value as given by
+            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.reversed` is used.
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSlopeOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "surf": None,
+            "data": None,
+            "remove_option": None,
+            "criterion": None,
+            "consider_off_axis_aperture": None,
+            "reversed": None,
+        }
+
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            ),
+        )
+
+        surf: Surface = settings_cache["surf"]
+
+        meta = SurfaceSlopeExecMetadata(
+            **base_meta.asdict(),
+            surf_info=surf.get_basic_info(),
+            data=settings_cache["data"],
+            remove_option=settings_cache["remove_option"],
+            criterion=settings_cache["criterion"],
+            consider_off_axis_aperture=settings_cache["consider_off_axis_aperture"],
+            reversed=settings_cache["reversed"],
+            lens_units=self.opsys.lens_units,
+        )
+
+        return SurfaceSlopeOutput(TheResults, meta, name=name)
+
+
 ##### Surface Phase #####
-
-
 class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     """A sequential mode surface phase map analysis."""
 
@@ -1544,7 +1720,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         show_progress: bool = False,
         surf: Surface | int | str = None,
         sampling: _TY_SAMPLING = None,
-        data: _TY_PHASE_SLOPE_DATA = None,
+        data: _TY_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -1645,7 +1821,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_SAMPLING = None,
-        data: _TY_PHASE_SLOPE_DATA = None,
+        data: _TY_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -1720,7 +1896,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_SAMPLING = None,
-        data: _TY_PHASE_SLOPE_DATA = None,
+        data: _TY_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -1820,7 +1996,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         angle: Quantity | float = None,
-        data: _TY_PHASE_SLOPE_DATA = None,
+        data: _TY_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -1931,7 +2107,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         angle: Quantity | float = None,
-        data: _TY_PHASE_SLOPE_DATA = None,
+        data: _TY_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -2013,7 +2189,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         angle: Quantity | float = None,
-        data: _TY_PHASE_SLOPE_DATA = None,
+        data: _TY_SLOPE_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
