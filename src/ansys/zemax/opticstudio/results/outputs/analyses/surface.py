@@ -21,6 +21,26 @@ from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
+def _convert_option_name(value: str):
+    match value.casefold():
+        case "minimum_volume":
+            return "Minimum Volume"
+        case "minimum_rms":
+            return "RMS, no offset"
+        case "minimum_rms_with_offset":
+            return "RMS, with offset"
+        case "none":
+            return "None"
+        case "radius":
+            return "Base Radius"
+        case "bfs":
+            return "Best Fit Sphere"
+        case "base_sag":
+            return "Base Sag"
+        case "composite_sag":
+            return "Composite Sag"
+
+
 @derived_frozen_dataclass
 class BaseSurfaceExecMetadata(BaseExecMetadata):
     """The base of surface-related analyses."""
@@ -503,29 +523,9 @@ class SurfaceSagOutput(BaseSurfaceOutput):
     @property
     def description(self) -> str:
         """A brief description of what this surface sag output represents."""
-
-        def convert_name(value: str):
-            match value.casefold():
-                case "minimum_volume":
-                    return "Minimum Volume"
-                case "minimum_rms":
-                    return "RMS, no offset"
-                case "minimum_rms_with_offset":
-                    return "RMS, with offset"
-                case "none":
-                    return "None"
-                case "radius":
-                    return "Base Radius"
-                case "bfs":
-                    return "Best Fit Sphere"
-                case "base_sag":
-                    return "Base Sag"
-                case "composite_sag":
-                    return "Composite Sag"
-
-        surf = f"Surface sag function at Surface: {self.metadata.surf_info.label}"
-        removed_option = f"Remove: {convert_name(self.metadata.remove_option)}"
-        criterion = f"Criterion: {convert_name(self.metadata.criterion)}"
+        surf = f"Surface sag at Surface: {self.metadata.surf_info.label}"
+        removed_option = f"Remove: {_convert_option_name(self.metadata.remove_option)}"
+        criterion = f"Criterion: {_convert_option_name(self.metadata.criterion)}"
         reverse = f"Reversed: {self.metadata.reversed}"
 
         if self.metadata.remove_option == "bfs":
@@ -605,29 +605,9 @@ class SurfaceSagCrossOutput(BaseCrossOutput):
     @property
     def description(self) -> str:
         """A brief description of what this surface sag output represents."""
-
-        def convert_name(value: str):
-            match value.casefold():
-                case "minimum_volume":
-                    return "Minimum Volume"
-                case "minimum_rms":
-                    return "RMS, no offset"
-                case "minimum_rms_with_offset":
-                    return "RMS, with offset"
-                case "none":
-                    return "None"
-                case "radius":
-                    return "Base Radius"
-                case "bfs":
-                    return "Best Fit Sphere"
-                case "base_sag":
-                    return "Base Sag"
-                case "composite_sag":
-                    return "Composite Sag"
-
-        surf = f"Surface sag function at Surface: {self.metadata.surf_info.label}"
-        removed_option = f"Remove: {convert_name(self.metadata.remove_option)}"
-        criterion = f"Criterion: {convert_name(self.metadata.criterion)}"
+        surf = f"Surface sag at Surface: {self.metadata.surf_info.label}"
+        removed_option = f"Remove: {_convert_option_name(self.metadata.remove_option)}"
+        criterion = f"Criterion: {_convert_option_name(self.metadata.criterion)}"
         reverse = f"Reversed: {self.metadata.reversed}"
 
         if self.metadata.remove_option == "bfs":
