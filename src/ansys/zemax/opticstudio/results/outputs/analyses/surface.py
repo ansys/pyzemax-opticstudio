@@ -512,12 +512,12 @@ class SurfaceSagOutput(BaseSurfaceOutput):
 
     @property
     def z(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
+        """Surface sag as a 2D :class:`numpy.ndarray`."""
         return Quantity(super().z, self.units_z)
 
     @property
     def z_masked(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
+        """Surface sag as a 2D :class:`numpy.ndarray`."""
         return Quantity(super().z_masked, self.units_z)
 
     @property
@@ -604,7 +604,7 @@ class SurfaceSagCrossOutput(BaseCrossOutput):
 
     @property
     def y(self) -> DoubleArrayQuantityTy:
-        """The surface phase cross section as a :class:`numpy.ndarray`."""
+        """The surface sag cross section as a :class:`numpy.ndarray`."""
         return Quantity(self._val, self.units_y)
 
     @property
@@ -689,12 +689,12 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
 
     @property
     def z(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
+        """Surface slope as a 2D :class:`numpy.ndarray`."""
         return Quantity(super().z, self.units_z)
 
     @property
     def z_masked(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
+        """Surface slope as a 2D :class:`numpy.ndarray`."""
         return Quantity(super().z_masked, self.units_z)
 
     @property
@@ -783,7 +783,7 @@ class SurfaceSlopeCrossOutput(BaseCrossOutput):
 
     @property
     def y(self) -> DoubleArrayQuantityTy:
-        """The surface phase cross section as a :class:`numpy.ndarray`."""
+        """The surface slope cross section as a :class:`numpy.ndarray`."""
         return Quantity(self._val, self.units_y)
 
     @property
@@ -818,6 +818,100 @@ class SurfaceSlopeCrossOutput(BaseCrossOutput):
     def units_y(self) -> Unit:
         """Units of the surface slope data (dimensionless)."""
         return Unit("")
+
+
+##### Surface Curvature #####
+@derived_frozen_dataclass
+class SurfaceCurvatureExecMetadata(BaseSurfaceExecMetadata):
+    """The surface curvature analysis metadata."""
+
+    remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    data: Literal["tangential", "sagittal", "x", "y", "modulus"]
+    consider_off_axis_aperture: bool
+    reversed: bool
+
+    _name_formatter = {
+        **BaseSurfaceExecMetadata._name_formatter,
+        "data": "Data",
+        "remove_option": "Remove",
+        "criterion": "Criterion",
+        "consider_off_axis_aperture": "Off Axis Coordinate",
+        "reversed": "Reversed Direction",
+    }
+
+    _value_formatter = {
+        **BaseSurfaceExecMetadata._value_formatter,
+        "data": lambda v: v.capitalize(),
+    }
+
+    _title_base_levels: ClassVar[int] = 1
+    _exclude_from_title: ClassVar[tuple[str]] = (
+        "surf_info",
+        "lens_units",
+        "remove_option",
+        "criterion",
+        "reversed",
+    )
+
+
+class SurfaceCurvatureOutput(BaseSurfaceOutput):
+    """Surface curvature analysis output class."""
+
+    __zlabel = "Surface Curvature"
+
+    def __init__(self, TheResults, metadata: SurfaceCurvatureExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.SurfaceCurvature,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def z(self) -> DoubleArrayQuantityTy:
+        """Surface curvature as a 2D :class:`numpy.ndarray`."""
+        return Quantity(super().z, self.units_z)
+
+    @property
+    def z_masked(self) -> DoubleArrayQuantityTy:
+        """Surface curvature as a 2D :class:`numpy.ndarray`."""
+        return Quantity(super().z_masked, self.units_z)
+
+    @property
+    def metadata(self) -> SurfaceCurvatureExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface slope output represents."""
+        surf = f"Surface curvature at Surface: {self.metadata.surf_info.label}"
+        removed_option = f"Remove: {_convert_option_name(self.metadata.remove_option)}"
+        criterion = f"Criterion: {_convert_option_name(self.metadata.criterion)}"
+        reverse = f"Reversed: {self.metadata.reversed}"
+
+        if self.metadata.remove_option == "bfs":
+            if self.metadata.criterion == "minimum_volume":
+                res = f"{surf}\n{removed_option}\n{criterion}\n{reverse}"
+            else:
+                res = f"{surf}\n{removed_option}\n{criterion}"
+        else:
+            res = f"{surf}\n{removed_option}"
+
+        return res
+
+    @property
+    def zlabel(self) -> str:
+        """Label for the z-axis."""
+        return f"{self.__zlabel} [{self.units_z}]"
+
+    @property
+    def units_z(self) -> Unit:
+        """Units of the surface curvature data."""
+        return 1 / self.metadata.lens_units
 
 
 ##### Surface Phase #####
