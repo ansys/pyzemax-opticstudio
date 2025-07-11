@@ -1061,6 +1061,15 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         """Construct the Surface Slope analysis."""
         super().__init__(AnalysisType.SurfaceSlope, opsys)
 
+    @property
+    def data(self):
+        """Data option used for surface slope analysis."""
+        return self.settings_view.data
+
+    @data.setter
+    def data(self, value):
+        self.settings_view.data = value
+
     @Task._wraps_run
     def run(
         self,
@@ -1404,6 +1413,15 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
     def __init__(self, opsys=None):
         """Construct the Surface Slope analysis."""
         super().__init__(AnalysisType.SurfaceSlopeCross, opsys)
+
+    @property
+    def data(self):
+        """Data option used for surface slope cross analysis."""
+        return self.settings_view.data
+
+    @data.setter
+    def data(self, value):
+        self.settings_view.data = value
 
     @Task._wraps_run
     def run(

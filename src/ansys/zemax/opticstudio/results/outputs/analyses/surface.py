@@ -484,6 +484,11 @@ class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
         "reversed": "Reversed Direction",
     }
 
+    _value_formatter = {
+        **BaseSurfaceExecMetadata._value_formatter,
+        "data": lambda v: v.capitalize(),
+    }
+
     _title_base_levels: ClassVar[int] = 1
     _exclude_from_title: ClassVar[tuple[str]] = (
         "surf_info",
@@ -565,6 +570,11 @@ class SurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
         "criterion": "Criterion",
         "consider_off_axis_aperture": "Off Axis Coordinate",
         "reversed": "Reversed Direction",
+    }
+
+    _value_formatter = {
+        **BaseCrossExecMetadata._value_formatter,
+        "data": lambda v: v.capitalize(),
     }
 
     _title_base_levels: ClassVar[int] = 1
@@ -651,6 +661,11 @@ class SurfaceSlopeExecMetadata(BaseSurfaceExecMetadata):
         "reversed": "Reversed Direction",
     }
 
+    _value_formatter = {
+        **BaseSurfaceExecMetadata._value_formatter,
+        "data": lambda v: v.capitalize(),
+    }
+
     _title_base_levels: ClassVar[int] = 1
     _exclude_from_title: ClassVar[tuple[str]] = (
         "surf_info",
@@ -666,7 +681,7 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
 
     __zlabel = "Surface Slope"
 
-    def __init__(self, TheResults, metadata: SurfaceSagExecMetadata, *args, **kwargs):
+    def __init__(self, TheResults, metadata: SurfaceSlopeExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(
             TheResults, analysis_type=AnalysisType.SurfaceSlope, metadata=metadata, *args, **kwargs
@@ -683,7 +698,7 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
         return Quantity(super().z_masked, self.units_z)
 
     @property
-    def metadata(self) -> SurfaceSagExecMetadata:
+    def metadata(self) -> SurfaceSlopeExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
 
@@ -734,6 +749,11 @@ class SurfaceSlopeCrossExecMetadata(BaseCrossExecMetadata):
         "criterion": "Criterion",
         "consider_off_axis_aperture": "Off Axis Coordinate",
         "reversed": "Reversed Direction",
+    }
+
+    _value_formatter = {
+        **BaseCrossExecMetadata._value_formatter,
+        "data": lambda v: v.capitalize(),
     }
 
     _title_base_levels: ClassVar[int] = 1
