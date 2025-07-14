@@ -3,6 +3,8 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
+from pint import Unit
+
 from .. import Quantity
 from .._setting_info import (
     _FIELD_SETTING_INFO,
@@ -14,6 +16,8 @@ from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.mtf import (
     FftMtfExecMetadata,
     FftMtfOutput,
+    FftMtfThroughFocusOutput,
+    FftThroughFocusMtfExecMetadata,
     GeometricMtfExecMetadata,
     GeometricMtfOutput,
     HuygensMtfExecMetadata,
@@ -60,6 +64,39 @@ def _validate_maxfreq(value, opsys, *_):
 
 def _convert_maxfreq(value, opsys, *_):
     return to_quantity(value, opsys.system_data.units.mtf_units)
+
+
+def _validate_freq(value, opsys, *_):
+    value = to_quantity(value, opsys.system_data.units.mtf_units).m
+    if value < 0:
+        raise ValueError("freq cannot be negative!")
+    return value
+
+
+def _convert_freq(value, opsys, *_):
+    return to_quantity(value, opsys.system_data.units.mtf_units)
+
+
+def _valdate_num_of_steps(value, *_):
+    value = to_quantity(value, Unit("")).m
+    if value < 5 or value > 97 or value % 2 == 0:
+        raise ValueError("num_of_steps should be in [5, 97] and be an odd number")
+    return value
+
+
+def _convert_num_of_steps(value, *_):
+    return to_quantity(value, Unit(""))
+
+
+def _valdate_delta_focus(value, opsys, *_):
+    value = to_quantity(value, opsys.system_data.units.lens_units).m
+    if value < 0:
+        raise ValueError("delta_focus cannot be negative!")
+    return value
+
+
+def _convert_delta_focus(value, opsys, *_):
+    return to_quantity(value, opsys.system_data.units.lens_units)
 
 
 class BaseMtfAnalysis(Analysis):
@@ -113,6 +150,79 @@ class BaseMtfAnalysis(Analysis):
         self.settings_view.max_freq = value
 
 
+class BaseThroughFocusMtfAnalysis(Analysis):
+    """Base class for Through Focus MTF analysis types."""
+
+    _setting_metadata = {
+        "field": _FIELD_SETTING_INFO,
+        "wave": _WAVE_SETTING_INFO,
+        "use_pol": _SettingInfo("UsePolarization"),
+        "delta_focus": _SettingInfo(
+            "DeltaFocus", validator=_valdate_delta_focus, converter=_convert_delta_focus
+        ),
+        "freq": _SettingInfo("Frequency", validator=_validate_freq, converter=_convert_freq),
+        "num_of_steps": _SettingInfo(
+            "NumberOfSteps", validator=_valdate_num_of_steps, converter=_convert_num_of_steps
+        ),
+    }
+
+    _only_enabled_for = "seq"
+
+    @property
+    def field(self) -> Field:
+        """Field used in the calculation."""
+        return self.settings_view.field
+
+    @field.setter
+    def field(self, value: Wavelength | int | str):
+        self.settings_view.field = value
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def use_pol(self) -> bool:
+        """Whether polarization is considered in the calculation."""
+        return self.settings_view.use_pol
+
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
+
+    @property
+    def delta_focus(self) -> Quantity:
+        """The delta focus."""
+        return self.settings_view.delta_focus
+
+    @delta_focus.setter
+    def delta_focus(self, value: Quantity | float):
+        self.settings_view.delta_focus = value
+
+    @property
+    def freq(self) -> Quantity:
+        """The frequency."""
+        return self.settings_view.freq
+
+    @freq.setter
+    def freq(self, value: Quantity | float):
+        self.settings_view.freq = value
+
+    @property
+    def num_of_steps(self) -> Quantity:
+        """The number of stesp."""
+        return self.settings_view.num_of_steps
+
+    @num_of_steps.setter
+    def num_of_steps(self, value: Quantity | float):
+        self.settings_view.num_of_steps = value
+
+
 ##### FFT-MTF #####
 
 _TY_MTF_TYPE = Literal["modulation", "real", "imag", "phase", "square"]
@@ -131,6 +241,9 @@ def _validate_mtf_type(value, *_):
                 return "Phase"
             case "square" | "squarewave":
                 return "SquareWave"
+
+    if value is None:
+        return "Modulation"
 
     raise ValueError(f"Expected data_type to be one of: {_TY_MTF_TYPE.__args__}")
 
@@ -489,6 +602,300 @@ class FftMtfAnalysis(BaseMtfAnalysis):
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
                 max_freq=max_freq,
+            ),
+        ):
+            yield
+
+
+class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
+    """A sequential mode FFT Through Focus MTF analysis."""
+
+    _setting_metadata = {
+        **BaseThroughFocusMtfAnalysis._setting_metadata,
+        "mtf_type": _SettingInfo("Type", validator=_validate_mtf_type, converter=_convert_mtf_type),
+        "sampling": _SettingInfo(
+            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the FFT Through Focus MTF analysis."""
+        super().__init__(AnalysisType.FftThroughFocusMtf, opsys)
+
+    @property
+    def mtf_type(self) -> Literal["modulation", "real", "imag", "phase", "square"]:
+        """Type of response."""
+        return self.settings_view.mtf_type
+
+    @mtf_type.setter
+    def mtf_type(self, value: Literal["modulation", "real", "imag", "phase", "square"]):
+        self.settings_view.mtf_type = value
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
+        sampling: _TY_SAMPLING = None,
+        use_pol: bool = None,
+        delta_focus: Quantity | float = None,
+        freq: Quantity | float = None,
+        num_of_steps: Quantity | int = None,
+    ) -> FftMtfThroughFocusOutput:
+        """Execute the FFT-MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.field` is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.wave` is used.
+
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.mtf_type` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.sampling` is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.use_pol` is used.
+
+        freq : :class:`pint.Quantity` | float
+            The frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.freq` is used.
+
+        Returns
+        -------
+        out : :class:`.FftMtfThroughFocusOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "field": None,
+            "wave": None,
+            "mtf_type": None,
+            "use_pol": None,
+            "delta_focus": None,
+            "freq": None,
+            "num_of_steps": None,
+        }
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                mtf_type=mtf_type,
+                delta_focus=delta_focus,
+                sampling=sampling,
+                use_pol=use_pol,
+                freq=freq,
+                num_of_steps=num_of_steps,
+            ),
+        )
+
+        field: Field | Literal["all"] = settings_cache["field"]
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        meta = FftThroughFocusMtfExecMetadata(
+            **base_meta.asdict(),
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
+            ),
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
+            ),
+            used_pol=settings_cache["use_pol"],
+            delta_focus=settings_cache["delta_focus"],
+            mtf_type=settings_cache["mtf_type"],
+            freq=settings_cache["freq"],
+            num_of_steps=settings_cache["num_of_steps"],
+        )
+        return FftMtfThroughFocusOutput(TheResults, meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
+        sampling: _TY_SAMPLING = None,
+        use_pol: bool = None,
+        delta_focus: Quantity | float = None,
+        freq: Quantity | float = None,
+        num_of_steps: Quantity | int = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the FFT-MTF analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        freq : :class:`pint.Quantity` | float
+            The maximum frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                mtf_type=mtf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                delta_focus=delta_focus,
+                freq=freq,
+                num_of_steps=num_of_steps,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
+        sampling: _TY_SAMPLING = None,
+        use_pol: bool = None,
+        delta_focus: Quantity | float = None,
+        freq: Quantity | float = None,
+        num_of_steps: Quantity | int = None,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+            Type of response.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        show_diff_lim : bool
+            Whether to also compute the diffraction-limited MTF data.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        freq : :class:`pint.Quantity` | float
+            The frequency. If not given then this will be determined automatically.  If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will not updated.
+        """
+        with super().temp_settings(
+            lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                mtf_type=mtf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                delta_focus=delta_focus,
+                freq=freq,
+                num_of_steps=num_of_steps,
             ),
         ):
             yield
