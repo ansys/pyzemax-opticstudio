@@ -263,6 +263,12 @@ def test_phase_analysis_export_import_settings_json(
         "rms_focus",
         "rms_wavelength",
         "wavefront_map",
+        "surface_sag",
+        "surface_sag_cross",
+        "surface_slope",
+        "surface_slope_cross",
+        "surface_curvature",
+        "surface_curvature_cross",
         "surface_phase",
         "surface_phase_cross",
         "surface_phase_slope",
@@ -296,6 +302,12 @@ def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplo
         "rms_focus",
         "rms_wavelength",
         "wavefront_map",
+        "surface_sag",
+        "surface_sag_cross",
+        "surface_slope",
+        "surface_slope_cross",
+        "surface_curvature",
+        "surface_curvature_cross",
         "surface_phase",
         "surface_phase_cross",
         "surface_phase_slope",
@@ -348,6 +360,39 @@ def test_analysis_output_generate_plot_image(
         settings = {}
 
     with getattr(opsys.analyses, f"open_{name}")() as an:
+        assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "analysis_name_plot_settings",
+    (
+        "surface_sag",
+        ("surface_sag", {"plot_type": "contour"}),
+        "surface_sag_cross",
+        "surface_slope",
+        ("surface_slope", {"plot_type": "contour"}),
+        "surface_slope_cross",
+        "surface_curvature",
+        ("surface_curvature", {"plot_type": "contour"}),
+        "surface_curvature_cross",
+    ),
+)
+@pytest.mark.parametrize("ext", (".png",))
+def test_sag_analysis_output_generate_plot_image(
+    seq_sys_for_analyses, analysis_name_plot_settings, ext, tmp_path, caplog
+):
+    opsys = seq_sys_for_analyses
+
+    try:
+        name, settings = analysis_name_plot_settings
+    except ValueError:
+        name = analysis_name_plot_settings
+        settings = {}
+
+    with getattr(opsys.analyses, f"open_{name}")() as an:
+        an.settings(surf=2)
         assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
 
     assert_max_log_level(caplog.records, logging.INFO)
