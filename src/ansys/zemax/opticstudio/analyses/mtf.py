@@ -16,8 +16,8 @@ from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.mtf import (
     FftMtfExecMetadata,
     FftMtfOutput,
-    FftMtfThroughFocusOutput,
     FftThroughFocusMtfExecMetadata,
+    FftThroughFocusMtfOutput,
     GeometricMtfExecMetadata,
     GeometricMtfOutput,
     HuygensMtfExecMetadata,
@@ -662,7 +662,7 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
         delta_focus: Quantity | float = 0.1,
         freq: Quantity | float = 50.0,
         num_of_steps: Quantity | int = None,
-    ) -> FftMtfThroughFocusOutput:
+    ) -> FftThroughFocusMtfOutput:
         """Execute the FFT-MTF analysis with the specified settings.
 
         Parameters
@@ -713,7 +713,7 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
 
         Returns
         -------
-        out : :class:`.FftMtfThroughFocusOutput`
+        out : :class:`.FftThroughFocusMtfOutput`
             An object containing the results from the analysis execution.
         """
         settings_cache = {
@@ -782,7 +782,7 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
             freq=settings_cache["freq"],
             num_of_steps=settings_cache["num_of_steps"],
         )
-        return FftMtfThroughFocusOutput(TheResults, meta, name=name)
+        return FftThroughFocusMtfOutput(TheResults, meta, name=name)
 
     def settings(
         self,

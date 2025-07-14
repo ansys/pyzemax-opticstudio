@@ -887,7 +887,7 @@ class FftThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class FftMtfThroughFocusOutput(BaseThroughFocusMtfOutput):
+class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
     """Analysis results class for FFT Through Focus MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftThroughFocusMtfExecMetadata, *args, **kwargs):
