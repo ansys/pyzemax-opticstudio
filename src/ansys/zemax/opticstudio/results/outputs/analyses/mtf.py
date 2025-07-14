@@ -432,6 +432,10 @@ class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
         "num_of_steps": "Number of Steps",
     }
 
+    _value_formatter = {
+        "freq": lambda v: str(v).replace("/ ", "cycles/"),
+    }
+
     _exclude_from_title: ClassVar[tuple[str]] = ("fields", "delta_focus", "num_of_steps")
 
 

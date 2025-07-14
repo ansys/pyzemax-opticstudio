@@ -747,7 +747,7 @@ class SeqAnalyses(Analyses):
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
         sampling: _TY_MTF_SAMPLING = None,
         use_pol: bool = None,
-        delta_focus: Quantity | float = None,
+        delta_focus: Quantity | float = 0.1,
         freq: Quantity | float = None,
         num_of_steps: Quantity | int = None,
     ):
@@ -791,6 +791,13 @@ class SeqAnalyses(Analyses):
             Whether to enable polarization considerations in the calculations.
 
             Default: False
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: 0.1
 
         freq : :class:`pint.Quantity` | float
             The maximum frequency. If not given then this will be determined automatically. If a value is given
@@ -2324,7 +2331,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
         sampling: _TY_MTF_SAMPLING = None,
         use_pol: bool = None,
-        delta_focus: Quantity | float = None,
+        delta_focus: Quantity | float = 0.1,
         freq: Quantity | float = None,
         num_of_steps: Quantity | int = None,
     ):
@@ -2361,6 +2368,13 @@ class SeqSystemAnalyses(SystemAnalyses):
             Whether to enable polarization considerations in the calculations.
 
             Default: False
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: 0.1
 
         freq : :class:`pint.Quantity` | float
             The maximum frequency. If not given then this will be determined automatically. If a value is given

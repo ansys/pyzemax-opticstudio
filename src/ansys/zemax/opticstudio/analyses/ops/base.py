@@ -29,6 +29,7 @@ class Analyses:
         ),
         AnalysisType.LateralColor: ("color.LateralColorAnalysis", "lateral_color"),
         AnalysisType.FftMtf: ("mtf.FftMtfAnalysis", "fft_mtf"),
+        AnalysisType.FftThroughFocusMtf: ("mtf.FftThroughFocusMtfAnalysis", "fft_tfm"),
         AnalysisType.HuygensMtf: ("mtf.HuygensMtfAnalysis", "huygens_mtf"),
         AnalysisType.GeometricMtf: ("mtf.GeometricMtfAnalysis", "geometric_mtf"),
         AnalysisType.FftPsf: ("psf.FftPsfAnalysis", "fft_psf"),
@@ -38,9 +39,18 @@ class Analyses:
         AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
         AnalysisType.SurfacePhase: ("surface.SurfacePhaseAnalysis", "surface_phase"),
-        AnalysisType.SurfacePhaseCross: ("surface.SurfacePhaseCrossAnalysis", "surface_phase_cross"),
-        AnalysisType.SurfacePhaseSlope: ("surface.SurfacePhaseSlopeAnalysis", "surface_phase_slope"),
-        AnalysisType.SurfacePhaseSlopeCross: ("surface.SurfacePhaseSlopeCrossAnalysis", "surface_phase_slope_cross"),
+        AnalysisType.SurfacePhaseCross: (
+            "surface.SurfacePhaseCrossAnalysis",
+            "surface_phase_cross",
+        ),
+        AnalysisType.SurfacePhaseSlope: (
+            "surface.SurfacePhaseSlopeAnalysis",
+            "surface_phase_slope",
+        ),
+        AnalysisType.SurfacePhaseSlopeCross: (
+            "surface.SurfacePhaseSlopeCrossAnalysis",
+            "surface_phase_slope_cross",
+        ),
     }
 
     @classmethod

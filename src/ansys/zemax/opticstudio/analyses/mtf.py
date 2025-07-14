@@ -89,14 +89,22 @@ def _convert_num_of_steps(value, *_):
 
 
 def _valdate_delta_focus(value, opsys, *_):
-    value = to_quantity(value, opsys.system_data.units.lens_units).m
+    if opsys.system_data.is_afocal:
+        value = to_quantity(value, 1 / Unit("m")).m
+    else:
+        value = to_quantity(value, opsys.system_data.units.lens_units).m
+
     if value < 0:
         raise ValueError("delta_focus cannot be negative!")
     return value
 
 
 def _convert_delta_focus(value, opsys, *_):
-    return to_quantity(value, opsys.system_data.units.lens_units)
+    if opsys.system_data.is_afocal:
+        value = to_quantity(value, 1 / Unit("m"))
+    else:
+        value = to_quantity(value, opsys.system_data.units.lens_units)
+    return value
 
 
 class BaseMtfAnalysis(Analysis):
@@ -651,8 +659,8 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
         sampling: _TY_SAMPLING = None,
         use_pol: bool = None,
-        delta_focus: Quantity | float = None,
-        freq: Quantity | float = None,
+        delta_focus: Quantity | float = 0.1,
+        freq: Quantity | float = 50.0,
         num_of_steps: Quantity | int = None,
     ) -> FftMtfThroughFocusOutput:
         """Execute the FFT-MTF analysis with the specified settings.
@@ -689,12 +697,19 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.use_pol` is used.
 
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: 0.1
+
         freq : :class:`pint.Quantity` | float
             The frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.freq` is used.
+            Default: 50.0
 
         Returns
         -------
@@ -724,6 +739,27 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
                 num_of_steps=num_of_steps,
             ),
         )
+
+        if settings_cache["freq"] == 0.0:
+            if self.opsys.system_data.is_afocal:
+                match str(self.opsys.system_data.units.afocal_units).casefold():
+                    case "microradian":
+                        frequency = 0.0005
+                    case "milliradian":
+                        frequency = 0.5
+                    case "radian":
+                        frequency = 500
+                    case "arcsecond":
+                        frequency = 0.002
+                    case "arcminute":
+                        frequency = 0.2
+                    case "degree":
+                        frequency = 10
+                frequency = frequency / self.opsys.system_data.units.afocal_units
+            else:
+                frequency = 50.0 * self.opsys.system_data.units.mtf_units
+
+            settings_cache["freq"] = frequency
 
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
@@ -794,6 +830,13 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: None, meaning this setting will not updated.
 
@@ -875,6 +918,13 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: None, meaning this setting will not updated.
 
