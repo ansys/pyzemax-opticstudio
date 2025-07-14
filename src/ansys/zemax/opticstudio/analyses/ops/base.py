@@ -41,6 +41,10 @@ class Analyses:
         AnalysisType.SurfaceSagCross: ("surface.SurfaceSagCrossAnalysis", "surface_sag_cross"),
         AnalysisType.SurfaceSlope: ("surface.SurfaceSlopeAnalysis", "surface_slope"),
         AnalysisType.SurfaceCurvature: ("surface.SurfaceCurvatureAnalysis", "surface_curvature"),
+        AnalysisType.SurfaceCurvatureCross: (
+            "surface.SurfaceCurvatureCrossAnalysis",
+            "surface_curvature_cross",
+        ),
         AnalysisType.SurfaceSlopeCross: (
             "surface.SurfaceSlopeCrossAnalysis",
             "surface_slope_cross",
