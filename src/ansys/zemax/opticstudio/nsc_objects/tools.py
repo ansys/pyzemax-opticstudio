@@ -30,10 +30,14 @@ def get_nsc_object_class(obj_type: NscObjectType):
 
 def wrap_nsc_object(NCERow, opsys):
     """Construct the appropriate :class:`.NscObject`-derived wrapper from an ``INCERow`` object."""
+    from .. import _SESSION
+
     try:
         return get_nsc_object_class(NscObjectType(int(NCERow.Type)))(NCERow, opsys)
     except NotImplementedError as ex:
-        logger.warning(
-            str(ex) + ", returning a NullObject by default. Some things may not work as expected."
-        )
+        if _SESSION.enable_not_yet_impl_log_warnings:
+            logger.warning(
+                str(ex)
+                + ", returning a NullObject by default. Some things may not work as expected."
+            )
         return NullObject(NCERow, opsys)

@@ -83,6 +83,8 @@ class _ZOSSession:
             pyzemax_version=Version(__version__),
         )
 
+        self.enable_not_yet_impl_log_warnings = True
+
     def __del__(self):
         self.__is_being_deleted = True
         self.close()

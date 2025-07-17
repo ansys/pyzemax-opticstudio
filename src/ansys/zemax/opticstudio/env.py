@@ -65,6 +65,7 @@ def auto_configure(
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
+    log_disable_nyi_warnings: bool = False,
     plot_style: dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"] = "pyzemax-default",
     rich_tracebacks: bool = True,
 ):
@@ -83,6 +84,7 @@ def auto_configure(
         log_file_open_mode=log_file_open_mode,
         log_datefmt=log_datefmt,
         log_showpath=log_showpath,
+        log_disable_nyi_warnings=log_disable_nyi_warnings,
         plot_style=plot_style,
         rich_tracebacks=rich_tracebacks,
     )
@@ -96,6 +98,7 @@ def configure(
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = None,
     log_showpath: bool = False,
+    log_disable_nyi_warnings: bool = False,
     plot_style: dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"] | None = None,
     rich_tracebacks: bool = False,
 ):
@@ -156,6 +159,13 @@ def configure(
         Whether to show the path to the original log call for each log entry.
 
         This argument only applies to stream logging mode, it is not used for file logging.
+
+        Default: False
+
+    log_disable_nyi_warnings : bool
+        Whether to switch off logger warnings indicating not-yet-implemented features.
+
+        Setting this to true can reduce the noise in some logs.
 
         Default: False
 
@@ -245,6 +255,8 @@ def configure(
         from .utilities.plotting import load_style_sheet
 
         load_style_sheet(plot_style)
+
+    _SESSION.enable_not_yet_impl_log_warnings = not log_disable_nyi_warnings
 
     LOGGER.debug("%s", _SESSION)
 
