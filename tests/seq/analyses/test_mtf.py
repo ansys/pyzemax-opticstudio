@@ -123,6 +123,28 @@ def test_exec_fft_mtf(seq_sys_for_analyses, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+@pytest.mark.testing
+def test_verify_fft_through_focus_mtf_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_fft_tfm() as an:
+        assert an.is_open
+
+        assert an.field == "all"
+        assert an.wave == "all"
+
+        ## Currently, the data returned via API is 5~9.
+        assert an.mtf_type == "modulation"
+
+        assert an.sampling == "64x64"
+        assert not an.use_pol
+        assert an.freq.m == 0
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 def test_verify_geometric_mtf_default_settings(seq_sys_for_analyses, caplog):
     opsys = seq_sys_for_analyses
 

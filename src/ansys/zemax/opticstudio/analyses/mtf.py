@@ -270,31 +270,15 @@ def _convert_mtf_type(value, *_):
             return "square"
 
 
-class FftMtfAnalysis(BaseMtfAnalysis):
-    """A sequential mode FFT-MTF analysis."""
+class BaseFftAnalysis(Analysis):
+    """Base interface of the FFT settings."""
 
     _setting_metadata = {
-        **BaseMtfAnalysis._setting_metadata,
-        "surf": _SURF_SETTING_INFO,
         "mtf_type": _SettingInfo("Type", validator=_validate_mtf_type, converter=_convert_mtf_type),
         "sampling": _SettingInfo(
             "SampleSize", validator=_validate_sampling, converter=_convert_sampling
         ),
-        "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
     }
-
-    def __init__(self, opsys=None):
-        """Construct the FFT-MTF analysis."""
-        super().__init__(AnalysisType.FftMtf, opsys)
-
-    @property
-    def surf(self) -> Surface:
-        """Surface at which MTF is evaluated."""
-        return self.settings_view.surf
-
-    @surf.setter
-    def surf(self, value: Surface | int | str):
-        self.settings_view.surf = value
 
     @property
     def mtf_type(self) -> Literal["modulation", "real", "imag", "phase", "square"]:
@@ -313,6 +297,30 @@ class FftMtfAnalysis(BaseMtfAnalysis):
     @sampling.setter
     def sampling(self, value: _TY_SAMPLING):
         self.settings_view.sampling = value
+
+
+class FftMtfAnalysis(BaseMtfAnalysis, BaseFftAnalysis):
+    """A sequential mode FFT-MTF analysis."""
+
+    _setting_metadata = {
+        **BaseMtfAnalysis._setting_metadata,
+        **BaseFftAnalysis._setting_metadata,
+        "surf": _SURF_SETTING_INFO,
+        "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the FFT-MTF analysis."""
+        super().__init__(AnalysisType.FftMtf, opsys)
+
+    @property
+    def surf(self) -> Surface:
+        """Surface at which MTF is evaluated."""
+        return self.settings_view.surf
+
+    @surf.setter
+    def surf(self, value: Surface | int | str):
+        self.settings_view.surf = value
 
     @property
     def show_diff_lim(self) -> bool:
@@ -615,38 +623,17 @@ class FftMtfAnalysis(BaseMtfAnalysis):
             yield
 
 
-class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
+class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis, BaseFftAnalysis):
     """A sequential mode FFT Through Focus MTF analysis."""
 
     _setting_metadata = {
         **BaseThroughFocusMtfAnalysis._setting_metadata,
-        "mtf_type": _SettingInfo("Type", validator=_validate_mtf_type, converter=_convert_mtf_type),
-        "sampling": _SettingInfo(
-            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        **BaseFftAnalysis._setting_metadata,
     }
 
     def __init__(self, opsys=None):
         """Construct the FFT Through Focus MTF analysis."""
         super().__init__(AnalysisType.FftThroughFocusMtf, opsys)
-
-    @property
-    def mtf_type(self) -> Literal["modulation", "real", "imag", "phase", "square"]:
-        """Type of response."""
-        return self.settings_view.mtf_type
-
-    @mtf_type.setter
-    def mtf_type(self, value: Literal["modulation", "real", "imag", "phase", "square"]):
-        self.settings_view.mtf_type = value
-
-    @property
-    def sampling(self) -> _TY_SAMPLING:
-        """Resolution of ray grid used to sample the pupil."""
-        return self.settings_view.sampling
-
-    @sampling.setter
-    def sampling(self, value: _TY_SAMPLING):
-        self.settings_view.sampling = value
 
     @Task._wraps_run
     def run(
@@ -659,8 +646,8 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
         sampling: _TY_SAMPLING = None,
         use_pol: bool = None,
-        delta_focus: Quantity | float = 0.1,
-        freq: Quantity | float = 50.0,
+        delta_focus: Quantity | float = None,
+        freq: Quantity | float = None,
         num_of_steps: Quantity | int = None,
     ) -> FftThroughFocusMtfOutput:
         """Execute the FFT-MTF analysis with the specified settings.
@@ -702,14 +689,14 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis):
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: 0.1
+            Default: None
 
         freq : :class:`pint.Quantity` | float
             The frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: 50.0
+            Default: None
 
         Returns
         -------

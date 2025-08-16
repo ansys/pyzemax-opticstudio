@@ -879,7 +879,7 @@ class FftThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
 
     _value_formatter = {
         **BaseThroughFocusMtfExecMetadata._value_formatter,
-        "mtf_type": lambda v: v.capitalize() if v is not None else "Modulation",
+        "mtf_type": lambda v: v.capitalize(),
     }
 
     _exclude_from_title = (*BaseThroughFocusMtfExecMetadata._exclude_from_title,)
