@@ -1711,8 +1711,10 @@ class SeqAnalyses(Analyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"] = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -1762,7 +1764,7 @@ class SeqAnalyses(Analyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.remove_option` is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -1771,7 +1773,8 @@ class SeqAnalyses(Analyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.criterion` is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the
+            removed sag is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -1779,13 +1782,12 @@ class SeqAnalyses(Analyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSagAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.reversed` is used.
+            Default: False
 
 
         Returns
@@ -1833,10 +1835,12 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: Quantity | float = 0.0,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Sag Cross analysis with the specified settings.
 
@@ -1889,8 +1893,7 @@ class SeqAnalyses(Analyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.remove_option`
-            is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -1899,7 +1902,8 @@ class SeqAnalyses(Analyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.criterion` is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -1907,13 +1911,12 @@ class SeqAnalyses(Analyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSagCrossAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.reversed` is used.
+            Default: False
 
 
         Returns
@@ -1962,10 +1965,12 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Slope analysis with the specified settings.
 
@@ -2019,8 +2024,7 @@ class SeqAnalyses(Analyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.remove_option`
-            is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -2029,7 +2033,8 @@ class SeqAnalyses(Analyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.criterion` is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -2037,13 +2042,12 @@ class SeqAnalyses(Analyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.reversed` is used.
+            Default: False
 
 
         Returns
@@ -2093,10 +2097,12 @@ class SeqAnalyses(Analyses):
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: Quantity | float = 0.0,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Slope Cross analysis with the specified settings.
 
@@ -2155,8 +2161,7 @@ class SeqAnalyses(Analyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.remove_option`
-            is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -2165,8 +2170,8 @@ class SeqAnalyses(Analyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.criterion`
-            is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -2174,15 +2179,12 @@ class SeqAnalyses(Analyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.reversed`
-            is used.
-
+            Default: False
 
         Returns
         -------
@@ -2231,10 +2233,12 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Curvature analysis with the specified settings.
 
@@ -2307,14 +2311,12 @@ class SeqAnalyses(Analyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.reversed`
-            is used.
+            Default: False
 
 
         Returns
@@ -2364,10 +2366,12 @@ class SeqAnalyses(Analyses):
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: Quantity | float = 0.0,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Curvature Cross analysis with the specified settings.
 
@@ -2426,8 +2430,7 @@ class SeqAnalyses(Analyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureCrossAnalysis.remove_option` is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -2436,8 +2439,8 @@ class SeqAnalyses(Analyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.criterion`
-            is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -2445,14 +2448,12 @@ class SeqAnalyses(Analyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureCrossAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.reversed`
-            is used.
+            Default: False
 
 
         Returns
@@ -4231,8 +4232,10 @@ class SeqSystemAnalyses(SystemAnalyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -4275,7 +4278,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.remove_option` is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -4284,7 +4287,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.criterion` is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the
+            removed sag is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -4292,13 +4296,12 @@ class SeqSystemAnalyses(SystemAnalyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSagAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.reversed` is used.
+            Default: False
 
 
         Returns
@@ -4334,10 +4337,12 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: Quantity | float = 0.0,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Sag Cross analysis with the specified settings.
 
@@ -4383,8 +4388,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.remove_option`
-            is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -4393,7 +4397,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.criterion` is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -4401,14 +4406,12 @@ class SeqSystemAnalyses(SystemAnalyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSagCrossAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.reversed` is used.
-
+            Default: False
 
         Returns
         -------
@@ -4444,10 +4447,12 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Slope analysis with the specified settings.
 
@@ -4494,8 +4499,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.remove_option`
-            is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -4504,7 +4508,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.criterion` is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -4512,13 +4517,12 @@ class SeqSystemAnalyses(SystemAnalyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.reversed` is used.
+            Default: False
 
 
         Returns
@@ -4556,10 +4560,12 @@ class SeqSystemAnalyses(SystemAnalyses):
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: Quantity | float = 0.0,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Slope Cross analysis with the specified settings.
 
@@ -4611,8 +4617,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.remove_option`
-            is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -4621,8 +4626,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.criterion`
-            is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -4630,14 +4635,12 @@ class SeqSystemAnalyses(SystemAnalyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.reversed`
-            is used.
+            Default: False
 
 
         Returns
@@ -4675,10 +4678,12 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Curvature analysis with the specified settings.
 
@@ -4725,8 +4730,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.remove_option`
-            is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -4735,8 +4739,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.criterion`
-            is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -4744,14 +4748,12 @@ class SeqSystemAnalyses(SystemAnalyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.reversed`
-            is used.
+            Default: False
 
 
         Returns
@@ -4789,10 +4791,12 @@ class SeqSystemAnalyses(SystemAnalyses):
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: Quantity | float = 0.0,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
     ):
         """Execute the Surface Curvature Cross analysis with the specified settings.
 
@@ -4844,8 +4848,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureCrossAnalysis.remove_option` is used.
+            Default: "none", which means not to remove any sag values.
 
         criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
@@ -4854,8 +4857,8 @@ class SeqSystemAnalyses(SystemAnalyses):
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.criterion`
-            is used.
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -4863,14 +4866,12 @@ class SeqSystemAnalyses(SystemAnalyses):
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureCrossAnalysis.consider_off_axis_aperture` is used.
+            Default: False
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.reversed`
-            is used.
+            Default: False
 
 
         Returns
