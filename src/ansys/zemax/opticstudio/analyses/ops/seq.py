@@ -28,12 +28,18 @@ from ..spot import StandardSpotAnalysis
 from ..spot import _TY_PATTERN as _TY_SPOT_PATTERN
 from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
 from ..surface import (
+    SurfaceCurvatureAnalysis,
+    SurfaceCurvatureCrossAnalysis,
     SurfacePhaseAnalysis,
     SurfacePhaseCrossAnalysis,
     SurfacePhaseSlopeAnalysis,
     SurfacePhaseSlopeCrossAnalysis,
+    SurfaceSagAnalysis,
+    SurfaceSagCrossAnalysis,
+    SurfaceSlopeAnalysis,
+    SurfaceSlopeCrossAnalysis,
 )
-from ..surface import _TY_CROSS_SAMPLING, _TY_PHASE_SLOPE_DATA
+from ..surface import _TY_CROSS_SAMPLING, _TY_DATA
 from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
 from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
@@ -1678,6 +1684,797 @@ class SeqAnalyses(Analyses):
     ##### Surface #####
 
     @staticmethod
+    def open_surface_sag(opsys: SeqSystem = None) -> SurfaceSagAnalysis:
+        """Open a new Surface Sag analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSagAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceSagAnalysis(opsys)
+
+    @classmethod
+    def run_surface_sag(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Sag analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.sampling` is used.
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the
+            removed sag is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSagOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_sag(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            )
+
+    @staticmethod
+    def open_surface_sag_cross(opsys: SeqSystem = None) -> SurfaceSagCrossAnalysis:
+        """Open a new Surface Sag Cross analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSagCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceSagCrossAnalysis(opsys)
+
+    @classmethod
+    def run_surface_sag_cross(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        angle: Quantity | float = 0.0,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Sag Cross analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSagCrossOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_sag_cross(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                angle=angle,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            )
+
+    @staticmethod
+    def open_surface_slope(opsys: SeqSystem = None) -> SurfaceSlopeAnalysis:
+        """Open a new Surface Slope analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSlopeAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceSlopeAnalysis(opsys)
+
+    @classmethod
+    def run_surface_slope(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        data: _TY_DATA = "tangential",
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Slope analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the slope vector.
+
+            Default: "tangential"
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSlopeOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_slope(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            )
+
+    @staticmethod
+    def open_surface_slope_cross(opsys: SeqSystem = None) -> SurfaceSlopeCrossAnalysis:
+        """Open a new Surface Slope Cross analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSlopeCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceSlopeCrossAnalysis(opsys)
+
+    @classmethod
+    def run_surface_slope_cross(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        data: _TY_DATA = "tangential",
+        angle: Quantity | float = 0.0,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Slope Cross analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the slope vector.
+
+            Default: "tangential"
+
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.SurfaceSlopeCrossOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_slope_cross(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                angle=angle,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            )
+
+    @staticmethod
+    def open_surface_curvature(opsys: SeqSystem = None) -> SurfaceCurvatureAnalysis:
+        """Open a new Surface Curvature analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceCurvatureAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceCurvatureAnalysis(opsys)
+
+    @classmethod
+    def run_surface_curvature(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        data: _TY_DATA = "tangential",
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Curvature analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the curvature vector.
+
+            Default: "tangential"
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: None, such that the current value as given by
+            :attr:`.SurfaceCurvatureAnalysis.remove_option` is used.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.criterion`
+            is used.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceCurvatureOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_curvature(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            )
+
+    @staticmethod
+    def open_surface_curvature_cross(opsys: SeqSystem = None) -> SurfaceCurvatureCrossAnalysis:
+        """Open a new Surface Curvature Cross analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceCurvatureCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceCurvatureCrossAnalysis(opsys)
+
+    @classmethod
+    def run_surface_curvature_cross(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        data: _TY_DATA = "tangential",
+        angle: Quantity | float = 0.0,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Curvature Cross analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the curvature vector.
+
+            Default: "tangential"
+
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceCuravtureOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_surface_curvature_cross(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf,
+                sampling=sampling,
+                data=data,
+                angle=angle,
+                remove_option=remove_option,
+                criterion=criterion,
+                consider_off_axis_aperture=consider_off_axis_aperture,
+                reversed=reversed,
+            )
+
+    @staticmethod
     def open_surface_phase(opsys: SeqSystem = None) -> SurfacePhaseAnalysis:
         """Open a new Surface Phase analysis.
 
@@ -1900,7 +2697,7 @@ class SeqAnalyses(Analyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
-        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -1918,7 +2715,7 @@ class SeqAnalyses(Analyses):
             method :meth:`.ZOS.get_system`.
 
         surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
@@ -2002,7 +2799,7 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: Quantity | float = 0.0,
-        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -2020,7 +2817,7 @@ class SeqAnalyses(Analyses):
             method :meth:`.ZOS.get_system`.
 
         surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
@@ -3419,6 +4216,682 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     ##### Surface #####
 
+    def open_surface_sag(self) -> SurfaceSagAnalysis:
+        """Open a new Surface Sag analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSagAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_surface_sag(self.opsys)
+
+    def run_surface_sag(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Sag analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the
+            removed sag is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSagOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_sag(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            remove_option=remove_option,
+            criterion=criterion,
+            consider_off_axis_aperture=consider_off_axis_aperture,
+            reversed=reversed,
+        )
+
+    def open_surface_sag_cross(self) -> SurfaceSagCrossAnalysis:
+        """Open a new Surface Sag Cross analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSagCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_surface_sag_cross(self.opsys)
+
+    def run_surface_sag_cross(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        angle: Quantity | float = 0.0,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Sag Cross analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.SurfaceSagCrossOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_sag_cross(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            angle=angle,
+            remove_option=remove_option,
+            criterion=criterion,
+            consider_off_axis_aperture=consider_off_axis_aperture,
+            reversed=reversed,
+        )
+
+    def open_surface_slope(self) -> SurfaceSlopeAnalysis:
+        """Open a new Surface Slope analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSlopeAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceSlopeAnalysis(self.opsys)
+
+    def run_surface_slope(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        data: _TY_DATA = "tangential",
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Slope analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the slope vector.
+
+            Default: "tangential"
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSlopeOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_slope(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            data=data,
+            remove_option=remove_option,
+            criterion=criterion,
+            consider_off_axis_aperture=consider_off_axis_aperture,
+            reversed=reversed,
+        )
+
+    def open_surface_slope_cross(self) -> SurfaceSlopeCrossAnalysis:
+        """Open a new Surface Slope Cross analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceSlopeCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_surface_slope_cross(self.opsys)
+
+    def run_surface_slope_cross(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        data: _TY_DATA = "tangential",
+        angle: Quantity | float = 0.0,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Slope Cross analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the slope vector.
+
+            Default: "tangential"
+
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceSlopeCrossOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_slope_cross(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            data=data,
+            angle=angle,
+            remove_option=remove_option,
+            criterion=criterion,
+            consider_off_axis_aperture=consider_off_axis_aperture,
+            reversed=reversed,
+        )
+
+    def open_surface_curvature(self) -> SurfaceCurvatureAnalysis:
+        """Open a new Surface Curvature analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceCurvatureAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceCurvatureAnalysis(self.opsys)
+
+    def run_surface_curvature(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_SF_SAMPLING = "129x129",
+        data: _TY_DATA = "tangential",
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Curvature analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the curvature is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
+            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+
+            Default: "129x129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the slope vector.
+
+            Default: "tangential"
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceCurvatureOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_curvature(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            data=data,
+            remove_option=remove_option,
+            criterion=criterion,
+            consider_off_axis_aperture=consider_off_axis_aperture,
+            reversed=reversed,
+        )
+
+    def open_surface_curvature_cross(self) -> SurfaceCurvatureCrossAnalysis:
+        """Open a new Surface Curvature Cross analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SurfaceCurvatureCrossAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SurfaceCurvatureCrossAnalysis(self.opsys)
+
+    def run_surface_curvature_cross(
+        self,
+        name: str = None,
+        *,
+        surf: Surface | int | str = "image",
+        sampling: _TY_CROSS_SAMPLING = "129",
+        data: _TY_DATA = "tangential",
+        angle: Quantity | float = 0.0,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
+        criterion: Literal[
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
+        ] = "minimum_volume",
+        consider_off_axis_aperture: bool = False,
+        reversed: bool = False,
+    ):
+        """Execute the Surface Curvature Cross analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | int | str
+            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
+
+            Default: "129"
+
+        data : str
+            Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
+            of the curvature vector.
+
+            Default: "tangential"
+
+        angle : :class:`pint.Quantity` | float
+            Choose the orientation angle in degrees relative to the local x axis for the cross section.
+
+            Default: 0.0
+
+        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+
+            If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
+            current sag, and the difference will be reported.
+
+            If "bfs" is selected another option will appear labelled "Criterion" The Criterion section will
+            explain the options for Remove Best Fit Sphere.
+
+            If "Base Sag" is selected, the analysis displays:
+
+                - in case STAR data is applied to the surface, the sag difference between the surface with
+                STAR effects applied and the original surface. This is useful to visualize small changes in
+                sag due to the FEA data.
+
+                - in case the surface is a Composite Base or Add-on, the sum of sag profiles of any composite
+                Add-on surfaces up to and including the surface above the one considered. This is useful to
+                visualize Composite Add-on profiles that are added to the Composite Base.
+
+            If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
+            ignoring any Composite Add-on surfaces added to it.
+
+            Default: "none", which means not to remove any sag values.
+
+        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+            The Criterion selection appears when Remove "bfs is selected and gives the option to select
+            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
+            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
+            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
+            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+
+            Default: "minimum_volume". Remove the sag value, where the volume between the surface and the removed sag
+            is the smallest.
+
+        consider_off_axis_aperture : bool
+            If True, the plot will consider any apertures defined in the Surface Properties of the surface.
+            The coordinate system for the sag computation will have an origin at the vertex of the off-axis part.
+            Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
+            User Aperture, and Floating Aperture.
+
+            Default: False
+
+        reversed : bool
+            This will only be used when the criterion is "minimum_volume".
+
+            Default: False
+
+
+        Returns
+        -------
+        out : :class:`.SurfaceCurvatureCrossOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_surface_curvature_cross(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            data=data,
+            angle=angle,
+            remove_option=remove_option,
+            criterion=criterion,
+            consider_off_axis_aperture=consider_off_axis_aperture,
+            reversed=reversed,
+        )
+
     def open_surface_phase(self) -> SurfacePhaseAnalysis:
         """Open a new Surface Phase analysis.
 
@@ -3452,10 +4925,10 @@ class SeqSystemAnalyses(SystemAnalyses):
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
         sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
+            "257", "513", "1025", "2049", "4097", "8193", "16385".
 
-            Default: "129x129"
+            Default: "129"
 
         remove_piston : bool
             Whether to remove piston from the data.
@@ -3592,7 +5065,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
-        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -3603,7 +5076,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         Parameters
         ----------
         surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
@@ -3675,7 +5148,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: Quantity | float = 0.0,
-        data: _TY_PHASE_SLOPE_DATA = "tangential",
+        data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -3693,7 +5166,7 @@ class SeqSystemAnalyses(SystemAnalyses):
             method :meth:`.ZOS.get_system`.
 
         surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
@@ -3741,15 +5214,15 @@ class SeqSystemAnalyses(SystemAnalyses):
         out : :class:`.SurfacePhaseSlopeCrossOutput`
             An object containing the results from the analysis execution.
         """
-        with SeqAnalyses.open_surface_phase_slope_cross(self.opsys) as an:
-            return an.run(
-                name=name,
-                surf=surf,
-                sampling=sampling,
-                angle=angle,
-                data=data,
-                remove_piston=remove_piston,
-                remove_tilt_x=remove_tilt_x,
-                remove_tilt_y=remove_tilt_y,
-                remove_power=remove_power,
-            )
+        return SeqAnalyses.run_surface_phase_slope_cross(
+            self.opsys,
+            name=name,
+            surf=surf,
+            sampling=sampling,
+            angle=angle,
+            data=data,
+            remove_piston=remove_piston,
+            remove_tilt_x=remove_tilt_x,
+            remove_tilt_y=remove_tilt_y,
+            remove_power=remove_power,
+        )
