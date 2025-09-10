@@ -208,6 +208,14 @@ class ZOS(PrintableBase):
         return self.__TheApplication
 
     @property
+    def TheSystem(self):
+        """A reference to the underlying `IOpticalSystem` instance of the :attr:`.ZOS.primary_system`.
+
+        Type: ``ZOSAPI.IOpticalSystem``
+        """
+        return self.primary_system.TheSystem
+
+    @property
     def ZOSAPI(self):
         """A handle to the underlying `ZOSAPI` namespace / module.
 
