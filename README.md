@@ -62,7 +62,7 @@ install is working correctly.
 4. Run the following command in this directory:
 
     ```bash
-    poetry install
+    poetry install --all-extras
     ```
 
     This will use the `poetry.lock` file to first install all the dependencies of PyZemax in a new virtual
@@ -72,27 +72,19 @@ install is working correctly.
 
     If you want to be able to run the tests, build the documentation, and contribute to the development
     then you will need to also install the packages defined in the optional `tests`, `doc`, `dev` groups,
-    respectively. Also, PyZemax has optional extra dependencies for expanded functionality (e.g. `scipy` for
-    interpolation support). Here is how you can install all the packages required:
+    respectively. Here is how you can install all the packages required:
 
     ```bash
-    poetry install --with tests,doc,dev --all-extras
+    poetry install --all-groups --all-extras
     ```
 
-5. You can check that this was successful by running:
+5. You can quickly check that this was successful by activating the virtual environment (see [Poetry: Activating the environment](https://python-poetry.org/docs/managing-environments/#activating-the-environment), as the command needed for this will depend on the console application that you are using) then running one of the example scripts:
 
     ```bash
-    poetry shell
+    python examples\cooke_mtf.py
     ```
 
-    to spawn a new shell, within your terminal, with the new virtual environment activated. Then simply
-    enter a Python environment and try:
-
-    ```python
-    import ansys.zemax.opticstudio
-    ```
-
-    If this succeeds, then you should be ready to start using PyZemax!
+    If this succeeds, then you are ready to start using PyZemax!
 
 ### How it would work for users
 
