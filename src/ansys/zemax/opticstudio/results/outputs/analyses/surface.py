@@ -245,10 +245,10 @@ class BaseSurfaceOutput(AnalysisOutput):
             import numpy as np
 
             with zmx.launch_zos() as zos:
-                zos.load_sample("Sequential/Diffractive components/Achromatic singlet.zmx")
+                opsys = zos.load_sample("Sequential/Diffractive components/Achromatic singlet.zmx")
 
                 # Execute Surface Phase analysis with very low sampling
-                out = zos.analyses.seq.run_surface_phase(sampling="33x33")
+                out = zos.analyses.seq.run_surface_phase(surf=opsys.image_surface.number - 1, sampling="33x33")
 
                 fig, (ax_raw, ax_interp) = plt.subplots(ncols=2)
 
@@ -267,10 +267,11 @@ class BaseSurfaceOutput(AnalysisOutput):
                 # ... and evaluate this interpolator at the new grid points
                 Z_new = interp((X_new, Y_new), method="cubic")
 
-                # Ensure any data outside of the pupil remain as NaNs
-                Z_new[X_new**2 + Y_new**2 > 1.0] = np.nan
+                # Ensure any data outside of the surface extent remain as NaNs
+                r_max = max(abs(out.xmin.m), abs(out.xmax.m), abs(out.ymin.m), abs(out.ymax.m))
+                Z_new[X_new**2 + Y_new**2 > r_max**2] = np.nan
 
-                surf = ax_interp.imshow(Z_new, extent=out.extent, origin="lower")
+                surf = ax_interp.imshow(Z_new, extent=out.extent.m, origin="lower")
                 zmx.utilities.plotting.make_scaled_colorbar(
                     ax_interp, surf, label=out.zlabel + " (interpolated)"
                 )

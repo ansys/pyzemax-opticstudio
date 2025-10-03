@@ -1,7 +1,7 @@
 .. _launching:
 
 Launching PyZemax
-===============
+=================
 
 Importing and auto-configuring
 ------------------------------
