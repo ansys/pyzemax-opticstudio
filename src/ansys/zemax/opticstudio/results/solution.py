@@ -49,8 +49,9 @@ class OutputSolution(Solution):
         super().__init__(name)
 
         self.__outputs: defaultdict[type, list[Output]] = defaultdict(list)
-        for out in outputs:
-            self.append(out)
+        if outputs is not None:
+            for out in outputs:
+                self.append(out)
 
     def __getitem__(self, key: str | type[Output]):
         """Retrieve a :class:`.Output` object by name, or a list of outputs by type."""
