@@ -2,6 +2,7 @@
 
 from .base import Tools
 from .nsc import NscTools
+from .seq import SeqTools
 
 
 class ToolsInterface:
@@ -10,4 +11,5 @@ class ToolsInterface:
     open = Tools.open
     run = Tools.run
 
+    seq = SeqTools
     nsc = NscTools

@@ -26,7 +26,7 @@ class Analysis(Task):
     :attr:`.Analysis.settings_aliases`.
     """
 
-    def __init__(self, analysis_type: AnalysisType, opsys=None):
+    def __init__(self, analysis_type: AnalysisType, opsys=None, defer_sview_init=False):
         """Construct the analysis."""
         analysis_type.verify_version()
         super().__init__(opsys=opsys)
@@ -53,7 +53,8 @@ class Analysis(Task):
                 self.name,
             )
 
-        self._initialize(self.TheSettings, has_interface=has_interface, support_cfg_files=True)
+        if not defer_sview_init:
+            self._initialize(self.TheSettings, has_interface=has_interface, support_cfg_files=True)
 
     @property
     def analysis_type(self):

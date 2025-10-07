@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 class Tool(Task):
     """A representation of a tool from the ZOS-API."""
 
-    def __init__(self, tool_type: ToolType, opsys=None):
+    def __init__(self, tool_type: ToolType, opsys=None, defer_sview_init=False):
         """Construct the tool."""
         tool_type.verify_version()
         super().__init__(opsys=opsys)
@@ -33,7 +33,8 @@ class Tool(Task):
                 "any other tools which may be blocking this one before continuing."
             )
 
-        self._initialize(self.TheTool, has_interface=True)
+        if not defer_sview_init:
+            self._initialize(self.TheTool, has_interface=True)
 
     @property
     def name(self) -> str:

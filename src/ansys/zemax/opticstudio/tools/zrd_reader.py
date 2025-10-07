@@ -42,9 +42,10 @@ class RayDatabaseReaderTool(Tool):
     )
     def __init__(self, opsys=None):
         """Construct the tool."""
-        super().__init__(ToolType.RayDatabaseReader, opsys)
-        self.__zrd_file = Path(self.opsys.filepath).with_suffix(".ZRD")
+        super().__init__(ToolType.RayDatabaseReader, opsys, defer_sview_init=True)
+        self.__zrd_file = Path(opsys.filepath).with_suffix(".ZRD")
         self._zrd_format = ZRDFormatType.CompressedFullData
+        self._initialize(self.TheTool, has_interface=True)
 
     @property
     def zrd_file(self) -> Path:

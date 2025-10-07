@@ -62,7 +62,7 @@ def assert_export_import_task_settings_json(task: Task, tpath: Path, **kwargs):
     assert temp_file.is_file()
 
     # Now reset the settings...
-    task.settings_view.reset()
+    task.reset_settings()
 
     # ... but import the JSON file so that they should get changed
     # back to the prior setting values.

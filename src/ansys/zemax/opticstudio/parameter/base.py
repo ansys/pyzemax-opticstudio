@@ -157,7 +157,7 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         self.__TheCell = TheCellHandle
 
     @contextmanager
-    def temp_value(self, value: Quantity | str = None):
+    def temp_value(self, value: Quantity | str | float = None, fractional: bool = False):
         """Use temporary values for the parameter in a context-managed scope.
 
         Any changes to the parameter inside the context block will be reversed (to its initial
@@ -166,12 +166,17 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
         Parameters
         ----------
-        value : :class:`pint.Quantity` | str
+        value : :class:`pint.Quantity` | str | float
             New value to set the parameter to temporarily. You can also just modify the parameter
             inside the context block as usual, so you don't have to specify a value on calling
             this method.
 
             Default: None, such that no change is yet made to the parameter.
+
+        fractional : bool
+            Whether to interpret the `value` as a fractional change to the current value.
+
+            Default: False, meaning the `value` is an absolute value to set the parameter to.
 
         Examples
         --------
@@ -192,7 +197,10 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         initial = self.value
         try:
             if value is not None:
-                self.value = value
+                if fractional:
+                    self.value = initial * value
+                else:
+                    self.value = value
             yield self
         finally:
             self.value = initial

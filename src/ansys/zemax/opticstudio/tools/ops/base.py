@@ -1,5 +1,6 @@
 """Generic tools launchers and executors."""
 
+import importlib
 import logging
 import weakref
 
@@ -14,7 +15,11 @@ logger = logging.getLogger(__name__)
 class Tools:
     """An interface through which to open and run tools on any open optical system."""
 
-    __specialized = (ToolType.NSCRayTrace, ToolType.RayDatabaseReader)
+    __specialized: dict[ToolType, tuple[str, str]] = {
+        ToolType.NSCRayTrace: ("nsc_ray_trace.NscRayTraceTool", "nsc_ray_trace"),
+        ToolType.RayDatabaseReader: ("zrd_reader.RayDatabaseReaderTool", "zrd_reader"),
+        ToolType.QuickFocus: ("seq_quick_focus.SeqQuickFocusTool", "quick_focus"),
+    }
 
     @classmethod
     def open(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str = None):
@@ -63,12 +68,20 @@ class Tools:
             tool_type = getattr(ToolType, tool_type)
         if not isinstance(tool_type, ToolType):
             raise TypeError("Expected tool_type to be of type ToolType or str.")
-        if tool_type in cls.__specialized:
+        if spec := cls.__specialized.get(tool_type):
+            qualcls, intername = spec
             logger.warning(
-                "A specialized Tool class exists for %s tools. Use the corresponding "
-                "open_ and run_ methods for this tool for a much better experience.",
+                "A specialized Tool class exists for %s, automatically redirecting "
+                "to this. Note that you can use the specific open_%s and run_%s methods, instead "
+                "of the generic open and run methods, to get, e.g., better auto-complete "
+                "suggestions (and to avoid seeing this warning).",
                 tool_type.name,
+                intername,
+                intername,
             )
+            mod_name, class_name = qualcls.rsplit(".", 1)
+            module = importlib.import_module(f"ansys.zemax.opticstudio.tools.{mod_name}")
+            return getattr(module, class_name)(opsys)
 
         return Tool(tool_type, opsys=opsys)
 

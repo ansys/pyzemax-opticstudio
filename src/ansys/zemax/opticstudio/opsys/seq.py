@@ -227,7 +227,9 @@ class SeqSystem(OpticalSystem):
     @property
     def tools(self):
         """An interface to open and run sequential tools on the optical system."""
-        raise NotImplementedError()
+        from ..tools import SeqSystemTools
+
+        return SeqSystemTools(self)
 
     @property
     @raise_if_disconnected

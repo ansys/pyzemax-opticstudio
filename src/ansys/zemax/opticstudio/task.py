@@ -12,6 +12,7 @@ import weakref
 
 from ._setting_info import _SettingInfo
 from .component import Component
+from .env import temp_log_level
 from .opsys import OpticalSystem
 from .results import Output
 from .results.solution import OutputSolution
@@ -35,8 +36,9 @@ class SettingsView(PrintableBase):
         """Construct the settings view."""
         self.__task = weakref.ref(task)
         self.__has_interface = has_interface
-        self.__tmp_cfg_path = None
+        self.__tmp_cfg_path: Path | None = None
         self.__delay_cfg_reload = False
+        self.__default_settings_path: Path | None = None
 
         unreadable = tuple(task._setting_metadata[name].name for name in task._unreadable_settings)
         if self.__has_interface:
@@ -60,6 +62,19 @@ class SettingsView(PrintableBase):
 
         self.__locked = set()
         self.__in_tmp_reset_stage = False
+
+        if not hasattr(task._TheSettingsInterface, "Reset"):
+            with tempfile.NamedTemporaryFile(suffix=".json") as tmp_f:
+                self.__default_settings_path = Path(tmp_f.name)
+
+            with temp_log_level("WARN"):
+                self.export_json(self.__default_settings_path)
+
+            logger.debug(
+                "Stored default settings to temporary JSON file at '%s', as this task does "
+                "not have a native Reset method for its settings interface.",
+                self.__default_settings_path,
+            )
 
     def _cleanup(self):
         """Clean-up any temporary resources held by the settings."""
@@ -511,7 +526,10 @@ class SettingsView(PrintableBase):
 
     def reset(self):
         """Reset the settings back to their default values."""
-        self.owner._TheSettingsInterface.Reset()
+        if self.__default_settings_path:
+            self.import_json(self.__default_settings_path)
+        else:
+            self.owner._TheSettingsInterface.Reset()
 
     @contextmanager
     def temp(self, lock: bool | str | Iterable[str] = False, **kwargs):
@@ -918,6 +936,10 @@ class Task(abc.ABC):
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         self.settings_view.import_json(json_file)
+
+    def reset_settings(self):
+        """Reset the settings back to their default values."""
+        self.settings_view.reset()
 
     @abc.abstractmethod
     def run(self, name: str = None, *, show_progress: bool = False, **kwargs) -> Output:

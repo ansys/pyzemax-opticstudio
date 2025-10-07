@@ -1,6 +1,6 @@
 """Classes and functions which can be used with making arguments to specific tools."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 import re
 from typing import Literal
@@ -20,10 +20,17 @@ class ZRDFileOption:
     def __init__(
         self,
         filename: str = None,
-        format_type: ZRDFormatType
-        | Literal[
-            "UFD", "CBD", "CFD", "UncompressedFullData", "CompressedBasicData", "CompressedFullData"
-        ] = ZRDFormatType.CompressedFullData,
+        format_type: (
+            ZRDFormatType
+            | Literal[
+                "UFD",
+                "CBD",
+                "CFD",
+                "UncompressedFullData",
+                "CompressedBasicData",
+                "CompressedFullData",
+            ]
+        ) = ZRDFormatType.CompressedFullData,
     ):
         """Construct from optional filename and format type of ZRD data."""
         if filename:
@@ -36,6 +43,10 @@ class ZRDFileOption:
         if isinstance(format_type, str):
             format_type = ZRDFormatType.from_str(format_type)
         self.format_type = format_type
+
+    def asdict(self):
+        """Construct a dict representation of the dataclass."""
+        return asdict(self)
 
 
 @dataclass(init=False)
@@ -84,3 +95,7 @@ class SourceFileOption:
         if m := re.match(r"^(\d+)-", filename):
             return int(m.group(1))
         return None
+
+    def asdict(self):
+        """Construct a dict representation of the dataclass."""
+        return asdict(self)
