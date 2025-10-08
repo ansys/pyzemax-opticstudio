@@ -34,6 +34,8 @@ class RayDatabaseReaderTool(Tool):
     }
     _unreadable_settings = ("zrd_file",)
 
+    _only_enabled_for = "nsc"
+
     @requires_zos_version("24R1", feature_name="RayDatabaseReaderTool")
     @unavailable_in_zos_version(
         "25R1",

@@ -130,6 +130,8 @@ class NscRayTraceTool(Tool):
         "ray_filter": _SettingInfo("Filter", validator=_validate_ray_filter),
     }
 
+    _only_enabled_for = "nsc"
+
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.NSCRayTrace, opsys)

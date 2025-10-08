@@ -41,6 +41,7 @@ class SettingsView(PrintableBase):
         self.__default_settings_path: Path | None = None
 
         unreadable = tuple(task._setting_metadata[name].name for name in task._unreadable_settings)
+        self.__no_interface_settings_cache: dict[str] = {}
         if self.__has_interface:
             self.__COMNames = net.getsettingnames(task._TheSettingsInterface, unreadable=unreadable)
         else:
@@ -82,6 +83,13 @@ class SettingsView(PrintableBase):
             self.__tmp_cfg_path.unlink()
             logger.debug("Deleted temporary CFG file at '%s'.", self.__tmp_cfg_path)
 
+        if self.__default_settings_path and self.__default_settings_path.is_file():
+            self.__default_settings_path.unlink()
+            logger.debug(
+                "Deleted temporary default settings JSON file at '%s'.",
+                self.__default_settings_path,
+            )
+
     def __str__(self) -> str:
         """Make a string representation of the settings."""
         names = self.names
@@ -110,9 +118,14 @@ class SettingsView(PrintableBase):
             return getattr(task, name)
 
         if not self.__has_interface:
-            raise NotImplementedError(
+            if value := self.__no_interface_settings_cache.get(name, None):
+                logger.debug("Retrieved cached value of setting '%s': %s", name, value)
+                return value
+
+            raise AttributeError(
                 f"The task '{task.name}' has no specific settings interface in the underlying "
-                "ZOS-API, so it is not currently possible to retrieve setting values in this way."
+                f"ZOS-API, and the setting '{name}' has not been set yet, so its value is unknown OR "
+                f"it is not a valid setting through the current interface."
             )
 
         info = task._setting_metadata.get(name, _SettingInfo(name))
@@ -198,19 +211,24 @@ class SettingsView(PrintableBase):
                             com_name = f"{prefix}_{com_name}"
 
                 # Enable use of objects like Surface, Field, etc.
-                value = getattr(value, "number", value)
-                if Settings.ModifySettings(str(self.__tmp_cfg_path), com_name, str(value)):
+                cast_value = getattr(value, "number", value)
+                if "WAVE" in com_name or "FIELD" in com_name:
+                    if isinstance(value, str) and value.casefold() == "all":
+                        cast_value = 0
+                if Settings.ModifySettings(str(self.__tmp_cfg_path), com_name, str(cast_value)):
                     logger.debug(
                         "Set '%s' to %s, via temporary CFG file: '%s'",
                         com_name,
-                        value,
+                        cast_value,
                         self.__tmp_cfg_path,
                     )
                     if not self.__delay_cfg_reload:
                         self.__reload_tmp_cfg()
+                    self.__no_interface_settings_cache[name] = value
+                    self.__no_interface_settings_cache[com_name] = value
                 else:
                     msg = (
-                        f"Could not set '{com_name}' to {value} via temporary CFG file "
+                        f"Could not set '{com_name}' to {cast_value} via temporary CFG file "
                         f"'{self.__tmp_cfg_path}'. This indicates that: '{com_name}' is not an "
                         f"expected setting name for this task, OR {value} is not of a valid type "
                         f"for this setting, OR '{self.__tmp_cfg_path}' could not be written to."
