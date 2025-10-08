@@ -1,5 +1,6 @@
 """Spot diagram output classes."""
 
+import math
 from typing import Literal
 
 from .... import Quantity, Unit
@@ -141,7 +142,13 @@ class StandardSpotOutput(AnalysisOutput):
 
     def __str__(self) -> str:
         """Make a string representation of the spot result data."""
-        return super().__str__() + "\n\n".join((str(info) for info in self.__spot_info.values()))
+        return (
+            super().__str__()
+            + "\n\n"
+            + f"Weighted GEO Spot Radius : {self.weighted_geo_spot_size:~P}\n"
+            + f"Weighted RMS Spot Radius : {self.weighted_rms_spot_size:~P}\n\n"
+            + "\n\n".join((str(info) for info in self.__spot_info.values()))
+        )
 
     def __getitem__(self, key: tuple[Field, Wavelength] | tuple[str, str] | Field | Wavelength):
         """Get spot result info by field and / or wavelength."""
@@ -187,6 +194,38 @@ class StandardSpotOutput(AnalysisOutput):
     def spot_info(self) -> dict[tuple[str, str], SpotResultInfo]:
         """The spot result information for each computed field and wavelength name pair."""
         return self.__spot_info.copy()
+
+    @property
+    def weighted_geo_spot_size(self) -> RealQuantityTy:
+        """The weighted geometric spot size over all fields and wavelengths."""
+        weights = 0.0
+        geo_spot = Quantity(0.0, self.metadata.spatial_units)
+        for field_name, fdata in self.metadata.fields.items():
+            for wave_name, wdata in self.metadata.waves.items():
+                weight = fdata.weight * wdata.weight
+                weights += weight
+                spot_size = self.__spot_info[(field_name, wave_name)].geo_spot_size
+                geo_spot += weight * spot_size
+
+        if weights == 0.0:
+            return Quantity(math.nan, self.metadata.spatial_units)
+        return geo_spot / weights
+
+    @property
+    def weighted_rms_spot_size(self) -> RealQuantityTy:
+        """The weighted RMS spot size over all fields and wavelengths."""
+        weights = 0.0
+        rms_spot = Quantity(0.0, self.metadata.spatial_units)
+        for field_name, fdata in self.metadata.fields.items():
+            for wave_name, wdata in self.metadata.waves.items():
+                weight = fdata.weight * wdata.weight
+                weights += weight
+                spot_size = self.__spot_info[(field_name, wave_name)].rms_spot_size
+                rms_spot += weight * spot_size
+
+        if weights == 0.0:
+            return Quantity(math.nan, self.metadata.spatial_units)
+        return rms_spot / weights
 
     @property
     def TheSpotData(self):

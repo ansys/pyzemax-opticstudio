@@ -6,6 +6,7 @@ import pytest
 
 from ...utils import (
     assert_max_log_level,
+    assert_no_nan_or_inf,
     evaluate_lazy_settings,
     get_expected_fields,
     get_expected_waves,
@@ -76,5 +77,11 @@ def test_exec_standard_spot(seq_sys_for_analyses, settings, caplog):
                 assert info.y_reference.m == pytest.approx(0)
             else:
                 assert info.y_reference.m != pytest.approx(0)
+
+    wgt_geo = out.weighted_geo_spot_size
+    wgt_rms = out.weighted_rms_spot_size
+    assert_no_nan_or_inf(wgt_geo.m)
+    assert_no_nan_or_inf(wgt_rms.m)
+    assert wgt_geo >= wgt_rms
 
     assert_max_log_level(caplog.records, logging.INFO)
