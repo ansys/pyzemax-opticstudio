@@ -49,5 +49,5 @@ class ToolType(VersionedEnum):
         """Retrieve a map of enum member names to their minimum required AZOS versions."""
         return {
             "SequenceSelector": "25R2",
-            "NSCQuickFocus": "26R1",
+            "NSCQuickFocus": "25R2.04",
         }
