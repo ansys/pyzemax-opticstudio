@@ -1,6 +1,7 @@
 """Result classes for NSC ray tracing tool executions."""
 
 from contextlib import contextmanager
+import logging
 from pathlib import Path
 import weakref
 
@@ -11,6 +12,8 @@ from ....utilities.data import derived_frozen_dataclass
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
+
+logger = logging.getLogger(__name__)
 
 
 @derived_frozen_dataclass
@@ -77,6 +80,26 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
     def metadata(self) -> NscRayTraceGenZRDExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
+
+    @property
+    def zrd_file(self) -> Path:
+        """Path to the ZRD file on disk."""
+        return self.metadata.zrd_file
+
+    def delete_zrd(self) -> bool:
+        """Delete the :attr:`.NscRayTraceZRDOutput.zrd_file` from disk.
+
+        Returns
+        -------
+        success : bool
+            Whether the file existed and was successfully deleted.
+        """
+        if not self.zrd_file.is_file():
+            logger.error("The ZRD file '%s' does not exist, so cannot be deleted.", self.zrd_file)
+            return False
+
+        self.zrd_file.unlink()
+        return not self.zrd_file.is_file()
 
     @contextmanager
     def open_zrd(self, show_progress: bool = False):
@@ -247,3 +270,25 @@ class NscRayTraceSourceOutput(NscRayTraceOutput):
     def metadata(self) -> NscRayTraceGenSourceExecMetadata:
         """Meta-data associated with the output."""
         return self._meta
+
+    @property
+    def source_file(self) -> Path:
+        """Path to the source file on disk."""
+        return self.metadata.source_file
+
+    def delete_source_file(self) -> bool:
+        """Delete the source file from disk.
+
+        Returns
+        -------
+        success : bool
+            Whether the file existed and was successfully deleted.
+        """
+        if not self.source_file.is_file():
+            logger.error(
+                "The source file '%s' does not exist, so cannot be deleted.", self.source_file
+            )
+            return False
+
+        self.source_file.unlink()
+        return not self.source_file.is_file()
