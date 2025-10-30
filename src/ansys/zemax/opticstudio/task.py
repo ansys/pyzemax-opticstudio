@@ -6,7 +6,7 @@ import logging
 from pathlib import Path
 import shutil
 import tempfile
-from typing import Iterable
+from typing import Iterable, Literal
 import warnings
 import weakref
 
@@ -38,7 +38,7 @@ class SettingsView(PrintableBase):
         self.__has_interface = has_interface
         self.__tmp_cfg_path: Path | None = None
         self.__delay_cfg_reload = False
-        self.__default_settings_path: Path | None = None
+        self.__default_settings_path: Path | Literal[False] | None = None
 
         unreadable = tuple(task._setting_metadata[name].name for name in task._unreadable_settings)
         self.__no_interface_settings_cache: dict[str] = {}
@@ -53,8 +53,9 @@ class SettingsView(PrintableBase):
             if task._TheSettingsInterface.SaveTo(str(self.__tmp_cfg_path)):
                 logger.debug(
                     "Created a temporary CFG file at '%s'. This will be used internally to set "
-                    "setting values, as task has no underlying ZOS-API settings interface.",
+                    "setting values, as %s has no underlying ZOS-API settings interface.",
                     self.__tmp_cfg_path,
+                    task.name,
                 )
             else:
                 msg = f"Could not create a temporary CFG file at '{self.__tmp_cfg_path}'!"
@@ -69,13 +70,26 @@ class SettingsView(PrintableBase):
                 self.__default_settings_path = Path(tmp_f.name)
 
             with temp_log_level("WARN"):
-                self.export_json(self.__default_settings_path)
+                try:
+                    self.export_json(self.__default_settings_path)
+                except Exception as ex:
+                    logger.warning(
+                        "Attempted to store default settings for %s to temporary JSON file at '%s', "
+                        "as it does not have a native Reset method for its settings interface, but an "
+                        "error occurred: %s",
+                        task.name,
+                        self.__default_settings_path,
+                        ex,
+                    )
+                    self.__default_settings_path = False
 
-            logger.debug(
-                "Stored default settings to temporary JSON file at '%s', as this task does "
-                "not have a native Reset method for its settings interface.",
-                self.__default_settings_path,
-            )
+            if self.__default_settings_path:
+                logger.debug(
+                    "Stored default settings to temporary JSON file at '%s', as %s does "
+                    "not have a native Reset method for its settings interface.",
+                    self.__default_settings_path,
+                    task.name,
+                )
 
     def _cleanup(self):
         """Clean-up any temporary resources held by the settings."""
@@ -546,8 +560,15 @@ class SettingsView(PrintableBase):
         """Reset the settings back to their default values."""
         if self.__default_settings_path:
             self.import_json(self.__default_settings_path)
-        else:
+        elif self.__default_settings_path is None:
             self.owner._TheSettingsInterface.Reset()
+        else:
+            logger.error(
+                "The default settings for %s could not be restored, as it does not have "
+                "a native Reset method for its settings interface, and the earlier attempt "
+                "to store default settings to a temporary JSON file failed.",
+                self.owner.name,
+            )
 
     @contextmanager
     def temp(self, lock: bool | str | Iterable[str] = False, **kwargs):
