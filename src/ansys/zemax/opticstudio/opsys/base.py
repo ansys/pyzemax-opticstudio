@@ -326,6 +326,28 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """Append a new component to the end of the optical system."""
         pass
 
+    def check_current_status(self) -> str | None:
+        """Check the current status of the optical system.
+
+        .. note::
+
+            This method does not force an update of the system, it only checks
+            for any existing warning or error status messages. Use the method
+            :meth:`.OpticalSystem.update` to force an update of the system and
+            retrieve any status messages generated during that update.
+
+        Returns
+        -------
+        status : str | None
+            The current status string of the system (if any).
+        """
+        if status := self.TheSystem.GetCurrentStatus():
+            status = str(status).strip()
+            logger.warning("System '%s' reported status message: %s", self.name, status)
+            return status
+        logger.info("System '%s' has no current warning or error status messages.", self.name)
+        return None
+
     def close(self):
         """Close the system."""
         from .. import _SESSION
@@ -516,6 +538,15 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """Remove a component from the optical system."""
         pass
 
+    def reset(self):
+        """Clear all data in the system and reset it to a default state."""
+        is_nsc = self.is_nsc
+        self.TheSystem.New(False)
+        if is_nsc:
+            self.TheSystem.MakeNonSequential()
+        self._refresh_all_containers()
+        logger.info("System '%s' has been reset to default state.", self.name)
+
     def save(self, filename: str | Path = None):
         """Save the current system.
 
@@ -601,3 +632,21 @@ class OpticalSystem(abc.ABC, PrintableBase):
                 if p.is_enabled and p.value != v:
                     logger.debug("Resetting parameter %s to original value %s", p, v)
                     p.value = v
+
+    def update(self) -> str | None:
+        """Force an update of the optical system.
+
+        Returns
+        -------
+        status : str | None
+            The status string after the update (if any).
+        """
+        if status := self.TheSystem.UpdateStatus():
+            status = str(status).strip()
+            logger.warning("System '%s' update reported status message: %s", self.name, status)
+            return status
+        logger.info(
+            "System '%s' updated successfully with no warning or error status messages.",
+            self.name,
+        )
+        return None
