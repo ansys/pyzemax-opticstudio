@@ -7,3 +7,4 @@ from .actions import (
     scan_param_delta,
     scan_param_delta_analysis,
 )
+from .base import Parameter

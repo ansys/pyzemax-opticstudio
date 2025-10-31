@@ -1,6 +1,7 @@
 """Base objects for components of an optical system."""
 
 import abc
+from contextlib import contextmanager
 from dataclasses import dataclass
 import importlib
 import logging
@@ -149,6 +150,27 @@ class Component(EditorRowBase, abc.ABC):
 
         data = np.array(data_NET)
         return {wave.name: float(nr) for wave, nr in zip(opsys.system_data.wavelengths, data)}
+
+    @contextmanager
+    def temp_params(self):
+        """Use temporary parameter values within a context-managed scope.
+
+        Any changes to :class:`.Parameter` values, associated with this component, inside the
+        context block will be reversed (to their initial values) on exit from the scope.
+        """
+        initial_param_values: dict[Parameter] = {}
+        try:
+            for p in self.get_params():
+                initial_param_values[p] = p.value
+
+            yield
+        finally:
+            for p, v in initial_param_values.items():
+                # Setting the value may force lens update, so only reset
+                # the parameters which were actually changed
+                if p.is_enabled and p.value != v:
+                    logger.debug("Resetting parameter %s original value %s", p, v)
+                    p.value = v
 
     def _skip_getdata_member(self, name: str):
         return name in self._disabled_params or name.endswith("curv")
