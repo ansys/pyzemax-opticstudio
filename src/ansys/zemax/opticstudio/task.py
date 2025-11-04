@@ -820,10 +820,14 @@ class Task(abc.ABC):
 
         self._TheSettingsInterface = None
         self.__settings_view: SettingsView | ConfigSettingsView = None
+        self.__name: str | None = None
 
         self.__solution: OutputSolution = None
 
         self._is_open = False
+
+        _SESSION.zos._open_tasks[opsys.name].append(self)
+        logger.trace("Added task %s to zos._open_tasks['%s'] list.", repr(self), opsys.name)
 
     def _initialize(self, TheSettingsInterface, has_interface: bool, support_cfg_files=False):
         self._TheSettingsInterface = TheSettingsInterface
@@ -834,11 +838,12 @@ class Task(abc.ABC):
         )
         self._is_open = True
 
+    @net.suppress_remoting_exception
     def __del__(self):
         """Close the underlying analysis on deletion."""
         try:
             self.close()
-        except AttributeError:
+        except (AttributeError, RuntimeError):
             pass
 
     def __enter__(self):
@@ -849,6 +854,12 @@ class Task(abc.ABC):
         """Context-manager exit point, closes the analysis."""
         self.close()
 
+    def __repr__(self):
+        """Get the string representation of this task."""
+        return (
+            f"<{self.__class__.__name__} object, of opsys='{self.opsys.name}', at {hex(id(self))}>"
+        )
+
     @property
     def is_open(self) -> bool:
         """Whether this task is currently open and usable."""
@@ -856,9 +867,20 @@ class Task(abc.ABC):
 
     @property
     @abc.abstractmethod
+    def default_name(self) -> str:
+        """Default, fallback name of the task."""
+        pass
+
+    @property
     def name(self) -> str:
         """Name of the task."""
-        pass
+        return self.__name or self.default_name
+
+    @name.setter
+    def name(self, value: str):
+        if not isinstance(value, str):
+            raise TypeError("Expected name to be a string.")
+        self.__name = value
 
     @property
     @net.raise_if_owner_destroyed("system", "analysis or tool")
@@ -941,10 +963,17 @@ class Task(abc.ABC):
         )
         return self.solution
 
-    @abc.abstractmethod
     def close(self):
         """Close the underlying resource."""
-        pass
+        from . import _SESSION
+
+        try:
+            _SESSION.zos._open_tasks[self.opsys.name].remove(self)
+            logger.trace(
+                "Removed task %s from zos._open_tasks['%s'] list.", repr(self), self.opsys.name
+            )
+        except (ValueError, KeyError):
+            pass
 
     def export_settings(self, json_file: str | Path):
         """Export the settings to a JSON file.

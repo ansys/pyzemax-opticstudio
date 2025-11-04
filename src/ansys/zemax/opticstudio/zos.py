@@ -1,18 +1,23 @@
 """Wrappers around the OpticStudio instance."""
 
+from collections import defaultdict
 from datetime import date
 import logging
 import numbers
 from pathlib import Path
 from typing import Literal
 
+from .analyses import Analysis
 from .analyses.ops import AnalysesInterface
 from .enums.conn import LicenseType, ZOSConnectionType
+from .env import temp_log_level
 from .opsys import NscSystem, SeqSystem
+from .task import Task
+from .tools import Tool
 from .tools.ops import ToolsInterface
 from .utilities.data import BaseFrozenData, derived_frozen_dataclass
 from .utilities.misc import PrintableBase, timed_op
-from .utilities.net import raise_if_disconnected
+from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
 from .versioning import AZOSVersion
 
@@ -119,7 +124,9 @@ class ZOS(PrintableBase):
             raise RuntimeError("Unable to acquire Primary System!")
 
         self._systems = {"Primary": _wrap_system(TheSystem, "Primary")}
+        self._open_tasks: defaultdict[str, list[Task]] = defaultdict(list)
 
+    @suppress_remoting_exception
     def __del__(self):
         """Shuts down the ZOS application on deletion."""
         try:
@@ -250,6 +257,7 @@ class ZOS(PrintableBase):
             self.__TheApplication = None
 
         self._systems.clear()
+        self._open_tasks.clear()
 
     def close(self):
         """Close the current connection to this Ansys Zemax OpticStudio application.
@@ -259,6 +267,58 @@ class ZOS(PrintableBase):
         from .launcher import close_zos
 
         close_zos()
+
+    def close_all_analyses(self) -> int:
+        """Close all open analyses for all optical systems.
+
+        Returns
+        -------
+        num_closed : int
+            The number of analyses which were successfully closed.
+        """
+        num_closed = 0
+        for analyses in self.get_open_analyses().values():
+            for an in analyses:
+                an.close()
+                num_closed += 1
+
+        logger.info("Closed %d open analyses across all optical systems.", num_closed)
+        return num_closed
+
+    def get_open_analyses(self) -> defaultdict[str, list[Analysis]]:
+        """Get all open analyses for each optical system.
+
+        Returns
+        -------
+        open_analyses : defaultdict[str, list[Analysis]]
+            A dictionary mapping optical system names to a list of all open analysis
+            instances for that system.
+        """
+        open_analyses: defaultdict[str, list[Analysis]] = defaultdict(list)
+        for opsys_name, tasks in self._open_tasks.items():
+            for task in tasks:
+                if isinstance(task, Analysis) and task.is_open:
+                    open_analyses[opsys_name].append(task)
+
+        return open_analyses
+
+    def get_open_tools(self) -> defaultdict[str, list[Tool]]:
+        """Get all open tools for each optical system.
+
+        Returns
+        -------
+        open_tools : defaultdict[str, list[Tool]]
+            A dictionary mapping optical system names to a list of all open tool
+            instances for that system.
+        """
+        open_tools: defaultdict[str, list[Tool]] = defaultdict(list)
+        for opsys_name, task_refs in self._open_tasks.items():
+            for task_ref in task_refs:
+                task = task_ref()
+                if task and isinstance(task, Tool) and task.is_open:
+                    open_tools[opsys_name].append(task)
+
+        return open_tools
 
     def get_system(self, key: str | int) -> SeqSystem | NscSystem:
         """Get the optical system by name or index.
@@ -303,7 +363,10 @@ class ZOS(PrintableBase):
         return list(self._systems.values())[key]
 
     def load(
-        self, filename: str | Path, opsys: str | int | SeqSystem | NscSystem = None
+        self,
+        filename: str | Path,
+        opsys: str | int | SeqSystem | NscSystem = None,
+        no_analyses: bool = False,
     ) -> SeqSystem | NscSystem:
         """Load a lens system file into `opsys` (defaults as :attr:`.ZOS.primary_system`).
 
@@ -321,6 +384,11 @@ class ZOS(PrintableBase):
             method :meth:`.ZOS.get_system`.
 
             Default: None, such that :attr:`.ZOS.primary_system` will be used.
+
+        no_analyses : bool
+            If True, any analyses present in the loaded file will be closed immediately after loading.
+
+            Default: False.
 
         Raises
         ------
@@ -341,6 +409,12 @@ class ZOS(PrintableBase):
         if not isinstance(opsys, (SeqSystem, NscSystem)):
             opsys = self.get_system(opsys)
 
+        logger.debug(
+            "Number of open analyses on system '%s' before load: %d",
+            opsys.name,
+            opsys.analyses.count_open,
+        )
+
         prev_mode = int(opsys.TheSystem.Mode)
         logger.info("Loading the lens file '%s' into system '%s'", filename, opsys.name)
         dur, success = timed_op(lambda: opsys.TheSystem.LoadFile(str(filename), False))
@@ -354,10 +428,27 @@ class ZOS(PrintableBase):
         else:
             opsys._refresh_all_containers()
 
+        if no_analyses:
+            while opsys.TheSystem.Analyses.NumberOfAnalyses > 0:
+                opsys.TheSystem.Analyses.CloseAnalysis(1)
+        else:
+            with temp_log_level("ERROR"):
+                for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
+                    if an := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
+                        Analysis._from_existing(an, opsys)
+            logger.debug(
+                "Number of open analyses on system '%s' after load: %d",
+                opsys.name,
+                opsys.analyses.count_open,
+            )
+
         return opsys
 
     def load_sample(
-        self, filename: str, opsys: str | int | SeqSystem | NscSystem = None
+        self,
+        filename: str,
+        opsys: str | int | SeqSystem | NscSystem = None,
+        **kwargs,
     ) -> SeqSystem | NscSystem:
         """Load a lens system file from the Zemax/Samples directory into `opsys`.
 
@@ -374,6 +465,9 @@ class ZOS(PrintableBase):
             method :meth:`.ZOS.get_system`.
 
             Default: None, such that :attr:`.ZOS.primary_system` will be used.
+
+        kwargs : dict
+            Additional keyword arguments to pass to :meth:`.ZOS.load`.
 
         Raises
         ------
@@ -394,9 +488,14 @@ class ZOS(PrintableBase):
             zos = zmx.launch_zos()
             zos.load_sample("Sequential/Objectives/Doublet.zmx")
         """
-        return self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys)
+        return self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys, **kwargs)
 
-    def load_new_system(self, filename: str | Path, name: str) -> SeqSystem | NscSystem:
+    def load_new_system(
+        self,
+        filename: str | Path,
+        name: str,
+        no_analyses: bool = False,
+    ) -> SeqSystem | NscSystem:
         """Load a lens system (.zmx) file into a new optical system.
 
         Parameters
@@ -408,6 +507,11 @@ class ZOS(PrintableBase):
         name : str
             Name to assign to the optical system. This will allow you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
+
+        no_analyses : bool
+            If True, any analyses present in the loaded file will be closed immediately after loading.
+
+            Default: False.
 
         Returns
         -------
@@ -431,10 +535,21 @@ class ZOS(PrintableBase):
         opsys = _wrap_system(TheSystem, name)
         self._systems[opsys.name] = opsys
 
+        if no_analyses:
+            while opsys.TheSystem.Analyses.NumberOfAnalyses > 0:
+                opsys.TheSystem.Analyses.CloseAnalysis(1)
+        else:
+            with temp_log_level("ERROR"):
+                for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
+                    if an := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
+                        Analysis._from_existing(an, opsys)
+
         logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
         return opsys
 
-    def load_new_sample_system(self, filename: str | Path, name: str):
+    def load_new_sample_system(
+        self, filename: str | Path, name: str, **kwargs
+    ) -> SeqSystem | NscSystem:
         """Load a lens system file from the Zemax/Samples directory into a new optical system.
 
         Parameters
@@ -446,13 +561,18 @@ class ZOS(PrintableBase):
             Name to assign to the optical system. This will allow you to retrieve
             the system from this class via :meth:`.ZOS.get_system`.
 
+        kwargs : dict
+            Additional keyword arguments to pass to :meth:`.ZOS.load_new_system`.
+
         Returns
         -------
         opsys : :class:`.SeqSystem` | :class:`.NscSystem`
             The newly loaded optical system. You can also access this system using
             its name via :meth:`.ZOS.get_system`.
         """
-        return self.load_new_system(Path(self.TheApplication.SamplesDir) / filename, name=name)
+        return self.load_new_system(
+            Path(self.TheApplication.SamplesDir) / filename, name=name, **kwargs
+        )
 
     def make_new_system(self, mode: Literal["seq", "nsc"], name: str) -> SeqSystem | NscSystem:
         """Construct a new empty optical system in the specified mode.

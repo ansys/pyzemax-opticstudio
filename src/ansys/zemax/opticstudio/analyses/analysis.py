@@ -26,15 +26,24 @@ class Analysis(Task):
     :attr:`.Analysis.settings_aliases`.
     """
 
-    def __init__(self, analysis_type: AnalysisType, opsys=None, defer_sview_init=False):
+    def __init__(
+        self,
+        analysis_type: AnalysisType,
+        opsys=None,
+        defer_sview_init=False,
+        existing_analysis_handle=None,
+    ):
         """Construct the analysis."""
         analysis_type.verify_version()
         super().__init__(opsys=opsys)
 
         self.__analysis_type = analysis_type
-        # Get the AnalysisIDM enum corresponding to analysis_type...
-        TheIDM = net.get_zosapi_symbol("Analysis.AnalysisIDM")(self.analysis_type.value)
-        self.__TheAnalysis = self.opsys.TheSystem.Analyses.New_Analysis_SettingsFirst(TheIDM)
+        if existing_analysis_handle is None:
+            # Get the AnalysisIDM enum corresponding to analysis_type...
+            TheIDM = net.get_zosapi_symbol("Analysis.AnalysisIDM")(self.analysis_type.value)
+            self.__TheAnalysis = self.opsys.TheSystem.Analyses.New_Analysis_SettingsFirst(TheIDM)
+        else:
+            self.__TheAnalysis = existing_analysis_handle
 
         Settings = self.TheAnalysis.GetSettings()
         try:  # ... and also the COM interface type (if one exists)
@@ -56,14 +65,22 @@ class Analysis(Task):
         if not defer_sview_init:
             self._initialize(self.TheSettings, has_interface=has_interface, support_cfg_files=True)
 
+    @staticmethod
+    def _from_existing(TheAnalysis, opsys) -> "Analysis":
+        return Analysis(
+            AnalysisType(int(TheAnalysis.AnalysisType)),
+            opsys=opsys,
+            existing_analysis_handle=TheAnalysis,
+        )
+
     @property
     def analysis_type(self):
         """The analysis type."""
         return self.__analysis_type
 
     @property
-    def name(self) -> str:
-        """Name of the analysis."""
+    def default_name(self) -> str:
+        """Default name of the analysis."""
         return self.analysis_type.name
 
     @property
@@ -91,10 +108,12 @@ class Analysis(Task):
 
     def close(self):
         """Close the underlying analysis, cleaning up any resources it holds."""
+        super().close()
         if self.is_open:
             self.TheAnalysis.Close()
             self.settings_view._cleanup()
             self._is_open = False
+            logger.debug("Closed analysis '%s' on system '%s'.", self.name, self.opsys.name)
 
     def _base_run(self, show_progress: bool = False, settings_cache: dict[str] = None, **kwargs):
         from .. import _SESSION

@@ -5,7 +5,7 @@ import logging
 import weakref
 
 from ...enums.analyses import AnalysisType
-from ...opsys import NscSystem, SeqSystem
+from ...opsys import NscSystem, OpticalSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
 from ..analysis import Analysis
 
@@ -63,6 +63,71 @@ class Analyses:
             "surface_phase_slope_cross",
         ),
     }
+
+    @staticmethod
+    def _get_opsys(opsys: SeqSystem | NscSystem | str = None) -> OpticalSystem:
+        from ... import _SESSION
+
+        if opsys:  # Use a specified optical system
+            if isinstance(opsys, str):
+                opsys_name = opsys
+                opsys = _SESSION.zos.get_system(opsys_name)
+                if opsys is None:
+                    raise ValueError(f"No optical system of name '{opsys_name}' exists!")
+
+            if not isinstance(opsys, OpticalSystem):
+                raise TypeError("Expected opsys argument to be of type OpticalSystem.")
+        else:  # Default to the primary system
+            opsys = _SESSION.zos.primary_system
+
+        return opsys
+
+    @classmethod
+    def count_open(cls, opsys: SeqSystem | NscSystem | str = None) -> int:
+        """Get the number of currently open analyses.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to check. If not given then this will default to the
+            primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        count : int
+            The number of currently open analyses.
+        """
+        return len(cls._get_opsys(opsys).get_open_analyses())
+
+    @classmethod
+    def close_all(cls, opsys: SeqSystem | NscSystem | str = None) -> int:
+        """Close all currently open analyses.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to close analyses on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        num_closed : int
+            The number of analyses which were successfully closed.
+        """
+        opsys = cls._get_opsys(opsys)
+        analyses = opsys.get_open_analyses()
+        num_analyses = len(analyses)
+        for an in analyses:
+            an.close()
+
+        logger.info("Closed %d open analyses on system '%s'.", num_analyses, opsys.name)
+        return num_analyses
 
     @classmethod
     def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None):
@@ -190,6 +255,21 @@ class SystemAnalyses:
     def opsys(self):
         """The :class:`.OpticalSystem` associated with this analyses interface."""
         return self.__opsys()
+
+    @property
+    def count_open(self) -> int:
+        """Get the number of currently open analyses on the associated optical system."""
+        return Analyses.count_open(opsys=self.opsys)
+
+    def close_all(self) -> int:
+        """Close all currently open analyses on the associated optical system.
+
+        Returns
+        -------
+        num_closed : int
+            The number of analyses which were successfully closed.
+        """
+        return Analyses.close_all(opsys=self.opsys)
 
     def open(self, analysis_type: AnalysisType | str):
         """Open a new analysis of the specified type.

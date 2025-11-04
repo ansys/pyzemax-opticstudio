@@ -27,6 +27,7 @@ def seq_sys_for_analyses(zos_conn, request):
     of the fixture, resulting in any analysis test (which uses this fixture) being
     executed for each sample file automatically.
     """
+    zos_conn.close_all_analyses()
     zos_conn.load_sample(request.param)
     opsys: zmx.typing.SeqSystem = zos_conn.primary_system
 

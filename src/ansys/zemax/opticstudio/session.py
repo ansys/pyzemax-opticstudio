@@ -17,7 +17,7 @@ from . import Quantity, __version__
 from .enums.conn import ZOSConnectionType
 from .utilities.data import BaseFrozenData, derived_frozen_dataclass
 from .utilities.misc import is_path_like
-from .utilities.net import raise_if_disconnected
+from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
 from .versioning import AZOSVersion
 from .zos import ZOS
@@ -85,6 +85,7 @@ class _ZOSSession:
 
         self.enable_not_yet_impl_log_warnings = True
 
+    @suppress_remoting_exception
     def __del__(self):
         self.__is_being_deleted = True
         self.close()
@@ -297,7 +298,7 @@ class _ZOSSession:
 
     @staticmethod
     def where_zos_versions(
-        only: Literal["stable", "pre-release"] = None
+        only: Literal["stable", "pre-release"] = None,
     ) -> dict[AZOSVersion, Path]:
         program_files = os.environ.get("ProgramFiles")
         if not program_files:

@@ -46,6 +46,7 @@ def launch_zos(
     version: Literal["stable", "latest"] | str | Path | AZOSVersion = "stable",
     *,
     load: str | Path | None = None,
+    **kwargs,
 ):
     """Launch a new Ansys Zemax OpticStudio instance from the local machine.
 
@@ -100,6 +101,10 @@ def launch_zos(
 
         Default: None
 
+    kwargs : dict
+        Additional keyword arguments to pass to the :meth:`.ZOS.load` or
+        :meth:`.ZOS.load_sample` methods when loading the specified file.
+
     Returns
     -------
     zos : :class:`.ZOS`
@@ -129,7 +134,7 @@ def launch_zos(
         if not load:
             warnings.warn("Ignoring empty load argument passed to launch_zos")
         else:
-            _handle_load_file(zos, load)
+            _handle_load_file(zos, load, **kwargs)
 
     return zos
 
@@ -139,6 +144,7 @@ def link_zos(
     *,
     load: str | Path | None = None,
     instance_id: int | None = None,
+    **kwargs,
 ):
     """Connect to a running Ansys Zemax OpticStudio instance on the local machine.
 
@@ -199,6 +205,10 @@ def link_zos(
 
         Default: None, such that a connection will attempt to be established with any available instance.
 
+    kwargs : dict
+        Additional keyword arguments to pass to the :meth:`.ZOS.load` or
+        :meth:`.ZOS.load_sample` methods when loading the specified file.
+
     Returns
     -------
     zos : :class:`.ZOS`
@@ -228,7 +238,7 @@ def link_zos(
         if not load:
             warnings.warn("Ignoring empty load argument passed to link_zos")
         else:
-            _handle_load_file(zos, load)
+            _handle_load_file(zos, load, **kwargs)
 
     return zos
 
@@ -271,9 +281,9 @@ def where_zos_versions(only: Literal["stable", "pre-release"] = None) -> dict[AZ
     return _SESSION.where_zos_versions(only)
 
 
-def _handle_load_file(zos, load: str | Path):
+def _handle_load_file(zos, load: str | Path, **kwargs):
     root, *rest = Path(load).parts
     if root == "Samples":
-        zos.load_sample(Path(*rest))
+        zos.load_sample(Path(*rest), **kwargs)
     else:
-        zos.load(load)
+        zos.load(load, **kwargs)

@@ -9,7 +9,6 @@ import ansys.zemax.opticstudio as zmx
 def double_gauss_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
     opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
-    opsys_.analyses.close_all()
     yield opsys_
 
 

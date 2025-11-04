@@ -37,8 +37,8 @@ class Tool(Task):
             self._initialize(self.TheTool, has_interface=True)
 
     @property
-    def name(self) -> str:
-        """Name of the tool."""
+    def default_name(self) -> str:
+        """Default name of the tool."""
         return self.tool_type.name
 
     @property
@@ -57,6 +57,7 @@ class Tool(Task):
 
     def close(self):
         """Close the tool instance."""
+        super().close()
         if self.is_open:
             self.TheTool.Close()
             self.settings_view._cleanup()

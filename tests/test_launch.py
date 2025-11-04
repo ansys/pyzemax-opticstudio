@@ -160,9 +160,10 @@ def test_launch_version_via_path(zos_version, caplog):
         ("Samples/NSC_Data1.zmx", "nsc"),
     ],
 )
-def test_launch_and_immediate_load(zos_version, caplog, sample):
+@pytest.mark.parametrize("no_analyses", [False, True])
+def test_launch_and_immediate_load(zos_version, caplog, sample, no_analyses):
     filename, mode = sample
-    with zmx.launch_zos(version=zos_version, load=filename) as zos:
+    with zmx.launch_zos(version=zos_version, load=filename, no_analyses=no_analyses) as zos:
         assert zos is not None
         assert zos.ZOSAPI is not None
         assert zos.TheApplication is not None

@@ -14,6 +14,16 @@ from ...utils import (
 )
 
 
+def test_close_all_open_analyses(seq_sys_for_analyses):
+    opsys = seq_sys_for_analyses
+
+    assert opsys.analyses.count_open == opsys.TheSystem.Analyses.NumberOfAnalyses
+
+    opsys.analyses.close_all()
+    assert opsys.analyses.count_open == 0
+    assert opsys.TheSystem.Analyses.NumberOfAnalyses == 0
+
+
 @pytest.mark.parametrize(
     "analysis_name_settings",
     (

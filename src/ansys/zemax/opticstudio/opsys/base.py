@@ -359,6 +359,8 @@ class OpticalSystem(abc.ABC, PrintableBase):
         if self.TheSystem.Close(False):
             self.__closed = name
             del _SESSION.zos._systems[name]
+            if name in _SESSION.zos._open_tasks:
+                del _SESSION.zos._open_tasks[name]
         else:
             raise RuntimeError(f"Attempt to close system '{name}' failed.")
 
@@ -457,6 +459,18 @@ class OpticalSystem(abc.ABC, PrintableBase):
             return self[key]
         except:
             return None
+
+    def get_open_analyses(self):
+        """Get a list of all open analyses for this optical system.
+
+        Returns
+        -------
+        open_analyses : list[:class:`.Analysis`]
+            A list of all open analyses for this optical system.
+        """
+        from .. import _SESSION
+
+        return _SESSION.zos.get_open_analyses().get(self.name, [])
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
