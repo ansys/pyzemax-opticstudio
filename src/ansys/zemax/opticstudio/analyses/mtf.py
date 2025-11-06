@@ -44,6 +44,10 @@ _TY_SAMPLING = Literal[
     "16384x16384",
 ]
 
+logger = logging.getLogger(__name__)
+file_handler = logging.FileHandler("test.txt")
+logger.addHandler(file_handler)
+
 
 def _validate_sampling(value, *_):
     if value not in _TY_SAMPLING.__args__:
@@ -257,16 +261,17 @@ def _validate_mtf_type(value, *_):
 
 
 def _convert_mtf_type(value, *_):
+    # Add those numbers for handling TFM cases.
     match value:
-        case "Modulation":
+        case "Modulation" | "5":
             return "modulation"
-        case "Real":
+        case "Real" | "6":
             return "real"
-        case "Imaginary":
+        case "Imaginary" | "7":
             return "imag"
-        case "Phase":
+        case "Phase" | "8":
             return "phase"
-        case "SquareWave":
+        case "SquareWave" | "9":
             return "square"
 
 
@@ -299,12 +304,12 @@ class BaseFftAnalysis(Analysis):
         self.settings_view.sampling = value
 
 
-class FftMtfAnalysis(BaseMtfAnalysis, BaseFftAnalysis):
+class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
     """A sequential mode FFT-MTF analysis."""
 
     _setting_metadata = {
-        **BaseMtfAnalysis._setting_metadata,
         **BaseFftAnalysis._setting_metadata,
+        **BaseMtfAnalysis._setting_metadata,
         "surf": _SURF_SETTING_INFO,
         "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
     }
@@ -623,7 +628,7 @@ class FftMtfAnalysis(BaseMtfAnalysis, BaseFftAnalysis):
             yield
 
 
-class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis, BaseFftAnalysis):
+class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
     """A sequential mode FFT Through Focus MTF analysis."""
 
     _setting_metadata = {
@@ -650,7 +655,7 @@ class FftThroughFocusMtfAnalysis(BaseThroughFocusMtfAnalysis, BaseFftAnalysis):
         freq: Quantity | float = None,
         num_of_steps: Quantity | int = None,
     ) -> FftThroughFocusMtfOutput:
-        """Execute the FFT-MTF analysis with the specified settings.
+        """Execute the FFT-MTF Through Foucus analysis with the specified settings.
 
         Parameters
         ----------
@@ -949,8 +954,8 @@ def _convert_image_delta(value, *_):
     return to_quantity(value, "um")
 
 
-class HuygensMtfAnalysis(BaseMtfAnalysis):
-    """A sequential mode Huygens MTF analysis."""
+class BaseHuygensAnalysis(Analysis):
+    """A base class of the Huygens settings."""
 
     _setting_metadata = {
         **BaseMtfAnalysis._setting_metadata,
@@ -960,23 +965,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         "pupil_sampling": _SettingInfo(
             "PupilSampleSize", validator=_validate_sampling, converter=_convert_sampling
         ),
-        "image_delta": _SettingInfo(
-            "ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta
-        ),
     }
-
-    def __init__(self, opsys=None):
-        """Construct the Huygens MTF analysis."""
-        super().__init__(AnalysisType.HuygensMtf, opsys)
-
-    @property
-    def image_sampling(self) -> _TY_SAMPLING:
-        """Resolution of ray grid used to sample the pupil."""
-        return self.settings_view.image_sampling
-
-    @image_sampling.setter
-    def image_sampling(self, value: _TY_SAMPLING):
-        self.settings_view.image_sampling = value
 
     @property
     def pupil_sampling(self) -> _TY_SAMPLING:
@@ -999,6 +988,31 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
     @image_delta.setter
     def image_delta(self, value: Quantity | float):
         self.settings_view.image_delta = value
+
+
+class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
+    """A sequential mode Huygens MTF analysis."""
+
+    _setting_metadata = {
+        **BaseHuygensAnalysis._setting_metadata,
+        **BaseMtfAnalysis._setting_metadata,
+        "image_delta": _SettingInfo(
+            "ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta
+        ),
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the Huygens MTF analysis."""
+        super().__init__(AnalysisType.HuygensMtf, opsys)
+
+    @property
+    def image_sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.image_sampling
+
+    @image_sampling.setter
+    def image_sampling(self, value: _TY_SAMPLING):
+        self.settings_view.image_sampling = value
 
     @Task._wraps_run
     def run(
