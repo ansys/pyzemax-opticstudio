@@ -35,6 +35,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """Construct the system."""
         self.__TheSystem = TheSystem
         self.__name = name
+        self.__descr: str | None = None
 
         self._comps: list[Component] = []
 
@@ -101,6 +102,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
         copy_sys = type(self)(self.TheSystem.CopySystem(), name)
 
         logger.info("Created optical system copy: '%s'", copy_sys.name)
+        copy_sys.description = self.description
 
         comp_aliases = tuple(comp.name if comp.has_alias else None for comp in self)
         for comp, alias in zip(copy_sys, comp_aliases):
@@ -159,13 +161,41 @@ class OpticalSystem(abc.ABC, PrintableBase):
         pass
 
     @property
+    def author(self) -> str:
+        """Get or set the author of the system.
+
+        This is a short-hand for :attr:`.SystemNotes.author`, which is accessed in
+        long-form via ``opsys.system_data.notes.author``.
+        """
+        return self.system_data.notes.author
+
+    @author.setter
+    def author(self, value: str):
+        self.system_data.notes.author = value
+
+    @property
+    def title(self) -> str:
+        """Get or set the title of the system.
+
+        This is a short-hand for :attr:`.SystemNotes.title`, which is accessed in
+        long-form via ``opsys.system_data.notes.title``.
+        """
+        return self.system_data.notes.title
+
+    @title.setter
+    def title(self, value: str):
+        self.system_data.notes.title = value
+
+    @property
     def description(self) -> str:
         """Get or set a description of the system."""
-        return str(self.TheSystem.SystemName)
+        return self.__descr or str(self.TheSystem.SystemName)
 
     @description.setter
     def description(self, value: str):
-        self.TheSystem.SystemName = str(value)
+        descr = str(value).strip()
+        self.__descr = descr
+        self.TheSystem.SystemName = descr
 
     @property
     def filepath(self):

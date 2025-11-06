@@ -26,6 +26,8 @@ class BaseExecMetadata(BaseFrozenData):
     zos_version: AZOSVersion
     zos_license: str
     lens_file: Path
+    system_title: str
+    system_author: str
     system_descr: str
     exec_time: Quantity
 
@@ -42,6 +44,8 @@ class BaseExecMetadata(BaseFrozenData):
         "zos_version": lambda v: str(v.info),
         "zos_license": lambda v: v.replace("Edition", " Edition"),
         "lens_file": quoted,
+        "system_title": quoted,
+        "system_author": quoted,
         "system_descr": quoted,
         "exec_time": ".3f~#P",
     }
@@ -137,10 +141,15 @@ class Output(PrintableBase):
     def header(self) -> str:
         """Super title of the analysis output, used for Figure suptitle in automated plots."""
         meta = self.metadata
-        return (
+        nominal = (
             f"Ansys Zemax OpticStudio {meta.zos_license.replace('Edition', '')} {meta.zos_version.info}"
             f"\n{meta.lens_file.name}"
         )
+        if title := meta.system_title:
+            nominal += f"\n\n{title}"
+        if author := meta.system_author:
+            nominal += f"\nAuthor: {author}"
+        return nominal
 
     @property
     def title(self) -> str:

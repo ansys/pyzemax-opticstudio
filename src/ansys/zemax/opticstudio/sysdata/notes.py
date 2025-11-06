@@ -1,0 +1,63 @@
+"""System explorer notes data wrapper."""
+
+import weakref
+
+from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
+
+
+class SystemNotes:
+    """Wrapper for system explorer notes data."""
+
+    def __init__(self, TheNotes, owner):
+        """Construct from the underlying `SystemNotes`."""
+        self.__TheNotes = TheNotes
+        self.__owner = weakref.ref(owner)
+
+    def __str__(self) -> str:
+        """Make a string representation of the system notes data."""
+        return f"""Notes
+    Title: {self.title}
+    Author: {self.author}
+    Notes: {self.notes}"""
+
+    @property
+    def title(self) -> str:
+        """Get or set the title."""
+        return str(self.TheNotes.Title)
+
+    @title.setter
+    def title(self, value: str):
+        self.TheNotes.Title = str(value)
+
+    @property
+    def notes(self) -> str:
+        """Get or set the notes text."""
+        return str(self.TheNotes.Notes)
+
+    @notes.setter
+    def notes(self, value: str):
+        self.TheNotes.Notes = str(value)
+
+    @property
+    def author(self) -> str:
+        """Get or set the author."""
+        return str(self.TheNotes.Author)
+
+    @author.setter
+    def author(self, value: str):
+        self.TheNotes.Author = str(value)
+
+    @property
+    @raise_if_owner_destroyed("system", "notes")
+    def owner(self):
+        """The :class:`.SystemData` which owns this system notes object."""
+        return self.__owner()
+
+    @property
+    @raise_if_disconnected
+    def TheNotes(self):
+        """The underlying system notes object.
+
+        Type: ``ZOSAPI.SystemData.ISystemNotes``
+        """
+        return self.__TheNotes

@@ -357,10 +357,14 @@ def default_header_text(opsys=None) -> str:
         license = _SESSION.zos.license_type
         version = _SESSION.zos.version
         lens_file = opsys.filepath
+        lens_title = opsys.title
+        lens_author = opsys.author
     else:
         license = _SESSION.cache.get("license")
         version = _SESSION.cache.get("zos_version")
         lens_file = None  # currently no way to tell which file an output came from after closing
+        lens_title = None
+        lens_author = None
 
     txt = "Ansys Zemax OpticStudio"
     if license:
@@ -370,5 +374,9 @@ def default_header_text(opsys=None) -> str:
         txt += " " + str(version.info)
     if lens_file:
         txt += "\n" + lens_file.name
+    if lens_title:
+        txt += f"\n\n{lens_title}"
+    if lens_author:
+        txt += f"\nAuthor: {lens_author}"
 
     return txt

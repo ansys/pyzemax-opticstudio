@@ -6,6 +6,7 @@ import weakref
 from ..utilities.misc import PrintableBase
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from .materials import MaterialCatalogs
+from .notes import SystemNotes
 from .units import SystemUnits
 from .wavelength import SystemWavelengths
 
@@ -17,6 +18,7 @@ class SystemData(abc.ABC, PrintableBase):
         """Construct from the underlying `SystemData`."""
         self.__TheData = TheSystemData
         self.__materials = MaterialCatalogs(self.TheData.MaterialCatalogs, self)
+        self.__notes = SystemNotes(self.TheData.TitleNotes, self)
         self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths, self)
         self.__units = SystemUnits(self.TheData.Units, self)
 
@@ -25,7 +27,7 @@ class SystemData(abc.ABC, PrintableBase):
     def __str__(self) -> str:
         """Make a string representation of the system explorer data."""
         s = "System Explorer Data:\n\n"
-        data = (self.material_catalogs, self.wavelengths)
+        data = (self.notes, self.material_catalogs, self.wavelengths)
         s += "\n\n".join((str(d) for d in data))
         return s
 
@@ -33,6 +35,11 @@ class SystemData(abc.ABC, PrintableBase):
     def material_catalogs(self) -> MaterialCatalogs:
         """Get the material catalogs object."""
         return self.__materials
+
+    @property
+    def notes(self) -> SystemNotes:
+        """Get the system notes object."""
+        return self.__notes
 
     @property
     @raise_if_owner_destroyed("system", "data")
