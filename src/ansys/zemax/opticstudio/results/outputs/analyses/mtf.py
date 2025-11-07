@@ -335,7 +335,7 @@ class BaseMtfOutput(AnalysisOutput):
         cmap: str = None,
         tight_autoscale: bool = True,
     ):
-        """Plot the MTF versus spatial frequency output results on a single figure.
+        """Plot the MTF output results on a single figure.
 
         .. note ::
 
@@ -947,6 +947,43 @@ class HuygensMtfOutput(BaseMtfOutput):
     def description(self) -> str:
         """A brief description of what this Huygens MTF output represents."""
         return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Diffraction MTF"
+
+
+@derived_frozen_dataclass
+class HuygensThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
+    """Huygens Through Focus MTF analysis execution metadata."""
+
+    _exclude_from_title = (*BaseThroughFocusMtfExecMetadata._exclude_from_title,)
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
+    """Analysis results class for Huygens Through Focus MTF analysis executions."""
+
+    def __init__(self, TheResults, metadata: HuygensThroughFocusMtfExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.HuygensThroughFocusMtf,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
+        """Get MTF data array(s) by field object or identifying name."""
+        return super().__getitem__(key)
+
+    @property
+    def metadata(self) -> HuygensThroughFocusMtfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this Huygens Through Focus MTF output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
 
 
 ##### Geometric MTF #####

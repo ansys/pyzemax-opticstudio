@@ -15,6 +15,7 @@ from ..mtf import (
     FftThroughFocusMtfAnalysis,
     GeometricMtfAnalysis,
     HuygensMtfAnalysis,
+    HuygensThroughFocusAnalysis,
 )
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..psf import FftPsfAnalysis, HuygensPsfAnalysis
@@ -930,6 +931,133 @@ class SeqAnalyses(Analyses):
                 image_delta=image_delta,
                 use_pol=use_pol,
                 max_freq=max_freq,
+            )
+
+    @staticmethod
+    def open_huygens_tfm(opsys: SeqSystem = None) -> HuygensThroughFocusAnalysis:
+        """Open a new Huygens Through Focus MTF analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensThroughFocusAnalysis`
+            The newly instantiated analysis object.
+        """
+        return HuygensThroughFocusAnalysis(opsys)
+
+    @classmethod
+    def run_huygens_tfm(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        image_sampling: _TY_MTF_SAMPLING = "128x128",
+        pupil_sampling: _TY_MTF_SAMPLING = "128x128",
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        delta_focus: Quantity | float = 0.1,
+        freq: Quantity | float = 20.0,
+        num_of_steps: Quantity | int = 5,
+    ):
+        """Execute a new Huygens Through Focus MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        image_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: 0.1
+
+        freq : :class:`pint.Quantity` | float
+            The frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: 20.0
+
+        num_of_steps : :class:`pint.Quantity` | int
+            The number of focal planes at which the data is computed. A smooth curve is drawn through the
+            computed points. More steps yield higher accuracy and longer computation times. In the text
+            output, the 101 points at each selected field point are sampled from the smooth spline curve
+            based on the "# Steps" calculated data points.
+
+            Default: 5
+
+        Returns
+        -------
+        out : :class:`.HuygensThroughFocusMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_huygens_tfm(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                image_sampling=image_sampling,
+                pupil_sampling=pupil_sampling,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                delta_focus=delta_focus,
+                freq=freq,
+                num_of_steps=num_of_steps,
             )
 
     @staticmethod
@@ -2488,6 +2616,114 @@ class SeqSystemAnalyses(SystemAnalyses):
             image_delta=image_delta,
             use_pol=use_pol,
             max_freq=max_freq,
+        )
+
+    def open_huygens_tfm(self) -> HuygensThroughFocusAnalysis:
+        """Open a new Huygens Through Focus MTF analysis.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensThroughFocusAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_huygens_tfm(self.opsys)
+
+    def run_huygens_tfm(
+        self,
+        name: str = None,
+        *,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
+        image_sampling: _TY_MTF_SAMPLING = "128x128",
+        pupil_sampling: _TY_MTF_SAMPLING = "128x128",
+        image_delta: Quantity | float = 0,
+        use_pol: bool = False,
+        delta_focus: Quantity | float = 0.1,
+        freq: Quantity | float = 20.0,
+        num_of_steps: Quantity | int = 5,
+    ):
+        """Execute a new Huygens Through Focus MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: "all", such that all fields in the system are considered.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        image_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        pupil_sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: 0.1
+
+        freq : :class:`pint.Quantity` | float
+            The frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: 20.0
+
+        num_of_steps : :class:`pint.Quantity` | int
+            The number of focal planes at which the data is computed. A smooth curve is drawn through the
+            computed points. More steps yield higher accuracy and longer computation times. In the text
+            output, the 101 points at each selected field point are sampled from the smooth spline curve
+            based on the "# Steps" calculated data points.
+
+            Default: 5
+
+        Returns
+        -------
+        out : :class:`.HuygensThroughFocusMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_huygens_tfm(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            image_sampling=image_sampling,
+            pupil_sampling=pupil_sampling,
+            image_delta=image_delta,
+            use_pol=use_pol,
+            delta_focus=delta_focus,
+            freq=freq,
+            num_of_steps=num_of_steps,
         )
 
     def open_geometric_mtf(self) -> GeometricMtfAnalysis:
