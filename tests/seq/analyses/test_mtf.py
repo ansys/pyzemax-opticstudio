@@ -123,7 +123,6 @@ def test_exec_fft_mtf(seq_sys_for_analyses, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.testing
 def test_verify_fft_through_focus_mtf_default_settings(seq_sys_for_analyses, caplog):
     opsys = seq_sys_for_analyses
 
@@ -320,6 +319,28 @@ def test_exec_huygens_mtf(seq_sys_for_analyses, settings, caplog):
         # ... but only trial this up to max_freq of 400 cycles/mm as diff. mtf "rings" above this
         mask = x < 400
         assert_array_almost_equal(onax_tan[mask], onax_sag[mask], decimal=10)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_verify_huygens_through_focus_mtf_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_huygens_tfm() as an:
+        assert an.is_open
+
+        assert an.field == "all"
+        assert an.wave == "all"
+
+        ## Currently, the data returned via API is 5~9.
+
+        assert an.pupil_sampling == "64x64"
+        assert an.image_sampling == "32x32"
+        assert not an.use_pol
+        assert an.freq.m == 20
+        assert an.delta_focus.m == 0.1
+
+    assert not an.is_open
 
     assert_max_log_level(caplog.records, logging.INFO)
 
