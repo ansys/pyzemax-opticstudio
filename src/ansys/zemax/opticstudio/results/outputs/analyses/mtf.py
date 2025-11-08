@@ -1035,3 +1035,52 @@ class GeometricMtfOutput(BaseMtfOutput):
         if self.metadata.mult_by_diff_lim:
             pre = "Diff. Lim. Scaled "
         return pre + f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Geometric MTF"
+
+
+@derived_frozen_dataclass
+class GeometricThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
+    """Geometric Through Focus MTF analysis execution metadata."""
+
+    mult_by_diff_lim: bool
+    scattered_rays: bool
+
+    _name_formatter = {
+        **BaseThroughFocusMtfExecMetadata._name_formatter,
+        "mult_by_diff_lim": "Diff. Lim. Scaled",
+        "scattered_rays": "Ray Scattering",
+    }
+
+    _exclude_from_title = (
+        *BaseThroughFocusMtfExecMetadata._exclude_from_title,
+        "mult_by_diff_lim",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
+    """Analysis results class for Geometric Through Focus MTF analysis executions."""
+
+    def __init__(self, TheResults, metadata: GeometricThroughFocusMtfExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.GeometricThroughFocusMtf,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
+        """Get MTF data array(s) by field object or identifying name."""
+        return super().__getitem__(key)
+
+    @property
+    def metadata(self) -> GeometricThroughFocusMtfExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this Geometric Through Focus MTF output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "

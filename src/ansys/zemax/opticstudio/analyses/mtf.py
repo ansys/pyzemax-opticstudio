@@ -21,6 +21,8 @@ from ..results.outputs.analyses.mtf import (
     FftThroughFocusMtfOutput,
     GeometricMtfExecMetadata,
     GeometricMtfOutput,
+    GeometricThroughFocusMtfExecMetadata,
+    GeometricThroughFocusMtfOutput,
     HuygensMtfExecMetadata,
     HuygensMtfOutput,
     HuygensThroughFocusMtfExecMetadata,
@@ -1000,7 +1002,7 @@ class BaseHuygensAnalysis(Analysis):
 
 
 class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
-    """A sequential mode Huygens MTF analysis."""
+    """A sequential mode Huygens MTF analysis base class."""
 
     _setting_metadata = {
         **BaseHuygensAnalysis._setting_metadata,
@@ -1677,21 +1679,16 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
 ##### Geometric MTF #####
 
 
-class GeometricMtfAnalysis(BaseMtfAnalysis):
-    """A sequential mode Geometric MTF analysis."""
+class BaseGeometricAnalysis:
+    """A sequential mode Geometric MTF analysis base class."""
 
     _setting_metadata = {
-        **BaseMtfAnalysis._setting_metadata,
         "sampling": _SettingInfo(
             "SampleSize", validator=_validate_sampling, converter=_convert_sampling
         ),
         "multiply_by_diff_lim": _SettingInfo("MultiplyByDiffractionLimit"),
         "scatter_rays": _SettingInfo("ScatterRays"),
     }
-
-    def __init__(self, opsys=None):
-        """Construct the Geometric MTF analysis."""
-        super().__init__(AnalysisType.GeometricMtf, opsys)
 
     @property
     def sampling(self) -> _TY_SAMPLING:
@@ -1719,6 +1716,19 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
     @scatter_rays.setter
     def scatter_rays(self, value: bool):
         self.settings_view.scatter_rays = value
+
+
+class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
+    """A sequential mode Geometric MTF analysis."""
+
+    _setting_metadata = {
+        **BaseGeometricAnalysis._setting_metadata,
+        **BaseMtfAnalysis._setting_metadata,
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the Geometric MTF analysis."""
+        super().__init__(AnalysisType.GeometricMtf, opsys)
 
     @Task._wraps_run
     def run(
@@ -1978,6 +1988,374 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
                 use_pol=use_pol,
                 scatter_rays=scatter_rays,
                 max_freq=max_freq,
+            ),
+        ):
+            yield
+
+
+class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMtfAnalysis):
+    """A sequential mode Geometric Through Focus MTF analysis."""
+
+    _setting_metadata = {
+        **BaseGeometricAnalysis._setting_metadata,
+        **BaseThroughFocusMtfAnalysis._setting_metadata,
+    }
+
+    def __init__(self, opsys=None):
+        """Construct the Geometric MTF analysis."""
+        super().__init__(AnalysisType.GeometricThroughFocusMtf, opsys)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        delta_focus: Quantity | float = None,
+        freq: Quantity | float = None,
+        num_of_steps: Quantity | int = None,
+    ) -> GeometricThroughFocusMtfOutput:
+        """Execute the Geometric MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.field` is used.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.wave` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.sampling` is used.
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.multiply_by_diff_lim`
+            is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.use_pol` is used.
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.scatter_rays` is used.
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.delta_focus` is used.
+
+        freq : :class:`pint.Quantity` | float
+            The frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.freq` is used.
+
+        num_of_steps : :class:`pint.Quantity` | int
+            The number of focal planes at which the data is computed. A smooth curve is drawn through the
+            computed points. More steps yield higher accuracy and longer computation times. In the text
+            output, the 101 points at each selected field point are sampled from the smooth spline curve
+            based on the "# Steps" calculated data points.
+
+            Default: None, such that the current value as given by
+            :attr:`.GeometricThroughFocusMtfAnalysis.num_of_steps` is used.
+
+        Returns
+        -------
+        out : :class:`.GeometricThroughFocusMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        settings_cache = {
+            "field": None,
+            "wave": None,
+            "use_pol": None,
+            "sampling": None,
+            "multiply_by_diff_lim": None,
+            "scatter_rays": None,
+            "delta_focus": None,
+            "freq": None,
+            "num_of_steps": None,
+        }
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            settings_cache=settings_cache,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                scatter_rays=scatter_rays,
+                use_pol=use_pol,
+                delta_focus=delta_focus,
+                freq=freq,
+                num_of_steps=num_of_steps,
+            ),
+        )
+
+        if settings_cache["freq"] == 0.0:
+            if self.opsys.system_data.is_afocal:
+                match str(self.opsys.system_data.units.afocal_units).casefold():
+                    case "microradian":
+                        frequency = 0.0005
+                    case "milliradian":
+                        frequency = 0.5
+                    case "radian":
+                        frequency = 500
+                    case "arcsecond":
+                        frequency = 0.002
+                    case "arcminute":
+                        frequency = 0.2
+                    case "degree":
+                        frequency = 10
+                frequency = frequency / self.opsys.system_data.units.afocal_units
+            else:
+                frequency = 50.0 * self.opsys.system_data.units.mtf_units
+
+            settings_cache["freq"] = frequency
+
+        field: Field | Literal["all"] = settings_cache["field"]
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        meta = GeometricThroughFocusMtfExecMetadata(
+            **base_meta.asdict(),
+            fields=(
+                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
+                if field == "all"
+                else {field.name: field.getdata()}
+            ),
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
+            ),
+            mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
+            used_pol=settings_cache["use_pol"],
+            scattered_rays=settings_cache["scatter_rays"],
+            delta_focus=settings_cache["delta_focus"],
+            freq=settings_cache["freq"],
+            num_of_steps=settings_cache["num_of_steps"],
+        )
+        return GeometricThroughFocusMtfOutput(TheResults, meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        delta_focus: Quantity | float = None,
+        freq: Quantity | float = None,
+        num_of_steps: Quantity | int = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Geometric MTF analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: None, meaning this setting will not updated.
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: None, meaning this setting will be not updated.
+
+        freq : :class:`pint.Quantity` | float
+            The frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will be not updated.
+
+        num_of_steps : :class:`pint.Quantity` | int
+            The number of focal planes at which the data is computed. A smooth curve is drawn through the
+            computed points. More steps yield higher accuracy and longer computation times. In the text
+            output, the 101 points at each selected field point are sampled from the smooth spline curve
+            based on the "# Steps" calculated data points.
+
+            Default: None, meaning this setting will be not updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                delta_focus=delta_focus,
+                freq=freq,
+                num_of_steps=num_of_steps,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str = None,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        delta_focus: Quantity | float = None,
+        freq: Quantity | float = None,
+        num_of_steps: Quantity | int = None,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        wave : :class:`.Wave` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not updated.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, meaning this setting will not updated.
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: None, meaning this setting will not updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not updated.
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: None, meaning this setting will not updated.
+
+        delta_focus: :class:`pint.Quantity` | float
+
+            For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
+            systems, delta focus is the ± optical power range of the plot in diopters.
+
+            Default: None, meaning this setting will be not updated.
+
+        freq : :class:`pint.Quantity` | float
+            The frequency. If not given then this will be determined automatically. If a value is given
+            then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
+            optical system.
+
+            Default: None, meaning this setting will be not updated.
+
+        num_of_steps : :class:`pint.Quantity` | int
+            The number of focal planes at which the data is computed. A smooth curve is drawn through the
+            computed points. More steps yield higher accuracy and longer computation times. In the text
+            output, the 101 points at each selected field point are sampled from the smooth spline curve
+            based on the "# Steps" calculated data points.
+
+            Default: None, meaning this setting will be not updated.
+        """
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                delta_focus=delta_focus,
+                freq=freq,
+                num_of_steps=num_of_steps,
             ),
         ):
             yield
