@@ -163,6 +163,27 @@ def test_verify_geometric_mtf_default_settings(seq_sys_for_analyses, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_verify_geometric_tfㄩ_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_geometric_tfm() as an:
+        assert an.is_open
+
+        assert an.field == "all"
+        assert an.wave == "all"
+        assert an.sampling == "64x64"
+        assert an.multiply_by_diff_lim
+        assert not an.use_pol
+        assert not an.scatter_rays
+        assert an.freq.m == 0
+        assert an.delta_focus.m == 0.1
+        assert an.num_of_steps == 5
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 @pytest.mark.parametrize(
     "settings",
     (
