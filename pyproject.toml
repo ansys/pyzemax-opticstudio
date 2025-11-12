@@ -81,6 +81,7 @@ optional = true
 jupyter = "^1.0.0"
 ipykernel = "^6.23.2"
 pre-commit = "^3.3.3"
+ipympl = "^0.9.8"
 
 
 [tool.black]
