@@ -843,7 +843,7 @@ class Task(abc.ABC):
         """Close the underlying analysis on deletion."""
         try:
             self.close()
-        except (AttributeError, RuntimeError):
+        except:
             pass
 
     def __enter__(self):

@@ -91,18 +91,22 @@ def auto_plot_output_2D_data(
     plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
     log: bool = False,
     cmap: str = None,
+    **surface_kwargs,
 ):
     """Automatically plot 2D data from the `z` attribute of the object `out`."""
     import matplotlib.colors as _colors
     import matplotlib.pyplot as plt
     from matplotlib.pyplot import Axes
 
+    getattr_out = lambda attr, default=None: (
+        out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
+    )
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
 
     ax: Axes = ax
 
     try:
-        z = get_q_mag(getattr(out, "z"))
+        z = get_q_mag(getattr_out("z"))
     except:
         raise RuntimeError(f"Object {repr(out)} has no 'z' attribute!")
 
@@ -114,7 +118,7 @@ def auto_plot_output_2D_data(
 
     im_kwargs = {"origin": "lower", "cmap": cmap, "norm": norm}
     try:
-        extent = get_q_mag(getattr(out, "extent"))
+        extent = get_q_mag(getattr_out("extent"))
         im_kwargs["extent"] = extent
     except:
         pass
@@ -122,41 +126,50 @@ def auto_plot_output_2D_data(
     match plot_type:
         case "image":
             surf = ax.imshow(z, **im_kwargs)
-            make_scaled_colorbar(ax, surf, label=getattr(out, "zlabel", ""))
+            make_scaled_colorbar(ax, surf, label=getattr_out("zlabel", ""))
         case "surface":
             try:
-                mesh = get_q_mag(getattr(out, "mesh"))
+                mesh = get_q_mag(getattr_out("mesh"))
             except:
                 raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
+
+            surface_kwargs.setdefault("norm", norm)
+            surface_kwargs["cmap"] = cmap
+            if surface_kwargs.get("shade", False) or (
+                "color" in surface_kwargs
+                or "facecolors" in surface_kwargs
+                or "edgecolor" in surface_kwargs
+            ):
+                surface_kwargs.pop("cmap")
 
             X, Y = mesh
             Z = np.log10(z) if log else z
 
             ax = replace_with_3d_ax(ax)
-            surf = ax.plot_surface(X, Y, Z, cmap=cmap)
+            surf = ax.plot_surface(X, Y, Z, **surface_kwargs)
 
-            xmin = get_q_mag(getattr(out, "xmin", None))
-            xmax = get_q_mag(getattr(out, "xmax", None))
-            ymin = get_q_mag(getattr(out, "ymin", None))
-            ymax = get_q_mag(getattr(out, "ymax", None))
+            xmin = get_q_mag(getattr_out("xmin", None))
+            xmax = get_q_mag(getattr_out("xmax", None))
+            ymin = get_q_mag(getattr_out("ymin", None))
+            ymax = get_q_mag(getattr_out("ymax", None))
             ax.set_xlim(xmin, xmax)
             ax.set_ylim(ymin, ymax)
 
-            if zlabel := getattr(out, "zlabel", None):
+            if zlabel := getattr_out("zlabel", None):
                 if log:
                     ax.set_zlabel("log10 " + zlabel)
                 else:
                     ax.set_zlabel(zlabel)
         case "contour" | "contourf":
             try:
-                mesh = get_q_mag(getattr(out, "mesh"))
+                mesh = get_q_mag(getattr_out("mesh"))
             except:
                 raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
 
             X, Y = mesh
             plotter = ax.contour if plot_type == "contour" else ax.contourf
             surf = plotter(X, Y, z, **im_kwargs)
-            make_scaled_colorbar(ax, surf, label=getattr(out, "zlabel", ""))
+            make_scaled_colorbar(ax, surf, label=getattr_out("zlabel", ""))
         case _:
             raise ValueError(
                 f"Unrecognized plot_type argument '{plot_type}', expected one "

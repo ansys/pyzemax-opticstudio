@@ -4,6 +4,7 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
+from typing import Literal
 import warnings
 
 import numpy as np
@@ -18,8 +19,15 @@ from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvP
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
+from ..utilities._type_aliases import (
+    BooleanArrayTy,
+    DoubleArrayQuantityTy,
+    RealFlexTy,
+    RealQuantityMaybeArrayTy,
+)
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import classproperty
+from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 
@@ -309,9 +317,9 @@ class Surface(Component, abc.ABC):
 
     def _std_sag(
         self,
-        x: Quantity | float | np.ndarray,
-        y: Quantity | float | np.ndarray,
-    ) -> Quantity:
+        x: RealFlexTy | str,
+        y: RealFlexTy | str,
+    ) -> RealQuantityMaybeArrayTy:
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
@@ -319,6 +327,15 @@ class Surface(Component, abc.ABC):
         R = float(self.radius)
         k = float(self.conic)
         return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))), opsys=opsys)
+
+    def _std_sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        sd = float(self.clear_sdia)
+        X, Y = np.mgrid[-sd : sd : nx * 1j, -sd : sd : ny * 1j]
+        R2 = X**2 + Y**2
+        aperture_radius = sd
+        # TODO (sjr): Handle possible aperture type on surface, do this after ApertureData
+        #             wrapper is implemented
+        return R2 <= aperture_radius**2
 
     def change_type(self, new_type: SurfaceType | str):
         """Change the surface type of this surface.
@@ -393,7 +410,86 @@ class Surface(Component, abc.ABC):
         else:
             self.TheLDERow.IsStop = False
 
-    def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
+    @auto_process_figure()
+    def plot_sag(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 257,
+        ny: int = 257,
+        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+        cmap: str = None,
+        show: bool = True,
+        **surface_kwargs,
+    ):
+        """Plot the sag profile of the surface.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.figure.Figure` | None, optional
+            Figure to plot on. If ``None``, a new figure will be created.
+
+        header : str | bool, optional
+            Header to set on the figure. If ``True``, a default header will be used.
+
+        title : str | bool, optional
+            Title to set on the figure. If ``True``, a default title will be used.
+
+        nx : int, optional
+            Number of points in the x-direction for the sag profile.
+
+            Default: 257
+
+        ny : int, optional
+            Number of points in the y-direction for the sag profile.
+
+            Default: 257
+
+        plot_type : Literal["image", "surface", "contour", "contourf"], optional
+            Type of plot to create.
+
+        cmap : str, optional
+            Colormap to use for the plot.
+
+        show : bool, optional
+            Whether to show the plot.
+
+        **surface_kwargs
+            Additional keyword arguments to pass to ``plot_surface`` function.
+        """
+        fig, ax = get_fig_ax(fig)
+
+        X, Y, Z = self.sag_map(nx, ny, return_xy_grid=True)
+        extent = [X.m.min(), X.m.max(), Y.m.min(), Y.m.max()]
+        ax, _ = auto_plot_output_2D_data(
+            {
+                "z": Z.m,
+                "extent": extent,
+                "mesh": (X.m, Y.m),
+                "xmin": extent[0],
+                "xmax": extent[1],
+                "ymin": extent[2],
+                "ymax": extent[3],
+                "zlabel": f"Sag [{Z.u}]",
+            },
+            ax,
+            plot_type=plot_type,
+            cmap=cmap,
+            **surface_kwargs,
+        )
+
+        ax.set_xlabel(f"X [{X.u}]")
+        ax.set_ylabel(f"Y [{Y.u}]")
+
+        if title == True:
+            title = f"Sag Profile of Surface '{self.name}' ({self.data_type.name})"
+        if title:
+            ax.set_title(title)
+
+        return fig, ax
+
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
         """Sag of the surface, as measured from the vertex along the local z-axis.
 
         Parameters
@@ -424,7 +520,12 @@ class Surface(Component, abc.ABC):
 
         return lens_quantity(compute_sag(x, y), opsys=opsys)
 
-    def sag_map(self, nx: int, ny: int) -> Quantity:
+    def sag_map(
+        self, nx: int, ny: int, return_xy_grid: bool = False
+    ) -> (
+        DoubleArrayQuantityTy
+        | tuple[DoubleArrayQuantityTy, DoubleArrayQuantityTy, DoubleArrayQuantityTy]
+    ):
         """Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.
 
         Parameters
@@ -444,7 +545,39 @@ class Surface(Component, abc.ABC):
             raise ValueError("nx, ny arguments must be positive integers")
         sd = float(self.clear_sdia)
         X, Y = np.mgrid[-sd : sd : nx * 1j, -sd : sd : ny * 1j]
-        return self.sag(X, Y)
+        Z = self.sag(X, Y)
+
+        mask = self.sag_mask(nx, ny)
+        if mask is not None:
+            Z.m[~mask] = np.nan
+
+        if return_xy_grid:
+            opsys = self.opsys
+            X = lens_quantity(X, opsys=opsys)
+            Y = lens_quantity(Y, opsys=opsys)
+            return X, Y, Z
+        return Z
+
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy | None:
+        """Boolean mask indicating valid sag points on the surface across its full extent.
+
+        If the surface class does not define a mask, then ``None`` is returned.
+
+        Parameters
+        ----------
+        nx : int
+            Resolution of grid in x-direction.
+
+        ny : int
+            Resolution of grid in y-direction.
+
+        Returns
+        -------
+        mask : :class:`numpy.ndarray` | None
+            A boolean array of shape ``(nx, ny)`` indicating valid sag points on the grid, or
+            ``None`` if no mask is defined for this surface type.
+        """
+        return None
 
     def set_as_stop(self):
         """Set this surface to be the stop surface."""

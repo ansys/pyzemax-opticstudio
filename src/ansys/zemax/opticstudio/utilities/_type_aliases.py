@@ -12,6 +12,9 @@ FloatArrayTy = npt.NDArray[np.float32]
 DoubleArrayTy = npt.NDArray[np.float64]
 ComplexFloatArrayTy = npt.NDArray[np.complex64]
 ComplexArrayTy = npt.NDArray[np.complex128]
+BooleanArrayTy = npt.NDArray[np.bool_]
+
+RealValueOrQuantityTy = float | RealQuantityTy
 
 StructArrayTy = npt.NDArray[np.void]
 
@@ -19,6 +22,9 @@ DoubleOrStructArrayTy = DoubleArrayTy | StructArrayTy
 
 DoubleArrayQuantityTy = PlainQuantity[DoubleArrayTy]
 FloatArrayQuantityTy = PlainQuantity[FloatArrayTy]
+
+RealQuantityMaybeArrayTy = RealQuantityTy | FloatArrayQuantityTy | DoubleArrayQuantityTy
+RealFlexTy = float | FloatArrayTy | DoubleArrayTy | RealQuantityMaybeArrayTy
 
 StructArrayQuantityTy = PlainQuantity[StructArrayTy]
 

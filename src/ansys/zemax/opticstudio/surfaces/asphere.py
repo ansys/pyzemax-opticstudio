@@ -9,6 +9,7 @@ from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.asphere_coeff import AsphereCoeffParameter
 from ..parameter.base import _ParameterInfo
+from ..utilities._type_aliases import BooleanArrayTy
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
 
@@ -230,6 +231,13 @@ class EvenAsphere(Surface):
             z += a * r2 ** (i + 1)
         return lens_quantity(z, opsys=opsys)
 
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        """Boolean mask indicating valid sag points within the even asphere aperture.
+
+        See :meth:`.Surface.sag_mask` for parameter and return object details.
+        """
+        return self._std_sag_mask(nx, ny)
+
 
 @dataclass(init=False, frozen=True)
 class OddAsphereData(SurfaceData):
@@ -433,3 +441,10 @@ class OddAsphere(Surface):
         for i, a in enumerate(self.get_coeff_values()):
             z += a * r ** (i + 1)
         return lens_quantity(z, opsys=opsys)
+
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        """Boolean mask indicating valid sag points within the odd asphere aperture.
+
+        See :meth:`.Surface.sag_mask` for parameter and return object details.
+        """
+        return self._std_sag_mask(nx, ny)
