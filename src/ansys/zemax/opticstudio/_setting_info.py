@@ -4,12 +4,15 @@ import numbers
 import os
 from typing import Any
 
+from .enums.conn import LicenseType
 from .opsys import OpticalSystem, SeqSystem
 from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
+from .utilities.net import get_zosapi_symbol
 from .utilities.refs import get_owning_opsys
 from .utilities.units import lens_quantity
+from .versioning import AZOSVersion
 
 
 @dataclass(frozen=True)
@@ -20,13 +23,30 @@ class _SettingInfo:
     validator: Callable[[Any, OpticalSystem, Any], Any] = None
     converter: Callable[[Any, OpticalSystem, Any], Any] = None
     linked_flag: str = None  # Name of a flag-like setting this links to
+    min_version: AZOSVersion = None  # Minimum version required for this setting
+    min_license: LicenseType = None  # Minimum license required for this setting
+
+    @property
+    def is_supported(self) -> bool:
+        """Whether this setting is supported in the current environment."""
+        from .launcher import get_zos
+
+        zos = get_zos()
+        return (self.min_version is None or zos.version >= self.min_version) and (
+            self.min_license is None or zos.license_type.is_sufficient_for(self.min_license)
+        )
 
 
 class _SurfaceSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for surface setting."""
 
     def __init__(self, name: str, linked_flag: str = None):
-        super().__init__(name=name, validator=self._validate_surf, linked_flag=linked_flag)
+        super().__init__(
+            name=name,
+            validator=self._validate_surf,
+            converter=self._convert_surf,
+            linked_flag=linked_flag,
+        )
 
     @staticmethod
     def _validate_surf(surf, opsys_, *_):
@@ -43,12 +63,27 @@ class _SurfaceSettingInfo(_SettingInfo):
 
         raise TypeError(f"Invalid type ({type(surf)}) for surf argument.")
 
+    @staticmethod
+    def _convert_surf(surf, opsys_, *_):
+        opsys: SeqSystem = opsys_
+        if isinstance(surf, get_zosapi_symbol("Analysis.Settings.IAS_Surface")):
+            surf_num = int(surf.GetSurfaceNumber())
+        else:
+            surf_num = int(surf)
+
+        return opsys[surf_num] if surf_num > 0 else opsys.image_surface
+
 
 class _FieldSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for field setting."""
 
     def __init__(self, name: str, linked_flag: str = None, allow_all: bool = True):
-        super().__init__(name=name, validator=self._validate_field, linked_flag=linked_flag)
+        super().__init__(
+            name=name,
+            validator=self._validate_field,
+            converter=self._convert_field,
+            linked_flag=linked_flag,
+        )
         self.__allow_all = allow_all
 
     def _validate_field(self, field, opsys_, *_):
@@ -70,12 +105,24 @@ class _FieldSettingInfo(_SettingInfo):
 
         raise TypeError(f"Invalid type ({type(field)}) for field argument.")
 
+    @staticmethod
+    def _convert_field(field, opsys_, *_):
+        opsys: SeqSystem = opsys_
+        if isinstance(field, get_zosapi_symbol("Analysis.Settings.IAS_Field")):
+            return opsys.get_field(field.GetFieldNumber()) or "all"
+        return opsys.get_field(int(field)) if int(field) > 0 else "all"
+
 
 class _WavelengthSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for wavelength setting."""
 
     def __init__(self, name: str, linked_flag: str = None, allow_all: bool = True):
-        super().__init__(name=name, validator=self._validate_wave, linked_flag=linked_flag)
+        super().__init__(
+            name=name,
+            validator=self._validate_wave,
+            converter=self._convert_wave,
+            linked_flag=linked_flag,
+        )
         self.__allow_all = allow_all
 
     def _validate_wave(self, wave, opsys_, *_):
@@ -97,6 +144,13 @@ class _WavelengthSettingInfo(_SettingInfo):
             return wave
 
         raise TypeError(f"Invalid type ({type(wave)}) for wave argument.")
+
+    @staticmethod
+    def _convert_wave(wave, opsys_, *_):
+        opsys: SeqSystem = opsys_
+        if isinstance(wave, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")):
+            return opsys.get_wavelength(wave.GetWavelengthNumber()) or "all"
+        return opsys.get_wavelength(int(wave)) if int(wave) > 0 else "all"
 
 
 _SURF_SETTING_INFO = _SurfaceSettingInfo("Surface")

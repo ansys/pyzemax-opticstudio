@@ -144,6 +144,15 @@ class SettingsView(PrintableBase):
 
         info = task._setting_metadata.get(name, _SettingInfo(name))
         com_name = info.name
+        if not info.is_supported:
+            msg = f"The setting '{name}' (ZOS-API name: '{com_name}') requires: "
+            if info.min_version:
+                msg += f"{info.min_version} or greater"
+                if info.min_license:
+                    msg += " and "
+            if info.min_license:
+                msg += f"a {info.min_license.name} license or greater."
+            raise AttributeError(msg)
 
         if com_name not in self.__COMNames:
             raise AttributeError(f"No setting named '{name}' exists!")
@@ -157,6 +166,10 @@ class SettingsView(PrintableBase):
         # Use the custom converter function if the setting has one defined
         if info.converter:
             return info.converter(value, task.opsys, self)
+
+        # TODO (sjr) Block below can be removed eventually in favour of using
+        #            the converter functions for specific settings. For now, it
+        #            is left to support generic task settings.
 
         # Handle some special cases, return a nice object rather than an obscure .NET type
         match com_name:
@@ -182,265 +195,264 @@ class SettingsView(PrintableBase):
     def __setattr__(self, name: str, value):
         """Set the setting `value` with given `name`."""
         if name.startswith("_"):
-            super().__setattr__(name, value)
-        else:
-            task = self.owner
-            opsys = task.opsys
+            return super().__setattr__(name, value)
 
-            if name in self.__locked:
-                logger.warning("The setting '%s' is locked and will not be updated.", name)
-                return
+        task = self.owner
+        opsys = task.opsys
 
-            info = task._setting_metadata.get(name, _SettingInfo(name))
-            com_name = info.name
+        if name in self.__locked:
+            logger.warning("The setting '%s' is locked and will not be updated.", name)
+            return
 
-            # Run the validation function, associated with the setting, on the given value
-            if info.validator:
-                try:
-                    logger.trace("Value of setting '%s' before validation: %s", name, value)
-                    value = info.validator(value, opsys, self)
-                    logger.trace("Value of setting '%s' after validation: %s", name, value)
-                except:
-                    logger.exception("Validation of setting '%s' failed:", name)
-                    raise
+        info = task._setting_metadata.get(name, _SettingInfo(name))
+        com_name = info.name
+        if not info.is_supported:
+            msg = f"The setting '{name}' (ZOS-API name: '{com_name}') requires: "
+            if info.min_version:
+                msg += f"{info.min_version} or greater"
+                if info.min_license:
+                    msg += " and "
+            if info.min_license:
+                msg += f"a {info.min_license.name} license or greater."
+            raise AttributeError(msg)
 
-                # The setting has a flag-like setting linked to it, so toggle the
-                # state of that based on the return from the validator
-                if info.linked_flag:
-                    if value is None:
-                        setattr(self, info.linked_flag, False)
-                        return
-                    else:
-                        setattr(self, info.linked_flag, True)
+        # Run the validation function, associated with the setting, on the given value
+        if info.validator:
+            try:
+                display_value = quoted(value) if isinstance(value, (str, Path)) else value
+                logger.trace("Value of setting '%s' before validation: %s", name, display_value)
+                value = info.validator(value, opsys, self)
+                display_value = quoted(value) if isinstance(value, (str, Path)) else value
+                logger.trace("Value of setting '%s' after validation: %s", name, display_value)
+            except:
+                logger.exception("Validation of setting '%s' failed:", name)
+                raise
 
-            if isinstance(value, Path):
-                value = str(value)
-
-            Settings = task._TheSettingsInterface
-            if not self.__has_interface:
-                com_name = com_name.upper()
-                if an_type := getattr(task, "analysis_type", None):
-                    if prefix := net.getsettingstypecodeprefix(an_type):
-                        if not com_name.startswith(prefix):
-                            com_name = f"{prefix}_{com_name}"
-
-                # Enable use of objects like Surface, Field, etc.
-                cast_value = getattr(value, "number", value)
-                if "WAVE" in com_name or "FIELD" in com_name:
-                    if isinstance(value, str) and value.casefold() == "all":
-                        cast_value = 0
-                if Settings.ModifySettings(str(self.__tmp_cfg_path), com_name, str(cast_value)):
-                    logger.debug(
-                        "Set '%s' to %s, via temporary CFG file: '%s'",
-                        com_name,
-                        cast_value,
-                        self.__tmp_cfg_path,
-                    )
-                    if not self.__delay_cfg_reload:
-                        self.__reload_tmp_cfg()
-                    self.__no_interface_settings_cache[name] = value
-                    self.__no_interface_settings_cache[com_name] = value
+            # The setting has a flag-like setting linked to it, so toggle the
+            # state of that based on the return from the validator
+            if info.linked_flag:
+                if value is None or not value:
+                    setattr(self, info.linked_flag, False)
+                    return
                 else:
-                    msg = (
-                        f"Could not set '{com_name}' to {cast_value} via temporary CFG file "
-                        f"'{self.__tmp_cfg_path}'. This indicates that: '{com_name}' is not an "
-                        f"expected setting name for this task, OR {value} is not of a valid type "
-                        f"for this setting, OR '{self.__tmp_cfg_path}' could not be written to."
-                    )
-                    logger.error(msg)
-                    raise ValueError(msg)
+                    setattr(self, info.linked_flag, True)
 
-                return
+        if isinstance(value, Path):
+            value = str(value)
 
-            if name in task._unreadable_settings:
-                value_type = type(getattr(task, name))
-                if issubclass(value_type, Path):
-                    value_type = str
+        Settings = task._TheSettingsInterface
+        if not self.__has_interface:
+            com_name = com_name.upper()
+            if an_type := getattr(task, "analysis_type", None):
+                if prefix := net.getsettingstypecodeprefix(an_type):
+                    if not com_name.startswith(prefix):
+                        com_name = f"{prefix}_{com_name}"
+
+            # Enable use of objects like Surface, Field, etc.
+            cast_value = getattr(value, "number", value)
+            if "WAVE" in com_name or "FIELD" in com_name:
+                if isinstance(value, str) and value.casefold() == "all":
+                    cast_value = 0
+            if Settings.ModifySettings(str(self.__tmp_cfg_path), com_name, str(cast_value)):
+                logger.debug(
+                    "Set '%s' to %s, via temporary CFG file: '%s'",
+                    com_name,
+                    cast_value,
+                    self.__tmp_cfg_path,
+                )
+                if not self.__delay_cfg_reload:
+                    self.__reload_tmp_cfg()
+                self.__no_interface_settings_cache[name] = value
+                self.__no_interface_settings_cache[com_name] = value
             else:
-                if com_name not in self.__COMNames:
-                    raise AttributeError(f"No setting named '{name}' exists!")
-                value_type = type(getattr(Settings, com_name))
+                msg = (
+                    f"Could not set '{com_name}' to {cast_value} via temporary CFG file "
+                    f"'{self.__tmp_cfg_path}'. This indicates that: '{com_name}' is not an "
+                    f"expected setting name for this task, OR {value} is not of a valid type "
+                    f"for this setting, OR '{self.__tmp_cfg_path}' could not be written to."
+                )
+                logger.error(msg)
+                raise ValueError(msg)
 
-            match com_name:
-                case "Surface":
-                    SurfaceSettings = Settings.Surface
-                    is_special_type = isinstance(
-                        SurfaceSettings, get_zosapi_symbol("Analysis.Settings.IAS_Surface")
-                    )
-                    if isinstance(value, str):
-                        if value.casefold() == "image":
-                            if is_special_type:
-                                SurfaceSettings.UseImageSurface()
-                            else:
-                                SurfaceSettings = opsys.image_surface.number
-                        elif value.casefold() == "stop":
-                            if is_special_type:
-                                SurfaceSettings.SetSurfaceNumber(opsys.stop_surface.number)
-                            else:
-                                SurfaceSettings = opsys.stop_surface.number
-                        elif value.casefold() == "object":
-                            if is_special_type:
-                                SurfaceSettings.SetSurfaceNumber(opsys.object_surface.number)
-                            else:
-                                SurfaceSettings = opsys.object_surface.number
-                        else:
-                            if is_special_type:
-                                SurfaceSettings.SetSurfaceNumber(opsys[value].number)
-                            else:
-                                SurfaceSettings = opsys[value].number
-                    elif isinstance(value, Component):
-                        if get_owning_opsys(value) is not opsys:
-                            raise ValueError(
-                                f"Surface {value} is associated with a different optical "
-                                "system to the analysis!"
-                            )
-                        if is_special_type:
-                            SurfaceSettings.SetSurfaceNumber(value.number)
-                        else:
-                            SurfaceSettings = value.number
+            return
+
+        if name in task._unreadable_settings:
+            value_type = type(getattr(task, name))
+            if issubclass(value_type, Path):
+                value_type = str
+        else:
+            if com_name not in self.__COMNames:
+                raise AttributeError(f"No setting named '{name}' exists!")
+            value_type = type(getattr(Settings, com_name))
+
+        match com_name:
+            case "Surface":
+                self.__set_surface(com_name, Settings, opsys, value)
+            case "Detector":
+                self.__set_detector(com_name, Settings, opsys, value)
+            case "Field":
+                self.__set_field(com_name, Settings, opsys, value)
+            case "Wavelength":
+                self.__set_wavelength(com_name, Settings, opsys, value)
+            case _:
+                try:
+                    if type(value) == value_type:
+                        logger.trace(
+                            "Setting '%s' (type: %s) with value %s (type: %s)",
+                            com_name,
+                            value_type,
+                            value,
+                            type(value),
+                        )
+                        setattr(Settings, com_name, value)
+                    # The setting type is often an enum from the COM module, so our
+                    # value will likely be of a different type. Here we attempt to
+                    # "marshall" the value into the correct type for the setting.
                     else:
-                        if is_special_type:
-                            SurfaceSettings.SetSurfaceNumber(int(value))
-                        else:
-                            SurfaceSettings = int(value)
-                case "Detector":
-                    # TODO (sjr) Make block like above once Detector class implemented
-                    DetectorSettings = Settings.Detector
-                    is_special_type = isinstance(
-                        DetectorSettings, get_zosapi_symbol("Analysis.Settings.IAS_Detector")
-                    )
-                    if hasattr(value, "GetDetectorNumber"):  # this is a temporary workaround
-                        if is_special_type:
-                            DetectorSettings.SetDetectorNumber(value.GetDetectorNumber())
-                        else:
-                            DetectorSettings = value.GetDetectorNumber()
-                    else:
-                        if is_special_type:
-                            DetectorSettings.SetDetectorNumber(int(value))
-                        else:
-                            DetectorSettings = int(value)
-                case "Field":
-                    FieldSettings = Settings.Field
-                    is_special_type = isinstance(
-                        FieldSettings, get_zosapi_symbol("Analysis.Settings.IAS_Field")
-                    )
-                    if isinstance(value, str):
-                        if value.casefold() == "all":
-                            if is_special_type:
-                                FieldSettings.UseAllFields()
-                            else:
-                                FieldSettings = 0
-                        else:
-                            if is_special_type:
-                                FieldSettings.SetFieldNumber(opsys.system_data.fields[value].number)
-                            else:
-                                FieldSettings = opsys.system_data.fields[value].number
-                    elif isinstance(value, Field):
-                        if get_owning_opsys(value) is not opsys:
-                            raise ValueError(
-                                f"Field {value} is associated with a different optical "
-                                "system to the analysis!"
-                            )
-                        if is_special_type:
-                            FieldSettings.SetFieldNumber(value.number)
-                        else:
-                            FieldSettings = value.number
-                    else:
-                        if is_special_type:
-                            FieldSettings.SetFieldNumber(int(value))
-                        else:
-                            FieldSettings = int(value)
-                case "Wavelength":
-                    WaveSettings = Settings.Wavelength
-                    is_special_type = isinstance(
-                        WaveSettings, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")
-                    )
-                    if isinstance(value, str):
-                        if value.casefold() == "all":
-                            if is_special_type:
-                                WaveSettings.UseAllWavelengths()
-                            else:
-                                WaveSettings = 0
-                        elif value.casefold() == "primary":
-                            if is_special_type:
-                                WaveSettings.SetWavelengthNumber(opsys.primary_wavelength.number)
-                            else:
-                                WaveSettings = opsys.primary_wavelength.number
-                        else:
-                            if is_special_type:
-                                WaveSettings.SetWavelengthNumber(
-                                    opsys.system_data.wavelengths[value].number
-                                )
-                            else:
-                                WaveSettings = opsys.system_data.wavelengths[value].number
-                    elif isinstance(value, Wavelength):
-                        if get_owning_opsys(value) is not opsys:
-                            raise ValueError(
-                                f"Wavelength {value} is associated with a different optical "
-                                "system to the analysis!"
-                            )
-                        if is_special_type:
-                            WaveSettings.SetWavelengthNumber(value.number)
-                        else:
-                            WaveSettings = value.number
-                    else:
-                        if is_special_type:
-                            WaveSettings.SetWavelengthNumber(int(value))
-                        else:
-                            WaveSettings = int(value)
-                case _:
-                    try:
-                        if type(value) == value_type:
+                        if isinstance(value, str):
+                            if com_name == "SampleSize" or com_name == "Sampling":
+                                if "_" not in value:
+                                    value = f"S_{value}"
+
+                            value = getattr(value_type, value.strip())
                             logger.trace(
-                                "Setting '%s' (type: %s) with value %s (type: %s)",
+                                "Setting '%s' (type: %s) with value '%s'",
                                 com_name,
                                 value_type,
                                 value,
-                                type(value),
                             )
                             setattr(Settings, com_name, value)
-                        # The setting type is often an enum from the COM module, so our
-                        # value will likely be of a different type. Here we attempt to
-                        # "marshall" the value into the correct type for the setting.
                         else:
-                            if isinstance(value, str):
-                                if com_name == "SampleSize" or com_name == "Sampling":
-                                    if "_" not in value:
-                                        value = f"S_{value}"
+                            value = getattr(value, "value", value)
+                            logger.trace(
+                                "Setting '%s' (type: %s) with value %s",
+                                com_name,
+                                value_type,
+                                value,
+                            )
+                            setattr(Settings, com_name, value_type(value))
+                except Exception as ex:
+                    if self.__in_tmp_reset_stage:
+                        # We are in the stage of temp_settings where previous setting
+                        # values are being restored...
+                        if isinstance(ex, TypeError) and "read-only" in str(ex):
+                            # ... and so if the setting is read-only in the ZOS-API,
+                            #     we will simply do nothing here and move on
+                            return
 
-                                value = getattr(value_type, value.strip())
-                                logger.trace(
-                                    "Setting '%s' (type: %s) with value '%s'",
-                                    com_name,
-                                    value_type,
-                                    value,
-                                )
-                                setattr(Settings, com_name, value)
-                            else:
-                                value = getattr(value, "value", value)
-                                logger.trace(
-                                    "Setting '%s' (type: %s) with value %s",
-                                    com_name,
-                                    value_type,
-                                    value,
-                                )
-                                setattr(Settings, com_name, value_type(value))
-                    except Exception as ex:
-                        if self.__in_tmp_reset_stage:
-                            # We are in the stage of temp_settings where previous setting
-                            # values are being restored...
-                            if isinstance(ex, TypeError) and "read-only" in str(ex):
-                                # ... and so if the setting is read-only in the ZOS-API,
-                                #     we will simply do nothing here and move on
-                                return
+                    logger.error(
+                        "An error occurred when trying to set '%s' with value '%s':\n\t%s",
+                        name,
+                        value,
+                        str(ex),
+                    )
+                    raise ValueError(str(ex))
 
-                        logger.error(
-                            "An error occurred when trying to set '%s' with value '%s':\n\t%s",
-                            name,
-                            value,
-                            str(ex),
-                        )
-                        raise ValueError(str(ex))
+    def __set_surface(self, TheName, TheSettings, opsys, value):
+        SurfaceSettings = TheSettings.Surface
+        is_special_type = isinstance(
+            SurfaceSettings, get_zosapi_symbol("Analysis.Settings.IAS_Surface")
+        )
+        if isinstance(value, str):
+            value = opsys[value]
+        if isinstance(value, Component):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(
+                    f"Surface {value} is associated with a different optical "
+                    "system to the analysis!"
+                )
+            logger.trace("Setting '%s' with value: %s", TheName, value.description)
+            if is_special_type:
+                SurfaceSettings.SetSurfaceNumber(value.number)
+            else:
+                SurfaceSettings = value.number
+        else:
+            logger.trace("Setting '%s' with integer value: %s", TheName, int(value))
+            if is_special_type:
+                SurfaceSettings.SetSurfaceNumber(int(value))
+            else:
+                SurfaceSettings = int(value)
+
+    def __set_detector(self, TheName, TheSettings, opsys, value):
+        # TODO (sjr) Complete once Detector class implemented
+        DetectorSettings = TheSettings.Detector
+        is_special_type = isinstance(
+            DetectorSettings, get_zosapi_symbol("Analysis.Settings.IAS_Detector")
+        )
+        if hasattr(value, "GetDetectorNumber"):  # this is a temporary workaround
+            if is_special_type:
+                DetectorSettings.SetDetectorNumber(value.GetDetectorNumber())
+            else:
+                DetectorSettings = value.GetDetectorNumber()
+        else:
+            if is_special_type:
+                DetectorSettings.SetDetectorNumber(int(value))
+            else:
+                DetectorSettings = int(value)
+
+    def __set_field(self, TheName, TheSettings, opsys, value):
+        FieldSettings = TheSettings.Field
+        is_special_type = isinstance(
+            FieldSettings, get_zosapi_symbol("Analysis.Settings.IAS_Field")
+        )
+        if isinstance(value, str):
+            if value.casefold() == "all":
+                if is_special_type:
+                    FieldSettings.UseAllFields()
+                else:
+                    FieldSettings = 0
+                return
+            else:
+                value = opsys.system_data.fields[value]
+        if isinstance(value, Field):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(
+                    f"Field {value} is associated with a different optical "
+                    "system to the analysis!"
+                )
+            logger.trace("Setting '%s' with value: %s", TheName, value.description)
+            if is_special_type:
+                FieldSettings.SetFieldNumber(value.number)
+            else:
+                FieldSettings = value.number
+        else:
+            logger.trace("Setting '%s' with integer value: %s", TheName, int(value))
+            if is_special_type:
+                FieldSettings.SetFieldNumber(int(value))
+            else:
+                FieldSettings = int(value)
+
+    def __set_wavelength(self, TheName, TheSettings, opsys, value):
+        WaveSettings = TheSettings.Wavelength
+        is_special_type = isinstance(
+            WaveSettings, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")
+        )
+        if isinstance(value, str):
+            if value.casefold() == "all":
+                if is_special_type:
+                    WaveSettings.UseAllWavelengths()
+                else:
+                    WaveSettings = 0
+                return
+            else:
+                value = opsys.system_data.wavelengths[value]
+        if isinstance(value, Wavelength):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(
+                    f"Wavelength {value} is associated with a different optical "
+                    "system to the analysis!"
+                )
+            logger.trace("Setting '%s' with value: %s", TheName, value.description)
+            if is_special_type:
+                WaveSettings.SetWavelengthNumber(value.number)
+            else:
+                WaveSettings = value.number
+        else:
+            logger.trace("Setting '%s' with integer value: %s", TheName, int(value))
+            if is_special_type:
+                WaveSettings.SetWavelengthNumber(int(value))
+            else:
+                WaveSettings = int(value)
 
     def __reload_tmp_cfg(self):
         if self.owner._TheSettingsInterface.LoadFrom(str(self.__tmp_cfg_path)):
@@ -461,7 +473,10 @@ class SettingsView(PrintableBase):
     @property
     def names(self) -> tuple[str]:
         """The names of the settings (which can be used to set the setting values)."""
-        return tuple(self.owner._setting_metadata.keys()) or self.__COMNames
+        supported = tuple(
+            name for name, info in self.owner._setting_metadata.items() if info.is_supported
+        )
+        return supported or self.__COMNames
 
     @property
     @net.raise_if_owner_destroyed("analysis or tool", "settings view")
