@@ -99,6 +99,14 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         """Hash value for the parameter, guaranteed to be unique for each instance."""
         return id(self)
 
+    def __repr__(self):
+        """Make a representation of the parameter."""
+        value = self.value
+        value_str = f"{value:~P}" if isinstance(value, Quantity) else str(value)
+        if not value_str:
+            value_str = "None"
+        return f"<{type(self).__name__} object, '{self.name}' = {value_str}, at {hex(id(self))}>"
+
     def __str__(self):
         """Make a string representation of the parameter."""
         special = " [DISABLED]" if not self.is_enabled else ""

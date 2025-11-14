@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import difflib
 from itertools import chain
+from typing import ClassVar
 
 from ..sysdata.materials import MaterialCatalog
 from ..utilities.misc import PrintableBase
@@ -33,6 +34,8 @@ class MaterialParameter(Parameter):
 
     _name = "Material"
 
+    _special_values: ClassVar[tuple[str]] = ("ABSORB", "MIRROR")
+
     def __bool__(self) -> bool:
         """Check if a material has been applied."""
         return self.is_enabled and bool(self.value) and self.value != "None"
@@ -59,6 +62,11 @@ class MaterialParameter(Parameter):
         if not value:
             self.clear()
         else:
+            value = str(value)
+            if value.upper() in self._special_values:
+                self.TheCell.Value = value.upper()
+                return
+
             available = self.get_available()
             if value not in available:
                 msg = f"Material name '{value}' is invalid."
@@ -79,7 +87,7 @@ class MaterialParameter(Parameter):
                 )
                 raise ValueError(msg)
 
-            self.TheCell.Value = str(value)
+            self.TheCell.Value = value
 
     def clear(self):
         """Remove the material."""

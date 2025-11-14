@@ -47,7 +47,7 @@ class Component(EditorRowBase, abc.ABC):
     def __str__(self):
         """Make a string representation of the component, containing associated component data."""
         # TODO (sjr) Re-enable global position in string once sorted out properly
-        return super().__str__() + "\n\n"  #  + indent(f"Global Position : {self.global_coords:~P}")
+        return super().__str__()  #  + "\n" + indent(f"Global Position : {self.global_coords:~P}")
 
     def _init_params(self):
         # TODO (sjr) Wrap this in something like with self.__cached_data_handle(), so
