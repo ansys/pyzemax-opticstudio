@@ -45,9 +45,10 @@ class ToolType(VersionedEnum):
     NSCQuickFocus = auto()
 
     @staticmethod
-    def get_version_constraints() -> dict[str, str]:
+    def get_version_constraints():
         """Retrieve a map of enum member names to their minimum required AZOS versions."""
         return {
-            "SequenceSelector": "25R2",
-            "NSCQuickFocus": "25R2.04",
+            "ConvertToNSCGroup": (None, "ProfessionalEdition"),
+            "SequenceSelector": ("25R2", "PremiumEdition"),
+            "NSCQuickFocus": ("25R2.04", "PremiumEdition"),
         }

@@ -1,6 +1,7 @@
 """Base enum types providing common functionality."""
 
 from enum import Enum
+from typing import Any
 
 from ..versioning import AZOSVersion
 
@@ -9,19 +10,34 @@ class VersionedEnum(Enum):
     """Version-aware enum."""
 
     @staticmethod
-    def get_version_constraints() -> dict[str, str]:
+    def get_version_constraints() -> dict[str, tuple[AZOSVersion | str | None, Any | str | None]]:
         """Retrieve a map of enum member names to their minimum required AZOS versions."""
         return {}
 
     def verify_version(self):
         """Verify that this enum member satisfies its AZOS version constraints (if any)."""
         from ..launcher import get_zos
+        from .conn import LicenseType  # cannot import at module level due to circular import
 
-        if req_ver := self.get_version_constraints().get(self.name):
-            req_ver = AZOSVersion(req_ver)
-            act_ver = get_zos().version
-            if act_ver < req_ver:
-                raise RuntimeError(
-                    f"{self.name} requires {req_ver} or higher, but the "
-                    f"current version is {act_ver}"
-                )
+        if requirements := self.get_version_constraints().get(self.name):
+            req_ver, req_license = requirements
+            if isinstance(req_ver, str):
+                req_ver = AZOSVersion(req_ver)
+            if isinstance(req_license, str):
+                req_license = LicenseType[req_license]
+
+            zos = get_zos()
+            if req_ver is not None:
+                act_ver = zos.version
+                if act_ver < req_ver:
+                    raise RuntimeError(
+                        f"{self.name} requires {req_ver} or higher, but the "
+                        f"current version is {act_ver}"
+                    )
+            if req_license is not None:
+                act_license = zos.license_type
+                if not act_license.is_sufficient_for(req_license):
+                    raise RuntimeError(
+                        f"{self.name} requires {req_license} or greater, but the "
+                        f"current license type is {act_license}"
+                    )

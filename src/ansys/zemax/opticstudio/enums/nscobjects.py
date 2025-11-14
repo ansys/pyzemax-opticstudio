@@ -133,10 +133,10 @@ class NscObjectType(VersionedEnum):
     StopRectangular = auto()
 
     @staticmethod
-    def get_version_constraints() -> dict[str, str]:
+    def get_version_constraints():
         """Retrieve a map of enum member names to their minimum required AZOS versions."""
         return {
-            "OffAxisMirror": "24R2",
-            "StopElliptical": "25R2.02",
-            "StopRectangular": "25R2.02",
+            "OffAxisMirror": ("24R2", None),
+            "StopElliptical": ("25R2.02", "PremiumEdition"),
+            "StopRectangular": ("25R2.02", "PremiumEdition"),
         }
