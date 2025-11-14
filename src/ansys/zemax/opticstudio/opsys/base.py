@@ -37,11 +37,18 @@ class OpticalSystem(abc.ABC, PrintableBase):
         self.__name = name
         self.__descr: str | None = None
 
+        self._sysdata: SeqSystemData | NscSystemData = None
         self._comps: list[Component] = []
 
         self.__ncopies: int = 0
 
         self.__closed: str = None
+
+        self._init_data()
+
+    @abc.abstractmethod
+    def _init_data(self):
+        pass
 
     def __getitem__(self, key: str | int) -> Component:
         """Access a component by its name or comment string."""
@@ -260,10 +267,9 @@ class OpticalSystem(abc.ABC, PrintableBase):
             return self.filepath.parent
 
     @property
-    @abc.abstractmethod
     def system_data(self) -> SeqSystemData | NscSystemData:
         """Get the wrapped system explorer data."""
-        pass
+        return self._sysdata
 
     @property
     @abc.abstractmethod

@@ -95,12 +95,16 @@ class SeqSystem(OpticalSystem):
         "image": "image_surface",
     }
 
-    def __init__(self, TheSystem, name: str):
-        """Construct the sequential system."""
-        super().__init__(TheSystem, name)
-        self.__sysdata = SeqSystemData(self.TheSystem.SystemData, self)
-
+    def _init_data(self):
+        self._sysdata = SeqSystemData(self.TheSystem.SystemData, self)
         self._refresh_all_containers()
+
+    def _change_cls_to_nsc(self):
+        from .nsc import NscSystem
+
+        self.__class__ = NscSystem
+        self._init_data()
+        return self
 
     def _check_index(self, index: int) -> int:
         if index < 0 or index >= self.num_surfaces:
@@ -222,7 +226,7 @@ class SeqSystem(OpticalSystem):
     @property
     def system_data(self) -> SeqSystemData:
         """Get the wrapped system explorer data."""
-        return self.__sysdata
+        return super().system_data
 
     @property
     def tools(self):

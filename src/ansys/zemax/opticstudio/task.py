@@ -220,7 +220,14 @@ class SettingsView(PrintableBase):
         if info.validator:
             try:
                 display_value = quoted(value) if isinstance(value, (str, Path)) else value
-                logger.trace("Value of setting '%s' before validation: %s", name, display_value)
+                try:
+                    logger.trace("Value of setting '%s' before validation: %s", name, display_value)
+                except:
+                    logger.trace(
+                        "Value of setting '%s' before validation could not be logged, this may be "
+                        "due to a change in an underlying type which invalidated reference(s).",
+                        name,
+                    )
                 value = info.validator(value, opsys, self)
                 display_value = quoted(value) if isinstance(value, (str, Path)) else value
                 logger.trace("Value of setting '%s' after validation: %s", name, display_value)
