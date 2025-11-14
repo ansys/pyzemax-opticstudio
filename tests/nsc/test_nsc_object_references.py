@@ -95,6 +95,7 @@ def test_remove_object_check_references(default_nsc_sys):
         (zmx.NscObjectType.StandardLens, zmx.typing.StandardLensObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
+        (zmx.NscObjectType.StopElliptical, zmx.typing.StopEllipticalObject),
     ],
 )
 def test_change_object_type_check_references(default_nsc_sys, new_type):

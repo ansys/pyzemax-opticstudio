@@ -9,3 +9,4 @@ from .standard import (
     StandardSurfaceObject,
     StandardSurfaceObjectData,
 )
+from .stops import StopEllipticalObject, StopEllipticalObjectData

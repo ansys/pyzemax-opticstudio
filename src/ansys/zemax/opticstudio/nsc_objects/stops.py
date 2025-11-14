@@ -1,0 +1,112 @@
+"""Non-sequential stop object types."""
+
+from dataclasses import dataclass
+
+from .. import Quantity
+from ..enums import NscObjectType
+from ..parameter.base import _ParameterInfo
+from ..parameter.sdia import ClearSDIAParameter, MechSDIAParameter
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..utilities.units import lens_quantity
+from .nscobj import NscObject, NscObjectData
+
+
+@dataclass(init=False, frozen=True)
+class StopEllipticalObjectData(NscObjectData):
+    """Data for an elliptical stop object."""
+
+    clear_sdia_x: Quantity = Quantity(0.0, "mm")
+    clear_sdia_y: Quantity = Quantity(0.0, "mm")
+    mech_sdia_x: Quantity = Quantity(1.0, "mm")
+    mech_sdia_y: Quantity = Quantity(1.0, "mm")
+
+    _obj_type = NscObjectType.StopElliptical
+
+    _name_formatter = {
+        **NscObjectData._name_formatter,
+        "clear_sdia_x": "Clear SDIA X",
+        "clear_sdia_y": "Clear SDIA Y",
+        "mech_sdia_x": "Mechanical SDIA X",
+        "mech_sdia_y": "Mechanical SDIA Y",
+    }
+
+    def __init__(
+        self,
+        x: ConvertableToRealScalarQuantityTy = 0,
+        y: ConvertableToRealScalarQuantityTy = 0,
+        z: ConvertableToRealScalarQuantityTy = 0,
+        tx: ConvertableToRealScalarQuantityTy = 0,
+        ty: ConvertableToRealScalarQuantityTy = 0,
+        tz: ConvertableToRealScalarQuantityTy = 0,
+        material: str = "ABSORB",
+        clear_sdia_x: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia_y: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia_x: ConvertableToRealScalarQuantityTy = 1.0,
+        mech_sdia_y: ConvertableToRealScalarQuantityTy = 1.0,
+    ):
+        """Construct the stop elliptical object data."""
+        super().__init__(
+            material=material,
+            x=x,
+            y=y,
+            z=z,
+            tx=tx,
+            ty=ty,
+            tz=tz,
+        )
+        object.__setattr__(self, "clear_sdia_x", lens_quantity(clear_sdia_x))
+        object.__setattr__(self, "clear_sdia_y", lens_quantity(clear_sdia_y))
+        object.__setattr__(self, "mech_sdia_x", lens_quantity(mech_sdia_x))
+        object.__setattr__(self, "mech_sdia_y", lens_quantity(mech_sdia_y))
+
+
+class StopEllipticalObject(NscObject):
+    """Non-sequential elliptical stop object."""
+
+    data_class_type = StopEllipticalObjectData
+
+    _api_data_name = "IObjectStopElliptical"
+
+    _param_metadata = {
+        **NscObject._param_metadata,
+        "clear_sdia_x": _ParameterInfo(ClearSDIAParameter, "TheData.ClearSemiDiameterXCell"),
+        "clear_sdia_y": _ParameterInfo(ClearSDIAParameter, "TheData.ClearSemiDiameterYCell"),
+        "mech_sdia_x": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterXCell"),
+        "mech_sdia_y": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterYCell"),
+    }
+
+    @property
+    def clear_sdia_x(self) -> ClearSDIAParameter:
+        """Clear semi-diameter in X direction."""
+        return self._clear_sdia_x
+
+    @clear_sdia_x.setter
+    def clear_sdia_x(self, value: ConvertableToRealScalarQuantityTy):
+        self._clear_sdia_x.value = value
+
+    @property
+    def clear_sdia_y(self) -> ClearSDIAParameter:
+        """Clear semi-diameter in Y direction."""
+        return self._clear_sdia_y
+
+    @clear_sdia_y.setter
+    def clear_sdia_y(self, value: ConvertableToRealScalarQuantityTy):
+        self._clear_sdia_y.value = value
+
+    @property
+    def mech_sdia_x(self) -> MechSDIAParameter:
+        """Mechanical semi-diameter in X direction."""
+        return self._mech_sdia_x
+
+    @mech_sdia_x.setter
+    def mech_sdia_x(self, value: ConvertableToRealScalarQuantityTy):
+        self._mech_sdia_x.value = value
+
+    @property
+    def mech_sdia_y(self) -> MechSDIAParameter:
+        """Mechanical semi-diameter in Y direction."""
+        return self._mech_sdia_y
+
+    @mech_sdia_y.setter
+    def mech_sdia_y(self, value: ConvertableToRealScalarQuantityTy):
+        self._mech_sdia_y.value = value

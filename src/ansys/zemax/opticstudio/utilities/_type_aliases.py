@@ -16,6 +16,8 @@ BooleanArrayTy = npt.NDArray[np.bool_]
 
 RealValueOrQuantityTy = float | RealQuantityTy
 
+ConvertableToRealScalarQuantityTy = RealValueOrQuantityTy | str
+
 StructArrayTy = npt.NDArray[np.void]
 
 DoubleOrStructArrayTy = DoubleArrayTy | StructArrayTy
