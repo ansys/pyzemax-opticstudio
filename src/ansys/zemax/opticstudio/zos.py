@@ -700,28 +700,7 @@ class ZOS(PrintableBase):
         if not isinstance(opsys, (SeqSystem, NscSystem)):
             opsys = self.get_system(opsys)
 
-        prev_mode = int(opsys.TheSystem.Mode)
-        logger.info("Resetting system '%s' to a default state.", opsys.name)
-        opsys.TheSystem.New(False)
-
-        if mode:
-            match mode.casefold():
-                case "seq":
-                    opsys.TheSystem.MakeSequential()
-                case "nsc":
-                    opsys.TheSystem.MakeNonSequential()
-                case _:
-                    raise ValueError(f"Unexpected value for argument mode: {mode}")
-
-        if int(opsys.TheSystem.Mode) != prev_mode:
-            opsys = _wrap_system(opsys.TheSystem, opsys.name)
-            self._systems[opsys.name] = opsys
-        else:
-            opsys._refresh_all_containers()
-        logger.info(
-            "System '%s' reset to a default state with file: '%s'", opsys.name, opsys.filepath
-        )
-
+        opsys.reset(mode=mode)
         return opsys
 
     def save(self, filename: str | Path = None, opsys: str | int | SeqSystem | NscSystem = None):

@@ -7,7 +7,7 @@ from copy import deepcopy
 import logging
 import os
 from pathlib import Path
-from typing import ClassVar, Iterator
+from typing import ClassVar, Iterator, Literal
 
 import numpy as np
 
@@ -49,6 +49,16 @@ class OpticalSystem(abc.ABC, PrintableBase):
     @abc.abstractmethod
     def _init_data(self):
         pass
+
+    def _switch_cls_type(self):
+        from .nsc import NscSystem
+        from .seq import SeqSystem
+
+        if self.is_seq:
+            self.__class__ = NscSystem
+        else:
+            self.__class__ = SeqSystem
+        self._init_data()
 
     def __getitem__(self, key: str | int) -> Component:
         """Access a component by its name or comment string."""
@@ -588,14 +598,43 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """Remove a component from the optical system."""
         pass
 
-    def reset(self):
-        """Clear all data in the system and reset it to a default state."""
-        is_nsc = self.is_nsc
+    def reset(self, mode: Literal["nsc", "seq"] | None = None):
+        """Clear all data in the system and reset it to a default state.
+
+        Parameters
+        ----------
+        mode : Literal["nsc", "seq"] | None
+            If given, the mode to reset the system to. If ``"nsc"``, the system
+            will be reset to non-sequential mode, if ``"seq"``, it will be reset
+            to sequential mode. If ``None``, the system will be reset to its
+            current mode.
+
+            Default: None
+        """
+        nmode = mode
+        if nmode is not None:
+            nmode = nmode.casefold()
+            if nmode not in ("nsc", "seq"):
+                raise ValueError("The mode must be one of: 'nsc', 'seq', or None")
+            if (nmode == "nsc" and self.is_nsc) or (nmode == "seq" and self.is_seq):
+                mode = None
+        else:
+            nmode = "seq" if self.is_seq else "nsc"
+
+        logger.debug("Resetting system '%s' to default %s state.", self.name, nmode.upper())
         self.TheSystem.New(False)
-        if is_nsc:
-            self.TheSystem.MakeNonSequential()
-        self._refresh_all_containers()
-        logger.info("System '%s' has been reset to default state.", self.name)
+        match nmode:
+            case "seq":
+                self.TheSystem.MakeSequential()
+            case "nsc":
+                self.TheSystem.MakeNonSequential()
+
+        if mode is not None:
+            self._switch_cls_type()
+        else:
+            self._refresh_all_containers()
+
+        logger.info("System '%s' reset to default state in %s mode.", self.name, nmode.upper())
 
     def save(self, filename: str | Path = None):
         """Save the current system.

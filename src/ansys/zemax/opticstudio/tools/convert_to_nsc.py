@@ -380,7 +380,7 @@ class ConvertToNSCTool(Tool):
         opsys = self.opsys
         if settings_cache.get("convert_system", self.convert_system):
             # If system was converted, dynamically change the opsys to NscSystem
-            opsys._change_cls_to_nsc()
+            opsys._switch_cls_type()
             logger.info(
                 "The system '%s' has been converted to a NscSystem object.\n\nNote: if you used the "
                 "type-hint 'SeqSystem' for any reference to this system object, you may want to change "

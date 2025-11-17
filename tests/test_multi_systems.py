@@ -4,6 +4,8 @@ import copy
 
 import pytest
 
+import ansys.zemax.opticstudio as zmx
+
 
 @pytest.mark.parametrize("method", ("deepcopy", "make_copy"))
 def test_primary_system_copy(zos_conn, method):
@@ -103,6 +105,50 @@ def test_load_new_system(zos_conn, sample):
         assert new_sys.is_seq
     else:
         assert new_sys.is_nsc
+
+    new_sys.close()
+
+    assert name not in zos.optical_systems
+    assert len(zos.optical_systems) == 1
+    assert zos.get_system(0) is zos.primary_system
+
+    with pytest.raises(RuntimeError, match=f"'{name}' has been closed"):
+        new_sys.name
+
+
+@pytest.mark.parametrize("sample", ("Sequential/Objectives/Double Gauss 28 degree field.zmx",))
+@pytest.mark.parametrize("reset_to_mode", (None, "seq", "nsc"))
+def test_load_new_system_reset(zos_conn, sample, reset_to_mode):
+    zos = zos_conn
+
+    name = "new_system"
+    filename = sample
+    new_sys = zos.load_new_sample_system(filename, name=name)
+
+    assert len(zos.optical_systems) == 2
+    assert zos.get_system(name) is new_sys
+    assert zos.get_system(0) is zos.primary_system
+    assert new_sys.TheSystem != zos.primary_system.TheSystem
+
+    assert new_sys.is_seq
+    assert new_sys.num_surfaces > 3
+
+    rsys = zos.reset_system(new_sys.name, mode=reset_to_mode)
+    assert rsys is new_sys
+
+    match reset_to_mode:
+        case None | "seq":
+            assert new_sys.is_seq
+            assert isinstance(new_sys, zmx.typing.SeqSystem)
+            assert new_sys.TheSystem.Mode == zmx.get_zosapi_symbol("SystemType.Sequential")
+
+            assert new_sys.num_surfaces == 3
+        case "nsc":
+            assert new_sys.is_nsc
+            assert isinstance(new_sys, zmx.typing.NscSystem)
+            assert new_sys.TheSystem.Mode == zmx.get_zosapi_symbol("SystemType.NonSequential")
+
+            assert new_sys.num_objects == 1
 
     new_sys.close()
 

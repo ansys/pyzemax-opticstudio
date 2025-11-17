@@ -99,13 +99,6 @@ class SeqSystem(OpticalSystem):
         self._sysdata = SeqSystemData(self.TheSystem.SystemData, self)
         self._refresh_all_containers()
 
-    def _change_cls_to_nsc(self):
-        from .nsc import NscSystem
-
-        self.__class__ = NscSystem
-        self._init_data()
-        return self
-
     def _check_index(self, index: int) -> int:
         if index < 0 or index >= self.num_surfaces:
             raise ValueError(f"Index {index} is not in surface range [0, {self.num_surfaces})")
