@@ -7,6 +7,7 @@ from ... import Quantity
 from ...enums import NscObjectType
 from ...parameter.base import _ParameterInfo
 from ...parameter.sources import ConeAngleParameter
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ...utilities.units import to_quantity
 from .base import SourceObject, SourceObjectData
 
@@ -15,23 +16,23 @@ from .base import SourceObject, SourceObjectData
 class SourcePointObjectData(SourceObjectData):
     """Data associated with a non-sequential source point object."""
 
-    cone_angle: Quantity = Quantity(0.0, "deg")
+    cone_angle: RealQuantityTy = Quantity(0.0, "deg")
 
     _obj_type = NscObjectType.SourcePoint
 
     def __init__(
         self,
-        x: Quantity | float | str = 0.0,
-        y: Quantity | float | str = 0.0,
-        z: Quantity | float | str = 0.0,
-        tx: Quantity | float | str = 0.0,
-        ty: Quantity | float | str = 0.0,
-        tz: Quantity | float | str = 0.0,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
-        power: Quantity | float | str = 1.0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
         wave_number: int = 0,
-        cone_angle: Quantity | float | str = 0.0,
+        cone_angle: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the source point data."""
         super().__init__(
@@ -68,5 +69,5 @@ class SourcePointObject(SourceObject, abc.ABC):
         return self._cone_angle
 
     @cone_angle.setter
-    def cone_angle(self, value: Quantity | float | str):
+    def cone_angle(self, value: ConvertableToRealScalarQuantityTy):
         self._cone_angle.value = value

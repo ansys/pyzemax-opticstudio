@@ -21,6 +21,7 @@ from ....utilities._type_aliases import (
     AnyArrayTy,
     ComplexArrayTy,
     ComplexFloatArrayTy,
+    ConvertableToRealScalarQuantityTy,
     DoubleArrayQuantityTy,
     DoubleArrayTy,
     FloatArrayQuantityTy,
@@ -105,9 +106,11 @@ class ZRDRaySegmentBasic(BaseFrozenData):
             [
                 (
                     f.name,
-                    (np.float64 if cls._has_dbl_prec else np.float32)
-                    if quantity_as_float and f.type == Quantity
-                    else f.type,
+                    (
+                        (np.float64 if cls._has_dbl_prec else np.float32)
+                        if quantity_as_float and f.type == Quantity
+                        else f.type
+                    ),
                 )
                 for f in fields(cls)
             ]
@@ -183,20 +186,22 @@ class StructuredZRDSegmentBasicData(np.ndarray):
 
     def __getitem__(
         self,
-        key: int
-        | slice
-        | Literal[
-            "level",
-            "parent",
-            "hit_obj",
-            "status",
-            "x",
-            "y",
-            "z",
-            "intensity",
-            "xy_bin",
-            "lm_bin",
-        ],
+        key: (
+            int
+            | slice
+            | Literal[
+                "level",
+                "parent",
+                "hit_obj",
+                "status",
+                "x",
+                "y",
+                "z",
+                "intensity",
+                "xy_bin",
+                "lm_bin",
+            ]
+        ),
     ) -> _Ty_SegmentBasicDataItem:
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         x = super().__getitem__(key)
@@ -372,26 +377,28 @@ class StructuredZRDSegmentData(StructuredZRDSegmentBasicData):
 
     def __getitem__(
         self,
-        key: int
-        | slice
-        | Literal[
-            "hit_face",
-            "inside_of",
-            "l",
-            "m",
-            "n",
-            "ex",
-            "ey",
-            "ez",
-            "path_length",
-            "xnorm",
-            "ynorm",
-            "znorm",
-            "nr",
-            "phase_init",
-            "phase_of",
-            "phase_at",
-        ],
+        key: (
+            int
+            | slice
+            | Literal[
+                "hit_face",
+                "inside_of",
+                "l",
+                "m",
+                "n",
+                "ex",
+                "ey",
+                "ez",
+                "path_length",
+                "xnorm",
+                "ynorm",
+                "znorm",
+                "nr",
+                "phase_init",
+                "phase_of",
+                "phase_at",
+            ]
+        ),
     ) -> _Ty_SegmentDataItem:
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         return super().__getitem__(key)
@@ -1058,7 +1065,7 @@ class ZRDResultsReader(ToolOutput):
         grp.append(arr)
         return len(grp)
 
-    def read(self, block_size: int | Quantity | str) -> StructuredZRDRayData:
+    def read(self, block_size: int | ConvertableToRealScalarQuantityTy) -> StructuredZRDRayData:
         """Read at most `block_size` rays / bytes from the ZRD file.
 
         There are two possible modes of this method:

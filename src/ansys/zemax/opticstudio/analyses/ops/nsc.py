@@ -2,8 +2,8 @@
 
 from typing import Literal
 
-from ... import Quantity
 from ...opsys import NscSystem
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis
 from .base import Analyses, SystemAnalyses
 
@@ -63,16 +63,16 @@ class NscAnalyses(Analyses):
         surf: int = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["surface", "x", "y"] = "surface",
-        offset: Quantity | float = 0.0,
-        width: Quantity | float = 0.0,
-        rotation: Quantity | float = 0.0,
-        xdec: Quantity | float = 0.0,
-        ydec: Quantity | float = 0.0,
+        offset: ConvertableToRealScalarQuantityTy = 0.0,
+        width: ConvertableToRealScalarQuantityTy = 0.0,
+        rotation: ConvertableToRealScalarQuantityTy = 0.0,
+        xdec: ConvertableToRealScalarQuantityTy = 0.0,
+        ydec: ConvertableToRealScalarQuantityTy = 0.0,
         keep_tilt: bool = False,
         remove: Literal["base", "bfs", "average", "min"] | None = None,
         bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
-        probe_offset: Quantity | float = None,
+        probe_offset: ConvertableToRealScalarQuantityTy = None,
         keep_zrd: bool = False,
     ):
         """Execute a new NSC Surface Sag analysis with the specified settings.
@@ -108,29 +108,29 @@ class NscAnalyses(Analyses):
 
             Default: "surface"
 
-        offset : :class:`pint.Quantity` | float
+        offset : :class:`pint.Quantity` | float | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
             Default: 0.0
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
             Default: 0.0
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
             Default: 0.0
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
             Default: 0.0
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
@@ -224,16 +224,16 @@ class NscSystemAnalyses(SystemAnalyses):
         surf: int = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["surface", "x", "y"] = "surface",
-        offset: Quantity | float = 0.0,
-        width: Quantity | float = 0.0,
-        rotation: Quantity | float = 0.0,
-        xdec: Quantity | float = 0.0,
-        ydec: Quantity | float = 0.0,
+        offset: ConvertableToRealScalarQuantityTy = 0.0,
+        width: ConvertableToRealScalarQuantityTy = 0.0,
+        rotation: ConvertableToRealScalarQuantityTy = 0.0,
+        xdec: ConvertableToRealScalarQuantityTy = 0.0,
+        ydec: ConvertableToRealScalarQuantityTy = 0.0,
         keep_tilt: bool = False,
         remove: Literal["base", "bfs", "average", "min"] | None = None,
         bfs_option: Literal["vol", "rms", "rms + offset"] = None,
         bfs_reverse: bool = None,
-        probe_offset: Quantity | float = None,
+        probe_offset: ConvertableToRealScalarQuantityTy = None,
         keep_zrd: bool = False,
     ):
         """Execute a new NSC Surface Sag analysis with the specified settings.
@@ -262,29 +262,29 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: "surface"
 
-        offset : :class:`pint.Quantity` | float
+        offset : :class:`pint.Quantity` | float | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
             Default: 0.0
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
             Default: 0.0
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
             Default: 0.0
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
             Default: 0.0
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 

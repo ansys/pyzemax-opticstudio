@@ -1,10 +1,14 @@
 """Common type aliases for internal use."""
 
+# NOTE: This module is used extensively in type annotations throughout the package,
+#       so never import anything from other modules within the package here to avoid
+#       circular import issues!
+
 import numpy as np
 import numpy.typing as npt
 from pint.facets.plain import PlainQuantity
 
-RealQuantityTy = PlainQuantity[float]
+### Plain NumPy array type aliases ###
 
 AnyArrayTy = npt.NDArray
 Int32ArrayTy = npt.NDArray[np.int32]
@@ -14,20 +18,32 @@ ComplexFloatArrayTy = npt.NDArray[np.complex64]
 ComplexArrayTy = npt.NDArray[np.complex128]
 BooleanArrayTy = npt.NDArray[np.bool_]
 
-RealValueOrQuantityTy = float | RealQuantityTy
-
-ConvertableToRealScalarQuantityTy = RealValueOrQuantityTy | str
+### Structured NumPy array type aliases ###
 
 StructArrayTy = npt.NDArray[np.void]
 
 DoubleOrStructArrayTy = DoubleArrayTy | StructArrayTy
 
+### Physical quantity type aliases ###
+
+QuantityTy = PlainQuantity[float] | PlainQuantity[int] | PlainQuantity[complex]
+RealQuantityTy = PlainQuantity[float]
+RealValueOrQuantityTy = float | RealQuantityTy
+
+ConvertableToRealScalarQuantityTy = RealValueOrQuantityTy | str
+
+### Array-like physical quantity type aliases ###
+
 DoubleArrayQuantityTy = PlainQuantity[DoubleArrayTy]
 FloatArrayQuantityTy = PlainQuantity[FloatArrayTy]
-
-RealQuantityMaybeArrayTy = RealQuantityTy | FloatArrayQuantityTy | DoubleArrayQuantityTy
-RealFlexTy = float | FloatArrayTy | DoubleArrayTy | RealQuantityMaybeArrayTy
+ComplexArrayQuantityTy = PlainQuantity[ComplexArrayTy]
 
 StructArrayQuantityTy = PlainQuantity[StructArrayTy]
 
 DoubleOrStructArrayQuantityTy = PlainQuantity[DoubleOrStructArrayTy]
+
+### Flexible numeric, quantity, and array type aliases ###
+
+QuantityMaybeArrayTy = QuantityTy | DoubleArrayQuantityTy | ComplexArrayQuantityTy
+RealQuantityMaybeArrayTy = RealQuantityTy | DoubleArrayQuantityTy
+RealFlexTy = float | FloatArrayTy | DoubleArrayTy | RealQuantityMaybeArrayTy

@@ -5,8 +5,8 @@ from itertools import chain
 import logging
 from typing import Iterable
 
-from .. import Quantity
 from ..env import is_jupyter
+from ..utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy
 from ..utilities.plotting import auto_process_figure, get_fig_ax
 from .outputs import Output
 
@@ -138,7 +138,12 @@ class ParamScanSolution(Solution):
     """Solution from a parameter scan action."""
 
     def __init__(
-        self, name: str, param, scan_array: Quantity, scan_results: list, delta_mode: bool
+        self,
+        name: str,
+        param,
+        scan_array: DoubleArrayQuantityTy,
+        scan_results: list,
+        delta_mode: bool,
     ):
         """Construct the solution."""
         from ..parameter.base import NumericParameter
@@ -155,17 +160,17 @@ class ParamScanSolution(Solution):
         self.__delta_mode = delta_mode
 
     @property
-    def initial_param_value(self) -> Quantity:
+    def initial_param_value(self) -> RealQuantityTy:
         """The initial value of the parameter (immediately before and after scan)."""
         return self.__initial_pvalue
 
     @property
-    def min_x(self) -> Quantity:
+    def min_x(self) -> RealQuantityTy:
         """Smallest value of the parameter scan range."""
         return self.x[0]
 
     @property
-    def max_x(self) -> Quantity:
+    def max_x(self) -> RealQuantityTy:
         """Largest value of the parameter scan range."""
         return self.x[-1]
 
@@ -190,7 +195,7 @@ class ParamScanSolution(Solution):
         return self.__delta_mode
 
     @property
-    def x(self) -> Quantity:
+    def x(self) -> DoubleArrayQuantityTy:
         """The scan array values."""
         return self.__x
 
@@ -203,7 +208,13 @@ class ParamScanSolution(Solution):
 class OutputParamScanSolution(ParamScanSolution):
     """Solution from a parameter scan action performed on an analysis object."""
 
-    def __init__(self, param, scan_arr: Quantity, outputs: list[Output], delta_mode: bool):
+    def __init__(
+        self,
+        param,
+        scan_arr: DoubleArrayQuantityTy,
+        outputs: list[Output],
+        delta_mode: bool,
+    ):
         """Construct the solution."""
         super().__init__(
             f"{outputs[0].description} across {param.name}",

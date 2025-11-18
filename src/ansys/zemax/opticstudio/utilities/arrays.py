@@ -2,8 +2,10 @@
 
 import numpy as np
 
+from ._type_aliases import AnyArrayTy
 
-def check_arrays_match(x: np.ndarray, y: np.ndarray) -> bool:
+
+def check_arrays_match(x: AnyArrayTy, y: AnyArrayTy) -> bool:
     """Check if two :class:`numpy.ndarray` objects match exactly."""
     if x is y:
         return True

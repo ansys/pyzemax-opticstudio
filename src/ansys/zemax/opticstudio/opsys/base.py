@@ -11,13 +11,13 @@ from typing import ClassVar, Iterator, Literal
 
 import numpy as np
 
-from .. import Quantity
+from .. import Unit
 from ..component import Component, ComponentData
 from ..env import _TRACE_LOG_LEVEL
 from ..parameter.base import Parameter
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
-from ..utilities._type_aliases import FloatArrayTy
+from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy
 from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
 from ..utilities.strings import indent, quoted
@@ -215,13 +215,13 @@ class OpticalSystem(abc.ABC, PrintableBase):
         self.TheSystem.SystemName = descr
 
     @property
-    def filepath(self):
+    def filepath(self) -> Path:
         """Path to the current file associated with the optical system."""
         return Path(self.TheSystem.SystemFile)
 
     @property
     @abc.abstractmethod
-    def is_seq(self):
+    def is_seq(self) -> bool:
         """Whether the system is in sequential mode."""
         pass
 
@@ -236,12 +236,12 @@ class OpticalSystem(abc.ABC, PrintableBase):
         return self is _SESSION.zos.primary_system
 
     @property
-    def is_nsc(self):
+    def is_nsc(self) -> bool:
         """Whether the system is in non-sequential mode."""
         return not self.is_seq
 
     @property
-    def lens_units(self):
+    def lens_units(self) -> Unit:
         """Get and set the lens units used by this system.
 
         This is a short-hand for :attr:`.SystemUnits.lens_units`, which is
@@ -250,7 +250,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
         return self.system_data.units.lens_units
 
     @lens_units.setter
-    def lens_units(self, value):
+    def lens_units(self, value: Unit | str):
         self.system_data.units.lens_units = value
 
     @property
@@ -410,7 +410,9 @@ class OpticalSystem(abc.ABC, PrintableBase):
         else:
             raise RuntimeError(f"Attempt to close system '{name}' failed.")
 
-    def construct_global_matrix(self, key: str | int) -> tuple[FloatArrayTy, Quantity]:
+    def construct_global_matrix(
+        self, key: str | int
+    ) -> tuple[DoubleArrayTy, DoubleArrayQuantityTy]:
         """Make the rotation matrix and offset vector for converting to global coordinates at a component.
 
         Parameters

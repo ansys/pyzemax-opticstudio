@@ -8,6 +8,7 @@ from typing import Iterable
 import numpy as np
 
 from ... import Quantity
+from ...utilities._type_aliases import RealQuantityTy
 from ...utilities.arrays import check_arrays_match
 from ...utilities.data import BaseFrozenData, derived_frozen_dataclass
 from ...utilities.json import dump_with_metadata as _json_dump
@@ -29,7 +30,7 @@ class BaseExecMetadata(BaseFrozenData):
     system_title: str
     system_author: str
     system_descr: str
-    exec_time: Quantity
+    exec_time: RealQuantityTy
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,

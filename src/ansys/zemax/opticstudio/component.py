@@ -9,9 +9,9 @@ from typing import ClassVar
 
 import numpy as np
 
-from . import Quantity
 from .editor_row_base import EditorRowBase, EditorRowData
 from .parameter.base import Parameter, _ParameterInfo
+from .utilities._type_aliases import DoubleArrayQuantityTy
 from .utilities.net import get_zosapi_symbol, raise_if_disconnected
 from .utilities.strings import quoted
 
@@ -88,7 +88,7 @@ class Component(EditorRowBase, abc.ABC):
         self.TheRow.Comment = str(value)
 
     @property
-    def global_coords(self) -> Quantity:
+    def global_coords(self) -> DoubleArrayQuantityTy:
         """The global coordinates at which the vertex of this component lies."""
         from .opsys.base import OpticalSystem
 

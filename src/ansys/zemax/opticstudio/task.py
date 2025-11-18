@@ -6,7 +6,7 @@ import logging
 from pathlib import Path
 import shutil
 import tempfile
-from typing import Iterable, Literal
+from typing import ClassVar, Iterable, Literal
 import warnings
 import weakref
 
@@ -813,10 +813,10 @@ class ConfigSettingsView(SettingsView):
 class Task(abc.ABC):
     """Base logic for :class:`.Analysis` and :class:`.Tool`."""
 
-    _setting_metadata: dict[str, _SettingInfo] = {}
-    _unreadable_settings: tuple[str] = ()
+    _setting_metadata: ClassVar[dict[str, _SettingInfo]] = {}
+    _unreadable_settings: ClassVar[tuple[str]] = ()
 
-    _only_enabled_for: str = None
+    _only_enabled_for: ClassVar[str] = None
 
     def __init__(self, opsys=None) -> None:
         """Construct the task."""

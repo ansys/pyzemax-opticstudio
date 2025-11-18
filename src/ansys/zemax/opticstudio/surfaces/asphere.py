@@ -9,7 +9,16 @@ from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.asphere_coeff import AsphereCoeffParameter
 from ..parameter.base import _ParameterInfo
-from ..utilities._type_aliases import BooleanArrayTy
+from ..utilities._type_aliases import (
+    AnyArrayTy,
+    BooleanArrayTy,
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayTy,
+    RealFlexTy,
+    RealQuantityMaybeArrayTy,
+    RealQuantityTy,
+    RealValueOrQuantityTy,
+)
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
 
@@ -18,14 +27,14 @@ from .surface import Surface, SurfaceData
 class EvenAsphereData(SurfaceData):
     """Data associated with a Even Aspheric lens surface."""
 
-    a1: Quantity = Quantity(0.0, "mm**-1")
-    a2: Quantity = Quantity(0.0, "mm**-3")
-    a3: Quantity = Quantity(0.0, "mm**-5")
-    a4: Quantity = Quantity(0.0, "mm**-7")
-    a5: Quantity = Quantity(0.0, "mm**-9")
-    a6: Quantity = Quantity(0.0, "mm**-11")
-    a7: Quantity = Quantity(0.0, "mm**-13")
-    a8: Quantity = Quantity(0.0, "mm**-15")
+    a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    a8: RealQuantityTy = Quantity(0.0, "mm**-15")
 
     _surf_type = SurfaceType.EvenAspheric
 
@@ -43,23 +52,23 @@ class EvenAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: Quantity | float | str = 0.0,
-        clear_sdia: Quantity | float | str = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
         coating: str = "",
-        conic: Quantity | float = 0.0,
+        conic: RealValueOrQuantityTy = 0.0,
         material: str = "",
-        mech_sdia: Quantity | float | str = 0.0,
-        radius: Quantity | float | str = math.inf,
-        tce: Quantity | float = 0.0,
-        thickness: Quantity | float | str = 0.0,
-        a1: Quantity | float | str = 0.0,
-        a2: Quantity | float | str = 0.0,
-        a3: Quantity | float | str = 0.0,
-        a4: Quantity | float | str = 0.0,
-        a5: Quantity | float | str = 0.0,
-        a6: Quantity | float | str = 0.0,
-        a7: Quantity | float | str = 0.0,
-        a8: Quantity | float | str = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        a1: ConvertableToRealScalarQuantityTy = 0.0,
+        a2: ConvertableToRealScalarQuantityTy = 0.0,
+        a3: ConvertableToRealScalarQuantityTy = 0.0,
+        a4: ConvertableToRealScalarQuantityTy = 0.0,
+        a5: ConvertableToRealScalarQuantityTy = 0.0,
+        a6: ConvertableToRealScalarQuantityTy = 0.0,
+        a7: ConvertableToRealScalarQuantityTy = 0.0,
+        a8: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the even aspheric surface data."""
         super().__init__(
@@ -124,7 +133,7 @@ class EvenAsphere(Surface):
         return self._a1
 
     @a1.setter
-    def a1(self, value: float | Quantity | str):
+    def a1(self, value: ConvertableToRealScalarQuantityTy):
         self._a1.value = value
 
     @property
@@ -133,7 +142,7 @@ class EvenAsphere(Surface):
         return self._a2
 
     @a2.setter
-    def a2(self, value: float | Quantity | str):
+    def a2(self, value: ConvertableToRealScalarQuantityTy):
         self._a2.value = value
 
     @property
@@ -142,7 +151,7 @@ class EvenAsphere(Surface):
         return self._a3
 
     @a3.setter
-    def a3(self, value: float | Quantity | str):
+    def a3(self, value: ConvertableToRealScalarQuantityTy):
         self._a3.value = value
 
     @property
@@ -151,7 +160,7 @@ class EvenAsphere(Surface):
         return self._a4
 
     @a4.setter
-    def a4(self, value: float | Quantity | str):
+    def a4(self, value: ConvertableToRealScalarQuantityTy):
         self._a4.value = value
 
     @property
@@ -160,7 +169,7 @@ class EvenAsphere(Surface):
         return self._a5
 
     @a5.setter
-    def a5(self, value: float | Quantity | str):
+    def a5(self, value: ConvertableToRealScalarQuantityTy):
         self._a5.value = value
 
     @property
@@ -169,7 +178,7 @@ class EvenAsphere(Surface):
         return self._a6
 
     @a6.setter
-    def a6(self, value: float | Quantity | str):
+    def a6(self, value: ConvertableToRealScalarQuantityTy):
         self._a6.value = value
 
     @property
@@ -178,7 +187,7 @@ class EvenAsphere(Surface):
         return self._a7
 
     @a7.setter
-    def a7(self, value: float | Quantity | str):
+    def a7(self, value: ConvertableToRealScalarQuantityTy):
         self._a7.value = value
 
     @property
@@ -187,7 +196,7 @@ class EvenAsphere(Surface):
         return self._a8
 
     @a8.setter
-    def a8(self, value: float | Quantity | str):
+    def a8(self, value: ConvertableToRealScalarQuantityTy):
         self._a8.value = value
 
     @property
@@ -196,11 +205,11 @@ class EvenAsphere(Surface):
         return np.any(self.get_coeff_values() != 0)
 
     @property
-    def coeffs(self):
+    def coeffs(self) -> AnyArrayTy:
         """A :class:`numpy.ndarray` of references to each aspheric term."""
         return np.array([self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8])
 
-    def get_coeff_values(self):
+    def get_coeff_values(self) -> DoubleArrayTy:
         """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
         return np.array(
             [
@@ -216,7 +225,7 @@ class EvenAsphere(Surface):
             dtype=np.float64,
         )
 
-    def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
         """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
 
         See :meth:`.Surface.sag` for parameter and return object details.
@@ -243,14 +252,14 @@ class EvenAsphere(Surface):
 class OddAsphereData(SurfaceData):
     """Data associated with an Odd Aspheric lens surface."""
 
-    a1: Quantity = Quantity(0.0)
-    a2: Quantity = Quantity(0.0, "mm**-1")
-    a3: Quantity = Quantity(0.0, "mm**-2")
-    a4: Quantity = Quantity(0.0, "mm**-3")
-    a5: Quantity = Quantity(0.0, "mm**-4")
-    a6: Quantity = Quantity(0.0, "mm**-5")
-    a7: Quantity = Quantity(0.0, "mm**-6")
-    a8: Quantity = Quantity(0.0, "mm**-7")
+    a1: RealQuantityTy = Quantity(0.0)
+    a2: RealQuantityTy = Quantity(0.0, "mm**-1")
+    a3: RealQuantityTy = Quantity(0.0, "mm**-2")
+    a4: RealQuantityTy = Quantity(0.0, "mm**-3")
+    a5: RealQuantityTy = Quantity(0.0, "mm**-4")
+    a6: RealQuantityTy = Quantity(0.0, "mm**-5")
+    a7: RealQuantityTy = Quantity(0.0, "mm**-6")
+    a8: RealQuantityTy = Quantity(0.0, "mm**-7")
 
     _surf_type = SurfaceType.OddAsphere
 
@@ -268,23 +277,23 @@ class OddAsphereData(SurfaceData):
 
     def __init__(
         self,
-        chip_zone: Quantity | float | str = 0.0,
-        clear_sdia: Quantity | float | str = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
         coating: str = "",
-        conic: Quantity | float = 0.0,
+        conic: RealValueOrQuantityTy = 0.0,
         material: str = "",
-        mech_sdia: Quantity | float | str = 0.0,
-        radius: Quantity | float | str = math.inf,
-        tce: Quantity | float = 0.0,
-        thickness: Quantity | float | str = 0.0,
-        a1: Quantity | float | str = 0.0,
-        a2: Quantity | float | str = 0.0,
-        a3: Quantity | float | str = 0.0,
-        a4: Quantity | float | str = 0.0,
-        a5: Quantity | float | str = 0.0,
-        a6: Quantity | float | str = 0.0,
-        a7: Quantity | float | str = 0.0,
-        a8: Quantity | float | str = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        a1: ConvertableToRealScalarQuantityTy = 0.0,
+        a2: ConvertableToRealScalarQuantityTy = 0.0,
+        a3: ConvertableToRealScalarQuantityTy = 0.0,
+        a4: ConvertableToRealScalarQuantityTy = 0.0,
+        a5: ConvertableToRealScalarQuantityTy = 0.0,
+        a6: ConvertableToRealScalarQuantityTy = 0.0,
+        a7: ConvertableToRealScalarQuantityTy = 0.0,
+        a8: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the odd aspheric surface data."""
         super().__init__(
@@ -333,7 +342,7 @@ class OddAsphere(Surface):
         return self._a1
 
     @a1.setter
-    def a1(self, value: float | Quantity | str):
+    def a1(self, value: ConvertableToRealScalarQuantityTy):
         self._a1.value = value
 
     @property
@@ -342,7 +351,7 @@ class OddAsphere(Surface):
         return self._a2
 
     @a2.setter
-    def a2(self, value: float | Quantity | str):
+    def a2(self, value: ConvertableToRealScalarQuantityTy):
         self._a2.value = value
 
     @property
@@ -351,7 +360,7 @@ class OddAsphere(Surface):
         return self._a3
 
     @a3.setter
-    def a3(self, value: float | Quantity | str):
+    def a3(self, value: ConvertableToRealScalarQuantityTy):
         self._a3.value = value
 
     @property
@@ -360,7 +369,7 @@ class OddAsphere(Surface):
         return self._a4
 
     @a4.setter
-    def a4(self, value: float | Quantity | str):
+    def a4(self, value: ConvertableToRealScalarQuantityTy):
         self._a4.value = value
 
     @property
@@ -369,7 +378,7 @@ class OddAsphere(Surface):
         return self._a5
 
     @a5.setter
-    def a5(self, value: float | Quantity | str):
+    def a5(self, value: ConvertableToRealScalarQuantityTy):
         self._a5.value = value
 
     @property
@@ -378,7 +387,7 @@ class OddAsphere(Surface):
         return self._a6
 
     @a6.setter
-    def a6(self, value: float | Quantity | str):
+    def a6(self, value: ConvertableToRealScalarQuantityTy):
         self._a6.value = value
 
     @property
@@ -387,7 +396,7 @@ class OddAsphere(Surface):
         return self._a7
 
     @a7.setter
-    def a7(self, value: float | Quantity | str):
+    def a7(self, value: ConvertableToRealScalarQuantityTy):
         self._a7.value = value
 
     @property
@@ -396,7 +405,7 @@ class OddAsphere(Surface):
         return self._a8
 
     @a8.setter
-    def a8(self, value: float | Quantity | str):
+    def a8(self, value: ConvertableToRealScalarQuantityTy):
         self._a8.value = value
 
     @property
@@ -405,13 +414,13 @@ class OddAsphere(Surface):
         return np.any(self.get_coeff_values() != 0)
 
     @property
-    def coeffs(self):
+    def coeffs(self) -> AnyArrayTy:
         """A :class:`numpy.ndarray` of references to each aspheric term."""
         return np.array(
             [self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8],
         )
 
-    def get_coeff_values(self):
+    def get_coeff_values(self) -> DoubleArrayTy:
         """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
         return np.array(
             [
@@ -427,7 +436,7 @@ class OddAsphere(Surface):
             dtype=np.float64,
         )
 
-    def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
         """Sag of the odd asphere surface, as measured from the vertex along the local z-axis.
 
         See :meth:`.Surface.sag` for parameter and return object details.

@@ -1,6 +1,6 @@
 """Radius of curvature, and related, parameter classes."""
 
-from .. import Quantity
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
 from .base import DimensionlessFloatParameter, LensQuantityParameter, NumericParameter
@@ -24,12 +24,12 @@ class CurvatureParameter(NumericParameter):
     _name = "Curvature"
 
     @property
-    def value(self) -> Quantity:
+    def value(self) -> RealQuantityTy:
         """Get and set the :class:`pint.Quantity` representing the value."""
         return curv_from_radius(float(self.TheCell.DoubleValue), opsys=get_owning_opsys(self))
 
     @value.setter
-    def value(self, value: float | Quantity | str):
+    def value(self, value: ConvertableToRealScalarQuantityTy):
         self.TheCell.DoubleValue = radius_from_curv(value, opsys=get_owning_opsys(self)).m
 
 

@@ -7,6 +7,7 @@ import numbers
 from ... import Quantity
 from ...parameter.base import _ParameterInfo
 from ...parameter.sources import NumRaysParameter, PowerParameter, WavenumberParameter
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ...utilities.units import to_quantity
 from ..nscobj import NscObject, NscObjectData
 
@@ -17,7 +18,7 @@ class SourceObjectData(NscObjectData, abc.ABC):
 
     num_analysis_rays: int = 0
     num_layout_rays: int = 0
-    power: Quantity = Quantity(0.0, "W")
+    power: RealQuantityTy = Quantity(0.0, "W")
     wave_number: int = 0
 
     _value_formatter = {
@@ -27,15 +28,15 @@ class SourceObjectData(NscObjectData, abc.ABC):
 
     def __init__(
         self,
-        x: Quantity | float | str = 0.0,
-        y: Quantity | float | str = 0.0,
-        z: Quantity | float | str = 0.0,
-        tx: Quantity | float | str = 0.0,
-        ty: Quantity | float | str = 0.0,
-        tz: Quantity | float | str = 0.0,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
-        power: Quantity | float | str = 1.0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
         wave_number: int = 0,
     ):
         """Construct the source data."""
@@ -104,7 +105,7 @@ class SourceObject(NscObject, abc.ABC):
         return self._power
 
     @power.setter
-    def power(self, value: Quantity | float | str):
+    def power(self, value: ConvertableToRealScalarQuantityTy):
         self._power.value = value
 
     @property

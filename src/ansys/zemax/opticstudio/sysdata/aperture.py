@@ -2,8 +2,8 @@
 
 import weakref
 
-from .. import Quantity
 from ..enums.apertures import ApodizationType, SystemApertureType
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
@@ -77,14 +77,14 @@ class SystemAperture:
         return self.__owner()
 
     @property
-    def sdia_margin(self) -> Quantity:
+    def sdia_margin(self) -> RealQuantityTy:
         """Get and set the semi-diameter margin value."""
         return lens_quantity(
             float(self.TheAperture.SemiDiameterMargin), opsys=get_owning_opsys(self)
         )
 
     @sdia_margin.setter
-    def sdia_margin(self, value: float | Quantity | str):
+    def sdia_margin(self, value: ConvertableToRealScalarQuantityTy):
         self.TheAperture.SemiDiameterMargin = float(
             lens_quantity(value, opsys=get_owning_opsys(self)).m
         )
@@ -99,12 +99,12 @@ class SystemAperture:
         self.TheAperture.SemiDiameterMarginPct = float(value)
 
     @property
-    def value(self) -> Quantity:
+    def value(self) -> RealQuantityTy:
         """Get and set the system aperture value."""
         return lens_quantity(float(self.TheAperture.ApertureValue), opsys=get_owning_opsys(self))
 
     @value.setter
-    def value(self, value: float | Quantity | str):
+    def value(self, value: ConvertableToRealScalarQuantityTy):
         self.TheAperture.ApertureValue = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
 
     @property

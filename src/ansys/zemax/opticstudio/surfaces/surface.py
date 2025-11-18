@@ -21,9 +21,12 @@ from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
 from ..utilities._type_aliases import (
     BooleanArrayTy,
+    ConvertableToRealScalarQuantityTy,
     DoubleArrayQuantityTy,
     RealFlexTy,
     RealQuantityMaybeArrayTy,
+    RealQuantityTy,
+    RealValueOrQuantityTy,
 )
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import classproperty
@@ -38,16 +41,16 @@ logger = logging.getLogger(__name__)
 class SurfaceData(ComponentData, abc.ABC):
     """Data common to all sequential surfaces."""
 
-    radius: Quantity = Quantity(math.inf, "mm")
-    curv: Quantity = Quantity(0.0, "1/mm")
-    conic: Quantity = Quantity(0.0)
-    thickness: Quantity = Quantity(0.0, "mm")
+    radius: RealQuantityTy = Quantity(math.inf, "mm")
+    curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    conic: RealQuantityTy = Quantity(0.0)
+    thickness: RealQuantityTy = Quantity(0.0, "mm")
     material: str = ""
     coating: str = ""
-    clear_sdia: Quantity = Quantity(0.0, "mm")
-    mech_sdia: Quantity = Quantity(0.0, "mm")
-    chip_zone: Quantity = Quantity(0.0, "mm")
-    tce: Quantity = Quantity(0.0)
+    clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    chip_zone: RealQuantityTy = Quantity(0.0, "mm")
+    tce: RealQuantityTy = Quantity(0.0)
 
     _surf_type = SurfaceType.Standard
 
@@ -66,16 +69,16 @@ class SurfaceData(ComponentData, abc.ABC):
 
     def __init__(
         self,
-        radius: Quantity | float | str = math.inf,
-        curv: Quantity | float | str = 0.0,
-        conic: Quantity | float = 0.0,
-        thickness: Quantity | float | str = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        curv: ConvertableToRealScalarQuantityTy = 0.0,
+        conic: RealValueOrQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
         material: str = "",
         coating: str = "",
-        clear_sdia: Quantity | float | str = 0.0,
-        mech_sdia: Quantity | float | str = 0.0,
-        chip_zone: Quantity | float | str = 0.0,
-        tce: Quantity | float = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        tce: RealValueOrQuantityTy = 0.0,
     ):
         """Construct the surface data."""
         curv = to_quantity(curv, 1 / get_lens_units())
@@ -155,7 +158,7 @@ class Surface(Component, abc.ABC):
         return self._chip_zone
 
     @chip_zone.setter
-    def chip_zone(self, value: float | Quantity | str):
+    def chip_zone(self, value: ConvertableToRealScalarQuantityTy):
         self._chip_zone.value = value
 
     @property
@@ -164,7 +167,7 @@ class Surface(Component, abc.ABC):
         return self._clear_sdia
 
     @clear_sdia.setter
-    def clear_sdia(self, value: float | Quantity | str):
+    def clear_sdia(self, value: ConvertableToRealScalarQuantityTy):
         self._clear_sdia.value = value
 
     @property
@@ -182,7 +185,7 @@ class Surface(Component, abc.ABC):
         return self._conic
 
     @conic.setter
-    def conic(self, value: float | Quantity):
+    def conic(self, value: RealValueOrQuantityTy):
         self._conic.value = value
 
     @property
@@ -204,7 +207,7 @@ class Surface(Component, abc.ABC):
         return self._curv
 
     @curv.setter
-    def curv(self, value: float | Quantity | str):
+    def curv(self, value: ConvertableToRealScalarQuantityTy):
         self._curv.value = value
 
     @property
@@ -213,47 +216,47 @@ class Surface(Component, abc.ABC):
         return SurfaceType(int(self.TheLDERow.Type))
 
     @property
-    def has_coating(self):
+    def has_coating(self) -> bool:
         """Whether a coating has been applied to the surface."""
         return bool(self.coating)
 
     @property
-    def has_finite_extent(self):
+    def has_finite_extent(self) -> bool:
         """Whether the surface has a finite transverse size."""
         return not math.isinf(self.clear_sdia) and not math.isinf(self.mech_sdia)
 
     @property
-    def has_material(self):
+    def has_material(self) -> bool:
         """Whether a material has been applied to the surface."""
         return bool(self.material)
 
     @property
-    def is_flat(self):
+    def is_flat(self) -> bool:
         """Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`)."""
         return not self.radius.is_enabled or math.isinf(self.radius)
 
     @property
-    def is_ignored(self):
+    def is_ignored(self) -> bool:
         """Whether the surface is currently being ignored."""
         return bool(self.TheLDERow.TypeData.IgnoreSurface)
 
     @property
-    def is_image(self):
+    def is_image(self) -> bool:
         """Whether this is the image surface."""
         return bool(self.TheLDERow.IsImage)
 
     @property
-    def is_inf_thick(self):
+    def is_inf_thick(self) -> bool:
         """Whether the surface is infinitely thick."""
         return math.isinf(self.thickness)
 
     @property
-    def is_object(self):
+    def is_object(self) -> bool:
         """Whether this is the object surface."""
         return bool(self.TheLDERow.IsObject)
 
     @property
-    def is_stop(self):
+    def is_stop(self) -> bool:
         """Whether this is the stop surface."""
         return bool(self.TheLDERow.IsStop)
 
@@ -272,7 +275,7 @@ class Surface(Component, abc.ABC):
         return self._mech_sdia
 
     @mech_sdia.setter
-    def mech_sdia(self, value: float | Quantity | str):
+    def mech_sdia(self, value: ConvertableToRealScalarQuantityTy):
         self._mech_sdia.value = value
 
     @property
@@ -281,7 +284,7 @@ class Surface(Component, abc.ABC):
         return self._radius
 
     @radius.setter
-    def radius(self, value: float | Quantity | str):
+    def radius(self, value: ConvertableToRealScalarQuantityTy):
         self._radius.value = value
 
     @property
@@ -295,7 +298,7 @@ class Surface(Component, abc.ABC):
         return self._tce
 
     @tce.setter
-    def tce(self, value: float):
+    def tce(self, value: RealValueOrQuantityTy):
         self._tce.value = value
 
     @property
@@ -304,7 +307,7 @@ class Surface(Component, abc.ABC):
         return self._thickness
 
     @thickness.setter
-    def thickness(self, value: float | Quantity | str):
+    def thickness(self, value: ConvertableToRealScalarQuantityTy):
         self._thickness.value = value
 
     @property

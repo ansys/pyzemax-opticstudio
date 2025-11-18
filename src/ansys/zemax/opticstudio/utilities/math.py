@@ -3,11 +3,11 @@
 import math
 from typing import Literal
 
-from .. import Quantity
+from ._type_aliases import RealFlexTy, RealQuantityMaybeArrayTy
 from .units import get_lens_units, lens_quantity, to_quantity
 
 
-def curv_from_radius(radius: Quantity | float | str, opsys=None) -> Quantity:
+def curv_from_radius(radius: RealFlexTy | str, opsys=None) -> RealQuantityMaybeArrayTy:
     """Compute the curvature from a radius value.
 
     This will return an infinite-valued quantity if `radius` is zero.
@@ -30,7 +30,7 @@ def curv_from_radius(radius: Quantity | float | str, opsys=None) -> Quantity:
     return 1.0 / radius if radius != 0.0 else to_quantity(math.inf, 1 / get_lens_units(opsys))
 
 
-def radius_from_curv(curv: Quantity, opsys=None) -> Quantity:
+def radius_from_curv(curv: RealFlexTy | str, opsys=None) -> RealQuantityMaybeArrayTy:
     """Compute the radius from a curvature value.
 
     This will return an infinite-valued quantity if `curv` is zero.

@@ -6,7 +6,7 @@ from .. import Quantity
 from ..enums import NscObjectType
 from ..parameter.base import _ParameterInfo
 from ..parameter.sdia import ClearSDIAParameter, MechSDIAParameter
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import lens_quantity
 from .nscobj import NscObject, NscObjectData
 
@@ -15,10 +15,10 @@ from .nscobj import NscObject, NscObjectData
 class StopEllipticalObjectData(NscObjectData):
     """Data for an elliptical stop object."""
 
-    clear_sdia_x: Quantity = Quantity(0.0, "mm")
-    clear_sdia_y: Quantity = Quantity(0.0, "mm")
-    mech_sdia_x: Quantity = Quantity(1.0, "mm")
-    mech_sdia_y: Quantity = Quantity(1.0, "mm")
+    clear_sdia_x: RealQuantityTy = Quantity(0.0, "mm")
+    clear_sdia_y: RealQuantityTy = Quantity(0.0, "mm")
+    mech_sdia_x: RealQuantityTy = Quantity(1.0, "mm")
+    mech_sdia_y: RealQuantityTy = Quantity(1.0, "mm")
 
     _obj_type = NscObjectType.StopElliptical
 

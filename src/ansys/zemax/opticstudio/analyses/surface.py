@@ -3,7 +3,6 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
-from .. import Quantity, ureg
 from .._setting_info import _SURF_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.surface import (
@@ -30,6 +29,7 @@ from ..results.outputs.analyses.surface import (
 )
 from ..surfaces import Surface
 from ..task import ConfigSettingsView, Task
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
 from .analysis import Analysis
@@ -248,12 +248,12 @@ def _convert_phase_slope_type(value, *_):
 
 
 def _validate_angle(value, *_):
-    value = to_quantity(value, ureg("deg")).m
+    value = to_quantity(value, "deg").m
     return value
 
 
 def _convert_angle(value, *_):
-    return to_quantity(value, ureg("deg"))
+    return to_quantity(value, "deg")
 
 
 class BaseSurfaceAnalysis(Analysis):
@@ -315,13 +315,13 @@ class BaseSurfaceCrossAnalysis(Analysis):
         self.settings_view.sampling = value
 
     @property
-    def angle(self) -> Quantity:
+    def angle(self) -> RealQuantityTy:
         """Orientation angle in degrees relative to the local x axis for the cross section."""
         return self.settings_view.angle
 
     @angle.setter
-    def angle(self, value: Quantity | float):
-        self.settings_view.angle = to_quantity(value, ureg("deg"))
+    def angle(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.angle = value
 
 
 class BaseSurfaceSagAnalysis(Analysis):
@@ -762,7 +762,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
         show_progress: bool = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -785,7 +785,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.sampling` is used.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.angle` is used.
@@ -887,7 +887,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -913,7 +913,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.
@@ -988,7 +988,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -1014,7 +1014,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.
@@ -1467,7 +1467,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         data: _TY_DATA = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -1496,7 +1496,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.data` is used.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.angle` is used.
@@ -1604,7 +1604,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         data: _TY_DATA = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -1636,7 +1636,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.
@@ -1713,7 +1713,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         data: _TY_DATA = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -1745,7 +1745,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.
@@ -2202,7 +2202,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         data: _TY_DATA = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -2234,7 +2234,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.data`
             is used.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.angle`
@@ -2343,7 +2343,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         data: _TY_DATA = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -2375,7 +2375,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.
@@ -2452,7 +2452,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
         data: _TY_DATA = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
         consider_off_axis_aperture: bool = None,
@@ -2484,7 +2484,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.
@@ -2808,7 +2808,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         show_progress: bool = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -2831,7 +2831,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.sampling` is used.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.angle` is used.
@@ -2909,7 +2909,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -2984,7 +2984,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
         remove_tilt_y: bool = None,
@@ -3358,7 +3358,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         show_progress: bool = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         data: _TY_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -3383,7 +3383,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
             Default: None, such that the current value as given by
             :attr:`.SurfacePhaseSlopeCrossAnalysis.sampling` is used.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None
@@ -3469,7 +3469,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         data: _TY_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -3496,7 +3496,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.
@@ -3551,7 +3551,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         lock: bool | str | Iterable[str] = False,
         surf: Surface | int | str = None,
         sampling: _TY_CROSS_SAMPLING = None,
-        angle: Quantity | float = None,
+        angle: ConvertableToRealScalarQuantityTy = None,
         data: _TY_DATA = None,
         remove_piston: bool = None,
         remove_tilt_x: bool = None,
@@ -3578,7 +3578,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
 
             Default: None, meaning this setting will not updated.
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: None, meaning this setting will not updated.

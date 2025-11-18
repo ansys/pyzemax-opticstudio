@@ -13,18 +13,19 @@ from packaging.version import Version
 
 from .. import Quantity, Unit, __version__
 from ..versioning import AZOSVersion
+from ._type_aliases import AnyArrayTy, StructArrayTy
 
 logger = logging.getLogger(__name__)
 
 
-def array_to_dict(arr: np.ndarray):
+def array_to_dict(arr: AnyArrayTy):
     """Construct a JSON-serializable dict from a :mod:`numpy` array."""
     if arr.dtype.names is None:
         return non_struct_array_to_dict(arr)
     return struct_array_to_dict(arr)
 
 
-def non_struct_array_to_dict(arr: np.ndarray):
+def non_struct_array_to_dict(arr: AnyArrayTy):
     """Construct a JSON-serializable dict from a non-structured :mod:`numpy` array."""
     if arr.dtype.names is not None:
         raise ValueError("arr is a structured array, use struct_array_to_dict instead")
@@ -36,7 +37,7 @@ def non_struct_array_to_dict(arr: np.ndarray):
     }
 
 
-def struct_array_to_dict(arr: np.ndarray[np.void]):
+def struct_array_to_dict(arr: StructArrayTy):
     """Construct a JSON-serializable dict from a structured :mod:`numpy` array."""
     names: tuple[str] = arr.dtype.names
     if names is None:

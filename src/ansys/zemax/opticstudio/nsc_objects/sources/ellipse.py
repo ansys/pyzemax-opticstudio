@@ -13,6 +13,7 @@ from ...parameter.sources import (
     GaussDistributionParameter,
     SourceDistanceParameter,
 )
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ...utilities.units import lens_quantity
 from .base import SourceObject, SourceObjectData
 
@@ -21,16 +22,16 @@ from .base import SourceObject, SourceObjectData
 class SourceEllipseObjectData(SourceObjectData):
     """Data associated with a non-sequential source ellipse object."""
 
-    x_half_width: Quantity = Quantity(0.0, "mm")
-    y_half_width: Quantity = Quantity(0.0, "mm")
-    distance: Quantity = Quantity(0.0, "mm")
+    x_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    y_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    distance: RealQuantityTy = Quantity(0.0, "mm")
     cosine_exp: float = 0.0
     gauss_x: float = 0.0
     gauss_y: float = 0.0
-    source_x: Quantity = Quantity(0.0, "mm")
-    source_y: Quantity = Quantity(0.0, "mm")
-    min_x_half_width: Quantity = Quantity(0.0, "mm")
-    min_y_half_width: Quantity = Quantity(0.0, "mm")
+    source_x: RealQuantityTy = Quantity(0.0, "mm")
+    source_y: RealQuantityTy = Quantity(0.0, "mm")
+    min_x_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    min_y_half_width: RealQuantityTy = Quantity(0.0, "mm")
 
     _obj_type = NscObjectType.SourceEllipse
 
@@ -42,26 +43,26 @@ class SourceEllipseObjectData(SourceObjectData):
 
     def __init__(
         self,
-        x: Quantity | float | str = 0.0,
-        y: Quantity | float | str = 0.0,
-        z: Quantity | float | str = 0.0,
-        tx: Quantity | float | str = 0.0,
-        ty: Quantity | float | str = 0.0,
-        tz: Quantity | float | str = 0.0,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
         num_analysis_rays: int = 0,
         num_layout_rays: int = 0,
-        power: Quantity | float | str = 1.0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
         wave_number: int = 0,
-        x_half_width: Quantity | float | str = 0.0,
-        y_half_width: Quantity | float | str = 0.0,
-        distance: Quantity | float | str = 0.0,
+        x_half_width: ConvertableToRealScalarQuantityTy = 0.0,
+        y_half_width: ConvertableToRealScalarQuantityTy = 0.0,
+        distance: ConvertableToRealScalarQuantityTy = 0.0,
         cosine_exp: float = 0.0,
         gauss_x: float = 0.0,
         gauss_y: float = 0.0,
-        source_x: Quantity | float | str = 0.0,
-        source_y: Quantity | float | str = 0.0,
-        min_x_half_width: Quantity | float | str = 0.0,
-        min_y_half_width: Quantity | float | str = 0.0,
+        source_x: ConvertableToRealScalarQuantityTy = 0.0,
+        source_y: ConvertableToRealScalarQuantityTy = 0.0,
+        min_x_half_width: ConvertableToRealScalarQuantityTy = 0.0,
+        min_y_half_width: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the source ellipse data."""
         super().__init__(
@@ -132,7 +133,7 @@ class SourceEllipseObject(SourceObject, abc.ABC):
         return self._source_distance
 
     @distance.setter
-    def distance(self, value: Quantity | float | str):
+    def distance(self, value: ConvertableToRealScalarQuantityTy):
         self._source_distance.value = value
 
     @property
@@ -159,7 +160,7 @@ class SourceEllipseObject(SourceObject, abc.ABC):
         return self._source_x
 
     @source_x.setter
-    def source_x(self, value: Quantity | float | str):
+    def source_x(self, value: ConvertableToRealScalarQuantityTy):
         self._source_x.value = value
 
     @property
@@ -168,7 +169,7 @@ class SourceEllipseObject(SourceObject, abc.ABC):
         return self._source_y
 
     @source_y.setter
-    def source_y(self, value: Quantity | float | str):
+    def source_y(self, value: ConvertableToRealScalarQuantityTy):
         self._source_y.value = value
 
     @property
@@ -177,7 +178,7 @@ class SourceEllipseObject(SourceObject, abc.ABC):
         return self._x_half_width
 
     @x_half_width.setter
-    def x_half_width(self, value: Quantity | float | str):
+    def x_half_width(self, value: ConvertableToRealScalarQuantityTy):
         self._x_half_width.value = value
 
     @property
@@ -186,7 +187,7 @@ class SourceEllipseObject(SourceObject, abc.ABC):
         return self._y_half_width
 
     @y_half_width.setter
-    def y_half_width(self, value: Quantity | float | str):
+    def y_half_width(self, value: ConvertableToRealScalarQuantityTy):
         self._y_half_width.value = value
 
     @property
@@ -195,7 +196,7 @@ class SourceEllipseObject(SourceObject, abc.ABC):
         return self._min_x_half_width
 
     @min_x_half_width.setter
-    def min_x_half_width(self, value: Quantity | float | str):
+    def min_x_half_width(self, value: ConvertableToRealScalarQuantityTy):
         self._min_x_half_width.value = value
 
     @property
@@ -204,5 +205,5 @@ class SourceEllipseObject(SourceObject, abc.ABC):
         return self._min_y_half_width
 
     @min_y_half_width.setter
-    def min_y_half_width(self, value: Quantity | float | str):
+    def min_y_half_width(self, value: ConvertableToRealScalarQuantityTy):
         self._min_y_half_width.value = value

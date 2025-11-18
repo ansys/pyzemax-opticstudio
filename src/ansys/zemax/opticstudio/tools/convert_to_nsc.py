@@ -22,7 +22,7 @@ from ..results.outputs.tools.convert_to_nsc import (
 )
 from ..surfaces import Surface
 from ..task import SettingsView, Task
-from ..utilities._type_aliases import RealQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.net import get_zosapi_symbol
 from ..utilities.reqs import requires_zos_license
@@ -255,7 +255,7 @@ class ConvertToNSCTool(Tool):
         return self.settings_view.stop_mech_hwidth
 
     @stop_mech_hwidth.setter
-    def stop_mech_hwidth(self, value: RealQuantityTy | str | Literal["auto", "none"]):
+    def stop_mech_hwidth(self, value: ConvertableToRealScalarQuantityTy | Literal["auto", "none"]):
         self.settings_view.stop_mech_hwidth = value
 
     @property
@@ -288,7 +288,7 @@ class ConvertToNSCTool(Tool):
         convert_system: bool = None,
         create_sources_detectors: bool = None,
         to_global_coords: bool = None,
-        stop_mech_hwidth: RealQuantityTy | str | Literal["auto"] = None,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = None,
         overfill_factor: float = None,
         high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = None,
     ) -> ConvertToNscOutput:
@@ -441,7 +441,7 @@ class ConvertToNSCTool(Tool):
         convert_system: bool = None,
         create_sources_detectors: bool = None,
         to_global_coords: bool = None,
-        stop_mech_hwidth: RealQuantityTy | str | Literal["auto"] = None,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = None,
         overfill_factor: float = None,
         high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = None,
     ) -> SettingsView:
@@ -527,7 +527,7 @@ class ConvertToNSCTool(Tool):
         convert_system: bool = None,
         create_sources_detectors: bool = None,
         to_global_coords: bool = None,
-        stop_mech_hwidth: RealQuantityTy | str | Literal["auto"] = None,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = None,
         overfill_factor: float = None,
         high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = None,
     ):

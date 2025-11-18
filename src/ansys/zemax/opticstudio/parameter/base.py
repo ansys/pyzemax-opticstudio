@@ -1,20 +1,27 @@
 """Base parameter types."""
 
 import abc
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import reduce, wraps
 import logging
 import math
-from typing import Any, Type
+from typing import Any, ClassVar, Type
 import warnings
 import weakref
 
-from .. import Quantity
+from .. import Quantity, Unit
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    QuantityTy,
+    RealQuantityTy,
+    RealValueOrQuantityTy,
+)
 from ..utilities.misc import PrintableBase
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
-from ..utilities.units import lens_quantity
+from ..utilities.units import get_lens_units, to_quantity
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +80,7 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
 class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
 
-    _name: str = "Null"
+    _name: ClassVar[str] = "Null"
 
     def __init__(self, owner, cell: str, cell_func_args: tuple = None, enabled: bool = True):
         """Construct from the underlying editor cell object."""
@@ -140,13 +147,13 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
     @property
     @abc.abstractmethod
-    def value(self) -> Quantity | str:
+    def value(self) -> QuantityTy | str:
         """Get and set the value of the parameter."""
         pass
 
     @value.setter
     @abc.abstractmethod
-    def value(self, value: Quantity | str):
+    def value(self, value: QuantityTy | str):
         pass
 
     @property
@@ -165,7 +172,7 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         self.__TheCell = TheCellHandle
 
     @contextmanager
-    def temp_value(self, value: Quantity | str | float = None, fractional: bool = False):
+    def temp_value(self, value: ConvertableToRealScalarQuantityTy = None, fractional: bool = False):
         """Use temporary values for the parameter in a context-managed scope.
 
         Any changes to the parameter inside the context block will be reversed (to its initial
@@ -297,12 +304,12 @@ class DimensionlessFloatParameter(NumericParameter):
     """Specialization of :class:`.NumericParameter` for a dimensionless floating-point parameter."""
 
     @property
-    def value(self) -> Quantity:
+    def value(self) -> RealQuantityTy:
         """Get and set the :class:`pint.Quantity` representing the value."""
         return Quantity(float(self.TheCell.DoubleValue))
 
     @value.setter
-    def value(self, value: float | Quantity):
+    def value(self, value: RealValueOrQuantityTy):
         if isinstance(value, Quantity):
             if not value.dimensionless:
                 raise ValueError()
@@ -312,17 +319,37 @@ class DimensionlessFloatParameter(NumericParameter):
         self.TheCell.DoubleValue = float(value)
 
 
-class LensQuantityParameter(NumericParameter):
-    """Specialization of :class:`.NumericParameter` for a parameter with lens units."""
+class QuantityParameter(NumericParameter):
+    """Specialization of :class:`.NumericParameter` for a parameter with physical units."""
+
+    def __init__(self, units: Unit | str | Callable[[], Unit], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__units = units
+
+    def __get_units(self) -> Unit:
+        if callable(self.__units):
+            return self.__units()
+        if isinstance(self.__units, str):
+            return Unit(self.__units)
+        return self.__units
 
     @property
-    def value(self) -> Quantity:
+    def value(self) -> RealQuantityTy:
         """Get and set the :class:`pint.Quantity` representing the value."""
-        return lens_quantity(float(self.TheCell.DoubleValue), opsys=get_owning_opsys(self))
+        return to_quantity(float(self.TheCell.DoubleValue), self.__get_units())
 
     @value.setter
-    def value(self, value: float | Quantity | str):
-        self.TheCell.DoubleValue = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
+    def value(self, value: ConvertableToRealScalarQuantityTy):
+        self.TheCell.DoubleValue = float(to_quantity(value, self.__get_units()).m)
+
+
+class LensQuantityParameter(QuantityParameter):
+    """Specialization of :class:`.NumericParameter` for a parameter with lens units."""
+
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(lambda: get_lens_units(get_owning_opsys(self)), *args, **kwargs)
 
 
 @dataclass(init=False, frozen=True)

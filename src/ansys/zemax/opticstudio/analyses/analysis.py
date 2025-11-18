@@ -74,7 +74,7 @@ class Analysis(Task):
         )
 
     @property
-    def analysis_type(self):
+    def analysis_type(self) -> AnalysisType:
         """The analysis type."""
         return self.__analysis_type
 

@@ -4,7 +4,7 @@ from typing import Literal
 
 from ...opsys import SeqSystem
 from ...surfaces import Surface
-from ...utilities._type_aliases import RealQuantityTy
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
 from ..seq_quick_focus import _TY_CRITERION_TYPE, SeqQuickFocusOutput, SeqQuickFocusTool
 from .base import SystemTools, Tools
@@ -46,7 +46,7 @@ class SeqTools(Tools):
         convert_system: bool = True,
         create_sources_detectors: bool = True,
         to_global_coords: bool = False,
-        stop_mech_hwidth: RealQuantityTy | str | Literal["auto", "none"] = "auto",
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = "auto",
         overfill_factor: float = 1.0,
         high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = "65x65",
     ) -> ConvertToNscOutput:
@@ -239,7 +239,7 @@ class SeqSystemTools(SystemTools):
         convert_system: bool = True,
         create_sources_detectors: bool = True,
         to_global_coords: bool = False,
-        stop_mech_hwidth: RealQuantityTy | str | Literal["auto", "none"] = "auto",
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = "auto",
         overfill_factor: float = 1.0,
         high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = "65x65",
     ) -> ConvertToNscOutput:

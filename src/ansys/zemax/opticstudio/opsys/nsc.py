@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 import logging
-from typing import Iterator
+from typing import Iterator, Literal
 
 from ..enums import NscObjectType
 from ..nsc_objects import NscObject, NscObjectData
@@ -75,7 +75,7 @@ class NscSystem(OpticalSystem):
         return NscSystemAnalyses(self)
 
     @property
-    def is_seq(self):
+    def is_seq(self) -> Literal[False]:
         """Whether the system is in sequential mode."""
         return False
 

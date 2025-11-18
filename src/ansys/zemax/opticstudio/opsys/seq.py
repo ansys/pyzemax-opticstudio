@@ -10,7 +10,6 @@ from rich import box as _rich_Box
 from rich.table import Table as _rich_Table
 from rich.text import Text as _rich_Text
 
-from .. import Quantity
 from ..enums import SurfaceType
 from ..enums.apertures import SystemApertureType
 from ..enums.fields import FieldType
@@ -18,6 +17,7 @@ from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.data import BaseFrozenData
 from ..utilities.net import raise_if_disconnected
 from ..utilities.units import lens_quantity, to_quantity
@@ -30,10 +30,10 @@ logger = logging.getLogger(__name__)
 class SeqFirstOrderData(BaseFrozenData):
     """First order data describing a sequential lens system."""
 
-    efl: Quantity
+    efl: RealQuantityTy
     parax_wfnum: float
     real_wfnum: float
-    parax_im_height: Quantity
+    parax_im_height: RealQuantityTy
     parax_magnif: float
 
     _name_formatter = {
@@ -136,7 +136,7 @@ class SeqSystem(OpticalSystem):
         return SeqSystemAnalyses(self)
 
     @property
-    def is_seq(self):
+    def is_seq(self) -> Literal[True]:
         """Whether the system is in sequential mode."""
         return True
 
@@ -154,7 +154,7 @@ class SeqSystem(OpticalSystem):
         self.system_data.aperture.aper_type = value
 
     @property
-    def aperture_value(self) -> float:
+    def aperture_value(self) -> RealQuantityTy:
         """Get and set the system aperture value for this system.
 
         This is a short-hand for :attr:`.SystemAperture.value`, which is
@@ -163,7 +163,7 @@ class SeqSystem(OpticalSystem):
         return self.system_data.aperture.value
 
     @aperture_value.setter
-    def aperture_value(self, value: float):
+    def aperture_value(self, value: ConvertableToRealScalarQuantityTy):
         self.system_data.aperture.value = value
 
     @property
@@ -523,7 +523,7 @@ class SeqSystem(OpticalSystem):
         """Create a deep-copy of the sequential system."""
         return super().make_copy(name=name)
 
-    def make_focal(self, focal_length: float | Quantity | str):
+    def make_focal(self, focal_length: ConvertableToRealScalarQuantityTy):
         """Scale the lens system to the desired focal length.
 
         Parameters
@@ -538,7 +538,7 @@ class SeqSystem(OpticalSystem):
         """
         from .. import _SESSION
 
-        focal_length = lens_quantity(focal_length, opsys=self).m
+        focal_length = float(lens_quantity(focal_length, opsys=self).m)
         status = self.LDE.RunTool_MakeFocal(focal_length)
         if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
             raise RuntimeError(
@@ -606,14 +606,14 @@ class SeqSystem(OpticalSystem):
         last: Surface | int,
         order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt",
         global_coords: bool = False,
-        dec_x: Quantity | float | str = 0,
-        dec_y: Quantity | float | str = 0,
-        tilt_x: Quantity | float | str = 0,
-        tilt_y: Quantity | float | str = 0,
-        tilt_z: Quantity | float | str = 0,
-        pivot_x: Quantity | float | str = 0,
-        pivot_y: Quantity | float | str = 0,
-        pivot_z: Quantity | float | str = 0,
+        dec_x: ConvertableToRealScalarQuantityTy = 0,
+        dec_y: ConvertableToRealScalarQuantityTy = 0,
+        tilt_x: ConvertableToRealScalarQuantityTy = 0,
+        tilt_y: ConvertableToRealScalarQuantityTy = 0,
+        tilt_z: ConvertableToRealScalarQuantityTy = 0,
+        pivot_x: ConvertableToRealScalarQuantityTy = 0,
+        pivot_y: ConvertableToRealScalarQuantityTy = 0,
+        pivot_z: ConvertableToRealScalarQuantityTy = 0,
     ):
         """Apply coordinate transformations to a range of surfaces via the Tilt/Decenter Element tool.
 

@@ -45,7 +45,7 @@ class BaseFanAnalysis(Analysis):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Wavelength | int | str):
+    def field(self, value: Field | int | str):
         self.settings_view.field = value
 
     @property
@@ -140,7 +140,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
 
             Default: None, such that the current value as given by :attr:`.OpticalPathFanAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -233,7 +233,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -304,7 +304,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -373,7 +373,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
 
             Default: None, such that the current value as given by :attr:`.PupilAberrationFanAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -457,7 +457,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -519,7 +519,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -656,7 +656,7 @@ class RayFanAnalysis(BaseFanAnalysis):
 
             Default: None, such that the current value as given by :attr:`.RayFanAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -771,7 +771,7 @@ class RayFanAnalysis(BaseFanAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -856,7 +856,7 @@ class RayFanAnalysis(BaseFanAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.

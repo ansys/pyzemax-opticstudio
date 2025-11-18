@@ -3,7 +3,6 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
-from .. import Quantity
 from .._setting_info import (
     _FIELD_SETTING_INFO,
     _SURF_SETTING_INFO,
@@ -23,6 +22,7 @@ from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
 from .analysis import Analysis
@@ -82,7 +82,7 @@ class BaseMtfAnalysis(Analysis):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Wavelength | int | str):
+    def field(self, value: Field | int | str):
         self.settings_view.field = value
 
     @property
@@ -104,12 +104,12 @@ class BaseMtfAnalysis(Analysis):
         self.settings_view.use_pol = value
 
     @property
-    def max_freq(self) -> Quantity:
+    def max_freq(self) -> RealQuantityTy:
         """The maximum frequency."""
         return self.settings_view.max_freq
 
     @max_freq.setter
-    def max_freq(self, value: Quantity | float):
+    def max_freq(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.max_freq = value
 
 
@@ -215,7 +215,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
         sampling: _TY_SAMPLING = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ) -> FftMtfOutput:
         """Execute the FFT-MTF analysis with the specified settings.
 
@@ -235,7 +235,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -263,7 +263,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.use_pol` is used.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -332,7 +332,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
         sampling: _TY_SAMPLING = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the FFT-MTF analysis settings.
 
@@ -355,7 +355,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -383,7 +383,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -420,7 +420,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
         sampling: _TY_SAMPLING = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -443,7 +443,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -471,7 +471,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically.  If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -544,7 +544,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         self.settings_view.pupil_sampling = value
 
     @property
-    def image_delta(self) -> Quantity:
+    def image_delta(self) -> RealQuantityTy:
         """Distance between points in image space.
 
         If zero, a default spacing is used. If negative, the image delta is set to the
@@ -553,7 +553,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         return self.settings_view.image_delta
 
     @image_delta.setter
-    def image_delta(self, value: Quantity | float):
+    def image_delta(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.image_delta = value
 
     @Task._wraps_run
@@ -566,9 +566,9 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         wave: Wavelength | int | str = None,
         image_sampling: _TY_SAMPLING = None,
         pupil_sampling: _TY_SAMPLING = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ) -> HuygensMtfOutput:
         """Execute the Huygens MTF analysis with the specified settings.
 
@@ -581,7 +581,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -600,7 +600,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.pupil_sampling` is used.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -613,7 +613,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.use_pol` is used.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -671,9 +671,9 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         wave: Wavelength | int | str = None,
         image_sampling: _TY_SAMPLING = None,
         pupil_sampling: _TY_SAMPLING = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Huygens MTF analysis settings.
 
@@ -689,7 +689,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -708,7 +708,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -721,7 +721,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -754,9 +754,9 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         wave: Wavelength | int | str = None,
         image_sampling: _TY_SAMPLING = None,
         pupil_sampling: _TY_SAMPLING = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -772,7 +772,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -791,7 +791,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -804,7 +804,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -884,7 +884,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
         multiply_by_diff_lim: bool = None,
         use_pol: bool = None,
         scatter_rays: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ) -> GeometricMtfOutput:
         """Execute the Geometric MTF analysis with the specified settings.
 
@@ -897,7 +897,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -926,7 +926,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.scatter_rays` is used.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -990,7 +990,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
         multiply_by_diff_lim: bool = None,
         use_pol: bool = None,
         scatter_rays: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Geometric MTF analysis settings.
 
@@ -1006,7 +1006,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1034,7 +1034,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -1069,7 +1069,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
         multiply_by_diff_lim: bool = None,
         use_pol: bool = None,
         scatter_rays: bool = None,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1085,7 +1085,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1113,7 +1113,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.

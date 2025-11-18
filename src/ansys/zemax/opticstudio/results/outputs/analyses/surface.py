@@ -8,7 +8,7 @@ import numpy as np
 from .... import Quantity, Unit
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
-from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy
+from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, RealQuantityTy
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import (
     auto_plot_output_2D_data,
@@ -59,7 +59,7 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
 class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
     """Base of surface-cross-related analyses."""
 
-    angle: Quantity | float
+    angle: RealQuantityTy
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,

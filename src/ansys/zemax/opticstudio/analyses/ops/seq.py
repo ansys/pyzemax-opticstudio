@@ -2,11 +2,11 @@
 
 from typing import Literal
 
-from ... import Quantity
 from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..color import LateralColorAnalysis
 from ..fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from ..longitudinal import LongitudinalAberrationAnalysis
@@ -39,7 +39,10 @@ from ..surface import (
     SurfaceSlopeAnalysis,
     SurfaceSlopeCrossAnalysis,
 )
-from ..surface import _TY_CROSS_SAMPLING, _TY_DATA
+from ..surface import (
+    _TY_CROSS_SAMPLING,
+    _TY_DATA,
+)
 from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
 from ..wavefront import WavefrontMapAnalysis
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
@@ -113,7 +116,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -229,7 +232,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -317,7 +320,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -414,7 +417,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -629,7 +632,7 @@ class SeqAnalyses(Analyses):
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Execute a new FFT-MTF analysis with the specified settings.
 
@@ -656,7 +659,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -684,7 +687,7 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -739,9 +742,9 @@ class SeqAnalyses(Analyses):
         wave: Wavelength | int | str = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
-        image_delta: Quantity | float = 0,
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Execute a new Huygens MTF analysis with the specified settings.
 
@@ -761,7 +764,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -780,7 +783,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -793,7 +796,7 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -849,7 +852,7 @@ class SeqAnalyses(Analyses):
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
         scatter_rays: bool = False,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Execute a new Geometric MTF analysis with the specified settings.
 
@@ -869,7 +872,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -897,7 +900,7 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -955,7 +958,7 @@ class SeqAnalyses(Analyses):
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
-        image_delta: Quantity | float = 0,
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
     ):
@@ -984,7 +987,7 @@ class SeqAnalyses(Analyses):
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1002,7 +1005,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -1071,7 +1074,7 @@ class SeqAnalyses(Analyses):
         image_sampling: _TY_PSF_SAMPLING = "128x128",
         pupil_sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
-        image_delta: Quantity | float = 0,
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
         use_centroid: bool = False,
@@ -1094,7 +1097,7 @@ class SeqAnalyses(Analyses):
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1118,7 +1121,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -1211,7 +1214,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1328,8 +1331,8 @@ class SeqAnalyses(Analyses):
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         refer_to: Literal["chief", "centroid"] = "centroid",
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
-        min_defocus: Quantity | float | str = -0.01,
-        max_defocus: Quantity | float | str = 0.01,
+        min_defocus: ConvertableToRealScalarQuantityTy = -0.01,
+        max_defocus: ConvertableToRealScalarQuantityTy = 0.01,
         show_diff_lim: bool = False,
         use_pol: bool = False,
     ):
@@ -1344,7 +1347,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1612,7 +1615,7 @@ class SeqAnalyses(Analyses):
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1834,7 +1837,7 @@ class SeqAnalyses(Analyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal[
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
@@ -1866,7 +1869,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -2096,7 +2099,7 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal[
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
@@ -2134,7 +2137,7 @@ class SeqAnalyses(Analyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -2365,7 +2368,7 @@ class SeqAnalyses(Analyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal[
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
@@ -2403,7 +2406,7 @@ class SeqAnalyses(Analyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -2596,7 +2599,7 @@ class SeqAnalyses(Analyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -2626,7 +2629,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -2798,7 +2801,7 @@ class SeqAnalyses(Analyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
@@ -2829,7 +2832,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129x129"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -2930,7 +2933,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -3027,7 +3030,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3096,7 +3099,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3174,7 +3177,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3321,7 +3324,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Execute a new FFT-MTF analysis with the specified settings.
 
@@ -3341,7 +3344,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -3369,7 +3372,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -3412,9 +3415,9 @@ class SeqSystemAnalyses(SystemAnalyses):
         wave: Wavelength | int | str = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
-        image_delta: Quantity | float = 0,
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Execute a new Huygens MTF analysis with the specified settings.
 
@@ -3427,7 +3430,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3446,7 +3449,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -3459,7 +3462,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -3503,7 +3506,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
         scatter_rays: bool = False,
-        max_freq: Quantity | float = None,
+        max_freq: ConvertableToRealScalarQuantityTy = None,
     ):
         """Execute a new Geometric MTF analysis with the specified settings.
 
@@ -3516,7 +3519,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3544,7 +3547,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float
+        max_freq : :class:`pint.Quantity` | float | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -3590,7 +3593,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
-        image_delta: Quantity | float = 0,
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
     ):
@@ -3612,7 +3615,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3630,7 +3633,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -3687,7 +3690,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         image_sampling: _TY_PSF_SAMPLING = "128x128",
         pupil_sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
-        image_delta: Quantity | float = 0,
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
         use_centroid: bool = False,
@@ -3703,7 +3706,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3727,7 +3730,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -3801,7 +3804,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Parameters
         ----------
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3906,8 +3909,8 @@ class SeqSystemAnalyses(SystemAnalyses):
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         refer_to: Literal["chief", "centroid"] = "centroid",
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
-        min_defocus: Quantity | float | str = -0.01,
-        max_defocus: Quantity | float | str = 0.01,
+        min_defocus: ConvertableToRealScalarQuantityTy = -0.01,
+        max_defocus: ConvertableToRealScalarQuantityTy = 0.01,
         show_diff_lim: bool = False,
         use_pol: bool = False,
     ):
@@ -3915,7 +3918,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
         Parameters
         ----------
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -4145,7 +4148,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -4336,7 +4339,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal[
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
@@ -4361,7 +4364,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4559,7 +4562,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal[
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
@@ -4590,7 +4593,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4790,7 +4793,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal[
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
@@ -4821,7 +4824,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4983,7 +4986,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
@@ -5006,7 +5009,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -5147,7 +5150,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
-        angle: Quantity | float = 0.0,
+        angle: ConvertableToRealScalarQuantityTy = 0.0,
         data: _TY_DATA = "tangential",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
@@ -5178,7 +5181,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float
+        angle : :class:`pint.Quantity` | float | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0

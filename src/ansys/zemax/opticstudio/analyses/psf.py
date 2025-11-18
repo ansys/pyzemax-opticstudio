@@ -3,7 +3,6 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
-from .. import Quantity
 from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _FieldSettingInfo, _SettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.psf import (
@@ -16,6 +15,7 @@ from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
 from .analysis import Analysis
@@ -117,7 +117,7 @@ class BasePsfAnalysis(Analysis):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Wavelength | int | str):
+    def field(self, value: Field | int | str):
         self.settings_view.field = value
 
     @property
@@ -148,7 +148,7 @@ class BasePsfAnalysis(Analysis):
         self.settings_view.rotation = value
 
     @property
-    def image_delta(self) -> Quantity:
+    def image_delta(self) -> RealQuantityTy:
         """Distance between points in image space.
 
         If zero, a default spacing is used. If negative, the image delta is set to the
@@ -157,7 +157,7 @@ class BasePsfAnalysis(Analysis):
         return self.settings_view.image_delta
 
     @image_delta.setter
-    def image_delta(self, value: Quantity | float):
+    def image_delta(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.image_delta = value
 
     @property
@@ -239,7 +239,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
         psf_type: _TY_PSF_TYPE = None,
         sampling: _TY_SAMPLING = None,
         rotation: _TY_ROTATION = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
         normalize: bool = None,
     ) -> FftPsfOutput:
@@ -261,7 +261,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -279,7 +279,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.sampling` is used.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -354,7 +354,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
         psf_type: _TY_PSF_TYPE = None,
         sampling: _TY_SAMPLING = None,
         rotation: _TY_ROTATION = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
         normalize: bool = None,
     ) -> ConfigSettingsView:
@@ -379,7 +379,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -397,7 +397,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -445,7 +445,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
         psf_type: _TY_PSF_TYPE = None,
         sampling: _TY_SAMPLING = None,
         rotation: _TY_ROTATION = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
         normalize: bool = None,
     ):
@@ -470,7 +470,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -488,7 +488,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -593,7 +593,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
         image_sampling: _TY_SAMPLING = None,
         pupil_sampling: _TY_SAMPLING = None,
         rotation: _TY_ROTATION = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
         normalize: bool = None,
         use_centroid: bool = None,
@@ -609,7 +609,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.field` is used.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -633,7 +633,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
 
             Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.pupil_sampling` is used.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -711,7 +711,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
         image_sampling: _TY_SAMPLING = None,
         pupil_sampling: _TY_SAMPLING = None,
         rotation: _TY_ROTATION = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
         normalize: bool = None,
         use_centroid: bool = None,
@@ -730,7 +730,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -754,7 +754,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -808,7 +808,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
         image_sampling: _TY_SAMPLING = None,
         pupil_sampling: _TY_SAMPLING = None,
         rotation: _TY_ROTATION = None,
-        image_delta: Quantity | float = None,
+        image_delta: ConvertableToRealScalarQuantityTy = None,
         use_pol: bool = None,
         normalize: bool = None,
         use_centroid: bool = None,
@@ -827,7 +827,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -851,7 +851,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        image_delta : :class:`pint.Quantity` | float
+        image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the

@@ -4,12 +4,16 @@ from dataclasses import dataclass
 import math
 from typing import Literal
 
-import numpy as np
-
 from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.base import _ParameterInfo
 from ..parameter.coord import DecenterParameter, TiltParameter
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    RealFlexTy,
+    RealQuantityMaybeArrayTy,
+    RealQuantityTy,
+)
 from ..utilities.strings import quoted
 from ..utilities.units import lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
@@ -19,11 +23,11 @@ from .surface import Surface, SurfaceData
 class CoordinateBreakData(SurfaceData):
     """Data associated with a coordinate break surface."""
 
-    xdec: Quantity = Quantity(0.0, "mm")
-    ydec: Quantity = Quantity(0.0, "mm")
-    xtilt: Quantity = Quantity(0.0, "degrees")
-    ytilt: Quantity = Quantity(0.0, "degrees")
-    ztilt: Quantity = Quantity(0.0, "degrees")
+    xdec: RealQuantityTy = Quantity(0.0, "mm")
+    ydec: RealQuantityTy = Quantity(0.0, "mm")
+    xtilt: RealQuantityTy = Quantity(0.0, "degrees")
+    ytilt: RealQuantityTy = Quantity(0.0, "degrees")
+    ztilt: RealQuantityTy = Quantity(0.0, "degrees")
     order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt"
 
     _surf_type = SurfaceType.CoordinateBreak
@@ -44,12 +48,12 @@ class CoordinateBreakData(SurfaceData):
 
     def __init__(
         self,
-        thickness: Quantity | float | str = 0.0,
-        xdec: Quantity | float | str = 0.0,
-        ydec: Quantity | float | str = 0.0,
-        xtilt: Quantity | float | str = 0.0,
-        ytilt: Quantity | float | str = 0.0,
-        ztilt: Quantity | float | str = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        xdec: ConvertableToRealScalarQuantityTy = 0.0,
+        ydec: ConvertableToRealScalarQuantityTy = 0.0,
+        xtilt: ConvertableToRealScalarQuantityTy = 0.0,
+        ytilt: ConvertableToRealScalarQuantityTy = 0.0,
+        ztilt: ConvertableToRealScalarQuantityTy = 0.0,
         order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt",
     ):
         """Construct the coordinate break surface data."""
@@ -126,7 +130,7 @@ class CoordinateBreak(Surface):
         return self._xdec
 
     @xdec.setter
-    def xdec(self, value: float | Quantity | str):
+    def xdec(self, value: ConvertableToRealScalarQuantityTy):
         self._xdec.value = value
 
     @property
@@ -135,7 +139,7 @@ class CoordinateBreak(Surface):
         return self._ydec
 
     @ydec.setter
-    def ydec(self, value: float | Quantity | str):
+    def ydec(self, value: ConvertableToRealScalarQuantityTy):
         self._ydec.value = value
 
     @property
@@ -144,7 +148,7 @@ class CoordinateBreak(Surface):
         return self._xtilt
 
     @xtilt.setter
-    def xtilt(self, value: float | Quantity | str):
+    def xtilt(self, value: ConvertableToRealScalarQuantityTy):
         self._xtilt.value = value
 
     @property
@@ -153,7 +157,7 @@ class CoordinateBreak(Surface):
         return self._ytilt
 
     @ytilt.setter
-    def ytilt(self, value: float | Quantity | str):
+    def ytilt(self, value: ConvertableToRealScalarQuantityTy):
         self._ytilt.value = value
 
     @property
@@ -162,10 +166,10 @@ class CoordinateBreak(Surface):
         return self._ztilt
 
     @ztilt.setter
-    def ztilt(self, value: float | Quantity | str):
+    def ztilt(self, value: ConvertableToRealScalarQuantityTy):
         self._ztilt.value = value
 
-    def sag(self, x: Quantity | float | np.ndarray, y: Quantity | float | np.ndarray) -> Quantity:
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
         """Sag of the coordinate break, will always return zero(es).
 
         See :meth:`.Surface.sag` for parameter and return object details.

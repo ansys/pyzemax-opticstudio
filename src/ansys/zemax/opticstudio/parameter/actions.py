@@ -11,6 +11,7 @@ from rich.progress import Progress
 from .. import Quantity
 from ..parameter.base import NumericParameter, Parameter
 from ..results.solution import OutputParamScanSolution, ParamScanSolution
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
@@ -88,8 +89,8 @@ def cycle_param(
 def _scan_param_delegate(
     func: Callable[[Quantity], Any],
     param: NumericParameter,
-    a: float | Quantity | str,
-    b: float | Quantity | str,
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
     delta_mode: bool,
     num: int = 50,
     show_progress: bool = False,
@@ -127,8 +128,8 @@ def _scan_param_delegate(
 def scan_param(
     func: Callable[[Quantity], Any],
     param: NumericParameter,
-    a: float | Quantity | str,
-    b: float | Quantity | str,
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
     num: int = 50,
     show_progress: bool = False,
     temp_log_lvl: int | str = None,
@@ -183,8 +184,8 @@ def scan_param(
 def _scan_param_analysis_delegate(
     analysis,
     param: NumericParameter,
-    a: float | Quantity | str,
-    b: float | Quantity | str,
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
     delta_mode: bool,
     num: int = 50,
     show_progress: bool = False,
@@ -225,8 +226,8 @@ def _scan_param_analysis_delegate(
 def scan_param_analysis(
     analysis,
     param: NumericParameter,
-    a: float | Quantity | str,
-    b: float | Quantity | str,
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy,
     num: int = 50,
     show_progress: bool = False,
     temp_log_lvl: int | str = None,
@@ -282,8 +283,8 @@ def scan_param_analysis(
 def scan_param_delta(
     func: Callable[[Quantity], Any],
     param: NumericParameter,
-    a: float | Quantity | str,
-    b: float | Quantity | str = None,
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy = None,
     num: int = 51,
     show_progress: bool = False,
     temp_log_lvl: int | str = None,
@@ -351,8 +352,8 @@ def scan_param_delta(
 def scan_param_delta_analysis(
     analysis,
     param: NumericParameter,
-    a: float | Quantity | str,
-    b: float | Quantity | str = None,
+    a: ConvertableToRealScalarQuantityTy,
+    b: ConvertableToRealScalarQuantityTy = None,
     num: int = 51,
     show_progress: bool = False,
     temp_log_lvl: int | str = None,

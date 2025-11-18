@@ -3,9 +3,10 @@
 import numbers
 
 from .. import Quantity, Unit
+from ._type_aliases import QuantityMaybeArrayTy, RealFlexTy, RealQuantityMaybeArrayTy
 
 
-def dimensionless_quantity(value: Quantity | numbers.Number) -> Quantity:
+def dimensionless_quantity(value: RealFlexTy | str) -> QuantityMaybeArrayTy:
     """Make a :class:`pint.Quantity` instance with no units.
 
     This will raise a ``ValueError`` if the value passed in is a non-dimensionless
@@ -13,7 +14,7 @@ def dimensionless_quantity(value: Quantity | numbers.Number) -> Quantity:
 
     Parameters
     ----------
-    value : :class:`pint.Quantity` | float | int
+    value : :class:`pint.Quantity` | float | int | str
         The value to convert to a dimensionless quantity.
 
     Returns
@@ -54,7 +55,7 @@ def get_lens_units(opsys=None) -> Unit:
     return opsys.lens_units
 
 
-def lens_quantity(value: Quantity | numbers.Number | str, opsys=None) -> Quantity:
+def lens_quantity(value: RealFlexTy | str, opsys=None) -> RealQuantityMaybeArrayTy:
     """Make a :class:`pint.Quantity` instance with units equal to the system lens units.
 
     Parameters
@@ -74,7 +75,7 @@ def lens_quantity(value: Quantity | numbers.Number | str, opsys=None) -> Quantit
     return to_quantity(value, get_lens_units(opsys))
 
 
-def to_quantity(value: Quantity | numbers.Number | str, units) -> Quantity:
+def to_quantity(value: RealFlexTy | str, units) -> QuantityMaybeArrayTy:
     """Make a :class:`pint.Quantity` instance with specified `units`.
 
     Parameters

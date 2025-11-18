@@ -2,6 +2,7 @@
 
 import importlib
 import logging
+from typing import ClassVar
 import weakref
 
 from ...enums.analyses import AnalysisType
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
-    __specialized: dict[AnalysisType, tuple[str, str]] = {
+    __specialized: ClassVar[dict[AnalysisType, tuple[str, str]]] = {
         AnalysisType.StandardSpot: ("spot.StandardSpotAnalysis", "standard_spot"),
         AnalysisType.OpticalPathFan: ("fans.OpticalPathFanAnalysis", "opd_fan"),
         AnalysisType.PupilAberrationFan: (

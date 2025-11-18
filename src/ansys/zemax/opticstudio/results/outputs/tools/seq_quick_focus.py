@@ -1,7 +1,7 @@
 """Result classes for Sequential Quick Focus tool executions."""
 
-from .... import Quantity
 from ....enums.tools import ToolType
+from ....utilities._type_aliases import RealQuantityTy
 from ....utilities.data import derived_frozen_dataclass
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
@@ -13,8 +13,8 @@ class SeqQuickFocusExecMetadata(BaseExecMetadata):
 
     criterion: str
     use_centroid: bool
-    initial_back_thickness: Quantity
-    final_back_thickness: Quantity
+    initial_back_thickness: RealQuantityTy
+    final_back_thickness: RealQuantityTy
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -42,7 +42,7 @@ class SeqQuickFocusOutput(ToolOutput):
         """Brief description of the output."""
         return "Sequential Quick Focus Execution"
 
-    def delta_back_thickness(self) -> Quantity:
+    def delta_back_thickness(self) -> RealQuantityTy:
         """Get the change in back surface thickness due to quick focus.
 
         Returns

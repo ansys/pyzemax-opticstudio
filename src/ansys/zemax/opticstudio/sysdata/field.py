@@ -8,10 +8,11 @@ import weakref
 
 import numpy as np
 
-from .. import Quantity, Unit
+from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
 from ..enums.fields import FieldNormType, FieldType
 from ..env import _TRACE_LOG_LEVEL
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
@@ -24,8 +25,8 @@ logger = logging.getLogger(__name__)
 class FieldData(EditorRowData):
     """Frozen data associated with a system :class:`.Field` object."""
 
-    x: Quantity
-    y: Quantity
+    x: RealQuantityTy
+    y: RealQuantityTy
     weight: float
     vdx: float
     vdy: float
@@ -148,21 +149,21 @@ class Field(EditorRowBase):
         self.TheField.Weight = float(value)
 
     @property
-    def x(self) -> Quantity:
+    def x(self) -> RealQuantityTy:
         """The x-value of the field."""
         return to_quantity(float(self.TheField.X), self.owner.units)
 
     @x.setter
-    def x(self, value: float | Quantity | str):
+    def x(self, value: ConvertableToRealScalarQuantityTy):
         self.TheField.X = float(to_quantity(value, self.owner.units).m)
 
     @property
-    def y(self) -> Quantity:
-        """The x-value of the field."""
+    def y(self) -> RealQuantityTy:
+        """The y-value of the field."""
         return to_quantity(float(self.TheField.Y), self.owner.units)
 
     @y.setter
-    def y(self, value: float | Quantity | str):
+    def y(self, value: ConvertableToRealScalarQuantityTy):
         self.TheField.Y = float(to_quantity(value, self.owner.units).m)
 
     @property
@@ -404,8 +405,8 @@ Normalization : {self.norm.name}\n\n"""
 
     def append(
         self,
-        x: float | Quantity | str,
-        y: float | Quantity | str,
+        x: ConvertableToRealScalarQuantityTy,
+        y: ConvertableToRealScalarQuantityTy,
         weight: float = 1.0,
         vdx: float = 0.0,
         vdy: float = 0.0,
@@ -575,8 +576,8 @@ Normalization : {self.norm.name}\n\n"""
     def insert(
         self,
         index: int,
-        x: float | Quantity | str,
-        y: float | Quantity | str,
+        x: ConvertableToRealScalarQuantityTy,
+        y: ConvertableToRealScalarQuantityTy,
         weight: float = 1.0,
         vdx: float = 0.0,
         vdy: float = 0.0,

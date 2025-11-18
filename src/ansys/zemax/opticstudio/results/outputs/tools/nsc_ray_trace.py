@@ -5,9 +5,9 @@ import logging
 from pathlib import Path
 import weakref
 
-from .... import Quantity
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
+from ....utilities._type_aliases import RealQuantityTy
 from ....utilities.data import derived_frozen_dataclass
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
@@ -20,9 +20,9 @@ logger = logging.getLogger(__name__)
 class NscRayTraceExecMetadata(BaseExecMetadata):
     """Non-sequential ray trace execution metadata."""
 
-    total_energy: Quantity
-    lost_energy: Quantity
-    lost_thresh: Quantity
+    total_energy: RealQuantityTy
+    lost_energy: RealQuantityTy
+    lost_thresh: RealQuantityTy
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,

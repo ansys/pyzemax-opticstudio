@@ -4,7 +4,6 @@ from contextlib import contextmanager
 import logging
 from typing import Iterable, Literal
 
-from .. import Quantity
 from .._setting_info import (
     _FIELD_SETTING_INFO,
     _WAVE_SETTING_INFO,
@@ -24,6 +23,7 @@ from ..results.outputs.analyses.rms import (
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from .analysis import Analysis
 
@@ -352,7 +352,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
 
         Parameters
         ----------
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -485,7 +485,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -593,7 +593,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1098,21 +1098,21 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         self.settings_view.focus_density = value
 
     @property
-    def min_defocus(self) -> Quantity:
+    def min_defocus(self) -> RealQuantityTy:
         """Minimum value of the defocus."""
         return self.settings_view.min_defocus
 
     @min_defocus.setter
-    def min_defocus(self, value: Quantity | float | str):
+    def min_defocus(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.min_defocus = value
 
     @property
-    def max_defocus(self) -> Quantity:
+    def max_defocus(self) -> RealQuantityTy:
         """Maximum value of the defocus."""
         return self.settings_view.max_defocus
 
     @max_defocus.setter
-    def max_defocus(self, value: Quantity | float | str):
+    def max_defocus(self, value: ConvertableToRealScalarQuantityTy):
         self.settings_view.max_defocus = value
 
     @Task._wraps_run
@@ -1127,8 +1127,8 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
         refer_to: Literal["chief", "centroid"] = None,
         method: Literal["gauss_quad", "rect_array"] = None,
-        min_defocus: Quantity | float | str = None,
-        max_defocus: Quantity | float | str = None,
+        min_defocus: ConvertableToRealScalarQuantityTy = None,
+        max_defocus: ConvertableToRealScalarQuantityTy = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
     ) -> RmsFocusOutput:
@@ -1136,7 +1136,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
 
         Parameters
         ----------
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1256,8 +1256,8 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
         refer_to: Literal["chief", "centroid"] = None,
         method: Literal["gauss_quad", "rect_array"] = None,
-        min_defocus: Quantity | float | str = None,
-        max_defocus: Quantity | float | str = None,
+        min_defocus: ConvertableToRealScalarQuantityTy = None,
+        max_defocus: ConvertableToRealScalarQuantityTy = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
     ) -> ConfigSettingsView:
@@ -1268,7 +1268,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1363,8 +1363,8 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
         refer_to: Literal["chief", "centroid"] = None,
         method: Literal["gauss_quad", "rect_array"] = None,
-        min_defocus: Quantity | float | str = None,
-        max_defocus: Quantity | float | str = None,
+        min_defocus: ConvertableToRealScalarQuantityTy = None,
+        max_defocus: ConvertableToRealScalarQuantityTy = None,
         show_diff_lim: bool = None,
         use_pol: bool = None,
     ):
@@ -1375,7 +1375,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wave` | int | str
+        wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.

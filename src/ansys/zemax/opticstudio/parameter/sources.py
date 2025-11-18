@@ -3,10 +3,13 @@
 import numbers
 from typing import Literal
 
-from .. import Quantity
 from ..utilities.refs import get_owning_opsys
-from ..utilities.units import to_quantity
-from .base import DimensionlessFloatParameter, LensQuantityParameter, NumericParameter
+from .base import (
+    DimensionlessFloatParameter,
+    LensQuantityParameter,
+    NumericParameter,
+    QuantityParameter,
+)
 
 
 class NumRaysParameter(NumericParameter):
@@ -36,19 +39,14 @@ class NumRaysParameter(NumericParameter):
         self.TheCell.IntegerValue = int(value)
 
 
-class PowerParameter(NumericParameter):
+class PowerParameter(QuantityParameter):
     """A power type parameter."""
 
     _name = "Power"
 
-    @property
-    def value(self) -> Quantity:
-        """Get and set the :class:`pint.Quantity` representing the value."""
-        return Quantity(float(self.TheCell.DoubleValue), "W")
-
-    @value.setter
-    def value(self, value: Quantity | float | str):
-        self.TheCell.DoubleValue = float(to_quantity(value, "W").m)
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__("W", *args, **kwargs)
 
 
 class WavenumberParameter(NumericParameter):
@@ -105,16 +103,11 @@ class GaussDistributionParameter(DimensionlessFloatParameter):
         return self.__axis
 
 
-class ConeAngleParameter(NumericParameter):
+class ConeAngleParameter(QuantityParameter):
     """A cone angle type parameter."""
 
     _name = "Cone angle"
 
-    @property
-    def value(self) -> Quantity:
-        """Get and set the :class:`pint.Quantity` representing the value."""
-        return Quantity(float(self.TheCell.DoubleValue), "degrees")
-
-    @value.setter
-    def value(self, value: Quantity | float | str):
-        self.TheCell.DoubleValue = float(to_quantity(value, "degrees").m)
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__("degrees", *args, **kwargs)

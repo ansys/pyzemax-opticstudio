@@ -9,6 +9,11 @@ from ..parameter.base import _ParameterInfo
 from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ClearSDIAParameter, MechSDIAParameter
 from ..parameter.thickness import ThicknessParameter
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    RealQuantityTy,
+    RealValueOrQuantityTy,
+)
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .nscobj import NscObject, NscObjectData
@@ -18,11 +23,11 @@ from .nscobj import NscObject, NscObjectData
 class StandardSurfaceObjectData(NscObjectData):
     """Data associated with a standard surface non-sequential object."""
 
-    radius: Quantity = Quantity(math.inf, "mm")
-    curv: Quantity = Quantity(0.0, "1/mm")
-    conic: Quantity = Quantity(0.0)
-    min_aper: Quantity = Quantity(0.0, "mm")
-    max_aper: Quantity = Quantity(0.0, "mm")
+    radius: RealQuantityTy = Quantity(math.inf, "mm")
+    curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    conic: RealQuantityTy = Quantity(0.0)
+    min_aper: RealQuantityTy = Quantity(0.0, "mm")
+    max_aper: RealQuantityTy = Quantity(0.0, "mm")
 
     _obj_type = NscObjectType.StandardSurface
 
@@ -35,18 +40,18 @@ class StandardSurfaceObjectData(NscObjectData):
 
     def __init__(
         self,
-        x: Quantity | float | str = 0,
-        y: Quantity | float | str = 0,
-        z: Quantity | float | str = 0,
-        tx: Quantity | float | str = 0,
-        ty: Quantity | float | str = 0,
-        tz: Quantity | float | str = 0,
+        x: ConvertableToRealScalarQuantityTy = 0,
+        y: ConvertableToRealScalarQuantityTy = 0,
+        z: ConvertableToRealScalarQuantityTy = 0,
+        tx: ConvertableToRealScalarQuantityTy = 0,
+        ty: ConvertableToRealScalarQuantityTy = 0,
+        tz: ConvertableToRealScalarQuantityTy = 0,
         material: str = "",
-        radius: Quantity | float | str = math.inf,
-        curv: Quantity | float | str = 0.0,
-        conic: Quantity | float = 0.0,
-        min_aper: Quantity | float | str = 0.0,
-        max_aper: Quantity | float | str = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        curv: ConvertableToRealScalarQuantityTy = 0.0,
+        conic: RealValueOrQuantityTy = 0.0,
+        min_aper: ConvertableToRealScalarQuantityTy = 0.0,
+        max_aper: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the surface data."""
         super().__init__(
@@ -93,7 +98,7 @@ class StandardSurfaceObject(NscObject):
         return self._conic
 
     @conic.setter
-    def conic(self, value: float | Quantity):
+    def conic(self, value: RealValueOrQuantityTy):
         self._conic.value = value
 
     @property
@@ -115,7 +120,7 @@ class StandardSurfaceObject(NscObject):
         return self._curv
 
     @curv.setter
-    def curv(self, value: float | Quantity | str):
+    def curv(self, value: ConvertableToRealScalarQuantityTy):
         self._curv.value = value
 
     @property
@@ -129,7 +134,7 @@ class StandardSurfaceObject(NscObject):
         return self._radius
 
     @radius.setter
-    def radius(self, value: float | Quantity | str):
+    def radius(self, value: ConvertableToRealScalarQuantityTy):
         self._radius.value = value
 
     def flatten(self):
@@ -141,17 +146,17 @@ class StandardSurfaceObject(NscObject):
 class StandardLensObjectData(NscObjectData):
     """Data associated with a standard lens non-sequential object."""
 
-    front_radius: Quantity = Quantity(math.inf, "mm")
-    front_curv: Quantity = Quantity(0.0, "1/mm")
-    front_conic: Quantity = Quantity(0.0)
-    front_clear_sdia: Quantity = Quantity(0.0, "mm")
-    front_mech_sdia: Quantity = Quantity(0.0, "mm")
-    back_radius: Quantity = Quantity(math.inf, "mm")
-    back_curv: Quantity = Quantity(0.0, "1/mm")
-    back_conic: Quantity = Quantity(0.0)
-    back_clear_sdia: Quantity = Quantity(0.0, "mm")
-    back_mech_sdia: Quantity = Quantity(0.0, "mm")
-    thickness: Quantity = Quantity(0.0, "mm")
+    front_radius: RealQuantityTy = Quantity(math.inf, "mm")
+    front_curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    front_conic: RealQuantityTy = Quantity(0.0)
+    front_clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    front_mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    back_radius: RealQuantityTy = Quantity(math.inf, "mm")
+    back_curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    back_conic: RealQuantityTy = Quantity(0.0)
+    back_clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    back_mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    thickness: RealQuantityTy = Quantity(0.0, "mm")
 
     _obj_type = NscObjectType.StandardLens
 
@@ -167,24 +172,24 @@ class StandardLensObjectData(NscObjectData):
 
     def __init__(
         self,
-        x: Quantity | float | str = 0,
-        y: Quantity | float | str = 0,
-        z: Quantity | float | str = 0,
-        tx: Quantity | float | str = 0,
-        ty: Quantity | float | str = 0,
-        tz: Quantity | float | str = 0,
+        x: ConvertableToRealScalarQuantityTy = 0,
+        y: ConvertableToRealScalarQuantityTy = 0,
+        z: ConvertableToRealScalarQuantityTy = 0,
+        tx: ConvertableToRealScalarQuantityTy = 0,
+        ty: ConvertableToRealScalarQuantityTy = 0,
+        tz: ConvertableToRealScalarQuantityTy = 0,
         material: str = "",
-        front_radius: Quantity | float | str = math.inf,
-        front_curv: Quantity | float | str = 0.0,
-        front_conic: Quantity | float = 0.0,
-        front_clear_sdia: Quantity | float | str = 1.0,
-        front_mech_sdia: Quantity | float | str = 1.0,
-        back_radius: Quantity | float | str = math.inf,
-        back_curv: Quantity | float | str = 0.0,
-        back_conic: Quantity | float = 0.0,
-        back_clear_sdia: Quantity | float | str = 1.0,
-        back_mech_sdia: Quantity | float | str = 1.0,
-        thickness: Quantity | float | str = 1.0,
+        front_radius: ConvertableToRealScalarQuantityTy = math.inf,
+        front_curv: ConvertableToRealScalarQuantityTy = 0.0,
+        front_conic: RealValueOrQuantityTy = 0.0,
+        front_clear_sdia: ConvertableToRealScalarQuantityTy = 1.0,
+        front_mech_sdia: ConvertableToRealScalarQuantityTy = 1.0,
+        back_radius: ConvertableToRealScalarQuantityTy = math.inf,
+        back_curv: ConvertableToRealScalarQuantityTy = 0.0,
+        back_conic: RealValueOrQuantityTy = 0.0,
+        back_clear_sdia: ConvertableToRealScalarQuantityTy = 1.0,
+        back_mech_sdia: ConvertableToRealScalarQuantityTy = 1.0,
+        thickness: ConvertableToRealScalarQuantityTy = 1.0,
     ):
         """Construct the standard lens data."""
         super().__init__(
@@ -259,7 +264,7 @@ class StandardLensObject(NscObject):
         return self._front_clear_sdia
 
     @front_clear_sdia.setter
-    def front_clear_sdia(self, value: float | Quantity | str):
+    def front_clear_sdia(self, value: ConvertableToRealScalarQuantityTy):
         self._front_clear_sdia.value = value
 
     @property
@@ -268,7 +273,7 @@ class StandardLensObject(NscObject):
         return self._back_clear_sdia
 
     @back_clear_sdia.setter
-    def back_clear_sdia(self, value: float | Quantity | str):
+    def back_clear_sdia(self, value: ConvertableToRealScalarQuantityTy):
         self._back_clear_sdia.value = value
 
     @property
@@ -277,7 +282,7 @@ class StandardLensObject(NscObject):
         return self._front_mech_sdia
 
     @front_mech_sdia.setter
-    def front_mech_sdia(self, value: float | Quantity | str):
+    def front_mech_sdia(self, value: ConvertableToRealScalarQuantityTy):
         self._front_mech_sdia.value = value
 
     @property
@@ -286,7 +291,7 @@ class StandardLensObject(NscObject):
         return self._back_mech_sdia
 
     @back_mech_sdia.setter
-    def back_mech_sdia(self, value: float | Quantity | str):
+    def back_mech_sdia(self, value: ConvertableToRealScalarQuantityTy):
         self._back_mech_sdia.value = value
 
     @property
@@ -295,7 +300,7 @@ class StandardLensObject(NscObject):
         return self._front_conic
 
     @front_conic.setter
-    def front_conic(self, value: float | Quantity):
+    def front_conic(self, value: RealValueOrQuantityTy):
         self._front_conic.value = value
 
     @property
@@ -304,7 +309,7 @@ class StandardLensObject(NscObject):
         return self._back_conic
 
     @back_conic.setter
-    def back_conic(self, value: float | Quantity):
+    def back_conic(self, value: RealValueOrQuantityTy):
         self._back_conic.value = value
 
     @property
@@ -326,7 +331,7 @@ class StandardLensObject(NscObject):
         return self._front_curv
 
     @front_curv.setter
-    def front_curv(self, value: float | Quantity | str):
+    def front_curv(self, value: ConvertableToRealScalarQuantityTy):
         self._front_curv.value = value
 
     @property
@@ -348,7 +353,7 @@ class StandardLensObject(NscObject):
         return self._back_curv
 
     @back_curv.setter
-    def back_curv(self, value: float | Quantity | str):
+    def back_curv(self, value: ConvertableToRealScalarQuantityTy):
         self._back_curv.value = value
 
     @property
@@ -372,7 +377,7 @@ class StandardLensObject(NscObject):
         return self._front_radius
 
     @front_radius.setter
-    def front_radius(self, value: float | Quantity | str):
+    def front_radius(self, value: ConvertableToRealScalarQuantityTy):
         self._front_radius.value = value
 
     @property
@@ -381,7 +386,7 @@ class StandardLensObject(NscObject):
         return self._back_radius
 
     @back_radius.setter
-    def back_radius(self, value: float | Quantity | str):
+    def back_radius(self, value: ConvertableToRealScalarQuantityTy):
         self._back_radius.value = value
 
     @property
@@ -390,7 +395,7 @@ class StandardLensObject(NscObject):
         return self._thickness
 
     @thickness.setter
-    def thickness(self, value: float | Quantity | str):
+    def thickness(self, value: ConvertableToRealScalarQuantityTy):
         self._thickness.value = value
 
     def flatten_front(self):

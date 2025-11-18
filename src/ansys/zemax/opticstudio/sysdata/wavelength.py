@@ -8,9 +8,10 @@ import weakref
 
 import numpy as np
 
-from .. import Quantity, Unit
+from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
 from ..env import _TRACE_LOG_LEVEL
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
@@ -54,7 +55,7 @@ _TY_WAVE_PRESETS = Literal[
 class WavelengthData(EditorRowData):
     """Frozen data associated with a system :class:`.Wavelength` object."""
 
-    wavelength: Quantity
+    wavelength: RealQuantityTy
     weight: float
 
     _name_formatter = {
@@ -97,12 +98,12 @@ class Wavelength(EditorRowBase):
         return bool(self.TheWavelength.IsPrimary)
 
     @property
-    def wavelength(self) -> Quantity:
+    def wavelength(self) -> RealQuantityTy:
         """Value of the wavelength."""
         return to_quantity(float(self.TheWavelength.Wavelength), self.owner.units)
 
     @wavelength.setter
-    def wavelength(self, value: float | Quantity | str):
+    def wavelength(self, value: ConvertableToRealScalarQuantityTy):
         self.TheWavelength.Wavelength = float(to_quantity(value, self.owner.units).m)
 
     @property
@@ -304,7 +305,7 @@ class SystemWavelengths(PrintableBase):
         return data
 
     def append(
-        self, wavelength: float | Quantity | str, weight: float = 1.0, key: str = None
+        self, wavelength: ConvertableToRealScalarQuantityTy, weight: float = 1.0, key: str = None
     ) -> Wavelength:
         """Append a new wavelength to the system data.
 
@@ -411,8 +412,8 @@ class SystemWavelengths(PrintableBase):
 
     def gauss_quad(
         self,
-        min_wave: float | Quantity | str,
-        max_wave: float | Quantity | str,
+        min_wave: ConvertableToRealScalarQuantityTy,
+        max_wave: ConvertableToRealScalarQuantityTy,
         num_steps: Literal[2, 4, 6, 8, 10, 12] = 6,
     ) -> bool:
         """Generate a new set of wavelengths based on a Gaussian Quadrature method.

@@ -12,6 +12,7 @@ from ..enums import NscObjectType
 from ..parameter.base import _ParameterInfo
 from ..parameter.coord import PositionParameter, TiltParameter
 from ..parameter.material import MaterialParameter
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import classproperty
 from ..utilities.units import lens_quantity, to_quantity
 
@@ -22,12 +23,12 @@ logger = logging.getLogger(__name__)
 class NscObjectData(ComponentData, abc.ABC):
     """Data common to all non-sequential objects."""
 
-    x: Quantity = Quantity(0.0, "mm")
-    y: Quantity = Quantity(0.0, "mm")
-    z: Quantity = Quantity(0.0, "mm")
-    tx: Quantity = Quantity(0.0, "deg")
-    ty: Quantity = Quantity(0.0, "deg")
-    tz: Quantity = Quantity(0.0, "deg")
+    x: RealQuantityTy = Quantity(0.0, "mm")
+    y: RealQuantityTy = Quantity(0.0, "mm")
+    z: RealQuantityTy = Quantity(0.0, "mm")
+    tx: RealQuantityTy = Quantity(0.0, "deg")
+    ty: RealQuantityTy = Quantity(0.0, "deg")
+    tz: RealQuantityTy = Quantity(0.0, "deg")
     material: str = ""
 
     _obj_type = NscObjectType.NullObject
@@ -42,12 +43,12 @@ class NscObjectData(ComponentData, abc.ABC):
     def __init__(
         self,
         material: str = "",
-        x: Quantity | float | str = 0.0,
-        y: Quantity | float | str = 0.0,
-        z: Quantity | float | str = 0.0,
-        tx: Quantity | float | str = 0.0,
-        ty: Quantity | float | str = 0.0,
-        tz: Quantity | float | str = 0.0,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the object data."""
         # Note: have to use use object.__setattr__ here to bypass immutability
@@ -106,7 +107,7 @@ class NscObject(Component, abc.ABC):
         return NscObjectType(int(self.TheNCERow.Type))
 
     @property
-    def has_material(self):
+    def has_material(self) -> bool:
         """Whether a material has been applied to the object."""
         return bool(self.material)
 
@@ -137,13 +138,17 @@ class NscObject(Component, abc.ABC):
     @property
     def ref_object(self) -> Union["NscObject", None]:
         """The :class:`.NscObject` that this NSC object references, if any."""
-        ref_objnum = self.TheNCERow.RefObject
+        ref_objnum = int(self.TheNCERow.RefObject)
+        if ref_objnum < 0:
+            ref_objnum = self.number + ref_objnum
         return self.opsys[ref_objnum] if ref_objnum else None
 
     @property
     def inside_object(self) -> Union["NscObject", None]:
         """The :class:`.NscObject` that this NSC object is inside of, if any."""
-        ref_objnum = self.TheNCERow.InsideOf
+        ref_objnum = int(self.TheNCERow.InsideOf)
+        if ref_objnum < 0:
+            ref_objnum = self.number + ref_objnum
         return self.opsys[ref_objnum] if ref_objnum else None
 
     @property
@@ -152,7 +157,7 @@ class NscObject(Component, abc.ABC):
         return self._x
 
     @x.setter
-    def x(self, value: float | Quantity | str):
+    def x(self, value: ConvertableToRealScalarQuantityTy):
         self._x.value = value
 
     @property
@@ -161,7 +166,7 @@ class NscObject(Component, abc.ABC):
         return self._y
 
     @y.setter
-    def y(self, value: float | Quantity | str):
+    def y(self, value: ConvertableToRealScalarQuantityTy):
         self._y.value = value
 
     @property
@@ -170,7 +175,7 @@ class NscObject(Component, abc.ABC):
         return self._z
 
     @z.setter
-    def z(self, value: float | Quantity | str):
+    def z(self, value: ConvertableToRealScalarQuantityTy):
         self._z.value = value
 
     @property
@@ -179,7 +184,7 @@ class NscObject(Component, abc.ABC):
         return self._tx
 
     @tx.setter
-    def tx(self, value: float | Quantity | str):
+    def tx(self, value: ConvertableToRealScalarQuantityTy):
         self._tx.value = value
 
     @property
@@ -188,7 +193,7 @@ class NscObject(Component, abc.ABC):
         return self._ty
 
     @ty.setter
-    def ty(self, value: float | Quantity | str):
+    def ty(self, value: ConvertableToRealScalarQuantityTy):
         self._ty.value = value
 
     @property
@@ -197,7 +202,7 @@ class NscObject(Component, abc.ABC):
         return self._tz
 
     @tz.setter
-    def tz(self, value: float | Quantity | str):
+    def tz(self, value: ConvertableToRealScalarQuantityTy):
         self._tz.value = value
 
     @property
