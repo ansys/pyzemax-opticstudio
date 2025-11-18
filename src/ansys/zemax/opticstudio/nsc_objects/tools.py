@@ -7,7 +7,7 @@ from .nullobj import NullObject
 from .sources.ellipse import SourceEllipseObject
 from .sources.point import SourcePointObject
 from .standard import StandardLensObject, StandardSurfaceObject
-from .stops import StopEllipticalObject
+from .stops import StopEllipticalObject, StopRectangularObject
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +27,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return StandardLensObject
         case NscObjectType.StopElliptical:
             return StopEllipticalObject
+        case NscObjectType.StopRectangular:
+            return StopRectangularObject
         case _:
             raise NotImplementedError(f"Wrapper class for {obj_type} not yet implemented")
 

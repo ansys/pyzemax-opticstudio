@@ -122,6 +122,14 @@ class NscObject(Component, abc.ABC):
         return "Source" in self.obj_type.name
 
     @property
+    def is_stop_object(self) -> bool:
+        """Whether the object is a stop object."""
+        return (
+            self.obj_type == NscObjectType.StopElliptical
+            or self.obj_type == NscObjectType.StopRectangular
+        )
+
+    @property
     def material(self) -> MaterialParameter:
         """Material applied to the object."""
         return self._material

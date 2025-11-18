@@ -5,7 +5,12 @@ from dataclasses import dataclass
 from .. import Quantity
 from ..enums import NscObjectType
 from ..parameter.base import _ParameterInfo
-from ..parameter.sdia import ClearSDIAParameter, MechSDIAParameter
+from ..parameter.sdia import (
+    ClearHalfWidthParameter,
+    ClearSDIAParameter,
+    MechHalfWidthParameter,
+    MechSDIAParameter,
+)
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import lens_quantity
 from .nscobj import NscObject, NscObjectData
@@ -69,10 +74,18 @@ class StopEllipticalObject(NscObject):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "clear_sdia_x": _ParameterInfo(ClearSDIAParameter, "TheData.ClearSemiDiameterXCell"),
-        "clear_sdia_y": _ParameterInfo(ClearSDIAParameter, "TheData.ClearSemiDiameterYCell"),
-        "mech_sdia_x": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterXCell"),
-        "mech_sdia_y": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterYCell"),
+        "clear_sdia_x": _ParameterInfo(
+            ClearSDIAParameter, "TheData.ClearSemiDiameterXCell", axis="x"
+        ),
+        "clear_sdia_y": _ParameterInfo(
+            ClearSDIAParameter, "TheData.ClearSemiDiameterYCell", axis="y"
+        ),
+        "mech_sdia_x": _ParameterInfo(
+            MechSDIAParameter, "TheData.MechanicalSemiDiameterXCell", axis="x"
+        ),
+        "mech_sdia_y": _ParameterInfo(
+            MechSDIAParameter, "TheData.MechanicalSemiDiameterYCell", axis="y"
+        ),
     }
 
     @property
@@ -110,3 +123,104 @@ class StopEllipticalObject(NscObject):
     @mech_sdia_y.setter
     def mech_sdia_y(self, value: ConvertableToRealScalarQuantityTy):
         self._mech_sdia_y.value = value
+
+
+@dataclass(init=False, frozen=True)
+class StopRectangularObjectData(NscObjectData):
+    """Data for a rectangular stop object."""
+
+    clear_half_width_x: RealQuantityTy = Quantity(0.0, "mm")
+    clear_half_width_y: RealQuantityTy = Quantity(0.0, "mm")
+    mech_half_width_x: RealQuantityTy = Quantity(1.0, "mm")
+    mech_half_width_y: RealQuantityTy = Quantity(1.0, "mm")
+
+    _obj_type = NscObjectType.StopRectangular
+
+    def __init__(
+        self,
+        x: ConvertableToRealScalarQuantityTy = 0,
+        y: ConvertableToRealScalarQuantityTy = 0,
+        z: ConvertableToRealScalarQuantityTy = 0,
+        tx: ConvertableToRealScalarQuantityTy = 0,
+        ty: ConvertableToRealScalarQuantityTy = 0,
+        tz: ConvertableToRealScalarQuantityTy = 0,
+        material: str = "ABSORB",
+        clear_half_width_x: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_half_width_y: ConvertableToRealScalarQuantityTy = 0.0,
+        mech_half_width_x: ConvertableToRealScalarQuantityTy = 1.0,
+        mech_half_width_y: ConvertableToRealScalarQuantityTy = 1.0,
+    ):
+        """Construct the stop rectangular object data."""
+        super().__init__(
+            material=material,
+            x=x,
+            y=y,
+            z=z,
+            tx=tx,
+            ty=ty,
+            tz=tz,
+        )
+        object.__setattr__(self, "clear_half_width_x", lens_quantity(clear_half_width_x))
+        object.__setattr__(self, "clear_half_width_y", lens_quantity(clear_half_width_y))
+        object.__setattr__(self, "mech_half_width_x", lens_quantity(mech_half_width_x))
+        object.__setattr__(self, "mech_half_width_y", lens_quantity(mech_half_width_y))
+
+
+class StopRectangularObject(NscObject):
+    """Non-sequential rectangular stop object."""
+
+    data_class_type = StopRectangularObjectData
+
+    _api_data_name = "IObjectStopRectangular"
+
+    _param_metadata = {
+        **NscObject._param_metadata,
+        "clear_half_width_x": _ParameterInfo(
+            ClearHalfWidthParameter, "TheData.ClearHalfWidthXCell", axis="x"
+        ),
+        "clear_half_width_y": _ParameterInfo(
+            ClearHalfWidthParameter, "TheData.ClearHalfWidthYCell", axis="y"
+        ),
+        "mech_half_width_x": _ParameterInfo(
+            MechHalfWidthParameter, "TheData.MechanicalHalfWidthXCell", axis="x"
+        ),
+        "mech_half_width_y": _ParameterInfo(
+            MechHalfWidthParameter, "TheData.MechanicalHalfWidthYCell", axis="y"
+        ),
+    }
+
+    @property
+    def clear_half_width_x(self) -> ClearHalfWidthParameter:
+        """Clear half-width in X direction."""
+        return self._clear_half_width_x
+
+    @clear_half_width_x.setter
+    def clear_half_width_x(self, value: ConvertableToRealScalarQuantityTy):
+        self._clear_half_width_x.value = value
+
+    @property
+    def clear_half_width_y(self) -> ClearHalfWidthParameter:
+        """Clear half-width in Y direction."""
+        return self._clear_half_width_y
+
+    @clear_half_width_y.setter
+    def clear_half_width_y(self, value: ConvertableToRealScalarQuantityTy):
+        self._clear_half_width_y.value = value
+
+    @property
+    def mech_half_width_x(self) -> MechHalfWidthParameter:
+        """Mechanical half-width in X direction."""
+        return self._mech_half_width_x
+
+    @mech_half_width_x.setter
+    def mech_half_width_x(self, value: ConvertableToRealScalarQuantityTy):
+        self._mech_half_width_x.value = value
+
+    @property
+    def mech_half_width_y(self) -> MechHalfWidthParameter:
+        """Mechanical half-width in Y direction."""
+        return self._mech_half_width_y
+
+    @mech_half_width_y.setter
+    def mech_half_width_y(self, value: ConvertableToRealScalarQuantityTy):
+        self._mech_half_width_y.value = value

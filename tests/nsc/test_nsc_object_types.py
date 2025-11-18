@@ -38,6 +38,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.StopElliptical, zmx.typing.StopEllipticalObject),
         (zmx.nsc_objects.stops.StopEllipticalObjectData, zmx.typing.StopEllipticalObject),
+        (zmx.NscObjectType.StopRectangular, zmx.typing.StopRectangularObject),
+        (zmx.nsc_objects.stops.StopRectangularObjectData, zmx.typing.StopRectangularObject),
     ),
 )
 def test_nsc_object_type_objects(default_nsc_sys, type_info):
@@ -88,9 +90,14 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
 
         assert p == expect
 
-    if obj.obj_type == zmx.NscObjectType.StopElliptical:
+    if (
+        obj.obj_type == zmx.NscObjectType.StopElliptical
+        or obj.obj_type == zmx.NscObjectType.StopRectangular
+    ):
+        assert obj.is_stop_object
         assert obj.material.value == "ABSORB"
     else:
+        assert not obj.is_stop_object
         assert not obj.has_material
 
     assert_entries_in_data_str(str(obj), expect_cls.data_class_type)
