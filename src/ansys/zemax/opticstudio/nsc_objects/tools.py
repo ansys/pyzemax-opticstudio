@@ -4,6 +4,7 @@ import logging
 
 from ..enums import NscObjectType
 from .nullobj import NullObject
+from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.ellipse import SourceEllipseObject
 from .sources.point import SourcePointObject
 from .standard import StandardLensObject, StandardSurfaceObject
@@ -15,20 +16,28 @@ logger = logging.getLogger(__name__)
 def get_nsc_object_class(obj_type: NscObjectType):
     """Get the derived :class:`.NscObject` type corresponding to `obj_type`."""
     match obj_type:
+        case NscObjectType.Annulus:
+            return AnnulusObject
+        case NscObjectType.Ellipse:
+            return EllipseObject
         case NscObjectType.NullObject:
             return NullObject
+        case NscObjectType.Rectangle:
+            return RectangleObject
         case NscObjectType.SourceEllipse:
             return SourceEllipseObject
         case NscObjectType.SourcePoint:
             return SourcePointObject
-        case NscObjectType.StandardSurface:
-            return StandardSurfaceObject
         case NscObjectType.StandardLens:
             return StandardLensObject
+        case NscObjectType.StandardSurface:
+            return StandardSurfaceObject
         case NscObjectType.StopElliptical:
             return StopEllipticalObject
         case NscObjectType.StopRectangular:
             return StopRectangularObject
+        case NscObjectType.Triangle:
+            return TriangleObject
         case _:
             raise NotImplementedError(f"Wrapper class for {obj_type} not yet implemented")
 

@@ -28,8 +28,14 @@ def reset_to_default(zos_conn, default_nsc_sys):
 @pytest.mark.parametrize(
     "type_info",
     (
+        (zmx.NscObjectType.Annulus, zmx.typing.AnnulusObject),
+        (zmx.nsc_objects.AnnulusObjectData, zmx.typing.AnnulusObject),
+        (zmx.NscObjectType.Ellipse, zmx.typing.EllipseObject),
+        (zmx.nsc_objects.EllipseObjectData, zmx.typing.EllipseObject),
         (zmx.NscObjectType.NullObject, zmx.typing.NullObject),
         (zmx.nsc_objects.NullObjectData, zmx.typing.NullObject),
+        (zmx.NscObjectType.Rectangle, zmx.typing.RectangleObject),
+        (zmx.nsc_objects.RectangleObjectData, zmx.typing.RectangleObject),
         (zmx.NscObjectType.StandardLens, zmx.typing.StandardLensObject),
         (zmx.nsc_objects.StandardLensObjectData, zmx.typing.StandardLensObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
@@ -40,6 +46,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.stops.StopEllipticalObjectData, zmx.typing.StopEllipticalObject),
         (zmx.NscObjectType.StopRectangular, zmx.typing.StopRectangularObject),
         (zmx.nsc_objects.stops.StopRectangularObjectData, zmx.typing.StopRectangularObject),
+        (zmx.NscObjectType.Triangle, zmx.typing.TriangleObject),
+        (zmx.nsc_objects.TriangleObjectData, zmx.typing.TriangleObject),
     ),
 )
 def test_nsc_object_type_objects(default_nsc_sys, type_info):

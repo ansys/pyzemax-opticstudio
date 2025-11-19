@@ -3,6 +3,16 @@
 from . import sources
 from .nscobj import NscObject, NscObjectData
 from .nullobj import NullObject, NullObjectData
+from .plane_geometries import (
+    AnnulusObject,
+    AnnulusObjectData,
+    EllipseObject,
+    EllipseObjectData,
+    RectangleObject,
+    RectangleObjectData,
+    TriangleObject,
+    TriangleObjectData,
+)
 from .standard import (
     StandardLensObject,
     StandardLensObjectData,

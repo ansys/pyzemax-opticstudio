@@ -28,16 +28,24 @@ class PositionParameter(LensQuantityParameter):
 
     _name = ""
 
-    def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
+    def __init__(self, axis: Literal["x", "y", "z"], number: int = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
         self.__axis = axis
+        self.__number = number
         self._name_suffix = f"{self.axis}"
+        if self.number is not None:
+            self._name_suffix += f"{self.number}"
 
     @property
     def axis(self) -> Literal["x", "y", "z"]:
         """The axis, either 'x','y' or 'z'."""
         return self.__axis
+
+    @property
+    def number(self) -> int | None:
+        """The number of the position parameter, if applicable."""
+        return self.__number
 
 
 # TODO (sjr) Define the available solve types for this class

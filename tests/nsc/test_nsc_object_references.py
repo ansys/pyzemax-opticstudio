@@ -92,11 +92,14 @@ def test_remove_object_check_references(default_nsc_sys):
 @pytest.mark.parametrize(
     "new_type",
     [
+        (zmx.NscObjectType.Annulus, zmx.typing.AnnulusObject),
+        (zmx.NscObjectType.Ellipse, zmx.typing.EllipseObject),
         (zmx.NscObjectType.StandardLens, zmx.typing.StandardLensObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.StopElliptical, zmx.typing.StopEllipticalObject),
         (zmx.NscObjectType.StopRectangular, zmx.typing.StopRectangularObject),
+        (zmx.NscObjectType.Triangle, zmx.typing.TriangleObject),
     ],
 )
 def test_change_object_type_check_references(default_nsc_sys, new_type):

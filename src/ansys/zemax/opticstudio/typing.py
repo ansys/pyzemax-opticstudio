@@ -2,6 +2,12 @@
 
 from .nsc_objects.nscobj import NscObject
 from .nsc_objects.nullobj import NullObject
+from .nsc_objects.plane_geometries import (
+    AnnulusObject,
+    EllipseObject,
+    RectangleObject,
+    TriangleObject,
+)
 from .nsc_objects.sources.base import SourceObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
 from .nsc_objects.sources.point import SourcePointObject
