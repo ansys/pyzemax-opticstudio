@@ -11,9 +11,9 @@ import numpy as np
 
 from .editor_row_base import EditorRowBase, EditorRowData
 from .parameter.base import Parameter, _ParameterInfo
-from .utilities._type_aliases import DoubleArrayQuantityTy
+from .utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy
 from .utilities.net import get_zosapi_symbol, raise_if_disconnected
-from .utilities.strings import quoted
+from .utilities.strings import indent, quoted
 
 logger = logging.getLogger(__name__)
 
@@ -46,8 +46,14 @@ class Component(EditorRowBase, abc.ABC):
 
     def __str__(self):
         """Make a string representation of the component, containing associated component data."""
-        # TODO (sjr) Re-enable global position in string once sorted out properly
-        return super().__str__()  #  + "\n" + indent(f"Global Position : {self.global_coords:~P}")
+        R, p = self.global_transform
+        return (
+            super().__str__()
+            + "\n\n"
+            + indent(f"Global Position : {p:~P}")
+            + "\n"
+            + indent(f"Global Rotation : {R.tolist()}")
+        )
 
     def _init_params(self):
         # TODO (sjr) Wrap this in something like with self.__cached_data_handle(), so
@@ -90,12 +96,21 @@ class Component(EditorRowBase, abc.ABC):
     @property
     def global_coords(self) -> DoubleArrayQuantityTy:
         """The global coordinates at which the vertex of this component lies."""
+        return self.global_transform[1]
+
+    @property
+    def global_rotation(self) -> DoubleArrayTy:
+        """The global rotation matrix of this component."""
+        return self.global_transform[0]
+
+    @property
+    def global_transform(self) -> tuple[DoubleArrayTy, DoubleArrayQuantityTy]:
+        """The global rotation matrix and coordinates of this component."""
         from .opsys.base import OpticalSystem
 
         opsys: OpticalSystem = self.opsys
         rot, off = opsys.construct_global_matrix(self.number)
-        # FIXME (sjr) This is not correct in general
-        return rot @ off
+        return rot, off
 
     @property
     def id_number(self) -> int:

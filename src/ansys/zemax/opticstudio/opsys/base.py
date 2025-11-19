@@ -413,7 +413,7 @@ class OpticalSystem(abc.ABC, PrintableBase):
     def construct_global_matrix(
         self, key: str | int
     ) -> tuple[DoubleArrayTy, DoubleArrayQuantityTy]:
-        """Make the rotation matrix and offset vector for converting to global coordinates at a component.
+        """Make the global rotation matrix and offset vector for the vertex of the given component.
 
         Parameters
         ----------
