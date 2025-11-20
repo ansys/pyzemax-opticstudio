@@ -1,6 +1,7 @@
 """Non-sequential 2D geometry objects."""
 
 from dataclasses import dataclass
+from math import isclose, sqrt
 
 from .. import Quantity
 from ..enums import NscObjectType
@@ -87,7 +88,7 @@ class AnnulusObject(NscObject):
 
     @min_half_width_x.setter
     def min_half_width_x(self, value: ConvertableToRealScalarQuantityTy):
-        self._min_half_width_x = value
+        self._min_half_width_x.value = value
 
     @property
     def min_half_width_y(self) -> MinHalfWidthParameter:
@@ -96,7 +97,7 @@ class AnnulusObject(NscObject):
 
     @min_half_width_y.setter
     def min_half_width_y(self, value: ConvertableToRealScalarQuantityTy):
-        self._min_half_width_y = value
+        self._min_half_width_y.value = value
 
     @property
     def max_half_width_x(self) -> MaxHalfWidthParameter:
@@ -105,7 +106,7 @@ class AnnulusObject(NscObject):
 
     @max_half_width_x.setter
     def max_half_width_x(self, value: ConvertableToRealScalarQuantityTy):
-        self._max_half_width_x = value
+        self._max_half_width_x.value = value
 
     @property
     def max_half_width_y(self) -> MaxHalfWidthParameter:
@@ -114,7 +115,7 @@ class AnnulusObject(NscObject):
 
     @max_half_width_y.setter
     def max_half_width_y(self, value: ConvertableToRealScalarQuantityTy):
-        self._max_half_width_y = value
+        self._max_half_width_y.value = value
 
 
 @dataclass(init=False, frozen=True)
@@ -172,7 +173,7 @@ class EllipseObject(NscObject):
 
     @half_width_x.setter
     def half_width_x(self, value: ConvertableToRealScalarQuantityTy):
-        self._half_width_x = value
+        self._half_width_x.value = value
 
     @property
     def half_width_y(self) -> HalfWidthParameter:
@@ -181,7 +182,12 @@ class EllipseObject(NscObject):
 
     @half_width_y.setter
     def half_width_y(self, value: ConvertableToRealScalarQuantityTy):
-        self._half_width_y = value
+        self._half_width_y.value = value
+
+    @property
+    def is_circle(self) -> bool:
+        """Whether the ellipse is a circle (i.e., half-widths are equal)."""
+        return self.half_width_x.value == self.half_width_y.value
 
 
 @dataclass(init=False, frozen=True)
@@ -239,7 +245,7 @@ class RectangleObject(NscObject):
 
     @half_width_x.setter
     def half_width_x(self, value: ConvertableToRealScalarQuantityTy):
-        self._half_width_x = value
+        self._half_width_x.value = value
 
     @property
     def half_width_y(self) -> HalfWidthParameter:
@@ -248,7 +254,12 @@ class RectangleObject(NscObject):
 
     @half_width_y.setter
     def half_width_y(self, value: ConvertableToRealScalarQuantityTy):
-        self._half_width_y = value
+        self._half_width_y.value = value
+
+    @property
+    def is_square(self) -> bool:
+        """Whether the rectangle is a square (i.e., half-widths are equal)."""
+        return self.half_width_x.value == self.half_width_y.value
 
 
 @dataclass(init=False, frozen=True)
@@ -316,13 +327,34 @@ class TriangleObject(NscObject):
     }
 
     @property
+    def is_equilateral(self) -> bool:
+        """Whether the triangle is equilateral."""
+        x1, x2, x3 = self.x1.value.m, self.x2.value.m, self.x3.value.m
+        y1, y2, y3 = self.y1.value.m, self.y2.value.m, self.y3.value.m
+        a = sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
+        b = sqrt((x3 - x2) ** 2 + (y3 - y2) ** 2)
+        c = sqrt((x1 - x3) ** 2 + (y1 - y3) ** 2)
+        return isclose(a, b) and isclose(b, c)
+
+    @property
+    def is_right_angled(self) -> bool:
+        """Whether the triangle is right-angled."""
+        x1, x2, x3 = self.x1.value.m, self.x2.value.m, self.x3.value.m
+        y1, y2, y3 = self.y1.value.m, self.y2.value.m, self.y3.value.m
+        a2 = (x2 - x1) ** 2 + (y2 - y1) ** 2
+        b2 = (x3 - x2) ** 2 + (y3 - y2) ** 2
+        c2 = (x1 - x3) ** 2 + (y1 - y3) ** 2
+        u, v, w = sorted([a2, b2, c2])
+        return isclose(u + v, w)
+
+    @property
     def x1(self) -> PositionParameter:
         """The x coordinate of vertex 1."""
         return self._x1
 
     @x1.setter
     def x1(self, value: ConvertableToRealScalarQuantityTy):
-        self._x1 = value
+        self._x1.value = value
 
     @property
     def y1(self) -> PositionParameter:
@@ -331,7 +363,7 @@ class TriangleObject(NscObject):
 
     @y1.setter
     def y1(self, value: ConvertableToRealScalarQuantityTy):
-        self._y1 = value
+        self._y1.value = value
 
     @property
     def x2(self) -> PositionParameter:
@@ -340,7 +372,7 @@ class TriangleObject(NscObject):
 
     @x2.setter
     def x2(self, value: ConvertableToRealScalarQuantityTy):
-        self._x2 = value
+        self._x2.value = value
 
     @property
     def y2(self) -> PositionParameter:
@@ -349,7 +381,7 @@ class TriangleObject(NscObject):
 
     @y2.setter
     def y2(self, value: ConvertableToRealScalarQuantityTy):
-        self._y2 = value
+        self._y2.value = value
 
     @property
     def x3(self) -> PositionParameter:
@@ -358,7 +390,7 @@ class TriangleObject(NscObject):
 
     @x3.setter
     def x3(self, value: ConvertableToRealScalarQuantityTy):
-        self._x3 = value
+        self._x3.value = value
 
     @property
     def y3(self) -> PositionParameter:
@@ -367,4 +399,35 @@ class TriangleObject(NscObject):
 
     @y3.setter
     def y3(self, value: ConvertableToRealScalarQuantityTy):
-        self._y3 = value
+        self._y3.value = value
+
+    def length_between_vertices(self, vertex_a: int, vertex_b: int) -> RealQuantityTy:
+        """Calculate the length between two vertices.
+
+        Parameters
+        ----------
+        vertex_a : int
+            The first vertex (1, 2, or 3).
+
+        vertex_b : int
+            The second vertex (1, 2, or 3).
+
+        Returns
+        -------
+        Quantity
+            The length between the two vertices.
+        """
+        if vertex_a not in (1, 2, 3) or vertex_b not in (1, 2, 3):
+            raise ValueError("Vertices must be 1, 2, or 3.")
+
+        coords = {
+            1: (self.x1.value.m, self.y1.value.m),
+            2: (self.x2.value.m, self.y2.value.m),
+            3: (self.x3.value.m, self.y3.value.m),
+        }
+
+        x_a, y_a = coords[vertex_a]
+        x_b, y_b = coords[vertex_b]
+
+        length = sqrt((x_b - x_a) ** 2 + (y_b - y_a) ** 2)
+        return Quantity(length, self.x1.value.units)

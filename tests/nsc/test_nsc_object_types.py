@@ -108,4 +108,11 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         assert not obj.is_stop_object
         assert not obj.has_material
 
+    if obj.obj_type == zmx.NscObjectType.Triangle:
+        assert obj.is_right_angled
+        assert not obj.is_equilateral
+        assert obj.length_between_vertices(1, 2) == zmx.Quantity(1, opsys.lens_units)
+        assert obj.length_between_vertices(1, 3) == zmx.Quantity(1, opsys.lens_units)
+        assert obj.length_between_vertices(2, 3) == zmx.Quantity(math.sqrt(2), opsys.lens_units)
+
     assert_entries_in_data_str(str(obj), expect_cls.data_class_type)
