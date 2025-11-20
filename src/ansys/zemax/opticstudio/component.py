@@ -94,7 +94,7 @@ class Component(EditorRowBase, abc.ABC):
         self.TheRow.Comment = str(value)
 
     @property
-    def global_coords(self) -> DoubleArrayQuantityTy:
+    def global_position(self) -> DoubleArrayQuantityTy:
         """The global coordinates at which the vertex of this component lies."""
         return self.global_transform[1]
 
@@ -109,8 +109,7 @@ class Component(EditorRowBase, abc.ABC):
         from .opsys.base import OpticalSystem
 
         opsys: OpticalSystem = self.opsys
-        rot, off = opsys.construct_global_matrix(self.number)
-        return rot, off
+        return opsys.construct_global_matrix(self.number)
 
     @property
     def id_number(self) -> int:

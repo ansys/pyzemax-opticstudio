@@ -6,14 +6,22 @@ import logging
 from typing import Union
 import warnings
 
+import numpy as np
+
 from .. import Quantity
 from ..component import Component, ComponentData
 from ..enums import NscObjectType
 from ..parameter.base import _ParameterInfo
 from ..parameter.coord import PositionParameter, TiltParameter
 from ..parameter.material import MaterialParameter
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    RealQuantityTy,
+)
 from ..utilities.misc import classproperty
+from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
 
 logger = logging.getLogger(__name__)
@@ -101,6 +109,16 @@ class NscObject(Component, abc.ABC):
     def _attr_name(cls):
         return "Object"
 
+    def __str__(self):
+        """Make a string representation of the NSC object."""
+        nominal = super().__str__()
+        if ref_obj := self.ref_object:
+            nominal += "\n\n" + indent(f"Reference Object : {ref_obj.description}")
+            nominal += "\n" + indent(f"Local Rotation   : {self.local_rotation.tolist()}")
+        if inside_obj := self.inside_object:
+            nominal += "\n\n" + indent(f"Inside Object    : {inside_obj.description}")
+        return nominal
+
     @property
     def data_type(self) -> NscObjectType:
         """The :class:`.NscObjectType` literal corresponding to this NSC object."""
@@ -128,6 +146,25 @@ class NscObject(Component, abc.ABC):
             self.obj_type == NscObjectType.StopElliptical
             or self.obj_type == NscObjectType.StopRectangular
         )
+
+    @property
+    def local_position(self) -> DoubleArrayQuantityTy:
+        """The local position of the object."""
+        units = self.x.value.units
+        return Quantity(np.array([self.x.value.m, self.y.value.m, self.z.value.m]), units)
+
+    @property
+    def local_rotation(self) -> DoubleArrayTy:
+        """The local rotation matrix of the object."""
+        R = self.global_rotation
+        if ref_obj := self.ref_object:
+            R = ref_obj.global_rotation.T @ R
+        return R
+
+    @property
+    def local_transform(self) -> tuple[DoubleArrayTy, DoubleArrayQuantityTy]:
+        """The local rotation matrix and coordinates of the object."""
+        return self.local_rotation, self.local_position
 
     @property
     def material(self) -> MaterialParameter:
