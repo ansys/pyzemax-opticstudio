@@ -7,7 +7,12 @@ from .. import Quantity
 from ..enums import NscObjectType
 from ..parameter.base import _ParameterInfo
 from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvParameter
-from ..parameter.sdia import ClearSDIAParameter, MechSDIAParameter
+from ..parameter.sdia import (
+    ClearSDIAParameter,
+    MaxApertureParameter,
+    MechSDIAParameter,
+    MinApertureParameter,
+)
 from ..parameter.thickness import ThicknessParameter
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
@@ -51,7 +56,7 @@ class StandardSurfaceObjectData(NscObjectData):
         curv: ConvertableToRealScalarQuantityTy = 0.0,
         conic: RealValueOrQuantityTy = 0.0,
         min_aper: ConvertableToRealScalarQuantityTy = 0.0,
-        max_aper: ConvertableToRealScalarQuantityTy = 0.0,
+        max_aper: ConvertableToRealScalarQuantityTy = 1.0,
     ):
         """Construct the surface data."""
         super().__init__(
@@ -89,7 +94,8 @@ class StandardSurfaceObject(NscObject):
         "conic": _ParameterInfo(ConicParameter, "TheData.ConicCell"),
         "radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.RadiusCell"),
         "curv": _ParameterInfo(CurvatureParameter, "TheData.RadiusCell"),
-        # TODO (sjr) Make parameters for min, max aperture cells
+        "min_aper": _ParameterInfo(MinApertureParameter, "TheData.MinApertureCell"),
+        "max_aper": _ParameterInfo(MaxApertureParameter, "TheData.MaxApertureCell"),
     }
 
     @property
@@ -124,9 +130,32 @@ class StandardSurfaceObject(NscObject):
         self._curv.value = value
 
     @property
+    def has_hole(self):
+        """Whether the surface has a hole (i.e., min aperture > 0)."""
+        return self.min_aper.value.m > 0
+
+    @property
     def is_flat(self):
         """Whether the surface is flat (i.e., has infinite-valued radius)."""
         return not self.radius.is_enabled or math.isinf(self.radius)
+
+    @property
+    def min_aper(self) -> MinApertureParameter:
+        """Minimum aperture of the surface."""
+        return self._min_aper
+
+    @min_aper.setter
+    def min_aper(self, value: ConvertableToRealScalarQuantityTy):
+        self._min_aper.value = value
+
+    @property
+    def max_aper(self) -> MaxApertureParameter:
+        """Maximum aperture of the surface."""
+        return self._max_aper
+
+    @max_aper.setter
+    def max_aper(self, value: ConvertableToRealScalarQuantityTy):
+        self._max_aper.value = value
 
     @property
     def radius(self) -> RadiusOfCurvParameter:

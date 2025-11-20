@@ -12,10 +12,8 @@ class ChipZoneParameter(LensQuantityParameter):
     _name = "Chip Zone"
 
 
-class SDIAParameter(LensQuantityParameter):
-    """A semi-diameter type parameter."""
-
-    _name = "SDIA"
+class TransverseLengthParameter(LensQuantityParameter):
+    """Base class for half-width, semi-diameter, and aperture type parameters."""
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -30,36 +28,36 @@ class SDIAParameter(LensQuantityParameter):
         return self.__axis
 
 
+class MinApertureParameter(TransverseLengthParameter):
+    """A minimum aperture type parameter."""
+
+    _name = "Min. Aperture"
+
+
+class MaxApertureParameter(TransverseLengthParameter):
+    """A maximum aperture type parameter."""
+
+    _name = "Max. Aperture"
+
+
 # TODO (sjr) Define the available solve types for this class
-class ClearSDIAParameter(SDIAParameter):
+class ClearSDIAParameter(TransverseLengthParameter):
     """A clear semi-diameter type parameter."""
 
     _name = "Clear SDIA"
 
 
 # TODO (sjr) Define the available solve types for this class
-class MechSDIAParameter(SDIAParameter):
+class MechSDIAParameter(TransverseLengthParameter):
     """A mechanical semi-diameter type parameter."""
 
     _name = "Mech SDIA"
 
 
-class HalfWidthParameter(LensQuantityParameter):
+class HalfWidthParameter(TransverseLengthParameter):
     """A half-width type parameter."""
 
     _name = "Half Width"
-
-    def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
-        """Construct from the underlying editor cell object."""
-        super().__init__(*args, **kwargs)
-        self.__axis = axis
-        if self.axis is not None:
-            self._name_suffix = f" {self.axis}"
-
-    @property
-    def axis(self) -> Literal["x", "y"] | None:
-        """The axis, either 'x' or 'y', or ``None``."""
-        return self.__axis
 
 
 class ClearHalfWidthParameter(HalfWidthParameter):

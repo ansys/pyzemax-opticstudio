@@ -38,6 +38,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.RectangleObjectData, zmx.typing.RectangleObject),
         (zmx.NscObjectType.StandardLens, zmx.typing.StandardLensObject),
         (zmx.nsc_objects.StandardLensObjectData, zmx.typing.StandardLensObject),
+        (zmx.NscObjectType.StandardSurface, zmx.typing.StandardSurfaceObject),
+        (zmx.nsc_objects.StandardSurfaceObjectData, zmx.typing.StandardSurfaceObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
