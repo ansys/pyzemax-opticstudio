@@ -190,8 +190,9 @@ def configure(
     if log_level is not None:
         LOGGER.setLevel(log_level)
 
+    is_jpy = is_jupyter()
+
     if log_to_stream:
-        is_jpy = is_jupyter()
         if is_jpy:
             # The default "blue" defined for INFO level logging in rich is hard to read
             # on a dark background, so here is a workaround to re-define the style for

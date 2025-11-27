@@ -147,7 +147,7 @@ class AZOSVersion:
         """The release year.
 
         >>> AZOSVersion("25R1").epoch
-        25
+        2025
         """
         return self.info.epoch
 
