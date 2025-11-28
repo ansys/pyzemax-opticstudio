@@ -16,36 +16,36 @@ class SystemNotes:
     def __str__(self) -> str:
         """Make a string representation of the system notes data."""
         return f"""Notes
-    Title: {self.title}
-    Author: {self.author}
-    Notes: {self.notes}"""
+    Title  : {self.title}
+    Author : {self.author}
+    Notes  : {self.notes}"""
 
     @property
     def title(self) -> str:
         """Get or set the title."""
-        return str(self.TheNotes.Title)
+        return str(self.TheNotes.Title).strip()
 
     @title.setter
     def title(self, value: str):
-        self.TheNotes.Title = str(value)
+        self.TheNotes.Title = str(value).strip()
 
     @property
     def notes(self) -> str:
         """Get or set the notes text."""
-        return str(self.TheNotes.Notes)
+        return str(self.TheNotes.Notes).strip()
 
     @notes.setter
     def notes(self, value: str):
-        self.TheNotes.Notes = str(value)
+        self.TheNotes.Notes = str(value).strip()
 
     @property
     def author(self) -> str:
         """Get or set the author."""
-        return str(self.TheNotes.Author)
+        return str(self.TheNotes.Author).strip()
 
     @author.setter
     def author(self, value: str):
-        self.TheNotes.Author = str(value)
+        self.TheNotes.Author = str(value).strip()
 
     @property
     @raise_if_owner_destroyed("system", "notes")

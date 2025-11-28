@@ -8,6 +8,7 @@ from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from .environment import SystemEnvironment
 from .materials import MaterialCatalogs
 from .notes import SystemNotes
+from .polarization import BaseSystemPolarization
 from .units import SystemUnits
 from .wavelength import SystemWavelengths
 
@@ -21,6 +22,7 @@ class SystemData(abc.ABC, PrintableBase):
         self.__environment = SystemEnvironment(self.TheData.Environment, self)
         self.__materials = MaterialCatalogs(self.TheData.MaterialCatalogs, self)
         self.__notes = SystemNotes(self.TheData.TitleNotes, self)
+        self._polarization = BaseSystemPolarization(self.TheData.Polarization, self)
         self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths, self)
         self.__units = SystemUnits(self.TheData.Units, self)
 
@@ -29,7 +31,14 @@ class SystemData(abc.ABC, PrintableBase):
     def __str__(self) -> str:
         """Make a string representation of the system explorer data."""
         s = "System Explorer Data:\n\n"
-        data = (self.notes, self.environment, self.material_catalogs, self.wavelengths)
+        data = (
+            self.notes,
+            self.environment,
+            self.units,
+            self.material_catalogs,
+            self.wavelengths,
+            self.polarization,
+        )
         s += "\n\n".join((str(d) for d in data))
         return s
 
@@ -53,6 +62,11 @@ class SystemData(abc.ABC, PrintableBase):
     def opsys(self):
         """The :class:`.OpticalSystem` which owns this system data object."""
         return self.__opsys()
+
+    @property
+    def polarization(self) -> BaseSystemPolarization:
+        """Get the system polarization object."""
+        return self._polarization
 
     @property
     def wavelengths(self) -> SystemWavelengths:

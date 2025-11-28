@@ -3,6 +3,7 @@
 from .aperture import SystemAperture
 from .base import SystemData
 from .field import SystemFields
+from .polarization import SeqSystemPolarization
 
 
 class SeqSystemData(SystemData):
@@ -13,11 +14,12 @@ class SeqSystemData(SystemData):
         super().__init__(TheSystemData, opsys)
         self.__fields = SystemFields(self.TheData.Fields, self)
         self.__aperture = SystemAperture(self.TheData.Aperture, self)
+        self._polarization.__class__ = SeqSystemPolarization
 
     def __str__(self) -> str:
         """Make a string representation of the sequential system explorer data."""
         s = super().__str__() + "\n\n"
-        data = (self.aperture, self.fields, self.units)
+        data = (self.aperture, self.fields)
         s += "\n\n".join((str(d) for d in data))
         return s
 
@@ -30,6 +32,11 @@ class SeqSystemData(SystemData):
     def fields(self) -> SystemFields:
         """Get the system fields object."""
         return self.__fields
+
+    @property
+    def polarization(self) -> SeqSystemPolarization:
+        """Get the system polarization object."""
+        return self._polarization
 
     @property
     def is_afocal(self) -> bool:
