@@ -168,10 +168,8 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
         out : :class:`.OpticalPathFanOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {"surf": None, "field": None, "wave": None}
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 field=field,
@@ -182,6 +180,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
@@ -403,10 +402,8 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
         out : :class:`.PupilAbberationFanOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {"field": None, "wave": None}
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 field=field,
                 wave=wave,
@@ -416,6 +413,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
@@ -694,16 +692,8 @@ class RayFanAnalysis(BaseFanAnalysis):
         out : :class:`.RayFanOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "field": None,
-            "wave": None,
-            "tangential": None,
-            "sagittal": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 field=field,
@@ -716,6 +706,7 @@ class RayFanAnalysis(BaseFanAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]

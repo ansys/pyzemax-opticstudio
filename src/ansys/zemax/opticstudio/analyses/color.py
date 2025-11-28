@@ -95,13 +95,8 @@ class LateralColorAnalysis(Analysis):
         out : :class:`LateralColorOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "all_waves": None,
-            "include_airy_disk": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 all_waves=all_waves,
                 use_real_rays=use_real_rays,
@@ -109,6 +104,7 @@ class LateralColorAnalysis(Analysis):
             ),
         )
 
+        settings_cache = self.last_settings
         all_waves = settings_cache["all_waves"]
         if settings_cache["all_waves"]:
             mode = "Polychromatic"

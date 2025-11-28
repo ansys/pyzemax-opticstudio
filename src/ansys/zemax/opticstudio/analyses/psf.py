@@ -302,17 +302,8 @@ class FftPsfAnalysis(BasePsfAnalysis):
         out : :class:`.FftPsfOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "field": None,
-            "wave": None,
-            "psf_type": None,
-            "use_pol": None,
-            "normalize": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 field=field,
@@ -326,6 +317,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
         field: Field = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
@@ -661,16 +653,8 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
         out : :class:`.HuygensPsfOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "field": None,
-            "wave": None,
-            "psf_type": None,
-            "use_pol": None,
-            "normalize": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 field=field,
                 wave=wave,
@@ -685,6 +669,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         field: Field = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 

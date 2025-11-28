@@ -364,10 +364,8 @@ class NscRayTraceTool(Tool):
                 "No sources defined in the system. The ray trace operation will do nothing."
             )
 
-        settings_cache = filter_none_to_dict(save_rays=False, rayfile=rayfile)
         base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 num_cores=num_cores,
                 use_pol=use_pol,
@@ -382,6 +380,7 @@ class NscRayTraceTool(Tool):
 
         source_units = self.opsys.system_data.units.source_units
 
+        settings_cache = self.last_settings
         saving_rays: bool = settings_cache.get("save_rays", False)
         if not saving_rays:
             meta = NscRayTraceExecMetadata(

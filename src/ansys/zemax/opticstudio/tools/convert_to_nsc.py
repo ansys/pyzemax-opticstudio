@@ -358,12 +358,8 @@ class ConvertToNSCTool(Tool):
                 f"The system '{self.opsys.name}' was already converted to a pure NscSystem!"
             )
 
-        settings_cache = filter_none_to_dict(
-            convert_system=convert_system, stop_mech_hwidth=stop_mech_hwidth
-        )
         base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 first_surf=first_surf,
                 last_surf=last_surf,
@@ -378,6 +374,7 @@ class ConvertToNSCTool(Tool):
         )
 
         opsys = self.opsys
+        settings_cache = self.last_settings
         if settings_cache.get("convert_system", self.convert_system):
             # If system was converted, dynamically change the opsys to NscSystem
             opsys._switch_cls_type()

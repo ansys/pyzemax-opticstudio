@@ -115,7 +115,7 @@ class Analysis(Task):
             self._is_open = False
             logger.debug("Closed analysis '%s' on system '%s'.", self.name, self.opsys.name)
 
-    def _base_run(self, show_progress: bool = False, settings_cache: dict[str] = None, **kwargs):
+    def _base_run(self, show_progress: bool = False, **kwargs):
         from .. import _SESSION
 
         opsys_name = self.opsys.name
@@ -130,9 +130,7 @@ class Analysis(Task):
             else:
                 logger.info("Running a %s analysis on system '%s'", self.name, opsys_name)
 
-            if settings_cache:  # store any requested temp setting values
-                for key in settings_cache:
-                    settings_cache[key] = getattr(self.settings_view, key)
+            self._cache_settings()
 
             if show_progress:
                 logger.warning(

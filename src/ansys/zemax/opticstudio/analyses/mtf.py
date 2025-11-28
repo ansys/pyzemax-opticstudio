@@ -275,17 +275,8 @@ class FftMtfAnalysis(BaseMtfAnalysis):
         out : :class:`.FftMtfOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "field": None,
-            "wave": None,
-            "mtf_type": None,
-            "show_diff_lim": None,
-            "use_pol": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 field=field,
@@ -298,6 +289,7 @@ class FftMtfAnalysis(BaseMtfAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
@@ -625,14 +617,8 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         out : :class:`.HuygensMtfOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "field": None,
-            "wave": None,
-            "use_pol": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 field=field,
                 wave=wave,
@@ -644,6 +630,7 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
@@ -938,16 +925,8 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
         out : :class:`.GeometricMtfOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "field": None,
-            "wave": None,
-            "multiply_by_diff_lim": None,
-            "use_pol": None,
-            "scatter_rays": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 field=field,
                 wave=wave,
@@ -959,6 +938,7 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 

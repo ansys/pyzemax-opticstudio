@@ -6,7 +6,7 @@ import logging
 from pathlib import Path
 import shutil
 import tempfile
-from typing import ClassVar, Iterable, Literal
+from typing import Any, ClassVar, Iterable, Literal
 import warnings
 import weakref
 
@@ -842,6 +842,7 @@ class Task(abc.ABC):
 
         self._TheSettingsInterface = None
         self.__settings_view: SettingsView | ConfigSettingsView = None
+        self.__last_settings: dict[str, Any] = None
         self.__name: str | None = None
 
         self.__solution: OutputSolution = None
@@ -916,6 +917,11 @@ class Task(abc.ABC):
         return self.__settings_view
 
     @property
+    def last_settings(self) -> dict[str, Any] | None:
+        """The settings for the most recent execution (if any) of this task."""
+        return self.__last_settings.copy() if self.__last_settings else None
+
+    @property
     def solution(self) -> OutputSolution | None:
         """The :class:`.Solution` object associated with the task.
 
@@ -946,6 +952,10 @@ class Task(abc.ABC):
             return result
 
         return wrapper
+
+    def _cache_settings(self):
+        """Cache the current settings of the task."""
+        self.__last_settings = self.settings_view.asdict()
 
     def attach_solution(self, solution: OutputSolution = None, name: str = None) -> OutputSolution:
         """Tells the task to store any outputs in the specified :class:`.Solution` instance.

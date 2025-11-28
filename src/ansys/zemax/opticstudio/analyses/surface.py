@@ -522,17 +522,8 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         out : :class:`.SurfaceSagOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "remove_option": None,
-            "criterion": None,
-            "consider_off_axis_aperture": None,
-            "reversed": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -543,6 +534,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSagExecMetadata(
@@ -844,18 +836,8 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
         out : :class:`.SurfaceSagCrossOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "angle": None,
-            "remove_option": None,
-            "criterion": None,
-            "consider_off_axis_aperture": None,
-            "reversed": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -867,6 +849,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSagCrossExecMetadata(
@@ -1195,18 +1178,8 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         out : :class:`.SurfaceSlopeOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "data": None,
-            "remove_option": None,
-            "criterion": None,
-            "consider_off_axis_aperture": None,
-            "reversed": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -1218,6 +1191,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSlopeExecMetadata(
@@ -1557,19 +1531,8 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
         out : :class:`.SurfaceSlopeCrossOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "data": None,
-            "angle": None,
-            "remove_option": None,
-            "criterion": None,
-            "consider_off_axis_aperture": None,
-            "reversed": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -1582,6 +1545,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSlopeCrossExecMetadata(
@@ -1930,18 +1894,8 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         out : :class:`.SurfaceCurvatureOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "data": None,
-            "remove_option": None,
-            "criterion": None,
-            "consider_off_axis_aperture": None,
-            "reversed": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -1953,6 +1907,7 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfaceCurvatureExecMetadata(
@@ -2296,19 +2251,8 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
         out : :class:`.SurfaceCurvatureCrossOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "data": None,
-            "angle": None,
-            "remove_option": None,
-            "criterion": None,
-            "consider_off_axis_aperture": None,
-            "reversed": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -2321,6 +2265,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfaceCurvatureCrossExecMetadata(
@@ -2620,17 +2565,8 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         out : :class:`.SurfacePhaseOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "remove_piston": None,
-            "remove_tilt_x": None,
-            "remove_tilt_y": None,
-            "remove_power": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -2641,6 +2577,7 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseExecMetadata(
@@ -2866,18 +2803,8 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         out : :class:`.SurfacePhaseCrossOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "angle": None,
-            "remove_piston": None,
-            "remove_tilt_x": None,
-            "remove_tilt_y": None,
-            "remove_power": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -2889,6 +2816,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseCrossExecMetadata(
@@ -3141,18 +3069,8 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         out : :class:`.SurfacePhaseSlopeOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "data": None,
-            "remove_piston": None,
-            "remove_tilt_x": None,
-            "remove_tilt_y": None,
-            "remove_power": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -3164,6 +3082,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseSlopeExecMetadata(
@@ -3423,19 +3342,8 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         out : :class:`.SurfacePhaseSlopeCrossOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "data": None,
-            "angle": None,
-            "remove_piston": None,
-            "remove_tilt_x": None,
-            "remove_tilt_y": None,
-            "remove_power": None,
-        }
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 sampling=sampling,
@@ -3448,6 +3356,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseSlopeCrossExecMetadata(

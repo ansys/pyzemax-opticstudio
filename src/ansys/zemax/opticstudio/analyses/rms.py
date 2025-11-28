@@ -422,17 +422,8 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
         out : :class:`.RmsFieldOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "wave": None,
-            "data_type": None,
-            "refer_to": None,
-            "orientation": None,
-            "show_diff_lim": None,
-            "use_pol": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 wave=wave,
                 data_type=data_type,
@@ -447,6 +438,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         meta = RmsFieldExecMetadata(
@@ -805,16 +797,8 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
         out : :class:`.RmsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "field": None,
-            "data_type": None,
-            "refer_to": None,
-            "show_diff_lim": None,
-            "use_pol": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 field=field,
                 data_type=data_type,
@@ -827,6 +811,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         field: Field | Literal["all"] = settings_cache["field"]
 
         meta = RmsWaveExecMetadata(
@@ -1205,16 +1190,8 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         out : :class:`.RmsFocusOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "wave": None,
-            "data_type": None,
-            "refer_to": None,
-            "show_diff_lim": None,
-            "use_pol": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 wave=wave,
                 data_type=data_type,
@@ -1229,6 +1206,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
             ),
         )
 
+        settings_cache = self.last_settings
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         meta = RmsFocusExecMetadata(

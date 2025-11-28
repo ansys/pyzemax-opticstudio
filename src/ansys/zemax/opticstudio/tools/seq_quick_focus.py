@@ -132,10 +132,8 @@ class SeqQuickFocusTool(Tool):
         rear_thickness = self.opsys.last_surface.thickness
         initial_bfl = rear_thickness.value
 
-        settings_cache = {"criterion": None, "use_centroid": None}
         base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(criterion=criterion, use_centroid=use_centroid),
         )
 
@@ -143,6 +141,7 @@ class SeqQuickFocusTool(Tool):
         logger.info(
             f"Quick Focus adjusted back surface thickness from {initial_bfl:~#P} to {final_bfl:~#P}."
         )
+        settings_cache = self.last_settings
         meta = SeqQuickFocusExecMetadata(
             **base_meta.asdict(),
             criterion=settings_cache["criterion"],

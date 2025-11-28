@@ -63,7 +63,7 @@ class Tool(Task):
             self.settings_view._cleanup()
             self._is_open = False
 
-    def _base_run(self, show_progress: bool, settings_cache: dict[str] = None, **kwargs):
+    def _base_run(self, show_progress: bool, **kwargs):
         from .. import _SESSION
 
         opsys_name = self.opsys.name
@@ -78,9 +78,7 @@ class Tool(Task):
             else:
                 logger.info("Running a %s on system '%s'", self.name, opsys_name)
 
-            if settings_cache:  # store any requested temp setting values
-                for key in settings_cache:
-                    settings_cache[key] = getattr(self.settings_view, key)
+            self._cache_settings()
 
             if show_progress:
                 start_time = time.time()

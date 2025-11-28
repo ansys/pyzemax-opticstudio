@@ -322,21 +322,8 @@ class WavefrontMapAnalysis(Analysis):
         out : :class:`.WavefrontMapOutput`
             An object containing the results from the analysis execution.
         """
-        settings_cache = {
-            "surf": None,
-            "field": None,
-            "wave": None,
-            "polarization": None,
-            "ref_to_primary": None,
-            "use_exit_pupil": None,
-            "remove_tilt": None,
-            "subaper_x": None,
-            "subaper_y": None,
-            "subaper_r": None,
-        }
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
-            settings_cache=settings_cache,
             **filter_none_to_dict(
                 surf=surf,
                 field=field,
@@ -352,6 +339,7 @@ class WavefrontMapAnalysis(Analysis):
             ),
         )
 
+        settings_cache = self.last_settings
         surf: Surface = settings_cache["surf"]
         field: Field = settings_cache["field"]
         wave: Wavelength = settings_cache["wave"]
