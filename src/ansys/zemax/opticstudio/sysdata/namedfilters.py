@@ -1,0 +1,158 @@
+"""System explorer NSC named filters wrapper."""
+
+import weakref
+
+from ..utilities.misc import PrintableBase
+from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.strings import quoted, truncated
+
+
+class SystemNamedFilters(PrintableBase):
+    """Wrapper for system explorer named filters data.
+
+    Behaves like a dictionary mapping filter names to their definitions.
+    """
+
+    def __init__(self, TheNamedFilters, owner):
+        """Construct from the underlying `ISDNamedFilters`."""
+        self.__TheNamedFilters = TheNamedFilters
+        self.__owner = weakref.ref(owner)
+
+    def __str__(self) -> str:
+        """Make a string representation of the system named filters data."""
+        if len(self) == 0:
+            return "Named Filters: None"
+        s = "Named Filters:\n"
+        for name, definition in self.items():
+            s += f"    {name} : {quoted(truncated(definition))}\n"
+        return s.strip()
+
+    def __getitem__(self, key: str) -> str:
+        """Get a named filter definition by name."""
+        full_block = self.text
+        for line in full_block.splitlines():
+            if line.startswith(key + ";"):
+                return line[len(key) + 1 :].strip()
+        raise KeyError(f'Named filter "{key}" not found.')
+
+    def __setitem__(self, key: str, value: str):
+        """Set a named filter definition by name."""
+        value = str(value).strip()
+        full_block = self.text
+        lines = full_block.splitlines()
+        for i, line in enumerate(lines):
+            if line.startswith(key + ";"):
+                lines[i] = f"{key};{value}"
+                break
+        else:
+            lines.append(f"{key};{value}")
+        self.TheNamedFilters.NamedFilters = "\r\n".join(lines)
+
+    def __delitem__(self, key: str):
+        """Delete a named filter definition by name."""
+        full_block = self.text
+        lines = full_block.splitlines()
+        for i, line in enumerate(lines):
+            if line.startswith(key + ";"):
+                del lines[i]
+                self.TheNamedFilters.NamedFilters = "\r\n".join(lines)
+                return
+        raise KeyError(f'Named filter "{key}" not found.')
+
+    def __contains__(self, key: str) -> bool:
+        """Check if a named filter definition exists by name."""
+        try:
+            _ = self[key]
+            return True
+        except KeyError:
+            return False
+
+    def __iter__(self):
+        """Get an iterator over the named filter names."""
+        return self.keys()
+
+    def __reversed__(self):
+        """Get a reversed iterator over the named filter names."""
+        return reversed(list(self.keys()))
+
+    def __len__(self) -> int:
+        """Get the number of named filters."""
+        full_block = self.text
+        if not full_block.strip():
+            return 0
+        return len(full_block.splitlines())
+
+    @property
+    def num(self) -> int:
+        """The number of named filters."""
+        return len(self)
+
+    @property
+    @raise_if_owner_destroyed("system", "named filters")
+    def owner(self):
+        """The :class:`.SystemData` which owns this system named filters object."""
+        return self.__owner()
+
+    @property
+    def text(self) -> str:
+        """The full named filters text block."""
+        return str(self.TheNamedFilters.NamedFilters)
+
+    @property
+    @raise_if_disconnected
+    def TheNamedFilters(self):
+        """The underlying system named filters object.
+
+        Type: ``ZOSAPI.SystemData.ISDNamedFilters``
+        """
+        return self.__TheNamedFilters
+
+    def _ipython_key_completions_(self):
+        """Get the list of named filter names for IPython tab completion."""
+        return tuple(self.keys())
+
+    def clear(self):
+        """Clear all named filter definitions."""
+        self.TheNamedFilters.NamedFilters = ""
+
+    def get(self, key: str, default=None) -> str:
+        """Get a named filter definition by name, or a default value if not found."""
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+    def pop(self, key: str, default=None) -> str:
+        """Get and remove a named filter definition by name, or a default value if not found."""
+        try:
+            value = self[key]
+            del self[key]
+            return value
+        except KeyError:
+            if default is not None:
+                return default
+            raise
+
+    def keys(self):
+        """Get an iterator over the named filter names."""
+        full_block = self.text
+        for line in full_block.splitlines():
+            if ";" in line:
+                name, _ = line.split(";", 1)
+                yield name.strip()
+
+    def items(self):
+        """Get an iterator over the named filter (name, definition) pairs."""
+        full_block = self.text
+        for line in full_block.splitlines():
+            if ";" in line:
+                name, definition = line.split(";", 1)
+                yield name.strip(), definition.strip()
+
+    def values(self):
+        """Get an iterator over the named filter definitions."""
+        full_block = self.text
+        for line in full_block.splitlines():
+            if ";" in line:
+                _, definition = line.split(";", 1)
+                yield definition.strip()

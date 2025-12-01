@@ -105,3 +105,32 @@ def quoted(s: str, q: str = "'"):
         Quoted copy of `s`.
     """
     return q + str(s) + q
+
+
+def truncated(s: str, max_len: int = 80, ellipsis: str = "...") -> str:
+    """Return a truncated copy of `s` if it exceeds `max_len`.
+
+    Parameters
+    ----------
+    s : str
+        String to truncate.
+
+    max_len : int
+        Maximum length of the string.
+
+        Default: 80
+
+    ellipsis : str
+        Ellipsis string to append to truncated string.
+
+        Default: "..."
+
+    Returns
+    -------
+    ts : str
+        Truncated copy of `s` if it exceeds `max_len`, otherwise `s`.
+    """
+    s = str(s)
+    if len(s) > max_len:
+        return s[: max_len - len(ellipsis)] + ellipsis
+    return s
