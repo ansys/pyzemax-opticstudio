@@ -462,6 +462,9 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
             dtypes.append((f"{field_name}_sag", float))
         dtypes = np.dtype(dtypes)
 
+        if len(self.TheResults.DataSeries) == 0:
+            raise RuntimeError("No data series found in the results.")
+
         self._x: DoubleArrayQuantityTy = Quantity(
             np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x
         )
