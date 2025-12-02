@@ -1,0 +1,84 @@
+"""Internal use module to map AnalysisType to Analysis subclasses."""
+
+from ..enums.analyses import AnalysisType
+from .analysis import Analysis
+from .color import LateralColorAnalysis
+from .fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
+from .longitudinal import LongitudinalAberrationAnalysis
+from .mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
+from .nscsurf import NscSurfaceSagAnalysis
+from .psf import FftPsfAnalysis, HuygensPsfAnalysis
+from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
+from .spot import StandardSpotAnalysis
+from .surface import (
+    SurfaceCurvatureAnalysis,
+    SurfaceCurvatureCrossAnalysis,
+    SurfacePhaseAnalysis,
+    SurfacePhaseCrossAnalysis,
+    SurfacePhaseSlopeAnalysis,
+    SurfacePhaseSlopeCrossAnalysis,
+    SurfaceSagAnalysis,
+    SurfaceSagCrossAnalysis,
+    SurfaceSlopeAnalysis,
+    SurfaceSlopeCrossAnalysis,
+)
+from .wavefront import WavefrontMapAnalysis
+
+
+def _get_analysis_cls_from_type(analysis_type: AnalysisType):
+    """Get the Analysis subclass corresponding to analysis_type."""
+    match analysis_type:
+        case AnalysisType.FftMtf:
+            return FftMtfAnalysis
+        case AnalysisType.FftPsf:
+            return FftPsfAnalysis
+        case AnalysisType.GeometricMtf:
+            return GeometricMtfAnalysis
+        case AnalysisType.HuygensMtf:
+            return HuygensMtfAnalysis
+        case AnalysisType.HuygensPsf:
+            return HuygensPsfAnalysis
+        case AnalysisType.LateralColor:
+            return LateralColorAnalysis
+        case AnalysisType.LongitudinalAberration:
+            return LongitudinalAberrationAnalysis
+        case AnalysisType.NSCSurfaceSag:
+            return NscSurfaceSagAnalysis
+        case AnalysisType.OpticalPathFan:
+            return OpticalPathFanAnalysis
+        case AnalysisType.PupilAberrationFan:
+            return PupilAberrationFanAnalysis
+        case AnalysisType.RayFan:
+            return RayFanAnalysis
+        case AnalysisType.RMSField:
+            return RmsFieldAnalysis
+        case AnalysisType.RMSFocus:
+            return RmsFocusAnalysis
+        case AnalysisType.RMSLambdaDiagram:
+            return RmsWavelengthAnalysis
+        case AnalysisType.StandardSpot:
+            return StandardSpotAnalysis
+        case AnalysisType.SurfaceCurvature:
+            return SurfaceCurvatureAnalysis
+        case AnalysisType.SurfaceCurvatureCross:
+            return SurfaceCurvatureCrossAnalysis
+        case AnalysisType.SurfacePhase:
+            return SurfacePhaseAnalysis
+        case AnalysisType.SurfacePhaseCross:
+            return SurfacePhaseCrossAnalysis
+        case AnalysisType.SurfacePhaseSlope:
+            return SurfacePhaseSlopeAnalysis
+        case AnalysisType.SurfaceSlope:
+            return SurfaceSlopeAnalysis
+        case AnalysisType.SurfacePhaseSlopeCross:
+            return SurfacePhaseSlopeCrossAnalysis
+        case AnalysisType.SurfaceSag:
+            return SurfaceSagAnalysis
+        case AnalysisType.SurfaceSagCross:
+            return SurfaceSagCrossAnalysis
+        case AnalysisType.SurfaceSlopeCross:
+            return SurfaceSlopeCrossAnalysis
+        case AnalysisType.WavefrontMap:
+            return WavefrontMapAnalysis
+        case _:
+            return Analysis

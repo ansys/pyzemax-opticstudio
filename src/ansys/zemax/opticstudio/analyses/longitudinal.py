@@ -14,9 +14,9 @@ class LongitudinalAberrationAnalysis(Analysis):
 
     _only_enabled_for = "seq"
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the analysis."""
-        super().__init__(AnalysisType.LongitudinalAberration, opsys)
+        super().__init__(AnalysisType.LongitudinalAberration, opsys, **kwargs)
 
     @Task._wraps_run
     def run(self, name: str = None, *, show_progress: bool = False) -> LongitudinalAberrationOutput:

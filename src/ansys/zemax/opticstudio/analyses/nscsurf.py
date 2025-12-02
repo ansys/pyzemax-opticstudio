@@ -53,7 +53,14 @@ def _validate_mode(value, *_):
 
 def _convert_mode(value, *_):
     match value:
-        case "Surface" | "Contour" | "GreyScale" | "InverseGreyScale" | "FalseColor" | "InverseFalseColor":
+        case (
+            "Surface"
+            | "Contour"
+            | "GreyScale"
+            | "InverseGreyScale"
+            | "FalseColor"
+            | "InverseFalseColor"
+        ):
             return "surface"
         case "X_CrossSection":
             return "x"
@@ -165,9 +172,9 @@ class NscSurfaceSagAnalysis(Analysis):
 
     _only_enabled_for = "nsc"
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the NSC Surface Sag analysis."""
-        super().__init__(AnalysisType.NSCSurfaceSag, opsys)
+        super().__init__(AnalysisType.NSCSurfaceSag, opsys, **kwargs)
 
     @property
     def obj(self) -> int:

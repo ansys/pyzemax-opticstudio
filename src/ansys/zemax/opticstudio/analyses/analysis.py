@@ -56,22 +56,33 @@ class Analysis(Task):
 
             self.__TheSettings = Settings
             has_interface = False
-            logger.warning(
-                "Analysis '%s' has no specific settings interface in the underlying ZOS-API, "
-                "functionality may be limited compared to other analyses.",
-                self.name,
-            )
+            if existing_analysis_handle is None:
+                logger.warning(
+                    "Analysis '%s' has no specific settings interface in the underlying ZOS-API, "
+                    "functionality may be limited compared to other analyses.",
+                    self.name,
+                )
 
         if not defer_sview_init:
             self._initialize(self.TheSettings, has_interface=has_interface, support_cfg_files=True)
 
     @staticmethod
     def _from_existing(TheAnalysis, opsys) -> "Analysis":
-        return Analysis(
-            AnalysisType(int(TheAnalysis.AnalysisType)),
-            opsys=opsys,
-            existing_analysis_handle=TheAnalysis,
+        from ._mapper import _get_analysis_cls_from_type
+
+        an_type = AnalysisType(int(TheAnalysis.AnalysisType))
+        an_cls = _get_analysis_cls_from_type(an_type)
+        logger.trace(
+            "Mapped existing analysis of type %s to class %s",
+            an_type.name,
+            an_cls.__name__,
         )
+        if an_cls is Analysis:
+            an = Analysis(an_type, opsys=opsys, existing_analysis_handle=TheAnalysis)
+        else:
+            an = an_cls(opsys=opsys, existing_analysis_handle=TheAnalysis)
+        an._cache_settings()  # assume last execution settings are from loaded state
+        return an
 
     @property
     def analysis_type(self) -> AnalysisType:

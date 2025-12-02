@@ -10,7 +10,6 @@ from typing import Literal
 from .analyses import Analysis
 from .analyses.ops import AnalysesInterface
 from .enums.conn import LicenseType, ZOSConnectionType
-from .env import temp_log_level
 from .opsys import NscSystem, SeqSystem
 from .task import Task
 from .tools import Tool
@@ -432,10 +431,12 @@ class ZOS(PrintableBase):
             while opsys.TheSystem.Analyses.NumberOfAnalyses > 0:
                 opsys.TheSystem.Analyses.CloseAnalysis(1)
         else:
-            with temp_log_level("ERROR"):
-                for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
-                    if an := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
-                        Analysis._from_existing(an, opsys)
+            for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
+                if TheAnalysis := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
+                    an = Analysis._from_existing(TheAnalysis, opsys)
+                    logger.debug(
+                        "Loaded existing analysis %s into system '%s'", an.name, opsys.name
+                    )
             logger.debug(
                 "Number of open analyses on system '%s' after load: %d",
                 opsys.name,
@@ -539,10 +540,12 @@ class ZOS(PrintableBase):
             while opsys.TheSystem.Analyses.NumberOfAnalyses > 0:
                 opsys.TheSystem.Analyses.CloseAnalysis(1)
         else:
-            with temp_log_level("ERROR"):
-                for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
-                    if an := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
-                        Analysis._from_existing(an, opsys)
+            for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
+                if TheAnalysis := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
+                    an = Analysis._from_existing(TheAnalysis, opsys)
+                    logger.debug(
+                        "Loaded existing analysis %s into system '%s'", an.name, opsys.name
+                    )
 
         logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
         return opsys

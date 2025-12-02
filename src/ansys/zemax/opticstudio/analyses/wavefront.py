@@ -112,9 +112,9 @@ class WavefrontMapAnalysis(Analysis):
 
     _only_enabled_for = "seq"
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the wavefront map analysis."""
-        super().__init__(AnalysisType.WavefrontMap, opsys)
+        super().__init__(AnalysisType.WavefrontMap, opsys, **kwargs)
 
     @property
     def surf(self) -> Surface:

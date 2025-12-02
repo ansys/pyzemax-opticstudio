@@ -162,9 +162,9 @@ class FftMtfAnalysis(BaseMtfAnalysis):
         "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the FFT-MTF analysis."""
-        super().__init__(AnalysisType.FftMtf, opsys)
+        super().__init__(AnalysisType.FftMtf, opsys, **kwargs)
 
     @property
     def surf(self) -> Surface:
@@ -513,9 +513,9 @@ class HuygensMtfAnalysis(BaseMtfAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Huygens MTF analysis."""
-        super().__init__(AnalysisType.HuygensMtf, opsys)
+        super().__init__(AnalysisType.HuygensMtf, opsys, **kwargs)
 
     @property
     def image_sampling(self) -> _TY_SAMPLING:
@@ -828,9 +828,9 @@ class GeometricMtfAnalysis(BaseMtfAnalysis):
         "scatter_rays": _SettingInfo("ScatterRays"),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Geometric MTF analysis."""
-        super().__init__(AnalysisType.GeometricMtf, opsys)
+        super().__init__(AnalysisType.GeometricMtf, opsys, **kwargs)
 
     @property
     def sampling(self) -> _TY_SAMPLING:

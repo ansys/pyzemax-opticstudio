@@ -88,9 +88,9 @@ class StandardSpotAnalysis(Analysis):
 
     _only_enabled_for = "seq"
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Standard Spot analysis."""
-        super().__init__(AnalysisType.StandardSpot, opsys)
+        super().__init__(AnalysisType.StandardSpot, opsys, **kwargs)
 
     @property
     def surf(self) -> Surface:

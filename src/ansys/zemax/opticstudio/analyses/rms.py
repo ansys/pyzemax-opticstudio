@@ -291,9 +291,9 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
         "remove_vign": _SettingInfo("RemoveVignettingFactors"),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the RMS vs Field analysis."""
-        super().__init__(AnalysisType.RMSField, opsys)
+        super().__init__(AnalysisType.RMSField, opsys, **kwargs)
 
     @property
     def wave(self) -> Wavelength:
@@ -696,9 +696,9 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the RMS vs Wavelength analysis."""
-        super().__init__(AnalysisType.RMSLambdaDiagram, opsys)
+        super().__init__(AnalysisType.RMSLambdaDiagram, opsys, **kwargs)
 
     @property
     def field(self) -> Field:
@@ -1060,9 +1060,9 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the RMS vs Focus analysis."""
-        super().__init__(AnalysisType.RMSFocus, opsys)
+        super().__init__(AnalysisType.RMSFocus, opsys, **kwargs)
 
     @property
     def wave(self) -> Wavelength:

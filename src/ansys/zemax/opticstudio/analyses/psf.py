@@ -205,9 +205,9 @@ class FftPsfAnalysis(BasePsfAnalysis):
 
     _only_enabled_for = "seq"
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the FFT-PSF analysis."""
-        super().__init__(AnalysisType.FftPsf, opsys)
+        super().__init__(AnalysisType.FftPsf, opsys, **kwargs)
 
     @property
     def surf(self) -> Surface:
@@ -542,9 +542,9 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
         "use_centroid": _SettingInfo("UseCentroid"),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Huygens PSF analysis."""
-        super().__init__(AnalysisType.HuygensPsf, opsys)
+        super().__init__(AnalysisType.HuygensPsf, opsys, **kwargs)
 
     @property
     def image_sampling(self) -> _TY_SAMPLING:

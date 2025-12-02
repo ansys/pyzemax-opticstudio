@@ -435,9 +435,9 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         **BaseSurfaceSagAnalysis._setting_metadata,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Sag analysis."""
-        super().__init__(AnalysisType.SurfaceSag, opsys)
+        super().__init__(AnalysisType.SurfaceSag, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -742,9 +742,9 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
         **BaseSurfaceSagAnalysis._setting_metadata,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Sag Cross analysis."""
-        super().__init__(AnalysisType.SurfaceSagCross, opsys)
+        super().__init__(AnalysisType.SurfaceSagCross, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -1075,9 +1075,9 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Slope analysis."""
-        super().__init__(AnalysisType.SurfaceSlope, opsys)
+        super().__init__(AnalysisType.SurfaceSlope, opsys, **kwargs)
 
     @property
     def data(self):
@@ -1419,9 +1419,9 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Slope analysis."""
-        super().__init__(AnalysisType.SurfaceSlopeCross, opsys)
+        super().__init__(AnalysisType.SurfaceSlopeCross, opsys, **kwargs)
 
     @property
     def data(self):
@@ -1788,9 +1788,9 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Curvature analysis."""
-        super().__init__(AnalysisType.SurfaceCurvature, opsys)
+        super().__init__(AnalysisType.SurfaceCurvature, opsys, **kwargs)
 
     @property
     def data(self):
@@ -2135,9 +2135,9 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Curvature analysis."""
-        super().__init__(AnalysisType.SurfaceCurvatureCross, opsys)
+        super().__init__(AnalysisType.SurfaceCurvatureCross, opsys, **kwargs)
 
     @property
     def data(self):
@@ -2505,9 +2505,9 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         **BaseSurfacePhaseAnalysis._setting_metadata,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Phase analysis."""
-        super().__init__(AnalysisType.SurfacePhase, opsys)
+        super().__init__(AnalysisType.SurfacePhase, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -2733,9 +2733,9 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         **BaseSurfacePhaseAnalysis._setting_metadata,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Phase Cross analysis."""
-        super().__init__(AnalysisType.SurfacePhaseCross, opsys)
+        super().__init__(AnalysisType.SurfacePhaseCross, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -2990,9 +2990,9 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Phase Slope analysis."""
-        super().__init__(AnalysisType.SurfacePhaseSlope, opsys)
+        super().__init__(AnalysisType.SurfacePhaseSlope, opsys, **kwargs)
 
     @property
     def data(self):
@@ -3256,9 +3256,9 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Surface Phase Slope Cross analysis."""
-        super().__init__(AnalysisType.SurfacePhaseSlopeCross, opsys)
+        super().__init__(AnalysisType.SurfacePhaseSlopeCross, opsys, **kwargs)
 
     @property
     def data(self):

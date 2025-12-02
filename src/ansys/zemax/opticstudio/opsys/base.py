@@ -13,6 +13,7 @@ import numpy as np
 
 from .. import Unit
 from ..component import Component, ComponentData
+from ..enums.analyses import AnalysisType
 from ..env import _TRACE_LOG_LEVEL
 from ..parameter.base import Parameter
 from ..sysdata import NscSystemData, SeqSystemData
@@ -508,8 +509,15 @@ class OpticalSystem(abc.ABC, PrintableBase):
         except:
             return None
 
-    def get_open_analyses(self):
+    def get_open_analyses(self, analysis_type: AnalysisType | None = None):
         """Get a list of all open analyses for this optical system.
+
+        Parameters
+        ----------
+        analysis_type : AnalysisType | None
+            If given, only open analyses of this type will be returned.
+
+            Default: None
 
         Returns
         -------
@@ -518,7 +526,10 @@ class OpticalSystem(abc.ABC, PrintableBase):
         """
         from .. import _SESSION
 
-        return _SESSION.zos.get_open_analyses().get(self.name, [])
+        analyses = _SESSION.zos.get_open_analyses().get(self.name, [])
+        if analysis_type is not None:
+            analyses = [a for a in analyses if a.analysis_type == analysis_type]
+        return analyses
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.

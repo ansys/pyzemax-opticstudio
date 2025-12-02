@@ -96,9 +96,9 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
         "surf": _SURF_SETTING_INFO,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the OPD Fan analysis."""
-        super().__init__(AnalysisType.OpticalPathFan, opsys)
+        super().__init__(AnalysisType.OpticalPathFan, opsys, **kwargs)
 
     @property
     def surf(self) -> Surface:
@@ -345,9 +345,9 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
 class PupilAberrationFanAnalysis(BaseFanAnalysis):
     """A sequential mode Pupil Aberration Fan analysis."""
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the OPD Fan analysis."""
-        super().__init__(AnalysisType.PupilAberrationFan, opsys)
+        super().__init__(AnalysisType.PupilAberrationFan, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -590,9 +590,9 @@ class RayFanAnalysis(BaseFanAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Ray Fan analysis."""
-        super().__init__(AnalysisType.RayFan, opsys)
+        super().__init__(AnalysisType.RayFan, opsys, **kwargs)
 
     @property
     def surf(self) -> Surface:

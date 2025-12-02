@@ -22,9 +22,9 @@ class LateralColorAnalysis(Analysis):
 
     _only_enabled_for = "seq"
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Lateral Color analysis."""
-        super().__init__(AnalysisType.LateralColor, opsys)
+        super().__init__(AnalysisType.LateralColor, opsys, **kwargs)
 
     @property
     def all_waves(self) -> bool:
