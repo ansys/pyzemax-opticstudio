@@ -421,6 +421,7 @@ class Surface(Component, abc.ABC):
         title: str | bool = True,
         nx: int = 257,
         ny: int = 257,
+        offset: ConvertableToRealScalarQuantityTy = 0.0,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         cmap: str = None,
         show: bool = True,
@@ -449,6 +450,13 @@ class Surface(Component, abc.ABC):
 
             Default: 257
 
+        offset : :class:`pint.Quantity` | float, optional
+            Offset to add to the sag values, useful for visualizing thickness between surfaces.
+
+            This will be automatically converted to the lens units of the associated optical system.
+
+            Default: 0.0
+
         plot_type : Literal["image", "surface", "contour", "contourf"], optional
             Type of plot to create.
 
@@ -464,6 +472,8 @@ class Surface(Component, abc.ABC):
         fig, ax = get_fig_ax(fig)
 
         X, Y, Z = self.sag_map(nx, ny, return_xy_grid=True)
+        if offset != 0.0:
+            Z += lens_quantity(offset, opsys=self.opsys)
         extent = [X.m.min(), X.m.max(), Y.m.min(), Y.m.max()]
         ax, _ = auto_plot_output_2D_data(
             {

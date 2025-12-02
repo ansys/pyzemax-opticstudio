@@ -133,7 +133,6 @@ def auto_plot_output_2D_data(
             except:
                 raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
 
-            surface_kwargs.setdefault("norm", norm)
             surface_kwargs["cmap"] = cmap
             if surface_kwargs.get("shade", False) or (
                 "color" in surface_kwargs
