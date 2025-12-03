@@ -20,6 +20,8 @@ from . import LOGGER
 _TY_LOG_LEVELS = Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
 _TRACE_LOG_LEVEL = 5
 
+_TY_PKG_PLOT_STYLES = Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
+
 
 def _log_trace(logger: logging.Logger, message: str, *args, **kwargs):
     if logger.isEnabledFor(_TRACE_LOG_LEVEL):
@@ -57,6 +59,32 @@ def is_jupyter():
         return False
 
 
+def get_windows_theme() -> Literal["light", "dark"] | None:
+    """Get the current Windows theme (light or dark), if on Windows."""
+    if os.name != "nt":
+        return None
+
+    import winreg
+
+    try:
+        key_path = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path) as key:
+            # Prefer app theme; fall back to system theme if missing
+            try:
+                apps_theme, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+                return "light" if apps_theme == 1 else "dark"
+            except FileNotFoundError:
+                pass
+            try:
+                sys_theme, _ = winreg.QueryValueEx(key, "SystemUsesLightTheme")
+                return "light" if sys_theme == 1 else "dark"
+            except FileNotFoundError:
+                pass
+    except OSError:
+        pass
+    return "light"
+
+
 def auto_configure(
     *,
     log_level: int | _TY_LOG_LEVELS = "INFO",
@@ -66,7 +94,7 @@ def auto_configure(
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
     log_disable_nyi_warnings: bool = False,
-    plot_style: dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"] = "pyzemax-default",
+    plot_style: dict[str] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
     rich_tracebacks: bool = True,
 ):
     """Configure PyZemax run-time environment settings with a sensible set of defaults.
@@ -74,8 +102,80 @@ def auto_configure(
     This function can be called immediately after importing PyZemax to automatically set-up
     some useful environment settings such as logging, and plotting styles.
 
-    All arguments are simply forwarded to :func:`.configure`, see the documentation for that
-    function on details of each argument.
+    Parameters
+    ----------
+    log_level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+        The logging level to which to set the root package logger.
+
+        Default: "INFO"
+
+    log_to_stream : Literal["stdout", "stderr"] | bool
+        Whether to log to a stream, with optional specification of which standard stream to use.
+
+        Setting this to ``True`` has the same effect as "stdout"; both translating to using
+        ``sys.stdout`` as the stream to log to.
+
+        Default: "stdout"
+
+    log_to_file : Path | str | bool
+        Whether to log to a file, with optional specification of the file path.
+
+        If this is set to ``True``, then:
+
+        - if the current environment is IPython (such as a Jupyter Notebook) or a shell, the log-file
+          will be "messages.pyzemax.log" in the current working directory.
+        - otherwise, the log-file will have a path and name equal to the file from which this function
+          was called, and with a ".pyzemax.log" extension.
+
+        Default: False, such that no file-based logging is set up.
+
+    log_file_open_mode : Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"]
+        The mode for opening the log file if `log_to_file` evaluates to a true value. See
+        the standard Python :func:`open` function docs for details on this argument.
+
+        This argument is ignored if `log_to_file` is False.
+
+        Default: "a", such that the specified log-file (or default log-file if `log_to_file == True`)
+        is opened in append-mode. This retains any existing data in the log-file, appending messages
+        to the end of it.
+
+    log_datefmt : str | None
+        Use the specified date/time format. Set to ``None`` to omit date/time column in the logs.
+
+        Default: "[%X]", which shows only the time in HH:MM:SS format.
+
+    log_showpath : bool
+        Whether to show the path to the original log call for each log entry.
+
+        This argument only applies to stream logging mode, it is not used for file logging.
+
+        Default: True
+
+    log_disable_nyi_warnings : bool
+        Whether to switch off logger warnings indicating not-yet-implemented features.
+
+        Setting this to true can reduce the noise in some logs.
+
+        Default: False
+
+    plot_style : dict[str] | Path | Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
+        Matplotlib style specification to use when plotting.
+
+        Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
+        "pyzemax-dark" for a version of this in dark mode.
+
+        Alternatively, set to "pyzemax-auto" to automatically select between the default
+        and dark styles based on the current Windows theme (if on Windows).
+
+        Default: "pyzemax-auto"
+
+    rich_tracebacks : bool
+        Whether to enable tracebacks with syntax highlighting and formatting, provided
+        via :class:`rich.logging.RichHandler`.
+
+        This argument only applies to stream logging mode, it is not used for file logging.
+
+        Default: True
     """
     return configure(
         log_level=log_level,
@@ -99,7 +199,7 @@ def configure(
     log_datefmt: str | None = None,
     log_showpath: bool = False,
     log_disable_nyi_warnings: bool = False,
-    plot_style: dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"] | None = None,
+    plot_style: dict[str] | Path | _TY_PKG_PLOT_STYLES | None = None,
     rich_tracebacks: bool = False,
 ):
     """Configure PyZemax run-time environment settings.
@@ -169,11 +269,14 @@ def configure(
 
         Default: False
 
-    plot_style : dict[str] | Path | Literal["pyzemax-default", "pyzemax-dark"]
+    plot_style : dict[str] | Path | Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
         Matplotlib style specification to use when plotting.
 
         Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
         "pyzemax-dark" for a version of this in dark mode.
+
+        Alternatively, set to "pyzemax-auto" to automatically select between the default
+        and dark styles based on the current Windows theme (if on Windows).
 
         Default: None
 

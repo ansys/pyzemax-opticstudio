@@ -9,7 +9,7 @@ from typing import Literal
 import numpy as np
 
 from .. import Quantity
-from ..env import is_jupyter
+from ..env import get_windows_theme, is_jupyter
 from .misc import is_path_like
 
 logger = logging.getLogger(__name__)
@@ -313,6 +313,10 @@ def load_style_sheet(style: str | dict[str] | Path):
 
     if isinstance(style, str):
         assets_root = pkg_resources.files("ansys.zemax.opticstudio._assets")
+
+        if style == "pyzemax-auto":
+            # Automatically select the theme based on the current Windows theme
+            style = "pyzemax-dark" if get_windows_theme() == "dark" else "pyzemax-default"
 
         for file in assets_root.iterdir():
             if file.is_file() and file.name == f"{style}.mplstyle":

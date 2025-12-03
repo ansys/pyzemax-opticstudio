@@ -11,7 +11,7 @@ Steps:
 
 import ansys.zemax.opticstudio as zmx
 
-zmx.auto_configure(plot_style="pyzemax-dark")
+zmx.auto_configure()
 
 if __name__ == "__main__":
     zos = zmx.launch_zos()

@@ -10,9 +10,7 @@ Steps:
 
 import ansys.zemax.opticstudio as zmx
 
-zmx.auto_configure(
-    plot_style="pyzemax-dark"
-)  # Set up logging and other run-time environment settings
+zmx.auto_configure()  # Set up logging and other run-time environment settings
 
 from pathlib import Path
 
