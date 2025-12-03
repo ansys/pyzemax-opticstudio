@@ -2,9 +2,14 @@
 
 import weakref
 
-from ..enums.apertures import ApodizationType, SystemApertureType
+from ..enums.apertures import (
+    ApodizationType,
+    SystemApertureType,
+    _Ty_ApodizationType,
+    _Ty_SystemApertureType,
+)
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
-from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
 
@@ -37,13 +42,12 @@ class SystemAperture:
         return SystemApertureType(int(self.TheAperture.ApertureType))
 
     @aper_type.setter
-    def aper_type(self, value: SystemApertureType | str):
-        from .. import _SESSION
-
+    def aper_type(self, value: SystemApertureType | _Ty_SystemApertureType):
         if isinstance(value, str):
             value = getattr(SystemApertureType, value)
 
-        self.TheAperture.ApertureType = _SESSION.ZOSAPI.SystemData.ZemaxApertureType(value.value)
+        ZemAperType = get_zosapi_symbol("SystemData.ZemaxApertureType")
+        self.TheAperture.ApertureType = ZemAperType(value.value)
 
     @property
     def apodization_factor(self) -> float:
@@ -60,15 +64,12 @@ class SystemAperture:
         return ApodizationType(int(self.TheAperture.ApodizationType))
 
     @apodization_type.setter
-    def apodization_type(self, value: ApodizationType | str):
-        from .. import _SESSION
-
+    def apodization_type(self, value: ApodizationType | _Ty_ApodizationType):
         if isinstance(value, str):
             value = getattr(ApodizationType, value)
 
-        self.TheAperture.ApodizationType = _SESSION.ZOSAPI.SystemData.ZemaxApodizationType(
-            value.value
-        )
+        ZemApoType = get_zosapi_symbol("SystemData.ZemaxApodizationType")
+        self.TheAperture.ApodizationType = ZemApoType(value.value)
 
     @property
     @raise_if_owner_destroyed("system data", "aperture data")

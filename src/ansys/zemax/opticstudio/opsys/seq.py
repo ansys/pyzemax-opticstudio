@@ -11,7 +11,7 @@ from rich.table import Table as _rich_Table
 from rich.text import Text as _rich_Text
 
 from ..enums import SurfaceType
-from ..enums.apertures import SystemApertureType
+from ..enums.apertures import PupilApodizationType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
 from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
@@ -20,6 +20,7 @@ from ..sysdata.field import Field
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.data import BaseFrozenData
 from ..utilities.net import raise_if_disconnected
+from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
 
@@ -43,6 +44,34 @@ class SeqFirstOrderData(BaseFrozenData):
         "real_wfnum": "Real Working f#",
         "parax_im_height": "Paraxial Image Height",
         "parax_magnif": "Paraxial Magnification",
+    }
+
+
+@dataclass(frozen=True)
+class SeqPupilData(BaseFrozenData):
+    """Pupil data describing a sequential lens system."""
+
+    aperture_type: SystemApertureType
+    aperture_value: RealQuantityTy
+    entrance_diameter: RealQuantityTy
+    entrance_position: RealQuantityTy
+    exit_diameter: RealQuantityTy
+    exit_position: RealQuantityTy
+    apodization_type: PupilApodizationType | None
+    apodization_factor: float
+
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "entrance_diameter": "Entrance Pupil Diameter",
+        "entrance_position": "Entrance Pupil Position",
+        "exit_diameter": "Exit Pupil Diameter",
+        "exit_position": "Exit Pupil Position",
+    }
+
+    _value_formatter = {
+        **BaseFrozenData._value_formatter,
+        "aperture_type": lambda v: v.name,
+        "apodization_type": lambda v: v.name if v is not None else "None",
     }
 
 
@@ -126,7 +155,13 @@ class SeqSystem(OpticalSystem):
 
     def __str__(self) -> str:
         """Make a string representation of all surfaces in the system, in order."""
-        return super().__str__() + f"\n\n" + str(self.first_order_data)
+        return (
+            super().__str__()
+            + "\n\nFirst Order Data\n"
+            + indent(str(self.first_order_data))
+            + "\n\nPupil Data\n"
+            + indent(str(self.pupil_data))
+        )
 
     @property
     def analyses(self):
@@ -150,7 +185,7 @@ class SeqSystem(OpticalSystem):
         return self.system_data.aperture.aper_type
 
     @aperture_type.setter
-    def aperture_type(self, value: SystemApertureType | str):
+    def aperture_type(self, value: SystemApertureType | _Ty_SystemApertureType):
         self.system_data.aperture.aper_type = value
 
     @property
@@ -189,6 +224,32 @@ class SeqSystem(OpticalSystem):
             real_wfnum=rwfn,
             parax_im_height=lens_quantity(pih, opsys=self),
             parax_magnif=pm,
+        )
+
+    @property
+    def pupil_data(self) -> SeqPupilData:
+        """Pupil data associated with the system."""
+        (
+            aperture_type,
+            aperture_value,
+            entrance_diameter,
+            entrance_position,
+            exit_diameter,
+            exit_position,
+            apodization_type,
+            apodization_factor,
+        ) = self.LDE.GetPupil()
+        return SeqPupilData(
+            aperture_type=SystemApertureType(int(aperture_type)),
+            aperture_value=lens_quantity(aperture_value, opsys=self),
+            entrance_diameter=lens_quantity(entrance_diameter, opsys=self),
+            entrance_position=lens_quantity(entrance_position, opsys=self),
+            exit_diameter=lens_quantity(exit_diameter, opsys=self),
+            exit_position=lens_quantity(exit_position, opsys=self),
+            apodization_type=(
+                PupilApodizationType(int(apodization_type)) if int(apodization_type) != 0 else None
+            ),
+            apodization_factor=apodization_factor,
         )
 
     @property
