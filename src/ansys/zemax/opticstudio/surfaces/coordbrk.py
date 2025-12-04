@@ -28,7 +28,7 @@ class CoordinateBreakData(SurfaceData):
     xtilt: RealQuantityTy = Quantity(0.0, "degrees")
     ytilt: RealQuantityTy = Quantity(0.0, "degrees")
     ztilt: RealQuantityTy = Quantity(0.0, "degrees")
-    order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt"
+    order: Literal["decenter -> tilt", "tilt -> decenter"] = "decenter -> tilt"
 
     _surf_type = SurfaceType.CoordinateBreak
 
@@ -43,7 +43,7 @@ class CoordinateBreakData(SurfaceData):
 
     _value_formatter = {
         **SurfaceData._value_formatter,
-        "order": lambda v: quoted(v.replace("_", " -> ")),
+        "order": lambda v: quoted(v),
     }
 
     def __init__(
@@ -54,7 +54,7 @@ class CoordinateBreakData(SurfaceData):
         xtilt: ConvertableToRealScalarQuantityTy = 0.0,
         ytilt: ConvertableToRealScalarQuantityTy = 0.0,
         ztilt: ConvertableToRealScalarQuantityTy = 0.0,
-        order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt",
+        order: Literal["decenter -> tilt", "tilt -> decenter"] = "decenter -> tilt",
     ):
         """Construct the coordinate break surface data."""
         super().__init__(
@@ -103,25 +103,25 @@ class CoordinateBreak(Surface):
     )
 
     @property
-    def order(self) -> Literal["decenter_tilt", "tilt_decenter"]:
+    def order(self) -> Literal["decenter -> tilt", "tilt -> decenter"]:
         """Order of transformation."""
         order = int(self.TheData.Order)
         match order:
             case 0:
-                return "decenter_tilt"
+                return "decenter -> tilt"
             case _:
-                return "tilt_decenter"
+                return "tilt -> decenter"
 
     @order.setter
-    def order(self, value: Literal["decenter_tilt", "tilt_decenter"]):
-        match value:
-            case "decenter_tilt":
+    def order(self, value: Literal["decenter -> tilt", "tilt -> decenter"]):
+        match value.replace(" ", "").lower():
+            case "decenter->tilt":
                 self.TheData.Order = 0
-            case "tilt_decenter":
+            case "tilt->decenter":
                 self.TheData.Order = 1
             case _:
                 raise ValueError(
-                    f"Expected order to be either 'decenter_tilt' or 'tilt_decenter', but got {value}"
+                    f"Expected order to be either 'decenter -> tilt' or 'tilt -> decenter', but got {value}"
                 )
 
     @property

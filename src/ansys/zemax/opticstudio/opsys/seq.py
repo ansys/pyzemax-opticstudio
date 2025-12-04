@@ -20,12 +20,14 @@ from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
     DoubleArrayTy,
     RealMaybeArrayTy,
     RealQuantityTy,
 )
 from ..utilities.data import BaseFrozenData
-from ..utilities.net import raise_if_disconnected
+from ..utilities.misc import timed_op
+from ..utilities.net import get_zosapi_symbol, raise_if_disconnected
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
@@ -646,15 +648,14 @@ class SeqSystem(OpticalSystem):
         ex_r : RuntimeError
             If the execution of the Make Focal tool failed.
         """
-        from .. import _SESSION
-
-        focal_length = float(lens_quantity(focal_length, opsys=self).m)
-        status = self.LDE.RunTool_MakeFocal(focal_length)
-        if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
+        fl_quantity = lens_quantity(focal_length, opsys=self)
+        dur, status = timed_op(lambda: self.LDE.RunTool_MakeFocal(float(fl_quantity.m)))
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
             raise RuntimeError(
                 f"Execution of Make Focal tool, on system '{self.name}', "
                 f"failed with message: {status.Text}"
             )
+        logger.info(f"System '{self.name}' scaled to focal length {fl_quantity:~P} in {dur:.3f~#P}")
 
     @auto_process_figure()
     def plot_apodization_map(
@@ -812,10 +813,10 @@ class SeqSystem(OpticalSystem):
 
     def transform_elements(
         self,
-        first: Surface | int,
-        last: Surface | int,
-        order: Literal["decenter_tilt", "tilt_decenter"] = "decenter_tilt",
-        global_coords: bool = False,
+        first: Surface | str | int,
+        last: Surface | str | int,
+        order: Literal["decenter -> tilt", "tilt -> decenter"] = "decenter -> tilt",
+        use_global_coords: bool = False,
         dec_x: ConvertableToRealScalarQuantityTy = 0,
         dec_y: ConvertableToRealScalarQuantityTy = 0,
         tilt_x: ConvertableToRealScalarQuantityTy = 0,
@@ -829,18 +830,18 @@ class SeqSystem(OpticalSystem):
 
         Parameters
         ----------
-        first : :class:`.Surface` | int
+        first : :class:`.Surface` | str | int
             First surface in range to transform.
 
-        last : :class:`.Surface` | int
+        last : :class:`.Surface` | str | int
             Last surface in range to transform.
 
-        order : Literal["decenter_tilt", "tilt_decenter"]
+        order : Literal["decenter -> tilt", "tilt -> decenter"]
             Order of coordinate transformation operations.
 
-            Default: "decenter_tilt", such that decenter is applied first then tilt.
+            Default: "decenter -> tilt", such that decenter is applied first then tilt.
 
-        global_coords : bool
+        use_global_coords : bool
             Whether to use global coordinates.
 
             Default: False
@@ -885,54 +886,75 @@ class SeqSystem(OpticalSystem):
 
             Default: 0
         """
-        from .. import _SESSION
-
         if isinstance(first, Surface):
             first = first.number
+        else:
+            first = self[first].number
         if isinstance(last, Surface):
             last = last.number
+        else:
+            last = self[last].number
 
-        # TODO (sjr) Error handling of invalid first, last numbers
+        dec: DoubleArrayQuantityTy = lens_quantity(
+            np.array([dec_x, dec_y], dtype=np.float64), opsys=self
+        )
+        tilt: DoubleArrayQuantityTy = to_quantity(
+            np.array([tilt_x, tilt_y, tilt_z], dtype=np.float64), "deg"
+        )
+        pivot: DoubleArrayQuantityTy = lens_quantity(
+            np.array([pivot_x, pivot_y, pivot_z], dtype=np.float64), opsys=self
+        )
 
-        match order:
-            case "decenter_tilt":
-                order_type = _SESSION.ZOSAPI.Editors.LDE.TiltDecenterOrderType.Decenter_Tilt
-            case "tilt_decenter":
-                order_type = _SESSION.ZOSAPI.Editors.LDE.TiltDecenterOrderType.Tilt_Decenter
+        ptype = "global" if use_global_coords else "local"
+        match order.replace(" ", "").lower():
+            case "decenter->tilt":
+                order_type = get_zosapi_symbol("Editors.LDE.TiltDecenterOrderType.Decenter_Tilt")
+                logger.info(
+                    f"Applying following transform to surfaces {first} to {last}:\n"
+                    f"    Decenter: {dec:~P}\n"
+                    f"    Tilt: {tilt:~P}\n"
+                    f"about the Pivot point: {pivot:~P} in {ptype} coordinates."
+                )
+            case "tilt->decenter":
+                order_type = get_zosapi_symbol("Editors.LDE.TiltDecenterOrderType.Tilt_Decenter")
+                logger.info(
+                    f"Applying following transform to surfaces {first} to {last}:\n"
+                    f"    Tilt: {tilt:~P}\n"
+                    f"    Decenter: {dec:~P}\n"
+                    f"about the Pivot point: {pivot:~P} in {ptype} coordinates."
+                )
             case _:
                 raise ValueError(
-                    f"Expected order to be either 'decenter_tilt' or 'tilt_decenter', but got {order}"
+                    f"Expected order to be either 'decenter -> tilt' or 'tilt -> decenter', but got {order}"
                 )
 
         ToolSettings = self.LDE.GetTool_TiltDecenterElements()
         ToolSettings.FirstSurface = first
         ToolSettings.LastSurface = last
         ToolSettings.Order = order_type
-        ToolSettings.GlobalCoordinates = global_coords
-        ToolSettings.DecenterX = lens_quantity(dec_x, opsys=self).m
-        ToolSettings.DecenterY = lens_quantity(dec_y, opsys=self).m
-        ToolSettings.TiltX = to_quantity(tilt_x, "deg").m
-        ToolSettings.TiltY = to_quantity(tilt_y, "deg").m
-        ToolSettings.TiltZ = to_quantity(tilt_z, "deg").m
-        ToolSettings.PivotX = lens_quantity(pivot_x, opsys=self).m
-        ToolSettings.PivotY = lens_quantity(pivot_y, opsys=self).m
-        ToolSettings.PivotZ = lens_quantity(pivot_z, opsys=self).m
+        ToolSettings.UseGlobalCoordinates = use_global_coords
+        ToolSettings.DecenterX, ToolSettings.DecenterY = dec.m
+        ToolSettings.TiltX, ToolSettings.TiltY, ToolSettings.TiltZ = tilt.m
+        ToolSettings.PivotX, ToolSettings.PivotY, ToolSettings.PivotZ = pivot.m
 
-        status = self.LDE.RunTool_TiltDecenterElements(ToolSettings)
-        if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
+        dur, status = timed_op(lambda: self.LDE.RunTool_TiltDecenterElements(ToolSettings))
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
             raise RuntimeError(
                 f"Execution of Tilt/Decenter Element tool, on system '{self.name}', "
                 f"failed with message: {status.Text}"
             )
-
         logger.info(
-            "Any previous Surface references have been invalidated for system '%s'. This is "
-            "due to the LDE being significantly altered by the Tilt/Decenter Element tool, "
-            "so the Surface list is being refreshed. Future work may avoid the need for this "
-            "refresh if the references can be updated deterministically.",
+            f"Applied Tilt/Decenter Element tool to surfaces {first} to {last}, "
+            f"of system '{self.name}', in {dur:.3f~#P}",
+        )
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Tilt/Decenter Element "
+            "tool, resulting in a required refresh of the internal Surface list.",
             self.name,
         )
-        self._refresh_container()
 
     def tabulate(
         self,
