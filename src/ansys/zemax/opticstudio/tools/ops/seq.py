@@ -1,12 +1,24 @@
 """Sequential tool launchers and executors."""
 
+from functools import reduce
 from typing import Literal
 
 from ...opsys import SeqSystem
+from ...parameter.radius import RadiusOfCurvParameter
+from ...parameter.thickness import ThicknessParameter
 from ...surfaces import Surface
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
-from ..seq_quick_focus import _TY_CRITERION_TYPE, SeqQuickFocusOutput, SeqQuickFocusTool
+from ..seq_quick_adjust import (
+    SeqQuickAdjustOutput,
+    SeqQuickAdjustTool,
+)
+from ..seq_quick_adjust import _TY_CRITERION_TYPE as _TY_QA_CRITERION_TYPE
+from ..seq_quick_focus import (
+    SeqQuickFocusOutput,
+    SeqQuickFocusTool,
+)
+from ..seq_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
 from .base import SystemTools, Tools
 
 
@@ -135,6 +147,94 @@ class SeqTools(Tools):
             )
 
     @staticmethod
+    def open_quick_adjust(opsys: SeqSystem = None) -> SeqQuickAdjustTool:
+        """Open a new sequential quick adjust tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.SeqQuickAdjustTool`
+            The newly instantiated sequential quick adjust tool object.
+        """
+        return SeqQuickAdjustTool(opsys)
+
+    @classmethod
+    def run_quick_adjust(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        parameter: RadiusOfCurvParameter | ThicknessParameter = "opsys.front_surface.radius",
+        criterion: _TY_QA_CRITERION_TYPE = "spot",
+        evaluation_surface: Surface | int | str = "image",
+    ) -> SeqQuickAdjustOutput:
+        """Execute a new sequential quick adjust tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+            The parameter to be adjusted.
+
+            Default: "opsys.front_surface.radius", which evaluates to the radius of curvature
+            of the first surface after the object surface.
+
+        criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
+            The optimization criterion.
+
+            Options are:
+              - "spot": Spot size radial
+              - "xspot": Spot size X only
+              - "yspot": Spot size Y only
+              - "angular": Angular size radial
+              - "xangular": Angular size X only
+              - "yangular": Angular size Y only
+
+            Default: "spot"
+
+        evaluation_surface : :class:`.Surface` | int | str
+            The evaluation surface for the quick adjust calculation.
+
+            Default: "image"
+
+        Returns
+        -------
+        out : :class:`.SeqQuickAdjustOutput`
+            The results from the execution of the quick adjust tool.
+        """
+        with cls.open_quick_adjust(opsys) as tool:
+            if isinstance(parameter, str) and parameter.startswith("opsys."):
+                parameter = reduce(getattr, parameter.split(".")[1:], tool.opsys)
+
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                parameter=parameter,
+                criterion=criterion,
+                evaluation_surface=evaluation_surface,
+            )
+
+    @staticmethod
     def open_quick_focus(opsys: SeqSystem = None) -> SeqQuickFocusTool:
         """Open a new sequential quick focus tool.
 
@@ -161,7 +261,7 @@ class SeqTools(Tools):
         name: str = None,
         *,
         show_progress: bool = False,
-        criterion: _TY_CRITERION_TYPE = "spot",
+        criterion: _TY_QF_CRITERION_TYPE = "spot",
         use_centroid: bool = False,
     ) -> SeqQuickFocusOutput:
         """Execute a new sequential quick focus tool with the specified settings.
@@ -325,6 +425,72 @@ class SeqSystemTools(SystemTools):
             high_fidelity_resolution=high_fidelity_resolution,
         )
 
+    def open_quick_adjust(self) -> SeqQuickAdjustTool:
+        """Open a new sequential quick adjust tool.
+
+        Returns
+        -------
+        tool : :class:`.SeqQuickAdjustTool`
+            The newly instantiated sequential quick adjust tool object.
+        """
+        return SeqQuickAdjustTool(self.opsys)
+
+    def run_quick_adjust(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        parameter: RadiusOfCurvParameter | ThicknessParameter = "opsys.front_surface.radius",
+        criterion: _TY_QA_CRITERION_TYPE = "spot",
+        evaluation_surface: Surface | int | str = "image",
+    ) -> SeqQuickAdjustOutput:
+        """Execute a new sequential quick adjust tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+            The parameter to be adjusted.
+
+            Default: "opsys.front_surface.radius", which evaluates to the radius of curvature
+            of the first surface after the object surface.
+
+        criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
+            The optimization criterion.
+
+            Options are:
+              - "spot": Spot size radial
+              - "xspot": Spot size X only
+              - "yspot": Spot size Y only
+              - "angular": Angular size radial
+              - "xangular": Angular size X only
+              - "yangular": Angular size Y only
+
+            Default: "spot"
+
+        evaluation_surface : :class:`.Surface` | int | str
+            The evaluation surface for the quick adjust calculation.
+
+            Default: "image"
+
+        Returns
+        -------
+        out : :class:`.SeqQuickAdjustOutput`
+            The results from the execution of the quick adjust tool.
+        """
+        return SeqTools.run_quick_adjust(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            parameter=parameter,
+            criterion=criterion,
+            evaluation_surface=evaluation_surface,
+        )
+
     def open_quick_focus(self) -> SeqQuickFocusTool:
         """Open a new sequential quick focus tool.
 
@@ -340,7 +506,7 @@ class SeqSystemTools(SystemTools):
         name: str = None,
         *,
         show_progress: bool = False,
-        criterion: _TY_CRITERION_TYPE = "spot",
+        criterion: _TY_QF_CRITERION_TYPE = "spot",
         use_centroid: bool = False,
     ) -> SeqQuickFocusOutput:
         """Execute a new sequential quick focus tool with the specified settings.

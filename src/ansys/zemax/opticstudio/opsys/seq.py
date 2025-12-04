@@ -267,6 +267,11 @@ class SeqSystem(OpticalSystem):
         return self[self.num_surfaces - 1]
 
     @property
+    def front_surface(self) -> Surface:
+        """Get the surface immediately after the Object surface."""
+        return self[1]
+
+    @property
     def last_surface(self) -> Surface:
         """Get the surface immediately before the Image surface."""
         return self[self.num_surfaces - 2]
