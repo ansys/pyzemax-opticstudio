@@ -18,6 +18,10 @@ ComplexFloatArrayTy = npt.NDArray[np.complex64]
 ComplexArrayTy = npt.NDArray[np.complex128]
 BooleanArrayTy = npt.NDArray[np.bool_]
 
+### Non-quantity type aliases ###
+
+RealMaybeArrayTy = float | FloatArrayTy | DoubleArrayTy
+
 ### Structured NumPy array type aliases ###
 
 StructArrayTy = npt.NDArray[np.void]

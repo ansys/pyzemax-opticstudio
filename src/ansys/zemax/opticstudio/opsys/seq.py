@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import logging
 from typing import Iterator, Literal
 
+import numpy as np
 import rich
 from rich import box as _rich_Box
 from rich.table import Table as _rich_Table
@@ -17,9 +18,15 @@ from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayTy,
+    RealMaybeArrayTy,
+    RealQuantityTy,
+)
 from ..utilities.data import BaseFrozenData
 from ..utilities.net import raise_if_disconnected
+from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
@@ -309,6 +316,48 @@ class SeqSystem(OpticalSystem):
                 prev_type.name,
                 surf_type.name,
             )
+
+    def apodization(self, px: RealMaybeArrayTy, py: RealMaybeArrayTy) -> RealMaybeArrayTy:
+        """Get the apodization factor(s) at the given normalized pupil coordinates.
+
+        Parameters
+        ----------
+        px : float | :class:`numpy.ndarray`
+            Normalized pupil x-coordinate(s) (in range [-1, 1]).
+
+        py : float | :class:`numpy.ndarray`
+            Normalized pupil y-coordinate(s) (in range [-1, 1]).
+
+        Returns
+        -------
+        apod_factor : float | :class:`numpy.ndarray`
+            The apodization factor(s) of ray(s) at the given pupil coordinates.
+        """
+
+        def _compute_apod(px_, py_):
+            return float(self.LDE.GetApodization(float(px_), float(py_)))
+
+        compute_apod = np.vectorize(_compute_apod)
+        return compute_apod(px, py)
+
+    def apodization_map(self, nx: int, ny: int) -> DoubleArrayTy:
+        """Get a 2D map of apodization factors across the pupil.
+
+        Parameters
+        ----------
+        nx : int
+            Number of points in the x-direction.
+
+        ny : int
+            Number of points in the y-direction.
+
+        Returns
+        -------
+        apod_map : :class:`numpy.ndarray`
+            A 2D array of shape (nx, ny) containing the apodization factors across the pupil.
+        """
+        X, Y = np.mgrid[-1 : 1 : nx * 1j, -1 : 1 : ny * 1j]
+        return self.apodization(X, Y)
 
     def append(
         self,
@@ -606,6 +655,106 @@ class SeqSystem(OpticalSystem):
                 f"Execution of Make Focal tool, on system '{self.name}', "
                 f"failed with message: {status.Text}"
             )
+
+    @auto_process_figure()
+    def plot_apodization_map(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 129,
+        ny: int = 129,
+        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+        cmap: str = None,
+        show: bool = True,
+        **surface_kwargs,
+    ):
+        """Plot the apodization map for the system pupil.
+
+        Parameters
+        ----------
+        fig : matplotlib.figure.Figure, optional
+            Figure in which to plot the apodization map. If ``None``, a new figure will be created.
+
+        header : str | bool, optional
+            Header text to display above the plot. If ``True``, a default header will be used.
+            If ``False``, no header will be displayed.
+
+            Default: ``True``
+
+        title : str | bool, optional
+            Title for the plot. If ``True``, a default title will be used.
+            If ``False``, no title will be displayed.
+
+            Default: ``True``
+
+        nx : int, optional
+            Number of points in the x-direction.
+
+            Default: 129
+
+        ny : int, optional
+            Number of points in the y-direction.
+
+            Default: 129
+
+        plot_type : Literal["image", "surface", "contour", "contourf"], optional
+            Type of plot to create.
+
+            Default: "image"
+
+        cmap : str, optional
+            Colormap to use for the plot.
+
+            Default: None, which uses the default colormap for the plotting library.
+
+        show : bool, optional
+            Whether to display the figure immediately.
+
+            Default: ``True``
+
+        surface_kwargs : Keyword Arguments
+            Additional keyword arguments to pass to the surface plotting function.
+
+        Returns
+        -------
+        fig : matplotlib.figure.Figure
+            The figure object containing the plot.
+
+        ax : matplotlib.axes.Axes
+            The axes object containing the plot.
+        """
+        fig, ax = get_fig_ax(fig)
+
+        X, Y = np.mgrid[-1 : 1 : nx * 1j, -1 : 1 : ny * 1j]
+        Z = self.apodization_map(nx, ny)
+        extent = [-1, 1, -1, 1]
+        ax, _ = auto_plot_output_2D_data(
+            {
+                "z": Z,
+                "extent": extent,
+                "mesh": (X, Y),
+                "xmin": -1,
+                "xmax": 1,
+                "ymin": -1,
+                "ymax": 1,
+                "zlabel": "Apodization Factor",
+            },
+            ax,
+            plot_type=plot_type,
+            cmap=cmap,
+            **surface_kwargs,
+        )
+
+        ax.set_xlabel("Normalized Pupil X Coordinate")
+        ax.set_ylabel("Normalized Pupil Y Coordinate")
+
+        if title == True:
+            title = f"Apodization Map for System '{self.name}'"
+        if title:
+            ax.set_title(title)
+
+        return fig, ax
 
     def remove(self, surface: Surface | str | int) -> SurfaceData:
         """Remove a surface from the system.
