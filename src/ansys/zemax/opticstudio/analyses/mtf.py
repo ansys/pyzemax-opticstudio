@@ -3,6 +3,8 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
+from pint import Unit
+
 from .._setting_info import (
     _FIELD_SETTING_INFO,
     _SURF_SETTING_INFO,
