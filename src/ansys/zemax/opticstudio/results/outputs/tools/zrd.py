@@ -541,20 +541,22 @@ class StructuredZRDRayData:
 
         if not isinstance(ray_index, slice):
             raise TypeError(f"Invalid type '{type(ray_index)}' for indexing.")
+        start = ray_index.start or 0
+        stop = ray_index.stop or self.num_rays
 
         if ray_index.step and ray_index.step != 1:
             raise ValueError("Slice step sizes other than 1 are not supported.")
 
-        if ray_index.start < 0 or ray_index.stop < 0:
+        if start < 0 or stop < 0:
             raise NotImplementedError("Negative indices not yet supported.")
 
-        if ray_index.start >= self.num_rays:
-            raise ValueError(f"Slice start {ray_index} is not in ray range [0, {self.num_rays})")
-        if ray_index.stop > self.num_rays:
-            raise ValueError(f"Slice stop {ray_index} is not in ray range [0, {self.num_rays}]")
+        if start >= self.num_rays:
+            raise ValueError(f"Slice start {start} is not in ray range [0, {self.num_rays})")
+        if stop > self.num_rays:
+            raise ValueError(f"Slice stop {stop} is not in ray range [0, {self.num_rays}]")
 
-        start_index = np.sum(self.__num_segs_per_ray[: ray_index.start])
-        num_segs = np.sum(self.__num_segs_per_ray[ray_index.start : ray_index.stop])
+        start_index = np.sum(self.__num_segs_per_ray[:start])
+        num_segs = np.sum(self.__num_segs_per_ray[start:stop])
         arr = self._data[start_index : (start_index + num_segs)]
         match self.__zrd_format:
             case ZRDFormatType.UncompressedFullData:

@@ -76,7 +76,7 @@ class RayDatabaseReaderTool(Tool):
         show_progress: bool = False,
         zrd_file: str | Path = None,
         ray_filter: str = None,
-    ):
+    ) -> ZRDResultsReader:
         """Execute the ray database reader with the specified settings.
 
         Parameters
