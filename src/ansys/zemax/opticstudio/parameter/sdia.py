@@ -60,6 +60,22 @@ class HalfWidthParameter(TransverseLengthParameter):
     _name = "Half Width"
 
 
+class ZHalfWidthParameter(LensQuantityParameter):
+    """A Z half-width type parameter."""
+
+    _name = "Half Width"
+
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["z"]:
+        """The z-axis."""
+        return "z"
+
+
 class ClearHalfWidthParameter(HalfWidthParameter):
     """A clear half-width type parameter."""
 

@@ -1,6 +1,5 @@
 """Point source type and associated logic."""
 
-import abc
 from dataclasses import dataclass
 
 from ... import Quantity
@@ -51,7 +50,7 @@ class SourcePointObjectData(SourceObjectData):
         object.__setattr__(self, "cone_angle", to_quantity(cone_angle, "deg"))
 
 
-class SourcePointObject(SourceObject, abc.ABC):
+class SourcePointObject(SourceObject):
     """A point source non-sequential object type."""
 
     data_class_type = SourcePointObjectData

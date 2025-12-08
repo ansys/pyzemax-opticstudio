@@ -1,0 +1,98 @@
+"""Volumetric source object types and associated logic."""
+
+from dataclasses import dataclass
+
+from ... import Quantity
+from ...enums import NscObjectType
+from ...parameter.base import _ParameterInfo
+from ...parameter.sdia import HalfWidthParameter, ZHalfWidthParameter
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ...utilities.units import lens_quantity
+from .base import SourceObject, SourceObjectData
+
+
+@dataclass(init=False, frozen=True)
+class SourceVolumeEllipseObjectData(SourceObjectData):
+    """Data associated with a non-sequential volumetric source ellipse object."""
+
+    x_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    y_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    z_half_width: RealQuantityTy = Quantity(0.0, "mm")
+
+    _obj_type = NscObjectType.SourceVolumeElliptical
+
+    def __init__(
+        self,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
+        x_half_width: ConvertableToRealScalarQuantityTy = 1.0,
+        y_half_width: ConvertableToRealScalarQuantityTy = 1.0,
+        z_half_width: ConvertableToRealScalarQuantityTy = 1.0,
+    ):
+        """Construct the source volume ellipse data."""
+        super().__init__(
+            x=x,
+            y=y,
+            z=z,
+            tx=tx,
+            ty=ty,
+            tz=tz,
+            num_analysis_rays=num_analysis_rays,
+            num_layout_rays=num_layout_rays,
+            power=power,
+            wave_number=wave_number,
+        )
+
+        object.__setattr__(self, "x_half_width", lens_quantity(x_half_width))
+        object.__setattr__(self, "y_half_width", lens_quantity(y_half_width))
+        object.__setattr__(self, "z_half_width", lens_quantity(z_half_width))
+
+
+class SourceVolumeEllipseObject(SourceObject):
+    """A volumetric source ellipse non-sequential object type."""
+
+    data_class_type = SourceVolumeEllipseObjectData
+
+    _api_data_name = "IObjectSourceVolumeElliptical"
+
+    _param_metadata = {
+        **SourceObject._param_metadata,
+        "x_half_width": _ParameterInfo(HalfWidthParameter, "TheData.XHalfWidthCell", axis="x"),
+        "y_half_width": _ParameterInfo(HalfWidthParameter, "TheData.YHalfWidthCell", axis="y"),
+        "z_half_width": _ParameterInfo(ZHalfWidthParameter, "TheData.ZHalfWidthCell"),
+    }
+
+    @property
+    def x_half_width(self) -> HalfWidthParameter:
+        """Half width in the x direction."""
+        return self._x_half_width
+
+    @x_half_width.setter
+    def x_half_width(self, value: ConvertableToRealScalarQuantityTy):
+        self._x_half_width.value = value
+
+    @property
+    def y_half_width(self) -> HalfWidthParameter:
+        """Half width in the y direction."""
+        return self._y_half_width
+
+    @y_half_width.setter
+    def y_half_width(self, value: ConvertableToRealScalarQuantityTy):
+        self._y_half_width.value = value
+
+    @property
+    def z_half_width(self) -> ZHalfWidthParameter:
+        """Half width in the z direction."""
+        return self._z_half_width
+
+    @z_half_width.setter
+    def z_half_width(self, value: ConvertableToRealScalarQuantityTy):
+        self._z_half_width.value = value

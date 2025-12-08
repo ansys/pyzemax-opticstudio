@@ -44,6 +44,11 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
+        (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
+        (
+            zmx.nsc_objects.sources.SourceVolumeEllipseObjectData,
+            zmx.typing.SourceVolumeEllipseObject,
+        ),
         (zmx.NscObjectType.StopElliptical, zmx.typing.StopEllipticalObject),
         (zmx.nsc_objects.stops.StopEllipticalObjectData, zmx.typing.StopEllipticalObject),
         (zmx.NscObjectType.StopRectangular, zmx.typing.StopRectangularObject),

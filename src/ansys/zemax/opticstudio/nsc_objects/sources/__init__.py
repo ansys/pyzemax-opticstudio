@@ -3,3 +3,4 @@
 from .base import SourceObject
 from .ellipse import SourceEllipseObject, SourceEllipseObjectData
 from .point import SourcePointObject, SourcePointObjectData
+from .volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData

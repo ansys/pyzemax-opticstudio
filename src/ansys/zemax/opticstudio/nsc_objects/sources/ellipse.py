@@ -1,6 +1,5 @@
 """Point source type and associated logic."""
 
-import abc
 from dataclasses import dataclass
 
 from ... import Quantity
@@ -90,7 +89,7 @@ class SourceEllipseObjectData(SourceObjectData):
         object.__setattr__(self, "min_y_half_width", lens_quantity(min_y_half_width))
 
 
-class SourceEllipseObject(SourceObject, abc.ABC):
+class SourceEllipseObject(SourceObject):
     """A source ellipse non-sequential object type."""
 
     data_class_type = SourceEllipseObjectData

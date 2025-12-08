@@ -11,6 +11,7 @@ from .nsc_objects.plane_geometries import (
 from .nsc_objects.sources.base import SourceObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
 from .nsc_objects.sources.point import SourcePointObject
+from .nsc_objects.sources.volume import SourceVolumeEllipseObject
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, SeqSystem
