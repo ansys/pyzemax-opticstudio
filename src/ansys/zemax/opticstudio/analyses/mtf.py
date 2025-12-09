@@ -3,8 +3,6 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
-from pint import Unit
-
 from .._setting_info import (
     _FIELD_SETTING_INFO,
     _SURF_SETTING_INFO,
@@ -32,7 +30,7 @@ from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
-from ..utilities.units import to_quantity
+from ..utilities.units import lens_quantity, to_quantity
 from .analysis import Analysis
 
 _TY_SAMPLING = Literal[
@@ -82,21 +80,18 @@ def _convert_freq(value, opsys, *_):
 
 
 def _valdate_num_of_steps(value, *_):
-    value = to_quantity(value, Unit("")).m
+    value = int(value)
     if value < 5 or value > 97 or value % 2 == 0:
         raise ValueError("num_of_steps should be in [5, 97] and be an odd number")
     return value
 
 
 def _convert_num_of_steps(value, *_):
-    return to_quantity(value, Unit(""))
+    return int(value)
 
 
 def _valdate_delta_focus(value, opsys, *_):
-    if opsys.system_data.is_afocal:
-        value = to_quantity(value, 1 / Unit("m")).m
-    else:
-        value = to_quantity(value, opsys.system_data.units.lens_units).m
+    value = lens_quantity(value, opsys=opsys).m
 
     if value < 0:
         raise ValueError("delta_focus cannot be negative!")
@@ -104,11 +99,7 @@ def _valdate_delta_focus(value, opsys, *_):
 
 
 def _convert_delta_focus(value, opsys, *_):
-    if opsys.system_data.is_afocal:
-        value = to_quantity(value, 1 / Unit("m"))
-    else:
-        value = to_quantity(value, opsys.system_data.units.lens_units)
-    return value
+    return lens_quantity(value, opsys=opsys)
 
 
 class BaseMtfAnalysis(Analysis):
@@ -226,13 +217,35 @@ class BaseThroughFocusMtfAnalysis(Analysis):
         self.settings_view.freq = value
 
     @property
-    def num_of_steps(self) -> RealQuantityTy:
+    def num_of_steps(self) -> int:
         """The number of stesp."""
         return self.settings_view.num_of_steps
 
     @num_of_steps.setter
-    def num_of_steps(self, value: ConvertableToRealScalarQuantityTy):
+    def num_of_steps(self, value: int):
         self.settings_view.num_of_steps = value
+
+    def _prepare_freq_settings_before_run(self, settings_cache: dict):
+        if settings_cache["freq"] == 0.0:
+            if self.opsys.system_data.is_afocal:
+                match str(self.opsys.system_data.units.afocal_units).casefold():
+                    case "microradian":
+                        frequency = 0.0005
+                    case "milliradian":
+                        frequency = 0.5
+                    case "radian":
+                        frequency = 500
+                    case "arcsecond":
+                        frequency = 0.002
+                    case "arcminute":
+                        frequency = 0.2
+                    case "degree":
+                        frequency = 10
+                frequency = frequency / self.opsys.system_data.units.afocal_units
+            else:
+                frequency = 50.0 * self.opsys.system_data.units.mtf_units
+
+            settings_cache["freq"] = frequency
 
 
 ##### FFT-MTF #####
@@ -314,9 +327,9 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
         "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the FFT-MTF analysis."""
-        super().__init__(AnalysisType.FftMtf, opsys)
+        super().__init__(AnalysisType.FftMtf, opsys, **kwargs)
 
     @property
     def surf(self) -> Surface:
@@ -628,9 +641,9 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
         **BaseFftAnalysis._setting_metadata,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the FFT Through Focus MTF analysis."""
-        super().__init__(AnalysisType.FftThroughFocusMtf, opsys)
+        super().__init__(AnalysisType.FftThroughFocusMtf, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -645,7 +658,7 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
         use_pol: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy | int = None,
+        num_of_steps: int | str = None,
     ) -> FftThroughFocusMtfOutput:
         """Execute the FFT-MTF Through Foucus analysis with the specified settings.
 
@@ -656,52 +669,53 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.field` is used.
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.field` is used.
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.wave` is used.
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.wave` is used.
 
         mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
             Type of response.
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.mtf_type` is used.
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.mtf_type` is used.
 
         sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
             "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.sampling` is used.
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.sampling` is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.use_pol` is used.
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.use_pol` is used.
 
         delta_focus: :class:`pint.Quantity` | float | str
 
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.delta_focus` is used.
+            Default: None, such that the current value as given by
+            :attr:`.FftThroughFocusMtfAnalysis.delta_focus` is used.
 
         freq : :class:`pint.Quantity` | float | str
             The frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.freq` is used.
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.freq` is used.
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.num_of_steps`
+            Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.num_of_steps`
             is used.
 
         Returns
@@ -725,26 +739,7 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
 
         settings_cache = self.last_settings
 
-        if settings_cache["freq"] == 0.0:
-            if self.opsys.system_data.is_afocal:
-                match str(self.opsys.system_data.units.afocal_units).casefold():
-                    case "microradian":
-                        frequency = 0.0005
-                    case "milliradian":
-                        frequency = 0.5
-                    case "radian":
-                        frequency = 500
-                    case "arcsecond":
-                        frequency = 0.002
-                    case "arcminute":
-                        frequency = 0.2
-                    case "degree":
-                        frequency = 10
-                frequency = frequency / self.opsys.system_data.units.afocal_units
-            else:
-                frequency = 50.0 * self.opsys.system_data.units.mtf_units
-
-            settings_cache["freq"] = frequency
+        self._prepare_freq_settings_before_run(settings_cache)
 
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
@@ -779,7 +774,7 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
         use_pol: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the FFT-MTF analysis settings.
 
@@ -832,7 +827,7 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
 
             Default: None, meaning this setting will not updated.
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -871,7 +866,7 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
         use_pol: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -928,6 +923,15 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
             optical system.
 
             Default: None, meaning this setting will not updated.
+
+        num_of_steps : int | str
+            The number of focal planes at which the data is computed. A smooth curve is drawn through the
+            computed points. More steps yield higher accuracy and longer computation times. In the text
+            output, the 101 points at each selected field point are sampled from the smooth spline curve
+            based on the "# Steps" calculated data points.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.num_of_steps`
+            is used.
         """
         with super().temp_settings(
             lock,
@@ -1002,9 +1006,9 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Huygens MTF analysis."""
-        super().__init__(AnalysisType.HuygensMtf, opsys)
+        super().__init__(AnalysisType.HuygensMtf, opsys, **kwargs)
 
     @property
     def image_sampling(self) -> _TY_SAMPLING:
@@ -1291,9 +1295,9 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
         ),
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Huygens Through Focus MTF analysis."""
-        super().__init__(AnalysisType.HuygensThroughFocusMtf, opsys)
+        super().__init__(AnalysisType.HuygensThroughFocusMtf, opsys, **kwargs)
 
     @property
     def image_sampling(self) -> _TY_SAMPLING:
@@ -1318,7 +1322,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
         use_pol: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ) -> HuygensThroughFocusMtfOutput:
         """Execute the Huygens MTF analysis with the specified settings.
 
@@ -1329,26 +1333,28 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.field` is used.
+            Default: None, such that the current value as given by :attr:`.HuygensThroughFocusAnalysis.field` is used.
 
         wave : :class:`.Wave` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.wave` is used.
+            Default: None, such that the current value as given by :attr:`.HuygensThroughFocusAnalysis.wave` is used.
 
         image_sampling : str
             Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
             "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.image_sampling` is used.
+            Default: None, such that the current value as given by
+            :attr:`.HuygensThroughFocusAnalysis.image_sampling` is used.
 
         pupil_sampling : str
             Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
             "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.pupil_sampling` is used.
+            Default: None, such that the current value as given by
+            :attr:`.HuygensThroughFocusAnalysis.pupil_sampling` is used.
 
         image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
@@ -1356,19 +1362,21 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.image_delta` is used.
+            Default: None, such that the current value as given by
+            :attr:`.HuygensThroughFocusAnalysis.image_delta` is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.use_pol` is used.
+            Default: None, such that the current value as given by
+            :attr:`.HuygensThroughFocusAnalysis.use_pol` is used.
 
         delta_focus: :class:`pint.Quantity` | float | str
 
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.delta_focus`
+            Default: None, such that the current value as given by :attr:`.HuygensThroughFocusAnalysis.delta_focus`
             is used.
 
         freq : :class:`pint.Quantity` | float | str
@@ -1376,15 +1384,15 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.freq` is used.
+            Default: None, such that the current value as given by :attr:`.HuygensThroughFocusAnalysis.freq` is used.
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.num_of_steps`
+            Default: None, such that the current value as given by :attr:`.HuygensThroughFocusAnalysis.num_of_steps`
             is used.
 
 
@@ -1409,26 +1417,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
         )
         settings_cache = self.last_settings
 
-        if settings_cache["freq"] == 0.0:
-            if self.opsys.system_data.is_afocal:
-                match str(self.opsys.system_data.units.afocal_units).casefold():
-                    case "microradian":
-                        frequency = 0.0005
-                    case "milliradian":
-                        frequency = 0.5
-                    case "radian":
-                        frequency = 500
-                    case "arcsecond":
-                        frequency = 0.002
-                    case "arcminute":
-                        frequency = 0.2
-                    case "degree":
-                        frequency = 10
-                frequency = frequency / self.opsys.system_data.units.afocal_units
-            else:
-                frequency = 50.0 * self.opsys.system_data.units.mtf_units
-
-            settings_cache["freq"] = frequency
+        self._prepare_freq_settings_before_run(settings_cache)
 
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
@@ -1463,7 +1452,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
         use_pol: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Huygens MTF analysis settings.
 
@@ -1525,7 +1514,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
 
             Default: None, meaning this setting will be not updated.
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -1565,7 +1554,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
         use_pol: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1627,7 +1616,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
 
             Default: None, meaning this setting will be not updated.
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -1702,9 +1691,9 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
         **BaseMtfAnalysis._setting_metadata,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Geometric MTF analysis."""
-        super().__init__(AnalysisType.GeometricMtf, opsys)
+        super().__init__(AnalysisType.GeometricMtf, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -1970,9 +1959,9 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
         **BaseThroughFocusMtfAnalysis._setting_metadata,
     }
 
-    def __init__(self, opsys=None):
+    def __init__(self, opsys=None, **kwargs):
         """Construct the Geometric MTF analysis."""
-        super().__init__(AnalysisType.GeometricThroughFocusMtf, opsys)
+        super().__init__(AnalysisType.GeometricThroughFocusMtf, opsys, **kwargs)
 
     @Task._wraps_run
     def run(
@@ -1988,7 +1977,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
         scatter_rays: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ) -> GeometricThroughFocusMtfOutput:
         """Execute the Geometric MTF analysis with the specified settings.
 
@@ -2052,7 +2041,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             Default: None, such that the current value as given by
             :attr:`.GeometricThroughFocusMtfAnalysis.freq` is used.
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -2081,26 +2070,8 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
             ),
         )
         settings_cache = self.last_settings
-        if settings_cache["freq"] == 0.0:
-            if self.opsys.system_data.is_afocal:
-                match str(self.opsys.system_data.units.afocal_units).casefold():
-                    case "microradian":
-                        frequency = 0.0005
-                    case "milliradian":
-                        frequency = 0.5
-                    case "radian":
-                        frequency = 500
-                    case "arcsecond":
-                        frequency = 0.002
-                    case "arcminute":
-                        frequency = 0.2
-                    case "degree":
-                        frequency = 10
-                frequency = frequency / self.opsys.system_data.units.afocal_units
-            else:
-                frequency = 50.0 * self.opsys.system_data.units.mtf_units
 
-            settings_cache["freq"] = frequency
+        self._prepare_freq_settings_before_run(settings_cache)
 
         field: Field | Literal["all"] = settings_cache["field"]
         wave: Wavelength | Literal["all"] = settings_cache["wave"]
@@ -2137,7 +2108,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
         scatter_rays: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Geometric MTF analysis settings.
 
@@ -2195,7 +2166,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
 
             Default: None, meaning this setting will be not updated.
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -2235,7 +2206,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
         scatter_rays: bool = None,
         delta_focus: ConvertableToRealScalarQuantityTy = None,
         freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        num_of_steps: int | str = None,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -2293,7 +2264,7 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
 
             Default: None, meaning this setting will be not updated.
 
-        num_of_steps : :class:`pint.Quantity` | int
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve

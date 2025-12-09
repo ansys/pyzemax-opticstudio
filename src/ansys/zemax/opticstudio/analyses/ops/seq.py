@@ -761,14 +761,14 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str = None,
         name: str = None,
         *,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
-        sampling: _TY_MTF_SAMPLING = None,
-        use_pol: bool = None,
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        use_pol: bool = False,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        freq: ConvertableToRealScalarQuantityTy = 20.0,
+        num_of_steps: int | str = 5,
     ):
         """Execute a new FFT-MTF analysis with the specified settings.
 
@@ -823,20 +823,19 @@ class SeqAnalyses(Analyses):
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, such that this is determined automatically.
+            Default: 20.0
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
             based on the "# Steps" calculated data points.
 
-            Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.num_of_steps`
-            is used.
+            Default: 5
 
         Returns
         -------
-        out : :class:`.FftMtfOutput`
+        out : :class:`.FftThroughFocusMtfOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_fft_tfm(opsys) as an:
@@ -994,7 +993,7 @@ class SeqAnalyses(Analyses):
         use_pol: bool = False,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
-        num_of_steps: ConvertableToRealScalarQuantityTy = 5,
+        num_of_steps: int | str = 5,
     ):
         """Execute a new Huygens Through Focus MTF analysis with the specified settings.
 
@@ -1060,7 +1059,7 @@ class SeqAnalyses(Analyses):
 
             Default: 20.0
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -1225,7 +1224,7 @@ class SeqAnalyses(Analyses):
         scatter_rays: bool = False,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
-        num_of_steps: ConvertableToRealScalarQuantityTy = 5,
+        num_of_steps: int | str = 5,
     ):
         """Execute a new Geometric MTF analysis with the specified settings.
 
@@ -1287,7 +1286,7 @@ class SeqAnalyses(Analyses):
 
             Default: 20.0
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -3801,14 +3800,14 @@ class SeqSystemAnalyses(SystemAnalyses):
         self,
         name: str = None,
         *,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
+        field: Field | int | str = "all",
+        wave: Wavelength | int | str = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
-        sampling: _TY_MTF_SAMPLING = None,
-        use_pol: bool = None,
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        use_pol: bool = True,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: ConvertableToRealScalarQuantityTy = None,
+        freq: ConvertableToRealScalarQuantityTy = 20.0,
+        num_of_steps: int | str = 5,
     ):
         """Execute a new FFT Through Focus MTF analysis with the specified settings.
 
@@ -3856,7 +3855,15 @@ class SeqSystemAnalyses(SystemAnalyses):
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
 
-            Default: None, such that this is determined automatically.
+            Default: 20.0
+
+        num_of_steps : int | str
+            The number of focal planes at which the data is computed. A smooth curve is drawn through the
+            computed points. More steps yield higher accuracy and longer computation times. In the text
+            output, the 101 points at each selected field point are sampled from the smooth spline curve
+            based on the "# Steps" calculated data points.
+
+            Default: 5
 
         Returns
         -------
@@ -3987,7 +3994,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         use_pol: bool = False,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
-        num_of_steps: ConvertableToRealScalarQuantityTy = 5,
+        num_of_steps: int | str = 5,
     ):
         """Execute a new Huygens Through Focus MTF analysis with the specified settings.
 
@@ -4046,7 +4053,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: 20.0
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve
@@ -4180,7 +4187,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         scatter_rays: bool = False,
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
-        num_of_steps: ConvertableToRealScalarQuantityTy = 5,
+        num_of_steps: int | str = 5,
     ):
         """Execute a new Geometric Through Focus MTF analysis with the specified settings.
 
@@ -4235,7 +4242,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
             Default: 20.0
 
-        num_of_steps : :class:`pint.Quantity` | int | str
+        num_of_steps : int | str
             The number of focal planes at which the data is computed. A smooth curve is drawn through the
             computed points. More steps yield higher accuracy and longer computation times. In the text
             output, the 101 points at each selected field point are sampled from the smooth spline curve

@@ -13,6 +13,7 @@ from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import (
     DoubleArrayQuantityTy,
     DoubleOrStructArrayQuantityTy,
+    RealQuantityTy,
     StructArrayQuantityTy,
 )
 from ....utilities.data import derived_frozen_dataclass
@@ -419,9 +420,9 @@ class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
     fields: dict[str, FieldData]
     waves: dict[str, WavelengthData]
     used_pol: bool
-    delta_focus: Quantity
-    freq: Quantity
-    num_of_steps: Quantity
+    delta_focus: RealQuantityTy
+    freq: RealQuantityTy
+    num_of_steps: int
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
