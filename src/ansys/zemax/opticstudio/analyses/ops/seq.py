@@ -770,7 +770,7 @@ class SeqAnalyses(Analyses):
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
     ):
-        """Execute a new FFT-MTF analysis with the specified settings.
+        """Execute a new FFT Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
@@ -1226,7 +1226,7 @@ class SeqAnalyses(Analyses):
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
     ):
-        """Execute a new Geometric MTF analysis with the specified settings.
+        """Execute a new Geometric Through Focus MTF analysis with the specified settings.
 
         Parameters
         ----------
