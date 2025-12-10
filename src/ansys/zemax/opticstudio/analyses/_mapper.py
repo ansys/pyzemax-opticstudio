@@ -5,7 +5,14 @@ from .analysis import Analysis
 from .color import LateralColorAnalysis
 from .fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from .longitudinal import LongitudinalAberrationAnalysis
-from .mtf import FftMtfAnalysis, GeometricMtfAnalysis, HuygensMtfAnalysis
+from .mtf import (
+    FftMtfAnalysis,
+    FftThroughFocusMtfAnalysis,
+    GeometricMtfAnalysis,
+    GeometricThroughFocusMtfAnalysis,
+    HuygensMtfAnalysis,
+    HuygensThroughFocusAnalysis,
+)
 from .nscsurf import NscSurfaceSagAnalysis
 from .psf import FftPsfAnalysis, HuygensPsfAnalysis
 from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
@@ -30,12 +37,18 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
     match analysis_type:
         case AnalysisType.FftMtf:
             return FftMtfAnalysis
+        case AnalysisType.FftThroughFocusMtf:
+            return FftThroughFocusMtfAnalysis
         case AnalysisType.FftPsf:
             return FftPsfAnalysis
         case AnalysisType.GeometricMtf:
             return GeometricMtfAnalysis
+        case AnalysisType.GeometricThroughFocusMtf:
+            return GeometricThroughFocusMtfAnalysis
         case AnalysisType.HuygensMtf:
             return HuygensMtfAnalysis
+        case AnalysisType.HuygensThroughFocusMtf:
+            return HuygensThroughFocusAnalysis
         case AnalysisType.HuygensPsf:
             return HuygensPsfAnalysis
         case AnalysisType.LateralColor:

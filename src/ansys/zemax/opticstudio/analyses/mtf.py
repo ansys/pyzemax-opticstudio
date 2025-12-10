@@ -91,7 +91,10 @@ def _convert_num_of_steps(value, *_):
 
 
 def _valdate_delta_focus(value, opsys, *_):
-    value = lens_quantity(value, opsys=opsys).m
+    if opsys.system_data.is_afocal:
+        value = to_quantity(value, "1/m").m
+    else:
+        value = lens_quantity(value, opsys=opsys).m
 
     if value < 0:
         raise ValueError("delta_focus cannot be negative!")
@@ -99,7 +102,11 @@ def _valdate_delta_focus(value, opsys, *_):
 
 
 def _convert_delta_focus(value, opsys, *_):
-    return lens_quantity(value, opsys=opsys)
+    if opsys.system_data.is_afocal:
+        value = to_quantity(value, "1/m")
+    else:
+        value = lens_quantity(value, opsys=opsys)
+    return value
 
 
 class BaseMtfAnalysis(Analysis):
