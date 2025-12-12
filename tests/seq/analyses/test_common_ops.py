@@ -87,6 +87,18 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
             },
         ),
         (
+            "fft_tfm",
+            {
+                "field": "opsys.system_data.fields.maximum_x",
+                "wave": "opsys.primary_wavelength",
+                "mtf_type": "phase",
+                "sampling": "512x512",
+                "use_pol": True,
+                "delta_focus": 0.05,
+                "num_of_steps": 7,
+            },
+        ),
+        (
             "huygens_mtf",
             {
                 "field": "opsys.system_data.fields.minimum_x",
@@ -98,6 +110,19 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
             },
         ),
         (
+            "huygens_tfm",
+            {
+                "field": "opsys.system_data.fields.minimum_x",
+                "wave": "opsys.primary_wavelength",
+                "image_sampling": "512x512",
+                "pupil_sampling": "256x256",
+                "use_pol": True,
+                "image_delta": 0.1,
+                "delta_focus": 0.05,
+                "num_of_steps": 7,
+            },
+        ),
+        (
             "geometric_mtf",
             {
                 "field": 1,
@@ -106,6 +131,19 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
                 "multiply_by_diff_lim": False,
                 "use_pol": True,
                 "scatter_rays": True,
+            },
+        ),
+        (
+            "geometric_tfm",
+            {
+                "field": 1,
+                "wave": "opsys.primary_wavelength",
+                "sampling": "512x512",
+                "multiply_by_diff_lim": False,
+                "use_pol": True,
+                "scatter_rays": True,
+                "delta_focus": 0.05,
+                "num_of_steps": 7,
             },
         ),
         (
@@ -266,7 +304,9 @@ def test_phase_analysis_export_import_settings_json(
         "lateral_color",
         "fft_mtf",
         "huygens_mtf",
+        "huygens_tfm",
         "geometric_mtf",
+        "geometric_tfm",
         "fft_psf",
         "huygens_psf",
         "rms_field",
@@ -295,6 +335,19 @@ def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplo
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    if opsys.filepath.name == "Wide angle lens 100 degree field.zmx":
+        with pytest.raises(RuntimeError) as excinfo:
+            out = getattr(opsys.analyses, f"run_fft_tfm")()
+        assert "No data series found in the results." in str(excinfo.value)
+    else:
+        out = getattr(opsys.analyses, f"run_fft_tfm")()
+        assert_entries_in_data_str(str(out), type(out.metadata))
+        assert_max_log_level(caplog.records, logging.INFO)
+
+
 @pytest.mark.parametrize(
     "analysis_name",
     (
@@ -305,7 +358,9 @@ def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplo
         "lateral_color",
         "fft_mtf",
         "huygens_mtf",
+        "huygens_tfm",
         "geometric_mtf",
+        "geometric_tfm",
         "fft_psf",
         "huygens_psf",
         "rms_field",
@@ -334,6 +389,23 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+@pytest.mark.parametrize("ext", (".json", ".pkl"))
+def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, caplog):
+    opsys = seq_sys_for_analyses
+
+    if opsys.filepath.name == "Wide angle lens 100 degree field.zmx":
+        with pytest.raises(RuntimeError) as excinfo:
+            with getattr(opsys.analyses, f"open_fft_tfm")() as an:
+                assert_task_output_serialization_correct(
+                    an, (tmp_path / "fft_tfm").with_suffix(ext)
+                )
+        assert "No data series found in the results." in str(excinfo.value)
+    else:
+        with getattr(opsys.analyses, f"open_fft_tfm")() as an:
+            assert_task_output_serialization_correct(an, (tmp_path / "fft_tfm").with_suffix(ext))
+        assert_max_log_level(caplog.records, logging.INFO)
+
+
 @pytest.mark.parametrize(
     "analysis_name_plot_settings",
     (
@@ -345,7 +417,9 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "fft_mtf",
         ("fft_mtf", {"logy": True}),
         "huygens_mtf",
+        "huygens_tfm",
         "geometric_mtf",
+        "geometric_tfm",
         "fft_psf",
         ("fft_psf", {"plot_type": "surface"}),
         "huygens_psf",
@@ -373,6 +447,22 @@ def test_analysis_output_generate_plot_image(
         assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize("ext", (".png",))
+def test_fft_tfm_analysis_output_generate_plot_image(seq_sys_for_analyses, ext, tmp_path, caplog):
+    opsys = seq_sys_for_analyses
+
+    if opsys.filepath.name == "Wide angle lens 100 degree field.zmx":
+        with pytest.raises(RuntimeError) as excinfo:
+            with getattr(opsys.analyses, f"open_fft_tfm")() as an:
+                assert_task_output_generate_plot_image(an, (tmp_path / "fft_tfm").with_suffix(ext))
+        assert "No data series found in the results." in str(excinfo.value)
+    else:
+        with getattr(opsys.analyses, f"open_fft_tfm")() as an:
+            assert_task_output_generate_plot_image(an, (tmp_path / "fft_tfm").with_suffix(ext))
+
+        assert_max_log_level(caplog.records, logging.INFO)
 
 
 @pytest.mark.parametrize(
