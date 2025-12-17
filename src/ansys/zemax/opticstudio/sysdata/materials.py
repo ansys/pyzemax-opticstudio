@@ -133,7 +133,7 @@ class MaterialCatalogs:
 
     def __getitem__(self, key: str) -> MaterialCatalog:
         """Retrieve a :class:`.MaterialCatalog` by name."""
-        return self.available[key]
+        return self.active.get(key) or self.available[key]
 
     def __str__(self) -> str:
         """Make a string representation of the catalogs data."""
