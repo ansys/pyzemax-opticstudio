@@ -60,7 +60,7 @@ def test_exec_convert_to_nsc(double_gauss_sys, caplog):
         == opsys.find(lambda obj: obj.obj_type == zmx.NscObjectType.StopElliptical).number
     )
 
-    assert_max_log_level(caplog.records, logging.WARNING)
+    assert_max_log_level(caplog.records, logging.INFO)
 
     opsys = zmx.get_zos().load_sample(
         opsys.filepath, opsys=opsys

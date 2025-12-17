@@ -1,6 +1,6 @@
 """Non-sequential object wrappers and tools."""
 
-from . import sources
+from . import detectors, sources
 from .nscobj import NscObject, NscObjectData
 from .nullobj import NullObject, NullObjectData
 from .plane_geometries import (

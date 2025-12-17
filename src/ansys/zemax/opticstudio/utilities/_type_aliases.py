@@ -12,6 +12,7 @@ from pint.facets.plain import PlainQuantity
 
 AnyArrayTy = npt.NDArray
 Int32ArrayTy = npt.NDArray[np.int32]
+Int64ArrayTy = npt.NDArray[np.int64]
 FloatArrayTy = npt.NDArray[np.float32]
 DoubleArrayTy = npt.NDArray[np.float64]
 ComplexFloatArrayTy = npt.NDArray[np.complex64]

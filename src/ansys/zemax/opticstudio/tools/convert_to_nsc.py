@@ -378,6 +378,8 @@ class ConvertToNSCTool(Tool):
         if settings_cache.get("convert_system", self.convert_system):
             # If system was converted, dynamically change the opsys to NscSystem
             opsys._switch_cls_type()
+            if title := self.opsys.title:
+                opsys.title = title + " (NSC)"
             logger.info(
                 "The system '%s' has been converted to a NscSystem object.\n\nNote: if you used the "
                 "type-hint 'SeqSystem' for any reference to this system object, you may want to change "
@@ -417,7 +419,7 @@ class ConvertToNSCTool(Tool):
             num_grid_sag_surfs = sum(
                 1 for obj in opsys if obj.obj_type == NscObjectType.GridSagSurface
             )
-            if not warn_no_stop:
+            if not warn_no_stop and self.TheTool.StopObjectNumber > 0:
                 stop_object = opsys[self.TheTool.StopObjectNumber]
 
         meta = ConvertToNscExecMetadata(

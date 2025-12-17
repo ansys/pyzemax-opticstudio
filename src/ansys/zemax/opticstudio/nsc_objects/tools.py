@@ -3,6 +3,7 @@
 import logging
 
 from ..enums import NscObjectType
+from .detectors.rectangle import DetectorRectangleObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.ellipse import SourceEllipseObject
@@ -19,6 +20,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
     match obj_type:
         case NscObjectType.Annulus:
             return AnnulusObject
+        case NscObjectType.DetectorRectangle:
+            return DetectorRectangleObject
         case NscObjectType.Ellipse:
             return EllipseObject
         case NscObjectType.NullObject:

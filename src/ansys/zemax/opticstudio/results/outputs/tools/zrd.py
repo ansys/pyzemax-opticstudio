@@ -27,6 +27,7 @@ from ....utilities._type_aliases import (
     FloatArrayQuantityTy,
     FloatArrayTy,
     Int32ArrayTy,
+    Int64ArrayTy,
     StructArrayTy,
 )
 from ....utilities.data import BaseFrozenData, derived_frozen_dataclass
@@ -517,7 +518,7 @@ class StructuredZRDRayData:
         self.__wavelengths = Quantity(wavelengths, "um")
         self.__units_map = units_map
 
-    def __bool__(self):
+    def __bool__(self) -> bool:
         """Whether this object holds any data."""
         # Note: This method is important as it enables use of the pattern:
         #     while ray_data := zrd.read(block_size=10000):
@@ -529,7 +530,13 @@ class StructuredZRDRayData:
         for i in range(self.num_rays):
             yield self[i]
 
-    def __getitem__(self, ray_index: int | slice):
+    def __getitem__(
+        self, ray_index: int | slice
+    ) -> (
+        StructuredZRDSegmentDataFull
+        | StructuredZRDSegmentDataCompressed
+        | StructuredZRDSegmentBasicData
+    ):
         """Get the segment data block for the given ray index / slice of indices."""
         if self._data is None:
             raise RuntimeError("This StructuredZRDRayData object holds no ray data!")
@@ -567,7 +574,13 @@ class StructuredZRDRayData:
                 return StructuredZRDSegmentBasicData(arr, self.__units_map.copy())
 
     @property
-    def data(self):
+    def data(
+        self,
+    ) -> (
+        StructuredZRDSegmentDataFull
+        | StructuredZRDSegmentDataCompressed
+        | StructuredZRDSegmentBasicData
+    ):
         """All of the segment data for all rays as one :class:`.StructuredZRDSegmentData` block."""
         return self[0 : self.num_rays]
 
@@ -586,7 +599,9 @@ class StructuredZRDRayData:
         """Wavelength of each ray in the data block."""
         return self.__wavelengths
 
-    def indices_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
+    def indices_where(
+        self, func: _SegmentPredicate | Sequence[_SegmentPredicate], unique: bool = True
+    ) -> Int64ArrayTy:
         """Retrieve unique indices of the rays for which `func` applied to the segments is true.
 
         Parameters
@@ -597,6 +612,12 @@ class StructuredZRDRayData:
 
             Multiple functions can be given as a sequence, resulting in segment data filtering
             being applied procedurally - i.e., chaining the results from each call.
+
+        unique : bool
+            Whether to return only unique ray indices, or all ray indices for which the segment
+            data satisfies `func`.
+
+            Default: True
 
         Returns
         -------
@@ -621,15 +642,16 @@ class StructuredZRDRayData:
             #     narrowing down the indices that remain true after each applied condition
             final_condition[final_condition] = result
 
-        return np.unique(
-            np.searchsorted(  # find the corresponding ray index for each segment index
-                np.cumsum(self.__num_segs_per_ray),
-                np.flatnonzero(
-                    final_condition
-                ),  # indices of self.data for which chained conditions are true
-                side="right",
-            )
+        indices = np.searchsorted(  # find the corresponding ray index for each segment index
+            np.cumsum(self.__num_segs_per_ray),
+            np.flatnonzero(
+                final_condition
+            ),  # indices of self.data for which chained conditions are true
+            side="right",
         )
+        if unique:
+            return np.unique(indices)
+        return indices
 
     def count_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]) -> int:
         """Count the number of rays for which `func` applied to the segments is true.
@@ -654,7 +676,9 @@ class StructuredZRDRayData:
         """
         return self.indices_where(func).size
 
-    def rays_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]):
+    def rays_where(
+        self, func: _SegmentPredicate | Sequence[_SegmentPredicate]
+    ) -> "StructuredZRDRayData":
         """Construct a new block consisting of rays for which `func` applied to the segments is true.
 
         .. note::

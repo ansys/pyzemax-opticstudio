@@ -1,5 +1,10 @@
 """Common types exposed by PyZemax, to be used for type hinting to enhance API usage."""
 
+from .nsc_objects.detectors.base import DetectorObject
+from .nsc_objects.detectors.rectangle import (
+    DetectorRectangleObject,
+    DetectorRectangleObjectData,
+)
 from .nsc_objects.nscobj import NscObject
 from .nsc_objects.nullobj import NullObject
 from .nsc_objects.plane_geometries import (

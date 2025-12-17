@@ -77,6 +77,12 @@ class SourceObject(NscObject, abc.ABC):
     }
     _disabled_params = ("material",)
 
+    @property
+    def is_detector(self):
+        """Return false as this NSC object is not of detector type."""
+        return False
+
+    @property
     def is_source(self):
         """Return true as this NSC object is of source type."""
         return True

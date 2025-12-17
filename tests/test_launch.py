@@ -185,9 +185,7 @@ def test_launch_and_immediate_load(zos_version, caplog, sample, no_analyses):
 
     _check_disconnected(zos)
 
-    # TODO (sjr) Change to just logging.INFO once detector object wrappers implemented, as
-    #            currently a warning will be logged for not-yet-wrapped types
-    assert_max_log_level(caplog.records, logging.INFO if mode == "seq" else logging.WARNING)
+    assert_max_log_level(caplog.records, logging.INFO)
 
 
 def test_launch_with_empty_load_warns(zos_version):

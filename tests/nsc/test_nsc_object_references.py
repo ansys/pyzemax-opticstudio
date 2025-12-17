@@ -93,6 +93,7 @@ def test_remove_object_check_references(default_nsc_sys):
     "new_type",
     [
         (zmx.NscObjectType.Annulus, zmx.typing.AnnulusObject),
+        (zmx.NscObjectType.DetectorRectangle, zmx.typing.DetectorRectangleObject),
         (zmx.NscObjectType.Ellipse, zmx.typing.EllipseObject),
         (zmx.NscObjectType.StandardLens, zmx.typing.StandardLensObject),
         (zmx.NscObjectType.StandardSurface, zmx.typing.StandardSurfaceObject),

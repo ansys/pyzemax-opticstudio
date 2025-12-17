@@ -30,6 +30,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
     (
         (zmx.NscObjectType.Annulus, zmx.typing.AnnulusObject),
         (zmx.nsc_objects.AnnulusObjectData, zmx.typing.AnnulusObject),
+        (zmx.NscObjectType.DetectorRectangle, zmx.typing.DetectorRectangleObject),
+        (zmx.nsc_objects.detectors.DetectorRectangleObjectData, zmx.typing.DetectorRectangleObject),
         (zmx.NscObjectType.Ellipse, zmx.typing.EllipseObject),
         (zmx.nsc_objects.EllipseObjectData, zmx.typing.EllipseObject),
         (zmx.NscObjectType.NullObject, zmx.typing.NullObject),
