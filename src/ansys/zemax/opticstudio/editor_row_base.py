@@ -2,6 +2,7 @@
 
 import abc
 from dataclasses import dataclass, fields
+from enum import Enum
 from functools import reduce
 import logging
 from typing import ClassVar, Type
@@ -240,7 +241,10 @@ class EditorRowBase(PrintableBase, abc.ABC):
                 continue
 
             member = getattr(self, field.name)
-            kwargs[field.name] = getattr(member, "value", member)
+            if isinstance(member, Enum):
+                kwargs[field.name] = member
+            else:
+                kwargs[field.name] = getattr(member, "value", member)
 
         return self.data_class_type(**kwargs)
 

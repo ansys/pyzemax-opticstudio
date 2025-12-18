@@ -6,6 +6,7 @@ from typing import Iterator, Literal
 
 from ..enums import NscObjectType
 from ..nsc_objects import NscObject, NscObjectData
+from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.sources import SourceObject
 from ..nsc_objects.tools import wrap_nsc_object
 from ..sysdata import NscSystemData
@@ -181,7 +182,7 @@ class NscSystem(OpticalSystem):
         logger.info("Added a new %s object at the end of system '%s'", obj_type.name, self.name)
         return self._append_component(obj, key=key)
 
-    def filter_detectors(self):
+    def filter_detectors(self) -> Iterator[DetectorObject]:
         """Retrieve an iterator yielding all NSC objects in the system which are detectors.
 
         Returns

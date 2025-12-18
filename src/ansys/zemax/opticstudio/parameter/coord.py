@@ -64,3 +64,32 @@ class TiltParameter(QuantityParameter):
     def axis(self) -> Literal["x", "y", "z"]:
         """The axis about which the tilt applies, one of 'x', 'y', or 'z'."""
         return self.__axis
+
+
+class TransverseAngleParameter(QuantityParameter):
+    """A transverse angle type parameter."""
+
+    _name = "Angle"
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__("degrees", *args, **kwargs)
+        self.__axis = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
+class MinTransverseAngleParameter(TransverseAngleParameter):
+    """A minimum transverse angle type parameter."""
+
+    _name = "Min. Angle"
+
+
+class MaxTransverseAngleParameter(TransverseAngleParameter):
+    """A maximum transverse angle type parameter."""
+
+    _name = "Max. Angle"

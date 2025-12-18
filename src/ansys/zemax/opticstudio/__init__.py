@@ -29,6 +29,7 @@ from . import analyses, nsc_objects, parameter, results, surfaces, typing, utili
 from .enums.analyses import AnalysisType
 from .enums.apertures import ApodizationType, SystemApertureType
 from .enums.conn import ZOSConnectionType
+from .enums.detectors import DetectorMirroringMode, DetectorPolarizationMode
 from .enums.fields import FieldNormType, FieldType
 from .enums.files import ZRDFormatType
 from .enums.nscobjects import NscObjectType
