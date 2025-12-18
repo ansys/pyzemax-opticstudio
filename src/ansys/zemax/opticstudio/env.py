@@ -392,3 +392,53 @@ def temp_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "packa
         yield
     finally:
         logger.setLevel(prev_level)
+
+
+@contextmanager
+def tighten_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "package"):
+    """Context manager to temporarily tighten the logging level of a logger.
+
+    This function only changes the log level if the specified level is more restrictive
+    than the current log level of the logger.
+
+    Parameters
+    ----------
+    level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+        Temporary log level to change to. Use a constant from the :mod:`logging` module,
+        e.g. ``logging.WARN``, or a string corresponding to one of these (e.g. "WARN").
+
+    logger_name : str
+        Name of the logger to change.
+
+        If set to `None`, then the root logger will be used.
+
+        Default: "package", such that the root PyZemax package logger is used.
+    """
+    if logger_name and logger_name.casefold() == "package":
+        logger = LOGGER
+    else:
+        logger = logging.getLogger(logger_name)
+    prev_level = logger.getEffectiveLevel()
+    if level > prev_level:
+        logger.setLevel(level)
+    try:
+        yield
+    finally:
+        logger.setLevel(prev_level)
+
+
+@contextmanager
+def suppress_logs(logger_name: str | None = "package"):
+    """Context manager to temporarily suppress all log messages from a logger.
+
+    Parameters
+    ----------
+    logger_name : str
+        Name of the logger to suppress.
+
+        If set to `None`, then the root logger will be used.
+
+        Default: "package", such that the root PyZemax package logger is used.
+    """
+    with tighten_log_level(logging.CRITICAL + 100, logger_name=logger_name):
+        yield

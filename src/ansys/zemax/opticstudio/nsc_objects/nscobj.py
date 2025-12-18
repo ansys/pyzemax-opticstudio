@@ -3,6 +3,7 @@
 import abc
 from dataclasses import dataclass
 import logging
+import math
 from typing import Union
 import warnings
 
@@ -11,6 +12,7 @@ import numpy as np
 from .. import Quantity
 from ..component import Component, ComponentData
 from ..enums import NscObjectType
+from ..env import tighten_log_level
 from ..parameter.base import _ParameterInfo
 from ..parameter.coord import PositionParameter, TiltParameter
 from ..parameter.material import MaterialParameter
@@ -188,6 +190,21 @@ class NscObject(Component, abc.ABC):
             ref_objnum = self.number + ref_objnum
         return self.opsys[ref_objnum] if ref_objnum else None
 
+    @ref_object.setter
+    def ref_object(self, value: Union["NscObject", int, str, None]):
+        if isinstance(value, NscObject):
+            ref_objnum = value.number
+        elif isinstance(value, str):
+            ref_objnum = self.opsys[value].number
+        else:
+            ref_objnum = value or 0
+
+        ref_objnum = int(ref_objnum)
+        if ref_objnum > self.number:
+            raise ValueError("Reference object must have a lower object number than this object.")
+
+        self.TheNCERow.RefObject = ref_objnum
+
     @property
     def inside_object(self) -> Union["NscObject", None]:
         """The :class:`.NscObject` that this NSC object is inside of, if any."""
@@ -195,6 +212,21 @@ class NscObject(Component, abc.ABC):
         if ref_objnum < 0:
             ref_objnum = self.number + ref_objnum
         return self.opsys[ref_objnum] if ref_objnum else None
+
+    @inside_object.setter
+    def inside_object(self, value: Union["NscObject", int, str, None]):
+        if isinstance(value, NscObject):
+            ref_objnum = value.number
+        elif isinstance(value, str):
+            ref_objnum = self.opsys[value].number
+        else:
+            ref_objnum = value or 0
+
+        ref_objnum = int(ref_objnum)
+        if ref_objnum > self.number:
+            raise ValueError("Inside object must have a lower object number than this object.")
+
+        self.TheNCERow.InsideOf = ref_objnum
 
     @property
     def x(self) -> PositionParameter:
@@ -289,9 +321,75 @@ class NscObject(Component, abc.ABC):
 
         return self
 
+    def colocate_to(self, other: Union["NscObject", str, int]):
+        """Colocate this object to another NSC object.
+
+        This sets the position and orientation of this object to match that of the other
+        specified object.
+
+        .. note::
+
+            This is intended as a "one-off" operation to quickly set the position and orientation
+            of an object to match another. If the other object is moved later, this object will not
+            follow. To have this object follow another, set the :attr:`.ref_object` property
+            instead.
+
+        Parameters
+        ----------
+        other : :class:`.NscObject` | str | int
+            The other NSC object, or its name or number, to which to colocate this object.
+        """
+        if isinstance(other, NscObject):
+            other_obj = other
+        elif isinstance(other, str):
+            other_obj = self.opsys[other]
+        else:
+            other_obj = self.opsys[int(other)]
+
+        if self.ref_object is not None:
+            self.ref_object = None
+            logger.warning(f"Removed reference object from '{self.name}' to allow colocating.")
+
+        R, p = other_obj.global_transform
+        self.x, self.y, self.z = p.m
+        with tighten_log_level(logging.WARNING):  # suppress info logs from set_tilt_from_rotation
+            self.set_tilt_from_rotation(R)
+
+        logger.info(
+            f"Colocated '{self.name}' to '{other_obj.name}' at:\n"
+            f"    (x, y, z) = ({self.x.value:~P}, {self.y.value:~P}, {self.z.value:~P})\n"
+            f"    (tx, ty, tz) = ({self.tx.value:~P}, {self.ty.value:~P}, {self.tz.value:~P})"
+        )
+
     def remove_material(self):
         """Remove the material applied to the surface."""
         self.material.clear()
+
+    def set_tilt_from_rotation(self, R: DoubleArrayTy) -> DoubleArrayQuantityTy:
+        """Set the tilt parameters from a rotation matrix.
+
+        Parameters
+        ----------
+        R : array_like
+            A 3x3 rotation matrix, e.g., as returned by :attr:`.Component.global_rotation`.
+
+        Returns
+        -------
+        tilts : :class:`~numpy.ndarray` of :class:`.Quantity`
+            The set of tilt angles (tx, ty, tz) in degrees.
+        """
+        if not R.shape == (3, 3):
+            raise ValueError("Rotation matrix must be 3x3.")
+
+        self.tx = math.degrees(math.atan2(-1 * R[1, 2], R[2, 2]))
+        self.ty = math.degrees(math.asin(R[0, 2]))
+        self.tz = math.degrees(math.atan2(-1 * R[0, 1], R[0, 0]))
+
+        logger.info(
+            f"Set tilts of '{self.name}' to (tx, ty, tz) = "
+            f"({self.tx.value:~P}, {self.ty.value:~P}, {self.tz.value:~P})"
+        )
+        return Quantity([self.tx.value.m, self.ty.value.m, self.tz.value.m], "deg")
 
     def getdata(self) -> NscObjectData:
         """Get a frozen copy of the data associated with the NSC object.
