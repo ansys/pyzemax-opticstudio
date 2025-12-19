@@ -3,6 +3,8 @@
 import importlib
 import logging
 from typing import Generic, cast
+from pathlib import Path
+from typing import Literal
 import weakref
 
 from ..._typing import TypeVar
@@ -10,6 +12,7 @@ from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
 from ..tool import Tool
+from ..zar import CreateZARTool
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +24,7 @@ class Tools:
         ToolType.NSCRayTrace: ("nsc_ray_trace.NscRayTraceTool", "nsc_ray_trace"),
         ToolType.RayDatabaseReader: ("zrd_reader.RayDatabaseReaderTool", "zrd_reader"),
         ToolType.QuickFocus: ("seq_quick_focus.SeqQuickFocusTool", "quick_focus"),
+        ToolType.CreateZAR: ("zar_creator.CreateZARTool", "zar_creator"),
     }
 
     @classmethod
@@ -117,6 +121,74 @@ class Tools:
         with cls.open(tool_type, opsys=opsys) as tool:
             return tool.run(**kwargs)
 
+    @staticmethod
+    def open_zar_creator(opsys: SeqSystem | NscSystem = None):
+        """Open a new Zemax Archive Creator tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.CreateZARTool`
+            The newly instantiated tool object.
+        """
+        return CreateZARTool(opsys)
+
+    @classmethod
+    def run_zar_creator(
+        cls,
+        opsys: SeqSystem | NscSystem | str = None,
+        name: str = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        zar_file: str | Path = None,
+        use_data_compression: bool = True,
+        overwrite: bool = False,
+    ):
+        """Execute a new Zemax Archive Creator tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to create, by default None
+
+        use_data_compression : bool, optional
+            Whether to use data compression in the Zemax Archive file, by default True
+
+        overwrite : bool, optional
+            Whether to overwrite the existing Zemax Archive file, by default False
+
+        Returns
+        -------
+        out : :class:`.CreateArchiveOutput`
+            The output object containing information about the creation.
+        """
+        with cls.open_zar_creator(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                zar_file=zar_file,
+                use_data_compression=use_data_compression,
+                overwrite=overwrite,
 
 T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
 
@@ -191,3 +263,54 @@ class SystemTools(Generic[T_SystemType]):
             Settings to pass to the tool before execution.
         """
         return Tools.run(tool_type, opsys=self.opsys, **kwargs)
+
+    def open_zar_creator(self):
+        """Open a new Zemax Archive Creator tool.
+
+        Returns
+        -------
+        tool : :class:`.CreateZARTool`
+            The newly instantiated tool object.
+        """
+        return Tools.open_zar_creator(self.opsys)
+
+    def run_zar_creator(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        zar_file: str | Path = None,
+        use_data_compression: bool = True,
+        overwrite: bool = False,
+    ):
+        """Execute a new Zemax Archive Creator tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to create, by default None
+
+        use_data_compression : bool, optional
+            Whether to use data compression in the Zemax Archive file, by default True
+
+        overwrite : bool, optional
+            Whether to overwrite the existing Zemax Archive file, by default False
+
+        Returns
+        -------
+        out : :class:`.CreateArchiveOutput`
+            The output object containing information about the creation.
+        """
+        return Tools.run_zar_creator(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            zar_file=zar_file,
+            use_data_compression=use_data_compression,
+            overwrite=overwrite,
+        )
