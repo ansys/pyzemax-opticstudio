@@ -103,7 +103,7 @@ show_missing = true
 
 [tool.codespell]
 skip = "./requirements,./examples,*.lock,*.toml,*.txt"
-ignore-words-list = "nce,nd"
+ignore-words-list = "nce,nd,zar"
 
 [tool.pydocstyle]
 ignore-decorators = "overload"
