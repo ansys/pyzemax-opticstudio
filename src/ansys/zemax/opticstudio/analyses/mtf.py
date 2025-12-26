@@ -10,9 +10,12 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
+from ..enums.fields import FieldType
 from ..results.outputs.analyses.mtf import (
     FftMtfExecMetadata,
     FftMtfOutput,
+    FftMtfVsFieldExecMetadata,
+    FftMtfVsFieldOutput,
     FftThroughFocusMtfExecMetadata,
     FftThroughFocusMtfOutput,
     GeometricMtfExecMetadata,
@@ -107,6 +110,64 @@ def _convert_delta_focus(value, opsys, *_):
     else:
         value = lens_quantity(value, opsys=opsys)
     return value
+
+
+_TY_SCAN_TYPE_OPTIONS = Literal[
+    "+y",
+    "+x",
+    "-y",
+    "-x",
+]
+
+_TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = Literal[
+    "+elevation",
+    "+azimuth",
+    "-elevation",
+    "-azimuth",
+]
+
+
+def _validate_scan_type(value, opsys, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "+y" | "plus_y" | "+elevation":
+                return "Plus_Y"
+            case "+x" | "plus_x" | "+azimuth":
+                return "Plus_X"
+            case "-y" | "minus_y" | "-elevation":
+                return "Minus_Y"
+            case "-x" | "minus_x" | "-azimuth":
+                return "Minus_X"
+
+    if opsys.field_type == FieldType.TheodoliteAngle:
+        raise ValueError(
+            f"Expected data_type to be one of: {_TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS.__args__}"
+        )
+    else:
+        raise ValueError(f"Expected data_type to be one of: {_TY_SCAN_TYPE_OPTIONS.__args__}")
+
+
+def _convert_scan_type(value, opsys, *_):
+    if opsys.field_type == FieldType.TheodoliteAngle:
+        match value:
+            case "Plus_Y":
+                return "+elevation"
+            case "Plus_X":
+                return "+azimuth"
+            case "Minus_Y":
+                return "-elevation"
+            case "Minus_X":
+                return "-azimuth"
+    else:
+        match value:
+            case "Plus_Y":
+                return "+y"
+            case "Plus_X":
+                return "+x"
+            case "Minus_Y":
+                return "-y"
+            case "Minus_X":
+                return "-x"
 
 
 class BaseMtfAnalysis(Analysis):
@@ -253,6 +314,139 @@ class BaseThroughFocusMtfAnalysis(Analysis):
                 frequency = 50.0 * self.opsys.system_data.units.mtf_units
 
             settings_cache["freq"] = frequency
+
+
+class BaseMtfVsFieldAnalysis(Analysis):
+    """Base interface of the Mtf vs Field settings."""
+
+    _setting_metadata = {
+        "sampling": _SettingInfo(
+            "SampleSize",
+            validator=_validate_sampling,
+            converter=_convert_sampling,
+        ),
+        "wave": _WAVE_SETTING_INFO,
+        "scan_type": _SettingInfo(
+            "ScanType", validator=_validate_scan_type, converter=_convert_scan_type
+        ),
+        "remove_vignetting": _SettingInfo("RemoveVignetting"),
+        "use_pol": _SettingInfo("UsePolarization"),
+        "freq_1": _SettingInfo("Freq_1"),
+        "freq_2": _SettingInfo("Freq_2"),
+        "freq_3": _SettingInfo("Freq_3"),
+        "freq_4": _SettingInfo("Freq_4"),
+        "freq_5": _SettingInfo("Freq_5"),
+        "freq_6": _SettingInfo("Freq_6"),
+        "field_density": _SettingInfo("FieldDensity"),
+    }
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def remove_vignetting(self) -> bool:
+        """Whether vignetting is considered in the calculation."""
+        return self.settings_view.remove_vignetting
+
+    @remove_vignetting.setter
+    def remove_vignetting(self, value: bool):
+        self.settings_view.remove_vignetting = value
+
+    @property
+    def use_pol(self) -> bool:
+        """Whether polarization is considered in the calculation."""
+        return self.settings_view.use_pol
+
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
+
+    @property
+    def scan_type(self) -> bool:
+        """The scan type considered in the calculation."""
+        return self.settings_view.scan_type
+
+    @scan_type.setter
+    def scan_type(self, value: bool):
+        self.settings_view.scan_type = value
+
+    @property
+    def freq_1(self) -> RealQuantityTy:
+        """The frequency 1."""
+        return self.settings_view.freq_1
+
+    @freq_1.setter
+    def freq_1(self, value: RealQuantityTy):
+        self.settings_view.freq_1 = value
+
+    @property
+    def freq_2(self) -> RealQuantityTy:
+        """The frequency 2."""
+        return self.settings_view.freq_2
+
+    @freq_2.setter
+    def freq_2(self, value: RealQuantityTy):
+        self.settings_view.freq_2 = value
+
+    @property
+    def freq_3(self) -> RealQuantityTy:
+        """The frequency 3."""
+        return self.settings_view.freq_3
+
+    @freq_3.setter
+    def freq_3(self, value: RealQuantityTy):
+        self.settings_view.freq_3 = value
+
+    @property
+    def freq_4(self) -> RealQuantityTy:
+        """The frequency 4."""
+        return self.settings_view.freq_4
+
+    @freq_4.setter
+    def freq_4(self, value: RealQuantityTy):
+        self.settings_view.freq_4 = value
+
+    @property
+    def freq_5(self) -> RealQuantityTy:
+        """The frequency 5."""
+        return self.settings_view.freq_5
+
+    @freq_5.setter
+    def freq_5(self, value: RealQuantityTy):
+        self.settings_view.freq_5 = value
+
+    @property
+    def freq_6(self) -> RealQuantityTy:
+        """The frequency 6."""
+        return self.settings_view.freq_6
+
+    @freq_6.setter
+    def freq_6(self, value: RealQuantityTy):
+        self.settings_view.freq_6 = value
+
+    @property
+    def field_density(self) -> int:
+        """The field density considered in the calculation."""
+        return self.settings_view.field_density
+
+    @field_density.setter
+    def field_density(self, value: int):
+        self.settings_view.field_density = value
 
 
 ##### FFT-MTF #####
@@ -951,6 +1145,324 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
                 delta_focus=delta_focus,
                 freq=freq,
                 num_of_steps=num_of_steps,
+            ),
+        ):
+            yield
+
+
+class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
+    """A sequential mode FFT-MTF vs Field analysis."""
+
+    _setting_metadata = {
+        **BaseMtfVsFieldAnalysis._setting_metadata,
+        "sampling": _SettingInfo(
+            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+    }
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct the FFT-MTF vs Field analysis."""
+        super().__init__(AnalysisType.FftMtfvsField, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        use_pol: bool = None,
+        scan_type: _TY_SCAN_TYPE_OPTIONS | _TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = None,
+        remove_vignetting: bool = None,
+        freq_1: ConvertableToRealScalarQuantityTy = None,
+        freq_2: ConvertableToRealScalarQuantityTy = None,
+        freq_3: ConvertableToRealScalarQuantityTy = None,
+        freq_4: ConvertableToRealScalarQuantityTy = None,
+        freq_5: ConvertableToRealScalarQuantityTy = None,
+        freq_6: ConvertableToRealScalarQuantityTy = None,
+        field_density: int = None,
+    ) -> FftMtfVsFieldOutput:
+        """Execute the FFT-MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to
+            a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.wave`
+            is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.sampling`
+            is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.use_pol`
+            is used.
+
+        scan_type : str
+            The type of field scan to be performed. The options are: "+Y", "+X", "-Y", "-X" for usual
+            fields, and "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for Theodolite Angle fields.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.scan_type`
+            is used.
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.remove_vignetting`
+            is used.
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which the MTF vs Field data is computed.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_{n}`
+            is used.
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.field_density`
+            is used.
+
+        Returns
+        -------
+        out : :class:`.FftMtfVsFieldOutput`
+            The output of the FFT-MTF vs Field analysis.
+        """
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                use_pol=use_pol,
+                scan_type=scan_type,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+            ),
+        )
+
+        settings_cache = self.last_settings
+
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        meta = FftMtfVsFieldExecMetadata(
+            **base_meta.asdict(),
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
+            ),
+            used_pol=settings_cache["use_pol"],
+            scan_type=settings_cache["scan_type"],
+            freq_1=settings_cache["freq_1"],
+            freq_2=settings_cache["freq_2"],
+            freq_3=settings_cache["freq_3"],
+            freq_4=settings_cache["freq_4"],
+            freq_5=settings_cache["freq_5"],
+            freq_6=settings_cache["freq_6"],
+            field_density=settings_cache["field_density"],
+            remove_vignetting=settings_cache["remove_vignetting"],
+            lens_units=self.opsys.system_data.units.lens_units,
+            field_type=self.opsys.field_type,
+        )
+        return FftMtfVsFieldOutput(TheResults, meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        use_pol: bool = None,
+        scan_type: _TY_SCAN_TYPE_OPTIONS | _TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = None,
+        remove_vignetting: bool = None,
+        freq_1: ConvertableToRealScalarQuantityTy = None,
+        freq_2: ConvertableToRealScalarQuantityTy = None,
+        freq_3: ConvertableToRealScalarQuantityTy = None,
+        freq_4: ConvertableToRealScalarQuantityTy = None,
+        freq_5: ConvertableToRealScalarQuantityTy = None,
+        freq_6: ConvertableToRealScalarQuantityTy = None,
+        field_density: int = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the FFT-MTF vs Field analysis settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to
+            a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.wave`
+            is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.sampling`
+            is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.use_pol`
+            is used.
+
+        scan_type : str
+            The type of field scan to be performed. The options are: "+Y", "+X", "-Y", "-X" for usual
+            fields, and "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for Theodolite Angle fields.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.scan_type`
+            is used.
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.remove_vignetting`
+            is used.
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which the MTF vs Field data is computed.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_{n}`
+            is used.
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.field_density`
+            is used.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                use_pol=use_pol,
+                scan_type=scan_type,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                field_density=field_density,
+                remove_vignetting=remove_vignetting,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        use_pol: bool = None,
+        scan_type: _TY_SCAN_TYPE_OPTIONS | _TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = None,
+        freq_1: ConvertableToRealScalarQuantityTy = None,
+        freq_2: ConvertableToRealScalarQuantityTy = None,
+        freq_3: ConvertableToRealScalarQuantityTy = None,
+        freq_4: ConvertableToRealScalarQuantityTy = None,
+        freq_5: ConvertableToRealScalarQuantityTy = None,
+        freq_6: ConvertableToRealScalarQuantityTy = None,
+        field_density: int = None,
+        remove_vignetting: bool = None,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to
+            a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.wave`
+            is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.sampling`
+            is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.use_pol`
+            is used.
+
+        scan_type : str
+            The type of field scan to be performed. The options are: "+Y", "+X", "-Y", "-X" for usual
+            fields, and "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for Theodolite Angle fields.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.scan_type`
+            is used.
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.remove_vignetting`
+            is used.
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which the MTF vs Field data is computed.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_{n}`
+            is used.
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.field_density`
+            is used.
+
+        """
+        with super().temp_settings(
+            lock,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                use_pol=use_pol,
+                scan_type=scan_type,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                field_density=field_density,
+                remove_vignetting=remove_vignetting,
             ),
         ):
             yield

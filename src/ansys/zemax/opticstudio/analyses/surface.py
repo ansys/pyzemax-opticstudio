@@ -77,7 +77,7 @@ def _convert_sampling(value: str, *_):
     return value.removeprefix("S_")
 
 
-_TY_REMOVE_OPITONS = Literal[
+_TY_REMOVE_OPTIONS = Literal[
     "none",
     "radius",
     "bfs",
@@ -114,7 +114,7 @@ def _validate_remove_option(value, *_):
             case "composite_sag":
                 return "CompositeSag"
 
-    raise ValueError(f"Expected data_type to be one of: {_TY_REMOVE_OPITONS.__args__}")
+    raise ValueError(f"Expected data_type to be one of: {_TY_REMOVE_OPTIONS.__args__}")
 
 
 def _convert_remove_option(value, *_):

@@ -6,6 +6,8 @@ from typing import ClassVar, Literal
 
 import numpy as np
 
+from src.ansys.zemax.opticstudio.utilities.units import to_quantity
+
 from .... import Quantity, Unit
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
@@ -463,7 +465,7 @@ class BaseMtfVsFrequencyOutput(BaseMtfOutput):
 
 @derived_frozen_dataclass
 class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
-    """Base metadata for MTF analysis executions."""
+    """Base metadata for TFM analysis executions."""
 
     fields: dict[str, FieldData]
     waves: dict[str, WavelengthData]
@@ -568,6 +570,270 @@ class BaseThroughFocusMtfOutput(BaseMtfOutput):
         if getattr(self.metadata, "mtf_type", None) == "phase":
             return Unit("degrees")
         return Unit("")
+
+
+@derived_frozen_dataclass
+class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
+    """Base metadata for MTF versus field analysis executions."""
+
+    waves: dict[str, WavelengthData]
+    used_pol: bool
+    scan_type: Literal["+y", "+x", "-y", "-x", "+Elevation", "-Elevation", "+Azimuth", "-Azimuth"]
+    remove_vignetting: bool
+    field_density: int
+    freq_1: RealQuantityTy
+    freq_2: RealQuantityTy
+    freq_3: RealQuantityTy
+    freq_4: RealQuantityTy
+    freq_5: RealQuantityTy
+    freq_6: RealQuantityTy
+    field_density: int
+    lens_units: Unit
+    field_type: Literal[
+        "Angle", "ObjectHeight", "ParaxialImageHeight", "RealImageHeight", "TheodoliteAngle"
+    ]
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "waves": "Wavelengths",
+        "used_pol": "Polarization",
+        "scan_type": "Scan Type",
+        "field_density": "Field Density",
+        "remove_vignetting": "Remove Vignetting",
+        "freq_1": "Frequency 1",
+        "freq_2": "Frequency 2",
+        "freq_3": "Frequency 3",
+        "freq_4": "Frequency 4",
+        "freq_5": "Frequency 5",
+        "freq_6": "Frequency 6",
+        "lens_units": "Lens Units",
+        "field_type": "Field Type",
+    }
+
+    _value_formatter = {
+        "freq_1": lambda v: str(v).replace("/ ", "cycles/"),
+        "freq_2": lambda v: str(v).replace("/ ", "cycles/"),
+        "freq_3": lambda v: str(v).replace("/ ", "cycles/"),
+        "freq_4": lambda v: str(v).replace("/ ", "cycles/"),
+        "freq_5": lambda v: str(v).replace("/ ", "cycles/"),
+        "freq_6": lambda v: str(v).replace("/ ", "cycles/"),
+        "scan_type": lambda v: str(v)
+        .replace("elevation", "Elevation")
+        .replace("azimuth", "Azimuth"),
+    }
+
+    _exclude_from_title: ClassVar[tuple[str]] = (
+        "freq_1",
+        "freq_2",
+        "freq_3",
+        "freq_4",
+        "freq_5",
+        "freq_6",
+        "lens_units",
+        "field_type",
+    )
+
+
+class BaseMtfVsFieldOutput(BaseMtfOutput):
+    """Base class for MTF versus field output analysis executions."""
+
+    __xlabel = "Normalized Field"
+    __ylabel = "Modulus of the OTF"
+
+    def __init__(
+        self,
+        TheResults,
+        analysis_type: AnalysisType,
+        metadata: BaseMtfVsFieldExecMetadata,
+        *args,
+        **kwargs,
+    ):
+        """Construct the output."""
+        super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
+
+        dtypes = []
+        if getattr(self.metadata, "includes_diff_lim", False):
+            dtypes = [("diff_lim_tan", float), ("diff_lim_sag", float)]
+        for field_name in (
+            self.metadata.freq_1,
+            self.metadata.freq_2,
+            self.metadata.freq_3,
+            self.metadata.freq_4,
+            self.metadata.freq_5,
+            self.metadata.freq_6,
+        ):
+            if field_name == 0:
+                continue
+            dtypes.append((f"{field_name}_tan", float))
+            dtypes.append((f"{field_name}_sag", float))
+        dtypes = np.dtype(dtypes)
+
+        self._x: DoubleArrayQuantityTy = Quantity(
+            np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x
+        )
+        num_points = self._x.m.size
+        y = np.zeros(num_points, dtype=dtypes)
+
+        p_iter = iter(dtypes.names)
+        for (tan, sag), Series in zip(zip(p_iter, p_iter), self.TheResults.DataSeries):
+            assert np.allclose(self._x.m, np.array(Series.XData.Data))
+            assert Series.YData.Rows == num_points
+            assert Series.YData.Cols == 2
+
+            ydata = np.array(Series.YData.Data)
+            y[tan][:] = ydata[:, 0]
+            y[sag][:] = ydata[:, 1]
+
+        self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels for each field."""
+        own_label = f" [{self.name}]" if self.name else ""
+
+        labels = []
+        if getattr(self.metadata, "includes_diff_lim", False):
+            labels.append("Diff. Lim." + own_label)
+        for freq_data in (
+            self.metadata.freq_1,
+            self.metadata.freq_2,
+            self.metadata.freq_3,
+            self.metadata.freq_4,
+            self.metadata.freq_5,
+            self.metadata.freq_6,
+        ):
+            if freq_data == 0:
+                continue
+            labels.append(f"{freq_data}{own_label}")
+        return labels
+
+    @property
+    def metadata(self) -> BaseMtfVsFieldExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def x(self) -> DoubleArrayQuantityTy:
+        """The field values."""
+        ## TODO: Adjust for different field types
+        return to_quantity(super().x.m, Unit(""))
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        ## TODO: Adjust for different field types
+        return self.__xlabel
+
+    @property
+    def y(self) -> StructArrayQuantityTy:
+        """The Modulus of the OFT (MTF) values as a structured :class:`numpy.ndarray`."""
+        return super().y
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
+
+    @property
+    def units_x(self) -> Unit:
+        """Units of the x (field) data."""
+        return self.metadata.lens_units
+
+    @property
+    def units_y(self) -> Unit:
+        """Units of the y (MTF) data."""
+        if getattr(self.metadata, "mtf_type", None) == "phase":
+            return Unit("degrees")
+        return Unit("")
+
+    @auto_process_figure()
+    def plot(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        logx: bool = False,
+        logy: bool = False,
+        cmap: str = None,
+        tight_autoscale: bool = True,
+    ):
+        """Plot the MTF versus spatial frequency output results on a single figure.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
+
+        Parameters
+        ----------
+        logx : bool
+            Whether to use a log-scale on the x-axis.
+
+            Default: False
+
+        logy : bool
+            Whether to use a log-scale on the y-axis.
+
+            Default: False
+
+        cmap : str | :class:`matplotlib.colors.Colormap`
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual field data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+        """
+        from matplotlib.lines import Line2D
+        import matplotlib.pyplot as plt
+
+        fig, ax = get_fig_ax(fig)
+
+        plot_func = ax.plot
+        if logx and logy:
+            plot_func = ax.loglog
+        elif logx:
+            plot_func = ax.semilogx
+        elif logy:
+            plot_func = ax.semilogy
+
+        has_diff_lim = getattr(self.metadata, "includes_diff_lim", False)
+        cmap = plt.get_cmap(cmap, int(len(self._y.m.dtype.names) / 2) - int(has_diff_lim))
+        colors = []
+        if has_diff_lim:
+            colors.append("k")
+        colors.extend([cmap(i) for i in range(cmap.N)])
+
+        p_iter = iter(self._y.m.dtype.names)
+        legend_elements = []
+        for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
+            plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
+            plot_func(self._x.m, self._y.m[sag], color=color, ls="--")
+            legend_elements.extend(
+                (
+                    Line2D([0], [0], color=color, lw=3, label=label),
+                    Line2D([0], [0], color=color, lw=2, linestyle="-", label="  Tangential"),
+                    Line2D([0], [0], color=color, lw=2, linestyle="--", label="  Sagittal"),
+                )
+            )
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+        ax.legend(handles=legend_elements)
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
+
+        ax.autoscale(enable=True, tight=tight_autoscale)
+        ax.set_ylim(bottom=0, top=1)
+
+        return fig, ax
 
 
 ##### FFT-MTF #####
@@ -689,6 +955,40 @@ class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
     def description(self) -> str:
         """A brief description of what this FFT Through Focus MTF output represents."""
         return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
+
+
+class FftMtfVsFieldExecMetadata(BaseMtfVsFieldExecMetadata):
+    """FFT MTF versus field analysis execution metadata."""
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class FftMtfVsFieldOutput(BaseMtfVsFieldOutput):
+    """Analysis results class for FFT MTF versus field analysis executions."""
+
+    def __init__(self, TheResults, metadata: FftMtfVsFieldExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.FftMtfvsField,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    def __getitem__(self, key: str) -> DoubleOrStructArrayQuantityTy:
+        """Get MTF data array(s) by identifying name."""
+        return super().__getitem__(key)
+
+    @property
+    def metadata(self) -> BaseMtfVsFieldExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this FFT MTF versus field output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF vs Field"
 
 
 ##### Huygens MTF #####
