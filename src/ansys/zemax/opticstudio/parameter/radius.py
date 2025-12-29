@@ -1,9 +1,10 @@
 """Radius of curvature, and related, parameter classes."""
 
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import RealQuantityTy
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
-from .base import DimensionlessFloatParameter, LensQuantityParameter, NumericParameter
+from ..utilities.units import get_lens_units
+from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter
 
 
 # TODO (sjr) Define the available solve types for this class
@@ -13,7 +14,7 @@ class RadiusOfCurvParameter(LensQuantityParameter):
     _name = "Radius"
 
 
-class CurvatureParameter(NumericParameter):
+class CurvatureParameter(QuantityParameter):
     """A curvature type parameter.
 
     This is effectively the reciprocal of a :class:`.RadiusOfCurvParameter`, in which
@@ -23,14 +24,17 @@ class CurvatureParameter(NumericParameter):
 
     _name = "Curvature"
 
-    @property
-    def value(self) -> RealQuantityTy:
-        """Get and set the :class:`pint.Quantity` representing the value."""
-        return curv_from_radius(float(self.TheCell.DoubleValue), opsys=get_owning_opsys(self))
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(lambda: 1 / get_lens_units(get_owning_opsys(self)), *args, **kwargs)
 
-    @value.setter
-    def value(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheCell.DoubleValue = radius_from_curv(value, opsys=get_owning_opsys(self)).m
+    def _default_converter(self, value) -> RealQuantityTy:
+        return curv_from_radius(value, opsys=get_owning_opsys(self))
+
+    def _default_validator(self, name: str, value: RealQuantityTy) -> RealQuantityTy:
+        return radius_from_curv(
+            super()._default_validator(name, value), opsys=get_owning_opsys(self)
+        )
 
 
 # TODO (sjr) Define the available solve types for this class

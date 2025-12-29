@@ -50,7 +50,7 @@ class SurfaceData(ComponentData, abc.ABC):
     clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
     mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
     chip_zone: RealQuantityTy = Quantity(0.0, "mm")
-    tce: RealQuantityTy = Quantity(0.0)
+    tce: RealQuantityTy = Quantity(0.0, "1/K")
 
     _surf_type = SurfaceType.Standard
 
@@ -78,7 +78,7 @@ class SurfaceData(ComponentData, abc.ABC):
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
         mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
         chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
-        tce: RealValueOrQuantityTy = 0.0,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the surface data."""
         curv = to_quantity(curv, 1 / get_lens_units())
@@ -99,7 +99,7 @@ class SurfaceData(ComponentData, abc.ABC):
         object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
         object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
         object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
-        object.__setattr__(self, "tce", dimensionless_quantity(tce))
+        object.__setattr__(self, "tce", to_quantity(tce, "1/K"))
 
     @classproperty
     def surf_type(cls) -> SurfaceType:
@@ -298,7 +298,7 @@ class Surface(Component, abc.ABC):
         return self._tce
 
     @tce.setter
-    def tce(self, value: RealValueOrQuantityTy):
+    def tce(self, value: ConvertableToRealScalarQuantityTy):
         self._tce.value = value
 
     @property

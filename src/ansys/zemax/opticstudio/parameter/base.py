@@ -4,9 +4,11 @@ import abc
 from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
+from enum import Enum
 from functools import reduce, wraps
 import logging
 import math
+import numbers
 from typing import Any, ClassVar, Type
 import warnings
 import weakref
@@ -18,12 +20,26 @@ from ..utilities._type_aliases import (
     RealQuantityTy,
     RealValueOrQuantityTy,
 )
-from ..utilities.misc import PrintableBase
+from ..utilities.misc import PrintableBase, is_iterable
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import get_lens_units, to_quantity
 
 logger = logging.getLogger(__name__)
+
+_Ty_Param_Converter = Callable[[RealValueOrQuantityTy | str], RealValueOrQuantityTy | str]
+
+_Ty_Param_Validator = Callable[
+    [str, ConvertableToRealScalarQuantityTy | Any], QuantityTy | float | str | Any
+]
+
+
+class ParameterDataType(Enum):
+    """Enumeration of supported parameter data types."""
+
+    Integer = 0
+    Double = 1
+    String = 2
 
 
 class CheckEnabledParamDecorator(abc.ABCMeta):
@@ -71,6 +87,8 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
         def wrapper(param, value):
             if not param.is_enabled:
                 warnings.warn(f"Parameter '{param.name}' is disabled, value setter has no effect.")
+            elif param.is_read_only:
+                warnings.warn(f"Parameter '{param.name}' is read-only, value setter has no effect.")
             else:
                 return prop(param, value)
 
@@ -82,7 +100,15 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
     _name: ClassVar[str] = "Null"
 
-    def __init__(self, owner, cell: str, cell_func_args: tuple = None, enabled: bool = True):
+    def __init__(
+        self,
+        owner,
+        cell: str,
+        cell_func_args: tuple = None,
+        converter: list[_Ty_Param_Converter] | _Ty_Param_Converter = None,
+        validator: list[_Ty_Param_Validator] | _Ty_Param_Validator = None,
+        enabled: bool = True,
+    ):
         """Construct from the underlying editor cell object."""
         from ..component import Component
 
@@ -98,6 +124,20 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         if self.__api_cell_args:
             TheCellHandle = TheCellHandle(*self.__api_cell_args)
         self.__TheCell = TheCellHandle
+        self.__data_type = ParameterDataType(int(self.TheCell.DataType))
+        self.__is_read_only: bool = self.TheCell.IsReadOnly
+
+        if converter is not None:
+            if not is_iterable(converter):
+                converter = [converter]
+            converter.append(self._default_converter)
+        self.__converters: list[_Ty_Param_Converter] = converter or [self._default_converter]
+
+        if validator is not None:
+            if not is_iterable(validator):
+                validator = [validator]
+            validator.append(self._default_validator)
+        self.__validators: list[_Ty_Param_Validator] = validator or [self._default_validator]
 
         self.__enabled = enabled
         self._name_suffix = ""
@@ -122,6 +162,11 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         return f"{self.name} : {value_str}{special}"
 
     @property
+    def data_type(self) -> ParameterDataType:
+        """Data type of the parameter."""
+        return self.__data_type
+
+    @property
     def is_enabled(self) -> bool:
         """Whether the parameter is enabled.
 
@@ -135,6 +180,19 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         return self.__enabled
 
     @property
+    def is_numeric(self) -> bool:
+        """Whether the parameter is numeric (float or int)."""
+        return self.__data_type != ParameterDataType.String
+
+    @property
+    def is_read_only(self) -> bool:
+        """Whether the parameter is read-only.
+
+        Attempting to set the value of a read-only parameter will raise a warning.
+        """
+        return self.__is_read_only
+
+    @property
     def name(self) -> str:
         """Name of the parameter."""
         return f"{self.owner.name} {self._name + self._name_suffix}"
@@ -146,15 +204,27 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         return self.__owner()
 
     @property
-    @abc.abstractmethod
     def value(self) -> QuantityTy | str:
         """Get and set the value of the parameter."""
-        pass
+        match self.__data_type:
+            case ParameterDataType.Double:
+                return self._convert_value(float(self.TheCell.DoubleValue))
+            case ParameterDataType.Integer:
+                return self._convert_value(int(self.TheCell.IntegerValue))
+            case ParameterDataType.String:
+                return self._convert_value(str(self.TheCell.Value))
 
     @value.setter
-    @abc.abstractmethod
     def value(self, value: QuantityTy | str):
-        pass
+        value = self._validate_value(value)
+        logger.debug("Setting parameter '%s' to value: %s", self.name, value)
+        match self.__data_type:
+            case ParameterDataType.Double:
+                self.TheCell.DoubleValue = value
+            case ParameterDataType.Integer:
+                self.TheCell.IntegerValue = value
+            case ParameterDataType.String:
+                self.TheCell.Value = value
 
     @property
     @raise_if_disconnected
@@ -170,6 +240,43 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
         if self.__api_cell_args:
             TheCellHandle = TheCellHandle(*self.__api_cell_args)
         self.__TheCell = TheCellHandle
+
+    def _default_converter(self, value: float | int | str) -> RealValueOrQuantityTy | str:
+        """Convert the value retrieved from the underlying editor cell."""
+        return value
+
+    def _default_validator(
+        self, name: str, value: ConvertableToRealScalarQuantityTy | Any
+    ) -> ConvertableToRealScalarQuantityTy | Any:
+        """Validate the value before sending it to the underlying editor cell."""
+        return value
+
+    def _convert_value(self, value: float | int | str) -> RealValueOrQuantityTy | str:
+        """Run the value through all converters."""
+        logger.trace("Converting parameter '%s' with value: %s", self.name, value)
+        for converter in self.__converters:
+            value = converter(value)
+        logger.trace("Converted parameter '%s' to value: %s", self.name, value)
+        return value
+
+    def _validate_value(self, value: ConvertableToRealScalarQuantityTy | Any) -> float | int | str:
+        """Run the value through all validators."""
+        logger.trace("Validating parameter '%s' with value: %s", self.name, value)
+        for validator in self.__validators:
+            value = validator(self.name, value)
+        logger.trace("Validated parameter '%s' to value: %s", self.name, value)
+
+        match self.__data_type:
+            case ParameterDataType.Double:
+                if isinstance(value, Quantity):
+                    value = value.m
+                return float(value)
+            case ParameterDataType.Integer:
+                if isinstance(value, Quantity):
+                    value = value.m
+                return int(value)
+            case ParameterDataType.String:
+                return str(value)
 
     @contextmanager
     def temp_value(self, value: ConvertableToRealScalarQuantityTy = None, fractional: bool = False):
@@ -209,6 +316,9 @@ class Parameter(PrintableBase, metaclass=CheckEnabledParamDecorator):
 
             # Value of front.thickness reset now
         """
+        if fractional and not self.is_numeric:
+            raise TypeError("Fractional temporary values can only be used with numeric parameters.")
+
         initial = self.value
         try:
             if value is not None:
@@ -227,96 +337,41 @@ class NumericParameter(Parameter):
 
     def __float__(self):
         """Convert the parameter value magnitude to a float."""
-        return float(self.value.m)
-
-    # TODO (sjr) Need to be careful with units handling for these special
-    #            methods. Have to ensure self.value cannot change units.
-
-    def __iadd__(self, other: Quantity | float | int):
-        """Add a value to the parameter."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        self.value += other
-        return self
-
-    def __isub__(self, other: Quantity | float | int):
-        """Subtract a value from the parameter."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        self.value -= other
-        return self
-
-    def __imul__(self, other: Quantity | float | int):
-        """Multiply the parameter by a value."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        self.value *= other
-        return self
-
-    def __itruediv__(self, other: Quantity | float | int):
-        """Divide the parameter by a value."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        self.value /= other
-        return self
-
-    # TODO (sjr) Re-evaluate whether we want these comparator methods defined for Parameter. We cannot
-    #            implement a similar __eq__ method which compares self.value == other, as two objects
-    #            which compare equal *must* have the same hash value - this won't be the case for this
-    #            class as we want unique hash values for each Parameter instance to avoid issues. It may
-    #            just be better to remove these comparators and document to user that any parameter value
-    #            comparison should be done via getting the value property of the parameter.
-
-    def __lt__(self, other: Quantity | float | int) -> bool:
-        """Whether the value of this parameter is less than `other`."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        return self.value < other
-
-    def __le__(self, other: Quantity | float | int) -> bool:
-        """Whether the value of this parameter is less than or equal to `other`."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        return self.value <= other
-
-    def __gt__(self, other: Quantity | float | int) -> bool:
-        """Whether the value of this parameter is greater than `other`."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        return self.value > other
-
-    def __ge__(self, other: Quantity | float | int) -> bool:
-        """Whether the value of this parameter is greater than or equal to `other`."""
-        if hasattr(other, "value"):
-            other = other.value
-
-        return self.value >= other
-
-
-class DimensionlessFloatParameter(NumericParameter):
-    """Specialization of :class:`.NumericParameter` for a dimensionless floating-point parameter."""
-
-    @property
-    def value(self) -> RealQuantityTy:
-        """Get and set the :class:`pint.Quantity` representing the value."""
-        return Quantity(float(self.TheCell.DoubleValue))
-
-    @value.setter
-    def value(self, value: RealValueOrQuantityTy):
+        value = self.value
         if isinstance(value, Quantity):
-            if not value.dimensionless:
-                raise ValueError()
+            return float(value.m)
+        return float(value)
 
-            value = value.m
 
-        self.TheCell.DoubleValue = float(value)
+class IntegerParameter(Parameter):
+    """Specialization of :class:`.Parameter` for an integer parameter."""
+
+    def __init__(
+        self,
+        vmin: int | Callable[[], int] | None = None,
+        vmax: int | Callable[[], int] | None = None,
+        *args,
+        **kwargs,
+    ):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__vmin = vmin
+        self.__vmax = vmax
+
+    def __int__(self) -> int:
+        """Convert the parameter value magnitude to an int."""
+        return int(self.value)
+
+    def _default_validator(self, name: str, value: int) -> int:
+        if not isinstance(value, numbers.Integral):
+            raise ValueError(f"Parameter ({name}) value must be an integer, got {type(value)}.")
+        vmin = self.__vmin() if callable(self.__vmin) else self.__vmin
+        if vmin is not None and value < vmin:
+            raise ValueError(f"Parameter ({name}) value must be >= {vmin}, got {value}.")
+        vmax = self.__vmax() if callable(self.__vmax) else self.__vmax
+        if vmax is not None and value > vmax:
+            raise ValueError(f"Parameter ({name}) value must be <= {vmax}, got {value}.")
+        return value
 
 
 class QuantityParameter(NumericParameter):
@@ -334,14 +389,32 @@ class QuantityParameter(NumericParameter):
             return Unit(self.__units)
         return self.__units
 
-    @property
-    def value(self) -> RealQuantityTy:
-        """Get and set the :class:`pint.Quantity` representing the value."""
-        return to_quantity(float(self.TheCell.DoubleValue), self.__get_units())
+    def _default_converter(self, value: float | int) -> RealQuantityTy:
+        return to_quantity(value, self.__get_units())
 
-    @value.setter
-    def value(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheCell.DoubleValue = float(to_quantity(value, self.__get_units()).m)
+    def _default_validator(
+        self, name: str, value: ConvertableToRealScalarQuantityTy
+    ) -> RealQuantityTy:
+        qv = to_quantity(value, self.__get_units())
+        if is_iterable(qv.m):
+            raise ValueError(
+                f"Parameter ({name}) value must be a scalar quantity.\n\n"
+                "Hint: If you want to analyze a parameter over multiple values, consider using "
+                "one of the scanning functions in ansys.zemax.opticstudio.parameter.actions"
+            )
+        if issubclass(type(qv.m), complex):
+            raise ValueError(f"Parameter ({name}) value cannot be complex.")
+        if math.isnan(qv.m):
+            raise ValueError(f"Parameter ({name}) value cannot be NaN.")
+        return qv
+
+
+class DimensionlessFloatParameter(QuantityParameter):
+    """Specialization of :class:`.NumericParameter` for a dimensionless floating-point parameter."""
+
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(Unit(""), *args, **kwargs)
 
 
 class LensQuantityParameter(QuantityParameter):
@@ -359,10 +432,25 @@ class _ParameterInfo:
     ptype: Type[Parameter]
     cell: str
     cell_func_args: tuple[Any] = None
+    converter: _Ty_Param_Converter = None
+    validator: _Ty_Param_Validator = None
     kwargs: dict[str] = None
 
-    def __init__(self, ptype: Type[Parameter], cell: str, *args, **kwargs):
+    def __init__(
+        self,
+        ptype: Type[Parameter],
+        cell: str,
+        cell_func_args: tuple[Any] | Any = None,
+        converter: _Ty_Param_Converter | None = None,
+        validator: _Ty_Param_Validator | None = None,
+        **kwargs,
+    ):
         object.__setattr__(self, "ptype", ptype)
         object.__setattr__(self, "cell", cell)
-        object.__setattr__(self, "cell_func_args", args)
+        if cell_func_args is not None:
+            if not is_iterable(cell_func_args):
+                cell_func_args = (cell_func_args,)
+        object.__setattr__(self, "cell_func_args", cell_func_args)
+        object.__setattr__(self, "converter", converter)
+        object.__setattr__(self, "validator", validator)
         object.__setattr__(self, "kwargs", kwargs)

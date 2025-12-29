@@ -1,0 +1,50 @@
+"""Parameter value validation."""
+
+import logging
+from typing import Any, Literal
+import warnings
+
+from .. import Quantity
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, QuantityTy
+
+logger = logging.getLogger(__name__)
+
+
+class _BoundsValidator:
+    """Validator for min/max bound parameters."""
+
+    def __init__(
+        self,
+        vmin: ConvertableToRealScalarQuantityTy = None,
+        vmax: ConvertableToRealScalarQuantityTy = None,
+        action: Literal["logwarn", "raise", "warn"] = "logwarn",
+    ):
+        """Construct the validator."""
+        self.vmin = vmin
+        self.vmax = vmax
+        self.action = action
+
+    def __call__(
+        self, name: str, value: ConvertableToRealScalarQuantityTy | Any
+    ) -> QuantityTy | float | Any:
+        """Validate the bound value."""
+        msg = None
+        if self.vmin is not None:
+            self.vmin = Quantity(self.vmin, value.units)
+            if value < self.vmin:
+                msg = f"{name} must be greater than or equal to {self.vmin:~P}."
+                value = self.vmin
+        if self.vmax is not None:
+            self.vmax = Quantity(self.vmax, value.units)
+            if value > self.vmax:
+                msg = f"{name} must be less than or equal to {self.vmax:~P}."
+                value = self.vmax
+        if msg:
+            match self.action:
+                case "logwarn":
+                    logger.warning(msg + f" Automatically readjusted to {value:~P}.")
+                case "raise":
+                    raise ValueError(msg)
+                case "warn":
+                    warnings.warn(msg + f" Automatically readjusted to {value:~P}.")
+        return value

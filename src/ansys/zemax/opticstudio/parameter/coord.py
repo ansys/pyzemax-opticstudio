@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from .. import Unit
 from .base import LensQuantityParameter, QuantityParameter
 
 
@@ -56,7 +57,7 @@ class TiltParameter(QuantityParameter):
 
     def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__("degrees", *args, **kwargs)
+        super().__init__(Unit("degrees"), *args, **kwargs)
         self.__axis = axis
         self._name_suffix = f"-{self.axis}"
 
@@ -73,7 +74,7 @@ class TransverseAngleParameter(QuantityParameter):
 
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__("degrees", *args, **kwargs)
+        super().__init__(Unit("degrees"), *args, **kwargs)
         self.__axis = axis
         self._name_suffix = f" {self.axis}"
 

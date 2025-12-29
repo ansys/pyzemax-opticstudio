@@ -16,6 +16,7 @@ from ...parameter.base import _ParameterInfo
 from ...parameter.coord import MaxTransverseAngleParameter, MinTransverseAngleParameter
 from ...parameter.detectors import NumPixelsParameter
 from ...parameter.sdia import HalfWidthParameter
+from ...parameter.validation import _BoundsValidator
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ...utilities.strings import quoted
 from ...utilities.units import lens_quantity, to_quantity
@@ -121,16 +122,28 @@ class DetectorRectangleObject(DetectorObject):
         "num_x_pixels": _ParameterInfo(NumPixelsParameter, "TheData.NumberXPixelsCell", axis="x"),
         "num_y_pixels": _ParameterInfo(NumPixelsParameter, "TheData.NumberYPixelsCell", axis="y"),
         "min_x_angle": _ParameterInfo(
-            MinTransverseAngleParameter, "TheData.XAngleMinCell", axis="x"
+            MinTransverseAngleParameter,
+            "TheData.XAngleMinCell",
+            axis="x",
+            validator=_BoundsValidator(vmin=-90, vmax=90 - 1e-13),
         ),
         "max_x_angle": _ParameterInfo(
-            MaxTransverseAngleParameter, "TheData.XAngleMaxCell", axis="x"
+            MaxTransverseAngleParameter,
+            "TheData.XAngleMaxCell",
+            axis="x",
+            validator=_BoundsValidator(vmin=-90 + 1e-13, vmax=90),
         ),
         "min_y_angle": _ParameterInfo(
-            MinTransverseAngleParameter, "TheData.YAngleMinCell", axis="y"
+            MinTransverseAngleParameter,
+            "TheData.YAngleMinCell",
+            axis="y",
+            validator=_BoundsValidator(vmin=-90, vmax=90 - 1e-13),
         ),
         "max_y_angle": _ParameterInfo(
-            MaxTransverseAngleParameter, "TheData.YAngleMaxCell", axis="y"
+            MaxTransverseAngleParameter,
+            "TheData.YAngleMaxCell",
+            axis="y",
+            validator=_BoundsValidator(vmin=-90 + 1e-13, vmax=90),
         ),
     }
 

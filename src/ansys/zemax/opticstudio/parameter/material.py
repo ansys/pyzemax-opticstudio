@@ -40,6 +40,33 @@ class MaterialParameter(Parameter):
         """Check if a material has been applied."""
         return self.is_enabled and bool(self.value) and self.value != "None"
 
+    def _default_validator(self, name: str, value: str) -> str:
+        if not value:
+            return str()
+
+        value = str(value)
+        if value.upper() in self._special_values:
+            return value.upper()
+
+        available = self.get_available()
+        if value not in available:
+            msg = f"'{value}' is invalid for parameter {name}."
+            if cat := get_owning_opsys(self).system_data.material_catalogs.find_catalog(value):
+                msg += (
+                    f" But this material exists in the inactive catalog '{cat.name}', activate "
+                    f"this via `opsys.system_data.material_catalogs.activate('{cat.name}')`, "
+                    "where opsys is the optical system instance."
+                )
+            elif close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
+                msg += " Did you mean "
+                if len(close_matches) > 1:
+                    msg += "any of: "
+                msg += " or ".join(f"'{match}'" for match in close_matches)
+                msg += "?"
+            msg += "\n\nUse the method material.get_available to see which materials can be used."
+            raise ValueError(msg)
+        return value
+
     @property
     def catalog(self) -> MaterialCatalog | None:
         """Get the :class:`.MaterialCatalog` which owns the current material value."""
@@ -48,46 +75,6 @@ class MaterialParameter(Parameter):
         return get_owning_opsys(self).system_data.material_catalogs.find_catalog(
             self.value, active_only=True
         )
-
-    @property
-    def value(self) -> str:
-        """Get and set the material by its name.
-
-        Setting to ``None`` or an empty string will remove the material.
-        """
-        return str(self.TheCell.Value)
-
-    @value.setter
-    def value(self, value: str):
-        if not value:
-            self.clear()
-        else:
-            value = str(value)
-            if value.upper() in self._special_values:
-                self.TheCell.Value = value.upper()
-                return
-
-            available = self.get_available()
-            if value not in available:
-                msg = f"Material name '{value}' is invalid."
-                if cat := get_owning_opsys(self).system_data.material_catalogs.find_catalog(value):
-                    msg += (
-                        f" But this material exists in the inactive catalog '{cat.name}', activate "
-                        f"this via `opsys.system_data.material_catalogs.activate({cat.name})`, "
-                        "where opsys is the optical system instance."
-                    )
-                elif close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
-                    msg += " Did you mean "
-                    if len(close_matches) > 1:
-                        msg += "any of: "
-                    msg += " or ".join(f"'{match}'" for match in close_matches)
-                    msg += "?"
-                msg += (
-                    "\n\nUse the method material.get_available to see which materials can be used."
-                )
-                raise ValueError(msg)
-
-            self.TheCell.Value = value
 
     def clear(self):
         """Remove the material."""

@@ -32,8 +32,8 @@ DoubleOrStructArrayTy = DoubleArrayTy | StructArrayTy
 ### Physical quantity type aliases ###
 
 QuantityTy = PlainQuantity[float] | PlainQuantity[int] | PlainQuantity[complex]
-RealQuantityTy = PlainQuantity[float]
-RealValueOrQuantityTy = float | RealQuantityTy
+RealQuantityTy = PlainQuantity[float] | PlainQuantity[int]
+RealValueOrQuantityTy = float | int | RealQuantityTy
 
 ConvertableToRealScalarQuantityTy = RealValueOrQuantityTy | str
 

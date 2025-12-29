@@ -1,42 +1,25 @@
 """Parameters associated with non-sequential source objects."""
 
-import numbers
 from typing import Literal
 
 from ..utilities.refs import get_owning_opsys
 from .base import (
     DimensionlessFloatParameter,
+    IntegerParameter,
     LensQuantityParameter,
-    NumericParameter,
     QuantityParameter,
 )
 
 
-class NumRaysParameter(NumericParameter):
+class NumRaysParameter(IntegerParameter):
     """A number of rays type parameter."""
 
     _name = "Num"
 
     def __init__(self, rays_type: str, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(*args, **kwargs)
+        super().__init__(vmin=0, *args, **kwargs)
         self._name_suffix = f" {rays_type} rays"
-
-    def __int__(self):
-        """Convert the parameter value directly to an integer."""
-        return self.value
-
-    @property
-    def value(self) -> int:
-        """Get and set the number of rays value."""
-        return int(self.TheCell.IntegerValue)
-
-    @value.setter
-    def value(self, value: int):
-        if not isinstance(value, numbers.Integral) or value < 0:
-            raise ValueError("Number of rays value must be a non-negative integer.")
-
-        self.TheCell.IntegerValue = int(value)
 
 
 class PowerParameter(QuantityParameter):
@@ -49,29 +32,19 @@ class PowerParameter(QuantityParameter):
         super().__init__("W", *args, **kwargs)
 
 
-class WavenumberParameter(NumericParameter):
+class WavenumberParameter(IntegerParameter):
     """A wave-number type parameter."""
 
     _name = "Wave Number"
 
-    def __int__(self):
-        """Convert the parameter value directly to an integer."""
-        return self.value
-
-    @property
-    def value(self) -> int:
-        """Get and set the wave number value."""
-        return int(self.TheCell.IntegerValue)
-
-    @value.setter
-    def value(self, value: int):
-        num_waves = get_owning_opsys(self).system_data.wavelengths.num
-        if not isinstance(value, numbers.Integral) or value < 0 or value > num_waves:
-            raise ValueError(
-                f"Wave-number value must be zero, or in wavelength number range [1, {num_waves}]."
-            )
-
-        self.TheCell.IntegerValue = int(value)
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(
+            vmin=0,
+            vmax=lambda: get_owning_opsys(self).system_data.wavelengths.num,
+            *args,
+            **kwargs,
+        )
 
 
 class SourceDistanceParameter(LensQuantityParameter):

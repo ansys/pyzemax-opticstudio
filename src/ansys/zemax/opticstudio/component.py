@@ -67,6 +67,8 @@ class Component(EditorRowBase, abc.ABC):
                     owner=self,
                     cell=info.cell,
                     cell_func_args=info.cell_func_args,
+                    converter=info.converter,
+                    validator=info.validator,
                     enabled=name not in self._disabled_params,
                     **info.kwargs,
                 ),
