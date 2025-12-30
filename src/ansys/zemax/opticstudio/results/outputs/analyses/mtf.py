@@ -1062,6 +1062,40 @@ class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
         return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
 
 
+class HuygensMtfVsFieldExecMetadata(BaseMtfVsFieldExecMetadata):
+    """Huygens MTF versus field analysis execution metadata."""
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class HuygensMtfVsFieldOutput(BaseMtfVsFieldOutput):
+    """Analysis results class for Huygens MTF versus field analysis executions."""
+
+    def __init__(self, TheResults, metadata: HuygensMtfVsFieldExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.HuygensMtfvsField,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    def __getitem__(self, key: str) -> DoubleOrStructArrayQuantityTy:
+        """Get MTF data array(s) by identifying name."""
+        return super().__getitem__(key)
+
+    @property
+    def metadata(self) -> HuygensMtfVsFieldExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this Huygens MTF versus field output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Diffraction MTF vs Field"
+
+
 ##### Geometric MTF #####
 
 

@@ -17,6 +17,7 @@ from ..mtf import (
     GeometricMtfAnalysis,
     GeometricThroughFocusMtfAnalysis,
     HuygensMtfAnalysis,
+    HuygensMtfVsFieldAnalysis,
     HuygensThroughFocusAnalysis,
 )
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
@@ -1062,6 +1063,113 @@ class SeqAnalyses(Analyses):
                 image_delta=image_delta,
                 use_pol=use_pol,
                 max_freq=max_freq,
+            )
+
+    @staticmethod
+    def open_huygens_mtf_vs_field(opsys: SeqSystem = None) -> HuygensMtfVsFieldAnalysis:
+        """Open a new Huygens MTF vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return HuygensMtfVsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_huygens_mtf_vs_field(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        scan_type: Literal["+y", "-y", "+x", "-x"] = "+y",
+        remove_vignetting: bool = True,
+        freq_1: ConvertableToRealScalarQuantityTy = 0,
+        freq_2: ConvertableToRealScalarQuantityTy = 0,
+        freq_3: ConvertableToRealScalarQuantityTy = 0,
+        freq_4: ConvertableToRealScalarQuantityTy = 0,
+        freq_5: ConvertableToRealScalarQuantityTy = 0,
+        freq_6: ConvertableToRealScalarQuantityTy = 0,
+        field_density: int = 10,
+    ):
+        """Execute a new Huygens MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: "all"
+
+        sampling : str
+            Size of the grid on which diffraction image intensity is computed.
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float | str
+            Distance between points in image space.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: False
+
+        scan_type : str
+            The type of field scan to be performed.
+
+            Default: "+y"
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects.
+
+            Default: True
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which MTF vs Field data is computed.
+
+            Default: 0
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: 10
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfVsFieldOutput`
+            The output of the Huygens MTF vs Field analysis.
+        """
+        with cls.open_huygens_mtf_vs_field(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                sampling=sampling,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                scan_type=scan_type,
+                remove_vignetting=remove_vignetting,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                field_density=field_density,
             )
 
     @staticmethod
@@ -4167,6 +4275,101 @@ class SeqSystemAnalyses(SystemAnalyses):
             image_delta=image_delta,
             use_pol=use_pol,
             max_freq=max_freq,
+        )
+
+    def open_huygens_mtf_vs_field(self) -> HuygensMtfVsFieldAnalysis:
+        """Open a new Huygens MTF vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_huygens_mtf_vs_field(self.opsys)
+
+    def run_huygens_mtf_vs_field(
+        self,
+        name: str = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
+        use_pol: bool = False,
+        scan_type: Literal["+y", "-y", "+x", "-x"] = "+y",
+        remove_vignetting: bool = True,
+        freq_1: ConvertableToRealScalarQuantityTy = 0,
+        freq_2: ConvertableToRealScalarQuantityTy = 0,
+        freq_3: ConvertableToRealScalarQuantityTy = 0,
+        freq_4: ConvertableToRealScalarQuantityTy = 0,
+        freq_5: ConvertableToRealScalarQuantityTy = 0,
+        freq_6: ConvertableToRealScalarQuantityTy = 0,
+        field_density: int = 10,
+    ):
+        """Execute a new Huygens MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: "all"
+
+        sampling : str
+            Size of the grid on which diffraction image intensity is computed.
+
+            Default: "128x128"
+
+        image_delta : :class:`pint.Quantity` | float | str
+            Distance between points in image space.
+
+            Default: 0
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: False
+
+        scan_type : str
+            The type of field scan to be performed.
+
+            Default: "+y"
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects.
+
+            Default: True
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which MTF vs Field data is computed.
+
+            Default: 0
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: 10
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfVsFieldOutput`
+            The output of the Huygens MTF vs Field analysis.
+        """
+        return SeqAnalyses.run_huygens_mtf_vs_field(
+            self.opsys,
+            name=name,
+            wave=wave,
+            sampling=sampling,
+            image_delta=image_delta,
+            use_pol=use_pol,
+            scan_type=scan_type,
+            remove_vignetting=remove_vignetting,
+            freq_1=freq_1,
+            freq_2=freq_2,
+            freq_3=freq_3,
+            freq_4=freq_4,
+            freq_5=freq_5,
+            freq_6=freq_6,
+            field_density=field_density,
         )
 
     def open_huygens_tfm(self) -> HuygensThroughFocusAnalysis:

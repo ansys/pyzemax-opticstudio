@@ -24,6 +24,8 @@ from ..results.outputs.analyses.mtf import (
     GeometricThroughFocusMtfOutput,
     HuygensMtfExecMetadata,
     HuygensMtfOutput,
+    HuygensMtfVsFieldExecMetadata,
+    HuygensMtfVsFieldOutput,
     HuygensThroughFocusMtfExecMetadata,
     HuygensThroughFocusMtfOutput,
 )
@@ -331,12 +333,12 @@ class BaseMtfVsFieldAnalysis(Analysis):
         ),
         "remove_vignetting": _SettingInfo("RemoveVignetting"),
         "use_pol": _SettingInfo("UsePolarization"),
-        "freq_1": _SettingInfo("Freq_1"),
-        "freq_2": _SettingInfo("Freq_2"),
-        "freq_3": _SettingInfo("Freq_3"),
-        "freq_4": _SettingInfo("Freq_4"),
-        "freq_5": _SettingInfo("Freq_5"),
-        "freq_6": _SettingInfo("Freq_6"),
+        "freq_1": _SettingInfo("Freq_1", validator=_validate_freq, converter=_convert_freq),
+        "freq_2": _SettingInfo("Freq_2", validator=_validate_freq, converter=_convert_freq),
+        "freq_3": _SettingInfo("Freq_3", validator=_validate_freq, converter=_convert_freq),
+        "freq_4": _SettingInfo("Freq_4", validator=_validate_freq, converter=_convert_freq),
+        "freq_5": _SettingInfo("Freq_5", validator=_validate_freq, converter=_convert_freq),
+        "freq_6": _SettingInfo("Freq_6", validator=_validate_freq, converter=_convert_freq),
         "field_density": _SettingInfo("FieldDensity"),
     }
 
@@ -2155,6 +2157,192 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
                 delta_focus=delta_focus,
                 freq=freq,
                 num_of_steps=num_of_steps,
+            ),
+        ):
+            yield
+
+
+class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
+    """A sequential mode Huygens MTF vs Field analysis."""
+
+    _setting_metadata = {
+        **BaseMtfVsFieldAnalysis._setting_metadata,
+        "sampling": _SettingInfo(
+            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
+        ),
+        "image_delta": _SettingInfo("ImageDelta"),
+    }
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of grid on which diffraction image intensity is computed."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    @property
+    def image_delta(self) -> float:
+        """Distance between points in image space."""
+        return self.settings_view.image_delta
+
+    @image_delta.setter
+    def image_delta(self, value: float):
+        self.settings_view.image_delta = value
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct the Huygens MTF vs Field analysis."""
+        super().__init__(AnalysisType.HuygensMtfvsField, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        image_delta: float = None,
+        use_pol: bool = None,
+        scan_type: _TY_SCAN_TYPE_OPTIONS | _TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = None,
+        remove_vignetting: bool = None,
+        freq_1: ConvertableToRealScalarQuantityTy = None,
+        freq_2: ConvertableToRealScalarQuantityTy = None,
+        freq_3: ConvertableToRealScalarQuantityTy = None,
+        freq_4: ConvertableToRealScalarQuantityTy = None,
+        freq_5: ConvertableToRealScalarQuantityTy = None,
+        freq_6: ConvertableToRealScalarQuantityTy = None,
+        field_density: int = None,
+    ) -> HuygensMtfVsFieldOutput:
+        """Execute the Huygens MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: None, such that the current value is used.
+
+        sampling : str
+            Size of the grid on which diffraction image intensity is computed.
+
+            Default: None, such that the current value is used.
+
+        image_delta : float
+            Distance between points in image space.
+
+            Default: None, such that the current value is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: None, such that the current value is used.
+
+        scan_type : str
+            The type of field scan to be performed.
+
+            Default: None, such that the current value is used.
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects.
+
+            Default: None, such that the current value is used.
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which MTF vs Field data is computed.
+
+            Default: None, such that the current value is used.
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: None, such that the current value is used.
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfVsFieldOutput`
+            The output of the Huygens MTF vs Field analysis.
+        """
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                scan_type=scan_type,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+            ),
+        )
+
+        settings_cache = self.last_settings
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        meta = HuygensMtfVsFieldExecMetadata(
+            **base_meta.asdict(),
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
+            ),
+            used_pol=settings_cache["use_pol"],
+            scan_type=settings_cache["scan_type"],
+            freq_1=settings_cache["freq_1"],
+            freq_2=settings_cache["freq_2"],
+            freq_3=settings_cache["freq_3"],
+            freq_4=settings_cache["freq_4"],
+            freq_5=settings_cache["freq_5"],
+            freq_6=settings_cache["freq_6"],
+            field_density=settings_cache["field_density"],
+            remove_vignetting=settings_cache["remove_vignetting"],
+            lens_units=self.opsys.system_data.units.lens_units,
+            field_type=self.opsys.field_type,
+        )
+        return HuygensMtfVsFieldOutput(TheResults, meta, name=name)
+
+    @contextmanager
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        image_delta: float = None,
+        use_pol: bool = None,
+        scan_type: _TY_SCAN_TYPE_OPTIONS | _TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = None,
+        remove_vignetting: bool = None,
+        freq_1: ConvertableToRealScalarQuantityTy = None,
+        freq_2: ConvertableToRealScalarQuantityTy = None,
+        freq_3: ConvertableToRealScalarQuantityTy = None,
+        freq_4: ConvertableToRealScalarQuantityTy = None,
+        freq_5: ConvertableToRealScalarQuantityTy = None,
+        freq_6: ConvertableToRealScalarQuantityTy = None,
+        field_density: int = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Huygens MTF vs Field analysis settings."""
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                image_delta=image_delta,
+                use_pol=use_pol,
+                scan_type=scan_type,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
             ),
         ):
             yield
