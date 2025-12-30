@@ -20,6 +20,8 @@ from ..results.outputs.analyses.mtf import (
     FftThroughFocusMtfOutput,
     GeometricMtfExecMetadata,
     GeometricMtfOutput,
+    GeometricMtfVsFieldExecMetadata,
+    GeometricMtfVsFieldOutput,
     GeometricThroughFocusMtfExecMetadata,
     GeometricThroughFocusMtfOutput,
     HuygensMtfExecMetadata,
@@ -2653,6 +2655,183 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
                 use_pol=use_pol,
                 scatter_rays=scatter_rays,
                 max_freq=max_freq,
+            ),
+        ):
+            yield
+
+
+class GeometricMtfVsFieldAnalysis(BaseGeometricAnalysis, BaseMtfVsFieldAnalysis):
+    """A sequential mode Geometric MTF vs Field analysis."""
+
+    _setting_metadata = {
+        **BaseGeometricAnalysis._setting_metadata,
+        **BaseMtfVsFieldAnalysis._setting_metadata,
+    }
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct the Geometric MTF vs Field analysis."""
+        super().__init__(AnalysisType.GeometricMtfvsField, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        scan_type: _TY_SCAN_TYPE_OPTIONS | _TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = None,
+        remove_vignetting: bool = None,
+        freq_1: ConvertableToRealScalarQuantityTy = None,
+        freq_2: ConvertableToRealScalarQuantityTy = None,
+        freq_3: ConvertableToRealScalarQuantityTy = None,
+        freq_4: ConvertableToRealScalarQuantityTy = None,
+        freq_5: ConvertableToRealScalarQuantityTy = None,
+        freq_6: ConvertableToRealScalarQuantityTy = None,
+        field_density: int = None,
+    ) -> GeometricMtfVsFieldOutput:
+        """Execute the Geometric MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: None, such that the current value is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil.
+
+            Default: None, such that the current value is used.
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: None, such that the current value is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: None, such that the current value is used.
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: None, such that the current value is used.
+
+        scan_type : str
+            The type of field scan to be performed.
+
+            Default: None, such that the current value is used.
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects.
+
+            Default: None, such that the current value is used.
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float | str
+            Up to six spatial frequencies at which MTF vs Field data is computed.
+
+            Default: None, such that the current value is used.
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: None, such that the current value is used.
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfVsFieldOutput`
+            The output of the Geometric MTF vs Field analysis.
+        """
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                scan_type=scan_type,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+            ),
+        )
+
+        settings_cache = self.last_settings
+        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        meta = GeometricMtfVsFieldExecMetadata(
+            **base_meta.asdict(),
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if wave == "all"
+                else {wave.name: wave.getdata()}
+            ),
+            mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
+            used_pol=settings_cache["use_pol"],
+            scattered_rays=settings_cache["scatter_rays"],
+            scan_type=settings_cache["scan_type"],
+            freq_1=settings_cache["freq_1"],
+            freq_2=settings_cache["freq_2"],
+            freq_3=settings_cache["freq_3"],
+            freq_4=settings_cache["freq_4"],
+            freq_5=settings_cache["freq_5"],
+            freq_6=settings_cache["freq_6"],
+            field_density=settings_cache["field_density"],
+            remove_vignetting=settings_cache["remove_vignetting"],
+            lens_units=self.opsys.system_data.units.lens_units,
+            field_type=self.opsys.field_type,
+        )
+
+        return GeometricMtfVsFieldOutput(TheResults, meta, name=name)
+
+    @contextmanager
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        wave: Wavelength | int | str = None,
+        sampling: _TY_SAMPLING = None,
+        multiply_by_diff_lim: bool = None,
+        use_pol: bool = None,
+        scatter_rays: bool = None,
+        scan_type: _TY_SCAN_TYPE_OPTIONS | _TY_THEODOLITEANGLE_SCAN_TYPE_OPTIONS = None,
+        remove_vignetting: bool = None,
+        freq_1: ConvertableToRealScalarQuantityTy = None,
+        freq_2: ConvertableToRealScalarQuantityTy = None,
+        freq_3: ConvertableToRealScalarQuantityTy = None,
+        freq_4: ConvertableToRealScalarQuantityTy = None,
+        freq_5: ConvertableToRealScalarQuantityTy = None,
+        freq_6: ConvertableToRealScalarQuantityTy = None,
+        field_density: int = None,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the Geometric MTF vs Field analysis settings."""
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                scan_type=scan_type,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
             ),
         ):
             yield

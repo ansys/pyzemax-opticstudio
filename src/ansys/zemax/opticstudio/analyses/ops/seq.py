@@ -15,6 +15,7 @@ from ..mtf import (
     FftMtfVsFieldAnalysis,
     FftThroughFocusMtfAnalysis,
     GeometricMtfAnalysis,
+    GeometricMtfVsFieldAnalysis,
     GeometricThroughFocusMtfAnalysis,
     HuygensMtfAnalysis,
     HuygensMtfVsFieldAnalysis,
@@ -1401,6 +1402,120 @@ class SeqAnalyses(Analyses):
                 use_pol=use_pol,
                 scatter_rays=scatter_rays,
                 max_freq=max_freq,
+            )
+
+    @staticmethod
+    def open_geometric_mtf_vs_field(opsys: SeqSystem = None) -> GeometricMtfVsFieldAnalysis:
+        """Open a new Geometric MTF vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.GeometricMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return GeometricMtfVsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_geometric_mtf_vs_field(
+        cls,
+        opsys: SeqSystem | str = None,
+        name: str = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        multiply_by_diff_lim: bool = True,
+        use_pol: bool = False,
+        scatter_rays: bool = False,
+        scan_type: Literal["+y", "-y", "+x", "-x"] = "+y",
+        remove_vignetting: bool = True,
+        freq_1: ConvertableToRealScalarQuantityTy = 0,
+        freq_2: ConvertableToRealScalarQuantityTy = 0,
+        freq_3: ConvertableToRealScalarQuantityTy = 0,
+        freq_4: ConvertableToRealScalarQuantityTy = 0,
+        freq_5: ConvertableToRealScalarQuantityTy = 0,
+        freq_6: ConvertableToRealScalarQuantityTy = 0,
+        field_density: int = 10,
+    ):
+        """Execute a new Geometric MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: "all"
+
+        sampling : str
+            Size of the ray grid used to sample the pupil.
+
+            Default: "128x128"
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: True
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: False
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: False
+
+        scan_type : str
+            The type of field scan to be performed.
+
+            Default: "+y"
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects.
+
+            Default: True
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which MTF vs Field data is computed.
+
+            Default: 0
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: 10
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfVsFieldOutput`
+            The output of the Geometric MTF vs Field analysis.
+        """
+        with cls.open_geometric_mtf_vs_field(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                scan_type=scan_type,
+                remove_vignetting=remove_vignetting,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                field_density=field_density,
             )
 
     @staticmethod
@@ -4563,6 +4678,108 @@ class SeqSystemAnalyses(SystemAnalyses):
             use_pol=use_pol,
             scatter_rays=scatter_rays,
             max_freq=max_freq,
+        )
+
+    def open_geometric_mtf_vs_field(self) -> GeometricMtfVsFieldAnalysis:
+        """Open a new Geometric MTF vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.GeometricMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_geometric_mtf_vs_field(self.opsys)
+
+    def run_geometric_mtf_vs_field(
+        self,
+        name: str = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        multiply_by_diff_lim: bool = True,
+        use_pol: bool = False,
+        scatter_rays: bool = False,
+        scan_type: Literal["+y", "-y", "+x", "-x"] = "+y",
+        remove_vignetting: bool = True,
+        freq_1: ConvertableToRealScalarQuantityTy = 0,
+        freq_2: ConvertableToRealScalarQuantityTy = 0,
+        freq_3: ConvertableToRealScalarQuantityTy = 0,
+        freq_4: ConvertableToRealScalarQuantityTy = 0,
+        freq_5: ConvertableToRealScalarQuantityTy = 0,
+        freq_6: ConvertableToRealScalarQuantityTy = 0,
+        field_density: int = 10,
+    ):
+        """Execute a new Geometric MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: "all"
+
+        sampling : str
+            Size of the ray grid used to sample the pupil.
+
+            Default: "128x128"
+
+        multiply_by_diff_lim : bool
+            Whether MTF data will be scaled by diffraction-limited MTF.
+
+            Default: True
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: False
+
+        scatter_rays : bool
+            Whether rays will be statistically scattered where appropriate.
+
+            Default: False
+
+        scan_type : str
+            The type of field scan to be performed.
+
+            Default: "+y"
+
+        remove_vignetting : bool
+            Whether to remove vignetting effects.
+
+            Default: True
+
+        freq_1 to freq_6 : :class:`pint.Quantity` | float
+            Up to six spatial frequencies at which MTF vs Field data is computed.
+
+            Default: 0
+
+        field_density : int
+            Number of field points at which the MTF is computed.
+
+            Default: 10
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfVsFieldOutput`
+            The output of the Geometric MTF vs Field analysis.
+        """
+        return SeqAnalyses.run_geometric_mtf_vs_field(
+            self.opsys,
+            name=name,
+            wave=wave,
+            sampling=sampling,
+            multiply_by_diff_lim=multiply_by_diff_lim,
+            use_pol=use_pol,
+            scatter_rays=scatter_rays,
+            scan_type=scan_type,
+            remove_vignetting=remove_vignetting,
+            freq_1=freq_1,
+            freq_2=freq_2,
+            freq_3=freq_3,
+            freq_4=freq_4,
+            freq_5=freq_5,
+            freq_6=freq_6,
+            field_density=field_density,
         )
 
     def open_geometric_tfm(self) -> GeometricThroughFocusMtfAnalysis:

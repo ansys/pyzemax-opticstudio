@@ -484,6 +484,7 @@ class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
     }
 
     _value_formatter = {
+        **BaseExecMetadata._value_formatter,
         "freq": lambda v: str(v).replace("/ ", "cycles/"),
     }
 
@@ -611,6 +612,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     }
 
     _value_formatter = {
+        **BaseExecMetadata._value_formatter,
         "freq_1": lambda v: str(v).replace("/ ", "cycles/"),
         "freq_2": lambda v: str(v).replace("/ ", "cycles/"),
         "freq_3": lambda v: str(v).replace("/ ", "cycles/"),
@@ -1145,6 +1147,55 @@ class GeometricMtfOutput(BaseMtfVsFrequencyOutput):
         if self.metadata.mult_by_diff_lim:
             pre = "Diff. Lim. Scaled "
         return pre + f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Geometric MTF"
+
+
+@derived_frozen_dataclass
+class GeometricMtfVsFieldExecMetadata(BaseMtfVsFieldExecMetadata):
+    """Geometric MTF versus field analysis execution metadata."""
+
+    mult_by_diff_lim: bool
+    scattered_rays: bool
+
+    _name_formatter = {
+        **BaseMtfVsFieldExecMetadata._name_formatter,
+        "mult_by_diff_lim": "Diff. Lim. Scaled",
+        "scattered_rays": "Ray Scattering",
+    }
+
+    _exclude_from_title = (
+        *BaseMtfVsFieldExecMetadata._exclude_from_title,
+        "mult_by_diff_lim",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class GeometricMtfVsFieldOutput(BaseMtfVsFieldOutput):
+    """Analysis results class for Geometric MTF versus field analysis executions."""
+
+    def __init__(self, TheResults, metadata: GeometricMtfVsFieldExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.GeometricMtfvsField,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    def __getitem__(self, key: str) -> DoubleOrStructArrayQuantityTy:
+        """Get MTF data array(s) by identifying name."""
+        return super().__getitem__(key)
+
+    @property
+    def metadata(self) -> GeometricMtfVsFieldExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this Geometric MTF versus field output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Geometric MTF vs Field"
 
 
 @derived_frozen_dataclass
