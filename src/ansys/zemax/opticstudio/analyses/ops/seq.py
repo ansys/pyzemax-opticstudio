@@ -940,7 +940,15 @@ class SeqAnalyses(Analyses):
         -------
         out : :class:`.FftMtfVsFieldOutput`
             An object containing the results from the analysis execution.
+
+        Raises
+        ------
+        ValueError
+            If all frequencies (freq_1 to freq_6) are zero.
         """
+        if [freq_1, freq_2, freq_3, freq_4, freq_5, freq_6].count(0) == 6:
+            raise ValueError("At least one frequency (freq_1 to freq_6) must be non-zero.")
+
         with cls.open_fft_mtf_vs_field(opsys) as an:
             return an.run(
                 name=name,
@@ -1154,7 +1162,15 @@ class SeqAnalyses(Analyses):
         -------
         out : :class:`.HuygensMtfVsFieldOutput`
             The output of the Huygens MTF vs Field analysis.
+
+        Raises
+        ------
+        ValueError
+            If all frequencies (freq_1 to freq_6) are zero.
         """
+        if [freq_1, freq_2, freq_3, freq_4, freq_5, freq_6].count(0) == 6:
+            raise ValueError("At least one frequency (freq_1 to freq_6) must be non-zero.")
+
         with cls.open_huygens_mtf_vs_field(opsys) as an:
             return an.run(
                 name=name,
@@ -1497,8 +1513,16 @@ class SeqAnalyses(Analyses):
         Returns
         -------
         out : :class:`.GeometricMtfVsFieldOutput`
-            The output of the Geometric MTF vs Field analysis.
+            The output of the Geometric Mtf vs Field analysis.
+
+        Raises
+        ------
+        ValueError
+            If all frequencies (freq_1 to freq_6) are zero.
         """
+        if [freq_1, freq_2, freq_3, freq_4, freq_5, freq_6].count(0) == 6:
+            raise ValueError("At least one frequency (freq_1 to freq_6) must be non-zero.")
+
         with cls.open_geometric_mtf_vs_field(opsys) as an:
             return an.run(
                 name=name,

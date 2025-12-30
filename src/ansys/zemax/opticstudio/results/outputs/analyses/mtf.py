@@ -656,15 +656,11 @@ class BaseMtfVsFieldOutput(BaseMtfOutput):
         dtypes = []
         if getattr(self.metadata, "includes_diff_lim", False):
             dtypes = [("diff_lim_tan", float), ("diff_lim_sag", float)]
-        for field_name in (
-            self.metadata.freq_1,
-            self.metadata.freq_2,
-            self.metadata.freq_3,
-            self.metadata.freq_4,
-            self.metadata.freq_5,
-            self.metadata.freq_6,
-        ):
-            if field_name == 0:
+
+        for freq_id in range(1, 7):
+            val = getattr(self.metadata, f"freq_{freq_id}")
+            field_name = f"freq_{freq_id}"
+            if val == 0:
                 continue
             dtypes.append((f"{field_name}_tan", float))
             dtypes.append((f"{field_name}_sag", float))
@@ -696,17 +692,20 @@ class BaseMtfVsFieldOutput(BaseMtfOutput):
         labels = []
         if getattr(self.metadata, "includes_diff_lim", False):
             labels.append("Diff. Lim." + own_label)
-        for freq_data in (
-            self.metadata.freq_1,
-            self.metadata.freq_2,
-            self.metadata.freq_3,
-            self.metadata.freq_4,
-            self.metadata.freq_5,
-            self.metadata.freq_6,
+        for i, freq_data in enumerate(
+            [
+                self.metadata.freq_1,
+                self.metadata.freq_2,
+                self.metadata.freq_3,
+                self.metadata.freq_4,
+                self.metadata.freq_5,
+                self.metadata.freq_6,
+            ],
+            start=1,
         ):
             if freq_data == 0:
                 continue
-            labels.append(f"{freq_data}{own_label}")
+            labels.append(f"freq_{i} = {freq_data}{own_label}")
         return labels
 
     @property
