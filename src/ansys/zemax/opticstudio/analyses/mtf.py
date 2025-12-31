@@ -1291,7 +1291,6 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_density=settings_cache["field_density"],
             remove_vignetting=settings_cache["remove_vignetting"],
             lens_units=self.opsys.system_data.units.lens_units,
-            field_type=self.opsys.field_type,
         )
         return FftMtfVsFieldOutput(TheResults, meta, name=name)
 
@@ -2306,7 +2305,6 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_density=settings_cache["field_density"],
             remove_vignetting=settings_cache["remove_vignetting"],
             lens_units=self.opsys.system_data.units.lens_units,
-            field_type=self.opsys.field_type,
         )
         return HuygensMtfVsFieldOutput(TheResults, meta, name=name)
 
@@ -2790,7 +2788,6 @@ class GeometricMtfVsFieldAnalysis(BaseGeometricAnalysis, BaseMtfVsFieldAnalysis)
             field_density=settings_cache["field_density"],
             remove_vignetting=settings_cache["remove_vignetting"],
             lens_units=self.opsys.system_data.units.lens_units,
-            field_type=self.opsys.field_type,
         )
 
         return GeometricMtfVsFieldOutput(TheResults, meta, name=name)

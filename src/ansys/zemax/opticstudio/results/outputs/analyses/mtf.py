@@ -590,9 +590,6 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     freq_6: RealQuantityTy
     field_density: int
     lens_units: Unit
-    field_type: Literal[
-        "Angle", "ObjectHeight", "ParaxialImageHeight", "RealImageHeight", "TheodoliteAngle"
-    ]
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -608,7 +605,6 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "freq_5": "Frequency 5",
         "freq_6": "Frequency 6",
         "lens_units": "Lens Units",
-        "field_type": "Field Type",
     }
 
     _value_formatter = {
@@ -632,11 +628,10 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "freq_5",
         "freq_6",
         "lens_units",
-        "field_type",
     )
 
 
-class BaseMtfVsFieldOutput(BaseMtfOutput):
+class BaseMtfVsFieldOutput(AnalysisOutput):
     """Base class for MTF versus field output analysis executions."""
 
     __xlabel = "Normalized Field"
@@ -684,6 +679,28 @@ class BaseMtfVsFieldOutput(BaseMtfOutput):
 
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
+    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
+        """Get MTF data array(s) by field object or identifying name."""
+        if not isinstance(key, str):
+            raise TypeError("Expected key to be a string.")
+
+        y = self.y
+
+        if getattr(self.metadata, key, None) is not None:
+            ym = y.m
+            y_tan, y_sag = ym[f"{key}_tan"], ym[f"{key}_sag"]
+            return Quantity(np.array([y_tan, y_sag]), self.units_y)
+
+        if key in y.m.dtype.names:
+            return y[key]
+
+        if key.casefold() == "tan":
+            return self.tan
+        if key.casefold() == "sag":
+            return self.sag
+
+        raise KeyError(f"Invalid key string: '{key}'")
+
     @property
     def labels(self) -> list[str]:
         """A list of labels for each field."""
@@ -707,6 +724,53 @@ class BaseMtfVsFieldOutput(BaseMtfOutput):
                 continue
             labels.append(f"freq_{i} = {freq_data}{own_label}")
         return labels
+
+    @property
+    def sag(self) -> DoubleOrStructArrayQuantityTy:
+        """An array mapping field names to sagittal MTF data."""
+        dtypes = []
+        if getattr(self.metadata, "includes_diff_lim", False):
+            dtypes = [("diff_lim", float)]
+
+        for freq_id in range(1, 7):
+            val = getattr(self.metadata, f"freq_{freq_id}")
+            freq_name = f"freq_{freq_id}"
+            if val == 0:
+                continue
+            dtypes.append((freq_name, float))
+
+        if len(dtypes) == 1:  # just one field, return a standard array of the data
+            name, _ = dtypes[0]
+            return self.y[f"{name}_sag"]
+
+        dtypes = np.dtype(dtypes)
+        arr = np.zeros(self._x.m.size, dtype=dtypes)
+        for name in dtypes.names:
+            arr[name][:] = self._y.m[f"{name}_sag"]
+        return Quantity(arr, self.units_y)
+
+    @property
+    def tan(self) -> DoubleOrStructArrayQuantityTy:
+        """An array mapping field names to tangential MTF data."""
+        dtypes = []
+        if getattr(self.metadata, "includes_diff_lim", False):
+            dtypes = [("diff_lim", float)]
+        for freq_id in range(1, 7):
+            val = getattr(self.metadata, f"freq_{freq_id}")
+            freq_name = f"freq_{freq_id}"
+            if val == 0:
+                continue
+            dtypes.append((freq_name, float))
+
+        if len(dtypes) == 1:  # just one field, return a standard array of the data
+            name, _ = dtypes[0]
+            return self.y[f"{name}_tan"]
+
+        dtypes = np.dtype(dtypes)
+        arr = np.zeros(self._x.m.size, dtype=dtypes)
+        for name in dtypes.names:
+            arr[name][:] = self._y.m[f"{name}_tan"]
+        return Quantity(arr, self.units_y)
 
     @property
     def metadata(self) -> BaseMtfVsFieldExecMetadata:
@@ -738,14 +802,125 @@ class BaseMtfVsFieldOutput(BaseMtfOutput):
     @property
     def units_x(self) -> Unit:
         """Units of the x (field) data."""
-        return self.metadata.lens_units
+        return Unit("")
 
     @property
     def units_y(self) -> Unit:
         """Units of the y (MTF) data."""
-        if getattr(self.metadata, "mtf_type", None) == "phase":
-            return Unit("degrees")
         return Unit("")
+
+    @property
+    def is_polychromatic(self) -> bool:
+        """Whether the output represents polychromatic MTF data."""
+        return len(self.metadata.waves) > 1
+
+    def _ipython_key_completions_(self):
+        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self._y.m.dtype.names
+
+    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
+        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+        from matplotlib.lines import Line2D
+        import matplotlib.pyplot as plt
+
+        if not isinstance(fig, plt.Figure):
+            raise TypeError()
+
+        ax = fig.gca()
+
+        p_iter = iter(self._y.m.dtype.names)
+        for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
+            ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
+            ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+        def_color = "w" if has_dark_background() else "k"
+        ax.legend(
+            handles=[
+                Line2D([0], [0], color=def_color, linestyle="-", label="Tangential"),
+                Line2D([0], [0], color=def_color, linestyle="--", label="Sagittal"),
+            ]
+        )
+
+    def get(self, key: str) -> DoubleOrStructArrayQuantityTy | None:
+        """Retrieve the MTF data for a given field, or other identifying name.
+
+        Parameters
+        ----------
+        key : str
+            This can be "freq_1" to "freq_6", "tan" for tangential
+            data for each frequency, "sag" for sagittal data for each frequency.
+
+            If a frequency is given then this will return a tuple consisting
+            of two arrays: the first being the tangential data and the second the sagittal
+            data. If the name is suffixed with "_tan" then a single array is returned, and
+            similarly for "_sag".
+
+            If "tan" or "sag" is given, and this output holds results for multiple frequencies,
+            then a structured array is returned, consisting of the MTF data for each frequency
+            as named entries. Otherwise a single array is returned for outputs holding one
+            frequency.
+
+        Returns
+        -------
+        out : :class:`numpy.ndarray` | None
+            The array(s) containing the relevant data, as outlined above. If the output does
+            not hold data corresponding to `key`, then `None` will be returned instead.
+        """
+        try:
+            return self[key]
+        except KeyError:
+            return None
+
+    def keys(self) -> tuple[str]:
+        """Retrieve the entry names of the structured array :attr:`.BaseMtfOutput.y`."""
+        return self._y.m.dtype.names
+
+    @requires_package("scipy", opt_group="sci-extra")
+    def make_spline(self, key: str, **kwargs):
+        """Construct an interpolating B-spline for the results corresponding to `key`.
+
+        Parameters
+        ----------
+        key : str
+            This can be "freq_1" to "freq_6", "tan" for tangential
+            data for each frequency, "sag" for sagittal data for each frequency.
+
+        kwargs : Keyword Arguments
+            Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
+
+        Returns
+        -------
+        bspline : :class:`scipy.interpolate.BSpline`
+            A BSpline object constructed from the specified data.
+        """
+        from scipy.interpolate import BSpline, make_interp_spline
+
+        if isinstance(key, str) and key.casefold() in (
+            "tan",
+            "sag",
+            "freq_1",
+            "freq_2",
+            "freq_3",
+            "freq_4",
+            "freq_5",
+            "freq_6",
+        ):
+            raise NotImplementedError(
+                f"Constructing splines for all '{key}' data at once not yet supported. Call "
+                "this method in a loop over the frequencies instead."
+            )
+
+        if ax := kwargs.pop("axis", None):
+            logger.warning("Ignoring 'axis=%s' argument as this is determined automatically.", ax)
+
+        axis = 0
+        if isinstance(key, str):
+            # output is two arrays (tan, sag) in this case
+            axis = 1
+
+        spl: BSpline = make_interp_spline(self._x.m, self[key].m, axis=axis, **kwargs)
+        return spl
 
     @auto_process_figure()
     def plot(
