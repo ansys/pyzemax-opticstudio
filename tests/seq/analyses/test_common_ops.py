@@ -348,6 +348,25 @@ def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
         assert_max_log_level(caplog.records, logging.INFO)
 
 
+@pytest.mark.mtf_vs_field
+@pytest.mark.parametrize(
+    "analysis_name",
+    (
+        "fft_mtf_vs_field",
+        "huygens_mtf_vs_field",
+        "geometric_mtf_vs_field",
+    ),
+)
+def test_mtf_vs_field_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_analyses
+
+    out = getattr(opsys.analyses, f"run_{analysis_name}")(freq_1=20)
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 @pytest.mark.parametrize(
     "analysis_name",
     (
@@ -357,9 +376,12 @@ def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
         "longitudinal_aberration",
         "lateral_color",
         "fft_mtf",
+        "fft_mtf_vs_field",
         "huygens_mtf",
+        "huygens_mtf_vs_field",
         "huygens_tfm",
         "geometric_mtf",
+        "geometric_mtf_vs_field",
         "geometric_tfm",
         "fft_psf",
         "huygens_psf",
@@ -416,9 +438,18 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "lateral_color",
         "fft_mtf",
         ("fft_mtf", {"logy": True}),
+        "fft_mtf_vs_field",
+        ("fft_mtf_vs_field", {"logy": True}),
         "huygens_mtf",
+        ("huygens_mtf", {"logy": True}),
+        "huygens_mtf_vs_field",
+        ("huygens_mtf_vs_field", {"logy": True}),
         "huygens_tfm",
+        ("huygens_tfm", {"logy": True}),
         "geometric_mtf",
+        ("geometric_mtf", {"logy": True}),
+        "geometric_mtf_vs_field",
+        ("geometric_mtf_vs_field", {"logy": True}),
         "geometric_tfm",
         "fft_psf",
         ("fft_psf", {"plot_type": "surface"}),
