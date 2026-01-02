@@ -2,7 +2,7 @@
 
 import importlib
 import logging
-from typing import ClassVar
+from typing import ClassVar, Generic, TypeVar, cast
 import weakref
 
 from ...enums.analyses import AnalysisType
@@ -66,25 +66,26 @@ class Analyses:
     }
 
     @staticmethod
-    def _get_opsys(opsys: SeqSystem | NscSystem | str = None) -> OpticalSystem:
-        from ... import _SESSION
+    def _get_opsys(opsys: SeqSystem | NscSystem | str | None = None) -> OpticalSystem:
+        from ...launcher import get_zos
 
+        zos = get_zos()
         if opsys:  # Use a specified optical system
             if isinstance(opsys, str):
                 opsys_name = opsys
-                opsys = _SESSION.zos.get_system(opsys_name)
+                opsys = zos.get_system(opsys_name)
                 if opsys is None:
                     raise ValueError(f"No optical system of name '{opsys_name}' exists!")
 
             if not isinstance(opsys, OpticalSystem):
                 raise TypeError("Expected opsys argument to be of type OpticalSystem.")
         else:  # Default to the primary system
-            opsys = _SESSION.zos.primary_system
+            opsys = zos.primary_system
 
         return opsys
 
     @classmethod
-    def count_open(cls, opsys: SeqSystem | NscSystem | str = None) -> int:
+    def count_open(cls, opsys: SeqSystem | NscSystem | str | None = None) -> int:
         """Get the number of currently open analyses.
 
         Parameters
@@ -104,7 +105,7 @@ class Analyses:
         return len(cls._get_opsys(opsys).get_open_analyses())
 
     @classmethod
-    def close_all(cls, opsys: SeqSystem | NscSystem | str = None) -> int:
+    def close_all(cls, opsys: SeqSystem | NscSystem | str | None = None) -> int:
         """Close all currently open analyses.
 
         Parameters
@@ -121,17 +122,17 @@ class Analyses:
         num_closed : int
             The number of analyses which were successfully closed.
         """
-        opsys = cls._get_opsys(opsys)
-        analyses = opsys.get_open_analyses()
+        opsys_ = cls._get_opsys(opsys)
+        analyses = opsys_.get_open_analyses()
         num_analyses = len(analyses)
         for an in analyses:
             an.close()
 
-        logger.info("Closed %d open analyses on system '%s'.", num_analyses, opsys.name)
+        logger.info("Closed %d open analyses on system '%s'.", num_analyses, opsys_.name)
         return num_analyses
 
     @classmethod
-    def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None):
+    def open(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str | None = None):
         """Open a new analysis of the specified type.
 
         Use :meth:`.Analysis.close` to close the returned analysis object once you
@@ -195,9 +196,7 @@ class Analyses:
         return Analysis(analysis_type, opsys=opsys)
 
     @classmethod
-    def run(
-        cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str = None, **kwargs
-    ):
+    def run(cls, analysis_type: AnalysisType | str, opsys: SeqSystem | NscSystem | str | None = None, **kwargs):
         """Execute a new analysis of the specified type, with settings given via keyword arguments.
 
         .. note::
@@ -244,18 +243,21 @@ class Analyses:
             return an.run(**kwargs)
 
 
-class SystemAnalyses:
+T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
+
+
+class SystemAnalyses(Generic[T_SystemType]):
     """An interface through which to open and run analyses on a specific optical system."""
 
-    def __init__(self, opsys: SeqSystem | NscSystem):
+    def __init__(self, opsys: T_SystemType):
         """Construct an interface instance for a specific optical system."""
         self.__opsys = weakref.ref(opsys)
 
     @property
     @raise_if_owner_destroyed("optical system", "analyses interface")
-    def opsys(self):
+    def opsys(self) -> T_SystemType:
         """The :class:`.OpticalSystem` associated with this analyses interface."""
-        return self.__opsys()
+        return cast(T_SystemType, self.__opsys())
 
     @property
     def count_open(self) -> int:

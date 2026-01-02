@@ -11,7 +11,7 @@ from ..versioning import AZOSVersion
 logger = logging.getLogger(__name__)
 
 
-def requires_package(pkg_name: str, opt_group: str = None):
+def requires_package(pkg_name: str, opt_group: str | None = None):
     """Check if `pkg_name` is installed in the current environment.
 
     Parameters
@@ -52,7 +52,7 @@ def requires_package(pkg_name: str, opt_group: str = None):
     return decorator
 
 
-def requires_zos_version(version: str, feature_name: str = None):
+def requires_zos_version(version: str, feature_name: str | None = None):
     """Check if AZOS application instance version is satisfied.
 
     Parameters
@@ -94,7 +94,7 @@ def requires_zos_version(version: str, feature_name: str = None):
     return decorator
 
 
-def requires_zos_license(license: LicenseType, feature_name: str = None):
+def requires_zos_license(license: LicenseType, feature_name: str | None = None):
     """Check if AZOS license level is sufficient.
 
     Parameters
@@ -135,7 +135,7 @@ def requires_zos_license(license: LicenseType, feature_name: str = None):
     return decorator
 
 
-def deprecated_from_zos_version(version: str, feature_name: str = None):
+def deprecated_from_zos_version(version: str, feature_name: str | None = None):
     """Check if AZOS application instance version is greater than or equal to deprecated version.
 
     Parameters
@@ -174,9 +174,7 @@ def deprecated_from_zos_version(version: str, feature_name: str = None):
     return decorator
 
 
-def unavailable_in_zos_version(
-    *args: str, feature_name: str = None, reason: str | dict[str, str] = None
-):
+def unavailable_in_zos_version(*args: str, feature_name: str | None = None, reason: str | dict[str, str] | None = None):
     """Check if AZOS application instance version is in the sequence of version arguments.
 
     This can be used to decorate methods of features which cannot be used for specific AZOS
@@ -220,14 +218,11 @@ def unavailable_in_zos_version(
             if reason:
                 msg += (
                     "This limitation is due to "
-                    + (reason.get(actual_ver, "") if isinstance(reason, dict) else reason)
+                    + (reason.get(actual_ver.base_version, "<unknown>") if isinstance(reason, dict) else reason)
                     + " in this version."
                 )
             else:
-                msg += (
-                    "Please see the OpticStudio release notes for a possible "
-                    "explanation for this limitation."
-                )
+                msg += "Please see the OpticStudio release notes for a possible " "explanation for this limitation."
 
             installed_versions = tuple(where_zos_versions().keys())
             if suggest := next((v for v in installed_versions if v not in unavail_versions), None):

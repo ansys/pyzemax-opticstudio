@@ -90,7 +90,7 @@ def auto_plot_output_2D_data(
     ax,
     plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
     log: bool = False,
-    cmap: str = None,
+    cmap: str | None = None,
     **surface_kwargs,
 ):
     """Automatically plot 2D data from the `z` attribute of the object `out`."""
@@ -135,9 +135,7 @@ def auto_plot_output_2D_data(
 
             surface_kwargs["cmap"] = cmap
             if surface_kwargs.get("shade", False) or (
-                "color" in surface_kwargs
-                or "facecolors" in surface_kwargs
-                or "edgecolor" in surface_kwargs
+                "color" in surface_kwargs or "facecolors" in surface_kwargs or "edgecolor" in surface_kwargs
             ):
                 surface_kwargs.pop("cmap")
 

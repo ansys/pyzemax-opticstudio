@@ -4,7 +4,7 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import Literal
+from typing import Literal, TypeVar, cast, overload
 import warnings
 
 import numpy as np
@@ -81,8 +81,8 @@ class SurfaceData(ComponentData, abc.ABC):
         tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the surface data."""
-        curv = to_quantity(curv, 1 / get_lens_units())
-        radius = lens_quantity(radius)
+        curv = cast(RealQuantityTy, to_quantity(curv, 1 / get_lens_units()))
+        radius = cast(RealQuantityTy, lens_quantity(radius))
 
         if curv.m != 0 and not math.isinf(radius.m):
             raise ValueError("Cannot specify both curv and radius arguments!")
@@ -115,7 +115,10 @@ class SurfaceData(ComponentData, abc.ABC):
         return f"[{self.surf_type.name}]: r = {rs}, z = {ts}, material = {ms}"
 
 
-class Surface(Component, abc.ABC):
+T_SurfData = TypeVar("T_SurfData", bound=SurfaceData, covariant=True, default=SurfaceData)
+
+
+class Surface(Component[T_SurfData], abc.ABC):
     """Abstract base type for a sequential mode surface."""
 
     data_class_type = SurfaceData
@@ -363,15 +366,13 @@ class Surface(Component, abc.ABC):
         from .tools import get_surface_class
 
         if isinstance(new_type, str):
-            new_type = getattr(SurfaceType, new_type)
+            new_type = SurfaceType[new_type]
 
         if self.surf_type == new_type:
             warnings.warn(f"Surface {self.name} is already of type {new_type.name}")
         else:
-            self.TheLDERow.ChangeType(
-                self.TheLDERow.GetSurfaceTypeSettings(type(self.TheLDERow.Type)(new_type.value))
-            )
-            self.__class__ = get_surface_class(new_type)
+            self.TheLDERow.ChangeType(self.TheLDERow.GetSurfaceTypeSettings(type(self.TheLDERow.Type)(new_type.value)))
+            self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
             self._init_params()
 
         return self
@@ -423,7 +424,7 @@ class Surface(Component, abc.ABC):
         ny: int = 257,
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
-        cmap: str = None,
+        cmap: str | None = None,
         show: bool = True,
         **surface_kwargs,
     ):
@@ -523,7 +524,7 @@ class Surface(Component, abc.ABC):
         opsys = self.opsys
 
         def _compute_sag(x_, y_):
-            _, z, _ = opsys.LDE.GetSag(self.number, x_, y_)
+            _, z, _ = opsys.LDE.GetSag(self.number, x_, y_)  # pyright: ignore[reportOptionalMemberAccess]
             return z
 
         compute_sag = np.vectorize(_compute_sag)
@@ -533,12 +534,15 @@ class Surface(Component, abc.ABC):
 
         return lens_quantity(compute_sag(x, y), opsys=opsys)
 
+    @overload
     def sag_map(
-        self, nx: int, ny: int, return_xy_grid: bool = False
-    ) -> (
-        DoubleArrayQuantityTy
-        | tuple[DoubleArrayQuantityTy, DoubleArrayQuantityTy, DoubleArrayQuantityTy]
-    ):
+        self, nx: int, ny: int, return_xy_grid: Literal[True]
+    ) -> tuple[DoubleArrayQuantityTy, DoubleArrayQuantityTy, DoubleArrayQuantityTy]: ...
+
+    @overload
+    def sag_map(self, nx: int, ny: int, return_xy_grid: Literal[False]) -> DoubleArrayQuantityTy: ...
+
+    def sag_map(self, nx: int, ny: int, return_xy_grid: bool = False):
         """Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.
 
         Parameters
@@ -558,7 +562,7 @@ class Surface(Component, abc.ABC):
             raise ValueError("nx, ny arguments must be positive integers")
         sd = float(self.clear_sdia)
         X, Y = np.mgrid[-sd : sd : nx * 1j, -sd : sd : ny * 1j]
-        Z = self.sag(X, Y)
+        Z = cast(DoubleArrayQuantityTy, self.sag(X, Y))
 
         mask = self.sag_mask(nx, ny)
         if mask is not None:
@@ -601,31 +605,3 @@ class Surface(Component, abc.ABC):
                 raise RuntimeError(f"Surface number {self.number} cannot be the stop surface!")
 
             self.TheLDERow.IsStop = True
-
-    def getdata(self) -> SurfaceData:
-        """Get a frozen copy of the data associated with the surface.
-
-        Returns
-        -------
-        data : :class:`.SurfaceData`
-            The derived surface data object specific to this surface type.
-        """
-        return super().getdata()
-
-    def setdata(self, data: SurfaceData = None, **kwargs) -> "Surface":
-        """Assign values to multiple properties in one call.
-
-        Parameters
-        ----------
-        data : :class:`.SurfaceData`
-            The derived surface data object specific to this surface type.
-
-        kwargs : Keyword Arguments
-            Arguments corresponding to parameters of the surface.
-
-        Returns
-        -------
-        surface : :class:`.Surface`
-            This surface object (`self`).
-        """
-        return super().setdata(data, **kwargs)

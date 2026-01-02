@@ -6,7 +6,7 @@ import weakref
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.help_files import get_help_topic_link
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
-from ..utilities.units import to_quantity
+from ..utilities.units import to_quantity_asrealscalar
 
 logger = logging.getLogger(__name__)
 
@@ -42,34 +42,30 @@ class SystemEnvironment:
     @property
     def temperature(self) -> RealQuantityTy:
         """The system temperature as a quantity in degrees Celsius (auto-converted)."""
-        return to_quantity(float(self.TheEnvironment.Temperature), "degC")
+        return to_quantity_asrealscalar(float(self.TheEnvironment.Temperature), "degC")
 
     @temperature.setter
     def temperature(self, value: ConvertableToRealScalarQuantityTy):
-        value = to_quantity(value, "degC")
+        value = to_quantity_asrealscalar(value, "degC")
         prev_temp = self.temperature
         self.TheEnvironment.Temperature = float(value.m)
         logger.info(f"Set system temperature to {value:~P}")
         if value != prev_temp:
-            logger.warning(
-                "System wavelengths may need to be manually adjusted due to temperature change."
-            )
+            logger.warning("System wavelengths may need to be manually adjusted due to temperature change.")
 
     @property
     def pressure(self) -> RealQuantityTy:
         """The system pressure as a quantity in standard-atmospheres (auto-converted)."""
-        return to_quantity(float(self.TheEnvironment.Pressure), "atm")
+        return to_quantity_asrealscalar(float(self.TheEnvironment.Pressure), "atm")
 
     @pressure.setter
     def pressure(self, value: ConvertableToRealScalarQuantityTy):
-        value = to_quantity(value, "atm")
+        value = to_quantity_asrealscalar(value, "atm")
         prev_pressure = self.pressure
         self.TheEnvironment.Pressure = float(value.m)
         logger.info(f"Set system pressure to {value:~P}")
         if value != prev_pressure:
-            logger.warning(
-                "System wavelengths may need to be manually adjusted due to pressure change."
-            )
+            logger.warning("System wavelengths may need to be manually adjusted due to pressure change.")
 
     @property
     @raise_if_owner_destroyed("system", "environment data")

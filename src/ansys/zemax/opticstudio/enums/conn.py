@@ -45,7 +45,7 @@ class LicenseType(Enum):
             cls.OpticStudioHPCEdition,
         )
 
-    def is_sufficient_for(self, license: "LicenseType"):
+    def is_sufficient_for(self, license: "LicenseType") -> bool:
         """Check whether this license type is supported by `license`.
 
         Parameters

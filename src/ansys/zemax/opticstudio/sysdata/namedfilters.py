@@ -115,7 +115,7 @@ class SystemNamedFilters(PrintableBase):
         """Clear all named filter definitions."""
         self.TheNamedFilters.NamedFilters = ""
 
-    def get(self, key: str, default=None) -> str:
+    def get(self, key: str, default=None) -> str | None:
         """Get a named filter definition by name, or a default value if not found."""
         try:
             return self[key]

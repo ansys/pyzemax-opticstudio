@@ -1,5 +1,6 @@
 """Longitudinal aberration output classes."""
 
+from dataclasses import dataclass
 from typing import ClassVar
 
 import numpy as np
@@ -8,13 +9,12 @@ from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, StructArrayQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class LongitudinalAberrationExecMetadata(BaseExecMetadata):
     """Metadata for Longitudinal Aberration analysis executions."""
 

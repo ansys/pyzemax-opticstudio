@@ -70,7 +70,7 @@ class WavelengthData(EditorRowData):
         return self.format_value("wavelength", spec=".3f")
 
 
-class Wavelength(EditorRowBase):
+class Wavelength(EditorRowBase[WavelengthData]):
     """A wrapped system explorer wavelength instance."""
 
     data_class_type = WavelengthData
@@ -200,15 +200,13 @@ class SystemWavelengths(PrintableBase):
 
     def __str__(self) -> str:
         """Make a string representation of all the wavelength data."""
-        return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(
-            str(wav) for wav in self
-        )
+        return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(str(wav) for wav in self)
 
     def _ipython_key_completions_(self):
         return tuple(w.name for w in self) + ("primary",)
 
     @classproperty
-    def reserved_aliases(cls) -> tuple[str]:
+    def reserved_aliases(cls) -> tuple[str, ...]:
         """Reserved names for wavelengths, these cannot be used as custom aliases."""
         return cls.__reserved_wave_names
 
@@ -280,9 +278,7 @@ class SystemWavelengths(PrintableBase):
 
         self._waves.append(wave)
         if not _SESSION.attempting_connection and logger.isEnabledFor(_TRACE_LOG_LEVEL):
-            logger.trace(
-                "Appended wave (%s) to internal list (size: %d)", wave.description, len(self)
-            )
+            logger.trace("Appended wave (%s) to internal list (size: %d)", wave.description, len(self))
         if key:
             wave.name = key
 
@@ -304,9 +300,7 @@ class SystemWavelengths(PrintableBase):
 
         return data
 
-    def append(
-        self, wavelength: ConvertableToRealScalarQuantityTy, weight: float = 1.0, key: str = None
-    ) -> Wavelength:
+    def append(self, wavelength: ConvertableToRealScalarQuantityTy, weight: float = 1.0, key: str = None) -> Wavelength:
         """Append a new wavelength to the system data.
 
         Parameters
@@ -341,9 +335,7 @@ class SystemWavelengths(PrintableBase):
 
         logger.trace("Added Wavelength object to system '%s'", opsys.name)
         wave = self._append_wave(Wavelength(Wave, self), key=key)
-        logger.info(
-            "Added a new wavelength to system '%s'; wave info: %s", opsys.name, wave.description
-        )
+        logger.info("Added a new wavelength to system '%s'; wave info: %s", opsys.name, wave.description)
 
         return wave
 
@@ -404,9 +396,7 @@ class SystemWavelengths(PrintableBase):
             The wavelength object, or ``None`` if `predicate` was false for all wavelengths.
         """
         if not callable(predicate):
-            raise TypeError(
-                "The predicate must be a unary function taking Wavelength and returning bool"
-            )
+            raise TypeError("The predicate must be a unary function taking Wavelength and returning bool")
 
         return next(filter(predicate, self), None)
 
@@ -515,9 +505,7 @@ class SystemWavelengths(PrintableBase):
 
         opsys = get_owning_opsys(self)
         if not self.TheWavelengths.RemoveWavelength(wavelength):
-            raise RuntimeError(
-                f"Failed to remove wavelength number {wavelength} from system '{opsys.name}'"
-            )
+            raise RuntimeError(f"Failed to remove wavelength number {wavelength} from system '{opsys.name}'")
 
         logger.info(
             "Removed wavelength number %d (%s) from system '%s'",

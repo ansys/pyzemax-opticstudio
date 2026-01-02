@@ -1,5 +1,6 @@
 """Wavefront output classes."""
 
+from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 import numpy as np
@@ -10,14 +11,13 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import DoubleArrayTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class WavefrontMapExecMetadata(BaseExecMetadata):
     """Wavefront map analysis execution metadata."""
 
@@ -28,7 +28,7 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
     ref_wave: dict[str, WavelengthData]
     used_exit_pupil: bool
     removed_tilt: bool
-    subaper_xyr: np.ndarray[float]
+    subaper_xyr: DoubleArrayTy
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -45,7 +45,7 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
         "subaper_xyr": lambda v: f"(Sx, Sy) = ({v[0]:.3f}, {v[1]:.3f}), Sr = {v[2]:.3f}",
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "used_exit_pupil",
         "removed_tilt",
@@ -279,7 +279,7 @@ class WavefrontMapOutput(AnalysisOutput):
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
     ):
         """Plot the wavefront map output results on a single figure.
 

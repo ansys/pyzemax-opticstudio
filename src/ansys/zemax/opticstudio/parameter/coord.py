@@ -15,7 +15,7 @@ class DecenterParameter(LensQuantityParameter):
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
-        self.__axis = axis
+        self.__axis: Literal["x", "y"] = axis
         self._name_suffix = f"-{self.axis}"
 
     @property
@@ -29,11 +29,11 @@ class PositionParameter(LensQuantityParameter):
 
     _name = ""
 
-    def __init__(self, axis: Literal["x", "y", "z"], number: int = None, *args, **kwargs):
+    def __init__(self, axis: Literal["x", "y", "z"], number: int | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
-        self.__axis = axis
-        self.__number = number
+        self.__axis: Literal["x", "y", "z"] = axis
+        self.__number: int | None = number
         self._name_suffix = f"{self.axis}"
         if self.number is not None:
             self._name_suffix += f"{self.number}"
@@ -58,7 +58,7 @@ class TiltParameter(QuantityParameter):
     def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(Unit("degrees"), *args, **kwargs)
-        self.__axis = axis
+        self.__axis: Literal["x", "y", "z"] = axis
         self._name_suffix = f"-{self.axis}"
 
     @property
@@ -75,7 +75,7 @@ class TransverseAngleParameter(QuantityParameter):
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(Unit("degrees"), *args, **kwargs)
-        self.__axis = axis
+        self.__axis: Literal["x", "y"] = axis
         self._name_suffix = f" {self.axis}"
 
     @property

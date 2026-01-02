@@ -1,8 +1,10 @@
 """Base analysis object and associated logic."""
 
 import logging
+from typing import cast
 
 from ..enums.analyses import AnalysisType
+from ..env import logtrace
 from ..results.outputs.analyses import _make_generic_output
 from ..results.outputs.base import BaseExecMetadata
 from ..task import ConfigSettingsView, Task
@@ -72,7 +74,8 @@ class Analysis(Task):
 
         an_type = AnalysisType(int(TheAnalysis.AnalysisType))
         an_cls = _get_analysis_cls_from_type(an_type)
-        logger.trace(
+        logtrace(
+            logger,
             "Mapped existing analysis of type %s to class %s",
             an_type.name,
             an_cls.__name__,
@@ -80,7 +83,7 @@ class Analysis(Task):
         if an_cls is Analysis:
             an = Analysis(an_type, opsys=opsys, existing_analysis_handle=TheAnalysis)
         else:
-            an = an_cls(opsys=opsys, existing_analysis_handle=TheAnalysis)
+            an = an_cls(opsys=opsys, existing_analysis_handle=TheAnalysis)  # pyright: ignore[reportCallIssue]
         an._cache_settings()  # assume last execution settings are from loaded state
         return an
 
@@ -97,7 +100,7 @@ class Analysis(Task):
     @property
     def settings_view(self) -> ConfigSettingsView:
         """A readable and writable view of the settings for this task."""
-        return super().settings_view
+        return cast(ConfigSettingsView, super().settings_view)
 
     @property
     @net.raise_if_disconnected
@@ -127,8 +130,9 @@ class Analysis(Task):
             logger.debug("Closed analysis '%s' on system '%s'.", self.name, self.opsys.name)
 
     def _base_run(self, show_progress: bool = False, **kwargs):
-        from .. import _SESSION
+        from ..launcher import get_zos
 
+        zos = get_zos()
         opsys_name = self.opsys.name
         with self.temp_settings(lock=True, **kwargs):
             if logger.isEnabledFor(logging.DEBUG):
@@ -150,7 +154,7 @@ class Analysis(Task):
                 )
 
             dur, status = timed_op(lambda: self.TheAnalysis.ApplyAndWaitForCompletion())
-            if status and status.ErrorCode != _SESSION.ZOSAPI.Analysis.ErrorType.Success:
+            if status and status.ErrorCode != zos.ZOSAPI.Analysis.ErrorType.Success:
                 raise RuntimeError(
                     f"Execution of {self.name} analysis, on system '{opsys_name}', "
                     f"failed with message: {status.Text}"
@@ -179,8 +183,8 @@ class Analysis(Task):
                 )
 
         meta = BaseExecMetadata(
-            zos_version=_SESSION.zos.version,
-            zos_license=_SESSION.zos.license_type.name,
+            zos_version=zos.version,
+            zos_license=zos.license_type.name,
             lens_file=self.opsys.filepath,
             system_title=self.opsys.title,
             system_author=self.opsys.author,
@@ -190,7 +194,7 @@ class Analysis(Task):
         return TheResults, meta
 
     @Task._wraps_run
-    def run(self, name: str = None, *, show_progress: bool = False, **kwargs):
+    def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs):
         """Execute the analysis using settings specified via keyword arguments.
 
         Any settings specified here will be reset to their values prior to this method call

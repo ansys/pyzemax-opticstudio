@@ -1,5 +1,6 @@
 """Spot diagram output classes."""
 
+from dataclasses import dataclass
 import math
 from typing import Literal
 
@@ -9,13 +10,12 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.misc import PrintableBase, is_iterable
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class StandardSpotExecMetadata(BaseExecMetadata):
     """Standard spot analysis execution metadata."""
 
@@ -131,9 +131,7 @@ class StandardSpotOutput(AnalysisOutput):
         self.__spot_info: dict[tuple[str, str], SpotResultInfo] = {}
         for nf, (field, fdata) in enumerate(self.metadata.fields.items()):
             for nw, (wave, wdata) in enumerate(self.metadata.waves.items()):
-                self.__spot_info[(field, wave)] = SpotResultInfo(
-                    self, nf + 1, field, fdata, nw + 1, wave, wdata
-                )
+                self.__spot_info[(field, wave)] = SpotResultInfo(self, nf + 1, field, fdata, nw + 1, wave, wdata)
 
     @property
     def metadata(self) -> StandardSpotExecMetadata:

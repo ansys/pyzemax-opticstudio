@@ -31,11 +31,13 @@ DoubleOrStructArrayTy = DoubleArrayTy | StructArrayTy
 
 ### Physical quantity type aliases ###
 
-QuantityTy = PlainQuantity[float] | PlainQuantity[int] | PlainQuantity[complex]
+QuantityTy = PlainQuantity[float] | PlainQuantity[int] | PlainQuantity[np.complex128]
 RealQuantityTy = PlainQuantity[float] | PlainQuantity[int]
 RealValueOrQuantityTy = float | int | RealQuantityTy
 
 ConvertableToRealScalarQuantityTy = RealValueOrQuantityTy | str
+
+ParameterValueTy = RealValueOrQuantityTy | str
 
 ### Array-like physical quantity type aliases ###
 

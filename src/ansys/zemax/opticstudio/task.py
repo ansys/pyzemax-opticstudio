@@ -6,14 +6,16 @@ import logging
 from pathlib import Path
 import shutil
 import tempfile
-from typing import Any, ClassVar, Iterable, Literal
+from typing import Any, ClassVar, Iterable, Literal, Self
 import warnings
 import weakref
 
 from ._setting_info import _SettingInfo
 from .component import Component
-from .env import temp_log_level
+from .env import logtrace, temp_log_level
 from .opsys import OpticalSystem
+from .opsys.nsc import NscSystem
+from .opsys.seq import SeqSystem
 from .results import Output
 from .results.solution import OutputSolution
 from .sysdata.field import Field
@@ -41,7 +43,7 @@ class SettingsView(PrintableBase):
         self.__default_settings_path: Path | Literal[False] | None = None
 
         unreadable = tuple(task._setting_metadata[name].name for name in task._unreadable_settings)
-        self.__no_interface_settings_cache: dict[str] = {}
+        self.__no_interface_settings_cache: dict[str, Any] = {}
         if self.__has_interface:
             self.__COMNames = net.getsettingnames(task._TheSettingsInterface, unreadable=unreadable)
         else:
@@ -175,17 +177,21 @@ class SettingsView(PrintableBase):
         match com_name:
             case "Surface":
                 if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Surface")):
-                    surf_num = int(value.GetSurfaceNumber())
+                    surf_num = int(value.GetSurfaceNumber())  # pyright: ignore[reportAttributeAccessIssue]
                 else:
                     surf_num = int(value)
                 return task.opsys[surf_num] if surf_num > 0 else task.opsys.image_surface
             case "Field":
                 if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Field")):
-                    return task.opsys.get_field(value.GetFieldNumber()) or "all"
+                    return (
+                        task.opsys.get_field(value.GetFieldNumber()) or "all"
+                    )  # pyright: ignore[reportAttributeAccessIssue]
                 return task.opsys.get_field(int(value)) if int(value) > 0 else "all"
             case "Wavelength":
                 if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")):
-                    return task.opsys.get_wavelength(value.GetWavelengthNumber()) or "all"
+                    return (
+                        task.opsys.get_wavelength(value.GetWavelengthNumber()) or "all"
+                    )  # pyright: ignore[reportAttributeAccessIssue]
                 return task.opsys.get_wavelength(int(value)) if int(value) > 0 else "all"
             case "SampleSize" | "Sampling":
                 return str(value).replace("S_", "")
@@ -221,16 +227,17 @@ class SettingsView(PrintableBase):
             try:
                 display_value = quoted(value) if isinstance(value, (str, Path)) else value
                 try:
-                    logger.trace("Value of setting '%s' before validation: %s", name, display_value)
+                    logtrace(logger, "Value of setting '%s' before validation: %s", name, display_value)
                 except:
-                    logger.trace(
+                    logtrace(
+                        logger,
                         "Value of setting '%s' before validation could not be logged, this may be "
                         "due to a change in an underlying type which invalidated reference(s).",
                         name,
                     )
                 value = info.validator(value, opsys, self)
                 display_value = quoted(value) if isinstance(value, (str, Path)) else value
-                logger.trace("Value of setting '%s' after validation: %s", name, display_value)
+                logtrace(logger, "Value of setting '%s' after validation: %s", name, display_value)
             except:
                 logger.exception("Validation of setting '%s' failed:", name)
                 raise
@@ -304,7 +311,8 @@ class SettingsView(PrintableBase):
             case _:
                 try:
                     if type(value) == value_type:
-                        logger.trace(
+                        logtrace(
+                            logger,
                             "Setting '%s' (type: %s) with value %s (type: %s)",
                             com_name,
                             value_type,
@@ -322,7 +330,8 @@ class SettingsView(PrintableBase):
                                     value = f"S_{value}"
 
                             value = getattr(value_type, value.strip())
-                            logger.trace(
+                            logtrace(
+                                logger,
                                 "Setting '%s' (type: %s) with value '%s'",
                                 com_name,
                                 value_type,
@@ -331,7 +340,8 @@ class SettingsView(PrintableBase):
                             setattr(Settings, com_name, value)
                         else:
                             value = getattr(value, "value", value)
-                            logger.trace(
+                            logtrace(
+                                logger,
                                 "Setting '%s' (type: %s) with value %s",
                                 com_name,
                                 value_type,
@@ -357,24 +367,19 @@ class SettingsView(PrintableBase):
 
     def __set_surface(self, TheName, TheSettings, opsys, value):
         SurfaceSettings = TheSettings.Surface
-        is_special_type = isinstance(
-            SurfaceSettings, get_zosapi_symbol("Analysis.Settings.IAS_Surface")
-        )
+        is_special_type = isinstance(SurfaceSettings, get_zosapi_symbol("Analysis.Settings.IAS_Surface"))
         if isinstance(value, str):
             value = opsys[value]
         if isinstance(value, Component):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(
-                    f"Surface {value} is associated with a different optical "
-                    "system to the analysis!"
-                )
-            logger.trace("Setting '%s' with value: %s", TheName, value.description)
+                raise ValueError(f"Surface {value} is associated with a different optical " "system to the analysis!")
+            logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 SurfaceSettings.SetSurfaceNumber(value.number)
             else:
                 SurfaceSettings = value.number
         else:
-            logger.trace("Setting '%s' with integer value: %s", TheName, int(value))
+            logtrace(logger, "Setting '%s' with integer value: %s", TheName, int(value))
             if is_special_type:
                 SurfaceSettings.SetSurfaceNumber(int(value))
             else:
@@ -383,9 +388,7 @@ class SettingsView(PrintableBase):
     def __set_detector(self, TheName, TheSettings, opsys, value):
         # TODO (sjr) Complete once Detector class implemented
         DetectorSettings = TheSettings.Detector
-        is_special_type = isinstance(
-            DetectorSettings, get_zosapi_symbol("Analysis.Settings.IAS_Detector")
-        )
+        is_special_type = isinstance(DetectorSettings, get_zosapi_symbol("Analysis.Settings.IAS_Detector"))
         if hasattr(value, "GetDetectorNumber"):  # this is a temporary workaround
             if is_special_type:
                 DetectorSettings.SetDetectorNumber(value.GetDetectorNumber())
@@ -399,9 +402,7 @@ class SettingsView(PrintableBase):
 
     def __set_field(self, TheName, TheSettings, opsys, value):
         FieldSettings = TheSettings.Field
-        is_special_type = isinstance(
-            FieldSettings, get_zosapi_symbol("Analysis.Settings.IAS_Field")
-        )
+        is_special_type = isinstance(FieldSettings, get_zosapi_symbol("Analysis.Settings.IAS_Field"))
         if isinstance(value, str):
             if value.casefold() == "all":
                 if is_special_type:
@@ -413,17 +414,14 @@ class SettingsView(PrintableBase):
                 value = opsys.system_data.fields[value]
         if isinstance(value, Field):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(
-                    f"Field {value} is associated with a different optical "
-                    "system to the analysis!"
-                )
-            logger.trace("Setting '%s' with value: %s", TheName, value.description)
+                raise ValueError(f"Field {value} is associated with a different optical " "system to the analysis!")
+            logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 FieldSettings.SetFieldNumber(value.number)
             else:
                 FieldSettings = value.number
         else:
-            logger.trace("Setting '%s' with integer value: %s", TheName, int(value))
+            logtrace(logger, "Setting '%s' with integer value: %s", TheName, int(value))
             if is_special_type:
                 FieldSettings.SetFieldNumber(int(value))
             else:
@@ -431,9 +429,7 @@ class SettingsView(PrintableBase):
 
     def __set_wavelength(self, TheName, TheSettings, opsys, value):
         WaveSettings = TheSettings.Wavelength
-        is_special_type = isinstance(
-            WaveSettings, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")
-        )
+        is_special_type = isinstance(WaveSettings, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength"))
         if isinstance(value, str):
             if value.casefold() == "all":
                 if is_special_type:
@@ -446,16 +442,15 @@ class SettingsView(PrintableBase):
         if isinstance(value, Wavelength):
             if get_owning_opsys(value) is not opsys:
                 raise ValueError(
-                    f"Wavelength {value} is associated with a different optical "
-                    "system to the analysis!"
+                    f"Wavelength {value} is associated with a different optical " "system to the analysis!"
                 )
-            logger.trace("Setting '%s' with value: %s", TheName, value.description)
+            logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 WaveSettings.SetWavelengthNumber(value.number)
             else:
                 WaveSettings = value.number
         else:
-            logger.trace("Setting '%s' with integer value: %s", TheName, int(value))
+            logtrace(logger, "Setting '%s' with integer value: %s", TheName, int(value))
             if is_special_type:
                 WaveSettings.SetWavelengthNumber(int(value))
             else:
@@ -478,18 +473,16 @@ class SettingsView(PrintableBase):
         return self.__locked.copy()
 
     @property
-    def names(self) -> tuple[str]:
+    def names(self) -> tuple[str, ...]:
         """The names of the settings (which can be used to set the setting values)."""
-        supported = tuple(
-            name for name, info in self.owner._setting_metadata.items() if info.is_supported
-        )
+        supported = tuple(name for name, info in self.owner._setting_metadata.items() if info.is_supported)
         return supported or self.__COMNames
 
     @property
     @net.raise_if_owner_destroyed("analysis or tool", "settings view")
-    def owner(self):
+    def owner(self) -> "Task":
         """The :class:`.Analysis` or :class:`.Tool` which owns with these settings."""
-        return self.__task()
+        return self.__task()  # pyright: ignore[reportReturnType]
 
     def asdict(self):
         """Make a dict of setting names mapping to their current values.
@@ -555,8 +548,7 @@ class SettingsView(PrintableBase):
             data = _json_load(fp)
             if not isinstance(data, dict):
                 raise RuntimeError(
-                    f"Expected loaded data from '{json_file}' to be a dict "
-                    "mapping setting names to their values."
+                    f"Expected loaded data from '{json_file}' to be a dict " "mapping setting names to their values."
                 )
             for name, value in data.items():
                 setattr(self, name, value)
@@ -614,7 +606,7 @@ class SettingsView(PrintableBase):
         kwargs : Keyword Arguments
             The names and values of the settings to set.
         """
-        if not self.__has_interface and kwargs:
+        if not self.__has_interface and kwargs and self.__tmp_cfg_path is not None:
             logger.debug(
                 "The task '%s' has no specific settings interface in the underlying ZOS-API, so "
                 "a copy of the temporary CFG file '%s' is being created to reload initial settings.",
@@ -636,7 +628,7 @@ class SettingsView(PrintableBase):
                 if lock_diff := self.locked - prev_locked:
                     self.unlock(*lock_diff)
 
-            if not self.__has_interface and kwargs:
+            if not self.__has_interface and kwargs and self.__tmp_cfg_path is not None:
                 tcp = self.__tmp_cfg_path
                 shutil.move(tcp.with_name(f"{tcp.name}_backup"), tcp)
                 self.__reload_tmp_cfg()
@@ -739,7 +731,7 @@ class ConfigSettingsView(SettingsView):
     def temp(
         self,
         lock: bool | str | Iterable[str] = False,
-        cfg_file: str | Path = None,
+        cfg_file: str | Path | None = None,
         **kwargs,
     ):
         """Use temporary settings in a context managed scope.
@@ -779,7 +771,7 @@ class ConfigSettingsView(SettingsView):
     def update(
         self,
         lock: bool | str | Iterable[str] = False,
-        cfg_file: str | Path = None,
+        cfg_file: str | Path | None = None,
         **kwargs,
     ):
         """Update the settings values as specified via keyword arguments.
@@ -814,25 +806,26 @@ class Task(abc.ABC):
     """Base logic for :class:`.Analysis` and :class:`.Tool`."""
 
     _setting_metadata: ClassVar[dict[str, _SettingInfo]] = {}
-    _unreadable_settings: ClassVar[tuple[str]] = ()
+    _unreadable_settings: ClassVar[tuple[str, ...]] = ()
 
-    _only_enabled_for: ClassVar[str] = None
+    _only_enabled_for: ClassVar[str | None] = None
 
     def __init__(self, opsys=None) -> None:
         """Construct the task."""
-        from . import _SESSION
+        from .launcher import get_zos
 
+        zos = get_zos()
         if opsys:  # Use a specified optical system
             if isinstance(opsys, str):
                 opsys_name = opsys
-                opsys = _SESSION.zos.get_system(opsys_name)
+                opsys = zos.get_system(opsys_name)
                 if opsys is None:
                     raise ValueError(f"No optical system of name '{opsys_name}' exists!")
 
             if not isinstance(opsys, OpticalSystem):
                 raise TypeError("Expected opsys argument to be of type OpticalSystem.")
         else:  # Default to the primary system
-            opsys = _SESSION.zos.primary_system
+            opsys = zos.primary_system
 
         if self._only_enabled_for == "seq" and not opsys.is_seq:
             raise TypeError("opsys argument must be of type SeqSystem for this task")
@@ -840,24 +833,22 @@ class Task(abc.ABC):
             raise TypeError("opsys argument must be of type NscSystem for this task")
         self.__opsys = weakref.ref(opsys)
 
-        self._TheSettingsInterface = None
-        self.__settings_view: SettingsView | ConfigSettingsView = None
-        self.__last_settings: dict[str, Any] = None
+        self._TheSettingsInterface: Any = None
+        self.__settings_view: SettingsView | ConfigSettingsView = None  # pyright: ignore[reportAttributeAccessIssue]
+        self.__last_settings: dict[str, Any] | None = None
         self.__name: str | None = None
 
-        self.__solution: OutputSolution = None
+        self.__solution: OutputSolution | None = None
 
         self._is_open = False
 
-        _SESSION.zos._open_tasks[opsys.name].append(self)
-        logger.trace("Added task %s to zos._open_tasks['%s'] list.", repr(self), opsys.name)
+        zos._open_tasks[opsys.name].append(self)
+        logtrace(logger, "Added task %s to zos._open_tasks['%s'] list.", repr(self), opsys.name)
 
     def _initialize(self, TheSettingsInterface, has_interface: bool, support_cfg_files=False):
         self._TheSettingsInterface = TheSettingsInterface
         self.__settings_view = (
-            ConfigSettingsView(self, has_interface)
-            if support_cfg_files
-            else SettingsView(self, has_interface)
+            ConfigSettingsView(self, has_interface) if support_cfg_files else SettingsView(self, has_interface)
         )
         self._is_open = True
 
@@ -869,7 +860,7 @@ class Task(abc.ABC):
         except:
             pass
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         """Context-manager entry point, returns this instance."""
         return self
 
@@ -879,9 +870,7 @@ class Task(abc.ABC):
 
     def __repr__(self):
         """Get the string representation of this task."""
-        return (
-            f"<{self.__class__.__name__} object, of opsys='{self.opsys.name}', at {hex(id(self))}>"
-        )
+        return f"<{self.__class__.__name__} object, of opsys='{self.opsys.name}', at {hex(id(self))}>"
 
     @property
     def is_open(self) -> bool:
@@ -907,9 +896,9 @@ class Task(abc.ABC):
 
     @property
     @net.raise_if_owner_destroyed("system", "analysis or tool")
-    def opsys(self):
+    def opsys(self) -> SeqSystem | NscSystem:
         """The :class:`.OpticalSystem` associated with this task."""
-        return self.__opsys()
+        return self.__opsys()  # pyright: ignore[reportReturnType]
 
     @property
     def settings_view(self) -> SettingsView | ConfigSettingsView:
@@ -945,9 +934,7 @@ class Task(abc.ABC):
                 task.solution.append(result)
 
             if logger.isEnabledFor(logging.DEBUG):
-                logger.debug(
-                    "Meta-data of output from %s execution:\n%s", task.name, indent(result)
-                )
+                logger.debug("Meta-data of output from %s execution:\n%s", task.name, indent(result))
 
             return result
 
@@ -957,7 +944,7 @@ class Task(abc.ABC):
         """Cache the current settings of the task."""
         self.__last_settings = self.settings_view.asdict()
 
-    def attach_solution(self, solution: OutputSolution = None, name: str = None) -> OutputSolution:
+    def attach_solution(self, solution: OutputSolution | None = None, name: str | None = None) -> OutputSolution:
         """Tells the task to store any outputs in the specified :class:`.Solution` instance.
 
         If no object is specified then a new :class:`.Solution` instance is created.
@@ -990,20 +977,17 @@ class Task(abc.ABC):
             )
 
         self.__solution = solution
-        logger.debug(
-            "Associated solution '%s' with the analysis '%s'.", self.solution.name, self.name
-        )
-        return self.solution
+        logger.debug("Associated solution '%s' with the analysis '%s'.", self.__solution.name, self.name)
+        return self.__solution
 
     def close(self):
         """Close the underlying resource."""
-        from . import _SESSION
+        from .launcher import get_zos
 
+        zos = get_zos()
         try:
-            _SESSION.zos._open_tasks[self.opsys.name].remove(self)
-            logger.trace(
-                "Removed task %s from zos._open_tasks['%s'] list.", repr(self), self.opsys.name
-            )
+            zos._open_tasks[self.opsys.name].remove(self)
+            logtrace(logger, "Removed task %s from zos._open_tasks['%s'] list.", repr(self), self.opsys.name)
         except (ValueError, KeyError):
             pass
 
@@ -1027,6 +1011,19 @@ class Task(abc.ABC):
         """
         self.__solution = None
 
+    def get_last_settings(self) -> dict[str, Any]:
+        """Retrieve the settings for the most recent execution (if any) of this task.
+
+        Returns
+        -------
+        settings : dict[str, Any]
+            A dict mapping setting names to their values for the most recent execution.
+        """
+        if self.__last_settings is None:
+            raise RuntimeError(f"The task '{self.name}' has not been executed yet.")
+
+        return self.__last_settings.copy()
+
     def import_settings(self, json_file: str | Path):
         """Import settings from a JSON file.
 
@@ -1042,7 +1039,7 @@ class Task(abc.ABC):
         self.settings_view.reset()
 
     @abc.abstractmethod
-    def run(self, name: str = None, *, show_progress: bool = False, **kwargs) -> Output:
+    def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs) -> Output:
         """Execute the task, using optional settings specified via keyword arguments.
 
         .. note::
@@ -1122,7 +1119,7 @@ class Task(abc.ABC):
             yield self.settings_view
 
 
-def _get_lock_names(lock, named_settings):
+def _get_lock_names(lock, named_settings: Iterable[str]) -> Iterable[str]:
     if type(lock) == bool:
         to_lock = named_settings
     elif isinstance(lock, str):

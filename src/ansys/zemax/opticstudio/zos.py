@@ -1,11 +1,12 @@
 """Wrappers around the OpticStudio instance."""
 
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date
 import logging
 import numbers
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal, cast
 
 from .analyses import Analysis
 from .analyses.ops import AnalysesInterface
@@ -14,7 +15,7 @@ from .opsys import NscSystem, SeqSystem
 from .task import Task
 from .tools import Tool
 from .tools.ops import ToolsInterface
-from .utilities.data import BaseFrozenData, derived_frozen_dataclass
+from .utilities.data import BaseFrozenData
 from .utilities.misc import PrintableBase, timed_op
 from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
@@ -23,7 +24,7 @@ from .versioning import AZOSVersion
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True)
 class ZOSApplicationMetadata(BaseFrozenData):
     """Meta-data associated with an OpticStudio application instance."""
 
@@ -64,14 +65,11 @@ class ZOS(PrintableBase):
         """Construct the ZOS instance."""
         from . import _SESSION
 
+        self.__TheApplication: Any = None
         if _SESSION.connection_type == ZOSConnectionType.Standalone:
             logger.info("Launching a new OpticStudio application instance.")
-            dur, self.__TheApplication = timed_op(
-                lambda: _SESSION.TheConnection.CreateNewApplication()
-            )
-            logger.info(
-                f"Successfully launched new OpticStudio application instance in {dur:.3f~#P}"
-            )
+            dur, self.__TheApplication = timed_op(lambda: _SESSION.TheConnection.CreateNewApplication())
+            logger.info(f"Successfully launched new OpticStudio application instance in {dur:.3f~#P}")
         elif _SESSION.connection_type == ZOSConnectionType.Interactive:
             zemax_id = 0 if not instance_id else int(instance_id)
             if zemax_id:
@@ -143,10 +141,7 @@ class ZOS(PrintableBase):
 
     def __str__(self) -> str:
         """Make a string of meta-data associated with the running OpticStudio instance."""
-        return (
-            f"Ansys Zemax OpticStudio (connected in {self.connection_type.name} mode)\n"
-            + indent(self.metadata)
-        )
+        return f"Ansys Zemax OpticStudio (connected in {self.connection_type.name} mode)\n" + indent(self.metadata)
 
     @property
     def analyses(self):
@@ -192,7 +187,7 @@ class ZOS(PrintableBase):
         This will be a :class:`.SeqSystem` instance if the system mode is
         sequential, otherwise it will be a :class:`.NscSystem` object.
         """
-        return self._systems.get("Primary")
+        return self._systems["Primary"]
 
     @property
     def tools(self):
@@ -236,8 +231,7 @@ class ZOS(PrintableBase):
             raise ValueError("Name must not be a non-empty string.")
         if exist_sys := self._systems.get(name):
             raise ValueError(
-                f"A system ({repr(exist_sys)}) with name '{name}' already exists. System "
-                "names must be unique."
+                f"A system ({repr(exist_sys)}) with name '{name}' already exists. System " "names must be unique."
             )
         if name.casefold() == "primary":
             raise ValueError("Name must not be 'primary' (in any combination of cases).")
@@ -312,8 +306,7 @@ class ZOS(PrintableBase):
         """
         open_tools: defaultdict[str, list[Tool]] = defaultdict(list)
         for opsys_name, task_refs in self._open_tasks.items():
-            for task_ref in task_refs:
-                task = task_ref()
+            for task in task_refs:
                 if task and isinstance(task, Tool) and task.is_open:
                     open_tools[opsys_name].append(task)
 
@@ -364,7 +357,7 @@ class ZOS(PrintableBase):
     def load(
         self,
         filename: str | Path,
-        opsys: str | int | SeqSystem | NscSystem = None,
+        opsys: str | int | SeqSystem | NscSystem | None = None,
         no_analyses: bool = False,
     ) -> SeqSystem | NscSystem:
         """Load a lens system file into `opsys` (defaults as :attr:`.ZOS.primary_system`).
@@ -416,7 +409,8 @@ class ZOS(PrintableBase):
 
         prev_mode = int(opsys.TheSystem.Mode)
         logger.info("Loading the lens file '%s' into system '%s'", filename, opsys.name)
-        dur, success = timed_op(lambda: opsys.TheSystem.LoadFile(str(filename), False))
+        opsys_ = opsys  # to capture in lambda (for improved type checking support)
+        dur, success = timed_op(lambda: opsys_.TheSystem.LoadFile(str(filename), False))
         if not success:
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
         logger.info(f"Lens file loaded in {dur:.3f~#P}")
@@ -434,9 +428,7 @@ class ZOS(PrintableBase):
             for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
                 if TheAnalysis := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
                     an = Analysis._from_existing(TheAnalysis, opsys)
-                    logger.debug(
-                        "Loaded existing analysis %s into system '%s'", an.name, opsys.name
-                    )
+                    logger.debug("Loaded existing analysis %s into system '%s'", an.name, opsys.name)
             logger.debug(
                 "Number of open analyses on system '%s' after load: %d",
                 opsys.name,
@@ -448,7 +440,7 @@ class ZOS(PrintableBase):
     def load_sample(
         self,
         filename: str,
-        opsys: str | int | SeqSystem | NscSystem = None,
+        opsys: str | int | SeqSystem | NscSystem | None = None,
         **kwargs,
     ) -> SeqSystem | NscSystem:
         """Load a lens system file from the Zemax/Samples directory into `opsys`.
@@ -490,6 +482,90 @@ class ZOS(PrintableBase):
             zos.load_sample("Sequential/Objectives/Doublet.zmx")
         """
         return self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys, **kwargs)
+
+    def load_seq_sample(
+        self,
+        filename: str,
+        opsys: str | int | SeqSystem | None = None,
+        **kwargs,
+    ) -> SeqSystem:
+        """Load a sequential lens system file from the Zemax/Samples directory into `opsys`.
+
+        Parameters
+        ----------
+        filename : str
+            The name (including relative path) to the sample file to load.
+
+        opsys : str | int | :class:`.SeqSystem`
+            The optical system to load into. If not given then this will default to the primary
+            system as given by :attr:`.ZOS.primary_system`.
+
+            If a string or integer is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+            Default: None, such that :attr:`.ZOS.primary_system` will be used.
+
+        kwargs : dict
+            Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Raises
+        ------
+        ex_f : FileNotFoundError
+            If the specified file could not be found.
+
+        ex_r : RuntimeError
+            If the specified file could not be loaded.
+        """
+        opsys_ = self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys, **kwargs)
+        if not isinstance(opsys_, SeqSystem):
+            logger.warning(
+                "The loaded sample file '%s' is not in sequential mode as expected, this may cause "
+                "issues with type inference and auto-completion if you are using any such engines.",
+                filename,
+            )
+        return cast(SeqSystem, opsys_)
+
+    def load_nsc_sample(
+        self,
+        filename: str,
+        opsys: str | int | NscSystem | None = None,
+        **kwargs,
+    ) -> NscSystem:
+        """Load a non-sequential lens system file from the Zemax/Samples directory into `opsys`.
+
+        Parameters
+        ----------
+        filename : str
+            The name (including relative path) to the sample file to load.
+
+        opsys : str | int | :class:`.NscSystem`
+            The optical system to load into. If not given then this will default to the primary
+            system as given by :attr:`.ZOS.primary_system`.
+
+            If a string or integer is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+            Default: None, such that :attr:`.ZOS.primary_system` will be used.
+
+        kwargs : dict
+            Additional keyword arguments to pass to :meth:`.ZOS.load`.
+
+        Raises
+        ------
+        ex_f : FileNotFoundError
+            If the specified file could not be found.
+
+        ex_r : RuntimeError
+            If the specified file could not be loaded.
+        """
+        opsys_ = self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys, **kwargs)
+        if not isinstance(opsys_, NscSystem):
+            logger.warning(
+                "The loaded sample file '%s' is not in non-sequential mode as expected, this may cause "
+                "issues with type inference and auto-completion if you are using any such engines.",
+                filename,
+            )
+        return cast(NscSystem, opsys_)
 
     def load_new_system(
         self,
@@ -543,16 +619,12 @@ class ZOS(PrintableBase):
             for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
                 if TheAnalysis := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
                     an = Analysis._from_existing(TheAnalysis, opsys)
-                    logger.debug(
-                        "Loaded existing analysis %s into system '%s'", an.name, opsys.name
-                    )
+                    logger.debug("Loaded existing analysis %s into system '%s'", an.name, opsys.name)
 
         logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
         return opsys
 
-    def load_new_sample_system(
-        self, filename: str | Path, name: str, **kwargs
-    ) -> SeqSystem | NscSystem:
+    def load_new_sample_system(self, filename: str | Path, name: str, **kwargs) -> SeqSystem | NscSystem:
         """Load a lens system file from the Zemax/Samples directory into a new optical system.
 
         Parameters
@@ -573,9 +645,7 @@ class ZOS(PrintableBase):
             The newly loaded optical system. You can also access this system using
             its name via :meth:`.ZOS.get_system`.
         """
-        return self.load_new_system(
-            Path(self.TheApplication.SamplesDir) / filename, name=name, **kwargs
-        )
+        return self.load_new_system(Path(self.TheApplication.SamplesDir) / filename, name=name, **kwargs)
 
     def make_new_system(self, mode: Literal["seq", "nsc"], name: str) -> SeqSystem | NscSystem:
         """Construct a new empty optical system in the specified mode.
@@ -629,7 +699,7 @@ class ZOS(PrintableBase):
         opsys : :class:`.SeqSystem`
             The newly constructed sequential mode optical system.
         """
-        return self.make_new_system("seq", name)
+        return cast(SeqSystem, self.make_new_system("seq", name))
 
     def make_new_nsc_system(self, name: str) -> NscSystem:
         """Construct a new empty optical system in non-sequential mode.
@@ -645,7 +715,7 @@ class ZOS(PrintableBase):
         opsys : :class:`.NscSystem`
             The newly constructed non-sequential mode optical system.
         """
-        return self.make_new_system("nsc", name)
+        return cast(NscSystem, self.make_new_system("nsc", name))
 
     def remove_system(self, key: str | int):
         """Remove an optical system by name or index.
@@ -672,7 +742,7 @@ class ZOS(PrintableBase):
 
     def reset_system(
         self,
-        opsys: str | int | SeqSystem | NscSystem = None,
+        opsys: str | int | SeqSystem | NscSystem | None = None,
         mode: Literal["seq", "nsc"] | None = None,
     ) -> SeqSystem | NscSystem:
         """Reset the specified optical system to a default state in its current mode.
@@ -706,7 +776,7 @@ class ZOS(PrintableBase):
         opsys.reset(mode=mode)
         return opsys
 
-    def save(self, filename: str | Path = None, opsys: str | int | SeqSystem | NscSystem = None):
+    def save(self, filename: str | Path | None = None, opsys: str | int | SeqSystem | NscSystem | None = None):
         """Save the specified optical system (defaults as :attr:`.ZOS.primary_system`).
 
         Parameters

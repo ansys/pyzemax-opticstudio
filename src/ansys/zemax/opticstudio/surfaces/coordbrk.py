@@ -76,7 +76,7 @@ class CoordinateBreakData(SurfaceData):
         object.__setattr__(self, "order", order)
 
 
-class CoordinateBreak(Surface):
+class CoordinateBreak(Surface[CoordinateBreakData]):
     """A sequential coordinate break surface type."""
 
     data_class_type = CoordinateBreakData

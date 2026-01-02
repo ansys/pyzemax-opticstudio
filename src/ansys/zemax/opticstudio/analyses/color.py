@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Color aberration type analysis classes."""
 
 from contextlib import contextmanager
@@ -59,12 +61,13 @@ class LateralColorAnalysis(Analysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        all_waves: bool = None,
-        use_real_rays: bool = None,
-        include_airy_disk: bool = None,
+        all_waves: bool | None = None,
+        use_real_rays: bool | None = None,
+        include_airy_disk: bool | None = None,
+        **_,
     ) -> LateralColorOutput:
         """Execute the Lateral Color analysis with the specified settings.
 
@@ -104,7 +107,7 @@ class LateralColorAnalysis(Analysis):
             ),
         )
 
-        settings_cache = self.last_settings
+        settings_cache = self.get_last_settings()
         all_waves = settings_cache["all_waves"]
         if settings_cache["all_waves"]:
             mode = "Polychromatic"
@@ -121,7 +124,7 @@ class LateralColorAnalysis(Analysis):
             waves=waves,
             units=(
                 self.opsys.system_data.units.afocal_units
-                if self.opsys.system_data.is_afocal
+                if self.opsys.system_data.is_afocal  # pyright: ignore[reportAttributeAccessIssue]
                 else self.opsys.lens_units
             ),
             included_airy=settings_cache["include_airy_disk"],
@@ -131,9 +134,10 @@ class LateralColorAnalysis(Analysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        all_waves: bool = None,
-        use_real_rays: bool = None,
-        include_airy_disk: bool = None,
+        all_waves: bool | None = None,
+        use_real_rays: bool | None = None,
+        include_airy_disk: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Lateral Color analysis settings.
 
@@ -177,9 +181,10 @@ class LateralColorAnalysis(Analysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        all_waves: bool = None,
-        use_real_rays: bool = None,
-        include_airy_disk: bool = None,
+        all_waves: bool | None = None,
+        use_real_rays: bool | None = None,
+        include_airy_disk: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -212,5 +217,5 @@ class LateralColorAnalysis(Analysis):
                 use_real_rays=use_real_rays,
                 include_airy_disk=include_airy_disk,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

@@ -50,9 +50,7 @@ class MaterialCatalog:
 
     def __str__(self) -> str:
         """Make a string representation of the catalog data."""
-        return (
-            "IN" if not self.is_active else ""
-        ) + f"ACTIVE Material Catalog: '{self.name}', {len(self)} materials"
+        return ("IN" if not self.is_active else "") + f"ACTIVE Material Catalog: '{self.name}', {len(self)} materials"
 
     @property
     def is_active(self) -> bool:
@@ -66,9 +64,9 @@ class MaterialCatalog:
 
     @property
     @raise_if_owner_destroyed("material catalogs data", "catalog")
-    def owner(self):
+    def owner(self) -> "MaterialCatalogs":
         """The :class:`.MaterialCatalogs` instance which owns this catalog."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     def materials(self) -> tuple[str]:
@@ -79,14 +77,10 @@ class MaterialCatalog:
         """Activate this catalog, adding it to the system."""
         opsys_name = get_owning_opsys(self).name
         if self.is_active:
-            logger.warning(
-                "Material catalog '%s' is already in use in system '%s'", self.name, opsys_name
-            )
+            logger.warning("Material catalog '%s' is already in use in system '%s'", self.name, opsys_name)
         else:
             if self.owner.TheMaterialCatalogs.AddCatalog(self.name):
-                logger.info(
-                    "Material catalog '%s' is now in use in system '%s'", self.name, opsys_name
-                )
+                logger.info("Material catalog '%s' is now in use in system '%s'", self.name, opsys_name)
             else:
                 logger.warning(
                     "Failed to activate material catalog '%s' in system '%s'!",
@@ -112,9 +106,7 @@ class MaterialCatalog:
                 )
 
                 if not self.owner.num_active:
-                    logger.warning(
-                        "There are now no material catalogs active, this may cause issues."
-                    )
+                    logger.warning("There are now no material catalogs active, this may cause issues.")
             else:
                 logger.warning(
                     "Failed to deactivate material catalog '%s' in system '%s'!",
@@ -165,11 +157,7 @@ class MaterialCatalogs:
     @property
     def available(self) -> dict[str, MaterialCatalog]:
         """Get a dict of all catalogs which can be used."""
-        return {
-            name: MaterialCatalog(name, self)
-            for name in self.TheMaterialCatalogs.GetAvailableCatalogs()
-            if name
-        }
+        return {name: MaterialCatalog(name, self) for name in self.TheMaterialCatalogs.GetAvailableCatalogs() if name}
 
     @property
     def available_names(self) -> tuple[str]:
@@ -257,7 +245,7 @@ class MaterialCatalogs:
             The first catalog which contains the material, or `None` if none found.
         """
         catalogs = self.active if active_only else self.available
-        return catalogs.get(get_key(catalogs, lambda cat: material in cat))
+        return catalogs.get(get_key(catalogs, lambda cat: material in cat))  # pyright: ignore[reportArgumentType]
 
     def get(self, name: str, default=None) -> MaterialCatalog | None:
         """Get the :class:`.MaterialCatalog` with the specified `name`.

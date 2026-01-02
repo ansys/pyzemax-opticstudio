@@ -5,7 +5,7 @@ from dataclasses import dataclass, fields
 from enum import Enum
 from functools import reduce
 import logging
-from typing import ClassVar, Type
+from typing import Any, ClassVar, Generic, Self, Type, TypeVar, cast
 import warnings
 import weakref
 
@@ -29,6 +29,9 @@ class EditorRowData(BaseFrozenData, abc.ABC):
         pass
 
 
+T_RowData = TypeVar("T_RowData", bound=EditorRowData, covariant=True)
+
+
 @dataclass(frozen=True)
 class BasicEditorRowInfo(BaseFrozenData):
     """Basic metadata associated with a row-like object."""
@@ -39,15 +42,15 @@ class BasicEditorRowInfo(BaseFrozenData):
     description: str
 
 
-class EditorRowBase(PrintableBase, abc.ABC):
+class EditorRowBase(Generic[T_RowData], PrintableBase, abc.ABC):
     """Abstract base type for editor row-like classes."""
 
     data_class_type: ClassVar[Type[EditorRowData]] = EditorRowData
 
-    _type_name: ClassVar[str] = None
+    _type_name: ClassVar[str]
 
-    _api_editor_name: ClassVar[str] = None
-    _api_row_getter: ClassVar[str] = None
+    _api_editor_name: ClassVar[str]
+    _api_row_getter: ClassVar[str]
 
     @classproperty
     def type_name(cls) -> str:
@@ -60,9 +63,9 @@ class EditorRowBase(PrintableBase, abc.ABC):
 
     def __init__(self, Row, owner) -> None:
         """Construct the row base."""
-        self.__TheRow = Row
+        self.__TheRow: Any = Row
         self.__owner = weakref.ref(owner)
-        self.__alias: str = None
+        self.__alias: str | None = None
 
         self.__invalid = False
 
@@ -91,9 +94,8 @@ class EditorRowBase(PrintableBase, abc.ABC):
         if dt := getattr(self, "data_type", None):
             data_type = f" {getattr(dt, 'name', dt)}"
 
-        return (
-            f"{alias}{self.type_name} {self.number}{self._special_str}{comment}:{data_type}\n"
-            + indent(self.getdata())
+        return f"{alias}{self.type_name} {self.number}{self._special_str}{comment}:{data_type}\n" + indent(
+            self.getdata()
         )
 
     @property
@@ -121,7 +123,7 @@ class EditorRowBase(PrintableBase, abc.ABC):
         return self.__alias or f"{self._attr_name[0]}{self.number}"
 
     @name.setter
-    def name(self, value: str):
+    def name(self, value: str | None):
         if not value:
             if alias := self.__alias:
                 logger.info(
@@ -145,11 +147,10 @@ class EditorRowBase(PrintableBase, abc.ABC):
                     f"aliases: {', '.join(reserved)}"
                 )
 
-            if obj := owner.get(value):
+            if obj := owner.get(value):  # pyright: ignore[reportOptionalMemberAccess]
                 obj.name = None
                 logger.warning(
-                    "Key '%s' currently aliases %s number %d, re-assigning "
-                    "this alias to %s number %d",
+                    "Key '%s' currently aliases %s number %d, re-assigning " "this alias to %s number %d",
                     value,
                     self.type_name,
                     obj.number,
@@ -206,10 +207,10 @@ class EditorRowBase(PrintableBase, abc.ABC):
             new_num,
         )
 
-    def _skip_getdata_member(self, name: str):
+    def _skip_getdata_member(self, name: str) -> bool:
         return False
 
-    def _skip_setdata_member(self, name: str):
+    def _skip_setdata_member(self, name: str) -> bool:
         return False
 
     def get_basic_info(self) -> BasicEditorRowInfo:
@@ -227,7 +228,7 @@ class EditorRowBase(PrintableBase, abc.ABC):
             description=self.description,
         )
 
-    def getdata(self):
+    def getdata(self) -> T_RowData:
         """Get a frozen copy of the data associated with the row-like object.
 
         Returns
@@ -246,9 +247,9 @@ class EditorRowBase(PrintableBase, abc.ABC):
             else:
                 kwargs[field.name] = getattr(member, "value", member)
 
-        return self.data_class_type(**kwargs)
+        return cast(T_RowData, self.data_class_type(**kwargs))
 
-    def setdata(self, data: EditorRowData = None, **kwargs):
+    def setdata(self, data: T_RowData | None = None, **kwargs) -> Self:
         """Assign values to multiple properties of the row-like object.
 
         Parameters

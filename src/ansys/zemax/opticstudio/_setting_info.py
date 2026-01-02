@@ -20,11 +20,11 @@ class _SettingInfo:
     """Meta-data and validation / conversion functions for underlying setting."""
 
     name: str  # Name of the setting in the ZOS-API
-    validator: Callable[[Any, OpticalSystem, Any], Any] = None
-    converter: Callable[[Any, OpticalSystem, Any], Any] = None
-    linked_flag: str = None  # Name of a flag-like setting this links to
-    min_version: AZOSVersion = None  # Minimum version required for this setting
-    min_license: LicenseType = None  # Minimum license required for this setting
+    validator: Callable[[Any, OpticalSystem, Any], Any] | None = None
+    converter: Callable[[Any, OpticalSystem, Any], Any] | None = None
+    linked_flag: str | None = None  # Name of a flag-like setting this links to
+    min_version: AZOSVersion | None = None  # Minimum version required for this setting
+    min_license: LicenseType | None = None  # Minimum license required for this setting
 
     @property
     def is_supported(self) -> bool:
@@ -40,7 +40,7 @@ class _SettingInfo:
 class _SurfaceSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for surface setting."""
 
-    def __init__(self, name: str, linked_flag: str = None):
+    def __init__(self, name: str, linked_flag: str | None = None):
         super().__init__(
             name=name,
             validator=self._validate_surf,
@@ -55,10 +55,7 @@ class _SurfaceSettingInfo(_SettingInfo):
             return opsys[surf]
         if isinstance(surf, Surface):
             if get_owning_opsys(surf) is not opsys:
-                raise ValueError(
-                    f"Surface {surf} is associated with a different optical "
-                    "system than the task!"
-                )
+                raise ValueError(f"Surface {surf} is associated with a different optical " "system than the task!")
             return surf
 
         raise TypeError(f"Invalid type ({type(surf)}) for surf argument.")
@@ -77,7 +74,7 @@ class _SurfaceSettingInfo(_SettingInfo):
 class _FieldSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for field setting."""
 
-    def __init__(self, name: str, linked_flag: str = None, allow_all: bool = True):
+    def __init__(self, name: str, linked_flag: str | None = None, allow_all: bool = True):
         super().__init__(
             name=name,
             validator=self._validate_field,
@@ -91,16 +88,12 @@ class _FieldSettingInfo(_SettingInfo):
         if isinstance(field, (str, numbers.Integral)):
             if isinstance(field, str) and field.casefold() == "all":
                 if not self.__allow_all:
-                    raise ValueError(
-                        "Only a single field can be specified, 'all' is not allowed here."
-                    )
+                    raise ValueError("Only a single field can be specified, 'all' is not allowed here.")
                 return field
             return opsys.system_data.fields[field]
         if isinstance(field, Field):
             if get_owning_opsys(field) is not opsys:
-                raise ValueError(
-                    f"Field {field} is associated with a different optical " "system than the task!"
-                )
+                raise ValueError(f"Field {field} is associated with a different optical " "system than the task!")
             return field
 
         raise TypeError(f"Invalid type ({type(field)}) for field argument.")
@@ -116,7 +109,7 @@ class _FieldSettingInfo(_SettingInfo):
 class _WavelengthSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for wavelength setting."""
 
-    def __init__(self, name: str, linked_flag: str = None, allow_all: bool = True):
+    def __init__(self, name: str, linked_flag: str | None = None, allow_all: bool = True):
         super().__init__(
             name=name,
             validator=self._validate_wave,
@@ -130,17 +123,12 @@ class _WavelengthSettingInfo(_SettingInfo):
         if isinstance(wave, (str, numbers.Integral)):
             if isinstance(wave, str) and wave.casefold() == "all":
                 if not self.__allow_all:
-                    raise ValueError(
-                        "Only a single wavelength can be specified, 'all' is not allowed here."
-                    )
+                    raise ValueError("Only a single wavelength can be specified, 'all' is not allowed here.")
                 return wave
             return opsys.system_data.wavelengths[wave]
         if isinstance(wave, Wavelength):
             if get_owning_opsys(wave) is not opsys:
-                raise ValueError(
-                    f"Wavelength {wave} is associated with a different optical "
-                    "system than the task!"
-                )
+                raise ValueError(f"Wavelength {wave} is associated with a different optical " "system than the task!")
             return wave
 
         raise TypeError(f"Invalid type ({type(wave)}) for wave argument.")
@@ -171,8 +159,5 @@ def _validate_num_cores(value, *_):
         return os.cpu_count()
 
     if not isinstance(value, numbers.Integral) or value <= 0:
-        raise ValueError(
-            f"Invalid value ({value}) for num_cores, must be either 'auto' "
-            "or a positive integer."
-        )
+        raise ValueError(f"Invalid value ({value}) for num_cores, must be either 'auto' " "or a positive integer.")
     return value

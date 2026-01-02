@@ -18,7 +18,7 @@ class TransverseLengthParameter(LensQuantityParameter):
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
-        self.__axis = axis
+        self.__axis: Literal["x", "y"] | None = axis
         if self.axis is not None:
             self._name_suffix = f" {self.axis}"
 

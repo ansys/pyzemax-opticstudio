@@ -2,6 +2,7 @@
 
 from functools import reduce, wraps
 import importlib
+from types import ModuleType
 from typing import Any
 
 import numpy as np
@@ -9,7 +10,7 @@ import numpy as np
 from ..enums.analyses import AnalysisType
 
 
-def get_zosapi_module(sub_pkg: str = None):
+def get_zosapi_module(sub_pkg: str | None = None) -> ModuleType:
     """Retrieve the ZOS-API module, or a qualified sub-module of this.
 
     Parameters
@@ -75,8 +76,7 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
         NET_TypeInfo = next(filter(lambda t: t.Name == f"IAS_{name}", _SESSION.COM_defined_types))
     except StopIteration:
         raise RuntimeError(
-            f"Could not find the settings interface symbol: IAS_{name} "
-            "- are you using the correct ZOS-API version?"
+            f"Could not find the settings interface symbol: IAS_{name} " "- are you using the correct ZOS-API version?"
         )
 
     try:
@@ -102,7 +102,7 @@ def getsettingstypecodeprefix(analysis_type: AnalysisType) -> str:
     return ""
 
 
-def getsettingnames(TheSettings, unreadable=None) -> tuple[str]:
+def getsettingnames(TheSettings, unreadable=None) -> tuple[str, ...]:
     """Get the ZOS-API names of the settings associated with the given ZOS-API settings object.
 
     Parameters
@@ -133,10 +133,7 @@ def getsettingnames(TheSettings, unreadable=None) -> tuple[str]:
     return tuple(
         m
         for m in dir(TheSettings)
-        if m not in unreadable
-        and m not in notsettings
-        and m[0].isupper()
-        and not callable(getattr(TheSettings, m))
+        if m not in unreadable and m not in notsettings and m[0].isupper() and not callable(getattr(TheSettings, m))
     )
 
 
@@ -148,9 +145,7 @@ def raise_if_disconnected(prop):
         from .. import _SESSION
 
         if not _SESSION.active and not _SESSION.attempting_connection:
-            raise RuntimeError(
-                "Not connected to ZOS-API! Cannot access any ZOS-API types or objects."
-            )
+            raise RuntimeError("Not connected to ZOS-API! Cannot access any ZOS-API types or objects.")
         return prop(param)
 
     return wrapper
@@ -188,7 +183,7 @@ def suppress_remoting_exception(func):
     return wrapper
 
 
-def make_dotnet_list(*args, dtype: type = None):
+def make_dotnet_list(*args, dtype: type | None = None):
     """Construct a ``System.Collections.Generic.List`` from the given arguments.
 
     Parameters
@@ -230,6 +225,6 @@ def make_dotnet_list(*args, dtype: type = None):
     net_list = System.Collections.Generic.List[dtype]()
     for item in args:
         if type(item) != dtype:  # explicit conversion for non-identical types
-            item = dtype(item)
+            item = dtype(item)  # pyright: ignore[reportOptionalCall]
         net_list.Add(item)
     return net_list

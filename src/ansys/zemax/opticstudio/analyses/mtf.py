@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """MTF analysis classes."""
 
 from contextlib import contextmanager
@@ -116,9 +118,7 @@ class BaseMtfAnalysis(Analysis):
         "field": _FIELD_SETTING_INFO,
         "wave": _WAVE_SETTING_INFO,
         "use_pol": _SettingInfo("UsePolarization"),
-        "max_freq": _SettingInfo(
-            "MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq
-        ),
+        "max_freq": _SettingInfo("MaximumFrequency", validator=_validate_maxfreq, converter=_convert_maxfreq),
     }
 
     _only_enabled_for = "seq"
@@ -167,13 +167,9 @@ class BaseThroughFocusMtfAnalysis(Analysis):
         "field": _FIELD_SETTING_INFO,
         "wave": _WAVE_SETTING_INFO,
         "use_pol": _SettingInfo("UsePolarization"),
-        "delta_focus": _SettingInfo(
-            "DeltaFocus", validator=_valdate_delta_focus, converter=_convert_delta_focus
-        ),
+        "delta_focus": _SettingInfo("DeltaFocus", validator=_valdate_delta_focus, converter=_convert_delta_focus),
         "freq": _SettingInfo("Frequency", validator=_validate_freq, converter=_convert_freq),
-        "num_of_steps": _SettingInfo(
-            "NumberOfSteps", validator=_valdate_num_of_steps, converter=_convert_num_of_steps
-        ),
+        "num_of_steps": _SettingInfo("NumberOfSteps", validator=_valdate_num_of_steps, converter=_convert_num_of_steps),
     }
 
     _only_enabled_for = "seq"
@@ -233,9 +229,12 @@ class BaseThroughFocusMtfAnalysis(Analysis):
         self.settings_view.num_of_steps = value
 
     def _prepare_freq_settings_before_run(self, settings_cache: dict):
+        from ..opsys.seq import SeqSystem
+
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         if settings_cache["freq"] == 0.0:
-            if self.opsys.system_data.is_afocal:
-                match str(self.opsys.system_data.units.afocal_units).casefold():
+            if opsys.system_data.is_afocal:
+                match str(opsys.system_data.units.afocal_units).casefold():
                     case "microradian":
                         frequency = 0.0005
                     case "milliradian":
@@ -246,11 +245,11 @@ class BaseThroughFocusMtfAnalysis(Analysis):
                         frequency = 0.002
                     case "arcminute":
                         frequency = 0.2
-                    case "degree":
+                    case "degree" | _:
                         frequency = 10
-                frequency = frequency / self.opsys.system_data.units.afocal_units
+                frequency = frequency / opsys.system_data.units.afocal_units
             else:
-                frequency = 50.0 * self.opsys.system_data.units.mtf_units
+                frequency = 50.0 * opsys.system_data.units.mtf_units
 
             settings_cache["freq"] = frequency
 
@@ -300,9 +299,7 @@ class BaseFftAnalysis(Analysis):
 
     _setting_metadata = {
         "mtf_type": _SettingInfo("Type", validator=_validate_mtf_type, converter=_convert_mtf_type),
-        "sampling": _SettingInfo(
-            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        "sampling": _SettingInfo("SampleSize", validator=_validate_sampling, converter=_convert_sampling),
     }
 
     @property
@@ -359,17 +356,18 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
-        sampling: _TY_SAMPLING = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ) -> FftMtfOutput:
         """Execute the FFT-MTF analysis with the specified settings.
 
@@ -429,6 +427,8 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
         out : :class:`.FftMtfOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -443,26 +443,27 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = FftMtfExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
-            mtf_units=self.opsys.system_data.units.mtf_units,
-            surf_info=surf.get_basic_info(),
+            mtf_units=opsys.system_data.units.mtf_units,
+            surf_info=stg_surf.get_basic_info(),
             mtf_type=settings_cache["mtf_type"],
             includes_diff_lim=settings_cache["show_diff_lim"],
         )
@@ -471,14 +472,15 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
-        sampling: _TY_SAMPLING = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the FFT-MTF analysis settings.
 
@@ -559,14 +561,15 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
-        sampling: _TY_SAMPLING = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -636,8 +639,8 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
                 use_pol=use_pol,
                 max_freq=max_freq,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
@@ -655,17 +658,18 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
-        sampling: _TY_SAMPLING = None,
-        use_pol: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        use_pol: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ) -> FftThroughFocusMtfOutput:
         """Execute the FFT-MTF Through Foucus analysis with the specified settings.
 
@@ -730,6 +734,8 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
         out : :class:`.FftThroughFocusMtfOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -744,24 +750,25 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
+        settings_cache = self.get_last_settings()
 
         self._prepare_freq_settings_before_run(settings_cache)
 
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = FftThroughFocusMtfExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
             delta_focus=settings_cache["delta_focus"],
@@ -774,14 +781,15 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
-        sampling: _TY_SAMPLING = None,
-        use_pol: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        use_pol: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the FFT-MTF analysis settings.
 
@@ -866,14 +874,15 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = None,
-        sampling: _TY_SAMPLING = None,
-        use_pol: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        mtf_type: Literal["modulation", "real", "imag", "phase", "square"] | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        use_pol: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -952,8 +961,8 @@ class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
                 freq=freq,
                 num_of_steps=num_of_steps,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Huygens MTF #####
@@ -971,12 +980,8 @@ class BaseHuygensAnalysis(Analysis):
     """A base class of the Huygens settings."""
 
     _setting_metadata = {
-        "pupil_sampling": _SettingInfo(
-            "PupilSampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
-        "image_delta": _SettingInfo(
-            "ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta
-        ),
+        "pupil_sampling": _SettingInfo("PupilSampleSize", validator=_validate_sampling, converter=_convert_sampling),
+        "image_delta": _SettingInfo("ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta),
     }
 
     @property
@@ -1008,9 +1013,7 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
     _setting_metadata = {
         **BaseHuygensAnalysis._setting_metadata,
         **BaseMtfAnalysis._setting_metadata,
-        "image_sampling": _SettingInfo(
-            "ImageSampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        "image_sampling": _SettingInfo("ImageSampleSize", validator=_validate_sampling, converter=_convert_sampling),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -1029,16 +1032,17 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ) -> HuygensMtfOutput:
         """Execute the Huygens MTF analysis with the specified settings.
 
@@ -1095,6 +1099,8 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
         out : :class:`.HuygensMtfOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -1108,37 +1114,39 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = HuygensMtfExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
-            mtf_units=self.opsys.system_data.units.mtf_units,
+            mtf_units=opsys.system_data.units.mtf_units,
         )
         return HuygensMtfOutput(TheResults, meta, name=name)
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Huygens MTF analysis settings.
 
@@ -1215,13 +1223,14 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1287,8 +1296,8 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
                 use_pol=use_pol,
                 max_freq=max_freq,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalysis):
@@ -1297,9 +1306,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
     _setting_metadata = {
         **BaseHuygensAnalysis._setting_metadata,
         **BaseThroughFocusMtfAnalysis._setting_metadata,
-        "image_sampling": _SettingInfo(
-            "ImageSampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        "image_sampling": _SettingInfo("ImageSampleSize", validator=_validate_sampling, converter=_convert_sampling),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -1318,18 +1325,19 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ) -> HuygensThroughFocusMtfOutput:
         """Execute the Huygens MTF analysis with the specified settings.
 
@@ -1408,6 +1416,8 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
         out : :class:`.HuygensThroughFocusMtfOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -1422,24 +1432,25 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
                 num_of_steps=num_of_steps,
             ),
         )
-        settings_cache = self.last_settings
+        settings_cache = self.get_last_settings()
 
         self._prepare_freq_settings_before_run(settings_cache)
 
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = HuygensThroughFocusMtfExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
             delta_focus=settings_cache["delta_focus"],
@@ -1451,15 +1462,16 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Huygens MTF analysis settings.
 
@@ -1553,15 +1565,16 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1644,20 +1657,18 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
                 freq=freq,
                 num_of_steps=num_of_steps,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Geometric MTF #####
 
 
-class BaseGeometricAnalysis:
+class BaseGeometricAnalysis(Analysis):
     """A sequential mode Geometric MTF analysis base class."""
 
     _setting_metadata = {
-        "sampling": _SettingInfo(
-            "SampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        "sampling": _SettingInfo("SampleSize", validator=_validate_sampling, converter=_convert_sampling),
         "multiply_by_diff_lim": _SettingInfo("MultiplyByDiffractionLimit"),
         "scatter_rays": _SettingInfo("ScatterRays"),
     }
@@ -1705,16 +1716,17 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        multiply_by_diff_lim: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        multiply_by_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ) -> GeometricMtfOutput:
         """Execute the Geometric MTF analysis with the specified settings.
 
@@ -1768,6 +1780,8 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
         out : :class:`.GeometricMtfOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -1781,24 +1795,25 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = GeometricMtfExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             used_pol=settings_cache["use_pol"],
-            mtf_units=self.opsys.system_data.units.mtf_units,
+            mtf_units=opsys.system_data.units.mtf_units,
             mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
             scattered_rays=settings_cache["scatter_rays"],
         )
@@ -1807,13 +1822,14 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        multiply_by_diff_lim: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        multiply_by_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Geometric MTF analysis settings.
 
@@ -1886,13 +1902,14 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        multiply_by_diff_lim: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        multiply_by_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1954,8 +1971,8 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
                 scatter_rays=scatter_rays,
                 max_freq=max_freq,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMtfAnalysis):
@@ -1973,18 +1990,19 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        multiply_by_diff_lim: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        multiply_by_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ) -> GeometricThroughFocusMtfOutput:
         """Execute the Geometric MTF analysis with the specified settings.
 
@@ -2062,6 +2080,8 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
         out : :class:`.GeometricThroughFocusMtfOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -2076,24 +2096,25 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
                 num_of_steps=num_of_steps,
             ),
         )
-        settings_cache = self.last_settings
+        settings_cache = self.get_last_settings()
 
         self._prepare_freq_settings_before_run(settings_cache)
 
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = GeometricThroughFocusMtfExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
             used_pol=settings_cache["use_pol"],
@@ -2107,15 +2128,16 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        multiply_by_diff_lim: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        multiply_by_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Geometric MTF analysis settings.
 
@@ -2205,15 +2227,16 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        multiply_by_diff_lim: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
-        delta_focus: ConvertableToRealScalarQuantityTy = None,
-        freq: ConvertableToRealScalarQuantityTy = None,
-        num_of_steps: int | str = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        multiply_by_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        delta_focus: ConvertableToRealScalarQuantityTy | None = None,
+        freq: ConvertableToRealScalarQuantityTy | None = None,
+        num_of_steps: int | str | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -2292,5 +2315,5 @@ class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMt
                 freq=freq,
                 num_of_steps=num_of_steps,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

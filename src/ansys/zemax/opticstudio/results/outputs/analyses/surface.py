@@ -1,6 +1,7 @@
 """Surface output classes."""
 
 from abc import abstractmethod
+from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 import numpy as np
@@ -9,7 +10,6 @@ from .... import Quantity, Unit
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import (
     auto_plot_output_2D_data,
     auto_process_figure,
@@ -41,7 +41,7 @@ def _convert_option_name(value: str):
             return "Composite Sag"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseSurfaceExecMetadata(BaseExecMetadata):
     """The base of surface-related analyses."""
 
@@ -55,7 +55,7 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
     }
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
     """Base of surface-cross-related analyses."""
 
@@ -118,9 +118,7 @@ class BaseSurfaceOutput(AnalysisOutput):
 
         Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
         """
-        return Quantity(
-            np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.metadata.lens_units
-        )
+        return Quantity(np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.metadata.lens_units)
 
     @property
     def grid(self) -> DoubleArrayQuantityTy:
@@ -131,9 +129,7 @@ class BaseSurfaceOutput(AnalysisOutput):
     def mesh(self) -> DoubleArrayQuantityTy:
         """A mesh-grid of the underlying surface grid data coordinates."""
         return Quantity(
-            np.mgrid[
-                self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j
-            ],
+            np.mgrid[self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j],
             self.metadata.lens_units,
         )
 
@@ -216,9 +212,7 @@ class BaseSurfaceOutput(AnalysisOutput):
     @abstractmethod
     def units_z(self) -> Unit:
         """Units of the z axis data."""
-        raise NotImplementedError(
-            "The property units_z is not implemented because it is a base class."
-        )
+        raise NotImplementedError("The property units_z is not implemented because it is a base class.")
 
     @requires_package("scipy", opt_group="sci-extra")
     def make_grid_interp(self, **kwargs):
@@ -357,9 +351,7 @@ class BaseCrossOutput(AnalysisOutput):
         assert len(self.TheResults.DataSeries) == 1
         Series = self.TheResults.DataSeries[0]
 
-        self._x_coor: DoubleArrayQuantityTy = Quantity(
-            np.array(Series.XData.Data), metadata.lens_units
-        )
+        self._x_coor: DoubleArrayQuantityTy = Quantity(np.array(Series.XData.Data), metadata.lens_units)
 
         num_points = self._x_coor.size
 
@@ -468,7 +460,7 @@ class BaseCrossOutput(AnalysisOutput):
 
 
 ##### Surface Sag #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     """The surface sag analysis metadata."""
 
@@ -507,9 +499,7 @@ class SurfaceSagOutput(BaseSurfaceOutput):
 
     def __init__(self, TheResults, metadata: SurfaceSagExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            TheResults, analysis_type=AnalysisType.SurfaceSag, metadata=metadata, *args, **kwargs
-        )
+        super().__init__(TheResults, analysis_type=AnalysisType.SurfaceSag, metadata=metadata, *args, **kwargs)
 
     @property
     def z(self) -> DoubleArrayQuantityTy:
@@ -556,7 +546,7 @@ class SurfaceSagOutput(BaseSurfaceOutput):
 
 
 ##### Surface Sag Cross #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
     """The surface sag cross analysis metadata."""
 
@@ -643,7 +633,7 @@ class SurfaceSagCrossOutput(BaseCrossOutput):
 
 
 ##### Surface Slope #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfaceSlopeExecMetadata(BaseSurfaceExecMetadata):
     """The surface slope analysis metadata."""
 
@@ -684,9 +674,7 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
 
     def __init__(self, TheResults, metadata: SurfaceSlopeExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            TheResults, analysis_type=AnalysisType.SurfaceSlope, metadata=metadata, *args, **kwargs
-        )
+        super().__init__(TheResults, analysis_type=AnalysisType.SurfaceSlope, metadata=metadata, *args, **kwargs)
 
     @property
     def z(self) -> DoubleArrayQuantityTy:
@@ -733,7 +721,7 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
 
 
 ##### Surface Slope Cross #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfaceSlopeCrossExecMetadata(BaseCrossExecMetadata):
     """The surface slope cross analysis metadata."""
 
@@ -822,7 +810,7 @@ class SurfaceSlopeCrossOutput(BaseCrossOutput):
 
 
 ##### Surface Curvature #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfaceCurvatureExecMetadata(BaseSurfaceExecMetadata):
     """The surface curvature analysis metadata."""
 
@@ -916,7 +904,7 @@ class SurfaceCurvatureOutput(BaseSurfaceOutput):
 
 
 ##### Surface Curvature Cross#####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfaceCurvatureCrossExecMetadata(BaseCrossExecMetadata):
     """The surface curvature cross analysis metadata."""
 
@@ -1005,7 +993,7 @@ class SurfaceCurvatureCrossOutput(BaseCrossOutput):
 
 
 ##### Surface Phase #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata):
     """The Surface Phase analysis metadata."""
 
@@ -1033,9 +1021,7 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
 
     def __init__(self, TheResults, metadata: SurfacePhaseExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            TheResults, analysis_type=AnalysisType.SurfacePhase, metadata=metadata, *args, **kwargs
-        )
+        super().__init__(TheResults, analysis_type=AnalysisType.SurfacePhase, metadata=metadata, *args, **kwargs)
 
     @property
     def z(self) -> DoubleArrayQuantityTy:
@@ -1069,7 +1055,7 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
 
 
 ##### Surface Phase Cross #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata):
     """Surface Phase analysis execution metadata."""
 
@@ -1131,7 +1117,7 @@ class SurfacePhaseCrossOutput(BaseCrossOutput):
 
 
 ##### Surface Phase Slope #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata):
     """Surface phase slope analysis execution metadata."""
 
@@ -1208,7 +1194,7 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
 
 
 ##### Surface Phase Slope Cross #####
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
     """Surface phase slope cross analysis metadata."""
 

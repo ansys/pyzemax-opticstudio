@@ -1,6 +1,6 @@
 """String manipulation and helper function utilities."""
 
-from typing import Iterable
+from typing import Any, Iterable
 
 
 def get_longest(items: Iterable[str]) -> str:
@@ -19,7 +19,7 @@ def get_longest(items: Iterable[str]) -> str:
     return max(items, key=lambda s: len(s), default="")
 
 
-def indent(s: str, ind: str = "    "):
+def indent(s: str | Any, ind: str = "    "):
     """Return a copy of `s` indented with the given `ind` character sequence.
 
     Parameters
@@ -40,7 +40,7 @@ def indent(s: str, ind: str = "    "):
     return ind + str(s).replace("\n", "\n" + ind)
 
 
-def indent_spaces(s: str, num: int = 4):
+def indent_spaces(s: str | Any, num: int = 4):
     """Return a copy of `s` indented with the given `num` of spaces.
 
     This is equivalent to calling :func:`.indent` with ``ind=' ' * num``.
@@ -63,7 +63,7 @@ def indent_spaces(s: str, num: int = 4):
     return indent(s, ind=" " * num)
 
 
-def indent_tab(s: str):
+def indent_tab(s: str | Any):
     r"""Return a copy of `s` indented with tab characters.
 
     This is equivalent to calling :func:`.indent` with ``ind="\t"`.
@@ -86,7 +86,7 @@ def make_flag_str(flag: bool, true_word: str = "on", false_word: str = "off") ->
     return true_word if flag else false_word
 
 
-def quoted(s: str, q: str = "'"):
+def quoted(s: str | Any, q: str = "'"):
     """Return a copy of `s` wrapped in quotation marks.
 
     Parameters
@@ -107,7 +107,7 @@ def quoted(s: str, q: str = "'"):
     return q + str(s) + q
 
 
-def truncated(s: str, max_len: int = 80, ellipsis: str = "...") -> str:
+def truncated(s: str | Any, max_len: int = 80, ellipsis: str = "...") -> str:
     """Return a truncated copy of `s` if it exceeds `max_len`.
 
     Parameters

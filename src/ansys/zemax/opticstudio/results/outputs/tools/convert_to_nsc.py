@@ -1,14 +1,15 @@
 """Result classes for sequential to non-sequential conversion tool executions."""
 
+from dataclasses import dataclass
+
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.tools import ToolType
 from ....opsys.nsc import NscSystem
-from ....utilities.data import derived_frozen_dataclass
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class ConvertToNscExecMetadata(BaseExecMetadata):
     """Sequential to non-sequential conversion execution metadata."""
 

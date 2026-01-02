@@ -1,13 +1,14 @@
 """Result classes for Sequential Quick Focus tool executions."""
 
+from dataclasses import dataclass
+
 from ....enums.tools import ToolType
 from ....utilities._type_aliases import RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SeqQuickFocusExecMetadata(BaseExecMetadata):
     """Sequential quick focus execution metadata."""
 

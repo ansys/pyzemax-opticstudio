@@ -19,7 +19,7 @@ class LongitudinalAberrationAnalysis(Analysis):
         super().__init__(AnalysisType.LongitudinalAberration, opsys, **kwargs)
 
     @Task._wraps_run
-    def run(self, name: str = None, *, show_progress: bool = False) -> LongitudinalAberrationOutput:
+    def run(self, name: str | None = None, *, show_progress: bool = False, **_) -> LongitudinalAberrationOutput:
         """Execute the Longitudinal Aberration analysis with the specified settings.
 
         Returns
@@ -27,12 +27,15 @@ class LongitudinalAberrationAnalysis(Analysis):
         out : :class:`LongitudinalAberrationOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(show_progress=show_progress)
 
-        lens_units = self.opsys.lens_units
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+        lens_units = opsys.lens_units
         meta = LongitudinalAberrationExecMetadata(
             **base_meta.asdict(),
-            waves={wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths},
-            units=1 / lens_units if self.opsys.system_data.is_afocal else lens_units,
+            waves={wav.name: wav.getdata() for wav in opsys.system_data.wavelengths},
+            units=1 / lens_units if opsys.system_data.is_afocal else lens_units,
         )
         return LongitudinalAberrationOutput(TheResults, meta, name=name)

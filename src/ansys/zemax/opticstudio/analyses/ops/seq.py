@@ -63,7 +63,7 @@ class SeqAnalyses(Analyses):
     ##### Spot #####
 
     @staticmethod
-    def open_standard_spot(opsys: SeqSystem = None) -> StandardSpotAnalysis:
+    def open_standard_spot(opsys: SeqSystem | str | None = None) -> StandardSpotAnalysis:
         """Open a new Standard Spot analysis.
 
         Parameters
@@ -85,8 +85,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_standard_spot(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -182,7 +182,7 @@ class SeqAnalyses(Analyses):
     ##### Fans #####
 
     @staticmethod
-    def open_opd_fan(opsys: SeqSystem = None) -> OpticalPathFanAnalysis:
+    def open_opd_fan(opsys: SeqSystem | str | None = None) -> OpticalPathFanAnalysis:
         """Open a new OPD Fan analysis.
 
         Parameters
@@ -204,8 +204,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_opd_fan(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -278,7 +278,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_pupil_aberration_fan(opsys: SeqSystem = None) -> PupilAberrationFanAnalysis:
+    def open_pupil_aberration_fan(opsys: SeqSystem | str | None = None) -> PupilAberrationFanAnalysis:
         """Open a Pupil Aberration Fan analysis.
 
         Parameters
@@ -300,8 +300,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_pupil_aberration_fan(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -365,7 +365,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_ray_fan(opsys: SeqSystem = None) -> RayFanAnalysis:
+    def open_ray_fan(opsys: SeqSystem | str | None = None) -> RayFanAnalysis:
         """Open a new Ray Aberration analysis.
 
         Parameters
@@ -387,8 +387,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_ray_fan(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -477,7 +477,7 @@ class SeqAnalyses(Analyses):
     ##### Aberration #####
 
     @staticmethod
-    def open_longitudinal_aberration(opsys: SeqSystem = None) -> LongitudinalAberrationAnalysis:
+    def open_longitudinal_aberration(opsys: SeqSystem | str | None = None) -> LongitudinalAberrationAnalysis:
         """Open a new Longitudinal Aberration analysis.
 
         Parameters
@@ -497,7 +497,7 @@ class SeqAnalyses(Analyses):
         return LongitudinalAberrationAnalysis(opsys)
 
     @classmethod
-    def run_longitudinal_aberration(cls, opsys: SeqSystem | str = None, name: str = None):
+    def run_longitudinal_aberration(cls, opsys: SeqSystem | str | None = None, name: str | None = None):
         """Execute a new Longitudinal Aberration analysis with the specified settings.
 
         Parameters
@@ -518,7 +518,7 @@ class SeqAnalyses(Analyses):
             return an.run(name=name)
 
     @staticmethod
-    def open_lateral_color(opsys: SeqSystem = None) -> LateralColorAnalysis:
+    def open_lateral_color(opsys: SeqSystem | str | None = None) -> LateralColorAnalysis:
         """Open a new Lateral Color analysis.
 
         Parameters
@@ -540,8 +540,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_lateral_color(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         all_waves: bool = False,
         use_real_rays: bool = True,
@@ -591,7 +591,7 @@ class SeqAnalyses(Analyses):
     ##### MTF #####
 
     @staticmethod
-    def open_fft_mtf(opsys: SeqSystem = None) -> FftMtfAnalysis:
+    def open_fft_mtf(opsys: SeqSystem | str | None = None) -> FftMtfAnalysis:
         """Open a new FFT-MTF analysis.
 
         Parameters
@@ -629,8 +629,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_fft_mtf(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -639,7 +639,7 @@ class SeqAnalyses(Analyses):
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
     ):
         """Execute a new FFT-MTF analysis with the specified settings.
 
@@ -720,7 +720,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_fft_tfm(opsys: SeqSystem = None) -> FftThroughFocusMtfAnalysis:
+    def open_fft_tfm(opsys: SeqSystem | str | None = None) -> FftThroughFocusMtfAnalysis:
         """Open a new FFT Through Focus MTF analysis.
 
         Parameters
@@ -758,8 +758,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_fft_tfm(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -852,7 +852,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_huygens_mtf(opsys: SeqSystem = None) -> HuygensMtfAnalysis:
+    def open_huygens_mtf(opsys: SeqSystem | str | None = None) -> HuygensMtfAnalysis:
         """Open a new Huygens MTF analysis.
 
         Parameters
@@ -874,8 +874,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_huygens_mtf(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -883,7 +883,7 @@ class SeqAnalyses(Analyses):
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
     ):
         """Execute a new Huygens MTF analysis with the specified settings.
 
@@ -960,7 +960,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_huygens_tfm(opsys: SeqSystem = None) -> HuygensThroughFocusAnalysis:
+    def open_huygens_tfm(opsys: SeqSystem | str | None = None) -> HuygensThroughFocusAnalysis:
         """Open a new Huygens Through Focus MTF analysis.
 
         Parameters
@@ -982,8 +982,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_huygens_tfm(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -1087,7 +1087,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_geometric_mtf(opsys: SeqSystem = None) -> GeometricMtfAnalysis:
+    def open_geometric_mtf(opsys: SeqSystem | str | None = None) -> GeometricMtfAnalysis:
         """Open a new Geometric MTF analysis.
 
         Parameters
@@ -1109,8 +1109,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_geometric_mtf(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -1118,7 +1118,7 @@ class SeqAnalyses(Analyses):
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
         scatter_rays: bool = False,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
     ):
         """Execute a new Geometric MTF analysis with the specified settings.
 
@@ -1191,7 +1191,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_geometric_tfm(opsys: SeqSystem = None) -> GeometricThroughFocusMtfAnalysis:
+    def open_geometric_tfm(opsys: SeqSystem | str | None = None) -> GeometricThroughFocusMtfAnalysis:
         """Open a new Geometric Through Focus MTF analysis.
 
         Parameters
@@ -1213,8 +1213,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_geometric_tfm(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -1316,7 +1316,7 @@ class SeqAnalyses(Analyses):
     ##### PSF #####
 
     @staticmethod
-    def open_fft_psf(opsys: SeqSystem = None) -> FftPsfAnalysis:
+    def open_fft_psf(opsys: SeqSystem | str | None = None) -> FftPsfAnalysis:
         """Open a new FFT-PSF analysis.
 
         Parameters
@@ -1338,8 +1338,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_fft_psf(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
@@ -1432,7 +1432,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_huygens_psf(opsys: SeqSystem = None) -> HuygensPsfAnalysis:
+    def open_huygens_psf(opsys: SeqSystem | str | None = None) -> HuygensPsfAnalysis:
         """Open a new Huygens PSF analysis.
 
         Parameters
@@ -1454,8 +1454,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_huygens_psf(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
@@ -1556,7 +1556,7 @@ class SeqAnalyses(Analyses):
     ##### RMS #####
 
     @staticmethod
-    def open_rms_field(opsys: SeqSystem = None) -> RmsFieldAnalysis:
+    def open_rms_field(opsys: SeqSystem | str | None = None) -> RmsFieldAnalysis:
         """Open a new RMS vs Field analysis.
 
         Parameters
@@ -1578,8 +1578,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_rms_field(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
@@ -1689,7 +1689,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_rms_focus(opsys: SeqSystem = None) -> RmsFocusAnalysis:
+    def open_rms_focus(opsys: SeqSystem | str | None = None) -> RmsFocusAnalysis:
         """Open a new RMS vs Focus analysis.
 
         Parameters
@@ -1711,8 +1711,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_rms_focus(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
@@ -1821,7 +1821,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_rms_wavelength(opsys: SeqSystem = None) -> RmsWavelengthAnalysis:
+    def open_rms_wavelength(opsys: SeqSystem | str | None = None) -> RmsWavelengthAnalysis:
         """Open a new RMS vs Wavelength analysis.
 
         Parameters
@@ -1843,8 +1843,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_rms_wavelength(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
@@ -1942,7 +1942,7 @@ class SeqAnalyses(Analyses):
     ##### Wavefront #####
 
     @staticmethod
-    def open_wavefront_map(opsys: SeqSystem = None) -> WavefrontMapAnalysis:
+    def open_wavefront_map(opsys: SeqSystem | str | None = None) -> WavefrontMapAnalysis:
         """Open a new Wavefront Map analysis.
 
         Parameters
@@ -1964,14 +1964,14 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_wavefront_map(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "primary",
         sampling: _TY_WM_SAMPLING = "128x128",
-        polarization: _TY_WM_POLARIZATION | None = None,
+        polarization: _TY_WM_POLARIZATION | None | None = None,
         ref_to_primary: bool = False,
         use_exit_pupil: bool = True,
         remove_tilt: bool = False,
@@ -2076,7 +2076,7 @@ class SeqAnalyses(Analyses):
     ##### Surface #####
 
     @staticmethod
-    def open_surface_sag(opsys: SeqSystem = None) -> SurfaceSagAnalysis:
+    def open_surface_sag(opsys: SeqSystem | str | None = None) -> SurfaceSagAnalysis:
         """Open a new Surface Sag analysis.
 
         Parameters
@@ -2098,15 +2098,13 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_sag(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -2199,7 +2197,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_sag_cross(opsys: SeqSystem = None) -> SurfaceSagCrossAnalysis:
+    def open_surface_sag_cross(opsys: SeqSystem | str | None = None) -> SurfaceSagCrossAnalysis:
         """Open a new Surface Sag Cross analysis.
 
         Parameters
@@ -2221,16 +2219,14 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_sag_cross(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -2329,7 +2325,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_slope(opsys: SeqSystem = None) -> SurfaceSlopeAnalysis:
+    def open_surface_slope(opsys: SeqSystem | str | None = None) -> SurfaceSlopeAnalysis:
         """Open a new Surface Slope analysis.
 
         Parameters
@@ -2351,16 +2347,14 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_slope(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -2460,7 +2454,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_slope_cross(opsys: SeqSystem = None) -> SurfaceSlopeCrossAnalysis:
+    def open_surface_slope_cross(opsys: SeqSystem | str | None = None) -> SurfaceSlopeCrossAnalysis:
         """Open a new Surface Slope Cross analysis.
 
         Parameters
@@ -2482,17 +2476,15 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_slope_cross(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -2597,7 +2589,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_curvature(opsys: SeqSystem = None) -> SurfaceCurvatureAnalysis:
+    def open_surface_curvature(opsys: SeqSystem | str | None = None) -> SurfaceCurvatureAnalysis:
         """Open a new Surface Curvature analysis.
 
         Parameters
@@ -2619,16 +2611,14 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_curvature(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -2729,7 +2719,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_curvature_cross(opsys: SeqSystem = None) -> SurfaceCurvatureCrossAnalysis:
+    def open_surface_curvature_cross(opsys: SeqSystem | str | None = None) -> SurfaceCurvatureCrossAnalysis:
         """Open a new Surface Curvature Cross analysis.
 
         Parameters
@@ -2751,17 +2741,15 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_curvature_cross(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -2867,7 +2855,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_phase(opsys: SeqSystem = None) -> SurfacePhaseAnalysis:
+    def open_surface_phase(opsys: SeqSystem | str | None = None) -> SurfacePhaseAnalysis:
         """Open a new Surface Phase analysis.
 
         Parameters
@@ -2889,8 +2877,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_phase(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
@@ -2961,7 +2949,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_phase_cross(opsys: SeqSystem = None) -> SurfacePhaseCrossAnalysis:
+    def open_surface_phase_cross(opsys: SeqSystem | str | None = None) -> SurfacePhaseCrossAnalysis:
         """Open a new Surface Phase Cross analysis.
 
         Parameters
@@ -2983,8 +2971,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_phase_cross(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
@@ -3062,7 +3050,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_phase_slope(opsys: SeqSystem = None) -> SurfacePhaseSlopeAnalysis:
+    def open_surface_phase_slope(opsys: SeqSystem | str | None = None) -> SurfacePhaseSlopeAnalysis:
         """Open a new Surface Phase Slope analysis.
 
         Parameters
@@ -3084,8 +3072,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_phase_slope(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
@@ -3163,7 +3151,7 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_surface_phase_slope_cross(opsys: SeqSystem = None) -> SurfacePhaseSlopeCrossAnalysis:
+    def open_surface_phase_slope_cross(opsys: SeqSystem | str | None = None) -> SurfacePhaseSlopeCrossAnalysis:
         """Open a new Surface Phase Slope Cross analysis.
 
         Parameters
@@ -3185,8 +3173,8 @@ class SeqAnalyses(Analyses):
     @classmethod
     def run_surface_phase_slope_cross(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
@@ -3271,7 +3259,7 @@ class SeqAnalyses(Analyses):
             )
 
 
-class SeqSystemAnalyses(SystemAnalyses):
+class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
     """An interface through which to open and run sequential mode analyses on a specific system."""
 
     def __init__(self, opsys: SeqSystem):
@@ -3292,7 +3280,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_standard_spot(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -3392,7 +3380,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_opd_fan(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -3469,7 +3457,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_pupil_aberration_fan(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -3537,7 +3525,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_ray_fan(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -3628,7 +3616,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         """
         return SeqAnalyses.open_longitudinal_aberration(self.opsys)
 
-    def run_longitudinal_aberration(self, name: str = None):
+    def run_longitudinal_aberration(self, name: str | None = None):
         """Execute a new Longitudinal Aberration analysis with the specified settings.
 
         Returns
@@ -3650,7 +3638,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_lateral_color(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         all_waves: bool = False,
         use_real_rays: bool = True,
@@ -3704,7 +3692,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_fft_mtf(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = "all",
@@ -3713,7 +3701,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
     ):
         """Execute a new FFT-MTF analysis with the specified settings.
 
@@ -3798,7 +3786,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_fft_tfm(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -3895,7 +3883,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_huygens_mtf(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -3903,7 +3891,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
     ):
         """Execute a new Huygens MTF analysis with the specified settings.
 
@@ -3984,7 +3972,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_huygens_tfm(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -4092,7 +4080,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_geometric_mtf(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -4100,7 +4088,7 @@ class SeqSystemAnalyses(SystemAnalyses):
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
         scatter_rays: bool = False,
-        max_freq: ConvertableToRealScalarQuantityTy = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
     ):
         """Execute a new Geometric MTF analysis with the specified settings.
 
@@ -4177,7 +4165,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_geometric_tfm(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         wave: Wavelength | int | str = "all",
@@ -4283,7 +4271,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_fft_psf(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
@@ -4380,7 +4368,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_huygens_psf(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "all",
@@ -4485,7 +4473,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_rms_field(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
@@ -4599,7 +4587,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_rms_focus(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         wave: Wavelength | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
@@ -4712,7 +4700,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_rms_wavelength(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         field: Field | int | str = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
@@ -4814,13 +4802,13 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_wavefront_map(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "primary",
         sampling: _TY_WM_SAMPLING = "128x128",
-        polarization: _TY_WM_POLARIZATION | None = None,
+        polarization: _TY_WM_POLARIZATION | None | None = None,
         ref_to_primary: bool = False,
         use_exit_pupil: bool = True,
         remove_tilt: bool = False,
@@ -4929,14 +4917,12 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_sag(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -5033,15 +5019,13 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_sag_cross(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -5143,15 +5127,13 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_slope(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -5255,16 +5237,14 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_slope_cross(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -5374,15 +5354,13 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_curvature(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -5486,16 +5464,14 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_curvature_cross(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
-        criterion: Literal[
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset"
-        ] = "minimum_volume",
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
     ):
@@ -5605,7 +5581,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_phase(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
@@ -5680,7 +5656,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_phase_cross(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
@@ -5762,7 +5738,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_phase_slope(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
@@ -5844,7 +5820,7 @@ class SeqSystemAnalyses(SystemAnalyses):
 
     def run_surface_phase_slope_cross(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         surf: Surface | int | str = "image",
         sampling: _TY_CROSS_SAMPLING = "129",

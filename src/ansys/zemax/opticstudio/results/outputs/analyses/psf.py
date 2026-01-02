@@ -1,5 +1,6 @@
 """PSF output classes."""
 
+from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 import numpy as np
@@ -10,14 +11,13 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BasePsfExecMetadata(BaseExecMetadata):
     """Base metadata for PSF analysis executions."""
 
@@ -95,9 +95,7 @@ class BasePsfOutput(AnalysisOutput):
 
         Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
         """
-        return Quantity(
-            np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.units_x
-        )
+        return Quantity(np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.units_x)
 
     @property
     def grid(self) -> DoubleArrayQuantityTy:
@@ -108,9 +106,7 @@ class BasePsfOutput(AnalysisOutput):
     def mesh(self) -> DoubleArrayQuantityTy:
         """A mesh-grid of the underlying grid data coordinates."""
         return Quantity(
-            np.mgrid[
-                self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j
-            ],
+            np.mgrid[self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j],
             self.units_x,
         )
 
@@ -277,7 +273,7 @@ class BasePsfOutput(AnalysisOutput):
 ##### FFT-PSF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class FftPsfExecMetadata(BasePsfExecMetadata):
     """FFT-PSF analysis execution metadata."""
 
@@ -319,10 +315,7 @@ class FftPsfOutput(BasePsfOutput):
         """A brief description of what this FFT PSF output represents."""
         surf = self.metadata.surf_info.label
         pre = "Normalized " if self.metadata.normalized else "Unnormalized "
-        return (
-            pre
-            + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
-        )
+        return pre + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
 
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the PSF grid space.
@@ -391,7 +384,7 @@ class FftPsfOutput(BasePsfOutput):
 ##### Huygens PSF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class HuygensPsfExecMetadata(BasePsfExecMetadata):
     """Huygens PSF analysis execution metadata."""
 

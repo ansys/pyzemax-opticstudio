@@ -2,7 +2,7 @@
 
 import logging
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 import warnings
 
 from . import _SESSION
@@ -32,6 +32,8 @@ def get_zos():
     ex : RuntimeError
         If a session is not currently active.
     """
+    from .zos import ZOS
+
     if not _SESSION.active:
         raise RuntimeError(
             "The session is currently inactive, there is no ZOS instance to retrieve. Use "
@@ -39,7 +41,7 @@ def get_zos():
             "connect to an AZOS application instance which is running in interactive mode."
         )
 
-    return _SESSION.zos
+    return cast(ZOS, _SESSION.zos)
 
 
 def launch_zos(
@@ -257,7 +259,7 @@ def close_zos():
         _SESSION.close()
 
 
-def where_zos_versions(only: Literal["stable", "pre-release"] = None) -> dict[AZOSVersion, Path]:
+def where_zos_versions(only: Literal["stable", "pre-release"] | None = None) -> dict[AZOSVersion, Path]:
     """Retrieve a dict mapping AZOS versions to their installation paths.
 
     Parameters

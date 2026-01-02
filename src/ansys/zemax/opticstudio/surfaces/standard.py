@@ -17,7 +17,7 @@ class StandardData(SurfaceData):
     _surf_type = SurfaceType.Standard
 
 
-class Standard(Surface):
+class Standard(Surface[StandardData]):
     """A sequential standard lens surface type."""
 
     data_class_type = StandardData

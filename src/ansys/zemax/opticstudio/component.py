@@ -5,13 +5,14 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import importlib
 import logging
-from typing import ClassVar
+from typing import ClassVar, TypeVar
 
 import numpy as np
 
 from .editor_row_base import EditorRowBase, EditorRowData
+from .env import logtrace
 from .parameter.base import Parameter, _ParameterInfo
-from .utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy
+from .utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, RealValueOrQuantityTy
 from .utilities.net import get_zosapi_symbol, raise_if_disconnected
 from .utilities.strings import indent, quoted
 
@@ -28,15 +29,18 @@ class ComponentData(EditorRowData, abc.ABC):
     }
 
 
-class Component(EditorRowBase, abc.ABC):
+T_CompData = TypeVar("T_CompData", bound=ComponentData, covariant=True, default=ComponentData)
+
+
+class Component(EditorRowBase[T_CompData], abc.ABC):
     """Abstract base type for Surface and NSC Objects."""
 
     data_class_type = ComponentData
 
-    _api_data_name: ClassVar[str] = None
+    _api_data_name: ClassVar[str]
 
     _param_metadata: ClassVar[dict[str, _ParameterInfo]] = {}
-    _disabled_params: ClassVar[tuple[str]] = ()
+    _disabled_params: ClassVar[tuple[str, ...]] = tuple()
 
     def __init__(self, Row, opsys):
         """Construct the component."""
@@ -78,9 +82,7 @@ class Component(EditorRowBase, abc.ABC):
         for name in self._param_metadata.keys():
             param: Parameter = getattr(self, name)
             param._reset_cell_handle()
-            logger.trace(
-                "Updated %s '%s' %s parameter cell handle", self.type_name, self.name, name
-            )
+            logtrace(logger, "Updated %s '%s' %s parameter cell handle", self.type_name, self.name, name)
 
     def _reset_row_handle(self, off: int):
         super()._reset_row_handle(off)
@@ -89,11 +91,11 @@ class Component(EditorRowBase, abc.ABC):
     @property
     def comment(self):
         """Comment label given to the component."""
-        return str(self.TheRow.Comment)
+        return str(self.TheRow.Comment)  # pyright: ignore[reportAttributeAccessIssue]
 
     @comment.setter
     def comment(self, value: str):
-        self.TheRow.Comment = str(value)
+        self.TheRow.Comment = str(value)  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def global_position(self) -> DoubleArrayQuantityTy:
@@ -110,7 +112,7 @@ class Component(EditorRowBase, abc.ABC):
         """The global rotation matrix and coordinates of this component."""
         from .opsys.base import OpticalSystem
 
-        opsys: OpticalSystem = self.opsys
+        opsys: OpticalSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         return opsys.construct_global_matrix(self.number)
 
     @property
@@ -130,7 +132,7 @@ class Component(EditorRowBase, abc.ABC):
         DataSym = get_zosapi_symbol(f"Editors.{self._api_editor_name}.{self._api_data_name}")
         return DataSym(getattr(self.TheRow, f"{self._attr_name}Data"))
 
-    def get_params(self) -> tuple[Parameter]:
+    def get_params(self) -> tuple[Parameter, ...]:
         """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
 
         Returns
@@ -148,9 +150,11 @@ class Component(EditorRowBase, abc.ABC):
         data : dict[str, float]
             Refractive index values of the component for each system wavelength name.
         """
+        from .opsys.base import OpticalSystem
+
         System = importlib.import_module("System")
 
-        opsys = self.opsys
+        opsys: OpticalSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         N = len(opsys.system_data.wavelengths)
         data = np.zeros(N, dtype=np.float64)
 
@@ -174,7 +178,7 @@ class Component(EditorRowBase, abc.ABC):
         Any changes to :class:`.Parameter` values, associated with this component, inside the
         context block will be reversed (to their initial values) on exit from the scope.
         """
-        initial_param_values: dict[Parameter] = {}
+        initial_param_values: dict[Parameter, RealValueOrQuantityTy | str] = {}
         try:
             for p in self.get_params():
                 initial_param_values[p] = p.value

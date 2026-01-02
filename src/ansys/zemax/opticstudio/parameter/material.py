@@ -8,7 +8,7 @@ from typing import ClassVar
 from ..sysdata.materials import MaterialCatalog
 from ..utilities.misc import PrintableBase
 from ..utilities.refs import get_owning_opsys
-from .base import Parameter
+from .base import StringParameter
 
 
 @dataclass(frozen=True)
@@ -29,12 +29,12 @@ class GlassData(PrintableBase):
     dpgf : {self.dpgf}"""
 
 
-class MaterialParameter(Parameter):
+class MaterialParameter(StringParameter):
     """A material type parameter."""
 
     _name = "Material"
 
-    _special_values: ClassVar[tuple[str]] = ("ABSORB", "MIRROR")
+    _special_values: ClassVar[tuple[str, ...]] = ("ABSORB", "MIRROR")
 
     def __bool__(self) -> bool:
         """Check if a material has been applied."""
@@ -72,15 +72,13 @@ class MaterialParameter(Parameter):
         """Get the :class:`.MaterialCatalog` which owns the current material value."""
         if not self.value:
             return None
-        return get_owning_opsys(self).system_data.material_catalogs.find_catalog(
-            self.value, active_only=True
-        )
+        return get_owning_opsys(self).system_data.material_catalogs.find_catalog(self.value, active_only=True)
 
     def clear(self):
         """Remove the material."""
         self.TheCell.Value = ""
 
-    def get_available(self) -> tuple[str]:
+    def get_available(self) -> tuple[str, ...]:
         """Get all the available material name options that can be chosen.
 
         This will consist of all the material names from the currently active material

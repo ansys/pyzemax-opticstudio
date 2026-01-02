@@ -1,13 +1,14 @@
 """Result classes for Sequential Quick Adjust tool executions."""
 
+from dataclasses import dataclass
+
 from ....enums.tools import ToolType
 from ....utilities._type_aliases import RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SeqQuickAdjustExecMetadata(BaseExecMetadata):
     """Sequential quick adjust execution metadata."""
 

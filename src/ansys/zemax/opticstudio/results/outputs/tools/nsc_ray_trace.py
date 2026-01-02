@@ -1,6 +1,7 @@
 """Result classes for NSC ray tracing tool executions."""
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 import logging
 from pathlib import Path
 import weakref
@@ -8,7 +9,6 @@ import weakref
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....utilities._type_aliases import RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
@@ -16,7 +16,7 @@ from .generic import ToolOutput
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class NscRayTraceExecMetadata(BaseExecMetadata):
     """Non-sequential ray trace execution metadata."""
 
@@ -48,7 +48,7 @@ class NscRayTraceOutput(ToolOutput):
         return "NSC Ray Trace Execution"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class NscRayTraceGenZRDExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with ZRD generation, execution metadata."""
 
@@ -242,7 +242,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
             return zrd_handler.read_all()
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class NscRayTraceGenSourceExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with source file generation, execution metadata."""
 
@@ -285,9 +285,7 @@ class NscRayTraceSourceOutput(NscRayTraceOutput):
             Whether the file existed and was successfully deleted.
         """
         if not self.source_file.is_file():
-            logger.error(
-                "The source file '%s' does not exist, so cannot be deleted.", self.source_file
-            )
+            logger.error("The source file '%s' does not exist, so cannot be deleted.", self.source_file)
             return False
 
         self.source_file.unlink()

@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import Field, dataclass, fields
-from typing import Any, ClassVar
+from typing import Any, Callable, ClassVar
 
 import numpy as np
 
@@ -17,7 +17,7 @@ class BaseFrozenData(PrintableBase):
     """A base frozen dataclass providing common utility."""
 
     _name_formatter: ClassVar[dict[str, str]] = {}
-    _value_formatter: ClassVar[dict[str, str | Callable[[Any], str]]] = {}
+    _value_formatter: ClassVar[dict[str, str | Callable[[Any], str | Any | None]]] = {}
 
     def __str__(self) -> str:
         """Make a string representation of the execution meta-data."""
@@ -67,7 +67,7 @@ class BaseFrozenData(PrintableBase):
         return False
 
     @classmethod
-    def datafield_origin(cls, name: str):
+    def datafield_origin(cls, name: str) -> type | None:
         """Retrieve the dataclass type which first introduced a specified field.
 
         Parameters
@@ -112,7 +112,7 @@ class BaseFrozenData(PrintableBase):
             else:
                 base = cls.__base__
                 lvl = levels
-                while lvl and base != object:
+                while lvl and base != object and base is not None:
                     if orig == base:
                         acc.append(f)
                         break
@@ -121,7 +121,7 @@ class BaseFrozenData(PrintableBase):
 
         return tuple(acc)
 
-    def asdict(self, levels: int = -1) -> dict[str]:
+    def asdict(self, levels: int = -1) -> dict[str, Any]:
         """Construct a dict of the fields of this dataclass and all those of `levels` above.
 
         Parameters
@@ -136,9 +136,7 @@ class BaseFrozenData(PrintableBase):
         d : dict[str, Any]
             A dict mapping the names of each member to its current value.
         """
-        return {
-            field.name: getattr(self, field.name) for field in self.only_class_fields(levels=levels)
-        }
+        return {field.name: getattr(self, field.name) for field in self.only_class_fields(levels=levels)}
 
     @classmethod
     def format_name(cls, name: str) -> str:
@@ -156,7 +154,7 @@ class BaseFrozenData(PrintableBase):
         """
         return cls._name_formatter.get(name) or _default_name_format(name)
 
-    def format_value(self, name: str, spec: str = None) -> str:
+    def format_value(self, name: str, spec: str | None = None) -> str:
         """Return a formatted string with the value of the given field `name`.
 
         Parameters
@@ -181,7 +179,7 @@ class BaseFrozenData(PrintableBase):
             else:
                 return f"{value:{fmt}}"
 
-        def _format_single(val, sp: str = None):
+        def _format_single(val, sp: str | None = None):
             if descr := getattr(val, "description", None):  # use short-form via descr prop
                 return descr
             elif isinstance(val, (Quantity, Unit)):
@@ -208,8 +206,3 @@ class BaseFrozenData(PrintableBase):
 
 def _default_name_format(name: str):
     return " ".join((x.capitalize() for x in name.split("_")))
-
-
-def derived_frozen_dataclass(cls, eq=False):
-    """Wrap the dataclass decorator, setting `frozen=True` and `eq=eq` (defaults to False)."""
-    return dataclass(cls, frozen=True, eq=eq)

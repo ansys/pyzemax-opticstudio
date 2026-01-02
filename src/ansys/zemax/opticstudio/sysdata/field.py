@@ -58,7 +58,7 @@ class FieldData(EditorRowData):
 
 # TODO (sjr) Need to implement the SolveType stuff for X, Y properties of this class. Will do this when
 #            more generally implementing solve wrappers for parameters.
-class Field(EditorRowBase):
+class Field(EditorRowBase[FieldData]):
     """A wrapped system explorer field instance."""
 
     data_class_type = FieldData
@@ -301,9 +301,7 @@ Normalization : {self.norm.name}\n\n"""
             value = getattr(FieldNormType, value)
 
         # TODO (sjr) Do I need to also use TheFields.ConvertToFieldType here?
-        self.TheFields.Normalization = _SESSION.ZOSAPI.SystemData.FieldNormalizationType(
-            value.value
-        )
+        self.TheFields.Normalization = _SESSION.ZOSAPI.SystemData.FieldNormalizationType(value.value)
 
     @property
     def num(self) -> int:
@@ -362,9 +360,7 @@ Normalization : {self.norm.name}\n\n"""
 
         self._fields.append(field)
         if not _SESSION.attempting_connection and logger.isEnabledFor(_TRACE_LOG_LEVEL):
-            logger.trace(
-                "Appended field (%s) to internal list (size: %d)", field.description, len(self)
-            )
+            logger.trace("Appended field (%s) to internal list (size: %d)", field.description, len(self))
         if key:
             field.name = key
 
@@ -461,9 +457,7 @@ Normalization : {self.norm.name}\n\n"""
         field.van = van
         field.tan = tan
         field = self._append_field(field, key=key)
-        logger.info(
-            "Added a new field to system '%s'; field info: %s", opsys.name, field.description
-        )
+        logger.info("Added a new field to system '%s'; field info: %s", opsys.name, field.description)
 
         return field
 
@@ -543,9 +537,7 @@ Normalization : {self.norm.name}\n\n"""
             The field object, or ``None`` if `predicate` was false for all fields.
         """
         if not callable(predicate):
-            raise TypeError(
-                "The predicate must be a unary function taking Field and returning bool"
-            )
+            raise TypeError("The predicate must be a unary function taking Field and returning bool")
 
         return next(filter(predicate, self), None)
 
@@ -699,9 +691,7 @@ Normalization : {self.norm.name}\n\n"""
         if not self.TheFields.RemoveField(field):
             raise RuntimeError(f"Failed to remove field number {field} from system '{opsys.name}'")
 
-        logger.info(
-            "Removed field number %d (%s) from system '%s'", field, data.description, opsys.name
-        )
+        logger.info("Removed field number %d (%s) from system '%s'", field, data.description, opsys.name)
         return self._remove_field(field, data)
 
     def set_auto_vignetting(self):

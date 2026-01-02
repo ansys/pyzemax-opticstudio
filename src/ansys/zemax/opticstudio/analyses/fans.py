@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Aberration fan analysis classes."""
 
 from contextlib import contextmanager
@@ -112,15 +114,16 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        **_,
     ) -> OpticalPathFanOutput:
         """Execute the OPD Fan analysis with the specified settings.
 
@@ -168,6 +171,8 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
         out : :class:`.OpticalPathFanOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -180,36 +185,38 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = OpdFanExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
         )
         return OpticalPathFanOutput(TheResults, meta, name=name)
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the OPD Fan analysis settings.
 
@@ -275,12 +282,13 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -335,8 +343,8 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
                 vignette_pupil=vignette_pupil,
                 check_aper=check_aper,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Pupil Aberration #####
@@ -352,14 +360,15 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        **_,
     ) -> PupilAbberationFanOutput:
         """Execute the Pupil Aberration Fan analysis with the specified settings.
 
@@ -402,6 +411,8 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
         out : :class:`.PupilAbberationFanOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -413,21 +424,22 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = PupilAberrFanExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
         )
         return PupilAbberationFanOutput(TheResults, meta, name=name)
@@ -435,11 +447,12 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Pupil Aberration Fan analysis settings.
 
@@ -497,11 +510,12 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -548,8 +562,8 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
                 vignette_pupil=vignette_pupil,
                 check_aper=check_aper,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Ray Aberration #####
@@ -585,9 +599,7 @@ class RayFanAnalysis(BaseFanAnalysis):
         "tangential": _SettingInfo(
             "Tangential", validator=_validate_aberr_comp_type, converter=_convert_aberr_comp_type
         ),
-        "sagittal": _SettingInfo(
-            "Sagittal", validator=_validate_aberr_comp_type, converter=_convert_aberr_comp_type
-        ),
+        "sagittal": _SettingInfo("Sagittal", validator=_validate_aberr_comp_type, converter=_convert_aberr_comp_type),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -624,17 +636,18 @@ class RayFanAnalysis(BaseFanAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
-        tangential: _TY_ABERR_COMP_TYPE = None,
-        sagittal: _TY_ABERR_COMP_TYPE = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        tangential: _TY_ABERR_COMP_TYPE | None = None,
+        sagittal: _TY_ABERR_COMP_TYPE | None = None,
+        **_,
     ) -> RayFanOutput:
         """Execute the Ray Aberration Fan analysis with the specified settings.
 
@@ -692,6 +705,8 @@ class RayFanAnalysis(BaseFanAnalysis):
         out : :class:`.RayFanOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -706,24 +721,25 @@ class RayFanAnalysis(BaseFanAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         meta = RayFanExecMetadata(
             **base_meta.asdict(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             tangential=settings_cache["tangential"],
             sagittal=settings_cache["sagittal"],
         )
@@ -732,14 +748,15 @@ class RayFanAnalysis(BaseFanAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
-        tangential: _TY_ABERR_COMP_TYPE = None,
-        sagittal: _TY_ABERR_COMP_TYPE = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        tangential: _TY_ABERR_COMP_TYPE | None = None,
+        sagittal: _TY_ABERR_COMP_TYPE | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Ray Aberration Fan analysis settings.
 
@@ -817,14 +834,15 @@ class RayFanAnalysis(BaseFanAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        num_rays: int = None,
-        vignette_pupil: bool = None,
-        check_aper: bool = None,
-        tangential: _TY_ABERR_COMP_TYPE = None,
-        sagittal: _TY_ABERR_COMP_TYPE = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        num_rays: int | None = None,
+        vignette_pupil: bool | None = None,
+        check_aper: bool | None = None,
+        tangential: _TY_ABERR_COMP_TYPE | None = None,
+        sagittal: _TY_ABERR_COMP_TYPE | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -891,5 +909,5 @@ class RayFanAnalysis(BaseFanAnalysis):
                 tangential=tangential,
                 sagittal=sagittal,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

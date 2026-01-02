@@ -1,5 +1,6 @@
 """MTF output classes."""
 
+from dataclasses import dataclass
 import logging
 from typing import ClassVar, Literal
 
@@ -16,7 +17,6 @@ from ....utilities._type_aliases import (
     RealQuantityTy,
     StructArrayQuantityTy,
 )
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
@@ -25,7 +25,7 @@ from .generic import AnalysisOutput
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
@@ -69,9 +69,7 @@ class BaseMtfOutput(AnalysisOutput):
             dtypes.append((f"{field_name}_sag", float))
         dtypes = np.dtype(dtypes)
 
-        self._x: DoubleArrayQuantityTy = Quantity(
-            np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x
-        )
+        self._x: DoubleArrayQuantityTy = Quantity(np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x)
         num_points = self._x.m.size
         y = np.zeros(num_points, dtype=dtypes)
 
@@ -413,7 +411,7 @@ class BaseMtfOutput(AnalysisOutput):
         return fig, ax
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
@@ -466,9 +464,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
         if len(self.TheResults.DataSeries) == 0:
             raise RuntimeError("No data series found in the results.")
 
-        self._x: DoubleArrayQuantityTy = Quantity(
-            np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x
-        )
+        self._x: DoubleArrayQuantityTy = Quantity(np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x)
         num_points = self._x.m.size
         y = np.zeros(num_points, dtype=dtypes)
 
@@ -801,7 +797,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
 ##### FFT-MTF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class FftMtfExecMetadata(BaseMtfExecMetadata):
     """FFT-MTF analysis execution metadata."""
 
@@ -835,9 +831,7 @@ class FftMtfOutput(BaseMtfOutput):
 
     def __init__(self, TheResults, metadata: FftMtfExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs
-        )
+        super().__init__(TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs)
 
     def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
         """Get MTF data array(s) by field object or identifying name."""
@@ -870,7 +864,7 @@ class FftMtfOutput(BaseMtfOutput):
         return self.metadata.includes_diff_lim
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class FftThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """FFT Through Focus MTF analysis execution metadata."""
 
@@ -922,7 +916,7 @@ class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
 ##### Huygens MTF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class HuygensMtfExecMetadata(BaseMtfExecMetadata):
     """Huygens MTF analysis execution metadata."""
 
@@ -953,7 +947,7 @@ class HuygensMtfOutput(BaseMtfOutput):
         return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Diffraction MTF"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class HuygensThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """Huygens Through Focus MTF analysis execution metadata."""
 
@@ -993,7 +987,7 @@ class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
 ##### Geometric MTF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class GeometricMtfExecMetadata(BaseMtfExecMetadata):
     """Geometric MTF analysis execution metadata."""
 
@@ -1041,7 +1035,7 @@ class GeometricMtfOutput(BaseMtfOutput):
         return pre + f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Geometric MTF"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class GeometricThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """Geometric Through Focus MTF analysis execution metadata."""
 

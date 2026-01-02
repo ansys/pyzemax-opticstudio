@@ -2,6 +2,7 @@
 
 import abc
 from dataclasses import dataclass
+from typing import TypeVar
 
 from ..nscobj import NscObject, NscObjectData
 
@@ -14,7 +15,10 @@ class DetectorObjectData(NscObjectData, abc.ABC):
     """Data common to non-sequential detector objects."""
 
 
-class DetectorObject(NscObject, abc.ABC):
+T_DetectorObjData = TypeVar("T_DetectorObjData", bound=DetectorObjectData, covariant=True, default=DetectorObjectData)
+
+
+class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
     """Base class for non-sequential detector objects."""
 
     data_class_type = DetectorObjectData

@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Callable, Sequence
-from dataclasses import fields
+from dataclasses import dataclass, fields
 import logging
 import math
 import numbers
@@ -19,6 +19,7 @@ from ....enums.tools import ToolType
 from ....enums.tracing import RayStatus
 from ....utilities._type_aliases import (
     AnyArrayTy,
+    BooleanArrayTy,
     ComplexArrayTy,
     ComplexFloatArrayTy,
     ConvertableToRealScalarQuantityTy,
@@ -30,7 +31,7 @@ from ....utilities._type_aliases import (
     Int64ArrayTy,
     StructArrayTy,
 )
-from ....utilities.data import BaseFrozenData, derived_frozen_dataclass
+from ....utilities.data import BaseFrozenData
 from ....utilities.misc import is_iterable
 from ....utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ....utilities.plotting import auto_process_figure, get_fig_ax3d
@@ -41,9 +42,8 @@ from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 logger = logging.getLogger(__name__)
-
 _SegmentPredicate: TypeAlias = Callable[
-    [Union["StructuredZRDSegmentBasicData", "StructuredZRDSegmentData"]], np.ndarray[bool]
+    [Union["StructuredZRDSegmentBasicData", "StructuredZRDSegmentData"]], BooleanArrayTy
 ]
 
 _Ty_SegmentBasicDataItem = Union[
@@ -66,7 +66,7 @@ _Ty_SegmentDataItem = Union[
 ]
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class ZRDRaySegmentBasic(BaseFrozenData):
     """Basic segment data held by all ZRD formats."""
 
@@ -118,7 +118,7 @@ class ZRDRaySegmentBasic(BaseFrozenData):
         )
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
@@ -142,7 +142,7 @@ class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     _min_nbytes_file = 46
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class ZRDRaySegmentFull(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
@@ -181,9 +181,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
     def __array_finalize__(self, obj):
         """Finalize array creation."""
         if obj is not None:
-            self.__units_map: dict[str, Unit] = getattr(
-                obj, f"_StructuredZRDSegmentBasicData__units_map", dict()
-            )
+            self.__units_map: dict[str, Unit] = getattr(obj, f"_StructuredZRDSegmentBasicData__units_map", dict())
 
     def __getitem__(
         self,
@@ -292,9 +290,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
             )
         )
 
-    def get_units(
-        self, key: Literal["x", "y", "z", "path_length", "phase_init", "phase_of", "phase_at"]
-    ):
+    def get_units(self, key: Literal["x", "y", "z", "path_length", "phase_init", "phase_of", "phase_at"]):
         """Retrieve the units for the specified entry.
 
         Parameters
@@ -310,9 +306,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return self.__units_map.get(key)
 
     @auto_process_figure()
-    def plot(
-        self, fig=None, header: str | bool = True, show: bool = True, cmap: str = None, **kwargs
-    ):
+    def plot(self, fig=None, header: str | bool = True, show: bool = True, cmap: str = None, **kwargs):
         """Plot the line segments on a 3D axis.
 
         Parameters
@@ -532,11 +526,7 @@ class StructuredZRDRayData:
 
     def __getitem__(
         self, ray_index: int | slice
-    ) -> (
-        StructuredZRDSegmentDataFull
-        | StructuredZRDSegmentDataCompressed
-        | StructuredZRDSegmentBasicData
-    ):
+    ) -> StructuredZRDSegmentDataFull | StructuredZRDSegmentDataCompressed | StructuredZRDSegmentBasicData:
         """Get the segment data block for the given ray index / slice of indices."""
         if self._data is None:
             raise RuntimeError("This StructuredZRDRayData object holds no ray data!")
@@ -576,11 +566,7 @@ class StructuredZRDRayData:
     @property
     def data(
         self,
-    ) -> (
-        StructuredZRDSegmentDataFull
-        | StructuredZRDSegmentDataCompressed
-        | StructuredZRDSegmentBasicData
-    ):
+    ) -> StructuredZRDSegmentDataFull | StructuredZRDSegmentDataCompressed | StructuredZRDSegmentBasicData:
         """All of the segment data for all rays as one :class:`.StructuredZRDSegmentData` block."""
         return self[0 : self.num_rays]
 
@@ -599,9 +585,7 @@ class StructuredZRDRayData:
         """Wavelength of each ray in the data block."""
         return self.__wavelengths
 
-    def indices_where(
-        self, func: _SegmentPredicate | Sequence[_SegmentPredicate], unique: bool = True
-    ) -> Int64ArrayTy:
+    def indices_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate], unique: bool = True) -> Int64ArrayTy:
         """Retrieve unique indices of the rays for which `func` applied to the segments is true.
 
         Parameters
@@ -644,9 +628,7 @@ class StructuredZRDRayData:
 
         indices = np.searchsorted(  # find the corresponding ray index for each segment index
             np.cumsum(self.__num_segs_per_ray),
-            np.flatnonzero(
-                final_condition
-            ),  # indices of self.data for which chained conditions are true
+            np.flatnonzero(final_condition),  # indices of self.data for which chained conditions are true
             side="right",
         )
         if unique:
@@ -676,9 +658,7 @@ class StructuredZRDRayData:
         """
         return self.indices_where(func).size
 
-    def rays_where(
-        self, func: _SegmentPredicate | Sequence[_SegmentPredicate]
-    ) -> "StructuredZRDRayData":
+    def rays_where(self, func: _SegmentPredicate | Sequence[_SegmentPredicate]) -> "StructuredZRDRayData":
         """Construct a new block consisting of rays for which `func` applied to the segments is true.
 
         .. note::
@@ -783,7 +763,7 @@ class StructuredZRDRayData:
         return fig, ax
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class ZRDReaderExecMetadata(BaseExecMetadata):
     """ZRD Results Reader tool execution metadata."""
 
@@ -1238,9 +1218,7 @@ class ZRDResultsReader(ToolOutput):
 
                 if self.metadata.zrd_format == ZRDFormatType.CompressedBasicData:
                     while Results.ReadNextRay():
-                        if num_segs := self.__read_ray_into_array_basic(
-                            Results, arr, num_segs_read
-                        ):
+                        if num_segs := self.__read_ray_into_array_basic(Results, arr, num_segs_read):
                             num_segs_read += num_segs
                             num_segs_per_ray.append(num_segs)
                             wavelengths.append(Results.WlUM)
@@ -1271,8 +1249,7 @@ class ZRDResultsReader(ToolOutput):
                 dtype=dclass.get_dtype(quantity_as_float=True),
             )
             logger.debug(
-                "Allocated reading array with %d elements, given that "
-                "block_size = %d rays and median segments = %d",
+                "Allocated reading array with %d elements, given that " "block_size = %d rays and median segments = %d",
                 arr.size,
                 block_size,
                 self.__median_segs_per_ray,
@@ -1288,9 +1265,7 @@ class ZRDResultsReader(ToolOutput):
 
                 if self.metadata.zrd_format == ZRDFormatType.CompressedBasicData:
                     while Results.ReadNextRay():
-                        if num_segs := self.__read_ray_into_array_basic(
-                            Results, arr, num_segs_read
-                        ):
+                        if num_segs := self.__read_ray_into_array_basic(Results, arr, num_segs_read):
                             num_segs_read += num_segs
                             num_segs_per_ray.append(num_segs)
                             wavelengths.append(Results.WlUM)

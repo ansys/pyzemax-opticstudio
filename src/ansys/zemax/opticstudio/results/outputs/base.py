@@ -1,5 +1,6 @@
 """Base output object and associated logic."""
 
+from dataclasses import dataclass
 import logging
 from pathlib import Path
 import pickle
@@ -10,7 +11,7 @@ import numpy as np
 from ... import Quantity
 from ...utilities._type_aliases import RealQuantityTy
 from ...utilities.arrays import check_arrays_match
-from ...utilities.data import BaseFrozenData, derived_frozen_dataclass
+from ...utilities.data import BaseFrozenData
 from ...utilities.json import dump_with_metadata as _json_dump
 from ...utilities.json import load as _json_load
 from ...utilities.misc import PrintableBase, is_iterable
@@ -20,7 +21,7 @@ from ...versioning import AZOSVersion
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseExecMetadata(BaseFrozenData):
     """Base class for task execution meta-data."""
 

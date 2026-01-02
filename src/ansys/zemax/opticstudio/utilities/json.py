@@ -39,7 +39,7 @@ def non_struct_array_to_dict(arr: AnyArrayTy):
 
 def struct_array_to_dict(arr: StructArrayTy):
     """Construct a JSON-serializable dict from a structured :mod:`numpy` array."""
-    names: tuple[str] = arr.dtype.names
+    names: tuple[str, ...] = arr.dtype.names  # pyright: ignore[reportAssignmentType]
     if names is None:
         raise ValueError("arr is not a structured array, use non_struct_array_to_dict instead")
 
@@ -129,7 +129,7 @@ def custom_object_hook(dct: dict):
     if "__struct_dtype__" in dct and "__struct_arr_shape__" in dct:
         dtype = [tuple(entry) for entry in dct["__struct_dtype__"]]
         struct_arr = np.zeros(dct["__struct_arr_shape__"], dtype=dtype)
-        for name in struct_arr.dtype.names:
+        for name in struct_arr.dtype.names:  # pyright: ignore[reportOptionalIterable]
             struct_arr[name] = dct[name]
 
         return struct_arr
@@ -142,8 +142,7 @@ def custom_object_hook(dct: dict):
 def _warn_on_cls_specified(kwargs: dict[str]):
     if kcls := kwargs.pop("cls", None):
         warnings.warn(
-            f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already "
-            "being used as a JSON encoder."
+            f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already " "being used as a JSON encoder."
         )
 
 

@@ -6,7 +6,7 @@ import logging
 import os
 from pathlib import Path
 import sys
-from typing import Literal
+from typing import Any, Literal
 
 from rich.console import Console
 from rich.default_styles import DEFAULT_STYLES
@@ -29,7 +29,7 @@ def _log_trace(logger: logging.Logger, message: str, *args, **kwargs):
         logger._log(_TRACE_LOG_LEVEL, message, args, **kwargs)
 
 
-def _get_levela_names_mapping():
+def _get_level_names_mapping():
     if sys.version_info.minor < 11:
         return {name: level for level, name in logging._levelToName.items()}
     else:
@@ -37,13 +37,33 @@ def _get_levela_names_mapping():
 
 
 # Make a new log-level, below DEBUG, named "TRACE"
-if "TRACE" not in _get_levela_names_mapping():
+if "TRACE" not in _get_level_names_mapping():
     logging.addLevelName(_TRACE_LOG_LEVEL, "TRACE")
-    logging.Logger.trace = _log_trace
+    setattr(logging.Logger, "trace", _log_trace)
+
+
+def logtrace(logger: logging.Logger, message: str, *args, **kwargs):
+    """Log a message with level TRACE on the specified logger.
+
+    Parameters
+    ----------
+    logger : :class:`logging.Logger`
+        The logger to log the message to.
+
+    message : str
+        The log message format string.
+
+    *args
+        Arguments for the log message format string.
+
+    **kwargs
+        Keyword arguments for the log message.
+    """
+    getattr(logger, "trace")(message, *args, **kwargs)
 
 
 def is_jupyter():
-    """Check if code is currently executing inside a Jupter or IPython environment.
+    """Check if code is currently executing inside a Jupyter or IPython environment.
 
     Returns
     -------
@@ -51,7 +71,7 @@ def is_jupyter():
         True if in a Jupyter / IPython environment, False otherwise.
     """
     try:
-        from IPython import get_ipython
+        from IPython.core.getipython import get_ipython
 
         shell = get_ipython()
         return shell is not None and "IPKernelApp" in shell.config
@@ -94,7 +114,7 @@ def auto_configure(
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
     log_disable_nyi_warnings: bool = False,
-    plot_style: dict[str] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
+    plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
     rich_tracebacks: bool = True,
 ):
     """Configure PyZemax run-time environment settings with a sensible set of defaults.
@@ -199,7 +219,7 @@ def configure(
     log_datefmt: str | None = None,
     log_showpath: bool = False,
     log_disable_nyi_warnings: bool = False,
-    plot_style: dict[str] | Path | _TY_PKG_PLOT_STYLES | None = None,
+    plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = None,
     rich_tracebacks: bool = False,
 ):
     """Configure PyZemax run-time environment settings.
@@ -418,6 +438,10 @@ def tighten_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "pa
         logger = LOGGER
     else:
         logger = logging.getLogger(logger_name)
+
+    if isinstance(level, str):
+        level = _get_level_names_mapping()[level.upper()]
+
     prev_level = logger.getEffectiveLevel()
     if level > prev_level:
         logger.setLevel(level)

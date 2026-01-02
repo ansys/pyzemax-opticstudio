@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-from typing import Iterator, Literal
+from typing import Literal, cast
 
 import numpy as np
 import rich
@@ -14,6 +14,7 @@ from rich.text import Text as _rich_Text
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
+from ..env import logtrace
 from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
@@ -30,7 +31,7 @@ from ..utilities.misc import timed_op
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import indent
-from ..utilities.units import lens_quantity, to_quantity
+from ..utilities.units import lens_quantity, lens_quantity_scalar, to_quantity
 from .base import OpticalSystem
 
 logger = logging.getLogger(__name__)
@@ -84,7 +85,7 @@ class SeqPupilData(BaseFrozenData):
     }
 
 
-class SeqSystem(OpticalSystem):
+class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     """A sequential optical system.
 
     Surfaces can be accessed via dict-like lookup, specifying either an integer (for surface number) or
@@ -154,14 +155,6 @@ class SeqSystem(OpticalSystem):
 
             self._append_component(wrap_surface(LDERow, self))
 
-    def __getitem__(self, key: str | int) -> Surface:
-        """Access a surface by its LDE number, aliased name, or comment."""
-        return super().__getitem__(key)
-
-    def __iter__(self) -> Iterator[Surface]:
-        """Get an iterator for the surface list."""
-        return super().__iter__()
-
     def __str__(self) -> str:
         """Make a string representation of all surfaces in the system, in order."""
         return (
@@ -228,10 +221,10 @@ class SeqSystem(OpticalSystem):
         """First order data associated with the system."""
         efl, pwfn, rwfn, pih, pm = self.LDE.GetFirstOrderData()
         return SeqFirstOrderData(
-            efl=lens_quantity(efl, opsys=self),
+            efl=lens_quantity_scalar(efl, opsys=self),
             parax_wfnum=pwfn,
             real_wfnum=rwfn,
-            parax_im_height=lens_quantity(pih, opsys=self),
+            parax_im_height=lens_quantity_scalar(pih, opsys=self),
             parax_magnif=pm,
         )
 
@@ -250,14 +243,12 @@ class SeqSystem(OpticalSystem):
         ) = self.LDE.GetPupil()
         return SeqPupilData(
             aperture_type=SystemApertureType(int(aperture_type)),
-            aperture_value=lens_quantity(aperture_value, opsys=self),
-            entrance_diameter=lens_quantity(entrance_diameter, opsys=self),
-            entrance_position=lens_quantity(entrance_position, opsys=self),
-            exit_diameter=lens_quantity(exit_diameter, opsys=self),
-            exit_position=lens_quantity(exit_position, opsys=self),
-            apodization_type=(
-                PupilApodizationType(int(apodization_type)) if int(apodization_type) != 0 else None
-            ),
+            aperture_value=lens_quantity_scalar(aperture_value, opsys=self),
+            entrance_diameter=lens_quantity_scalar(entrance_diameter, opsys=self),
+            entrance_position=lens_quantity_scalar(entrance_position, opsys=self),
+            exit_diameter=lens_quantity_scalar(exit_diameter, opsys=self),
+            exit_position=lens_quantity_scalar(exit_position, opsys=self),
+            apodization_type=(PupilApodizationType(int(apodization_type)) if int(apodization_type) != 0 else None),
             apodization_factor=apodization_factor,
         )
 
@@ -317,7 +308,8 @@ class SeqSystem(OpticalSystem):
         if surf_type.value != int(LDERow.Type):
             prev_type = SurfaceType(int(LDERow.Type))
             LDERow.ChangeType(LDERow.GetSurfaceTypeSettings(type(LDERow.Type)(surf_type.value)))
-            logger.trace(
+            logtrace(
+                logger,
                 "Changed surface type of LDERow number %d from %s -> %s",
                 LDERow.SurfaceNumber,
                 prev_type.name,
@@ -364,13 +356,13 @@ class SeqSystem(OpticalSystem):
             A 2D array of shape (nx, ny) containing the apodization factors across the pupil.
         """
         X, Y = np.mgrid[-1 : 1 : nx * 1j, -1 : 1 : ny * 1j]
-        return self.apodization(X, Y)
+        return cast(DoubleArrayTy, self.apodization(X, Y))
 
     def append(
         self,
-        surf_type: SurfaceType | str = None,
-        data: SurfaceData = None,
-        key: str = None,
+        surf_type: SurfaceType | str | None = None,
+        data: SurfaceData | None = None,
+        key: str | None = None,
         **kwargs,
     ) -> Surface:
         """Append a new surface at the end of the optical system.
@@ -455,7 +447,7 @@ class SeqSystem(OpticalSystem):
 
         if surf_type:
             if isinstance(surf_type, str):
-                surf_type = getattr(SurfaceType, surf_type)
+                surf_type = SurfaceType[surf_type]
         else:
             surf_type = data.surf_type if data else SurfaceType.Standard
         surf_type.verify_version()
@@ -464,79 +456,12 @@ class SeqSystem(OpticalSystem):
         if LDERow is None:
             raise RuntimeError(f"Failed to add {surf_type.name} surface to system '{self.name}'")
 
-        logger.trace("Added LDERow object to system '%s'", self.name)
+        logtrace(logger, "Added LDERow object to system '%s'", self.name)
         self._change_LDERow_type(LDERow, surf_type)
 
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
-
-    def find(self, predicate: Callable[[Surface], bool]) -> Surface | None:
-        """Find the first surface for which the unary `predicate` returns true.
-
-        This is functionally equivalent to:
-
-        .. code:: python
-
-            opsys = zos.primary_system
-            surf = next((surf for surf in opsys if predicate(surf)), None)
-
-        Parameters
-        ----------
-        predicate : Callable[[Surface], bool]
-            A unary predicate, taking a single :class:`.Surface` instance and returning
-            a bool value.
-
-        Returns
-        -------
-        surface : :class:`.Surface`
-            The surface object, or ``None`` if `predicate` was false for all surfaces.
-
-        Raises
-        ------
-        ex_t : TypeError
-            If the given `predicate` is not a callable object.
-
-        Examples
-        --------
-        Find the first non-flat surface:
-
-        .. code:: python
-
-            first_lens = opsys.find(lambda surf: not surf.is_flat)
-
-        Get the first surface which is not a Standard surface:
-
-        .. code:: python
-
-            first_non_std = opsys.find(lambda surf: surf.surf_type != zmx.SurfaceType.Standard)
-
-        First surface with a positive radius of curvature, which has an applied material:
-
-        .. code:: python
-
-            surf = opsys.find(lambda surf: surf.radius.value > 0 and surf.has_material)
-        """
-        return super().find(predicate)
-
-    def get(self, key: str | int | Callable[[Surface], bool]) -> Surface | None:
-        """Get a surface by its alias, number, comment, or by a unary predicate.
-
-        This is an alternative to using the ``[]`` dict look-up, where (like a dict) this method
-        will return ``None`` if `key` is invalid rather than raising an exception.
-
-        Parameters
-        ----------
-        key : str | int | Callable[[Surface], bool]
-            The alias name, surface number, surface comment, or a unary predicate. If the latter
-            is used, the function call will be equivalent to :meth:`.SeqSystem.find`.
-
-        Returns
-        -------
-        surface : :class:`.Surface`
-            The surface object, or ``None`` if `key` was invalid.
-        """
-        return super().get(key)
 
     def get_field(self, key: str | int | Callable[[Field], bool]) -> Field | None:
         """Get the :class:`.Field` object pointed to by key.
@@ -560,9 +485,9 @@ class SeqSystem(OpticalSystem):
     def insert(
         self,
         index: int,
-        surf_type: SurfaceType | str = None,
-        data: SurfaceData = None,
-        key: str = None,
+        surf_type: SurfaceType | str | None = None,
+        data: SurfaceData | None = None,
+        key: str | None = None,
         **kwargs,
     ) -> Surface:
         """Insert a new surface at the specified index of the optical system.
@@ -612,7 +537,7 @@ class SeqSystem(OpticalSystem):
 
         if surf_type:
             if isinstance(surf_type, str):
-                surf_type = getattr(SurfaceType, surf_type)
+                surf_type = SurfaceType[surf_type]
         else:
             surf_type = data.surf_type if data else SurfaceType.Standard
         surf_type.verify_version()
@@ -623,7 +548,8 @@ class SeqSystem(OpticalSystem):
                 f"Failed to insert {surf_type.name} surface at index {index} of system '{self.name}'",
             )
 
-        logger.trace(
+        logtrace(
+            logger,
             "Inserted LDERow object at index %d of system '%s'",
             index,
             self.name,
@@ -631,14 +557,8 @@ class SeqSystem(OpticalSystem):
         self._change_LDERow_type(LDERow, surf_type)
 
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
-        logger.info(
-            "Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name
-        )
+        logger.info("Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name)
         return self._insert_component(surf, key=key)
-
-    def make_copy(self, name: str = None) -> "SeqSystem":
-        """Create a deep-copy of the sequential system."""
-        return super().make_copy(name=name)
 
     def make_focal(self, focal_length: ConvertableToRealScalarQuantityTy):
         """Scale the lens system to the desired focal length.
@@ -653,12 +573,11 @@ class SeqSystem(OpticalSystem):
         ex_r : RuntimeError
             If the execution of the Make Focal tool failed.
         """
-        fl_quantity = lens_quantity(focal_length, opsys=self)
+        fl_quantity = lens_quantity_scalar(focal_length, opsys=self)
         dur, status = timed_op(lambda: self.LDE.RunTool_MakeFocal(float(fl_quantity.m)))
         if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
             raise RuntimeError(
-                f"Execution of Make Focal tool, on system '{self.name}', "
-                f"failed with message: {status.Text}"
+                f"Execution of Make Focal tool, on system '{self.name}', " f"failed with message: {status.Text}"
             )
         logger.info(f"System '{self.name}' scaled to focal length {fl_quantity:~P} in {dur:.3f~#P}")
 
@@ -671,7 +590,7 @@ class SeqSystem(OpticalSystem):
         nx: int = 129,
         ny: int = 129,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
-        cmap: str = None,
+        cmap: str | None = None,
         show: bool = True,
         **surface_kwargs,
     ):
@@ -762,7 +681,7 @@ class SeqSystem(OpticalSystem):
 
         return fig, ax
 
-    def remove(self, surface: Surface | str | int) -> SurfaceData:
+    def remove(self, comp: Surface | str | int) -> SurfaceData:
         """Remove a surface from the system.
 
         .. hint::
@@ -798,6 +717,7 @@ class SeqSystem(OpticalSystem):
         ex_r : RuntimeError
             If the surface could not be removed via the underlying ZOS-API.
         """
+        surface = comp
         if isinstance(surface, Surface):
             surface = surface.number
         else:
@@ -807,13 +727,9 @@ class SeqSystem(OpticalSystem):
         data = self._comps[index].getdata()
 
         if not self.LDE.RemoveSurfaceAt(surface):
-            raise RuntimeError(
-                f"Failed to remove surface number {surface} from system '{self.name}'"
-            )
+            raise RuntimeError(f"Failed to remove surface number {surface} from system '{self.name}'")
 
-        logger.info(
-            "Removed surface number %d (%s) from system '%s'", surface, data.description, self.name
-        )
+        logger.info("Removed surface number %d (%s) from system '%s'", surface, data.description, self.name)
         return self._remove_component(surface, data)
 
     def transform_elements(
@@ -900,12 +816,8 @@ class SeqSystem(OpticalSystem):
         else:
             last = self[last].number
 
-        dec: DoubleArrayQuantityTy = lens_quantity(
-            np.array([dec_x, dec_y], dtype=np.float64), opsys=self
-        )
-        tilt: DoubleArrayQuantityTy = to_quantity(
-            np.array([tilt_x, tilt_y, tilt_z], dtype=np.float64), "deg"
-        )
+        dec: DoubleArrayQuantityTy = lens_quantity(np.array([dec_x, dec_y], dtype=np.float64), opsys=self)
+        tilt: DoubleArrayQuantityTy = to_quantity(np.array([tilt_x, tilt_y, tilt_z], dtype=np.float64), "deg")
         pivot: DoubleArrayQuantityTy = lens_quantity(
             np.array([pivot_x, pivot_y, pivot_z], dtype=np.float64), opsys=self
         )
@@ -964,7 +876,7 @@ class SeqSystem(OpticalSystem):
     def tabulate(
         self,
         surf_type: SurfaceType | str = SurfaceType.Standard,
-        sort_by: Literal["radius", "thickness", "clear_sdia", "mech_sdia", "conic"] = None,
+        sort_by: Literal["radius", "thickness", "clear_sdia", "mech_sdia", "conic"] | None = None,
         show: bool = True,
         double_fmt=".3f",
         **kwargs,
@@ -1002,6 +914,9 @@ class SeqSystem(OpticalSystem):
             The generated table.
         """
         import matplotlib.pyplot as plt
+
+        if isinstance(surf_type, str):
+            surf_type = SurfaceType[surf_type]
 
         if surf_type != SurfaceType.Standard:
             raise NotImplementedError()
@@ -1060,11 +975,7 @@ class SeqSystem(OpticalSystem):
             r, g, b = cmap(norm_x, bytes=True)[:3]
             return f"rgb({r},{g},{b})"
 
-        for surf in (
-            self
-            if not sort_by
-            else sorted(self, key=lambda surf: getattr(getattr(surf, sort_by), "value"))
-        ):
+        for surf in (self if not sort_by else sorted(self, key=lambda surf: getattr(getattr(surf, sort_by), "value"))):
             special = ""
             if surf.is_object:
                 special = ", OBJECT"

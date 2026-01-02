@@ -1,5 +1,6 @@
 """Color aberration output classes."""
 
+from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 import numpy as np
@@ -12,13 +13,12 @@ from ....utilities._type_aliases import (
     DoubleArrayTy,
     DoubleOrStructArrayQuantityTy,
 )
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class LateralColorExecMetadata(BaseExecMetadata):
     """Metadata for Lateral Color analysis executions."""
 

@@ -3,10 +3,10 @@
 import difflib
 
 from ..utilities.net import raise_if_disconnected
-from .base import Parameter
+from .base import StringParameter
 
 
-class CoatingParameter(Parameter):
+class CoatingParameter(StringParameter):
     """A coating type parameter."""
 
     _name = "Coating"

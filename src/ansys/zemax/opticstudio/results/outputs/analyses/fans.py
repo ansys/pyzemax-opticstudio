@@ -1,5 +1,6 @@
 """Aberration fan output classes."""
 
+from dataclasses import dataclass
 import itertools
 import logging
 import math
@@ -17,7 +18,6 @@ from ....utilities._type_aliases import (
     DoubleOrStructArrayQuantityTy,
     StructArrayQuantityTy,
 )
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.misc import is_iterable
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 _Ty_FanLookUp = tuple[Field | str, Wavelength | str] | Field | Wavelength | str
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseFanExecMetadata(BaseExecMetadata):
     """Base metadata for Fan analysis executions."""
 
@@ -128,13 +128,7 @@ class BaseFanOutput(AnalysisOutput):
             if field not in self.metadata.fields:
                 raise KeyError(f"No output exists for field named '{field}'")
 
-            dtypes = np.dtype(
-                [
-                    (name.replace(f"{field}_", ""), float)
-                    for name in self._y.dtype.names
-                    if field in name
-                ]
-            )
+            dtypes = np.dtype([(name.replace(f"{field}_", ""), float) for name in self._y.dtype.names if field in name])
             arr = np.zeros(self._x.size, dtype=dtypes)
             for name in dtypes.names:
                 arr[name][:] = y.m[f"{field}_{name}"]
@@ -145,13 +139,7 @@ class BaseFanOutput(AnalysisOutput):
             if wave not in self.metadata.waves:
                 raise KeyError(f"No output exists for wavelength named '{wave}'")
 
-            dtypes = np.dtype(
-                [
-                    (name.replace(f"{wave}_", ""), float)
-                    for name in self._y.dtype.names
-                    if wave in name
-                ]
-            )
+            dtypes = np.dtype([(name.replace(f"{wave}_", ""), float) for name in self._y.dtype.names if wave in name])
             arr = np.zeros(self._x.size, dtype=dtypes)
             for name in dtypes.names:
                 arr[name][:] = y.m[name.replace("_", f"_{wave}_")]
@@ -271,9 +259,7 @@ class BaseFanOutput(AnalysisOutput):
         if ax := kwargs.pop("axis", None):
             logger.warning("Ignoring 'axis=%s' argument as this is determined automatically.", ax)
 
-        spl: BSpline = make_interp_spline(
-            self._x, self[key].m, axis=1 if is_iterable(key) else 0, **kwargs
-        )
+        spl: BSpline = make_interp_spline(self._x, self[key].m, axis=1 if is_iterable(key) else 0, **kwargs)
         return spl
 
     @auto_process_figure()
@@ -374,7 +360,7 @@ class BaseFanOutput(AnalysisOutput):
 ##### Optical Path Difference #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class OpdFanExecMetadata(BaseFanExecMetadata):
     """OPD Fan analysis execution metadata."""
 
@@ -414,10 +400,7 @@ class OpticalPathFanOutput(BaseFanOutput):
     @property
     def description(self) -> str:
         """A brief description of the output."""
-        return (
-            "Optical Path Difference versus Pupil Coordinates "
-            f"at Surface: {self.metadata.surf_info.label}"
-        )
+        return "Optical Path Difference versus Pupil Coordinates " f"at Surface: {self.metadata.surf_info.label}"
 
     @property
     def ylabel(self) -> str:
@@ -428,7 +411,7 @@ class OpticalPathFanOutput(BaseFanOutput):
 ##### Pupil Aberration #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class PupilAberrFanExecMetadata(BaseFanExecMetadata):
     """Pupil Aberration Fan analysis execution metadata."""
 
@@ -467,7 +450,7 @@ class PupilAbberationFanOutput(BaseFanOutput):
 ##### Ray Aberration #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class RayFanExecMetadata(BaseFanExecMetadata):
     """Ray Aberration Fan analysis execution metadata."""
 
@@ -495,9 +478,7 @@ class RayFanOutput(BaseFanOutput):
 
     def __init__(self, TheResults, metadata: RayFanExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            TheResults, analysis_type=AnalysisType.RayFan, metadata=metadata, *args, **kwargs
-        )
+        super().__init__(TheResults, analysis_type=AnalysisType.RayFan, metadata=metadata, *args, **kwargs)
 
     @property
     def metadata(self) -> RayFanExecMetadata:
@@ -507,10 +488,7 @@ class RayFanOutput(BaseFanOutput):
     @property
     def description(self) -> str:
         """A brief description of the output."""
-        return (
-            "Ray Aberration versus Pupil Coordinates "
-            f"at Surface: {self.metadata.surf_info.label}"
-        )
+        return "Ray Aberration versus Pupil Coordinates " f"at Surface: {self.metadata.surf_info.label}"
 
     @property
     def ylabel(self) -> tuple[str, str]:

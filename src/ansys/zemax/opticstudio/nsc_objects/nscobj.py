@@ -1,10 +1,12 @@
+# pyright: reportOptionalSubscript=false
+
 """Base NSC object type and associated logic."""
 
 import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import Union
+from typing import TypeVar, Union
 import warnings
 
 import numpy as np
@@ -86,7 +88,10 @@ class NscObjectData(ComponentData, abc.ABC):
         return f"[{self.obj_type.name}]: (x, y, z) = ({xs}, {ys}, {zs}), material = {ms}"
 
 
-class NscObject(Component, abc.ABC):
+T_NscObjData = TypeVar("T_NscObjData", bound=NscObjectData, covariant=True, default=NscObjectData)
+
+
+class NscObject(Component[T_NscObjData], abc.ABC):
     """Abstract base type for a non-sequential mode object."""
 
     data_class_type = NscObjectData
@@ -144,10 +149,7 @@ class NscObject(Component, abc.ABC):
     @property
     def is_stop_object(self) -> bool:
         """Whether the object is a stop object."""
-        return (
-            self.obj_type == NscObjectType.StopElliptical
-            or self.obj_type == NscObjectType.StopRectangular
-        )
+        return self.obj_type == NscObjectType.StopElliptical or self.obj_type == NscObjectType.StopRectangular
 
     @property
     def local_position(self) -> DoubleArrayQuantityTy:
@@ -308,15 +310,13 @@ class NscObject(Component, abc.ABC):
         from .tools import get_nsc_object_class
 
         if isinstance(new_type, str):
-            new_type = getattr(NscObjectType, new_type)
+            new_type = NscObjectType[new_type]
 
         if self.obj_type == new_type:
             warnings.warn(f"Object {self.name} is already of type {new_type.name}")
         else:
-            self.TheNCERow.ChangeType(
-                self.TheNCERow.GetObjectTypeSettings(type(self.TheNCERow.Type)(new_type.value))
-            )
-            self.__class__ = get_nsc_object_class(new_type)
+            self.TheNCERow.ChangeType(self.TheNCERow.GetObjectTypeSettings(type(self.TheNCERow.Type)(new_type.value)))
+            self.__class__ = get_nsc_object_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
             self._init_params()
 
         return self
@@ -378,6 +378,8 @@ class NscObject(Component, abc.ABC):
         tilts : :class:`~numpy.ndarray` of :class:`.Quantity`
             The set of tilt angles (tx, ty, tz) in degrees.
         """
+        if not isinstance(R, np.ndarray):
+            R = np.asarray(R, dtype=np.float64)
         if not R.shape == (3, 3):
             raise ValueError("Rotation matrix must be 3x3.")
 
@@ -390,31 +392,3 @@ class NscObject(Component, abc.ABC):
             f"({self.tx.value:~P}, {self.ty.value:~P}, {self.tz.value:~P})"
         )
         return Quantity([self.tx.value.m, self.ty.value.m, self.tz.value.m], "deg")
-
-    def getdata(self) -> NscObjectData:
-        """Get a frozen copy of the data associated with the NSC object.
-
-        Returns
-        -------
-        data : :class:`.NscObjectData`
-            The derived object data object specific to this object type.
-        """
-        return super().getdata()
-
-    def setdata(self, data: NscObjectData = None, **kwargs) -> "NscObject":
-        """Assign values to multiple properties in one call.
-
-        Parameters
-        ----------
-        data : :class:`.NscObjectData`
-            The derived object data object specific to this object type.
-
-        kwargs : Keyword Arguments
-            Arguments corresponding to parameters of the object.
-
-        Returns
-        -------
-        obj : :class:`.NscObject`
-            This NSC object (`self`).
-        """
-        return super().setdata(data, **kwargs)

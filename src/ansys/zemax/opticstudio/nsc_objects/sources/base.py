@@ -3,12 +3,13 @@
 import abc
 from dataclasses import dataclass
 import numbers
+from typing import TypeVar
 
 from ... import Quantity
 from ...parameter.base import _ParameterInfo
 from ...parameter.sources import NumRaysParameter, PowerParameter, WavenumberParameter
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
-from ...utilities.units import to_quantity
+from ...utilities.units import to_quantity_asrealscalar
 from ..nscobj import NscObject, NscObjectData
 
 
@@ -47,7 +48,7 @@ class SourceObjectData(NscObjectData, abc.ABC):
         if not isinstance(num_layout_rays, numbers.Integral) or num_layout_rays < 0:
             raise ValueError("num_layout_rays must be a non-negative integer")
 
-        power = to_quantity(power, "W")
+        power = to_quantity_asrealscalar(power, "W")
         if power.m < 0.0:
             raise ValueError("power must be a non-negative value")
 
@@ -57,7 +58,10 @@ class SourceObjectData(NscObjectData, abc.ABC):
         object.__setattr__(self, "wave_number", wave_number)
 
 
-class SourceObject(NscObject, abc.ABC):
+T_SourceObjData = TypeVar("T_SourceObjData", bound=SourceObjectData, covariant=True, default=SourceObjectData)
+
+
+class SourceObject(NscObject[T_SourceObjData], abc.ABC):
     """Abstract base type for a non-sequential mode source object."""
 
     data_class_type = SourceObjectData
@@ -66,12 +70,8 @@ class SourceObject(NscObject, abc.ABC):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "num_analysis_rays": _ParameterInfo(
-            NumRaysParameter, "TheData.NumberOfAnalysisRaysCell", rays_type="analysis"
-        ),
-        "num_layout_rays": _ParameterInfo(
-            NumRaysParameter, "TheData.NumberOfLayoutRaysCell", rays_type="layout"
-        ),
+        "num_analysis_rays": _ParameterInfo(NumRaysParameter, "TheData.NumberOfAnalysisRaysCell", rays_type="analysis"),
+        "num_layout_rays": _ParameterInfo(NumRaysParameter, "TheData.NumberOfLayoutRaysCell", rays_type="layout"),
         "power": _ParameterInfo(PowerParameter, "TheData.PowerCell"),
         "wave_number": _ParameterInfo(WavenumberParameter, "TheData.WaveNumberCell"),
     }

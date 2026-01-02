@@ -1,5 +1,6 @@
 """RMS output classes."""
 
+from dataclasses import dataclass
 from typing import ClassVar, Literal
 
 import numpy as np
@@ -9,14 +10,13 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, StructArrayQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseRmsExecMetadata(BaseExecMetadata):
     """Base metadata for RMS analysis executions."""
 
@@ -120,7 +120,7 @@ class BaseRmsOutput(AnalysisOutput):
         return spl
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseRmsWithFieldKeyExecMetadata(BaseRmsExecMetadata):
     """Base execution metadata for RMS analyses with series by fields."""
 
@@ -180,9 +180,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
 
         if key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:
-                raise KeyError(
-                    "This RMS vs. Wavelength output does not contain diffraction limited data."
-                )
+                raise KeyError("This RMS vs. Wavelength output does not contain diffraction limited data.")
 
             return y["diff_lim"]
 
@@ -334,7 +332,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput):
 ##### RMS vs Field #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class RmsFieldExecMetadata(BaseRmsExecMetadata):
     """RMS vs Field analysis execution metadata."""
 
@@ -356,9 +354,7 @@ class RmsFieldOutput(BaseRmsOutput):
 
     def __init__(self, TheResults, metadata: RmsFieldExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            TheResults, analysis_type=AnalysisType.RMSField, metadata=metadata, *args, **kwargs
-        )
+        super().__init__(TheResults, analysis_type=AnalysisType.RMSField, metadata=metadata, *args, **kwargs)
         nwaves = len(self.metadata.waves)
         has_diff_lim = self.metadata.includes_diff_lim
 
@@ -397,9 +393,7 @@ class RmsFieldOutput(BaseRmsOutput):
 
         if key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:
-                raise KeyError(
-                    "This RMS vs. Field output does not contain diffraction limited data."
-                )
+                raise KeyError("This RMS vs. Field output does not contain diffraction limited data.")
 
             return y["diff_lim"]
         if key.casefold() == "poly":
@@ -657,7 +651,7 @@ class RmsFieldOutput(BaseRmsOutput):
 ##### RMS vs Wavelength #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class RmsWaveExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     """RMS vs Wavelength analysis execution metadata."""
 
@@ -701,7 +695,7 @@ class RmsWavelengthOutput(BaseRmsFieldKeyOutput):
 ##### RMS vs Focus #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class RmsFocusExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     """RMS vs Focus analysis execution metadata."""
 
