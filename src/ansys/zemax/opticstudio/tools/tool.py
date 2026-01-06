@@ -26,7 +26,7 @@ class Tool(Task):
         super().__init__(opsys=opsys)
 
         self.__tool_type = tool_type
-        self.__TheTool = getattr(opsys.TheSystem.Tools, f"Open{self.tool_type.name}")()
+        self.__TheTool = getattr(self.opsys.TheSystem.Tools, f"Open{self.tool_type.name}")()
         if not self.TheTool:
             raise RuntimeError(
                 f"Unable to open a new '{self.tool_type.name}' instance. Ensure you have closed "
@@ -64,7 +64,7 @@ class Tool(Task):
             self._is_open = False
 
     def _base_run(self, show_progress: bool, **kwargs):
-        from .. import _SESSION
+        from ..launcher import get_zos
 
         opsys_name = self.opsys.name
         with self.temp_settings(lock=True, **kwargs):
@@ -103,9 +103,7 @@ class Tool(Task):
                 dur = Quantity(end_time - start_time, "s")
             else:
                 dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
-                logger.info(
-                    f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}"
-                )
+                logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
 
             if not success:
                 raise RuntimeError(
@@ -121,9 +119,10 @@ class Tool(Task):
                     status,
                 )
 
+        zos = get_zos()
         return BaseExecMetadata(
-            zos_version=_SESSION.zos.version,
-            zos_license=_SESSION.zos.license_type.name,
+            zos_version=zos.version,
+            zos_license=zos.license_type.name,
             lens_file=self.opsys.filepath,
             system_title=self.opsys.title,
             system_author=self.opsys.author,
@@ -132,7 +131,7 @@ class Tool(Task):
         )
 
     @Task._wraps_run
-    def run(self, name: str = None, *, show_progress: bool = False, **kwargs):
+    def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs):
         """Execute the tool, and wait for completion, using settings specified via keyword arguments.
 
         Any settings specified here will be reset to their values prior to this method call on

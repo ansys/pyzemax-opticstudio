@@ -3,7 +3,7 @@
 from collections import defaultdict
 from itertools import chain
 import logging
-from typing import Iterable
+from typing import Iterable, overload
 
 from ..env import is_jupyter
 from ..utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy
@@ -44,7 +44,7 @@ class OutputSolution(Solution):
     object associated with the analysis (which can be obtained via :attr:`.Analysis.solution`).
     """
 
-    def __init__(self, name: str, outputs: Iterable[Output] = None):
+    def __init__(self, name: str, outputs: Iterable[Output] | None = None):
         """Construct the solution."""
         super().__init__(name)
 
@@ -53,7 +53,12 @@ class OutputSolution(Solution):
             for out in outputs:
                 self.append(out)
 
-    def __getitem__(self, key: str | type[Output]):
+    @overload
+    def __getitem__(self, key: str) -> Output: ...
+    @overload
+    def __getitem__(self, key: type[Output]) -> list[Output]: ...
+
+    def __getitem__(self, key):
         """Retrieve a :class:`.Output` object by name, or a list of outputs by type."""
         if isinstance(key, str):
             for outs in self.__outputs.values():
@@ -67,7 +72,7 @@ class OutputSolution(Solution):
         except KeyError:
             raise KeyError(f"No output(s) in solution '{self.name}' with type: {key.__name__}")
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return tuple(out.name for out in chain.from_iterable(self.__outputs.values()) if out.name)
 
     def append(self, output: Output):
@@ -80,7 +85,12 @@ class OutputSolution(Solution):
         else:
             logger.debug("Added an output to solution '%s'", self.name)
 
-    def get(self, key: str | type[Output]) -> Output | list[Output] | None:
+    @overload
+    def get(self, key: str) -> Output | None: ...
+    @overload
+    def get(self, key: type[Output]) -> list[Output] | None: ...
+
+    def get(self, key):
         """Retrieve a :class:`.Output` object by name, or a list of outputs by type.
 
         Parameters
@@ -115,9 +125,10 @@ class OutputSolution(Solution):
         figs : list[:class:`matplotlib.Figure`]
             The figure objects.
         """
+        from matplotlib.figure import Figure
         import matplotlib.pyplot as plt
 
-        figs = []
+        figs: list[Figure] = []
         for typ, outputs in self.__outputs.items():
             if not hasattr(typ, "plot"):
                 continue
@@ -127,6 +138,7 @@ class OutputSolution(Solution):
                 out.plot(fig=fig, header=False, show=False, **kwargs)
 
             fig.suptitle(self.name)
+            figs.append(fig)
 
         if show and not is_jupyter():
             plt.show(block=True)
@@ -167,12 +179,12 @@ class ParamScanSolution(Solution):
     @property
     def min_x(self) -> RealQuantityTy:
         """Smallest value of the parameter scan range."""
-        return self.x[0]
+        return self.x[0]  # pyright: ignore[reportIndexIssue]
 
     @property
     def max_x(self) -> RealQuantityTy:
         """Largest value of the parameter scan range."""
-        return self.x[-1]
+        return self.x[-1]  # pyright: ignore[reportIndexIssue]
 
     @property
     def num_points(self) -> int:
@@ -251,7 +263,10 @@ class OutputParamScanSolution(ParamScanSolution):
         ax : :class:`matplotlib.Axes`
             The corresponding axes object(s).
         """
+        from matplotlib.axes import Axes
         import matplotlib.cm as cm
+        from matplotlib.colors import Normalize
+        from matplotlib.figure import Figure
         import matplotlib.pyplot as plt
         from mpl_toolkits.axes_grid1 import make_axes_locatable
 
@@ -264,6 +279,8 @@ class OutputParamScanSolution(ParamScanSolution):
             raise RuntimeError(msg)
 
         fig, ax = get_fig_ax()
+        assert isinstance(fig, Figure)
+        assert isinstance(ax, Axes)
 
         # Define a sequence of cmaps which will be used for each colorbar corresponding
         # to each entry of the list of labels which the Output produces
@@ -272,7 +289,7 @@ class OutputParamScanSolution(ParamScanSolution):
         else:
             cmap_names = ("viridis", "cividis", "plasma", "inferno", "magma")
 
-        cmap_labels: list[str] = getattr(self.outputs[0], "labels", None)
+        cmap_labels: list[str] | None = getattr(self.outputs[0], "labels", None)
         if not cmap_labels:
             msg = (
                 f"Output class {self.__output_type.__name__} has no labels property, or this "
@@ -297,10 +314,10 @@ class OutputParamScanSolution(ParamScanSolution):
         all_colors = [tuple(cmap(i) for cmap in cmaps) for i in range(self.num_points)]
 
         for output, colors in zip(self.outputs, all_colors):
-            output._scan_solution_plot_hook(fig, colors=colors)
+            output._scan_solution_plot_hook(fig, colors=colors)  # pyright: ignore[reportAttributeAccessIssue]
 
         # Make the colorbars, stacking them up on the RHS of the figure
-        norm = plt.Normalize(
+        norm = Normalize(
             vmin=self.min_x.m - self.initial_param_value.m if self.was_delta_scan else 0,
             vmax=self.max_x.m - self.initial_param_value.m if self.was_delta_scan else 0,
         )

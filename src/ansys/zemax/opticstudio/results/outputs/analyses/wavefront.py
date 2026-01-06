@@ -53,7 +53,7 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
     )
 
 
-class WavefrontMapOutput(AnalysisOutput):
+class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
     """Analysis results class for wavefront map analysis executions."""
 
     __xlabel = "X-Pupil"
@@ -76,11 +76,6 @@ class WavefrontMapOutput(AnalysisOutput):
         self.__ymin = float(Grid.MinY)
         self.__ymax = self.__ymin + (self.ny - 1) * self.dy
         self.__z: DoubleArrayTy = np.array(Grid.Values)
-
-    @property
-    def metadata(self) -> WavefrontMapExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -280,6 +275,7 @@ class WavefrontMapOutput(AnalysisOutput):
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
         cmap: str | None = None,
+        **_,
     ):
         """Plot the wavefront map output results on a single figure.
 

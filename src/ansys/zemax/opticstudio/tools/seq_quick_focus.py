@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Sequential mode quick focus optimization tool related classes."""
 
 from contextlib import contextmanager
@@ -50,9 +52,7 @@ class SeqQuickFocusTool(Tool):
     """A sequential quick focus optimizer tool."""
 
     _setting_metadata = {
-        "criterion": _SettingInfo(
-            "Criterion", validator=_validate_criterion, converter=_convert_criterion
-        ),
+        "criterion": _SettingInfo("Criterion", validator=_validate_criterion, converter=_convert_criterion),
         "use_centroid": _SettingInfo("UseCentroid"),
     }
 
@@ -92,11 +92,12 @@ class SeqQuickFocusTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        criterion: _TY_CRITERION_TYPE = None,
-        use_centroid: bool = None,
+        criterion: _TY_CRITERION_TYPE | None = None,
+        use_centroid: bool | None = None,
+        **_,
     ) -> SeqQuickFocusOutput:
         """Execute the Quick Focus with the specified settings.
 
@@ -138,10 +139,8 @@ class SeqQuickFocusTool(Tool):
         )
 
         final_bfl = rear_thickness.value
-        logger.info(
-            f"Quick Focus adjusted back surface thickness from {initial_bfl:~#P} to {final_bfl:~#P}."
-        )
-        settings_cache = self.last_settings
+        logger.info(f"Quick Focus adjusted back surface thickness from {initial_bfl:~#P} to {final_bfl:~#P}.")
+        settings_cache = self.get_last_settings()
         meta = SeqQuickFocusExecMetadata(
             **base_meta.asdict(),
             criterion=settings_cache["criterion"],
@@ -154,8 +153,9 @@ class SeqQuickFocusTool(Tool):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        criterion: _TY_CRITERION_TYPE = None,
-        use_centroid: bool = None,
+        criterion: _TY_CRITERION_TYPE | None = None,
+        use_centroid: bool | None = None,
+        **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Quick Focus settings.
 
@@ -195,8 +195,9 @@ class SeqQuickFocusTool(Tool):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        criterion: _TY_CRITERION_TYPE = None,
-        use_centroid: bool = None,
+        criterion: _TY_CRITERION_TYPE | None = None,
+        use_centroid: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -225,5 +226,5 @@ class SeqQuickFocusTool(Tool):
         with super().temp_settings(
             lock=lock,
             **filter_none_to_dict(criterion=criterion, use_centroid=use_centroid),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

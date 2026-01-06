@@ -183,16 +183,16 @@ class SettingsView(PrintableBase):
                 return task.opsys[surf_num] if surf_num > 0 else task.opsys.image_surface
             case "Field":
                 if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Field")):
-                    return (
-                        task.opsys.get_field(value.GetFieldNumber()) or "all"
-                    )  # pyright: ignore[reportAttributeAccessIssue]
-                return task.opsys.get_field(int(value)) if int(value) > 0 else "all"
+                    fnum = int(value.GetFieldNumber())  # pyright: ignore[reportAttributeAccessIssue]
+                else:
+                    fnum = int(value)
+                return task.opsys.get_field(fnum) if fnum > 0 else "all"
             case "Wavelength":
                 if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength")):
-                    return (
-                        task.opsys.get_wavelength(value.GetWavelengthNumber()) or "all"
-                    )  # pyright: ignore[reportAttributeAccessIssue]
-                return task.opsys.get_wavelength(int(value)) if int(value) > 0 else "all"
+                    wnum = int(value.GetWavelengthNumber())  # pyright: ignore[reportAttributeAccessIssue]
+                else:
+                    wnum = int(value)
+                return task.opsys.get_wavelength(wnum) if wnum > 0 else "all"
             case "SampleSize" | "Sampling":
                 return str(value).replace("S_", "")
 

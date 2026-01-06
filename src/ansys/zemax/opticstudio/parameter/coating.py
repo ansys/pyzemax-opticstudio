@@ -36,7 +36,7 @@ class CoatingParameter(StringParameter):
         return str(self.TheCoatingData.Coating)
 
     @value.setter
-    def value(self, value: str):
+    def value(self, value: str):  # pyright: ignore[reportIncompatibleMethodOverride]
         if not value:
             self.clear()
         else:

@@ -40,7 +40,7 @@ class MaterialParameter(StringParameter):
         """Check if a material has been applied."""
         return self.is_enabled and bool(self.value) and self.value != "None"
 
-    def _default_validator(self, name: str, value: str) -> str:
+    def _default_validator(self, name: str, value: str) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
         if not value:
             return str()
 
@@ -104,7 +104,8 @@ class MaterialParameter(StringParameter):
             An object holding data associated with the material, or None if there
             is no material applied to this parameter.
         """
-        if not self.value:
+        catalog = self.catalog
+        if catalog is None:
             return None
 
         opsys = get_owning_opsys(self)
@@ -114,4 +115,4 @@ class MaterialParameter(StringParameter):
             raise RuntimeError(f"Failed to retrieve glass data for {self}!")
         assert name == self.value
 
-        return GlassData(name, self.catalog.name, nd, vd, dpgf)
+        return GlassData(name, catalog.name, nd, vd, dpgf)

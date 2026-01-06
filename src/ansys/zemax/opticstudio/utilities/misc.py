@@ -128,7 +128,7 @@ def is_iterable(obj):
         return not isinstance(obj, str)
 
 
-def is_path_like(s: str) -> bool:
+def is_path_like(s: str | Path) -> bool:
     """Check if the input string has a path component.
 
     Parameters
@@ -148,7 +148,7 @@ def is_path_like(s: str) -> bool:
         return False
 
 
-def has_path(file: str):
+def has_path(file: str | Path) -> bool:
     """Check if an input string has a path component before the filename.
 
     Parameters

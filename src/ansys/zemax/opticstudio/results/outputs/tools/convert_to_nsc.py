@@ -16,7 +16,7 @@ class ConvertToNscExecMetadata(BaseExecMetadata):
     num_sources: int
     num_detectors: int
     num_grid_sag_surfs: int
-    stop_object: BasicEditorRowInfo
+    stop_object: BasicEditorRowInfo | None
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -26,18 +26,13 @@ class ConvertToNscExecMetadata(BaseExecMetadata):
     }
 
 
-class ConvertToNscOutput(ToolOutput):
+class ConvertToNscOutput(ToolOutput[ConvertToNscExecMetadata]):
     """Results from the execution of :meth:`.ConvertToNSCTool.run`."""
 
     def __init__(self, opsys: NscSystem, metadata: ConvertToNscExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(ToolType.ConvertToNSCGroup, metadata, *args, **kwargs)
         self.__opsys = opsys
-
-    @property
-    def metadata(self) -> ConvertToNscExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:

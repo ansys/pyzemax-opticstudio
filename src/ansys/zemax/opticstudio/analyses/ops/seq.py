@@ -351,7 +351,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.PupilAbberationFanOutput`
+        out : :class:`.PupilAberrationFanOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_pupil_aberration_fan(opsys) as an:
@@ -3500,7 +3500,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Returns
         -------
-        out : :class:`.PupilAbberationFanOutput`
+        out : :class:`.PupilAberrationFanOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_pupil_aberration_fan(

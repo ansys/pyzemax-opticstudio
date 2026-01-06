@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import itertools
 import logging
 import math
-from typing import ClassVar, Literal
+from typing import ClassVar, Literal, TypeVar, overload
 
 import numpy as np
 
@@ -14,8 +14,8 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import (
+    DoubleArrayQuantityTy,
     DoubleArrayTy,
-    DoubleOrStructArrayQuantityTy,
     StructArrayQuantityTy,
 )
 from ....utilities.misc import is_iterable
@@ -25,8 +25,6 @@ from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 logger = logging.getLogger(__name__)
-
-_Ty_FanLookUp = tuple[Field | str, Wavelength | str] | Field | Wavelength | str
 
 
 @dataclass(frozen=True, eq=False)
@@ -41,17 +39,20 @@ class BaseFanExecMetadata(BaseExecMetadata):
         "waves": "Wavelengths",
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("fields",)
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("fields",)
 
 
-class BaseFanOutput(AnalysisOutput):
+T_FanExecMetaData = TypeVar("T_FanExecMetaData", bound=BaseFanExecMetadata, default=BaseFanExecMetadata)
+
+
+class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
     """Base class for aberration fan analysis executions."""
 
     def __init__(
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: BaseFanExecMetadata,
+        metadata: T_FanExecMetaData,
         *args,
         **kwargs,
     ):
@@ -72,7 +73,6 @@ class BaseFanOutput(AnalysisOutput):
         self._x = np.array(self.TheResults.DataSeries[0].XData.Data)
         num_points = self._x.size
         y = np.zeros(num_points, dtype=dtypes)
-        self._y = np.zeros(num_points, dtype=dtypes)
 
         for field, plane, Series in zip(
             itertools.chain.from_iterable((v, v) for v in self.metadata.fields),
@@ -93,7 +93,14 @@ class BaseFanOutput(AnalysisOutput):
 
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
-    def __getitem__(self, key: _Ty_FanLookUp) -> DoubleOrStructArrayQuantityTy:
+    @overload
+    def __getitem__(self, key: tuple[Field | str | None, Wavelength | str | None]) -> DoubleArrayQuantityTy: ...
+    @overload
+    def __getitem__(self, key: Field | Wavelength) -> StructArrayQuantityTy: ...
+    @overload
+    def __getitem__(self, key: str) -> DoubleArrayQuantityTy: ...
+
+    def __getitem__(self, key):
         """Get fan data array(s) by field, wavelength, or name."""
         y = self.y
 
@@ -105,6 +112,11 @@ class BaseFanOutput(AnalysisOutput):
                 )
 
             maybe_field, maybe_wave = key
+            if maybe_field is None or maybe_wave is None:
+                raise ValueError(
+                    "Neither field nor wavelength in the key tuple can be None. This likely indicates "
+                    "that you used one of the 'get_field' or 'get_wavelength' methods with no valid input."
+                )
             if isinstance(maybe_field, Field):
                 field = maybe_field.name
             else:
@@ -128,9 +140,9 @@ class BaseFanOutput(AnalysisOutput):
             if field not in self.metadata.fields:
                 raise KeyError(f"No output exists for field named '{field}'")
 
-            dtypes = np.dtype([(name.replace(f"{field}_", ""), float) for name in self._y.dtype.names if field in name])
+            dtypes = np.dtype([(name.replace(f"{field}_", ""), float) for name in self.keys() if field in name])
             arr = np.zeros(self._x.size, dtype=dtypes)
-            for name in dtypes.names:
+            for name in dtypes.names:  # pyright: ignore[reportOptionalIterable]
                 arr[name][:] = y.m[f"{field}_{name}"]
             return Quantity(arr, self.units_y)
 
@@ -139,9 +151,9 @@ class BaseFanOutput(AnalysisOutput):
             if wave not in self.metadata.waves:
                 raise KeyError(f"No output exists for wavelength named '{wave}'")
 
-            dtypes = np.dtype([(name.replace(f"{wave}_", ""), float) for name in self._y.dtype.names if wave in name])
+            dtypes = np.dtype([(name.replace(f"{wave}_", ""), float) for name in self.keys() if wave in name])
             arr = np.zeros(self._x.size, dtype=dtypes)
-            for name in dtypes.names:
+            for name in dtypes.names:  # pyright: ignore[reportOptionalIterable]
                 arr[name][:] = y.m[name.replace("_", f"_{wave}_")]
             return Quantity(arr, self.units_y)
 
@@ -151,12 +163,7 @@ class BaseFanOutput(AnalysisOutput):
                 "field, a single wavelength, or an identifying name."
             )
 
-        return y[key]
-
-    @property
-    def metadata(self) -> BaseFanExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
+        return y[key]  # pyright: ignore[reportIndexIssue]
 
     @property
     def labels(self) -> list[str]:
@@ -182,13 +189,33 @@ class BaseFanOutput(AnalysisOutput):
     @property
     def y(self) -> StructArrayQuantityTy:
         """The aberration data as a structured :class:`numpy.ndarray`."""
-        return self._y.copy()
+        return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
-    def _ipython_key_completions_(self):
-        return self._y.m.dtype.names
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
+        return self.keys()
 
-    def get(self, key: _Ty_FanLookUp) -> DoubleOrStructArrayQuantityTy:
-        """Retrieve the fan data for a given field, wavelength combination, or other identifier."""
+    @overload
+    def get(self, key: tuple[Field | str | None, Wavelength | str | None]) -> DoubleArrayQuantityTy | None: ...
+    @overload
+    def get(self, key: Field | Wavelength) -> StructArrayQuantityTy | None: ...
+    @overload
+    def get(self, key: str) -> DoubleArrayQuantityTy | None: ...
+
+    def get(self, key):
+        """Retrieve the fan data for a given field, wavelength combination, or other identifier.
+
+        Parameters
+        ----------
+        key : tuple[:class:`.Field` | str, :class:`.Wavelength` | str] | :class:`.Field` | :class:`.Wavelength` | str
+            This can be: a tuple of the field (or field name) and wavelength (or wavelength
+            name), a single field (or field name), a single wavelength (or wavelength name),
+            or an identifying name.
+
+        Returns
+        -------
+        data : :class:`numpy.ndarray` | None
+            The requested data array, or None if the specified key does not exist.
+        """
         try:
             return self[key]
         except KeyError:
@@ -230,6 +257,10 @@ class BaseFanOutput(AnalysisOutput):
 
         return wave in self.metadata.waves
 
+    def keys(self) -> tuple[str, ...]:
+        """Retrieve the entry names of the structured array :attr:`BaseFanOutput.y`."""
+        return self._y.m.dtype.names or ()
+
     @requires_package("scipy", opt_group="sci-extra")
     def make_spline(self, key: tuple[Field | str, Wavelength | str] | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
@@ -269,8 +300,9 @@ class BaseFanOutput(AnalysisOutput):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str = None,
+        cmap: str | None = None,
         tight_autoscale: bool = True,
+        **_,
     ):
         """Plot the OPD fan output results on a single figure.
 
@@ -292,9 +324,10 @@ class BaseFanOutput(AnalysisOutput):
 
             Default: True
         """
+        from matplotlib.axes import Axes
+        from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
-        from matplotlib.pyplot import Axes
 
         field_names = tuple(self.metadata.fields.keys())
         wave_names = tuple(self.metadata.waves.keys())
@@ -304,8 +337,11 @@ class BaseFanOutput(AnalysisOutput):
         rows = math.ceil(N / cols)
 
         fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
-        cmap = plt.get_cmap(cmap, len(wave_names))
-        colors = [cmap(i) for i in range(cmap.N)]
+        assert isinstance(fig, Figure)
+        assert isinstance(axes, np.ndarray)
+
+        cmap_ = plt.get_cmap(cmap, len(wave_names))
+        colors = [cmap_(i) for i in range(cmap_.N)]
 
         for idx in range(N):
             ax: Axes = axes[divmod(idx, cols)]
@@ -353,7 +389,8 @@ class BaseFanOutput(AnalysisOutput):
         fig.set_size_inches(rows * w, cols * h)
 
         if N == 1:
-            axes = axes[0, 0]
+            ax: Axes = axes[0, 0]
+            return fig, ax
         return fig, axes
 
 
@@ -379,7 +416,7 @@ class OpdFanExecMetadata(BaseFanExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class OpticalPathFanOutput(BaseFanOutput):
+class OpticalPathFanOutput(BaseFanOutput[OpdFanExecMetadata]):
     """Analysis results class for OPD Fan analysis executions."""
 
     def __init__(self, TheResults, metadata: OpdFanExecMetadata, *args, **kwargs):
@@ -391,11 +428,6 @@ class OpticalPathFanOutput(BaseFanOutput):
             *args,
             **kwargs,
         )
-
-    @property
-    def metadata(self) -> OpdFanExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -418,7 +450,7 @@ class PupilAberrFanExecMetadata(BaseFanExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class PupilAbberationFanOutput(BaseFanOutput):
+class PupilAberrationFanOutput(BaseFanOutput[PupilAberrFanExecMetadata]):
     """Analysis results class for Pupil Aberration Fan analysis executions."""
 
     def __init__(self, TheResults, metadata: PupilAberrFanExecMetadata, *args, **kwargs):
@@ -430,11 +462,6 @@ class PupilAbberationFanOutput(BaseFanOutput):
             *args,
             **kwargs,
         )
-
-    @property
-    def metadata(self) -> PupilAberrFanExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -473,7 +500,7 @@ class RayFanExecMetadata(BaseFanExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class RayFanOutput(BaseFanOutput):
+class RayFanOutput(BaseFanOutput[RayFanExecMetadata]):
     """Analysis results class for OPD Fan analysis executions."""
 
     def __init__(self, TheResults, metadata: RayFanExecMetadata, *args, **kwargs):
@@ -481,17 +508,12 @@ class RayFanOutput(BaseFanOutput):
         super().__init__(TheResults, analysis_type=AnalysisType.RayFan, metadata=metadata, *args, **kwargs)
 
     @property
-    def metadata(self) -> RayFanExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """A brief description of the output."""
         return "Ray Aberration versus Pupil Coordinates " f"at Surface: {self.metadata.surf_info.label}"
 
     @property
-    def ylabel(self) -> tuple[str, str]:
+    def ylabel(self) -> tuple[str, str]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """Labels for the y-axes."""
         return (f"e{self.metadata.tangential} (tan)", f"e{self.metadata.sagittal} (sag)")
 

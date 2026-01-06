@@ -4,7 +4,7 @@ import math
 from typing import Literal
 
 from ._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
-from .units import get_lens_units, lens_quantity_scalar, to_quantity
+from .units import get_lens_units, lens_quantity, to_quantity
 
 
 def curv_from_radius(radius: ConvertableToRealScalarQuantityTy | str, opsys=None) -> RealQuantityTy:
@@ -26,7 +26,7 @@ def curv_from_radius(radius: ConvertableToRealScalarQuantityTy | str, opsys=None
     curv : :class:`pint.Quantity`
         Curvature quantity computed from `radius`, in the reciprocal of `opsys` lens units.
     """
-    radius = lens_quantity_scalar(radius)
+    radius = lens_quantity(radius, opsys=opsys)
     return 1.0 / radius if radius != 0.0 else to_quantity(math.inf, 1 / get_lens_units(opsys))
 
 
@@ -50,7 +50,7 @@ def radius_from_curv(curv: ConvertableToRealScalarQuantityTy | str, opsys=None) 
         Radius quantity computed from `curv`, in `opsys` lens units.
     """
     qcurv = to_quantity(curv, 1 / get_lens_units(opsys))
-    return 1.0 / qcurv if qcurv != 0.0 else lens_quantity_scalar(math.inf, opsys)
+    return 1.0 / qcurv if qcurv != 0.0 else lens_quantity(math.inf, opsys)
 
 
 def sign(x) -> Literal[-1, 0, 1]:

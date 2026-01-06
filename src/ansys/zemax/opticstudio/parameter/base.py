@@ -134,8 +134,8 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         converters: list[_Ty_Param_Converter] = []
         if converter is not None:
             converters.extend(
-                converter if is_iterable(converter) else [converter]
-            )  # pyright: ignore[reportArgumentType]
+                converter if is_iterable(converter) else [converter]  # pyright: ignore[reportArgumentType]
+            )
         if self._default_converter not in converters:
             converters.append(self._default_converter)  # pyright: ignore[reportArgumentType]
         self.__converters: list[_Ty_Param_Converter] = converters
@@ -143,8 +143,8 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         validators: list[_Ty_Param_Validator] = []
         if validator is not None:
             validators.extend(
-                validator if is_iterable(validator) else [validator]
-            )  # pyright: ignore[reportArgumentType]
+                validator if is_iterable(validator) else [validator]  # pyright: ignore[reportArgumentType]
+            )
         if self._default_validator not in validators:
             validators.append(self._default_validator)  # pyright: ignore[reportArgumentType]
         self.__validators: list[_Ty_Param_Validator] = validators
@@ -411,7 +411,7 @@ class QuantityParameter(NumericParameter[PlainQuantity[float]]):
         super().__init__(*args, **kwargs)
         self.__units = units
 
-    def __get_units(self) -> PlainUnit:
+    def _get_units(self) -> PlainUnit:
         if callable(self.__units):
             return self.__units()
         if isinstance(self.__units, str):
@@ -419,10 +419,10 @@ class QuantityParameter(NumericParameter[PlainQuantity[float]]):
         return self.__units
 
     def _default_converter(self, value: float | int | str) -> RealQuantityTy:
-        return cast(RealQuantityTy, to_quantity(value, self.__get_units()))
+        return cast(RealQuantityTy, to_quantity(value, self._get_units()))
 
     def _default_validator(self, name: str, value: ConvertableToRealScalarQuantityTy) -> RealQuantityTy:
-        qv = to_quantity(value, self.__get_units())
+        qv = to_quantity(value, self._get_units())
         if is_iterable(qv.m):
             raise ValueError(
                 f"Parameter ({name}) value must be a scalar quantity.\n\n"

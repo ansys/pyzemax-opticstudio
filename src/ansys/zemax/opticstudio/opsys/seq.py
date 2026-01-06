@@ -21,7 +21,6 @@ from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
-    DoubleArrayQuantityTy,
     DoubleArrayTy,
     RealMaybeArrayTy,
     RealQuantityTy,
@@ -31,7 +30,7 @@ from ..utilities.misc import timed_op
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import indent
-from ..utilities.units import lens_quantity, lens_quantity_scalar, to_quantity
+from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
 
 logger = logging.getLogger(__name__)
@@ -221,10 +220,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         """First order data associated with the system."""
         efl, pwfn, rwfn, pih, pm = self.LDE.GetFirstOrderData()
         return SeqFirstOrderData(
-            efl=lens_quantity_scalar(efl, opsys=self),
+            efl=lens_quantity(float(efl), opsys=self),
             parax_wfnum=pwfn,
             real_wfnum=rwfn,
-            parax_im_height=lens_quantity_scalar(pih, opsys=self),
+            parax_im_height=lens_quantity(float(pih), opsys=self),
             parax_magnif=pm,
         )
 
@@ -243,11 +242,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         ) = self.LDE.GetPupil()
         return SeqPupilData(
             aperture_type=SystemApertureType(int(aperture_type)),
-            aperture_value=lens_quantity_scalar(aperture_value, opsys=self),
-            entrance_diameter=lens_quantity_scalar(entrance_diameter, opsys=self),
-            entrance_position=lens_quantity_scalar(entrance_position, opsys=self),
-            exit_diameter=lens_quantity_scalar(exit_diameter, opsys=self),
-            exit_position=lens_quantity_scalar(exit_position, opsys=self),
+            aperture_value=lens_quantity(float(aperture_value), opsys=self),
+            entrance_diameter=lens_quantity(float(entrance_diameter), opsys=self),
+            entrance_position=lens_quantity(float(entrance_position), opsys=self),
+            exit_diameter=lens_quantity(float(exit_diameter), opsys=self),
+            exit_position=lens_quantity(float(exit_position), opsys=self),
             apodization_type=(PupilApodizationType(int(apodization_type)) if int(apodization_type) != 0 else None),
             apodization_factor=apodization_factor,
         )
@@ -278,9 +277,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         return self[0]
 
     @property
-    def stop_surface(self) -> Surface | None:
+    def stop_surface(self) -> Surface:
         """Get the Stop surface."""
-        return next(filter(lambda s: s.is_stop, self), None)
+        return next(filter(lambda s: s.is_stop, self))
 
     @property
     def system_data(self) -> SeqSystemData:
@@ -459,7 +458,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         logtrace(logger, "Added LDERow object to system '%s'", self.name)
         self._change_LDERow_type(LDERow, surf_type)
 
-        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
+        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
 
@@ -556,7 +555,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         )
         self._change_LDERow_type(LDERow, surf_type)
 
-        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)
+        surf = wrap_surface(LDERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
         logger.info("Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name)
         return self._insert_component(surf, key=key)
 
@@ -573,7 +572,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         ex_r : RuntimeError
             If the execution of the Make Focal tool failed.
         """
-        fl_quantity = lens_quantity_scalar(focal_length, opsys=self)
+        fl_quantity = lens_quantity(focal_length, opsys=self)
         dur, status = timed_op(lambda: self.LDE.RunTool_MakeFocal(float(fl_quantity.m)))
         if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
             raise RuntimeError(
@@ -816,11 +815,19 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         else:
             last = self[last].number
 
-        dec: DoubleArrayQuantityTy = lens_quantity(np.array([dec_x, dec_y], dtype=np.float64), opsys=self)
-        tilt: DoubleArrayQuantityTy = to_quantity(np.array([tilt_x, tilt_y, tilt_z], dtype=np.float64), "deg")
-        pivot: DoubleArrayQuantityTy = lens_quantity(
-            np.array([pivot_x, pivot_y, pivot_z], dtype=np.float64), opsys=self
-        )
+        dec_x = lens_quantity(dec_x, opsys=self)
+        dec_y = lens_quantity(dec_y, opsys=self)
+        dec = lens_quantity(np.array([dec_x.m, dec_y.m], dtype=np.float64), opsys=self)
+
+        tilt_x = to_quantity(tilt_x, "deg")
+        tilt_y = to_quantity(tilt_y, "deg")
+        tilt_z = to_quantity(tilt_z, "deg")
+        tilt = to_quantity(np.array([tilt_x.m, tilt_y.m, tilt_z.m], dtype=np.float64), "deg")
+
+        pivot_x = lens_quantity(pivot_x, opsys=self)
+        pivot_y = lens_quantity(pivot_y, opsys=self)
+        pivot_z = lens_quantity(pivot_z, opsys=self)
+        pivot = lens_quantity(np.array([pivot_x.m, pivot_y.m, pivot_z.m], dtype=np.float64), opsys=self)
 
         ptype = "global" if use_global_coords else "local"
         match order.replace(" ", "").lower():

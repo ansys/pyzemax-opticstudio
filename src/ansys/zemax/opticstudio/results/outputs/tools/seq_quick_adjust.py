@@ -18,17 +18,12 @@ class SeqQuickAdjustExecMetadata(BaseExecMetadata):
     final_value: RealQuantityTy
 
 
-class SeqQuickAdjustOutput(ToolOutput):
+class SeqQuickAdjustOutput(ToolOutput[SeqQuickAdjustExecMetadata]):
     """Results from the execution of :meth:`.SeqQuickAdjustTool.run`."""
 
     def __init__(self, metadata: SeqQuickAdjustExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(ToolType.QuickAdjust, metadata, *args, **kwargs)
-
-    @property
-    def metadata(self) -> SeqQuickAdjustExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:

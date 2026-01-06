@@ -1,6 +1,6 @@
 """Non-sequential tool launchers and executors."""
 
-from typing import Literal
+from typing import Literal, cast
 
 from ...opsys import NscSystem
 from ..arghelpers import SourceFileOption, ZRDFileOption
@@ -13,7 +13,7 @@ class NscTools(Tools):
     """An interface through which to open and run non-sequential mode tools on any open system."""
 
     @staticmethod
-    def open_nsc_ray_trace(opsys: NscSystem = None):
+    def open_nsc_ray_trace(opsys: NscSystem | str | None = None):
         """Open a new NSC Ray Trace tool.
 
         Parameters
@@ -35,8 +35,8 @@ class NscTools(Tools):
     @classmethod
     def run_nsc_ray_trace(
         cls,
-        opsys: NscSystem | str = None,
-        name: str = None,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
@@ -47,7 +47,7 @@ class NscTools(Tools):
         scatter_rays: bool = False,
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
-        ray_filter: str = None,
+        ray_filter: str | None = None,
     ):
         """Execute a new NSC Ray Trace with the specified settings.
 
@@ -143,8 +143,8 @@ class NscTools(Tools):
     @classmethod
     def run_nsc_ray_trace_zrd(
         cls,
-        opsys: NscSystem | str = None,
-        name: str = None,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
@@ -153,9 +153,9 @@ class NscTools(Tools):
         ignore_err: bool = True,
         split_rays: bool = False,
         scatter_rays: bool = False,
-        rayfile: ZRDFileOption = ZRDFileOption(),
+        rayfile: ZRDFileOption | str = ZRDFileOption(),
         pathfile: str | bool = False,
-        ray_filter: str = None,
+        ray_filter: str | None = None,
     ) -> NscRayTraceZRDOutput:
         """Execute a NSC Ray Trace with the specified settings, generating a ZRD file of the rays.
 
@@ -163,26 +163,34 @@ class NscTools(Tools):
         a :class:`.NscRayTraceZRDOutput` object which can improve type deductions. See the underlying
         :meth:`.NscTools.run_nsc_ray_trace_zrd` for parameter details.
         """
+        if isinstance(rayfile, str):
+            rayfile = ZRDFileOption(filename=rayfile)
         if not isinstance(rayfile, ZRDFileOption):
-            raise TypeError()
+            raise TypeError(
+                "rayfile argument must be a ZRDFileOption, or a pathless string, when "
+                "running NSC Ray Trace for ZRD output"
+            )
 
-        return cls.run_nsc_ray_trace(
-            opsys,
-            name=name,
-            show_progress=show_progress,
-            clear_detectors=clear_detectors,
-            num_cores=num_cores,
-            use_pol=use_pol,
-            ignore_err=ignore_err,
-            split_rays=split_rays,
-            scatter_rays=scatter_rays,
-            rayfile=rayfile,
-            pathfile=pathfile,
-            ray_filter=ray_filter,
+        return cast(
+            NscRayTraceZRDOutput,
+            cls.run_nsc_ray_trace(
+                opsys,
+                name=name,
+                show_progress=show_progress,
+                clear_detectors=clear_detectors,
+                num_cores=num_cores,
+                use_pol=use_pol,
+                ignore_err=ignore_err,
+                split_rays=split_rays,
+                scatter_rays=scatter_rays,
+                rayfile=rayfile,
+                pathfile=pathfile,
+                ray_filter=ray_filter,
+            ),
         )
 
     @staticmethod
-    def open_zrd_reader(opsys: NscSystem = None):
+    def open_zrd_reader(opsys: NscSystem | str | None = None):
         """Open a new ray database reader tool.
 
         Parameters
@@ -202,7 +210,7 @@ class NscTools(Tools):
         return RayDatabaseReaderTool(opsys)
 
 
-class NscSystemTools(SystemTools):
+class NscSystemTools(SystemTools[NscSystem]):
     """An interface through which to open and run non-sequential mode tools on a specific system."""
 
     def __init__(self, opsys: NscSystem):
@@ -221,7 +229,7 @@ class NscSystemTools(SystemTools):
 
     def run_nsc_ray_trace(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
@@ -232,7 +240,7 @@ class NscSystemTools(SystemTools):
         scatter_rays: bool = False,
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
-        ray_filter: str = None,
+        ray_filter: str | None = None,
     ):
         """Execute a new NSC Ray Trace with the specified settings.
 
@@ -320,7 +328,7 @@ class NscSystemTools(SystemTools):
 
     def run_nsc_ray_trace_zrd(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
@@ -331,7 +339,7 @@ class NscSystemTools(SystemTools):
         scatter_rays: bool = False,
         rayfile: ZRDFileOption = ZRDFileOption(),
         pathfile: str | bool = False,
-        ray_filter: str = None,
+        ray_filter: str | None = None,
     ) -> NscRayTraceZRDOutput:
         """Execute a NSC Ray Trace with the specified settings, generating a ZRD file of the rays.
 

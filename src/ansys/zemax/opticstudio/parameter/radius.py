@@ -1,6 +1,6 @@
 """Radius of curvature, and related, parameter classes."""
 
-from ..utilities._type_aliases import RealQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import get_lens_units
@@ -31,10 +31,8 @@ class CurvatureParameter(QuantityParameter):
     def _default_converter(self, value) -> RealQuantityTy:
         return curv_from_radius(value, opsys=get_owning_opsys(self))
 
-    def _default_validator(self, name: str, value: RealQuantityTy) -> RealQuantityTy:
-        return radius_from_curv(
-            super()._default_validator(name, value), opsys=get_owning_opsys(self)
-        )
+    def _default_validator(self, name: str, value: ConvertableToRealScalarQuantityTy) -> RealQuantityTy:
+        return radius_from_curv(super()._default_validator(name, value), opsys=get_owning_opsys(self))
 
 
 # TODO (sjr) Define the available solve types for this class

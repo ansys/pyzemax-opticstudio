@@ -15,7 +15,7 @@ from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.fans import (
     OpdFanExecMetadata,
     OpticalPathFanOutput,
-    PupilAbberationFanOutput,
+    PupilAberrationFanOutput,
     PupilAberrFanExecMetadata,
     RayFanExecMetadata,
     RayFanOutput,
@@ -369,7 +369,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
         vignette_pupil: bool | None = None,
         check_aper: bool | None = None,
         **_,
-    ) -> PupilAbberationFanOutput:
+    ) -> PupilAberrationFanOutput:
         """Execute the Pupil Aberration Fan analysis with the specified settings.
 
         Parameters
@@ -408,7 +408,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
 
         Returns
         -------
-        out : :class:`.PupilAbberationFanOutput`
+        out : :class:`.PupilAberrationFanOutput`
             An object containing the results from the analysis execution.
         """
         from ..opsys.seq import SeqSystem
@@ -442,7 +442,7 @@ class PupilAberrationFanAnalysis(BaseFanAnalysis):
                 else {stg_wave.name: stg_wave.getdata()}
             ),
         )
-        return PupilAbberationFanOutput(TheResults, meta, name=name)
+        return PupilAberrationFanOutput(TheResults, meta, name=name)
 
     def settings(
         self,

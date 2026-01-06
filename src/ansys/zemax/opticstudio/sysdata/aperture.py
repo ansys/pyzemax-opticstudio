@@ -11,7 +11,7 @@ from ..enums.apertures import (
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
-from ..utilities.units import lens_quantity_scalar
+from ..utilities.units import lens_quantity
 
 
 class SystemAperture:
@@ -80,11 +80,11 @@ class SystemAperture:
     @property
     def sdia_margin(self) -> RealQuantityTy:
         """Get and set the semi-diameter margin value."""
-        return lens_quantity_scalar(float(self.TheAperture.SemiDiameterMargin), opsys=get_owning_opsys(self))
+        return lens_quantity(float(self.TheAperture.SemiDiameterMargin), opsys=get_owning_opsys(self))
 
     @sdia_margin.setter
     def sdia_margin(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheAperture.SemiDiameterMargin = float(lens_quantity_scalar(value, opsys=get_owning_opsys(self)).m)
+        self.TheAperture.SemiDiameterMargin = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
 
     @property
     def sdia_margin_pct(self) -> float:
@@ -98,11 +98,11 @@ class SystemAperture:
     @property
     def value(self) -> RealQuantityTy:
         """Get and set the system aperture value."""
-        return lens_quantity_scalar(float(self.TheAperture.ApertureValue), opsys=get_owning_opsys(self))
+        return lens_quantity(float(self.TheAperture.ApertureValue), opsys=get_owning_opsys(self))
 
     @value.setter
     def value(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheAperture.ApertureValue = float(lens_quantity_scalar(value, opsys=get_owning_opsys(self)).m)
+        self.TheAperture.ApertureValue = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
 
     @property
     @raise_if_disconnected

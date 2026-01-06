@@ -332,7 +332,8 @@ class Surface(Component[T_SurfData], abc.ABC):
         r2 = x**2 + y**2
         R = float(self.radius)
         k = float(self.conic)
-        return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))), opsys=opsys)
+        z = r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2)))
+        return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))
 
     def _std_sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
         sd = float(self.clear_sdia)
@@ -529,10 +530,10 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         compute_sag = np.vectorize(_compute_sag)
 
-        x = lens_quantity(x, opsys=opsys).m
-        y = lens_quantity(y, opsys=opsys).m
+        x_ = lens_quantity(x, opsys=opsys).m
+        y_ = lens_quantity(y, opsys=opsys).m
 
-        return lens_quantity(compute_sag(x, y), opsys=opsys)
+        return lens_quantity(compute_sag(x_, y_), opsys=opsys)
 
     @overload
     def sag_map(

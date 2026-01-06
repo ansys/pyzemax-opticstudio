@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Sequential mode quick adjust optimization tool related classes."""
 
 from contextlib import contextmanager
@@ -67,14 +69,10 @@ def _validate_parameter(value, opsys, sview: SettingsView):
                     break
 
     if not isinstance(value, (RadiusOfCurvParameter, ThicknessParameter)):
-        raise TypeError(
-            f"Expected parameter to be a RadiusOfCurvParameter or ThicknessParameter, got {type(value)}"
-        )
+        raise TypeError(f"Expected parameter to be a RadiusOfCurvParameter or ThicknessParameter, got {type(value)}")
 
     if get_owning_opsys(value) is not opsys:
-        raise ValueError(
-            "The parameter is associated with a different optical system than the task!"
-        )
+        raise ValueError("The parameter is associated with a different optical system than the task!")
 
     sview.AdjustSurface = value.owner.number
     return "Radius" if isinstance(value, RadiusOfCurvParameter) else "Thickness"
@@ -92,17 +90,11 @@ class SeqQuickAdjustTool(Tool):
     """A sequential quick adjust optimizer tool."""
 
     _setting_metadata = {
-        "parameter": _SettingInfo(
-            "SurfaceParameter", validator=_validate_parameter, converter=_convert_parameter
-        ),
-        "criterion": _SettingInfo(
-            "Criterion", validator=_validate_criterion, converter=_convert_criterion
-        ),
+        "parameter": _SettingInfo("SurfaceParameter", validator=_validate_parameter, converter=_convert_parameter),
+        "criterion": _SettingInfo("Criterion", validator=_validate_criterion, converter=_convert_criterion),
         "evaluation_surface": _SettingInfo(
             "EvaluateSurface",
-            validator=lambda surf, opsys, *_: _SurfaceSettingInfo._validate_surf(
-                surf, opsys, *_
-            ).number,
+            validator=lambda surf, opsys, *_: _SurfaceSettingInfo._validate_surf(surf, opsys, *_).number,
             converter=_SurfaceSettingInfo._convert_surf,
         ),
     }
@@ -153,12 +145,13 @@ class SeqQuickAdjustTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter = None,
-        criterion: _TY_CRITERION_TYPE = None,
-        evaluation_surface: Surface | int | str = None,
+        parameter: RadiusOfCurvParameter | ThicknessParameter | None = None,
+        criterion: _TY_CRITERION_TYPE | None = None,
+        evaluation_surface: Surface | int | str | None = None,
+        **_,
     ) -> SeqQuickAdjustOutput:
         """Execute the Quick Adjust with the specified settings.
 
@@ -202,17 +195,13 @@ class SeqQuickAdjustTool(Tool):
         initial_pvalue = param.value if param is not None else self.parameter.value
         base_meta = self._base_run(
             show_progress=show_progress,
-            **filter_none_to_dict(
-                parameter=parameter, criterion=criterion, evaluation_surface=evaluation_surface
-            ),
+            **filter_none_to_dict(parameter=parameter, criterion=criterion, evaluation_surface=evaluation_surface),
         )
         final_pvalue = param.value if param is not None else self.parameter.value
 
-        logger.info(
-            f"Quick Adjust adjusted {param.name} from {initial_pvalue:~#P} to {final_pvalue:~#P}"
-        )
+        logger.info(f"Quick Adjust adjusted {param.name} from {initial_pvalue:~#P} to {final_pvalue:~#P}")
 
-        settings_cache = self.last_settings
+        settings_cache = self.get_last_settings()
         meta = SeqQuickAdjustExecMetadata(
             **base_meta.asdict(),
             parameter=param.name,
@@ -225,9 +214,10 @@ class SeqQuickAdjustTool(Tool):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter = None,
-        criterion: _TY_CRITERION_TYPE = None,
-        evaluation_surface: Surface | int | str = None,
+        parameter: RadiusOfCurvParameter | ThicknessParameter | None = None,
+        criterion: _TY_CRITERION_TYPE | None = None,
+        evaluation_surface: Surface | int | str | None = None,
+        **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Quick Adjust settings.
 
@@ -277,9 +267,10 @@ class SeqQuickAdjustTool(Tool):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter = None,
-        criterion: _TY_CRITERION_TYPE = None,
-        evaluation_surface: Surface | int | str = None,
+        parameter: RadiusOfCurvParameter | ThicknessParameter | None = None,
+        criterion: _TY_CRITERION_TYPE | None = None,
+        evaluation_surface: Surface | int | str | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -318,5 +309,5 @@ class SeqQuickAdjustTool(Tool):
                 criterion=criterion,
                 evaluation_surface=evaluation_surface,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

@@ -7,11 +7,12 @@ from typing import Iterator
 import weakref
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
 from ..enums.fields import FieldNormType, FieldType
-from ..env import _TRACE_LOG_LEVEL
+from ..env import _TRACE_LOG_LEVEL, logtrace
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
@@ -151,20 +152,24 @@ class Field(EditorRowBase[FieldData]):
     @property
     def x(self) -> RealQuantityTy:
         """The x-value of the field."""
-        return to_quantity(float(self.TheField.X), self.owner.units)
+        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        return to_quantity(float(self.TheField.X), units)
 
     @x.setter
     def x(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheField.X = float(to_quantity(value, self.owner.units).m)
+        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        self.TheField.X = float(to_quantity(value, units).m)
 
     @property
     def y(self) -> RealQuantityTy:
         """The y-value of the field."""
-        return to_quantity(float(self.TheField.Y), self.owner.units)
+        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        return to_quantity(float(self.TheField.Y), units)
 
     @y.setter
     def y(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheField.Y = float(to_quantity(value, self.owner.units).m)
+        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        self.TheField.Y = float(to_quantity(value, units).m)
 
     @property
     @raise_if_disconnected
@@ -239,7 +244,7 @@ Normalization : {self.norm.name}\n\n"""
         return tuple(f.name for f in self)
 
     @classproperty
-    def reserved_aliases(cls) -> tuple[str]:
+    def reserved_aliases(cls) -> tuple[str, ...]:
         """Reserved names for fields, these cannot be used as custom aliases."""
         return cls.__reserved_field_names
 
@@ -253,7 +258,7 @@ Normalization : {self.norm.name}\n\n"""
         from .. import _SESSION
 
         if isinstance(value, str):
-            value = getattr(FieldType, value)
+            value = FieldType[value]
 
         # TODO (sjr) Do I need to also use TheFields.ConvertToFieldType here?
         self.TheFields.SetFieldType(_SESSION.ZOSAPI.SystemData.FieldType(value.value))
@@ -298,7 +303,7 @@ Normalization : {self.norm.name}\n\n"""
         from .. import _SESSION
 
         if isinstance(value, str):
-            value = getattr(FieldNormType, value)
+            value = FieldNormType[value]
 
         # TODO (sjr) Do I need to also use TheFields.ConvertToFieldType here?
         self.TheFields.Normalization = _SESSION.ZOSAPI.SystemData.FieldNormalizationType(value.value)
@@ -309,7 +314,7 @@ Normalization : {self.norm.name}\n\n"""
         return len(self)
 
     @property
-    def units(self) -> Unit:
+    def units(self) -> PlainUnit:
         """The units of the fields."""
         match self.field_type:
             case FieldType.Angle | FieldType.TheodoliteAngle:
@@ -342,7 +347,7 @@ Normalization : {self.norm.name}\n\n"""
         for field in self._fields:
             field._invalidate()
         self._fields.clear()
-        logger.trace("Cleared internal fields list.")
+        logtrace(logger, "Cleared internal fields list.")
 
     def _refresh_container(self):
         self._clear_container()
@@ -355,24 +360,25 @@ Normalization : {self.norm.name}\n\n"""
 
             self._append_field(Field(Fld, self))
 
-    def _append_field(self, field: Field, key: str = None):
+    def _append_field(self, field: Field, key: str | None = None):
         from .. import _SESSION
 
         self._fields.append(field)
         if not _SESSION.attempting_connection and logger.isEnabledFor(_TRACE_LOG_LEVEL):
-            logger.trace("Appended field (%s) to internal list (size: %d)", field.description, len(self))
+            logtrace(logger, "Appended field (%s) to internal list (size: %d)", field.description, len(self))
         if key:
             field.name = key
 
         return field
 
-    def _insert_field(self, field: Field, key: str = None):
+    def _insert_field(self, field: Field, key: str | None = None):
         index = self._check_index(field.number)
         for fld in self._fields[index:]:  # increment subsequent field row handles
             fld._reset_row_handle(off=1)
         self._fields.insert(index, field)
         if logger.isEnabledFor(_TRACE_LOG_LEVEL):
-            logger.trace(
+            logtrace(
+                logger,
                 "Inserted field (%s) at index %d of internal list (size: %d)",
                 field.description,
                 index,
@@ -390,7 +396,8 @@ Normalization : {self.norm.name}\n\n"""
         self._fields[index]._invalidate()
         del self._fields[index]
         if logger.isEnabledFor(_TRACE_LOG_LEVEL):
-            logger.trace(
+            logtrace(
+                logger,
                 "Deleted field (%s) at index %d, from internal list (size: %d)",
                 data.description,
                 index,
@@ -410,7 +417,7 @@ Normalization : {self.norm.name}\n\n"""
         vcy: float = 0.0,
         van: float = 0.0,
         tan: float = 0.0,
-        key: str = None,
+        key: str | None = None,
     ) -> Field:
         """Append a new field to the system data.
 
@@ -437,8 +444,8 @@ Normalization : {self.norm.name}\n\n"""
         field : :class:`.Field`
             The field which was added.
         """
-        x = to_quantity(x, self.units).m
-        y = to_quantity(y, self.units).m
+        x = float(to_quantity(x, self.units).m)
+        y = float(to_quantity(y, self.units).m)
 
         opsys = get_owning_opsys(self)
         TheField = self.TheFields.AddField(x, y, weight)
@@ -448,7 +455,7 @@ Normalization : {self.norm.name}\n\n"""
                 f"maximum supported number ({self.num}) reached."
             )
 
-        logger.trace("Added Field object to system '%s'", opsys.name)
+        logtrace(logger, "Added Field object to system '%s'", opsys.name)
         field = Field(TheField, self)
         field.vdx = vdx
         field.vdy = vdy
@@ -461,12 +468,12 @@ Normalization : {self.norm.name}\n\n"""
 
         return field
 
-    def asarray(self, units: str | Unit = None, exclude_inactive: bool = False):
+    def asarray(self, units: str | PlainUnit | None = None, exclude_inactive: bool = False):
         """Make a structured array of all field values with their weights and vignetting factors.
 
         Parameters
         ----------
-        units : str
+        units : str | PlainUnit | None
             Units to convert field values to.
 
             Default: None, such that no conversion is performed.
@@ -501,7 +508,7 @@ Normalization : {self.norm.name}\n\n"""
                 ]
             ),
         )
-        for name in data.dtype.names:
+        for name in data.dtype.names:  # pyright: ignore[reportOptionalIterable]
             arr = data[name]
             for i, field in enumerate(self):
                 v = getattr(field, name)
@@ -577,7 +584,7 @@ Normalization : {self.norm.name}\n\n"""
         vcy: float = 0.0,
         van: float = 0.0,
         tan: float = 0.0,
-        key: str = None,
+        key: str | None = None,
     ) -> Field:
         """Insert a new field to the system data at the specified `index`.
 
@@ -609,15 +616,16 @@ Normalization : {self.norm.name}\n\n"""
         """
         self._check_index(index)
 
-        x = to_quantity(x, self.units).m
-        y = to_quantity(y, self.units).m
+        x = float(to_quantity(x, self.units).m)
+        y = float(to_quantity(y, self.units).m)
 
         opsys = get_owning_opsys(self)
         TheField = self.TheFields.InsertFieldAt(index)
         if TheField is None:
             raise RuntimeError(f"Failed to insert field at index {index} of system '{opsys.name}'")
 
-        logger.trace(
+        logtrace(
+            logger,
             "Inserted Field object at index %d of system '%s'",
             index,
             opsys.name,

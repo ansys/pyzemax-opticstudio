@@ -20,7 +20,7 @@ from ..utilities._type_aliases import (
     RealValueOrQuantityTy,
 )
 from ..utilities.math import curv_from_radius, radius_from_curv
-from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity_scalar, to_quantity_asrealscalar
+from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .nscobj import NscObject, NscObjectData
 
 
@@ -68,8 +68,8 @@ class StandardSurfaceObjectData(NscObjectData):
             ty=ty,
             tz=tz,
         )
-        curv = to_quantity_asrealscalar(curv, 1 / get_lens_units())
-        radius = lens_quantity_scalar(radius)
+        curv = to_quantity(curv, 1 / get_lens_units())
+        radius = lens_quantity(radius)
 
         if curv.m != 0 and not math.isinf(radius.m):
             raise ValueError("Cannot specify both curv and radius arguments!")
@@ -78,8 +78,8 @@ class StandardSurfaceObjectData(NscObjectData):
         object.__setattr__(self, "radius", radius if not using_curv else radius_from_curv(curv))
         object.__setattr__(self, "curv", curv if using_curv else curv_from_radius(radius))
         object.__setattr__(self, "conic", dimensionless_quantity(conic))
-        object.__setattr__(self, "min_aper", lens_quantity_scalar(min_aper))
-        object.__setattr__(self, "max_aper", lens_quantity_scalar(max_aper))
+        object.__setattr__(self, "min_aper", lens_quantity(min_aper))
+        object.__setattr__(self, "max_aper", lens_quantity(max_aper))
 
 
 class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
@@ -230,31 +230,31 @@ class StandardLensObjectData(NscObjectData):
             ty=ty,
             tz=tz,
         )
-        front_curv = to_quantity_asrealscalar(front_curv, 1 / get_lens_units())
-        front_radius = lens_quantity_scalar(front_radius)
+        front_curv = to_quantity(front_curv, 1 / get_lens_units())
+        front_radius = lens_quantity(front_radius)
 
         if front_curv.m != 0 and not math.isinf(front_radius.m):
             raise ValueError("Cannot specify both curv1 and radius1 arguments!")
         using_curv1 = front_curv.m != 0
 
-        back_curv = to_quantity_asrealscalar(back_curv, 1 / get_lens_units())
-        back_radius = lens_quantity_scalar(back_radius)
+        back_curv = to_quantity(back_curv, 1 / get_lens_units())
+        back_radius = lens_quantity(back_radius)
 
         if back_curv.m != 0 and not math.isinf(back_radius.m):
             raise ValueError("Cannot specify both curv2 and radius2 arguments!")
         using_curv2 = back_curv.m != 0
 
-        object.__setattr__(self, "front_clear_sdia", lens_quantity_scalar(front_clear_sdia))
+        object.__setattr__(self, "front_clear_sdia", lens_quantity(front_clear_sdia))
         object.__setattr__(self, "front_conic", dimensionless_quantity(front_conic))
         object.__setattr__(self, "front_curv", front_curv if using_curv1 else curv_from_radius(front_radius))
         object.__setattr__(self, "front_radius", front_radius if not using_curv1 else radius_from_curv(front_curv))
-        object.__setattr__(self, "front_mech_sdia", lens_quantity_scalar(front_mech_sdia))
-        object.__setattr__(self, "back_clear_sdia", lens_quantity_scalar(back_clear_sdia))
+        object.__setattr__(self, "front_mech_sdia", lens_quantity(front_mech_sdia))
+        object.__setattr__(self, "back_clear_sdia", lens_quantity(back_clear_sdia))
         object.__setattr__(self, "back_conic", dimensionless_quantity(back_conic))
         object.__setattr__(self, "back_curv", back_curv if using_curv2 else curv_from_radius(back_radius))
         object.__setattr__(self, "back_radius", back_radius if not using_curv2 else radius_from_curv(back_curv))
-        object.__setattr__(self, "back_mech_sdia", lens_quantity_scalar(back_mech_sdia))
-        object.__setattr__(self, "thickness", lens_quantity_scalar(thickness))
+        object.__setattr__(self, "back_mech_sdia", lens_quantity(back_mech_sdia))
+        object.__setattr__(self, "thickness", lens_quantity(thickness))
 
 
 class StandardLensObject(NscObject[StandardLensObjectData]):

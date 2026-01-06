@@ -1,17 +1,18 @@
 """Actions to perform on parameters of a system."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 import logging
 import numbers
-from typing import Any, Optional
+from typing import Any, Optional, Sequence, cast
 
 import numpy as np
 from rich.progress import Progress
 
-from .. import Quantity
-from ..parameter.base import NumericParameter, Parameter
+from .. import Quantity, Unit
+from ..env import _TY_LOG_LEVELS
+from ..parameter.base import NumericParameter, Parameter, QuantityParameter
 from ..results.solution import OutputParamScanSolution, ParamScanSolution
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
@@ -22,9 +23,9 @@ logger = logging.getLogger(__name__)
 def cycle_param(
     func: Callable[[str | Quantity], Any],
     param: Parameter,
-    values: Iterable[str | Quantity],
+    values: Sequence[str | Quantity],
     show_progress: bool = False,
-    temp_log_lvl: int | str = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
 ):
     """Cycle through an iterable of `values`, setting `param` and calling `func` at each step.
 
@@ -54,7 +55,7 @@ def cycle_param(
     param : :class:`.Parameter`
         A parameter of the system to vary.
 
-    values : Iterable[str | Quantity]
+    values : Sequence[str | Quantity]
         The values to cycle through.
 
     Returns
@@ -70,7 +71,7 @@ def cycle_param(
 
     logger.info("Parameter '%s' to be cycled through values: %s", param, values)
 
-    def _run_scanning_loop(pbar: Progress = None):
+    def _run_scanning_loop(pbar: Progress | None = None):
         if pbar:
             ptask = pbar.add_task(f"Cycling {param.name}", total=len(values))
 
@@ -79,7 +80,7 @@ def cycle_param(
             param.value = x
             results.append(func(param.value))
             if pbar:
-                pbar.advance(ptask)
+                pbar.advance(ptask)  # pyright: ignore[reportPossiblyUnboundVariable]
 
         return results
 
@@ -94,7 +95,7 @@ def _scan_param_delegate(
     delta_mode: bool,
     num: int = 50,
     show_progress: bool = False,
-    temp_log_lvl: int | str = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
 ):
     if not callable(func):
         raise TypeError("func must be a unary function taking a single Quantity as an argument")
@@ -103,12 +104,13 @@ def _scan_param_delegate(
     if not isinstance(param, NumericParameter):
         raise TypeError("param must be a NumericParameter object")
 
-    a = to_quantity(a, param.value.u)
-    b = to_quantity(b, param.value.u)
+    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    a = to_quantity(a, units)
+    b = to_quantity(b, units)
     logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
-    x_arr = Quantity(np.linspace(a.m, b.m, num), param.value.u)
+    x_arr = Quantity(np.linspace(a.m, b.m, num), units)
 
-    def _run_scanning_loop(pbar: Progress = None):
+    def _run_scanning_loop(pbar: Progress | None = None):
         if pbar:
             ptask = pbar.add_task(f"Scanning {param.name}", total=num)
 
@@ -117,7 +119,7 @@ def _scan_param_delegate(
             param.value = x
             results.append(func(x))
             if pbar:
-                pbar.advance(ptask)
+                pbar.advance(ptask)  # pyright: ignore[reportPossiblyUnboundVariable]
 
         return results
 
@@ -132,7 +134,7 @@ def scan_param(
     b: ConvertableToRealScalarQuantityTy,
     num: int = 50,
     show_progress: bool = False,
-    temp_log_lvl: int | str = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
 ):
     """Scan the specified parameter, calling `func` at each step.
 
@@ -189,7 +191,7 @@ def _scan_param_analysis_delegate(
     delta_mode: bool,
     num: int = 50,
     show_progress: bool = False,
-    temp_log_lvl: int | str = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
     **kwargs,
 ):
     from ..analyses.analysis import Analysis
@@ -201,12 +203,13 @@ def _scan_param_analysis_delegate(
     if not isinstance(param, NumericParameter):
         raise TypeError("param must be a NumericParameter object")
 
-    a = to_quantity(a, param.value.u)
-    b = to_quantity(b, param.value.u)
+    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    a = to_quantity(a, units)
+    b = to_quantity(b, units)
     logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
-    x_arr = Quantity(np.linspace(a.m, b.m, num), param.value.u)
+    x_arr = Quantity(np.linspace(a.m, b.m, num), units)
 
-    def _run_scanning_loop(pbar: Progress = None):
+    def _run_scanning_loop(pbar: Progress | None = None):
         if pbar:
             ptask = pbar.add_task(f"Scanning {param.name}", total=num)
 
@@ -215,7 +218,7 @@ def _scan_param_analysis_delegate(
             param.value = x
             results.append(analysis.run(**kwargs))
             if pbar:
-                pbar.advance(ptask)
+                pbar.advance(ptask)  # pyright: ignore[reportPossiblyUnboundVariable]
 
         return results
 
@@ -230,7 +233,7 @@ def scan_param_analysis(
     b: ConvertableToRealScalarQuantityTy,
     num: int = 50,
     show_progress: bool = False,
-    temp_log_lvl: int | str = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
     **kwargs,
 ):
     """Scan the specified parameter, calling :meth:`.Analysis.run` on `analysis` at each step.
@@ -284,10 +287,10 @@ def scan_param_delta(
     func: Callable[[Quantity], Any],
     param: NumericParameter,
     a: ConvertableToRealScalarQuantityTy,
-    b: ConvertableToRealScalarQuantityTy = None,
+    b: ConvertableToRealScalarQuantityTy | None = None,
     num: int = 51,
     show_progress: bool = False,
-    temp_log_lvl: int | str = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
 ):
     """Scan the specified parameter, deviated from its current value, calling `func` at each step.
 
@@ -335,13 +338,14 @@ def scan_param_delta(
     if b is None:  # do a symmetric scan
         b = a
 
-    a = to_quantity(a, param.value.u)
-    b = to_quantity(b, param.value.u)
+    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    a = to_quantity(a, units)
+    b = to_quantity(b, units)
     return _scan_param_delegate(
         func,
         param,
-        param.value - a,
-        param.value + b,
+        cast(RealQuantityTy, param.value - a),
+        cast(RealQuantityTy, param.value + b),
         delta_mode=True,
         num=num,
         show_progress=show_progress,
@@ -353,10 +357,10 @@ def scan_param_delta_analysis(
     analysis,
     param: NumericParameter,
     a: ConvertableToRealScalarQuantityTy,
-    b: ConvertableToRealScalarQuantityTy = None,
+    b: ConvertableToRealScalarQuantityTy | None = None,
     num: int = 51,
     show_progress: bool = False,
-    temp_log_lvl: int | str = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
     **kwargs,
 ):
     """Scan the specified parameter, deviated, calling :meth:`.Analysis.run` on `analysis` at each step.
@@ -404,13 +408,14 @@ def scan_param_delta_analysis(
     if b is None:  # do a symmetric scan
         b = a
 
-    a = to_quantity(a, param.value.u)
-    b = to_quantity(b, param.value.u)
+    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    a = to_quantity(a, units)
+    b = to_quantity(b, units)
     return _scan_param_analysis_delegate(
         analysis,
         param,
-        param.value - a,
-        param.value + b,
+        cast(RealQuantityTy, param.value - a),
+        cast(RealQuantityTy, param.value + b),
         delta_mode=True,
         num=num,
         show_progress=show_progress,
@@ -423,7 +428,7 @@ def _exec_scanning_block(
     param: Parameter,
     scan_loop_func: Callable[[Optional[Progress]], list],
     show_progress: bool,
-    temp_log_lvl: int | str,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None,
 ):
     from .. import temp_log_level
 
@@ -434,10 +439,10 @@ def _exec_scanning_block(
                     with Progress(transient=True) as bar:
                         return scan_loop_func(bar)
                 else:
-                    return scan_loop_func()
+                    return scan_loop_func(None)
         else:
             if show_progress:
                 with Progress(transient=True) as bar:
                     return scan_loop_func(bar)
             else:
-                return scan_loop_func()
+                return scan_loop_func(None)

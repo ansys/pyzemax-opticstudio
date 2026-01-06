@@ -14,12 +14,12 @@ from ..utilities.misc import has_path
 class ZRDFileOption:
     """Dataclass representing a ZRD file output to be used with :class:`.NscRayTraceTool`."""
 
-    filename: str
+    filename: str | None
     format_type: ZRDFormatType
 
     def __init__(
         self,
-        filename: str = None,
+        filename: str | None = None,
         format_type: (
             ZRDFormatType
             | Literal[
@@ -59,7 +59,7 @@ class SourceFileOption:
 
     _default_fmt = ".tm25ray"
 
-    def __init__(self, filename: str, object_num: int):
+    def __init__(self, filename: str | Path, object_num: int):
         """Construct from filename and object number to save rays at."""
         if has_path(filename):
             raise ValueError()
@@ -87,12 +87,12 @@ class SourceFileOption:
                     "will be ignored, and filename kept as original name."
                 )
 
-        self.filename = filename
+        self.filename = str(filename)
 
     @staticmethod
-    def extract_object_num(filename: str):
+    def extract_object_num(filename: str | Path) -> int | None:
         """Extract the object number, at which rays are saved, from the filename string."""
-        if m := re.match(r"^(\d+)-", filename):
+        if m := re.match(r"^(\d+)-", str(filename)):
             return int(m.group(1))
         return None
 

@@ -9,7 +9,7 @@ from ... import Quantity
 from ...parameter.base import _ParameterInfo
 from ...parameter.sources import NumRaysParameter, PowerParameter, WavenumberParameter
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
-from ...utilities.units import to_quantity_asrealscalar
+from ...utilities.units import to_quantity
 from ..nscobj import NscObject, NscObjectData
 
 
@@ -48,7 +48,7 @@ class SourceObjectData(NscObjectData, abc.ABC):
         if not isinstance(num_layout_rays, numbers.Integral) or num_layout_rays < 0:
             raise ValueError("num_layout_rays must be a non-negative integer")
 
-        power = to_quantity_asrealscalar(power, "W")
+        power = to_quantity(power, "W")
         if power.m < 0.0:
             raise ValueError("power must be a non-negative value")
 

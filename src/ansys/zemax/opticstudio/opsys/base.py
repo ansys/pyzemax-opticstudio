@@ -7,11 +7,11 @@ from copy import deepcopy
 import logging
 import os
 from pathlib import Path
-from typing import ClassVar, Generic, Iterator, Literal, Self, TypeVar, cast
+from typing import Any, ClassVar, Generic, Iterator, Literal, Self, TypeVar, cast
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
-from .. import Unit
 from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..env import _TRACE_LOG_LEVEL, logtrace
@@ -177,7 +177,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def analyses(self):
+    def analyses(self) -> Any:
         """An interface to open and run analyses on the optical system."""
         pass
 
@@ -245,7 +245,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         return not self.is_seq
 
     @property
-    def lens_units(self) -> Unit:
+    def lens_units(self) -> PlainUnit:
         """Get and set the lens units used by this system.
 
         This is a short-hand for :attr:`.SystemUnits.lens_units`, which is
@@ -254,7 +254,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         return self.system_data.units.lens_units
 
     @lens_units.setter
-    def lens_units(self, value: Unit | str):
+    def lens_units(self, value: PlainUnit | str):
         self.system_data.units.lens_units = value
 
     @property
@@ -287,7 +287,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def tools(self):
+    def tools(self) -> Any:
         """An interface to open and run tools on the optical system."""
         pass
 

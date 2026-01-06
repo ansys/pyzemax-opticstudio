@@ -2,9 +2,11 @@
 
 from abc import abstractmethod
 from dataclasses import dataclass
-from typing import ClassVar, Literal
+import math
+from typing import ClassVar, Literal, TypeVar, cast
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
 from ....editor_row_base import BasicEditorRowInfo
@@ -46,7 +48,7 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
     """The base of surface-related analyses."""
 
     surf_info: BasicEditorRowInfo
-    lens_units: Unit
+    lens_units: PlainUnit
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -55,19 +57,10 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
     }
 
 
-@dataclass(frozen=True, eq=False)
-class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
-    """Base of surface-cross-related analyses."""
-
-    angle: RealQuantityTy
-
-    _name_formatter = {
-        **BaseSurfaceExecMetadata._name_formatter,
-        "angle": "Angle",
-    }
+T_SurfaceExecMetaData = TypeVar("T_SurfaceExecMetaData", bound=BaseSurfaceExecMetadata, default=BaseSurfaceExecMetadata)
 
 
-class BaseSurfaceOutput(AnalysisOutput):
+class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
     """Analysis results class for surface phase analysis executions."""
 
     __xlabel = "X"
@@ -77,7 +70,7 @@ class BaseSurfaceOutput(AnalysisOutput):
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: BaseSurfaceExecMetadata,
+        metadata: T_SurfaceExecMetaData,
         *args,
         **kwargs,
     ):
@@ -87,28 +80,23 @@ class BaseSurfaceOutput(AnalysisOutput):
         assert len(self.TheResults.DataGrids) == 1
         Grid = self.TheResults.DataGrids[0]
 
-        self.__dx = Quantity(float(Grid.Dx), self.units_x)
-        self.__dy = Quantity(float(Grid.Dy), self.units_y)
-        self.__nx = int(Grid.Nx)
-        self.__ny = int(Grid.Ny)
-        self.__xmin = Quantity(float(Grid.MinX), self.units_x)
-        self.__xmax = self.__xmin + (self.nx - 1) * self.dx
-        self.__ymin = Quantity(float(Grid.MinY), self.units_y)
-        self.__ymax = self.__ymin + (self.ny - 1) * self.dy
+        self.__dx: RealQuantityTy = Quantity(float(Grid.Dx), self.units_x)
+        self.__dy: RealQuantityTy = Quantity(float(Grid.Dy), self.units_y)
+        self.__nx: int = int(Grid.Nx)
+        self.__ny: int = int(Grid.Ny)
+        self.__xmin: RealQuantityTy = Quantity(float(Grid.MinX), self.units_x)
+        self.__xmax: RealQuantityTy = cast(RealQuantityTy, self.__xmin + (self.nx - 1) * self.dx)
+        self.__ymin: RealQuantityTy = Quantity(float(Grid.MinY), self.units_y)
+        self.__ymax: RealQuantityTy = cast(RealQuantityTy, self.__ymin + (self.ny - 1) * self.dy)
         self.__z: DoubleArrayTy = np.array(Grid.Values)
 
     @property
-    def metadata(self) -> BaseSurfaceExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
-    def dx(self) -> float:
+    def dx(self) -> RealQuantityTy:
         """Surface grid spacing in x-direction."""
         return self.__dx
 
     @property
-    def dy(self) -> float:
+    def dy(self) -> RealQuantityTy:
         """Surface grid spacing in y-direction."""
         return self.__dy
 
@@ -151,17 +139,17 @@ class BaseSurfaceOutput(AnalysisOutput):
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The x values of the grid."""
-        return Quantity(np.linspace(self.xmin, self.xmax, self.nx), self.units_x)
+        return Quantity(np.linspace(self.xmin.m, self.xmax.m, self.nx), self.units_x)
 
     @property
     def y(self) -> DoubleArrayQuantityTy:
         """The y values of the grid."""
-        return Quantity(np.linspace(self.ymin, self.ymax, self.ny), self.units_y)
+        return Quantity(np.linspace(self.ymin.m, self.ymax.m, self.ny), self.units_y)
 
     @property
-    def z(self) -> DoubleArrayTy:
+    def z(self) -> DoubleArrayQuantityTy:
         """The surface data as a 2D :class:`numpy.ndarray`."""
-        return self.__z.copy()
+        return Quantity(self.__z.copy(), self.units_z)
 
     @property
     def z_masked(self) -> np.ma.MaskedArray:
@@ -179,38 +167,38 @@ class BaseSurfaceOutput(AnalysisOutput):
         return f"{self.__ylabel} [{self.units_y}]"
 
     @property
-    def xmin(self) -> Quantity:
+    def xmin(self) -> RealQuantityTy:
         """Smallest surface grid coordinate along x-axis."""
         return self.__xmin
 
     @property
-    def xmax(self) -> Quantity:
+    def xmax(self) -> RealQuantityTy:
         """Largest surface grid coordinate along x-axis."""
         return self.__xmax
 
     @property
-    def ymin(self) -> Quantity:
+    def ymin(self) -> RealQuantityTy:
         """Smallest surface grid coordinate along y-axis."""
         return self.__ymin
 
     @property
-    def ymax(self) -> Quantity:
+    def ymax(self) -> RealQuantityTy:
         """Largest surface grid coordinate along y-axis."""
         return self.__ymax
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x axis data."""
         return self.metadata.lens_units
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y axis data."""
         return self.metadata.lens_units
 
     @property
     @abstractmethod
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the z axis data."""
         raise NotImplementedError("The property units_z is not implemented because it is a base class.")
 
@@ -291,7 +279,8 @@ class BaseSurfaceOutput(AnalysisOutput):
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
+        **_,
     ):
         """Plot the surface phase map output results on a single figure.
 
@@ -332,7 +321,26 @@ class BaseSurfaceOutput(AnalysisOutput):
         return fig, ax
 
 
-class BaseCrossOutput(AnalysisOutput):
+@dataclass(frozen=True, eq=False)
+class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
+    """Base of surface-cross-related analyses."""
+
+    angle: RealQuantityTy
+
+    _name_formatter = {
+        **BaseSurfaceExecMetadata._name_formatter,
+        "angle": "Angle",
+    }
+
+
+T_SurfaceCrossExecMetaData = TypeVar(
+    "T_SurfaceCrossExecMetaData",
+    bound=BaseCrossExecMetadata,
+    default=BaseCrossExecMetadata,
+)
+
+
+class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
     """Base class for the surface-cross-related-output."""
 
     __xlabel = "Position"
@@ -341,7 +349,7 @@ class BaseCrossOutput(AnalysisOutput):
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: BaseSurfaceExecMetadata,
+        metadata: T_SurfaceCrossExecMetaData,
         *args,
         **kwargs,
     ):
@@ -353,7 +361,7 @@ class BaseCrossOutput(AnalysisOutput):
 
         self._x_coor: DoubleArrayQuantityTy = Quantity(np.array(Series.XData.Data), metadata.lens_units)
 
-        num_points = self._x_coor.size
+        num_points = self._x_coor.m.size
 
         assert Series.YData.Rows == num_points
 
@@ -368,29 +376,26 @@ class BaseCrossOutput(AnalysisOutput):
         self._val: DoubleArrayTy = np.array(val)
 
     @property
-    def metadata(self) -> BaseCrossExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def x_coor(self) -> DoubleArrayQuantityTy:
         """Values for the x coordinate."""
-        return self._x_coor.copy()
+        return self._x_coor.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def y_coor(self) -> DoubleArrayQuantityTy:
         """Values for the y coordinate."""
-        return self._y_coor.copy()
+        return self._y_coor.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """Positions for the cross section."""
-        x_start = self.x_coor[0] - self.x_coor[len(self.x_coor) // 2]
-        y_start = self.y_coor[0] - self.y_coor[len(self.y_coor) // 2]
+        xm, ym = self.x_coor.m, self.y_coor.m
+        nx, ny = self.x_coor.m.size, self.y_coor.m.size
+        x_start: float = xm[0] - xm[nx // 2]
+        y_start: float = ym[0] - ym[ny // 2]
 
-        r = np.sqrt(np.pow(x_start, 2) + np.pow(y_start, 2))
-        res = np.linspace(-r, r, num=len(self.x_coor))
-        return res
+        r = math.sqrt(x_start * x_start + y_start * y_start)
+        res = np.linspace(-r, r, num=nx)
+        return Quantity(res, self.metadata.lens_units)
 
     @property
     @abstractmethod
@@ -404,7 +409,7 @@ class BaseCrossOutput(AnalysisOutput):
         return f"{self.__xlabel} [{self.units_x}]"
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x axis data."""
         return self.metadata.lens_units
 
@@ -415,8 +420,9 @@ class BaseCrossOutput(AnalysisOutput):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str = None,
+        cmap: str | None = None,
         tight_autoscale: bool = True,
+        **_,
     ):
         """Plot the cross section output results on a single figure.
 
@@ -438,7 +444,12 @@ class BaseCrossOutput(AnalysisOutput):
 
             Default: True
         """
+        from matplotlib.axes import Axes
+        from matplotlib.figure import Figure
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(fig, Figure)
+        assert isinstance(ax, Axes)
 
         ax.plot(self.x.m, self.y.m)
         ax.axvline(
@@ -460,6 +471,8 @@ class BaseCrossOutput(AnalysisOutput):
 
 
 ##### Surface Sag #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     """The surface sag analysis metadata."""
@@ -483,7 +496,7 @@ class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     }
 
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "lens_units",
         "remove_option",
@@ -492,7 +505,7 @@ class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     )
 
 
-class SurfaceSagOutput(BaseSurfaceOutput):
+class SurfaceSagOutput(BaseSurfaceOutput[SurfaceSagExecMetadata]):
     """Surface sag analysis output class."""
 
     __zlabel = "Surface Sag"
@@ -500,21 +513,6 @@ class SurfaceSagOutput(BaseSurfaceOutput):
     def __init__(self, TheResults, metadata: SurfaceSagExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.SurfaceSag, metadata=metadata, *args, **kwargs)
-
-    @property
-    def z(self) -> DoubleArrayQuantityTy:
-        """Surface sag as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z, self.units_z)
-
-    @property
-    def z_masked(self) -> DoubleArrayQuantityTy:
-        """Surface sag as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z_masked, self.units_z)
-
-    @property
-    def metadata(self) -> SurfaceSagExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -540,12 +538,14 @@ class SurfaceSagOutput(BaseSurfaceOutput):
         return f"{self.__zlabel} [{self.units_z}]"
 
     @property
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the surface sag data."""
         return self.metadata.lens_units
 
 
 ##### Surface Sag Cross #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
     """The surface sag cross analysis metadata."""
@@ -569,7 +569,7 @@ class SurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
     }
 
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "lens_units",
         "remove_option",
@@ -578,7 +578,7 @@ class SurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
     )
 
 
-class SurfaceSagCrossOutput(BaseCrossOutput):
+class SurfaceSagCrossOutput(BaseCrossOutput[SurfaceSagCrossExecMetadata]):
     """Surface sag cross analysis output class."""
 
     __ylabel = "Surface Sag"
@@ -597,11 +597,6 @@ class SurfaceSagCrossOutput(BaseCrossOutput):
     def y(self) -> DoubleArrayQuantityTy:
         """The surface sag cross section as a :class:`numpy.ndarray`."""
         return Quantity(self._val, self.units_y)
-
-    @property
-    def metadata(self) -> SurfaceSagCrossExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -627,12 +622,14 @@ class SurfaceSagCrossOutput(BaseCrossOutput):
         return f"{self.__ylabel} [{self.units_y}]"
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the surface sag data."""
         return self.metadata.lens_units
 
 
 ##### Surface Slope #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfaceSlopeExecMetadata(BaseSurfaceExecMetadata):
     """The surface slope analysis metadata."""
@@ -658,7 +655,7 @@ class SurfaceSlopeExecMetadata(BaseSurfaceExecMetadata):
     }
 
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "lens_units",
         "remove_option",
@@ -667,7 +664,7 @@ class SurfaceSlopeExecMetadata(BaseSurfaceExecMetadata):
     )
 
 
-class SurfaceSlopeOutput(BaseSurfaceOutput):
+class SurfaceSlopeOutput(BaseSurfaceOutput[SurfaceSlopeExecMetadata]):
     """Surface slope analysis output class."""
 
     __zlabel = "Surface Slope"
@@ -675,21 +672,6 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
     def __init__(self, TheResults, metadata: SurfaceSlopeExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.SurfaceSlope, metadata=metadata, *args, **kwargs)
-
-    @property
-    def z(self) -> DoubleArrayQuantityTy:
-        """Surface slope as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z, self.units_z)
-
-    @property
-    def z_masked(self) -> DoubleArrayQuantityTy:
-        """Surface slope as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z_masked, self.units_z)
-
-    @property
-    def metadata(self) -> SurfaceSlopeExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -715,12 +697,14 @@ class SurfaceSlopeOutput(BaseSurfaceOutput):
         return f"{self.__zlabel} [{self.units_z}]"
 
     @property
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the surface slope data (dimensionless)."""
         return Unit("")
 
 
 ##### Surface Slope Cross #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfaceSlopeCrossExecMetadata(BaseCrossExecMetadata):
     """The surface slope cross analysis metadata."""
@@ -746,7 +730,7 @@ class SurfaceSlopeCrossExecMetadata(BaseCrossExecMetadata):
     }
 
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "lens_units",
         "remove_option",
@@ -755,7 +739,7 @@ class SurfaceSlopeCrossExecMetadata(BaseCrossExecMetadata):
     )
 
 
-class SurfaceSlopeCrossOutput(BaseCrossOutput):
+class SurfaceSlopeCrossOutput(BaseCrossOutput[SurfaceSlopeCrossExecMetadata]):
     """Surface slope cross analysis output class."""
 
     __ylabel = "Surface Slope"
@@ -774,11 +758,6 @@ class SurfaceSlopeCrossOutput(BaseCrossOutput):
     def y(self) -> DoubleArrayQuantityTy:
         """The surface slope cross section as a :class:`numpy.ndarray`."""
         return Quantity(self._val, self.units_y)
-
-    @property
-    def metadata(self) -> SurfaceSlopeCrossExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -804,12 +783,14 @@ class SurfaceSlopeCrossOutput(BaseCrossOutput):
         return f"{self.__ylabel} [{self.units_y}]"
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the surface slope data (dimensionless)."""
         return Unit("")
 
 
 ##### Surface Curvature #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfaceCurvatureExecMetadata(BaseSurfaceExecMetadata):
     """The surface curvature analysis metadata."""
@@ -835,7 +816,7 @@ class SurfaceCurvatureExecMetadata(BaseSurfaceExecMetadata):
     }
 
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "lens_units",
         "remove_option",
@@ -844,7 +825,7 @@ class SurfaceCurvatureExecMetadata(BaseSurfaceExecMetadata):
     )
 
 
-class SurfaceCurvatureOutput(BaseSurfaceOutput):
+class SurfaceCurvatureOutput(BaseSurfaceOutput[SurfaceCurvatureExecMetadata]):
     """Surface curvature analysis output class."""
 
     __zlabel = "Surface Curvature"
@@ -858,21 +839,6 @@ class SurfaceCurvatureOutput(BaseSurfaceOutput):
             *args,
             **kwargs,
         )
-
-    @property
-    def z(self) -> DoubleArrayQuantityTy:
-        """Surface curvature as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z, self.units_z)
-
-    @property
-    def z_masked(self) -> DoubleArrayQuantityTy:
-        """Surface curvature as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z_masked, self.units_z)
-
-    @property
-    def metadata(self) -> SurfaceCurvatureExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -898,12 +864,14 @@ class SurfaceCurvatureOutput(BaseSurfaceOutput):
         return f"{self.__zlabel} [{self.units_z}]"
 
     @property
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the surface curvature data."""
         return 1 / self.metadata.lens_units
 
 
-##### Surface Curvature Cross#####
+##### Surface Curvature Cross #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfaceCurvatureCrossExecMetadata(BaseCrossExecMetadata):
     """The surface curvature cross analysis metadata."""
@@ -929,7 +897,7 @@ class SurfaceCurvatureCrossExecMetadata(BaseCrossExecMetadata):
     }
 
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "lens_units",
         "remove_option",
@@ -938,7 +906,7 @@ class SurfaceCurvatureCrossExecMetadata(BaseCrossExecMetadata):
     )
 
 
-class SurfaceCurvatureCrossOutput(BaseCrossOutput):
+class SurfaceCurvatureCrossOutput(BaseCrossOutput[SurfaceCurvatureCrossExecMetadata]):
     """Surface curvature cross analysis output class."""
 
     __ylabel = "Surface Curvature"
@@ -957,11 +925,6 @@ class SurfaceCurvatureCrossOutput(BaseCrossOutput):
     def y(self) -> DoubleArrayQuantityTy:
         """The surface curvature cross section as a :class:`numpy.ndarray`."""
         return Quantity(self._val, self.units_y)
-
-    @property
-    def metadata(self) -> SurfaceCurvatureCrossExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -987,12 +950,14 @@ class SurfaceCurvatureCrossOutput(BaseCrossOutput):
         return f"{self.__ylabel} [{self.units_y}]"
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the surface curvature data."""
         return 1 / self.metadata.lens_units
 
 
 ##### Surface Phase #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata):
     """The Surface Phase analysis metadata."""
@@ -1011,10 +976,10 @@ class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata):
     }
 
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("surf_info", "lens_units")
 
 
-class SurfacePhaseOutput(BaseSurfaceOutput):
+class SurfacePhaseOutput(BaseSurfaceOutput[SurfacePhaseExecMetadata]):
     """Surface phase analysis output class."""
 
     __zlabel = "Surface Phase"
@@ -1022,21 +987,6 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
     def __init__(self, TheResults, metadata: SurfacePhaseExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.SurfacePhase, metadata=metadata, *args, **kwargs)
-
-    @property
-    def z(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z, self.units_z)
-
-    @property
-    def z_masked(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z_masked, self.units_z)
-
-    @property
-    def metadata(self) -> SurfacePhaseExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -1049,12 +999,14 @@ class SurfacePhaseOutput(BaseSurfaceOutput):
         return f"{self.__zlabel} [{self.units_z}]"
 
     @property
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the computed phase error data (dimensionless)."""
         return Unit("")  # dimensionless
 
 
 ##### Surface Phase Cross #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata):
     """Surface Phase analysis execution metadata."""
@@ -1072,10 +1024,10 @@ class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata):
         "remove_power": "Remove Power",
     }
     _title_base_levels: ClassVar[int] = 1
-    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("surf_info", "lens_units")
 
 
-class SurfacePhaseCrossOutput(BaseCrossOutput):
+class SurfacePhaseCrossOutput(BaseCrossOutput[SurfacePhaseCrossExecMetadata]):
     """Surface phase cross analysis output class."""
 
     __ylabel = "Surface Phase"
@@ -1096,11 +1048,6 @@ class SurfacePhaseCrossOutput(BaseCrossOutput):
         return Quantity(self._val, self.units_y)
 
     @property
-    def metadata(self) -> SurfacePhaseCrossExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """A brief description of what this surface phase cross output represents."""
         return f"Surface phase cross at Surface: {self.metadata.surf_info.label}"
@@ -1111,12 +1058,14 @@ class SurfacePhaseCrossOutput(BaseCrossOutput):
         return f"{self.__ylabel} [{self.units_y}]"
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the computed phase error data (dimensionless)."""
         return Unit("")  # dimensionless
 
 
 ##### Surface Phase Slope #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata):
     """Surface phase slope analysis execution metadata."""
@@ -1144,10 +1093,10 @@ class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata):
         "data": lambda v: v.capitalize(),
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("surf_info", "lens_units")
 
 
-class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
+class SurfacePhaseSlopeOutput(BaseSurfaceOutput[SurfacePhaseSlopeExecMetadata]):
     """Surface phase slope analysis output class."""
 
     __zlabel = "Surface Phase Slope"
@@ -1163,21 +1112,6 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
         )
 
     @property
-    def z(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z, self.units_z)
-
-    @property
-    def z_masked(self) -> DoubleArrayQuantityTy:
-        """Surface phase as a 2D :class:`numpy.ndarray`."""
-        return Quantity(super().z_masked, self.units_z)
-
-    @property
-    def metadata(self) -> SurfacePhaseSlopeExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """A brief description of what this surface phase slope output represents."""
         return f"Surface phase slope function at Surface: {self.metadata.surf_info.label}"
@@ -1188,12 +1122,14 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput):
         return f"{self.__zlabel} [{self.units_z}]"
 
     @property
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the computed phase slope data."""
-        return Unit("") / self.metadata.lens_units
+        return 1 / self.metadata.lens_units
 
 
 ##### Surface Phase Slope Cross #####
+
+
 @dataclass(frozen=True, eq=False)
 class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
     """Surface phase slope cross analysis metadata."""
@@ -1221,10 +1157,10 @@ class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
         "data": lambda v: v.capitalize(),
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("surf_info", "lens_units")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("surf_info", "lens_units")
 
 
-class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
+class SurfacePhaseSlopeCrossOutput(BaseCrossOutput[SurfacePhaseSlopeCrossExecMetadata]):
     """Surface phase slope cross analysis output."""
 
     __ylabel = "Surface Phase Slope"
@@ -1245,11 +1181,6 @@ class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
         return Quantity(self._val, self.units_y)
 
     @property
-    def metadata(self) -> SurfacePhaseSlopeCrossExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """A brief description of what this surface phase cross output represents."""
         return f"Surface phase cross at Surface: {self.metadata.surf_info.label}"
@@ -1260,6 +1191,6 @@ class SurfacePhaseSlopeCrossOutput(BaseCrossOutput):
         return f"{self.__ylabel} [{self.units_y}]"
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the computed phase slope data."""
-        return Unit("") / self.metadata.lens_units
+        return 1 / self.metadata.lens_units

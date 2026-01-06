@@ -1,9 +1,10 @@
 """PSF output classes."""
 
 from dataclasses import dataclass
-from typing import ClassVar, Literal
+from typing import ClassVar, Literal, TypeVar, cast
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
 from ....editor_row_base import BasicEditorRowInfo
@@ -39,17 +40,20 @@ class BasePsfExecMetadata(BaseExecMetadata):
         "psf_type": lambda v: v.capitalize(),
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("normalized",)
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("normalized",)
 
 
-class BasePsfOutput(AnalysisOutput):
+T_PsfExecMetaData = TypeVar("T_PsfExecMetaData", bound=BasePsfExecMetadata, default=BasePsfExecMetadata)
+
+
+class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
     """Base class for PSF output analysis executions."""
 
     def __init__(
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: BasePsfExecMetadata,
+        metadata: T_PsfExecMetaData,
         *args,
         **kwargs,
     ):
@@ -59,20 +63,15 @@ class BasePsfOutput(AnalysisOutput):
         assert len(self.TheResults.DataGrids) == 1
         Grid = self.TheResults.DataGrids[0]
 
-        self._dx = Quantity(float(Grid.Dx), self.units_x)
-        self._dy = Quantity(float(Grid.Dy), self.units_y)
-        self._nx = int(Grid.Nx)
-        self._ny = int(Grid.Ny)
-        self._xmin = Quantity(float(Grid.MinX), self.units_x)
-        self._xmax = self._xmin + (self.nx - 1) * self.dx
-        self._ymin = Quantity(float(Grid.MinY), self.units_y)
-        self._ymax = self._ymin + (self.ny - 1) * self.dy
+        self._dx: RealQuantityTy = Quantity(float(Grid.Dx), self.units_x)
+        self._dy: RealQuantityTy = Quantity(float(Grid.Dy), self.units_y)
+        self._nx: int = int(Grid.Nx)
+        self._ny: int = int(Grid.Ny)
+        self._xmin: RealQuantityTy = Quantity(float(Grid.MinX), self.units_x)
+        self._xmax: RealQuantityTy = cast(RealQuantityTy, self._xmin + (self.nx - 1) * self.dx)
+        self._ymin: RealQuantityTy = Quantity(float(Grid.MinY), self.units_y)
+        self._ymax: RealQuantityTy = cast(RealQuantityTy, self._ymin + (self.ny - 1) * self.dy)
         self._z: DoubleArrayQuantityTy = Quantity(np.array(Grid.Values), self.units_z)
-
-    @property
-    def metadata(self) -> BasePsfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def is_polychromatic(self) -> bool:
@@ -184,17 +183,17 @@ class BasePsfOutput(AnalysisOutput):
         return self._ymax
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x coordinate data."""
         return Unit("um")
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y coordinate data."""
         return Unit("um")
 
     @property
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the computed PSF data."""
         match self.metadata.psf_type:
             case "phase":
@@ -229,7 +228,8 @@ class BasePsfOutput(AnalysisOutput):
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
+        **_,
     ):
         """Plot the PSF output results on a single figure.
 
@@ -292,7 +292,7 @@ class FftPsfExecMetadata(BasePsfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class FftPsfOutput(BasePsfOutput):
+class FftPsfOutput(BasePsfOutput[FftPsfExecMetadata]):
     """Analysis results class for FFT-PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftPsfExecMetadata, *args, **kwargs):
@@ -304,11 +304,6 @@ class FftPsfOutput(BasePsfOutput):
             *args,
             **kwargs,
         )
-
-    @property
-    def metadata(self) -> FftPsfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -391,7 +386,7 @@ class HuygensPsfExecMetadata(BasePsfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class HuygensPsfOutput(BasePsfOutput):
+class HuygensPsfOutput(BasePsfOutput[HuygensPsfExecMetadata]):
     """Analysis results class for Huygens PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensPsfExecMetadata, *args, **kwargs):
@@ -403,11 +398,6 @@ class HuygensPsfOutput(BasePsfOutput):
             *args,
             **kwargs,
         )
-
-    @property
-    def metadata(self) -> HuygensPsfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:

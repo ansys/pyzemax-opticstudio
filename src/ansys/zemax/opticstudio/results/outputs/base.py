@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import logging
 from pathlib import Path
 import pickle
-from typing import Iterable
+from typing import Any, Generic, Iterable, TypeVar
 
 import numpy as np
 
@@ -53,10 +53,13 @@ class BaseExecMetadata(BaseFrozenData):
     }
 
 
-class Output(PrintableBase):
+T_ExecMetaData = TypeVar("T_ExecMetaData", covariant=True, bound=BaseExecMetadata, default=BaseExecMetadata)
+
+
+class Output(Generic[T_ExecMetaData], PrintableBase):
     """Base class for storing any kind of results."""
 
-    def __init__(self, meta: BaseExecMetadata, name: str = None):
+    def __init__(self, meta: T_ExecMetaData, name: str | None = None):
         """Construct the output."""
         self._meta = meta
         self.__name = str(name) if name else None
@@ -130,7 +133,7 @@ class Output(PrintableBase):
             object.__setattr__(self.metadata, "zos_version", AZOSVersion(self.metadata.zos_version))
 
     @property
-    def metadata(self) -> BaseExecMetadata:
+    def metadata(self) -> T_ExecMetaData:
         """Meta-data associated with the output."""
         return self._meta
 
@@ -252,7 +255,7 @@ class Output(PrintableBase):
         if res is None:
             logger.error("Nothing to save - no plot has been generated!")
         else:
-            fig, _ = res
+            fig, *_ = res
             fig.savefig(filename, bbox_inches="tight")
             logger.info("Saved %s figure to: '%s'", type(self).__name__, Path(filename).resolve())
             plt.close(fig)
@@ -264,7 +267,7 @@ class Output(PrintableBase):
         title: str | bool = True,
         show: bool = True,
         **kwargs,
-    ):
+    ) -> Any:
         """Plot the results.
 
         .. warning::
@@ -332,16 +335,20 @@ def export_json_outputs(
         Arguments to forward to :func:`json.dump`.
     """
     if not isinstance(outputs, dict):
-        outputs = {out.name: out for out in outputs}
+        outputs = {str(out.name): out for out in outputs}
 
     filename = Path(filename).with_suffix(".json").resolve()
     if filename.is_file():
         logger.warning("The file '%s' already exists, and will be overwritten.", filename)
 
     with open(filename, "w") as f:
-        _json_dump(outputs, f, **kwargs)
+        _json_dump(outputs, f, **kwargs)  # pyright: ignore[reportArgumentType]
 
-    logger.info("Successfully saved %s to: '%s'", ", ".join(outputs.keys()), filename)
+    logger.info(
+        "Successfully saved %s to: '%s'",
+        ", ".join(outputs.keys()),  # pyright: ignore[reportCallIssue, reportArgumentType]
+        filename,
+    )
 
 
 def import_json_outputs(filename: str | Path) -> list[Output]:
@@ -385,7 +392,7 @@ def import_json_outputs(filename: str | Path) -> list[Output]:
     return outputs
 
 
-def load_output(filename: str | Path, searchname: str = None) -> Output:
+def load_output(filename: str | Path, searchname: str | None = None) -> Output:
     """Load a file containing an output object.
 
     The mappings for the extension of `filename` to the de-serialization format

@@ -4,7 +4,7 @@ from functools import wraps
 import importlib.resources as pkg_resources
 import logging
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal, cast
 
 import numpy as np
 
@@ -31,10 +31,10 @@ def add_logo_to_figure(fig, **kwargs):
     figimage : :class:`matplotlib.FigureImage`
         The image object added to the figure.
     """
+    from matplotlib.figure import Figure
     import matplotlib.image as mpimg
-    import matplotlib.pyplot as plt
 
-    assert isinstance(fig, plt.Figure)
+    assert isinstance(fig, Figure)
 
     if getattr(fig, "has_pyzemax_logo", False):
         return
@@ -52,7 +52,7 @@ def add_logo_to_figure(fig, **kwargs):
     logo = mpimg.imread(file)
     img = fig.figimage(logo, **kwargs)
 
-    fig.has_pyzemax_logo = True
+    setattr(fig, "has_pyzemax_logo", True)
     return img
 
 
@@ -94,16 +94,16 @@ def auto_plot_output_2D_data(
     **surface_kwargs,
 ):
     """Automatically plot 2D data from the `z` attribute of the object `out`."""
+    from matplotlib.axes import Axes
     import matplotlib.colors as _colors
     import matplotlib.pyplot as plt
-    from matplotlib.pyplot import Axes
 
     getattr_out = lambda attr, default=None: (
         out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
     )
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
 
-    ax: Axes = ax
+    ax = cast(Axes, ax)
 
     try:
         z = get_q_mag(getattr_out("z"))
@@ -113,10 +113,10 @@ def auto_plot_output_2D_data(
     if not isinstance(z, np.ndarray) or z.ndim != 2:
         raise RuntimeError(f"Expected 'z' attribute of object {repr(out)} to be a 2D numpy array")
 
-    cmap = plt.get_cmap(cmap)
+    cmap_ = plt.get_cmap(cmap)
     norm = _colors.LogNorm() if log else None
 
-    im_kwargs = {"origin": "lower", "cmap": cmap, "norm": norm}
+    im_kwargs = {"origin": "lower", "cmap": cmap_, "norm": norm}
     try:
         extent = get_q_mag(getattr_out("extent"))
         im_kwargs["extent"] = extent
@@ -133,7 +133,7 @@ def auto_plot_output_2D_data(
             except:
                 raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
 
-            surface_kwargs["cmap"] = cmap
+            surface_kwargs["cmap"] = cmap_
             if surface_kwargs.get("shade", False) or (
                 "color" in surface_kwargs or "facecolors" in surface_kwargs or "edgecolor" in surface_kwargs
             ):
@@ -198,32 +198,33 @@ def get_fig_ax(fig=None, **kwargs):
         ax : :class:`matplotlib.Axes`
             The corresponding current axes object.
     """
+    from matplotlib.figure import Figure
     import matplotlib.pyplot as plt
 
     if fig is None:
         kwargs.setdefault("constrained_layout", True)
-        fig, ax = plt.subplots(**kwargs)
+        return plt.subplots(**kwargs)
+
+    if not isinstance(fig, Figure):
+        raise TypeError("Expected fig to be a matplotlib Figure object")
+
+    reqd_rows = kwargs.get("nrows", 0)
+    reqd_cols = kwargs.get("ncols", 0)
+
+    if reqd_rows or reqd_cols:
+        reqd_rows = max(reqd_rows, 1)
+        reqd_cols = max(reqd_cols, 1)
+
+        num_axes = len(fig.axes)
+        reqd_axes = reqd_rows * reqd_cols
+        if num_axes < reqd_axes:
+            for _ in range(reqd_axes - num_axes):
+                fig.add_subplot(reqd_rows, reqd_cols, num_axes + 1)
+                num_axes += 1
+
+        ax = np.array(fig.axes).reshape(reqd_rows, reqd_cols)
     else:
-        if not isinstance(fig, plt.Figure):
-            raise TypeError("Expected fig to be a matplotlib Figure object")
-
-        reqd_rows = kwargs.get("nrows", 0)
-        reqd_cols = kwargs.get("ncols", 0)
-
-        if reqd_rows or reqd_cols:
-            reqd_rows = max(reqd_rows, 1)
-            reqd_cols = max(reqd_cols, 1)
-
-            num_axes = len(fig.axes)
-            reqd_axes = reqd_rows * reqd_cols
-            if num_axes < reqd_axes:
-                for _ in range(reqd_axes - num_axes):
-                    fig.add_subplot(reqd_rows, reqd_cols, num_axes + 1)
-                    num_axes += 1
-
-            ax = np.array(fig.axes).reshape(reqd_rows, reqd_cols)
-        else:
-            ax = fig.gca()
+        ax = fig.gca()
 
     return fig, ax
 
@@ -254,7 +255,9 @@ def get_fig_ax3d(fig=None):
         fig = plt.figure()
         ax = fig.add_subplot(projection="3d")
     else:
-        if not isinstance(fig, plt.Figure):
+        from matplotlib.figure import Figure
+
+        if not isinstance(fig, Figure):
             raise TypeError("Expected fig to be a matplotlib Figure object")
         ax = replace_with_3d_ax(fig.gca())
 
@@ -262,7 +265,7 @@ def get_fig_ax3d(fig=None):
     return fig, ax
 
 
-def has_dark_background(color: tuple[float] | str = None, lum_thresh: float = 0.5) -> bool:
+def has_dark_background(color: tuple[float, float, float] | str | None = None, lum_thresh: float = 0.5) -> bool:
     """Check whether the background `color` is dark.
 
     Parameters
@@ -287,16 +290,18 @@ def has_dark_background(color: tuple[float] | str = None, lum_thresh: float = 0.
     from matplotlib.colors import to_rgba
 
     if color is None:
-        color = mpl.rcParams["figure.facecolor"]
+        color_ = mpl.rcParams.get("figure.facecolor", "white")
+    else:
+        color_ = color
 
-    r, g, b, _ = to_rgba(color)
+    r, g, b, _ = to_rgba(color_)
 
     # standard formula for luminance
     luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
     return luminance < lum_thresh
 
 
-def load_style_sheet(style: str | dict[str] | Path):
+def load_style_sheet(style: str | dict[str, Any] | Path):
     """Load a matplotlib style sheet via :func:`matplotlib.style.use`.
 
     Parameters
@@ -322,7 +327,8 @@ def load_style_sheet(style: str | dict[str] | Path):
                 break
 
     plt.style.use(style)
-    logger.info("Using matplotlib style: '%s'", Path(style).name if is_path_like(style) else style)
+    if isinstance(style, (str, Path)):
+        logger.info("Using matplotlib style: '%s'", Path(style).name if is_path_like(style) else style)
 
 
 def make_scaled_colorbar(
@@ -334,27 +340,27 @@ def make_scaled_colorbar(
     **kwargs,
 ):
     """Attach a colorbar to a matplotlib Axes object with default scaling."""
-    from matplotlib.pyplot import Axes
+    from matplotlib.axes import Axes
     from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-    ax_: Axes = ax
-    divider = make_axes_locatable(ax_)
+    ax = cast(Axes, ax)
+    divider = make_axes_locatable(ax)
     cax = divider.append_axes(position, size=size, pad=pad)
-    return ax_.figure.colorbar(mappable, cax=cax, **kwargs)
+    return ax.figure.colorbar(mappable, cax=cax, **kwargs)
 
 
 def replace_with_3d_ax(ax):
     """Replace the given Axes object with a new one in 3D projection mode."""
-    from matplotlib.pyplot import Axes
+    from matplotlib.axes import Axes
     from mpl_toolkits.mplot3d import Axes3D
 
     if isinstance(ax, Axes3D):  # already in 3D projection, do nothing
         return ax
 
-    ax_: Axes = ax
-    fig = ax_.figure
+    ax = cast(Axes, ax)
+    fig = ax.figure
 
-    row, col, start, _ = ax_.get_subplotspec().get_geometry()
+    row, col, start, _ = ax.get_subplotspec().get_geometry()  # pyright: ignore[reportOptionalMemberAccess]
     fig.delaxes(ax)
 
     return fig.add_subplot(row, col, start + 1, projection="3d")
@@ -365,11 +371,13 @@ def default_header_text(opsys=None) -> str:
     from .. import _SESSION
 
     if _SESSION.active:
+        zos = _SESSION.zos
+        assert zos is not None
         if opsys is None:
-            opsys = _SESSION.zos.primary_system
+            opsys = zos.primary_system
 
-        license = _SESSION.zos.license_type
-        version = _SESSION.zos.version
+        license = zos.license_type
+        version = zos.version
         lens_file = opsys.filepath
         lens_title = opsys.title
         lens_author = opsys.author

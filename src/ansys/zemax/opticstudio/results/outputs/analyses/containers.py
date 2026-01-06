@@ -1,7 +1,7 @@
 """Classes wrapping data containers of the underlying ZOS-API."""
 
 import logging
-from typing import Iterable, Literal
+from typing import Any, Literal, Sequence
 
 import numpy as np
 
@@ -28,9 +28,9 @@ class DataSeries:
     def __init__(self, TheSeries, description: str):
         """Construct the series."""
         self.__TheSeries = TheSeries
-        self.__xdata = np.array(self.TheSeries.XData.Data)
-        self.__ydata = np.array(self.TheSeries.YData.Data)
-        self.__num_series = int(self.TheSeries.NumSeries)
+        self.__xdata: DoubleArrayTy = np.array(self.TheSeries.XData.Data)
+        self.__ydata: DoubleArrayTy = np.array(self.TheSeries.YData.Data)
+        self.__num_series: int = int(self.TheSeries.NumSeries)
         self.__xlabel = str(self.TheSeries.XLabel)
         self.__ylabel = description
         self.__name = str(self.TheSeries.Description)
@@ -51,7 +51,7 @@ class DataSeries:
         self.__dict__.update(state)
         self.__TheSeries = None
 
-    def __getitem__(self, key: str | int):
+    def __getitem__(self, key: str | int) -> DoubleArrayTy:
         """Retrieve the data column by named key or index.
 
         Parameters
@@ -71,7 +71,7 @@ class DataSeries:
 
         return self.y[:, key]
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return self.series_labels
 
     @property
@@ -90,7 +90,7 @@ class DataSeries:
         return self.__num_series
 
     @property
-    def series_labels(self) -> str:
+    def series_labels(self) -> tuple[str, ...]:
         """Description labels for each data column."""
         return self.__series_labels
 
@@ -116,7 +116,7 @@ class DataSeries:
 
     @property
     @raise_if_disconnected
-    def TheSeries(self):
+    def TheSeries(self) -> Any:
         """The underlying ZOS-API series data object.
 
         Type: ``ZOSAPI.Analysis.Data.IAR_DataSeries``
@@ -130,8 +130,8 @@ class DataSeries:
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        only_columns: Iterable[int] = None,
-        append_label: str = None,
+        only_columns: Sequence[int] | None = None,
+        append_label: str | None = None,
         tight_autoscale: bool = True,
         **kwargs,
     ):
@@ -149,12 +149,20 @@ class DataSeries:
 
             Default: True
         """
+        from matplotlib.axes import Axes
+        from matplotlib.figure import Figure
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(fig, Figure)
+        assert isinstance(ax, Axes)
 
         if only_columns is None:
-            only_columns = range(self.num_series)
-        if not is_iterable(only_columns):
-            only_columns = (only_columns,)
+            only_columns_ = range(self.num_series)
+        else:
+            if not is_iterable(only_columns):
+                only_columns_ = (only_columns,)
+            else:
+                only_columns_ = only_columns
 
         if not append_label:
             append_label = ""
@@ -163,7 +171,7 @@ class DataSeries:
 
         x = self.x
         for i in range(self.num_series):
-            if i in only_columns:
+            if i in only_columns_:
                 y = self.y[:, i]
                 ax.plot(x, y, label=self.series_labels[i] + append_label)
 
@@ -310,7 +318,7 @@ class DataGrid:
 
     @property
     @raise_if_disconnected
-    def TheGrid(self):
+    def TheGrid(self) -> Any:
         """The underlying ZOS-API grid data object.
 
         Type: ``ZOSAPI.Analysis.Data.IAR_DataGrid``
@@ -326,7 +334,7 @@ class DataGrid:
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
         **kwargs,
     ):
         """Automated plotting of the data grid.

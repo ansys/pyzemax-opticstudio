@@ -4,7 +4,7 @@ import logging
 from typing import Any, Literal
 import warnings
 
-from .. import Quantity
+from .. import Quantity, Unit
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, QuantityTy
 
 logger = logging.getLogger(__name__)
@@ -15,8 +15,8 @@ class _BoundsValidator:
 
     def __init__(
         self,
-        vmin: ConvertableToRealScalarQuantityTy = None,
-        vmax: ConvertableToRealScalarQuantityTy = None,
+        vmin: ConvertableToRealScalarQuantityTy | None = None,
+        vmax: ConvertableToRealScalarQuantityTy | None = None,
         action: Literal["logwarn", "raise", "warn"] = "logwarn",
     ):
         """Construct the validator."""
@@ -24,18 +24,17 @@ class _BoundsValidator:
         self.vmax = vmax
         self.action = action
 
-    def __call__(
-        self, name: str, value: ConvertableToRealScalarQuantityTy | Any
-    ) -> QuantityTy | float | Any:
+    def __call__(self, name: str, value: ConvertableToRealScalarQuantityTy | Any) -> QuantityTy | float | Any:
         """Validate the bound value."""
         msg = None
+        vunits = value.units if isinstance(value, Quantity) else Unit("")
         if self.vmin is not None:
-            self.vmin = Quantity(self.vmin, value.units)
+            self.vmin = Quantity(self.vmin, vunits)
             if value < self.vmin:
                 msg = f"{name} must be greater than or equal to {self.vmin:~P}."
                 value = self.vmin
         if self.vmax is not None:
-            self.vmax = Quantity(self.vmax, value.units)
+            self.vmax = Quantity(self.vmax, vunits)
             if value > self.vmax:
                 msg = f"{name} must be less than or equal to {self.vmax:~P}."
                 value = self.vmax

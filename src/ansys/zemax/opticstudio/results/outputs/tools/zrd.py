@@ -7,10 +7,11 @@ import logging
 import math
 import numbers
 from pathlib import Path
-from typing import ClassVar, Literal, TypeAlias, Union
+from typing import ClassVar, Literal, TypeAlias, Union, overload
 import weakref
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 from rich.progress import Progress
 
 from .... import Quantity, Unit
@@ -25,10 +26,14 @@ from ....utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     DoubleArrayQuantityTy,
     DoubleArrayTy,
+    DoubleQuantityTy,
     FloatArrayQuantityTy,
     FloatArrayTy,
+    FloatPQuantityTy,
+    FloatQuantityTy,
     Int32ArrayTy,
     Int64ArrayTy,
+    RealQuantityTy,
     StructArrayTy,
 )
 from ....utilities.data import BaseFrozenData
@@ -46,25 +51,6 @@ _SegmentPredicate: TypeAlias = Callable[
     [Union["StructuredZRDSegmentBasicData", "StructuredZRDSegmentData"]], BooleanArrayTy
 ]
 
-_Ty_SegmentBasicDataItem = Union[
-    "StructuredZRDSegmentBasicData", AnyArrayTy | Int32ArrayTy | FloatArrayQuantityTy | np.void
-]
-
-_Ty_SegmentDataItem = Union[
-    "StructuredZRDSegmentData",
-    (
-        AnyArrayTy
-        | Int32ArrayTy
-        | FloatArrayTy
-        | DoubleArrayTy
-        | FloatArrayQuantityTy
-        | DoubleArrayQuantityTy
-        | ComplexFloatArrayTy
-        | ComplexArrayTy
-        | np.void
-    ),
-]
-
 
 @dataclass(frozen=True, eq=False)
 class ZRDRaySegmentBasic(BaseFrozenData):
@@ -74,10 +60,10 @@ class ZRDRaySegmentBasic(BaseFrozenData):
     parent: np.int32
     hit_obj: np.int32
     status: RayStatus
-    x: Quantity
-    y: Quantity
-    z: Quantity
-    intensity: Quantity
+    x: FloatPQuantityTy
+    y: FloatPQuantityTy
+    z: FloatPQuantityTy
+    intensity: FloatPQuantityTy
     xy_bin: np.int32
     lm_bin: np.int32
 
@@ -103,13 +89,14 @@ class ZRDRaySegmentBasic(BaseFrozenData):
         dtype : :class:`numpy.dtype`
             The dtype object representing field names with their types.
         """
+        qtypes = (FloatPQuantityTy, FloatQuantityTy, DoubleQuantityTy)
         return np.dtype(
             [
                 (
                     f.name,
                     (
                         (np.float64 if cls._has_dbl_prec else np.float32)
-                        if quantity_as_float and f.type == Quantity
+                        if quantity_as_float and f.type in qtypes
                         else f.type
                     ),
                 )
@@ -130,14 +117,14 @@ class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     ex: np.complex64
     ey: np.complex64
     ez: np.complex64
-    path_length: Quantity
+    path_length: FloatQuantityTy
     xnorm: np.float32
     ynorm: np.float32
     znorm: np.float32
     nr: np.float32
-    phase_init: Quantity
-    phase_of: Quantity
-    phase_at: Quantity
+    phase_init: FloatQuantityTy
+    phase_of: FloatQuantityTy
+    phase_at: FloatQuantityTy
 
     _min_nbytes_file = 46
 
@@ -154,14 +141,14 @@ class ZRDRaySegmentFull(ZRDRaySegmentBasic):
     ex: np.complex128
     ey: np.complex128
     ez: np.complex128
-    path_length: Quantity
+    path_length: DoubleQuantityTy
     xnorm: np.float64
     ynorm: np.float64
     znorm: np.float64
     nr: np.float64
-    phase_init: Quantity
-    phase_of: Quantity
-    phase_at: Quantity
+    phase_init: DoubleQuantityTy
+    phase_of: DoubleQuantityTy
+    phase_at: DoubleQuantityTy
 
     _has_dbl_prec = True
     _min_nbytes_file = 232
@@ -172,7 +159,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
 
     _segment_dataclass = ZRDRaySegmentBasic
 
-    def __new__(cls, input_array: StructArrayTy, units_map: dict[str, Unit]):
+    def __new__(cls, input_array: StructArrayTy, units_map: dict[str, PlainUnit]):
         """Construct the structured data."""
         obj = np.asarray(input_array, copy=False).view(cls)
         obj.__units_map = units_map
@@ -181,27 +168,22 @@ class StructuredZRDSegmentBasicData(np.ndarray):
     def __array_finalize__(self, obj):
         """Finalize array creation."""
         if obj is not None:
-            self.__units_map: dict[str, Unit] = getattr(obj, f"_StructuredZRDSegmentBasicData__units_map", dict())
+            self.__units_map: dict[str, PlainUnit] = getattr(obj, f"_StructuredZRDSegmentBasicData__units_map", dict())
 
-    def __getitem__(
-        self,
-        key: (
-            int
-            | slice
-            | Literal[
-                "level",
-                "parent",
-                "hit_obj",
-                "status",
-                "x",
-                "y",
-                "z",
-                "intensity",
-                "xy_bin",
-                "lm_bin",
-            ]
-        ),
-    ) -> _Ty_SegmentBasicDataItem:
+    @overload
+    def __getitem__(self, key: int) -> np.void: ...
+    @overload
+    def __getitem__(self, key: slice) -> "StructuredZRDSegmentBasicData": ...
+    @overload
+    def __getitem__(self, key: AnyArrayTy) -> "StructuredZRDSegmentBasicData": ...
+    @overload
+    def __getitem__(self, key: Literal["level", "parent", "hit_obj", "xy_bin", "lm_bin"]) -> Int32ArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["x", "y", "z", "intensity"]) -> FloatArrayQuantityTy | DoubleArrayQuantityTy: ...
+    @overload
+    def __getitem__(self, key: Literal["status"]) -> AnyArrayTy: ...
+
+    def __getitem__(self, key):  # type: ignore
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         x = super().__getitem__(key)
 
@@ -286,7 +268,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return self._segment_dataclass(
             *(
                 to_quantity(v, self.__units_map[name]) if name in self.__units_map else v
-                for v, name in zip(x, x.dtype.names)
+                for v, name in zip(x, x.dtype.names)  # pyright: ignore[reportArgumentType]
             )
         )
 
@@ -306,7 +288,7 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return self.__units_map.get(key)
 
     @auto_process_figure()
-    def plot(self, fig=None, header: str | bool = True, show: bool = True, cmap: str = None, **kwargs):
+    def plot(self, fig=None, header: str | bool = True, show: bool = True, cmap: str | None = None, **kwargs):
         """Plot the line segments on a 3D axis.
 
         Parameters
@@ -370,31 +352,34 @@ class StructuredZRDSegmentBasicData(np.ndarray):
 class StructuredZRDSegmentData(StructuredZRDSegmentBasicData):
     """A sub-class of a structured :class:`numpy.ndarray` representing ZRD full segment data."""
 
+    @overload
+    def __getitem__(self, key: int) -> np.void: ...
+    @overload
+    def __getitem__(self, key: slice) -> "StructuredZRDSegmentData": ...
+    @overload
+    def __getitem__(self, key: AnyArrayTy) -> "StructuredZRDSegmentData": ...
+    @overload
+    def __getitem__(self, key: Literal["level", "parent", "hit_obj", "xy_bin", "lm_bin"]) -> Int32ArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["x", "y", "z", "intensity"]) -> FloatArrayQuantityTy | DoubleArrayQuantityTy: ...
+    @overload
+    def __getitem__(self, key: Literal["status"]) -> AnyArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["hit_face", "inside_of"]) -> Int32ArrayTy: ...
+
+    @overload
     def __getitem__(
-        self,
-        key: (
-            int
-            | slice
-            | Literal[
-                "hit_face",
-                "inside_of",
-                "l",
-                "m",
-                "n",
-                "ex",
-                "ey",
-                "ez",
-                "path_length",
-                "xnorm",
-                "ynorm",
-                "znorm",
-                "nr",
-                "phase_init",
-                "phase_of",
-                "phase_at",
-            ]
-        ),
-    ) -> _Ty_SegmentDataItem:
+        self, key: Literal["l", "m", "n", "xnorm", "ynorm", "znorm", "nr"]
+    ) -> FloatArrayTy | DoubleArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["ex", "ey", "ez"]) -> ComplexFloatArrayTy | ComplexArrayTy: ...
+
+    @overload
+    def __getitem__(
+        self, key: Literal["path_length", "phase_init", "phase_of", "phase_at"]
+    ) -> FloatArrayQuantityTy | DoubleArrayQuantityTy: ...
+
+    def __getitem__(self, key):
         """Get the specific data in a named column, or all segment data at a given row / slice."""
         return super().__getitem__(key)
 
@@ -500,16 +485,16 @@ class StructuredZRDRayData:
         data: StructArrayTy,
         segs_per_ray: Int32ArrayTy,
         wavelengths: FloatArrayQuantityTy,
-        units_map: dict[str, Unit],
+        units_map: dict[str, PlainUnit],
     ):
         """Construct the ray data object from the segment data array."""
-        assert segs_per_ray.size == wavelengths.size
+        assert segs_per_ray.size == wavelengths.m.size
 
         self.__zrd_format = zrd_format
         self._data = data
         self.__num_segs_per_ray = segs_per_ray
         self.__num_rays = segs_per_ray.size
-        self.__wavelengths = Quantity(wavelengths, "um")
+        self.__wavelengths = wavelengths
         self.__units_map = units_map
 
     def __bool__(self) -> bool:
@@ -608,10 +593,13 @@ class StructuredZRDRayData:
         indices : :class:`numpy.ndarray`
             The indices of the rays which contain the segment data for which `func` is true.
         """
+        funcs: list[_SegmentPredicate] = []
         if not is_iterable(func):
-            func = (func,)
+            funcs.append(func)  # pyright: ignore[reportArgumentType]
+        else:
+            funcs.extend(func)  # pyright: ignore[reportArgumentType]
 
-        if any(not callable(f) for f in func):
+        if any(not callable(f) for f in funcs):
             raise TypeError(
                 "func must be a callable, or sequence of callables, which each take StructuredZRDSegmentData "
                 "and returns a numpy array of boolean values"
@@ -619,7 +607,7 @@ class StructuredZRDRayData:
 
         data = self.data
         final_condition = np.ones(data.shape, dtype=bool)
-        for f in func:
+        for f in funcs:
             # Apply each condition function to subset of data where final_condition is true...
             result = f(data[final_condition])
             # ... and use resulting condition bool array to update final_condition,
@@ -687,7 +675,7 @@ class StructuredZRDRayData:
             zrd_format=self.__zrd_format,
             data=np.concatenate([self[idx] for idx in indices]),
             segs_per_ray=self.__num_segs_per_ray[indices],
-            wavelengths=self.__wavelengths.m[indices],
+            wavelengths=self.__wavelengths[indices],  # pyright: ignore[reportIndexIssue]
             units_map=self.__units_map.copy(),
         )
 
@@ -712,8 +700,8 @@ class StructuredZRDRayData:
         fig=None,
         header: str | bool = True,
         show: bool = True,
-        num: int = None,
-        cmap: str = None,
+        num: int | None = None,
+        cmap: str | None = None,
     ):
         """Plot the line segments of all the rays in this block on a 3D axis.
 
@@ -768,21 +756,24 @@ class ZRDReaderExecMetadata(BaseExecMetadata):
     """ZRD Results Reader tool execution metadata."""
 
     zrd_file: Path
+    zrd_file_size: RealQuantityTy
     zrd_format: ZRDFormatType
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
         "zrd_file": "ZRD File",
+        "zrd_file_size": "ZRD File Size",
         "zrd_format": "ZRD Format",
     }
 
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
         "zrd_file": quoted,
+        "zrd_file_size": "~#P",
     }
 
 
-class ZRDResultsReader(ToolOutput):
+class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
     """A results object from execution of :meth:`.RayDatabaseReaderTool.run`."""
 
     def __init__(
@@ -805,7 +796,7 @@ class ZRDResultsReader(ToolOutput):
         opsys = get_owning_opsys(self)
         lens_units = get_lens_units(opsys)
         source_units = opsys.system_data.units.source_units
-        self.__units_map = {
+        self.__units_map: dict[str, PlainUnit] = {
             "x": lens_units,
             "y": lens_units,
             "z": lens_units,
@@ -817,11 +808,6 @@ class ZRDResultsReader(ToolOutput):
         }
 
         self.__gathered = defaultdict(list)
-
-    @property
-    def metadata(self) -> ZRDReaderExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -1071,7 +1057,7 @@ class ZRDResultsReader(ToolOutput):
         grp.append(arr)
         return len(grp)
 
-    def read(self, block_size: int | ConvertableToRealScalarQuantityTy) -> StructuredZRDRayData:
+    def read(self, block_size: ConvertableToRealScalarQuantityTy) -> StructuredZRDRayData:
         """Read at most `block_size` rays / bytes from the ZRD file.
 
         There are two possible modes of this method:
@@ -1242,6 +1228,7 @@ class ZRDResultsReader(ToolOutput):
                     f"block_size argument must be a positive integer (number of rays mode) or a "
                     "Quantity, or str converting to Quantity, with positive memory size units."
                 )
+            block_size = int(block_size)
             initial_num_read = self.num_rays_read
 
             arr = np.zeros(
@@ -1300,7 +1287,7 @@ class ZRDResultsReader(ToolOutput):
             self.__median_segs_per_ray = int(np.median(num_segs_per_ray))
 
         num_segs_per_ray = np.array(num_segs_per_ray)
-        wavelengths = np.array(wavelengths)
+        wavelengths = Quantity(np.array(wavelengths), "um")
         if num_segs_per_ray.size:
             logger.info(
                 "Successfully read %d rays from file: '%s'",

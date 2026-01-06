@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 import math
-from typing import Literal
+from typing import Literal, cast
 
 from .. import Quantity
 from ..enums import SurfaceType
@@ -177,4 +177,4 @@ class CoordinateBreak(Surface[CoordinateBreakData]):
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
-        return lens_quantity(0.0 * (x + y), opsys=opsys)
+        return cast(RealQuantityMaybeArrayTy, lens_quantity(0.0 * (x + y), opsys=opsys))

@@ -22,7 +22,7 @@ from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, SeqSystem
 from .results.outputs.analyses.fans import (
     OpticalPathFanOutput,
-    PupilAbberationFanOutput,
+    PupilAberrationFanOutput,
     RayFanOutput,
 )
 from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput

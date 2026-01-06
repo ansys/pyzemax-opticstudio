@@ -171,7 +171,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         logtrace(logger, "Added NCERow object to system '%s'", self.name)
         self._change_NCERow_type(NCERow, obj_type)
 
-        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)
+        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
         logger.info("Added a new %s object at the end of system '%s'", obj_type.name, self.name)
         return self._append_component(obj, key=key)
 
@@ -262,7 +262,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         logtrace(logger, "Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name)
         self._change_NCERow_type(NCERow, obj_type)
 
-        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)
+        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
         logger.info("Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name)
         return self._insert_component(obj, key=key)
 

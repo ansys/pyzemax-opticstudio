@@ -4,11 +4,12 @@ import logging
 
 from .. import Output
 from ....enums.tools import ToolType
+from ..base import T_ExecMetaData
 
 logger = logging.getLogger(__name__)
 
 
-class ToolOutput(Output):
+class ToolOutput(Output[T_ExecMetaData]):
     """Base class for storing tool results."""
 
     def __init__(self, tool_type: ToolType, *args, **kwargs):
