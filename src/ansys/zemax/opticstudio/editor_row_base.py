@@ -5,10 +5,11 @@ from dataclasses import dataclass, fields
 from enum import Enum
 from functools import reduce
 import logging
-from typing import Any, ClassVar, Generic, Self, Type, TypeVar, cast
+from typing import Any, ClassVar, Generic, Type, cast
 import warnings
 import weakref
 
+from ._typing import Self, TypeVar
 from .utilities.data import BaseFrozenData
 from .utilities.misc import PrintableBase, classproperty
 from .utilities.net import raise_if_disconnected, raise_if_owner_destroyed

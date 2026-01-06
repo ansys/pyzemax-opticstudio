@@ -4,9 +4,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 from pathlib import Path
-from typing import TypeVar
 import weakref
 
+from ...._typing import TypeVar
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....results.outputs.tools.zrd import StructuredZRDRayData

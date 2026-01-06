@@ -6,12 +6,13 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import TypeVar, Union
+from typing import Union
 import warnings
 
 import numpy as np
 
 from .. import Quantity
+from .._typing import TypeVar
 from ..component import Component, ComponentData
 from ..enums import NscObjectType
 from ..env import tighten_log_level

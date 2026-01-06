@@ -2,8 +2,8 @@
 
 import abc
 from dataclasses import dataclass
-from typing import TypeVar
 
+from ..._typing import TypeVar
 from ..nscobj import NscObject, NscObjectData
 
 # TODO (sjr) Implement common detector parameters and properties, as well as

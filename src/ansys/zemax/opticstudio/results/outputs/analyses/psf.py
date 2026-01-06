@@ -1,12 +1,13 @@
 """PSF output classes."""
 
 from dataclasses import dataclass
-from typing import ClassVar, Literal, TypeVar, cast
+from typing import ClassVar, Literal, cast
 
 import numpy as np
 from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
+from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData

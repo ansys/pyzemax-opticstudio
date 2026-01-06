@@ -4687,7 +4687,7 @@ files = [
     {file = "typing_extensions-4.15.0-py3-none-any.whl", hash = "sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548"},
     {file = "typing_extensions-4.15.0.tar.gz", hash = "sha256:0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466"},
 ]
-markers = {build = "python_version == \"3.10\"", tests = "python_version == \"3.10\""}
+markers = {build = "python_version < \"3.12\"", tests = "python_version < \"3.12\""}
 
 [[package]]
 name = "uri-template"
@@ -4835,4 +4835,4 @@ sci-extra = ["scipy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<3.14"
-content-hash = "cec2da6bc3f4acb71f01022cab0346c64c8b7cb0511eb9157dc5acc62953c0f0"
+content-hash = "a0f4297a5d9db88e4c4c4fec82a02fa6b11418d2d13402abcabf34327616d54f"

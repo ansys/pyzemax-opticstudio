@@ -6,11 +6,12 @@ import logging
 from pathlib import Path
 import shutil
 import tempfile
-from typing import Any, ClassVar, Iterable, Literal, Self
+from typing import Any, ClassVar, Iterable, Literal
 import warnings
 import weakref
 
 from ._setting_info import _SettingInfo
+from ._typing import Self
 from .component import Component
 from .env import logtrace, temp_log_level
 from .opsys import OpticalSystem

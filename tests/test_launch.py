@@ -174,9 +174,7 @@ def test_launch_and_immediate_load(zos_version, caplog, sample, no_analyses):
         assert zos.get_system(0) is zos.primary_system
 
         assert zos.primary_system.filepath.suffix.casefold() == ".zmx"
-        assert (
-            Path(filename).as_posix() in zos.primary_system.filepath.with_suffix(".zmx").as_posix()
-        )
+        assert Path(filename).as_posix() in zos.primary_system.filepath.with_suffix(".zmx").as_posix()
 
         if mode == "seq":
             assert zos.primary_system.is_seq
@@ -236,7 +234,7 @@ def test_launch_nonexistent_path_raises():
 @pytest.mark.parametrize("version", ("97R1", "2004R2.01", "1965R1.00 BETA 1965-08-30"))
 def test_launch_not_installed_version_raises(version):
     assert zmx.versioning.AZOSVersion(version) not in zmx.where_zos_versions()
-    with pytest.raises(ValueError, match=f"Could not locate.*{version.replace('R', ' R')}"):
+    with pytest.raises(ValueError, match=f"Could not locate.*{version}"):
         zmx.launch_zos(version=version)
 
 

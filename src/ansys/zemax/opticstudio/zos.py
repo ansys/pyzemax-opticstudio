@@ -187,7 +187,7 @@ class ZOS(PrintableBase):
         This will be a :class:`.SeqSystem` instance if the system mode is
         sequential, otherwise it will be a :class:`.NscSystem` object.
         """
-        return self._systems["Primary"]
+        return self._systems.get("Primary")  # pyright: ignore[reportReturnType]
 
     @property
     def tools(self):

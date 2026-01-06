@@ -3,12 +3,13 @@
 from abc import abstractmethod
 from dataclasses import dataclass
 import math
-from typing import ClassVar, Literal, TypeVar, cast
+from typing import ClassVar, Literal, cast
 
 import numpy as np
 from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
+from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, RealQuantityTy

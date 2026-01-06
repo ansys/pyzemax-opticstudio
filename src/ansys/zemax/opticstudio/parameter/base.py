@@ -9,13 +9,14 @@ from functools import reduce, wraps
 import logging
 import math
 import numbers
-from typing import Any, ClassVar, Generic, Type, TypeVar, cast
+from typing import Any, ClassVar, Generic, Type, cast
 import warnings
 import weakref
 
 from pint.facets.plain import PlainQuantity, PlainUnit
 
 from .. import Quantity, Unit
+from .._typing import TypeVar
 from ..env import logtrace
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,

@@ -4,11 +4,12 @@ from dataclasses import dataclass
 import logging
 from pathlib import Path
 import pickle
-from typing import Any, Generic, Iterable, TypeVar
+from typing import Any, Generic, Iterable
 
 import numpy as np
 
 from ... import Quantity
+from ..._typing import TypeVar
 from ...utilities._type_aliases import RealQuantityTy
 from ...utilities.arrays import check_arrays_match
 from ...utilities.data import BaseFrozenData

@@ -401,7 +401,7 @@ class NscRayTraceTool(Tool):
                 lost_energy=Quantity(self.TheTool.DeadRayErrors, source_units),
                 lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
                 zrd_file=zrd_file,
-                zrd_file_size=Quantity(zrd_file.stat().st_size, "byte"),
+                zrd_file_size=Quantity(zrd_file.stat().st_size if zrd_file.is_file() else 0, "byte"),
                 zrd_format=stg_rayfile.format_type,
             )
             return NscRayTraceZRDOutput(meta, self.opsys, name=name)

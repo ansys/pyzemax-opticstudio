@@ -7,11 +7,12 @@ from copy import deepcopy
 import logging
 import os
 from pathlib import Path
-from typing import Any, ClassVar, Generic, Iterator, Literal, Self, TypeVar, cast
+from typing import Any, ClassVar, Generic, Iterator, Literal, cast
 
 import numpy as np
 from pint.facets.plain import PlainUnit
 
+from .._typing import Self, TypeVar
 from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..env import _TRACE_LOG_LEVEL, logtrace

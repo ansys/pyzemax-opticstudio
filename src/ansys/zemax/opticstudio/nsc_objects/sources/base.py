@@ -3,9 +3,9 @@
 import abc
 from dataclasses import dataclass
 import numbers
-from typing import TypeVar
 
 from ... import Quantity
+from ..._typing import TypeVar
 from ...parameter.base import _ParameterInfo
 from ...parameter.sources import NumRaysParameter, PowerParameter, WavenumberParameter
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy

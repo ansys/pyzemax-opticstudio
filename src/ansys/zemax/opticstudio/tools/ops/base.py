@@ -2,9 +2,10 @@
 
 import importlib
 import logging
-from typing import Generic, TypeVar, cast
+from typing import Generic, cast
 import weakref
 
+from ..._typing import TypeVar
 from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed

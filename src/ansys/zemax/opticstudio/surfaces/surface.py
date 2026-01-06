@@ -4,12 +4,13 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import Literal, TypeVar, cast, overload
+from typing import Literal, cast, overload
 import warnings
 
 import numpy as np
 
 from .. import Quantity
+from .._typing import TypeVar
 from ..component import Component, ComponentData
 from ..enums import SurfaceType
 from ..parameter.base import _ParameterInfo

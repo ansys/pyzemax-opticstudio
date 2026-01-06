@@ -4,11 +4,12 @@ from dataclasses import dataclass
 import itertools
 import logging
 import math
-from typing import ClassVar, Literal, TypeVar, overload
+from typing import ClassVar, Literal, overload
 
 import numpy as np
 
 from .... import Quantity, Unit
+from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData

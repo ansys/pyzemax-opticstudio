@@ -5,10 +5,11 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import importlib
 import logging
-from typing import ClassVar, TypeVar
+from typing import ClassVar
 
 import numpy as np
 
+from ._typing import TypeVar
 from .editor_row_base import EditorRowBase, EditorRowData
 from .env import logtrace
 from .parameter.base import Parameter, _ParameterInfo
