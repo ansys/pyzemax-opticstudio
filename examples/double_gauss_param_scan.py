@@ -22,12 +22,11 @@ import matplotlib.pyplot as plt
 # Launch the most recent release version of Ansys ZemaxOpticStudio as a Standalone Application
 with zmx.launch_zos() as zos:
     # Load a sample file
-    zos.load_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
-    opsys: zmx.typing.SeqSystem = zos.primary_system
+    opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
 
     # Determine the surface with the smallest curvature (largest RoC); excluding
     # surfaces which are flat or have infinite thickness
-    surf: zmx.typing.Standard = min(
+    surf = min(
         (s for s in opsys if not s.is_flat and not s.is_inf_thick),
         key=lambda s: abs(s.curv.value),
     )

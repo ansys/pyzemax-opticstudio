@@ -8,9 +8,9 @@ from typing import Any, Optional, Sequence, cast
 import numpy as np
 from rich.progress import Progress
 
-from .. import Quantity, Unit
+from .. import Quantity
 from ..env import _TY_LOG_LEVELS
-from ..parameter.base import NumericParameter, Parameter, QuantityParameter
+from ..parameter.base import NumericParameter, Parameter, T_NumericValueType, T_ValueType
 from ..results.solution import OutputParamScanSolution, ParamScanSolution
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import to_quantity
@@ -21,9 +21,9 @@ logger = logging.getLogger(__name__)
 # TODO (sjr) Update this in-line with functions below. This should now return a
 #            new Solution object (OutputParamCycleSolution?).
 def cycle_param(
-    func: Callable[[str | Quantity], Any],
-    param: Parameter,
-    values: Sequence[str | Quantity],
+    func: Callable[[T_ValueType], Any],
+    param: Parameter[T_ValueType],
+    values: Sequence[T_ValueType],
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
 ):
@@ -89,7 +89,7 @@ def cycle_param(
 
 def _scan_param_delegate(
     func: Callable[[Quantity], Any],
-    param: NumericParameter,
+    param: NumericParameter[T_NumericValueType],
     a: ConvertableToRealScalarQuantityTy,
     b: ConvertableToRealScalarQuantityTy,
     delta_mode: bool,
@@ -104,7 +104,7 @@ def _scan_param_delegate(
     if not isinstance(param, NumericParameter):
         raise TypeError("param must be a NumericParameter object")
 
-    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    units = param._get_units()
     a = to_quantity(a, units)
     b = to_quantity(b, units)
     logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
@@ -129,7 +129,7 @@ def _scan_param_delegate(
 
 def scan_param(
     func: Callable[[Quantity], Any],
-    param: NumericParameter,
+    param: NumericParameter[T_NumericValueType],
     a: ConvertableToRealScalarQuantityTy,
     b: ConvertableToRealScalarQuantityTy,
     num: int = 50,
@@ -185,7 +185,7 @@ def scan_param(
 
 def _scan_param_analysis_delegate(
     analysis,
-    param: NumericParameter,
+    param: NumericParameter[T_NumericValueType],
     a: ConvertableToRealScalarQuantityTy,
     b: ConvertableToRealScalarQuantityTy,
     delta_mode: bool,
@@ -203,7 +203,7 @@ def _scan_param_analysis_delegate(
     if not isinstance(param, NumericParameter):
         raise TypeError("param must be a NumericParameter object")
 
-    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    units = param._get_units()
     a = to_quantity(a, units)
     b = to_quantity(b, units)
     logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
@@ -228,7 +228,7 @@ def _scan_param_analysis_delegate(
 
 def scan_param_analysis(
     analysis,
-    param: NumericParameter,
+    param: NumericParameter[T_NumericValueType],
     a: ConvertableToRealScalarQuantityTy,
     b: ConvertableToRealScalarQuantityTy,
     num: int = 50,
@@ -285,7 +285,7 @@ def scan_param_analysis(
 
 def scan_param_delta(
     func: Callable[[Quantity], Any],
-    param: NumericParameter,
+    param: NumericParameter[T_NumericValueType],
     a: ConvertableToRealScalarQuantityTy,
     b: ConvertableToRealScalarQuantityTy | None = None,
     num: int = 51,
@@ -338,7 +338,7 @@ def scan_param_delta(
     if b is None:  # do a symmetric scan
         b = a
 
-    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    units = param._get_units()
     a = to_quantity(a, units)
     b = to_quantity(b, units)
     return _scan_param_delegate(
@@ -355,7 +355,7 @@ def scan_param_delta(
 
 def scan_param_delta_analysis(
     analysis,
-    param: NumericParameter,
+    param: NumericParameter[T_NumericValueType],
     a: ConvertableToRealScalarQuantityTy,
     b: ConvertableToRealScalarQuantityTy | None = None,
     num: int = 51,
@@ -408,7 +408,7 @@ def scan_param_delta_analysis(
     if b is None:  # do a symmetric scan
         b = a
 
-    units = param._get_units() if isinstance(param, QuantityParameter) else Unit("")
+    units = param._get_units()
     a = to_quantity(a, units)
     b = to_quantity(b, units)
     return _scan_param_analysis_delegate(
@@ -425,7 +425,7 @@ def scan_param_delta_analysis(
 
 
 def _exec_scanning_block(
-    param: Parameter,
+    param: Parameter[T_ValueType],
     scan_loop_func: Callable[[Optional[Progress]], list],
     show_progress: bool,
     temp_log_lvl: _TY_LOG_LEVELS | int | None,

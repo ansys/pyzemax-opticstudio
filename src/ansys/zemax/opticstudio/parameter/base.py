@@ -371,6 +371,13 @@ class NumericParameter(Parameter[T_NumericValueType]):
             return float(value.m)
         return float(value)
 
+    def _get_units(self) -> PlainUnit:
+        """Get the units associated with the parameter.
+
+        By default, numeric parameters are assumed to be dimensionless.
+        """
+        return Unit("")
+
 
 class IntegerParameter(Parameter[int]):
     """Specialization of :class:`.Parameter` for an integer parameter."""
