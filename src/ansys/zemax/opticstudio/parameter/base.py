@@ -17,7 +17,7 @@ from pint.facets.plain import PlainQuantity, PlainUnit
 
 from .. import Quantity, Unit
 from .._typing import TypeVar
-from ..env import logtrace
+from ..env import logdetail, logtrace
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     QuantityTy,
@@ -238,7 +238,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
                 self.TheCell.IntegerValue = value
             case ParameterDataType.String:
                 self.TheCell.Value = value
-        logger.debug("Set parameter '%s' to value: %s", self.name, value)
+        logdetail(logger, "Set parameter '%s' to value: %s", self.name, value)
 
     @property
     @raise_if_disconnected

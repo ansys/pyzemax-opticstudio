@@ -34,10 +34,7 @@ with zmx.launch_zos() as zos:
 
     # Execute a NSC Ray Trace, with a filter for rays hitting any detector, generating
     # a default ZRD file...
-    with zmx.temp_log_level("DEBUG"):
-        out = opsys.tools.run_nsc_ray_trace_zrd(
-            ray_filter=f"|".join(f"H{d.number}" for d in detectors)
-        )
+    out = opsys.tools.run_nsc_ray_trace_zrd(ray_filter=f"|".join(f"H{d.number}" for d in detectors))
     # ... then read all the rays from this file into structured data.
     rays = out.read_all_rays()
 
@@ -62,9 +59,7 @@ with zmx.launch_zos() as zos:
 
         # Then plot the x, y coordinates of these segments at the detector surface
         scatter = ax_spot.scatter(segs.x.m, segs.y.m, s=0.5, c=wavs, cmap="viridis")
-        zmx.utilities.plotting.make_scaled_colorbar(
-            ax_spot, scatter, label=f"Wavelength [{rays.wavelengths.units:~P}]"
-        )
+        zmx.utilities.plotting.make_scaled_colorbar(ax_spot, scatter, label=f"Wavelength [{rays.wavelengths.units:~P}]")
 
         ax_spot.set_aspect("equal")
         ax_spot.grid(alpha=0.5)

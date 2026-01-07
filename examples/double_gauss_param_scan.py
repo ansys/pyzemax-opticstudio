@@ -50,7 +50,6 @@ with zmx.launch_zos() as zos:
             # ... in 199 steps.
             num=199,
             show_progress=True,  # display a progress bar
-            temp_log_lvl="WARN",  # temporarily set the log level to "WARN" during scan
         )
 
         # Run the analysis whilst scanning over...
@@ -63,7 +62,6 @@ with zmx.launch_zos() as zos:
             # ... in 101 steps.
             num=101,
             show_progress=True,
-            temp_log_lvl="WARN",
         )
 
         # Run the analysis whilst scanning over...
@@ -76,7 +74,6 @@ with zmx.launch_zos() as zos:
             # ... in 251 steps.
             num=251,
             show_progress=True,
-            temp_log_lvl="WARN",
         )
 
 # Plot each of the solutions...

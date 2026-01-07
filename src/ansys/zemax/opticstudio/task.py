@@ -13,7 +13,7 @@ import weakref
 from ._setting_info import _SettingInfo
 from ._typing import Self
 from .component import Component
-from .env import logtrace, temp_log_level
+from .env import _DETAIL_LOG_LEVEL, logdetail, logtrace, temp_log_level
 from .opsys import OpticalSystem
 from .opsys.nsc import NscSystem
 from .opsys.seq import SeqSystem
@@ -934,8 +934,8 @@ class Task(abc.ABC):
             if task.solution:
                 task.solution.append(result)
 
-            if logger.isEnabledFor(logging.DEBUG):
-                logger.debug("Meta-data of output from %s execution:\n%s", task.name, indent(result))
+            if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
+                logdetail(logger, "Meta-data from %s execution:\n%s", task.name, indent(result))
 
             return result
 

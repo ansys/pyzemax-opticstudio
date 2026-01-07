@@ -9,7 +9,7 @@ import numpy as np
 from rich.progress import Progress
 
 from .. import Quantity
-from ..env import _TY_LOG_LEVELS
+from ..env import _TY_LOG_LEVELS, temp_log_level
 from ..parameter.base import NumericParameter, Parameter, T_NumericValueType, T_ValueType
 from ..results.solution import OutputParamScanSolution, ParamScanSolution
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
@@ -48,15 +48,25 @@ def cycle_param(
 
     Parameters
     ----------
-    func : Callable[[str | Quantity], Any]
+    func : Callable[[T_ValueType], Any]
         A unary function to call at each step. The type of the argument must correspond to
         the type of the :attr:`.Parameter.value` of `param`.
 
     param : :class:`.Parameter`
         A parameter of the system to vary.
 
-    values : Sequence[str | Quantity]
+    values : Sequence[T_ValueType]
         The values to cycle through.
+
+    show_progress : bool
+        Whether to show a progress bar during the scan.
+
+        Default: False
+
+    temp_log_lvl : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
+        Temporary log level to set during the scan.
+
+        Default: None, meaning the log level is not changed.
 
     Returns
     -------
@@ -166,6 +176,16 @@ def scan_param(
 
         Default: 50
 
+    show_progress : bool
+        Whether to show a progress bar during the scan.
+
+        Default: False
+
+    temp_log_lvl : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
+        Temporary log level to set during the scan.
+
+        Default: None, meaning the log level is not changed.
+
     Returns
     -------
     solution : :class:`.ParamScanSolution`
@@ -233,7 +253,7 @@ def scan_param_analysis(
     b: ConvertableToRealScalarQuantityTy,
     num: int = 50,
     show_progress: bool = False,
-    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
     **kwargs,
 ):
     """Scan the specified parameter, calling :meth:`.Analysis.run` on `analysis` at each step.
@@ -264,6 +284,19 @@ def scan_param_analysis(
         Number of steps.
 
         Default: 50
+
+    show_progress : bool
+        Whether to show a progress bar during the scan.
+
+        Default: False
+
+    temp_log_lvl : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
+        Temporary log level to set during the scan.
+
+        Default: "WARNING", to reduce log noise of analysis executions during the scan.
+
+    kwargs : Any
+        Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
     Returns
     -------
@@ -325,7 +358,18 @@ def scan_param_delta(
     num : int
         Number of steps.
 
-        Default: 51, (an odd number such that the scan will include the current parameter value).
+        Default: 51; an odd number such that the mid-point of the parameter scan
+        array equals the current parameter value.
+
+    show_progress : bool
+        Whether to show a progress bar during the scan.
+
+        Default: False
+
+    temp_log_lvl : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
+        Temporary log level to set during the scan.
+
+        Default: None, meaning the log level is not changed.
 
     Returns
     -------
@@ -360,7 +404,7 @@ def scan_param_delta_analysis(
     b: ConvertableToRealScalarQuantityTy | None = None,
     num: int = 51,
     show_progress: bool = False,
-    temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
     **kwargs,
 ):
     """Scan the specified parameter, deviated, calling :meth:`.Analysis.run` on `analysis` at each step.
@@ -395,7 +439,21 @@ def scan_param_delta_analysis(
     num : int
         Number of steps.
 
-        Default: 51, (an odd number such that the scan will include the current parameter value).
+        Default: 51; an odd number such that the mid-point of the parameter scan
+        array equals the current parameter value.
+
+    show_progress : bool
+        Whether to show a progress bar during the scan.
+
+        Default: False
+
+    temp_log_lvl : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
+        Temporary log level to set during the scan.
+
+        Default: "WARNING", to reduce log noise of analysis executions during the scan.
+
+    kwargs : Any
+        Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
     Returns
     -------
@@ -430,8 +488,6 @@ def _exec_scanning_block(
     show_progress: bool,
     temp_log_lvl: _TY_LOG_LEVELS | int | None,
 ):
-    from .. import temp_log_level
-
     with param.temp_value():
         if temp_log_lvl:
             with temp_log_level(temp_log_lvl):

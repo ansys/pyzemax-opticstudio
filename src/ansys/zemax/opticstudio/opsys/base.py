@@ -15,7 +15,7 @@ from pint.facets.plain import PlainUnit
 from .._typing import Self, TypeVar
 from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
-from ..env import _TRACE_LOG_LEVEL, logtrace
+from ..env import _TRACE_LOG_LEVEL, logdetail, logtrace
 from ..parameter.base import Parameter
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
@@ -635,7 +635,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         else:
             nmode = "seq" if self.is_seq else "nsc"
 
-        logger.debug("Resetting system '%s' to default %s state.", self.name, nmode.upper())
+        logdetail(logger, "Resetting system '%s' to default %s state.", self.name, nmode.upper())
         self.TheSystem.New(False)
         match nmode:
             case "seq":

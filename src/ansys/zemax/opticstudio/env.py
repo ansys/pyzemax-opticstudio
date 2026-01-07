@@ -17,8 +17,9 @@ import rich.themes
 
 from . import LOGGER
 
-_TY_LOG_LEVELS = Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+_TY_LOG_LEVELS = Literal["TRACE", "DEBUG", "DETAIL", "INFO", "WARN", "WARNING", "ERROR", "CRITICAL", "FATAL"]
 _TRACE_LOG_LEVEL = 5
+_DETAIL_LOG_LEVEL = 15
 
 _TY_PKG_PLOT_STYLES = Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
 
@@ -27,6 +28,12 @@ def _log_trace(logger: logging.Logger, message: str, *args, **kwargs):
     if logger.isEnabledFor(_TRACE_LOG_LEVEL):
         kwargs.setdefault("stacklevel", 2)
         logger._log(_TRACE_LOG_LEVEL, message, args, **kwargs)
+
+
+def _log_detail(logger: logging.Logger, message: str, *args, **kwargs):
+    if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
+        kwargs.setdefault("stacklevel", 2)
+        logger._log(_DETAIL_LOG_LEVEL, message, args, **kwargs)
 
 
 def _get_level_names_mapping():
@@ -40,6 +47,10 @@ def _get_level_names_mapping():
 if "TRACE" not in _get_level_names_mapping():
     logging.addLevelName(_TRACE_LOG_LEVEL, "TRACE")
     setattr(logging.Logger, "trace", _log_trace)
+# Make a new log-level, between DEBUG and INFO, named "DETAIL"
+if "DETAIL" not in _get_level_names_mapping():
+    logging.addLevelName(_DETAIL_LOG_LEVEL, "DETAIL")
+    setattr(logging.Logger, "detail", _log_detail)
 
 
 def logtrace(logger: logging.Logger, message: str, *args, **kwargs):
@@ -60,6 +71,26 @@ def logtrace(logger: logging.Logger, message: str, *args, **kwargs):
         Keyword arguments for the log message.
     """
     getattr(logger, "trace")(message, *args, **kwargs)
+
+
+def logdetail(logger: logging.Logger, message: str, *args, **kwargs):
+    """Log a message with level DETAIL on the specified logger.
+
+    Parameters
+    ----------
+    logger : :class:`logging.Logger`
+        The logger to log the message to.
+
+    message : str
+        The log message format string.
+
+    *args
+        Arguments for the log message format string.
+
+    **kwargs
+        Keyword arguments for the log message.
+    """
+    getattr(logger, "detail")(message, *args, **kwargs)
 
 
 def is_jupyter():
@@ -107,7 +138,7 @@ def get_windows_theme() -> Literal["light", "dark"] | None:
 
 def auto_configure(
     *,
-    log_level: int | _TY_LOG_LEVELS = "INFO",
+    log_level: int | _TY_LOG_LEVELS = "DETAIL",
     log_to_stream: Literal["stdout", "stderr"] | bool = "stdout",
     log_to_file: Path | str | bool = False,
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
@@ -124,10 +155,10 @@ def auto_configure(
 
     Parameters
     ----------
-    log_level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+    log_level : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
         The logging level to which to set the root package logger.
 
-        Default: "INFO"
+        Default: "DETAIL"
 
     log_to_stream : Literal["stdout", "stderr"] | bool
         Whether to log to a stream, with optional specification of which standard stream to use.
@@ -235,7 +266,7 @@ def configure(
 
     Parameters
     ----------
-    log_level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+    log_level : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
         The logging level to which to set the root package logger.
 
         Default: None, such that the log-level of the package logger is not changed.
@@ -316,12 +347,13 @@ def configure(
     is_jpy = is_jupyter()
 
     if log_to_stream:
+        DEFAULT_STYLES["logging.level.detail"] = Style(color="steel_blue1")
         if is_jpy:
             # The default "blue" defined for INFO level logging in rich is hard to read
             # on a dark background, so here is a workaround to re-define the style for
             # this entry and re-set the default rich theme accordingly.
             DEFAULT_STYLES["logging.level.info"] = Style(color="steel_blue")
-            rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
+        rich.themes.DEFAULT = Theme(DEFAULT_STYLES)
 
         match log_to_stream:
             case "stdout" | True:
@@ -391,9 +423,9 @@ def temp_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "packa
 
     Parameters
     ----------
-    level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+    level : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
         Temporary log level to change to. Use a constant from the :mod:`logging` module,
-        e.g. ``logging.WARN``, or a string corresponding to one of these (e.g. "WARN").
+        e.g. ``logging.WARNING``, or a string corresponding to one of these (e.g. "WARNING").
 
     logger_name : str
         Name of the logger to change.
@@ -423,9 +455,9 @@ def tighten_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "pa
 
     Parameters
     ----------
-    level : int | Literal["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL", "FATAL"]
+    level : int | {"TRACE", "DEBUG", "DETAIL", "INFO", "WARNING", "ERROR", "CRITICAL", "FATAL"}
         Temporary log level to change to. Use a constant from the :mod:`logging` module,
-        e.g. ``logging.WARN``, or a string corresponding to one of these (e.g. "WARN").
+        e.g. ``logging.WARNING``, or a string corresponding to one of these (e.g. "WARNING").
 
     logger_name : str
         Name of the logger to change.
@@ -464,5 +496,6 @@ def suppress_logs(logger_name: str | None = "package"):
 
         Default: "package", such that the root PyZemax package logger is used.
     """
-    with tighten_log_level(logging.CRITICAL + 100, logger_name=logger_name):
+    max_level = max(_get_level_names_mapping().values())
+    with tighten_log_level(max_level + 1, logger_name=logger_name):
         yield
