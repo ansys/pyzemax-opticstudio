@@ -4,13 +4,18 @@ from typing import Sequence
 
 import numpy as np
 
-from ..results.outputs.tools.zrd import StructuredZRDSegmentBasicData, StructuredZRDSegmentData
+from ..results.outputs.tools.zrd import (
+    StructuredZRDSegmentData,
+    _ZRDSegmentDataBasic,
+    _ZRDSegmentDataCompressed,
+    _ZRDSegmentDataFull,
+)
 from .misc import is_iterable
 
 
 def concatenate(
-    arrays: Sequence[StructuredZRDSegmentBasicData | StructuredZRDSegmentData],
-) -> StructuredZRDSegmentBasicData | StructuredZRDSegmentData:
+    arrays: Sequence[_ZRDSegmentDataBasic | _ZRDSegmentDataCompressed | _ZRDSegmentDataFull],
+) -> _ZRDSegmentDataBasic | _ZRDSegmentDataCompressed | _ZRDSegmentDataFull:
     """Join a sequence of structured ZRD data objects.
 
     Use this instead of :meth:`numpy.concatenate` to ensure that the returned object is of the same
@@ -31,15 +36,14 @@ def concatenate(
         raise TypeError("arrays must be a non-empty sequence of structured ZRD data")
 
     cls_type = type(arrays[0])
-    if not issubclass(cls_type, StructuredZRDSegmentBasicData):
-        raise TypeError(
-            f"Expected arrays to consist of ZRD data objects (with base type: StructuredZRDSegmentBasicData)"
-        )
+    if not issubclass(cls_type, StructuredZRDSegmentData):
+        raise TypeError(f"Expected arrays to consist of ZRD data objects (with base type: StructuredZRDSegmentData)")
     if not all(type(obj) == cls_type for obj in arrays):
         raise TypeError(
             "Different types detected in arrays. Expected all objects in this sequence "
             f"to be the same type as the first entry which is: {cls_type}"
         )
 
-    units_map = getattr(arrays[0], "_StructuredZRDSegmentBasicData__units_map")
-    return cls_type(np.concatenate(arrays), units_map.copy())
+    units_map = getattr(arrays[0], "_StructuredZRDSegmentData__units_map")
+    seg_type = getattr(arrays[0], "_StructuredZRDSegmentData__segment_type")
+    return cls_type(np.concatenate(arrays), seg_type, units_map.copy())
