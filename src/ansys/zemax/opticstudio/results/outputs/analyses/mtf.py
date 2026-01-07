@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 import logging
-from typing import ClassVar, Literal, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -23,6 +23,10 @@ from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_bac
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
 
@@ -341,7 +345,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
@@ -350,7 +354,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         cmap: str | None = None,
         tight_autoscale: bool = True,
         **_,
-    ):
+    ) -> tuple["Figure", "Axes"]:
         """Plot the MTF versus spatial frequency output results on a single figure.
 
         .. note ::
@@ -382,12 +386,10 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
             Default: True
         """
         from matplotlib.axes import Axes
-        from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
-        assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
         plot_func = ax.plot
@@ -732,7 +734,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
@@ -741,7 +743,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         cmap: str | None = None,
         tight_autoscale: bool = True,
         **_,
-    ):
+    ) -> tuple["Figure", "Axes"]:
         """Plot the MTF versus spatial frequency output results on a single figure.
 
         .. note ::
@@ -773,12 +775,10 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
             Default: True
         """
         from matplotlib.axes import Axes
-        from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
-        assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
         plot_func = ax.plot

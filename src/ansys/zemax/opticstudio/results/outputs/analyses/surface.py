@@ -3,7 +3,7 @@
 from abc import abstractmethod
 from dataclasses import dataclass
 import math
-from typing import ClassVar, Literal, cast
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -22,6 +22,11 @@ from ....utilities.plotting import (
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
 
 def _convert_option_name(value: str):
@@ -271,10 +276,36 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
 
         return RegularGridInterpolator([self.x, self.y], self.z_masked.filled(0), **kwargs)
 
+    @overload
+    def plot(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["surface"] = "surface",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
@@ -307,7 +338,10 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
 
@@ -417,14 +451,14 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         cmap: str | None = None,
         tight_autoscale: bool = True,
         **_,
-    ):
+    ) -> tuple["Figure", "Axes"]:
         """Plot the cross section output results on a single figure.
 
         .. note ::
@@ -446,10 +480,8 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
             Default: True
         """
         from matplotlib.axes import Axes
-        from matplotlib.figure import Figure
 
         fig, ax = get_fig_ax(fig)
-        assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
         ax.plot(self.x.m, self.y.m)

@@ -107,3 +107,7 @@ ignore-words-list = "nce,nd"
 
 [tool.pydocstyle]
 ignore-decorators = "overload"
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "standard"

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import itertools
 import logging
 import math
-from typing import ClassVar, Literal, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Sequence, Union, cast, overload
 
 import numpy as np
 
@@ -24,6 +24,10 @@ from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
 
@@ -297,14 +301,14 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         cmap: str | None = None,
         tight_autoscale: bool = True,
         **_,
-    ):
+    ) -> tuple["Figure", Union["Axes", Sequence["Axes"]]]:
         """Plot the OPD fan output results on a single figure.
 
         .. note ::
@@ -326,7 +330,6 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
             Default: True
         """
         from matplotlib.axes import Axes
-        from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
 
@@ -338,14 +341,13 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         rows = math.ceil(N / cols)
 
         fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
-        assert isinstance(fig, Figure)
-        assert isinstance(axes, np.ndarray)
+        assert is_iterable(axes)
 
         cmap_ = plt.get_cmap(cmap, len(wave_names))
         colors = [cmap_(i) for i in range(cmap_.N)]
 
         for idx in range(N):
-            ax: Axes = axes[divmod(idx, cols)]
+            ax = cast(Axes, axes[divmod(idx, cols)])  # type: ignore
 
             ax.set_xlabel(self.xlabel)
             ylabel = self.ylabel
@@ -373,7 +375,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
             ax.autoscale(enable=True, tight=tight_autoscale)
 
         for idx in range(N, rows * cols):
-            axes[divmod(idx, cols)].axis("off")
+            axes[divmod(idx, cols)].axis("off")  # type: ignore
 
         legend_elements = []
         for label, color in zip(self.labels, colors):
@@ -390,9 +392,8 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         fig.set_size_inches(rows * w, cols * h)
 
         if N == 1:
-            ax: Axes = axes[0, 0]
-            return fig, ax
-        return fig, axes
+            return fig, axes[0, 0]  # type: ignore
+        return fig, axes  # type: ignore
 
 
 ##### Optical Path Difference #####

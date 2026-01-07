@@ -1,7 +1,7 @@
 """RMS output classes."""
 
 from dataclasses import dataclass
-from typing import ClassVar, Literal, cast
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, cast
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -16,6 +16,10 @@ from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_bac
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 
 @dataclass(frozen=True, eq=False)
@@ -278,14 +282,14 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         cmap: str | None = None,
         tight_autoscale: bool = True,
         **_,
-    ):
+    ) -> tuple["Figure", "Axes"]:
         """Plot the RMS output results on a single figure.
 
         .. note ::
@@ -307,11 +311,9 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
             Default: True
         """
         from matplotlib.axes import Axes
-        from matplotlib.figure import Figure
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
-        assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
         cmap_ = plt.get_cmap(cmap, len(self.keys()) - int(self.has_diff_lim_data))
@@ -591,14 +593,14 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         cmap: str | None = None,
         tight_autoscale: bool = True,
         **_,
-    ):
+    ) -> tuple["Figure", "Axes"]:
         """Plot the RMS vs Field output results on a single figure.
 
         .. note ::
@@ -620,11 +622,9 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
             Default: True
         """
         from matplotlib.axes import Axes
-        from matplotlib.figure import Figure
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
-        assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
         y = self.__y.m

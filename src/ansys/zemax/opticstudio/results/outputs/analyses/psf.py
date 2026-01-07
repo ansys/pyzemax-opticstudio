@@ -1,7 +1,7 @@
 """PSF output classes."""
 
 from dataclasses import dataclass
-from typing import ClassVar, Literal, cast
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -17,6 +17,11 @@ from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
 
 @dataclass(frozen=True, eq=False)
@@ -220,10 +225,36 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
 
         return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
 
+    @overload
+    def plot(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["surface"] = "surface",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
@@ -256,7 +287,10 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
 

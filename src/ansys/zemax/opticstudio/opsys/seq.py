@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, Optional, cast, overload
 
 import numpy as np
 import rich
@@ -32,6 +32,11 @@ from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, 
 from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
 logger = logging.getLogger(__name__)
 
@@ -580,10 +585,38 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             )
         logger.info(f"System '{self.name}' scaled to focal length {fl_quantity:~P} in {dur:.3f~#P}")
 
+    @overload
+    def plot_apodization_map(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 129,
+        ny: int = 129,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        cmap: str | None = None,
+        show: bool = True,
+        **surface_kwargs,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot_apodization_map(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 129,
+        ny: int = 129,
+        plot_type: Literal["surface"] = "surface",
+        cmap: str | None = None,
+        show: bool = True,
+        **surface_kwargs,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
     @auto_process_figure()
     def plot_apodization_map(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         nx: int = 129,
@@ -648,7 +681,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         ax : matplotlib.axes.Axes
             The axes object containing the plot.
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         X, Y = np.mgrid[-1 : 1 : nx * 1j, -1 : 1 : ny * 1j]
         Z = self.apodization_map(nx, ny)

@@ -7,7 +7,7 @@ import logging
 import math
 import numbers
 from pathlib import Path
-from typing import ClassVar, Literal, TypeAlias, Union, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, TypeAlias, Union, overload
 import weakref
 
 import numpy as np
@@ -45,6 +45,10 @@ from ....utilities.strings import quoted
 from ....utilities.units import get_lens_units, to_quantity
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
+
+if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
 logger = logging.getLogger(__name__)
 _SegmentPredicate: TypeAlias = Callable[
@@ -288,7 +292,14 @@ class StructuredZRDSegmentBasicData(np.ndarray):
         return self.__units_map.get(key)
 
     @auto_process_figure()
-    def plot(self, fig=None, header: str | bool = True, show: bool = True, cmap: str | None = None, **kwargs):
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        show: bool = True,
+        cmap: str | None = None,
+        **kwargs,
+    ) -> tuple["Figure", "Axes3D"]:
         """Plot the line segments on a 3D axis.
 
         Parameters
@@ -697,12 +708,12 @@ class StructuredZRDRayData:
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         show: bool = True,
         num: int | None = None,
         cmap: str | None = None,
-    ):
+    ) -> tuple["Figure", "Axes3D"]:
         """Plot the line segments of all the rays in this block on a 3D axis.
 
         Parameters

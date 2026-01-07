@@ -4,7 +4,7 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import Literal, cast, overload
+from typing import TYPE_CHECKING, Literal, Optional, cast, overload
 import warnings
 
 import numpy as np
@@ -34,6 +34,11 @@ from ..utilities.misc import classproperty
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
 logger = logging.getLogger(__name__)
 
@@ -416,10 +421,40 @@ class Surface(Component[T_SurfData], abc.ABC):
         else:
             self.TheLDERow.IsStop = False
 
+    @overload
+    def plot_sag(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 257,
+        ny: int = 257,
+        offset: ConvertableToRealScalarQuantityTy = 0.0,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        cmap: str | None = None,
+        show: bool = True,
+        **surface_kwargs,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot_sag(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 257,
+        ny: int = 257,
+        offset: ConvertableToRealScalarQuantityTy = 0.0,
+        plot_type: Literal["surface"] = "surface",
+        cmap: str | None = None,
+        show: bool = True,
+        **surface_kwargs,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
     @auto_process_figure()
     def plot_sag(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         nx: int = 257,
@@ -472,7 +507,10 @@ class Surface(Component[T_SurfData], abc.ABC):
         **surface_kwargs
             Additional keyword arguments to pass to ``plot_surface`` function.
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         X, Y, Z = self.sag_map(nx, ny, return_xy_grid=True)
         if offset != 0.0:

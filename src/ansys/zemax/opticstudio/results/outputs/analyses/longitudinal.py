@@ -1,7 +1,7 @@
 """Longitudinal aberration output classes."""
 
 from dataclasses import dataclass
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar, Optional
 
 import numpy as np
 
@@ -12,6 +12,10 @@ from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, St
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 
 @dataclass(frozen=True, eq=False)
@@ -165,14 +169,14 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         cmap: str | None = None,
         tight_autoscale: bool = True,
         **_,
-    ):
+    ) -> tuple["Figure", "Axes"]:
         """Plot the Longitudinal Aberration output results on a single figure.
 
         .. note ::
@@ -194,11 +198,9 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
             Default: True
         """
         from matplotlib.axes import Axes
-        from matplotlib.figure import Figure
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
-        assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
         keys = self.keys()

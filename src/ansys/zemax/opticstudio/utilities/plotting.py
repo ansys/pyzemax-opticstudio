@@ -4,18 +4,25 @@ from functools import wraps
 import importlib.resources as pkg_resources
 import logging
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, Optional, Sequence, Union
 
 import numpy as np
 
 from .. import Quantity
 from ..env import get_windows_theme, is_jupyter
+from ..utilities._type_aliases import AnyArrayTy
 from .misc import is_path_like
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from matplotlib.image import FigureImage
+    from mpl_toolkits.mplot3d import Axes3D
 
 logger = logging.getLogger(__name__)
 
 
-def add_logo_to_figure(fig, **kwargs):
+def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
     """Embed the PyZemax logo in the lower-left (default) corner of the matplotlib figure `fig`.
 
     Parameters
@@ -31,13 +38,10 @@ def add_logo_to_figure(fig, **kwargs):
     figimage : :class:`matplotlib.FigureImage`
         The image object added to the figure.
     """
-    from matplotlib.figure import Figure
     import matplotlib.image as mpimg
 
-    assert isinstance(fig, Figure)
-
     if getattr(fig, "has_pyzemax_logo", False):
-        return
+        return None
 
     kwargs.setdefault("alpha", 0.8)
     kwargs.setdefault("xo", 2)
@@ -49,7 +53,7 @@ def add_logo_to_figure(fig, **kwargs):
     else:
         file = assets_root / "pyzemax_logo_dark.png"
 
-    logo = mpimg.imread(file)
+    logo = mpimg.imread(file)  # pyright: ignore[reportArgumentType]
     img = fig.figimage(logo, **kwargs)
 
     setattr(fig, "has_pyzemax_logo", True)
@@ -87,14 +91,13 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
 
 def auto_plot_output_2D_data(
     out,
-    ax,
+    ax: "Axes",
     plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
     log: bool = False,
     cmap: str | None = None,
     **surface_kwargs,
 ):
     """Automatically plot 2D data from the `z` attribute of the object `out`."""
-    from matplotlib.axes import Axes
     import matplotlib.colors as _colors
     import matplotlib.pyplot as plt
 
@@ -102,8 +105,6 @@ def auto_plot_output_2D_data(
         out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
     )
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
-
-    ax = cast(Axes, ax)
 
     try:
         z = get_q_mag(getattr_out("z"))
@@ -176,7 +177,9 @@ def auto_plot_output_2D_data(
     return ax, surf
 
 
-def get_fig_ax(fig=None, **kwargs):
+def get_fig_ax(
+    fig: Optional["Figure"] = None, **kwargs
+) -> tuple["Figure", Union["Axes", Sequence["Axes"], AnyArrayTy]]:
     """Retrieve or construct a figure and its current Axes handle.
 
     Parameters
@@ -226,10 +229,10 @@ def get_fig_ax(fig=None, **kwargs):
     else:
         ax = fig.gca()
 
-    return fig, ax
+    return fig, ax  # pyright: ignore[reportReturnType]
 
 
-def get_fig_ax3d(fig=None):
+def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
     """Retrieve or construct a figure and its current Axes3D handle.
 
     Parameters
@@ -249,7 +252,6 @@ def get_fig_ax3d(fig=None):
             The corresponding current axes object.
     """
     import matplotlib.pyplot as plt
-    from mpl_toolkits.mplot3d import Axes3D
 
     if fig is None:
         fig = plt.figure()
@@ -261,7 +263,6 @@ def get_fig_ax3d(fig=None):
             raise TypeError("Expected fig to be a matplotlib Figure object")
         ax = replace_with_3d_ax(fig.gca())
 
-    ax: Axes3D = ax
     return fig, ax
 
 
@@ -323,7 +324,7 @@ def load_style_sheet(style: str | dict[str, Any] | Path):
 
         for file in assets_root.iterdir():
             if file.is_file() and file.name == f"{style}.mplstyle":
-                style = file
+                style = file  # pyright: ignore[reportAssignmentType]
                 break
 
     plt.style.use(style)
@@ -332,7 +333,7 @@ def load_style_sheet(style: str | dict[str, Any] | Path):
 
 
 def make_scaled_colorbar(
-    ax,
+    ax: "Axes",
     mappable,
     position: Literal["left", "right", "bottom", "top"] = "right",
     size="5%",
@@ -340,24 +341,20 @@ def make_scaled_colorbar(
     **kwargs,
 ):
     """Attach a colorbar to a matplotlib Axes object with default scaling."""
-    from matplotlib.axes import Axes
     from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-    ax = cast(Axes, ax)
     divider = make_axes_locatable(ax)
     cax = divider.append_axes(position, size=size, pad=pad)
     return ax.figure.colorbar(mappable, cax=cax, **kwargs)
 
 
-def replace_with_3d_ax(ax):
+def replace_with_3d_ax(ax: "Axes") -> "Axes3D":
     """Replace the given Axes object with a new one in 3D projection mode."""
-    from matplotlib.axes import Axes
     from mpl_toolkits.mplot3d import Axes3D
 
     if isinstance(ax, Axes3D):  # already in 3D projection, do nothing
         return ax
 
-    ax = cast(Axes, ax)
     fig = ax.figure
 
     row, col, start, _ = ax.get_subplotspec().get_geometry()  # pyright: ignore[reportOptionalMemberAccess]
