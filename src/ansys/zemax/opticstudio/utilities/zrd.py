@@ -45,5 +45,5 @@ def concatenate(
         )
 
     units_map = getattr(arrays[0], "_StructuredZRDSegmentData__units_map")
-    seg_type = getattr(arrays[0], "_StructuredZRDSegmentData__segment_type")
+    seg_type = getattr(arrays[0], "_StructuredZRDSegmentData__segment_dataclass")
     return cls_type(np.concatenate(arrays), seg_type, units_map.copy())
