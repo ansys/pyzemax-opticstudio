@@ -2,8 +2,10 @@
 
 import importlib
 import logging
+from typing import Generic, cast
 import weakref
 
+from ..._typing import TypeVar
 from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
@@ -22,7 +24,7 @@ class Tools:
     }
 
     @classmethod
-    def open(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str = None):
+    def open(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str | None = None):
         """Open a new tool of the specified type.
 
         Use :meth:`.Tool.close` to close the returned tool object once you
@@ -86,7 +88,7 @@ class Tools:
         return Tool(tool_type, opsys=opsys)
 
     @classmethod
-    def run(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str = None, **kwargs):
+    def run(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str | None = None, **kwargs):
         """Execute a new tool of the specified type, with settings given via keyword arguments.
 
         .. note::
@@ -116,10 +118,13 @@ class Tools:
             return tool.run(**kwargs)
 
 
-class SystemTools:
+T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
+
+
+class SystemTools(Generic[T_SystemType]):
     """An interface through which to open and run tools on a specific optical system."""
 
-    def __init__(self, opsys: SeqSystem | NscSystem):
+    def __init__(self, opsys: T_SystemType):
         """Construct an interface instance for a specific optical system."""
         self.__opsys = weakref.ref(opsys)
 
@@ -127,7 +132,7 @@ class SystemTools:
     @raise_if_owner_destroyed("optical system", "tools interface")
     def opsys(self):
         """The :class:`.OpticalSystem` associated with this tools interface."""
-        return self.__opsys()
+        return cast(T_SystemType, self.__opsys())
 
     def open(self, tool_type: ToolType | str):
         """Open a new tool of the specified type.

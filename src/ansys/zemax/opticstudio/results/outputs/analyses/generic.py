@@ -2,18 +2,23 @@
 
 import logging
 import math
+from typing import Any
+
+import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .. import Output
 from .... import Unit
 from ....enums.analyses import AnalysisType
 from ....utilities.net import raise_if_disconnected
 from ....utilities.plotting import auto_process_figure, get_fig_ax
+from ..base import T_ExecMetaData
 from .containers import DataGrid, DataSeries
 
 logger = logging.getLogger(__name__)
 
 
-class AnalysisOutput(Output):
+class AnalysisOutput(Output[T_ExecMetaData]):
     """Base class for storing analysis results."""
 
     def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
@@ -33,7 +38,7 @@ class AnalysisOutput(Output):
         self.__TheResults = None
 
         if not isinstance(self.__analysis_type, AnalysisType):
-            self.__analysis_type = getattr(AnalysisType, self.__analysis_type)
+            self.__analysis_type = AnalysisType[self.__analysis_type]
 
     @property
     def analysis_type(self) -> AnalysisType:
@@ -48,15 +53,15 @@ class AnalysisOutput(Output):
     @property
     def labels(self) -> list[str]:
         """A list of labels representing possible legend entries for plotting."""
-        return ()
+        return []
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x data."""
         return Unit("")
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y data."""
         return Unit("")
 
@@ -72,7 +77,7 @@ class AnalysisOutput(Output):
 
     @property
     @raise_if_disconnected
-    def TheResults(self):
+    def TheResults(self) -> Any:
         """The underlying ZOS-API results object.
 
         Type: ``ZOSAPI.Analysis.Data.IAR_``
@@ -86,12 +91,10 @@ class MultiSeriesOutput(AnalysisOutput):
     def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
         """Construct the output."""
         super().__init__(TheResults, analysis_type, *args, **kwargs)
-        self.__series = tuple(
-            DataSeries(series, self.description) for series in self.TheResults.DataSeries
-        )
+        self.__series = tuple(DataSeries(series, self.description) for series in self.TheResults.DataSeries)
 
     @property
-    def all_series(self) -> tuple[DataSeries]:
+    def all_series(self) -> tuple[DataSeries, ...]:
         """A tuple consisting of all :class:`.DataSeries` objects produced from the results."""
         return self.__series
 
@@ -146,7 +149,7 @@ class SingleSeriesOutput(MultiSeriesOutput):
         """The :class:`.DataSeries` object produced from the results."""
         return self.all_series[0]
 
-    def get(self, *_) -> DataSeries:
+    def get(self, *_) -> DataSeries:  # pyright: ignore[reportIncompatibleMethodOverride]
         """Get the :class:`.DataSeries`."""
         return self.series
 
@@ -160,7 +163,7 @@ class MultiGridOutput(AnalysisOutput):
         self.__grids = tuple(DataGrid(grid, self.description) for grid in self.TheResults.DataGrids)
 
     @property
-    def all_grids(self) -> tuple[DataGrid]:
+    def all_grids(self) -> tuple[DataGrid, ...]:
         """A tuple consisting of all :class:`.DataSeries` objects produced from the results."""
         return self.__grids
 
@@ -169,7 +172,14 @@ class MultiGridOutput(AnalysisOutput):
         return self.all_grids[index]
 
     @auto_process_figure()
-    def plot(self, show: bool = True, **kwargs):
+    def plot(
+        self,
+        fig=None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        **kwargs,
+    ):
         """Automated plotting for all data-grids, i.e. all entries in :attr:`.MultiGridOutput.grids`.
 
         .. note ::
@@ -181,11 +191,16 @@ class MultiGridOutput(AnalysisOutput):
         kwargs : Keyword Arguments
             See :meth:`.DataGrid.plot` for the available arguments to pass on.
         """
+        from matplotlib.axes import Axes
+        from matplotlib.figure import Figure
+
         N = len(self.all_grids)
         cols = math.ceil(math.sqrt(N))
         rows = math.ceil(N / cols)
 
         fig, axes = get_fig_ax(nrows=rows, ncols=cols, squeeze=False)
+        assert isinstance(fig, Figure)
+        assert isinstance(axes, np.ndarray) and isinstance(axes[0, 0], Axes)
 
         if "title" in kwargs:
             del kwargs["title"]
@@ -196,7 +211,7 @@ class MultiGridOutput(AnalysisOutput):
             else:
                 title = grid.name
 
-            ax = axes[divmod(idx, cols)]
+            ax: Axes = axes[divmod(idx, cols)]
             fig.sca(ax)
             grid.plot(fig=fig, title=title, show=False, **kwargs)
 
@@ -220,7 +235,7 @@ class SingleGridOutput(MultiGridOutput):
         """The :class:`.DataSeries` object produced from the results."""
         return self.all_grids[0]
 
-    def get(self, *_) -> DataGrid:
+    def get(self, *_) -> DataGrid:  # pyright: ignore[reportIncompatibleMethodOverride]
         """Get the :class:`.DataGrid`."""
         return self.grid
 

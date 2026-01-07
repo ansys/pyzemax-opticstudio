@@ -13,7 +13,7 @@ class NullObjectData(NscObjectData):
     _obj_type = NscObjectType.NullObject
 
 
-class NullObject(NscObject):
+class NullObject(NscObject[NullObjectData]):
     """A null non-sequential object type."""
 
     data_class_type = NullObjectData

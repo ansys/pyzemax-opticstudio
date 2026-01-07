@@ -1,5 +1,7 @@
 """System explorer data wrappers for sequential mode."""
 
+from typing import cast
+
 from .aperture import SystemAperture
 from .base import SystemData
 from .field import SystemFields
@@ -36,7 +38,7 @@ class SeqSystemData(SystemData):
     @property
     def polarization(self) -> SeqSystemPolarization:
         """Get the system polarization object."""
-        return self._polarization
+        return cast(SeqSystemPolarization, self._polarization)
 
     @property
     def is_afocal(self) -> bool:

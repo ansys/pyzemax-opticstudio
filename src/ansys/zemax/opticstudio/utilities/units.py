@@ -1,12 +1,59 @@
 """Utilities relating to units."""
 
 import numbers
+from typing import overload
 
-from .. import Quantity, Unit
-from ._type_aliases import QuantityMaybeArrayTy, RealFlexTy, RealQuantityMaybeArrayTy
+from pint.facets.plain import PlainUnit
+
+from .. import Quantity
+from ._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    RealArrayQuantityTy,
+    RealArrayTy,
+    RealQuantityTy,
+)
 
 
-def dimensionless_quantity(value: RealFlexTy | str) -> QuantityMaybeArrayTy:
+@overload
+def to_quantity(value: ConvertableToRealScalarQuantityTy, units: str | PlainUnit) -> RealQuantityTy: ...
+@overload
+def to_quantity(value: DoubleArrayTy | DoubleArrayQuantityTy, units: str | PlainUnit) -> DoubleArrayQuantityTy: ...
+@overload
+def to_quantity(value: RealArrayTy | RealArrayQuantityTy, units: str | PlainUnit) -> RealArrayQuantityTy: ...
+def to_quantity(value, units: str | PlainUnit):
+    """Make a :class:`pint.Quantity` instance with specified `units`.
+
+    Parameters
+    ----------
+    value : :class:`pint.Quantity` | float | int | str
+        The value to convert to a quantity with the specified units.
+
+    Returns
+    -------
+    q : :class:`pint.Quantity`
+        Quantity converted from `value`, in specified units.
+    """
+    if isinstance(value, Quantity):
+        q = value
+    elif isinstance(value, numbers.Number):
+        q = Quantity(value, units)
+    else:
+        q = Quantity(value)
+
+    if q.dimensionless:
+        return Quantity(q.m, units)
+    return q.to(units)
+
+
+@overload
+def dimensionless_quantity(value: ConvertableToRealScalarQuantityTy) -> RealQuantityTy: ...
+@overload
+def dimensionless_quantity(value: DoubleArrayTy | DoubleArrayQuantityTy) -> DoubleArrayQuantityTy: ...
+@overload
+def dimensionless_quantity(value: RealArrayTy | RealArrayQuantityTy) -> RealArrayQuantityTy: ...
+def dimensionless_quantity(value):
     """Make a :class:`pint.Quantity` instance with no units.
 
     This will raise a ``ValueError`` if the value passed in is a non-dimensionless
@@ -33,7 +80,7 @@ def dimensionless_quantity(value: RealFlexTy | str) -> QuantityMaybeArrayTy:
     return q
 
 
-def get_lens_units(opsys=None) -> Unit:
+def get_lens_units(opsys=None) -> PlainUnit:
     """Get the system lens units associated with the optical system.
 
     Parameters
@@ -47,15 +94,21 @@ def get_lens_units(opsys=None) -> Unit:
     unit : :class:`pint.Unit`
         The unit instance corresponding to the system lens units.
     """
-    from .. import _SESSION
+    from ..launcher import get_zos
 
     if opsys is None:
-        opsys = _SESSION.zos.primary_system
+        opsys = get_zos().primary_system
 
     return opsys.lens_units
 
 
-def lens_quantity(value: RealFlexTy | str, opsys=None) -> RealQuantityMaybeArrayTy:
+@overload
+def lens_quantity(value: ConvertableToRealScalarQuantityTy, opsys=None) -> RealQuantityTy: ...
+@overload
+def lens_quantity(value: DoubleArrayTy | DoubleArrayQuantityTy, opsys=None) -> DoubleArrayQuantityTy: ...
+@overload
+def lens_quantity(value: RealArrayTy | RealArrayQuantityTy, opsys=None) -> RealArrayQuantityTy: ...
+def lens_quantity(value, opsys=None):
     """Make a :class:`pint.Quantity` instance with units equal to the system lens units.
 
     Parameters
@@ -73,28 +126,3 @@ def lens_quantity(value: RealFlexTy | str, opsys=None) -> RealQuantityMaybeArray
         Quantity converted from `value`, in lens units.
     """
     return to_quantity(value, get_lens_units(opsys))
-
-
-def to_quantity(value: RealFlexTy | str, units) -> QuantityMaybeArrayTy:
-    """Make a :class:`pint.Quantity` instance with specified `units`.
-
-    Parameters
-    ----------
-    value : :class:`pint.Quantity` | float | int | str
-        The value to convert to a quantity with the specified units.
-
-    Returns
-    -------
-    q : :class:`pint.Quantity`
-        Quantity converted from `value`, in specified units.
-    """
-    if isinstance(value, Quantity):
-        q = value
-    elif isinstance(value, numbers.Number):
-        q = Quantity(value, units)
-    else:
-        q = Quantity(value)
-
-    if q.dimensionless:
-        return Quantity(q.m, units)
-    return q.to(units)

@@ -1,13 +1,14 @@
 """Result classes for Sequential Quick Adjust tool executions."""
 
+from dataclasses import dataclass
+
 from ....enums.tools import ToolType
 from ....utilities._type_aliases import RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SeqQuickAdjustExecMetadata(BaseExecMetadata):
     """Sequential quick adjust execution metadata."""
 
@@ -17,17 +18,12 @@ class SeqQuickAdjustExecMetadata(BaseExecMetadata):
     final_value: RealQuantityTy
 
 
-class SeqQuickAdjustOutput(ToolOutput):
+class SeqQuickAdjustOutput(ToolOutput[SeqQuickAdjustExecMetadata]):
     """Results from the execution of :meth:`.SeqQuickAdjustTool.run`."""
 
     def __init__(self, metadata: SeqQuickAdjustExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(ToolType.QuickAdjust, metadata, *args, **kwargs)
-
-    @property
-    def metadata(self) -> SeqQuickAdjustExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:

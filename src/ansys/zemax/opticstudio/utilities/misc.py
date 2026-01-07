@@ -10,6 +10,7 @@ from typing import IO, Any, Literal, Optional
 import rich
 
 from .. import Quantity
+from ._type_aliases import RealQuantityTy
 
 logger = logging.getLogger(__name__)
 
@@ -17,9 +18,9 @@ logger = logging.getLogger(__name__)
 class classproperty(property):
     """Decorator for defining class-level properties."""
 
-    def __get__(self, _, owner_cls):
+    def __get__(self, _, owner_cls=None):
         """Return instance attribute."""
-        return self.fget(owner_cls)
+        return self.fget(owner_cls)  # pyright: ignore[reportOptionalCall]
 
 
 class PrintableBase:
@@ -62,7 +63,7 @@ class PrintableBase:
                 print(str(self), end=end, file=file)
 
 
-def filter_none_to_dict(**kwargs) -> dict[str]:
+def filter_none_to_dict(**kwargs) -> dict[str, Any]:
     """Make a dict from keyword arguments, with any ``None``-valued args being excluded.
 
     Parameters
@@ -127,7 +128,7 @@ def is_iterable(obj):
         return not isinstance(obj, str)
 
 
-def is_path_like(s: str) -> bool:
+def is_path_like(s: str | Path) -> bool:
     """Check if the input string has a path component.
 
     Parameters
@@ -147,7 +148,7 @@ def is_path_like(s: str) -> bool:
         return False
 
 
-def has_path(file: str):
+def has_path(file: str | Path) -> bool:
     """Check if an input string has a path component before the filename.
 
     Parameters
@@ -164,7 +165,7 @@ def has_path(file: str):
     return head != ""
 
 
-def timed_op(func: Callable, **kwargs) -> tuple[Quantity, Any]:
+def timed_op(func: Callable, **kwargs) -> tuple[RealQuantityTy, Any]:
     """Call a function and return how long it took to execute in seconds.
 
     Parameters

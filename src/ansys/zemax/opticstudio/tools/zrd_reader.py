@@ -1,9 +1,12 @@
+# pyright: reportReturnType=false
+
 """NSC ray database reader tool related classes."""
 
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterable
 
+from .. import Quantity
 from .._setting_info import _SettingInfo
 from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
@@ -45,7 +48,7 @@ class RayDatabaseReaderTool(Tool):
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.RayDatabaseReader, opsys, defer_sview_init=True)
-        self.__zrd_file = Path(opsys.filepath).with_suffix(".ZRD")
+        self.__zrd_file = Path(self.opsys.filepath).with_suffix(".ZRD")
         self._zrd_format = ZRDFormatType.CompressedFullData
         self._initialize(self.TheTool, has_interface=True)
 
@@ -71,11 +74,12 @@ class RayDatabaseReaderTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        zrd_file: str | Path = None,
-        ray_filter: str = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        **_,
     ) -> ZRDResultsReader:
         """Execute the ray database reader with the specified settings.
 
@@ -107,9 +111,12 @@ class RayDatabaseReaderTool(Tool):
             **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter),
         )
 
+        settings_cache = self.get_last_settings()
+        stg_zrd_file: Path = settings_cache["zrd_file"]
         meta = ZRDReaderExecMetadata(
             **base_meta.asdict(),
-            zrd_file=self.last_settings.get("zrd_file") or self.zrd_file,
+            zrd_file=stg_zrd_file,
+            zrd_file_size=Quantity(stg_zrd_file.stat().st_size, "byte"),
             zrd_format=self._zrd_format,
         )
         return ZRDResultsReader(self.TheTool.GetResults(), meta, self, name=name)
@@ -117,8 +124,9 @@ class RayDatabaseReaderTool(Tool):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        zrd_file: str | Path = None,
-        ray_filter: str = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Ray Database Reader settings.
 
@@ -142,16 +150,15 @@ class RayDatabaseReaderTool(Tool):
         settings : :class:`.SettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock, **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter)
-        )
+        return super().settings(lock=lock, **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter))
 
     @contextmanager
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        zrd_file: str | Path = None,
-        ray_filter: str = None,
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -178,5 +185,5 @@ class RayDatabaseReaderTool(Tool):
         """
         with super().temp_settings(
             lock=lock, **filter_none_to_dict(zrd_file=zrd_file, ray_filter=ray_filter)
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

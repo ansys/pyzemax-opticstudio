@@ -12,7 +12,7 @@ class NscAnalyses(Analyses):
     """An interface through which to open and run non-sequential mode analyses."""
 
     @staticmethod
-    def open_nsc_surface_sag(opsys: NscSystem = None):
+    def open_nsc_surface_sag(opsys: NscSystem | str | None = None):
         """Open a new NSC Surface Sag analysis.
 
         Parameters
@@ -56,11 +56,11 @@ class NscAnalyses(Analyses):
     @classmethod
     def run_nsc_surface_sag(
         cls,
-        opsys: NscSystem | str = None,
-        name: str = None,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
         *,
-        obj: int = None,
-        surf: int = None,
+        obj: int | None = None,
+        face: int | None = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["surface", "x", "y"] = "surface",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
@@ -69,10 +69,10 @@ class NscAnalyses(Analyses):
         xdec: ConvertableToRealScalarQuantityTy = 0.0,
         ydec: ConvertableToRealScalarQuantityTy = 0.0,
         keep_tilt: bool = False,
-        remove: Literal["base", "bfs", "average", "min"] | None = None,
-        bfs_option: Literal["vol", "rms", "rms + offset"] = None,
-        bfs_reverse: bool = None,
-        probe_offset: ConvertableToRealScalarQuantityTy = None,
+        remove: Literal["base", "bfs", "average", "min"] | None | None = None,
+        bfs_option: Literal["vol", "rms", "rms + offset"] | None = None,
+        bfs_reverse: bool | None = None,
+        probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool = False,
     ):
         """Execute a new NSC Surface Sag analysis with the specified settings.
@@ -182,7 +182,7 @@ class NscAnalyses(Analyses):
             return an.run(
                 name=name,
                 obj=obj,
-                surf=surf,
+                face=face,
                 sampling=sampling,
                 mode=mode,
                 offset=offset,
@@ -218,10 +218,10 @@ class NscSystemAnalyses(SystemAnalyses):
 
     def run_nsc_surface_sag(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
-        obj: int = None,
-        surf: int = None,
+        obj: int | None = None,
+        face: int | None = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["surface", "x", "y"] = "surface",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
@@ -230,10 +230,10 @@ class NscSystemAnalyses(SystemAnalyses):
         xdec: ConvertableToRealScalarQuantityTy = 0.0,
         ydec: ConvertableToRealScalarQuantityTy = 0.0,
         keep_tilt: bool = False,
-        remove: Literal["base", "bfs", "average", "min"] | None = None,
-        bfs_option: Literal["vol", "rms", "rms + offset"] = None,
-        bfs_reverse: bool = None,
-        probe_offset: ConvertableToRealScalarQuantityTy = None,
+        remove: Literal["base", "bfs", "average", "min"] | None | None = None,
+        bfs_option: Literal["vol", "rms", "rms + offset"] | None = None,
+        bfs_reverse: bool | None = None,
+        probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool = False,
     ):
         """Execute a new NSC Surface Sag analysis with the specified settings.
@@ -336,7 +336,7 @@ class NscSystemAnalyses(SystemAnalyses):
             self.opsys,
             name=name,
             obj=obj,
-            surf=surf,
+            face=face,
             sampling=sampling,
             mode=mode,
             offset=offset,

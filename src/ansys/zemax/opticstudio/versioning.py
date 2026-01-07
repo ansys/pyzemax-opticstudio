@@ -116,7 +116,7 @@ class AZOSVersion:
 
         return self.info <= other.info
 
-    def __eq__(self, other: AZOSVersion) -> bool:
+    def __eq__(self, other) -> bool:
         """Whether this version evaluates equal to another version."""
         if not isinstance(other, AZOSVersion):
             return NotImplemented

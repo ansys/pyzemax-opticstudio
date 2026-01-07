@@ -1,21 +1,23 @@
 """Spot diagram output classes."""
 
+from dataclasses import dataclass
 import math
-from typing import Literal
+from typing import Any, Literal, cast, overload
 
-from .... import Quantity, Unit
+from pint.facets.plain import PlainUnit
+
+from .... import Quantity
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.misc import PrintableBase, is_iterable
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class StandardSpotExecMetadata(BaseExecMetadata):
     """Standard spot analysis execution metadata."""
 
@@ -25,7 +27,7 @@ class StandardSpotExecMetadata(BaseExecMetadata):
     refer_to: Literal["chief", "centroid", "middle", "vertex"]
     used_dir_cosines: bool
     used_pol: bool
-    spatial_units: Unit
+    spatial_units: PlainUnit
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -121,7 +123,7 @@ class SpotResultInfo(PrintableBase):
         return self.__y_ref
 
 
-class StandardSpotOutput(AnalysisOutput):
+class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
     """Analysis results class for Standard Spot analysis executions."""
 
     def __init__(self, TheResults, metadata: StandardSpotExecMetadata, *args, **kwargs):
@@ -131,14 +133,7 @@ class StandardSpotOutput(AnalysisOutput):
         self.__spot_info: dict[tuple[str, str], SpotResultInfo] = {}
         for nf, (field, fdata) in enumerate(self.metadata.fields.items()):
             for nw, (wave, wdata) in enumerate(self.metadata.waves.items()):
-                self.__spot_info[(field, wave)] = SpotResultInfo(
-                    self, nf + 1, field, fdata, nw + 1, wave, wdata
-                )
-
-    @property
-    def metadata(self) -> StandardSpotExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
+                self.__spot_info[(field, wave)] = SpotResultInfo(self, nf + 1, field, fdata, nw + 1, wave, wdata)
 
     def __str__(self) -> str:
         """Make a string representation of the spot result data."""
@@ -150,7 +145,12 @@ class StandardSpotOutput(AnalysisOutput):
             + "\n\n".join((str(info) for info in self.__spot_info.values()))
         )
 
-    def __getitem__(self, key: tuple[Field, Wavelength] | tuple[str, str] | Field | Wavelength):
+    @overload
+    def __getitem__(self, key: tuple[Field | str | None, Wavelength | str | None]) -> SpotResultInfo: ...
+    @overload
+    def __getitem__(self, key: Field | Wavelength | None) -> tuple[SpotResultInfo, ...]: ...
+
+    def __getitem__(self, key):
         """Get spot result info by field and / or wavelength."""
         _make_type_error = lambda: TypeError(
             "Expected key to be a tuple of the (field, wavelength), or the names "
@@ -162,6 +162,11 @@ class StandardSpotOutput(AnalysisOutput):
                 raise _make_type_error()
 
             maybe_field, maybe_wave = key
+            if maybe_field is None or maybe_wave is None:
+                raise ValueError(
+                    "Neither field nor wavelength in the key tuple can be None. This likely indicates "
+                    "that you used one of the 'get_field' or 'get_wavelength' methods with no valid input."
+                )
             if not isinstance(maybe_field, (Field, str)):
                 raise _make_type_error()
             if not isinstance(maybe_wave, (Wavelength, str)):
@@ -179,8 +184,7 @@ class StandardSpotOutput(AnalysisOutput):
             return self.__spot_info[(field, wave)]
 
         if isinstance(key, (Field, Wavelength)):
-            key = key.name
-            return tuple(info for k, info in self.__spot_info.items() if key in k)
+            return tuple(info for k, info in self.__spot_info.items() if key.name in k)
 
         raise _make_type_error()
 
@@ -199,13 +203,13 @@ class StandardSpotOutput(AnalysisOutput):
     def weighted_geo_spot_size(self) -> RealQuantityTy:
         """The weighted geometric spot size over all fields and wavelengths."""
         weights = 0.0
-        geo_spot = Quantity(0.0, self.metadata.spatial_units)
+        geo_spot: RealQuantityTy = Quantity(0.0, self.metadata.spatial_units)
         for field_name, fdata in self.metadata.fields.items():
             for wave_name, wdata in self.metadata.waves.items():
                 weight = fdata.weight * wdata.weight
                 weights += weight
                 spot_size = self.__spot_info[(field_name, wave_name)].geo_spot_size
-                geo_spot += weight * spot_size
+                geo_spot += cast(RealQuantityTy, weight * spot_size)
 
         if weights == 0.0:
             return Quantity(math.nan, self.metadata.spatial_units)
@@ -215,20 +219,20 @@ class StandardSpotOutput(AnalysisOutput):
     def weighted_rms_spot_size(self) -> RealQuantityTy:
         """The weighted RMS spot size over all fields and wavelengths."""
         weights = 0.0
-        rms_spot = Quantity(0.0, self.metadata.spatial_units)
+        rms_spot: RealQuantityTy = Quantity(0.0, self.metadata.spatial_units)
         for field_name, fdata in self.metadata.fields.items():
             for wave_name, wdata in self.metadata.waves.items():
                 weight = fdata.weight * wdata.weight
                 weights += weight
                 spot_size = self.__spot_info[(field_name, wave_name)].rms_spot_size
-                rms_spot += weight * spot_size
+                rms_spot += cast(RealQuantityTy, weight * spot_size)
 
         if weights == 0.0:
             return Quantity(math.nan, self.metadata.spatial_units)
         return rms_spot / weights
 
     @property
-    def TheSpotData(self):
+    def TheSpotData(self) -> Any:
         """The underlying ZOS-API spot data result matrix object.
 
         Type: ``ZOSAPI.Analysis.Data.IAR_SpotDataResultMatrix``
@@ -236,3 +240,27 @@ class StandardSpotOutput(AnalysisOutput):
         if TheResults := self.TheResults:
             return TheResults.SpotData
         return None
+
+    @overload
+    def get(self, key: tuple[Field | str | None, Wavelength | str | None]) -> SpotResultInfo: ...
+    @overload
+    def get(self, key: Field | Wavelength | None) -> tuple[SpotResultInfo, ...]: ...
+
+    def get(self, key):
+        """Retrieve the spot result info for a given field and wavelength.
+
+        Parameters
+        ----------
+        key : tuple[Field | str | None, Wavelength | str | None] | Field | Wavelength | None
+            The key to retrieve the spot result info. Can be either a tuple of (field, wave)
+            or a single field or wavelength.
+
+        Returns
+        -------
+        SpotResultInfo | tuple[SpotResultInfo, ...] | None
+            The spot result info for the given key, or None if not found.
+        """
+        try:
+            return self[key]
+        except (KeyError, TypeError, ValueError):
+            return None

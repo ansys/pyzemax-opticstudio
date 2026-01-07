@@ -26,7 +26,7 @@ class SeqTools(Tools):
     """An interface through which to open and run sequential mode tools on any open system."""
 
     @staticmethod
-    def open_convert_to_nsc(opsys: SeqSystem = None) -> ConvertToNSCTool:
+    def open_convert_to_nsc(opsys: SeqSystem | str | None = None) -> ConvertToNSCTool:
         """Open a new sequential convert to NSC tool.
 
         Parameters
@@ -48,8 +48,8 @@ class SeqTools(Tools):
     @classmethod
     def run_convert_to_nsc(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
         first_surf: Surface | int | str = "object",
@@ -147,7 +147,7 @@ class SeqTools(Tools):
             )
 
     @staticmethod
-    def open_quick_adjust(opsys: SeqSystem = None) -> SeqQuickAdjustTool:
+    def open_quick_adjust(opsys: SeqSystem | str | None = None) -> SeqQuickAdjustTool:
         """Open a new sequential quick adjust tool.
 
         Parameters
@@ -169,11 +169,13 @@ class SeqTools(Tools):
     @classmethod
     def run_quick_adjust(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter = "opsys.front_surface.radius",
+        parameter: (
+            RadiusOfCurvParameter | ThicknessParameter
+        ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | int | str = "image",
     ) -> SeqQuickAdjustOutput:
@@ -235,7 +237,7 @@ class SeqTools(Tools):
             )
 
     @staticmethod
-    def open_quick_focus(opsys: SeqSystem = None) -> SeqQuickFocusTool:
+    def open_quick_focus(opsys: SeqSystem | str | None = None) -> SeqQuickFocusTool:
         """Open a new sequential quick focus tool.
 
         Parameters
@@ -257,8 +259,8 @@ class SeqTools(Tools):
     @classmethod
     def run_quick_focus(
         cls,
-        opsys: SeqSystem | str = None,
-        name: str = None,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
         criterion: _TY_QF_CRITERION_TYPE = "spot",
@@ -311,7 +313,7 @@ class SeqTools(Tools):
             )
 
 
-class SeqSystemTools(SystemTools):
+class SeqSystemTools(SystemTools[SeqSystem]):
     """An interface through which to open and run sequential mode tools on a specific system."""
 
     def __init__(self, opsys: SeqSystem):
@@ -330,7 +332,7 @@ class SeqSystemTools(SystemTools):
 
     def run_convert_to_nsc(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
         first_surf: Surface | int | str = "object",
@@ -437,10 +439,12 @@ class SeqSystemTools(SystemTools):
 
     def run_quick_adjust(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter = "opsys.front_surface.radius",
+        parameter: (
+            RadiusOfCurvParameter | ThicknessParameter
+        ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | int | str = "image",
     ) -> SeqQuickAdjustOutput:
@@ -503,7 +507,7 @@ class SeqSystemTools(SystemTools):
 
     def run_quick_focus(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
         criterion: _TY_QF_CRITERION_TYPE = "spot",

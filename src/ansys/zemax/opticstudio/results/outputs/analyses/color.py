@@ -1,10 +1,12 @@
 """Color aberration output classes."""
 
-from typing import ClassVar, Literal
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
-from .... import Quantity, Unit
+from .... import Quantity
 from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import (
@@ -12,19 +14,22 @@ from ....utilities._type_aliases import (
     DoubleArrayTy,
     DoubleOrStructArrayQuantityTy,
 )
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
-@derived_frozen_dataclass
+
+@dataclass(frozen=True, eq=False)
 class LateralColorExecMetadata(BaseExecMetadata):
     """Metadata for Lateral Color analysis executions."""
 
     mode: Literal["Shortest-Longest Wavelengths Difference", "Polychromatic"]
     waves: dict[str, WavelengthData]
-    units: Unit
+    units: PlainUnit
     included_airy: bool
 
     _name_formatter = {
@@ -32,7 +37,7 @@ class LateralColorExecMetadata(BaseExecMetadata):
         "waves": "Wavelengths",
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("waves", "units", "included_airy")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("waves", "units", "included_airy")
 
     @property
     def is_afocal_mode(self) -> bool:
@@ -40,7 +45,7 @@ class LateralColorExecMetadata(BaseExecMetadata):
         return self.units.dimensionless
 
 
-class LateralColorOutput(AnalysisOutput):
+class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
     """Analysis results class for Lateral Color analysis executions."""
 
     def __init__(self, TheResults, metadata: LateralColorExecMetadata, *args, **kwargs):
@@ -74,6 +79,8 @@ class LateralColorOutput(AnalysisOutput):
         if dtypes == float:
             y[:] = ydata[:, 0]
         else:
+            assert isinstance(dtypes, np.dtype)
+            assert dtypes.names is not None
             for i, wave_name in enumerate(dtypes.names):
                 y[wave_name][:] = ydata[:, i]
 
@@ -87,12 +94,7 @@ class LateralColorOutput(AnalysisOutput):
         if isinstance(key, Wavelength):
             key = key.name
 
-        return self.y[key]
-
-    @property
-    def metadata(self) -> LateralColorExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
+        return self.y[key]  # pyright: ignore[reportIndexIssue]
 
     @property
     def labels(self) -> list[str]:
@@ -138,14 +140,14 @@ class LateralColorOutput(AnalysisOutput):
         - Focal: distance between chief ray intercepts.
         - Afocal: angle between chief rays.
         """
-        return self._y.copy()
+        return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y data."""
         return self.metadata.units
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return self.keys()
 
     def get(self, key: Wavelength | str) -> DoubleArrayQuantityTy | None:
@@ -183,22 +185,23 @@ class LateralColorOutput(AnalysisOutput):
         if isinstance(wave, Wavelength):
             wave = wave.name
 
-        return wave in self._y.m.dtype.names
+        return wave in self._y.m.dtype.names  # pyright: ignore[reportOperatorIssue]
 
-    def keys(self) -> tuple[str]:
+    def keys(self) -> tuple[str, ...]:
         """Retrieve the entry names of the structured array :attr:`LateralColorOutput.y`."""
         return self._y.m.dtype.names or ()
 
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str = None,
+        cmap: str | None = None,
         tight_autoscale: bool = True,
-    ):
+        **_,
+    ) -> tuple["Figure", "Axes"]:
         """Plot the Lateral Color output results on a single figure.
 
         .. note ::
@@ -219,23 +222,25 @@ class LateralColorOutput(AnalysisOutput):
 
             Default: True
         """
+        from matplotlib.axes import Axes
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         keys = self.keys()
         if not keys:
             keys = ("__auto_y__",)
 
-        cmap = plt.get_cmap(cmap, len(keys) - (2 if self.metadata.included_airy else 0))
-        colors = [cmap(i) for i in range(cmap.N)]
+        cmap_ = plt.get_cmap(cmap, len(keys) - (2 if self.metadata.included_airy else 0))
+        colors: list[tuple[float, float, float, float] | str] = [cmap_(i) for i in range(cmap_.N)]
         if self.metadata.included_airy:
             colors.extend(["w" if has_dark_background() else "k"] * 2)
 
         default_lw = plt.rcParams["lines.linewidth"]
         ax_x_max = 0
         for entry_name, label, color in zip(keys, self.labels, colors):
-            y = self._y.m if entry_name == "__auto_y__" else self._y.m[entry_name]
+            y = self._y.m if entry_name == "__auto_y__" else self._y.m[entry_name]  # type: ignore
             ax_x_max = max(ax_x_max, np.max(np.abs(y)))
 
             if "airy" in entry_name:
@@ -249,8 +254,8 @@ class LateralColorOutput(AnalysisOutput):
         if self.metadata.included_airy:
             ax.fill_betweenx(
                 self._x,
-                self._y.m["airy+"],
-                self._y.m["airy-"],
+                self._y.m["airy+"],  # type: ignore
+                self._y.m["airy-"],  # type: ignore
                 color="gray",
                 alpha=0.5,
                 label="Airy Disk",

@@ -1,6 +1,6 @@
 """Helpful tools for ownership references."""
 
-from typing import Any
+from typing import Any, cast
 
 
 def _get_owning_opsys_base(obj: Any):
@@ -8,9 +8,7 @@ def _get_owning_opsys_base(obj: Any):
 
     if opsys := getattr(obj, "opsys", None):
         if not isinstance(opsys, OpticalSystem):
-            raise RuntimeError(
-                f"Found an 'opsys' attribute on {obj} but this is not an OpticalSystem"
-            )
+            raise RuntimeError(f"Found an 'opsys' attribute on {obj} but this is not an OpticalSystem")
 
         return opsys
 
@@ -38,9 +36,9 @@ def get_owning_opsys(obj: Any):
     opsys : :class:`.OpticalSystem`
         The owning optical system of `obj`.
     """
-    if opsys := _get_owning_opsys_base(obj):
-        return opsys
+    from ..opsys import NscSystem, SeqSystem
 
-    raise AttributeError(
-        f"Could not find an 'opsys' attribute on {obj} or " "any of its nested 'owner' attributes."
-    )
+    if opsys := _get_owning_opsys_base(obj):
+        return cast(SeqSystem | NscSystem, opsys)
+
+    raise AttributeError(f"Could not find an 'opsys' attribute on {obj} or " "any of its nested 'owner' attributes.")

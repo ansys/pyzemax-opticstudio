@@ -8,7 +8,7 @@ from typing import ClassVar
 from ..sysdata.materials import MaterialCatalog
 from ..utilities.misc import PrintableBase
 from ..utilities.refs import get_owning_opsys
-from .base import Parameter
+from .base import StringParameter
 
 
 @dataclass(frozen=True)
@@ -29,18 +29,18 @@ class GlassData(PrintableBase):
     dpgf : {self.dpgf}"""
 
 
-class MaterialParameter(Parameter):
+class MaterialParameter(StringParameter):
     """A material type parameter."""
 
     _name = "Material"
 
-    _special_values: ClassVar[tuple[str]] = ("ABSORB", "MIRROR")
+    _special_values: ClassVar[tuple[str, ...]] = ("ABSORB", "MIRROR")
 
     def __bool__(self) -> bool:
         """Check if a material has been applied."""
         return self.is_enabled and bool(self.value) and self.value != "None"
 
-    def _default_validator(self, name: str, value: str) -> str:
+    def _default_validator(self, name: str, value: str) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
         if not value:
             return str()
 
@@ -72,15 +72,13 @@ class MaterialParameter(Parameter):
         """Get the :class:`.MaterialCatalog` which owns the current material value."""
         if not self.value:
             return None
-        return get_owning_opsys(self).system_data.material_catalogs.find_catalog(
-            self.value, active_only=True
-        )
+        return get_owning_opsys(self).system_data.material_catalogs.find_catalog(self.value, active_only=True)
 
     def clear(self):
         """Remove the material."""
         self.TheCell.Value = ""
 
-    def get_available(self) -> tuple[str]:
+    def get_available(self) -> tuple[str, ...]:
         """Get all the available material name options that can be chosen.
 
         This will consist of all the material names from the currently active material
@@ -106,7 +104,8 @@ class MaterialParameter(Parameter):
             An object holding data associated with the material, or None if there
             is no material applied to this parameter.
         """
-        if not self.value:
+        catalog = self.catalog
+        if catalog is None:
             return None
 
         opsys = get_owning_opsys(self)
@@ -116,4 +115,4 @@ class MaterialParameter(Parameter):
             raise RuntimeError(f"Failed to retrieve glass data for {self}!")
         assert name == self.value
 
-        return GlassData(name, self.catalog.name, nd, vd, dpgf)
+        return GlassData(name, catalog.name, nd, vd, dpgf)

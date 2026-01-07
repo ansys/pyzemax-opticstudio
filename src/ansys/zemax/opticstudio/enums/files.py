@@ -13,10 +13,8 @@ class ZRDFormatType(Enum):
 
     @staticmethod
     def from_str(
-        name: Literal[
-            "UFD", "CBD", "CFD", "UncompressedFullData", "CompressedBasicData", "CompressedFullData"
-        ]
-    ):
+        name: Literal["UFD", "CBD", "CFD", "UncompressedFullData", "CompressedBasicData", "CompressedFullData"],
+    ) -> "ZRDFormatType":
         """Get a :class:`.ZRDFormatType` literal by string `name`.
 
         The `name` can, in addition to being the string names of the enum literals,

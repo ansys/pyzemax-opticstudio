@@ -3,10 +3,10 @@
 import difflib
 
 from ..utilities.net import raise_if_disconnected
-from .base import Parameter
+from .base import StringParameter
 
 
-class CoatingParameter(Parameter):
+class CoatingParameter(StringParameter):
     """A coating type parameter."""
 
     _name = "Coating"
@@ -36,7 +36,7 @@ class CoatingParameter(Parameter):
         return str(self.TheCoatingData.Coating)
 
     @value.setter
-    def value(self, value: str):
+    def value(self, value: str):  # pyright: ignore[reportIncompatibleMethodOverride]
         if not value:
             self.clear()
         else:

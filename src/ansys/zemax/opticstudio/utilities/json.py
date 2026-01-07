@@ -5,7 +5,7 @@ import json
 import logging
 from pathlib import Path
 import re
-from typing import IO
+from typing import IO, Any
 import warnings
 
 import numpy as np
@@ -39,7 +39,7 @@ def non_struct_array_to_dict(arr: AnyArrayTy):
 
 def struct_array_to_dict(arr: StructArrayTy):
     """Construct a JSON-serializable dict from a structured :mod:`numpy` array."""
-    names: tuple[str] = arr.dtype.names
+    names: tuple[str, ...] = arr.dtype.names  # pyright: ignore[reportAssignmentType]
     if names is None:
         raise ValueError("arr is not a structured array, use non_struct_array_to_dict instead")
 
@@ -53,7 +53,7 @@ def struct_array_to_dict(arr: StructArrayTy):
 class CustomEncoder(json.JSONEncoder):
     """A custom JSON encoder for PyZemax types and their dependencies."""
 
-    def default(self, obj):
+    def default(self, obj):  # pyright: ignore[reportIncompatibleMethodOverride]
         """Convert `obj` to serializable format for JSON encoding."""
         from ..results.outputs.base import Output
 
@@ -129,7 +129,7 @@ def custom_object_hook(dct: dict):
     if "__struct_dtype__" in dct and "__struct_arr_shape__" in dct:
         dtype = [tuple(entry) for entry in dct["__struct_dtype__"]]
         struct_arr = np.zeros(dct["__struct_arr_shape__"], dtype=dtype)
-        for name in struct_arr.dtype.names:
+        for name in struct_arr.dtype.names:  # pyright: ignore[reportOptionalIterable]
             struct_arr[name] = dct[name]
 
         return struct_arr
@@ -139,11 +139,10 @@ def custom_object_hook(dct: dict):
     return dct
 
 
-def _warn_on_cls_specified(kwargs: dict[str]):
+def _warn_on_cls_specified(kwargs: dict[str, type]):
     if kcls := kwargs.pop("cls", None):
         warnings.warn(
-            f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already "
-            "being used as a JSON encoder."
+            f"Ignoring keyword argument 'cls={kcls}' as {CustomEncoder} is already " "being used as a JSON encoder."
         )
 
 
@@ -156,7 +155,7 @@ def dump(obj, fp: IO[str], **kwargs):
     return json.dump(obj, fp, cls=CustomEncoder, **kwargs)
 
 
-def dump_with_metadata(obj: dict[str], fp: IO[str], **kwargs):
+def dump_with_metadata(obj: dict[str, Any], fp: IO[str], **kwargs):
     """Serialize `obj`, alongside package metadata, as a JSON formatted stream to `fp`."""
     from .. import _SESSION
 
@@ -179,7 +178,7 @@ def dumps(obj, **kwargs):
     return json.dumps(obj, **kwargs)
 
 
-def dumps_with_metadata(obj: dict[str], **kwargs):
+def dumps_with_metadata(obj: dict[str, Any], **kwargs):
     """Serialize `obj`, alongside package metadata, to a JSON formatted str."""
     from .. import _SESSION
 
@@ -192,7 +191,7 @@ def dumps_with_metadata(obj: dict[str], **kwargs):
     )
 
 
-def _warn_on_object_hook_specified(kwargs: dict[str]):
+def _warn_on_object_hook_specified(kwargs: dict[str, Any]):
     if hook := kwargs.pop("object_hook", None):
         warnings.warn(
             f"Ignoring keyword argument 'object_hook={hook}' as {custom_object_hook} is already "
@@ -200,7 +199,7 @@ def _warn_on_object_hook_specified(kwargs: dict[str]):
         )
 
 
-def _strip_metadata_from_loaded_json(data, filename: str = None):
+def _strip_metadata_from_loaded_json(data, filename: str | None = None):
     if isinstance(data, dict):
         if metadata := data.pop("metadata", None):
             if str(metadata.pyzemax_version) != __version__:

@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """PSF analysis classes."""
 
 from contextlib import contextmanager
@@ -99,12 +101,8 @@ class BasePsfAnalysis(Analysis):
         "field": _FieldSettingInfo("Field", allow_all=False),
         "wave": _WAVE_SETTING_INFO,
         "psf_type": _SettingInfo("Type", validator=_validate_psf_type, converter=_convert_psf_type),
-        "rotation": _SettingInfo(
-            "Rotation", validator=_validate_rotation, converter=_convert_rotation
-        ),
-        "image_delta": _SettingInfo(
-            "ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta
-        ),
+        "rotation": _SettingInfo("Rotation", validator=_validate_rotation, converter=_convert_rotation),
+        "image_delta": _SettingInfo("ImageDelta", validator=_validate_image_delta, converter=_convert_image_delta),
         "use_pol": _SettingInfo("UsePolarization"),
         "normalize": _SettingInfo("Normalize"),
     }
@@ -198,9 +196,7 @@ class FftPsfAnalysis(BasePsfAnalysis):
     _setting_metadata = {
         **BasePsfAnalysis._setting_metadata,
         "surf": _SURF_SETTING_INFO,
-        "sampling": _SettingInfo(
-            "SampleSize", validator=_validate_psf_sampling, converter=_convert_psf_sampling
-        ),
+        "sampling": _SettingInfo("SampleSize", validator=_validate_psf_sampling, converter=_convert_psf_sampling),
     }
 
     _only_enabled_for = "seq"
@@ -230,18 +226,19 @@ class FftPsfAnalysis(BasePsfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        psf_type: _TY_PSF_TYPE = None,
-        sampling: _TY_SAMPLING = None,
-        rotation: _TY_ROTATION = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        normalize: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        psf_type: _TY_PSF_TYPE | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        rotation: _TY_ROTATION | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        normalize: bool | None = None,
+        **_,
     ) -> FftPsfOutput:
         """Execute the FFT-PSF analysis with the specified settings.
 
@@ -317,38 +314,39 @@ class FftPsfAnalysis(BasePsfAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
-        field: Field = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
+        stg_field: Field = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         meta = FftPsfExecMetadata(
             **base_meta.asdict(),
-            field={field.name: field.getdata()},
+            field={stg_field.name: stg_field.getdata()},
             waves=(
                 {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             psf_type=settings_cache["psf_type"],
             used_pol=settings_cache["use_pol"],
             normalized=settings_cache["normalize"],
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
         )
         return FftPsfOutput(TheResults, meta, name=name)
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        psf_type: _TY_PSF_TYPE = None,
-        sampling: _TY_SAMPLING = None,
-        rotation: _TY_ROTATION = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        normalize: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        psf_type: _TY_PSF_TYPE | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        rotation: _TY_ROTATION | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        normalize: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the FFT-PSF analysis settings.
 
@@ -431,15 +429,16 @@ class FftPsfAnalysis(BasePsfAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        psf_type: _TY_PSF_TYPE = None,
-        sampling: _TY_SAMPLING = None,
-        rotation: _TY_ROTATION = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        normalize: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        psf_type: _TY_PSF_TYPE | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        rotation: _TY_ROTATION | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        normalize: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -511,8 +510,8 @@ class FftPsfAnalysis(BasePsfAnalysis):
                 use_pol=use_pol,
                 normalize=normalize,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Huygens PSF #####
@@ -533,12 +532,8 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
 
     _setting_metadata = {
         **BasePsfAnalysis._setting_metadata,
-        "image_sampling": _SettingInfo(
-            "ImageSampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
-        "pupil_sampling": _SettingInfo(
-            "PupilSampleSize", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        "image_sampling": _SettingInfo("ImageSampleSize", validator=_validate_sampling, converter=_convert_sampling),
+        "pupil_sampling": _SettingInfo("PupilSampleSize", validator=_validate_sampling, converter=_convert_sampling),
         "use_centroid": _SettingInfo("UseCentroid"),
     }
 
@@ -576,19 +571,20 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        psf_type: _TY_PSF_TYPE = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        rotation: _TY_ROTATION = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        normalize: bool = None,
-        use_centroid: bool = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        psf_type: _TY_PSF_TYPE | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        rotation: _TY_ROTATION | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        normalize: bool | None = None,
+        use_centroid: bool | None = None,
+        **_,
     ) -> HuygensPsfOutput:
         """Execute the Huygens PSF analysis with the specified settings.
 
@@ -669,17 +665,17 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        field: Field = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_field: Field = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         meta = HuygensPsfExecMetadata(
             **base_meta.asdict(),
-            field={field.name: field.getdata()},
+            field={stg_field.name: stg_field.getdata()},
             waves=(
                 {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             psf_type=settings_cache["psf_type"],
             used_pol=settings_cache["use_pol"],
@@ -690,16 +686,17 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        psf_type: _TY_PSF_TYPE = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        rotation: _TY_ROTATION = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        normalize: bool = None,
-        use_centroid: bool = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        psf_type: _TY_PSF_TYPE | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        rotation: _TY_ROTATION | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        normalize: bool | None = None,
+        use_centroid: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Huygens PSF analysis settings.
 
@@ -787,16 +784,17 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        psf_type: _TY_PSF_TYPE = None,
-        image_sampling: _TY_SAMPLING = None,
-        pupil_sampling: _TY_SAMPLING = None,
-        rotation: _TY_ROTATION = None,
-        image_delta: ConvertableToRealScalarQuantityTy = None,
-        use_pol: bool = None,
-        normalize: bool = None,
-        use_centroid: bool = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        psf_type: _TY_PSF_TYPE | None = None,
+        image_sampling: _TY_SAMPLING | None = None,
+        pupil_sampling: _TY_SAMPLING | None = None,
+        rotation: _TY_ROTATION | None = None,
+        image_delta: ConvertableToRealScalarQuantityTy | None = None,
+        use_pol: bool | None = None,
+        normalize: bool | None = None,
+        use_centroid: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -873,5 +871,5 @@ class HuygensPsfAnalysis(BasePsfAnalysis):
                 normalize=normalize,
                 use_centroid=use_centroid,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

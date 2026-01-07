@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Surface analysis classes."""
 
 from contextlib import contextmanager
@@ -261,9 +263,7 @@ class BaseSurfaceAnalysis(Analysis):
 
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
-        "sampling": _SettingInfo(
-            "Sampling", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        "sampling": _SettingInfo("Sampling", validator=_validate_sampling, converter=_convert_sampling),
     }
 
     @property
@@ -290,9 +290,7 @@ class BaseSurfaceCrossAnalysis(Analysis):
 
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
-        "sampling": _SettingInfo(
-            "Sampling", validator=_validate_sampling_cross, converter=_convert_sampling
-        ),
+        "sampling": _SettingInfo("Sampling", validator=_validate_sampling_cross, converter=_convert_sampling),
         "angle": _SettingInfo("Angle", validator=_validate_angle, converter=_convert_angle),
     }
 
@@ -331,9 +329,7 @@ class BaseSurfaceSagAnalysis(Analysis):
         "remove_option": _SettingInfo(
             "RemoveOption", validator=_validate_remove_option, converter=_convert_remove_option
         ),
-        "criterion": _SettingInfo(
-            "BestFitSphereOption", validator=_validate_bfs, converter=_convert_bfs
-        ),
+        "criterion": _SettingInfo("BestFitSphereOption", validator=_validate_bfs, converter=_convert_bfs),
         "consider_off_axis_aperture": _SettingInfo("ConsiderOffAxisAperture"),
         "reversed": _SettingInfo("ReverseDirection"),
     }
@@ -442,15 +438,16 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Execute the Surface Sag analysis with the specified settings.
 
@@ -534,12 +531,12 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSagExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             remove_option=settings_cache["remove_option"],
             criterion=settings_cache["criterion"],
             consider_off_axis_aperture=settings_cache["consider_off_axis_aperture"],
@@ -552,12 +549,13 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Sag analysis settings.
 
@@ -646,12 +644,13 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -729,8 +728,8 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
                 consider_off_axis_aperture=consider_off_axis_aperture,
                 reversed=reversed,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Surface Sag Cross #####
@@ -749,16 +748,17 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Execute the Surface Sag Cross analysis with the specified settings.
 
@@ -849,12 +849,12 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSagCrossExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             angle=settings_cache["angle"],
             remove_option=settings_cache["remove_option"],
             criterion=settings_cache["criterion"],
@@ -868,13 +868,14 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Sag analysis settings.
 
@@ -969,13 +970,14 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1059,8 +1061,8 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
                 consider_off_axis_aperture=consider_off_axis_aperture,
                 reversed=reversed,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Surface Slope #####
@@ -1070,9 +1072,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     _setting_metadata = {
         **BaseSurfaceAnalysis._setting_metadata,
         **BaseSurfaceSagAnalysis._setting_metadata,
-        "data": _SettingInfo(
-            "Data", validator=_validate_sag_slope_type, converter=_convert_sag_slope_type
-        ),
+        "data": _SettingInfo("Data", validator=_validate_sag_slope_type, converter=_convert_sag_slope_type),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -1091,16 +1091,17 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Execute the Surface Slope analysis with the specified settings.
 
@@ -1191,12 +1192,12 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSlopeExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             data=settings_cache["data"],
             remove_option=settings_cache["remove_option"],
             criterion=settings_cache["criterion"],
@@ -1210,13 +1211,14 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Slope analysis settings.
 
@@ -1312,13 +1314,14 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1403,8 +1406,8 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
                 consider_off_axis_aperture=consider_off_axis_aperture,
                 reversed=reversed,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Surface Slope Cross #####
@@ -1414,9 +1417,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
     _setting_metadata = {
         **BaseSurfaceCrossAnalysis._setting_metadata,
         **BaseSurfaceSagAnalysis._setting_metadata,
-        "data": _SettingInfo(
-            "Data", validator=_validate_sag_slope_type, converter=_convert_sag_slope_type
-        ),
+        "data": _SettingInfo("Data", validator=_validate_sag_slope_type, converter=_convert_sag_slope_type),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -1435,17 +1436,18 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        data: _TY_DATA = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Execute the Surface Slope Cross analysis with the specified settings.
 
@@ -1545,12 +1547,12 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfaceSlopeCrossExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             data=settings_cache["data"],
             angle=settings_cache["angle"],
             remove_option=settings_cache["remove_option"],
@@ -1565,14 +1567,15 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        data: _TY_DATA = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Slope Cross analysis settings.
 
@@ -1674,14 +1677,15 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        data: _TY_DATA = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1772,8 +1776,8 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
                 consider_off_axis_aperture=consider_off_axis_aperture,
                 reversed=reversed,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Surface Curvature #####
@@ -1783,9 +1787,7 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     _setting_metadata = {
         **BaseSurfaceAnalysis._setting_metadata,
         **BaseSurfaceSagAnalysis._setting_metadata,
-        "data": _SettingInfo(
-            "Data", validator=_validate_sag_curvature_type, converter=_convert_sag_curvature_type
-        ),
+        "data": _SettingInfo("Data", validator=_validate_sag_curvature_type, converter=_convert_sag_curvature_type),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -1804,16 +1806,17 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Execute the Surface Curvature analysis with the specified settings.
 
@@ -1907,12 +1910,12 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfaceCurvatureExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             data=settings_cache["data"],
             remove_option=settings_cache["remove_option"],
             criterion=settings_cache["criterion"],
@@ -1926,13 +1929,14 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Curvature analysis settings.
 
@@ -2028,13 +2032,14 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -2119,8 +2124,8 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
                 consider_off_axis_aperture=consider_off_axis_aperture,
                 reversed=reversed,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Surface Curvature Cross #####
@@ -2130,9 +2135,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
     _setting_metadata = {
         **BaseSurfaceCrossAnalysis._setting_metadata,
         **BaseSurfaceSagAnalysis._setting_metadata,
-        "data": _SettingInfo(
-            "Data", validator=_validate_sag_curvature_type, converter=_convert_sag_curvature_type
-        ),
+        "data": _SettingInfo("Data", validator=_validate_sag_curvature_type, converter=_convert_sag_curvature_type),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -2151,17 +2154,18 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        data: _TY_DATA = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Execute the Surface Curvature Cross analysis with the specified settings.
 
@@ -2265,12 +2269,12 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfaceCurvatureCrossExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             data=settings_cache["data"],
             angle=settings_cache["angle"],
             remove_option=settings_cache["remove_option"],
@@ -2285,14 +2289,15 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        data: _TY_DATA = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Curvature Cross analysis settings.
 
@@ -2394,14 +2399,15 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        data: _TY_DATA = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = None,
-        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = None,
-        consider_off_axis_aperture: bool = None,
-        reversed: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] | None = None,
+        criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] | None = None,
+        consider_off_axis_aperture: bool | None = None,
+        reversed: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -2492,8 +2498,8 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
                 consider_off_axis_aperture=consider_off_axis_aperture,
                 reversed=reversed,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Surface Phase #####
@@ -2512,15 +2518,16 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Execute the Surface Phase analysis with the specified settings.
 
@@ -2577,12 +2584,12 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             remove_piston=settings_cache["remove_piston"],
             remove_tilt_x=settings_cache["remove_tilt_x"],
             remove_tilt_y=settings_cache["remove_tilt_y"],
@@ -2595,12 +2602,13 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Phase analysis settings.
 
@@ -2663,12 +2671,13 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -2720,8 +2729,8 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Surface Phase Cross #####
@@ -2740,16 +2749,17 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Execute the Surface Phase Cross analysis with the specified settings.
 
@@ -2816,12 +2826,12 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseCrossExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             angle=settings_cache["angle"],
             remove_piston=settings_cache["remove_piston"],
             remove_tilt_x=settings_cache["remove_tilt_x"],
@@ -2835,13 +2845,14 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Phase Cross analysis settings.
 
@@ -2910,13 +2921,14 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -2974,8 +2986,8 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Phase Slope #####
@@ -2985,9 +2997,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     _setting_metadata = {
         **BaseSurfaceAnalysis._setting_metadata,
         **BaseSurfacePhaseAnalysis._setting_metadata,
-        "data": _SettingInfo(
-            "Data", validator=_validate_phase_slope_type, converter=_convert_phase_slope_type
-        ),
+        "data": _SettingInfo("Data", validator=_validate_phase_slope_type, converter=_convert_phase_slope_type),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -3006,16 +3016,17 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Execute the Surface Phase Slope analysis with the specified settings.
 
@@ -3082,12 +3093,12 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseSlopeExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             data=settings_cache["data"],
             remove_piston=settings_cache["remove_piston"],
             remove_tilt_x=settings_cache["remove_tilt_x"],
@@ -3101,13 +3112,14 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Phase Slope analysis settings.
 
@@ -3176,13 +3188,14 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_SAMPLING = None,
-        data: _TY_DATA = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        data: _TY_DATA | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -3240,8 +3253,8 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### Phase Slope Cross #####
@@ -3251,9 +3264,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
     _setting_metadata = {
         **BaseSurfaceCrossAnalysis._setting_metadata,
         **BaseSurfacePhaseAnalysis._setting_metadata,
-        "data": _SettingInfo(
-            "Data", validator=_validate_phase_slope_type, converter=_convert_phase_slope_type
-        ),
+        "data": _SettingInfo("Data", validator=_validate_phase_slope_type, converter=_convert_phase_slope_type),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -3272,17 +3283,18 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        data: _TY_DATA = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        data: _TY_DATA | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Execute the Surface Phase Slope Cross analysis with the specified settings.
 
@@ -3356,12 +3368,12 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
 
         meta = SurfacePhaseSlopeCrossExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             angle=settings_cache["angle"],
             data=settings_cache["data"],
             remove_piston=settings_cache["remove_piston"],
@@ -3376,14 +3388,15 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        data: _TY_DATA = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        data: _TY_DATA | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Surface Phase Slope Cross analysis settings.
 
@@ -3458,14 +3471,15 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        sampling: _TY_CROSS_SAMPLING = None,
-        angle: ConvertableToRealScalarQuantityTy = None,
-        data: _TY_DATA = None,
-        remove_piston: bool = None,
-        remove_tilt_x: bool = None,
-        remove_tilt_y: bool = None,
-        remove_power: bool = None,
+        surf: Surface | int | str | None = None,
+        sampling: _TY_CROSS_SAMPLING | None = None,
+        angle: ConvertableToRealScalarQuantityTy | None = None,
+        data: _TY_DATA | None = None,
+        remove_piston: bool | None = None,
+        remove_tilt_x: bool | None = None,
+        remove_tilt_y: bool | None = None,
+        remove_power: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -3529,5 +3543,5 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
                 remove_tilt_y=remove_tilt_y,
                 remove_power=remove_power,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

@@ -1,14 +1,16 @@
 """Result classes for NSC ray tracing tool executions."""
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 import logging
 from pathlib import Path
 import weakref
 
+from ...._typing import TypeVar
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
+from ....results.outputs.tools.zrd import StructuredZRDRayData
 from ....utilities._type_aliases import RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
@@ -16,7 +18,7 @@ from .generic import ToolOutput
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class NscRayTraceExecMetadata(BaseExecMetadata):
     """Non-sequential ray trace execution metadata."""
 
@@ -30,17 +32,19 @@ class NscRayTraceExecMetadata(BaseExecMetadata):
     }
 
 
-class NscRayTraceOutput(ToolOutput):
+T_NscRayTraceExecMetaData = TypeVar(
+    "T_NscRayTraceExecMetaData",
+    bound=NscRayTraceExecMetadata,
+    default=NscRayTraceExecMetadata,
+)
+
+
+class NscRayTraceOutput(ToolOutput[T_NscRayTraceExecMetaData]):
     """Results from the execution of :meth:`.NscRayTraceTool.run`."""
 
-    def __init__(self, metadata: NscRayTraceExecMetadata, *args, **kwargs):
+    def __init__(self, metadata: T_NscRayTraceExecMetaData, *args, **kwargs):
         """Construct the output."""
         super().__init__(ToolType.NSCRayTrace, metadata, *args, **kwargs)
-
-    @property
-    def metadata(self) -> NscRayTraceExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -48,26 +52,29 @@ class NscRayTraceOutput(ToolOutput):
         return "NSC Ray Trace Execution"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class NscRayTraceGenZRDExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with ZRD generation, execution metadata."""
 
     zrd_file: Path
+    zrd_file_size: RealQuantityTy
     zrd_format: ZRDFormatType
 
     _name_formatter = {
         **NscRayTraceExecMetadata._name_formatter,
         "zrd_file": "ZRD File",
+        "zrd_file_size": "ZRD File Size",
         "zrd_format": "ZRD Format",
     }
 
     _value_formatter = {
         **NscRayTraceExecMetadata._value_formatter,
         "zrd_file": quoted,
+        "zrd_file_size": "~#P",
     }
 
 
-class NscRayTraceZRDOutput(NscRayTraceOutput):
+class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a ZRD file."""
 
     def __init__(self, metadata: NscRayTraceGenZRDExecMetadata, opsys, *args, **kwargs):
@@ -75,11 +82,6 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
         super().__init__(metadata, *args, **kwargs)
 
         self._opsys = weakref.ref(opsys)
-
-    @property
-    def metadata(self) -> NscRayTraceGenZRDExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def zrd_file(self) -> Path:
@@ -136,15 +138,15 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
 
             Default: False
         """
-        from .... import _SESSION
+        from ....launcher import get_zos
 
-        with _SESSION.zos.tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
+        with get_zos().tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
             zrd_reader.zrd_file = self.metadata.zrd_file
             zrd_reader._zrd_format = self.metadata.zrd_format
 
             yield zrd_reader.run(show_progress=show_progress)
 
-    def read_all_rays(self, show_progress: bool = False):
+    def read_all_rays(self, show_progress: bool = False) -> StructuredZRDRayData:
         """Read all the rays from the :attr:`.NscRayTraceZRDOutput.zrd_file`.
 
         .. warning::
@@ -242,7 +244,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput):
             return zrd_handler.read_all()
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class NscRayTraceGenSourceExecMetadata(NscRayTraceExecMetadata):
     """Non-sequential ray trace, with source file generation, execution metadata."""
 
@@ -259,17 +261,12 @@ class NscRayTraceGenSourceExecMetadata(NscRayTraceExecMetadata):
     }
 
 
-class NscRayTraceSourceOutput(NscRayTraceOutput):
+class NscRayTraceSourceOutput(NscRayTraceOutput[NscRayTraceGenSourceExecMetadata]):
     """Specialization of :class:`.NscRayTraceOutput` when the ray trace produced a "source" file."""
 
     def __init__(self, metadata: NscRayTraceGenSourceExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(metadata, *args, **kwargs)
-
-    @property
-    def metadata(self) -> NscRayTraceGenSourceExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def source_file(self) -> Path:
@@ -285,9 +282,7 @@ class NscRayTraceSourceOutput(NscRayTraceOutput):
             Whether the file existed and was successfully deleted.
         """
         if not self.source_file.is_file():
-            logger.error(
-                "The source file '%s' does not exist, so cannot be deleted.", self.source_file
-            )
+            logger.error("The source file '%s' does not exist, so cannot be deleted.", self.source_file)
             return False
 
         self.source_file.unlink()

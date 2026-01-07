@@ -13,7 +13,7 @@ class NumPixelsParameter(IntegerParameter):
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(vmin=1, *args, **kwargs)
-        self.__axis = axis
+        self.__axis: Literal["x", "y"] = axis
         self._name_suffix = f" {axis} pixels"
 
     @property

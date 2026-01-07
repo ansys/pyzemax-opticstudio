@@ -15,7 +15,7 @@ zmx.auto_configure()
 
 if __name__ == "__main__":
     zos = zmx.launch_zos()
-    opsys: zmx.typing.SeqSystem = zos.load_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
+    opsys = zos.load_seq_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
 
     out_mtf = opsys.analyses.run_fft_mtf(max_freq=50, sampling="256x256")
     out_mtf.print()

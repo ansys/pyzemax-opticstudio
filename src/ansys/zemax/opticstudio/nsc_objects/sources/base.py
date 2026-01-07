@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numbers
 
 from ... import Quantity
+from ..._typing import TypeVar
 from ...parameter.base import _ParameterInfo
 from ...parameter.sources import NumRaysParameter, PowerParameter, WavenumberParameter
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
@@ -57,7 +58,10 @@ class SourceObjectData(NscObjectData, abc.ABC):
         object.__setattr__(self, "wave_number", wave_number)
 
 
-class SourceObject(NscObject, abc.ABC):
+T_SourceObjData = TypeVar("T_SourceObjData", bound=SourceObjectData, covariant=True, default=SourceObjectData)
+
+
+class SourceObject(NscObject[T_SourceObjData], abc.ABC):
     """Abstract base type for a non-sequential mode source object."""
 
     data_class_type = SourceObjectData
@@ -66,12 +70,8 @@ class SourceObject(NscObject, abc.ABC):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "num_analysis_rays": _ParameterInfo(
-            NumRaysParameter, "TheData.NumberOfAnalysisRaysCell", rays_type="analysis"
-        ),
-        "num_layout_rays": _ParameterInfo(
-            NumRaysParameter, "TheData.NumberOfLayoutRaysCell", rays_type="layout"
-        ),
+        "num_analysis_rays": _ParameterInfo(NumRaysParameter, "TheData.NumberOfAnalysisRaysCell", rays_type="analysis"),
+        "num_layout_rays": _ParameterInfo(NumRaysParameter, "TheData.NumberOfLayoutRaysCell", rays_type="layout"),
         "power": _ParameterInfo(PowerParameter, "TheData.PowerCell"),
         "wave_number": _ParameterInfo(WavenumberParameter, "TheData.WaveNumberCell"),
     }

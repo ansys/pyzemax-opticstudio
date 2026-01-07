@@ -82,7 +82,7 @@ class StandardSurfaceObjectData(NscObjectData):
         object.__setattr__(self, "max_aper", lens_quantity(max_aper))
 
 
-class StandardSurfaceObject(NscObject):
+class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
     """A standard surface non-sequential object type."""
 
     data_class_type = StandardSurfaceObjectData
@@ -246,26 +246,18 @@ class StandardLensObjectData(NscObjectData):
 
         object.__setattr__(self, "front_clear_sdia", lens_quantity(front_clear_sdia))
         object.__setattr__(self, "front_conic", dimensionless_quantity(front_conic))
-        object.__setattr__(
-            self, "front_curv", front_curv if using_curv1 else curv_from_radius(front_radius)
-        )
-        object.__setattr__(
-            self, "front_radius", front_radius if not using_curv1 else radius_from_curv(front_curv)
-        )
+        object.__setattr__(self, "front_curv", front_curv if using_curv1 else curv_from_radius(front_radius))
+        object.__setattr__(self, "front_radius", front_radius if not using_curv1 else radius_from_curv(front_curv))
         object.__setattr__(self, "front_mech_sdia", lens_quantity(front_mech_sdia))
         object.__setattr__(self, "back_clear_sdia", lens_quantity(back_clear_sdia))
         object.__setattr__(self, "back_conic", dimensionless_quantity(back_conic))
-        object.__setattr__(
-            self, "back_curv", back_curv if using_curv2 else curv_from_radius(back_radius)
-        )
-        object.__setattr__(
-            self, "back_radius", back_radius if not using_curv2 else radius_from_curv(back_curv)
-        )
+        object.__setattr__(self, "back_curv", back_curv if using_curv2 else curv_from_radius(back_radius))
+        object.__setattr__(self, "back_radius", back_radius if not using_curv2 else radius_from_curv(back_curv))
         object.__setattr__(self, "back_mech_sdia", lens_quantity(back_mech_sdia))
         object.__setattr__(self, "thickness", lens_quantity(thickness))
 
 
-class StandardLensObject(NscObject):
+class StandardLensObject(NscObject[StandardLensObjectData]):
     """A standard lens non-sequential object type."""
 
     data_class_type = StandardLensObjectData

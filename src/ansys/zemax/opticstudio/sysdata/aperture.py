@@ -44,7 +44,7 @@ class SystemAperture:
     @aper_type.setter
     def aper_type(self, value: SystemApertureType | _Ty_SystemApertureType):
         if isinstance(value, str):
-            value = getattr(SystemApertureType, value)
+            value = SystemApertureType[value]
 
         ZemAperType = get_zosapi_symbol("SystemData.ZemaxApertureType")
         self.TheAperture.ApertureType = ZemAperType(value.value)
@@ -66,7 +66,7 @@ class SystemAperture:
     @apodization_type.setter
     def apodization_type(self, value: ApodizationType | _Ty_ApodizationType):
         if isinstance(value, str):
-            value = getattr(ApodizationType, value)
+            value = ApodizationType[value]
 
         ZemApoType = get_zosapi_symbol("SystemData.ZemaxApodizationType")
         self.TheAperture.ApodizationType = ZemApoType(value.value)
@@ -80,15 +80,11 @@ class SystemAperture:
     @property
     def sdia_margin(self) -> RealQuantityTy:
         """Get and set the semi-diameter margin value."""
-        return lens_quantity(
-            float(self.TheAperture.SemiDiameterMargin), opsys=get_owning_opsys(self)
-        )
+        return lens_quantity(float(self.TheAperture.SemiDiameterMargin), opsys=get_owning_opsys(self))
 
     @sdia_margin.setter
     def sdia_margin(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheAperture.SemiDiameterMargin = float(
-            lens_quantity(value, opsys=get_owning_opsys(self)).m
-        )
+        self.TheAperture.SemiDiameterMargin = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
 
     @property
     def sdia_margin_pct(self) -> float:

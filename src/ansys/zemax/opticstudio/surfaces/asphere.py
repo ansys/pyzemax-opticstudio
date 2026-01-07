@@ -92,7 +92,7 @@ class EvenAsphereData(SurfaceData):
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
 
 
-class EvenAsphere(Surface):
+class EvenAsphere(Surface[EvenAsphereData]):
     """A sequential even aspheric surface type."""
 
     data_class_type = EvenAsphereData
@@ -101,30 +101,14 @@ class EvenAsphere(Surface):
 
     _param_metadata = {
         **Surface._param_metadata,
-        "a1": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2
-        ),
-        "a2": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4
-        ),
-        "a3": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6
-        ),
-        "a4": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8
-        ),
-        "a5": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10
-        ),
-        "a6": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12
-        ),
-        "a7": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14
-        ),
-        "a8": _ParameterInfo(
-            AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16
-        ),
+        "a1": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
+        "a2": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
+        "a3": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
+        "a4": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
+        "a5": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
+        "a6": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
+        "a7": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
+        "a8": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
     }
 
     @property
@@ -200,7 +184,7 @@ class EvenAsphere(Surface):
         self._a8.value = value
 
     @property
-    def has_nonzero_terms(self) -> bool:
+    def has_nonzero_terms(self) -> np.bool_:
         """Whether any of the aspheric terms are non-zero."""
         return np.any(self.get_coeff_values() != 0)
 
@@ -317,7 +301,7 @@ class OddAsphereData(SurfaceData):
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -7))
 
 
-class OddAsphere(Surface):
+class OddAsphere(Surface[OddAsphereData]):
     """A sequential odd aspheric surface type."""
 
     data_class_type = OddAsphereData
@@ -409,7 +393,7 @@ class OddAsphere(Surface):
         self._a8.value = value
 
     @property
-    def has_nonzero_terms(self) -> bool:
+    def has_nonzero_terms(self) -> np.bool_:
         """Whether any of the aspheric terms are non-zero."""
         return np.any(self.get_coeff_values() != 0)
 

@@ -1,10 +1,10 @@
 """Non-sequential optical system wrapper class and associated logic."""
 
-from collections.abc import Callable
 import logging
 from typing import Iterator, Literal
 
 from ..enums import NscObjectType
+from ..env import logtrace
 from ..nsc_objects import NscObject, NscObjectData
 from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.sources import SourceObject
@@ -16,7 +16,7 @@ from .base import OpticalSystem
 logger = logging.getLogger(__name__)
 
 
-class NscSystem(OpticalSystem):
+class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     """A non-sequential optical system.
 
     NSC objects can be accessed via dict-like lookup, specifying either an integer (for NSC object
@@ -59,14 +59,6 @@ class NscSystem(OpticalSystem):
                 raise RuntimeError(f"Could not retrieve NCE Row number: {i + 1}")
 
             self._append_component(wrap_nsc_object(NCERow, self))
-
-    def __getitem__(self, key: str | int) -> NscObject:
-        """Access a NSC object by its NCE number, aliased name, or comment."""
-        return super().__getitem__(key)
-
-    def __iter__(self) -> Iterator[NscObject]:
-        """Enable iterable support via a generator over all objects."""
-        return super().__iter__()
 
     @property
     def analyses(self):
@@ -111,7 +103,8 @@ class NscSystem(OpticalSystem):
         if obj_type.value != int(NCERow.Type):
             prev_type = NscObjectType(int(NCERow.Type))
             NCERow.ChangeType(NCERow.GetObjectTypeSettings(type(NCERow.Type)(obj_type.value)))
-            logger.trace(
+            logtrace(
+                logger,
                 "Changed nsc object type of NCERow number %d from %s -> %s",
                 NCERow.ObjectNumber,
                 prev_type.name,
@@ -120,9 +113,9 @@ class NscSystem(OpticalSystem):
 
     def append(
         self,
-        obj_type: NscObjectType | str = None,
-        data: NscObjectData = None,
-        key: str = None,
+        obj_type: NscObjectType | str | None = None,
+        data: NscObjectData | None = None,
+        key: str | None = None,
         **kwargs,
     ) -> NscObject:
         """Append a new NSC object at the end of the optical system.
@@ -166,7 +159,7 @@ class NscSystem(OpticalSystem):
 
         if obj_type:
             if isinstance(obj_type, str):
-                obj_type = getattr(NscObjectType, obj_type)
+                obj_type = NscObjectType[obj_type]
         else:
             obj_type = data.obj_type if data else NscObjectType.NullObject
         obj_type.verify_version()
@@ -175,10 +168,10 @@ class NscSystem(OpticalSystem):
         if NCERow is None:
             raise RuntimeError(f"Failed to add {obj_type.name} surface to system '{self.name}'")
 
-        logger.trace("Added NCERow object to system '%s'", self.name)
+        logtrace(logger, "Added NCERow object to system '%s'", self.name)
         self._change_NCERow_type(NCERow, obj_type)
 
-        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)
+        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
         logger.info("Added a new %s object at the end of system '%s'", obj_type.name, self.name)
         return self._append_component(obj, key=key)
 
@@ -190,7 +183,7 @@ class NscSystem(OpticalSystem):
         detectors : Iterator[:class:`.DetectorObject`]
             An iterator yielding detector objects.
         """
-        return filter(lambda obj: obj.is_detector, self)
+        return filter(lambda obj: obj.is_detector, self)  # pyright: ignore[reportReturnType]
 
     def filter_sources(self) -> Iterator[SourceObject]:
         """Retrieve an iterator yielding all NSC objects in the system which are sources.
@@ -200,73 +193,14 @@ class NscSystem(OpticalSystem):
         sources : Iterator[:class:`.SourceObject`]
             An iterator yielding source objects.
         """
-        return filter(lambda obj: obj.is_source, self)
-
-    def find(self, predicate: Callable[[NscObject], bool]) -> NscObject | None:
-        """Find the first NSC object for which the unary `predicate` returns true.
-
-        This is functionally equivalent to:
-
-        .. code:: python
-
-            opsys = zos.primary_system
-            obj = next((obj for obj in opsys if predicate(obj)), None)
-
-        Parameters
-        ----------
-        predicate : Callable[[Surface], bool]
-            A unary predicate, taking a single :class:`.NscObject` instance and returning
-            a bool value.
-
-        Returns
-        -------
-        obj : :class:`.NscObject`
-            The object, or ``None`` if `predicate` was false for all objects.
-
-        Raises
-        ------
-        ex_t : TypeError
-            If the given `predicate` is not a callable object.
-
-        Examples
-        --------
-        Get the first object which is not Null:
-
-        .. code:: python
-
-            first_non_null = opsys.find(lambda obj: obj.obj_type != zmx.NscObjectType.NullObject)
-        """
-        return super().find(predicate)
-
-    def get(self, key: str | int | Callable[[NscObject], bool]) -> NscObject | None:
-        """Get an object by its alias, number, comment, or by a unary predicate.
-
-        This is an alternative to using the ``[]`` operator, where (like a dict) this method
-        will return ``None`` if `key` is invalid rather than raising an exception.
-
-        Parameters
-        ----------
-        key : str | int | Callable[[NscObject], bool]
-            The alias name, object number, object comment, or a unary predicate. If the latter
-            is used, the function call will be equivalent to :meth:`.NscSystem.find`.
-
-        Returns
-        -------
-        obj : :class:`.NscObject`
-            The NSC object, or ``None`` if `key` was invalid.
-        """
-        return super().get(key)
-
-    def make_copy(self, name: str = None) -> "NscSystem":
-        """Create a deep-copy of the sequential system."""
-        return super().make_copy(name=name)
+        return filter(lambda obj: obj.is_source, self)  # pyright: ignore[reportReturnType]
 
     def insert(
         self,
         index: int,
-        obj_type: NscObjectType | str = None,
-        data: NscObjectData = None,
-        key: str = None,
+        obj_type: NscObjectType | str | None = None,
+        data: NscObjectData | None = None,
+        key: str | None = None,
         **kwargs,
     ) -> NscObject:
         """Insert a new NSC object at the specified index of the optical system.
@@ -316,29 +250,23 @@ class NscSystem(OpticalSystem):
 
         if obj_type:
             if isinstance(obj_type, str):
-                obj_type = getattr(NscObjectType, obj_type)
+                obj_type = NscObjectType[obj_type]
         else:
             obj_type = data.obj_type if data else NscObjectType.NullObject
         obj_type.verify_version()
 
         NCERow = self.NCE.InsertNewObjectAt(index)
         if NCERow is None:
-            raise RuntimeError(
-                f"Failed to insert {obj_type.name} object at index {index} of system '{self.name}'"
-            )
+            raise RuntimeError(f"Failed to insert {obj_type.name} object at index {index} of system '{self.name}'")
 
-        logger.trace(
-            "Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name
-        )
+        logtrace(logger, "Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name)
         self._change_NCERow_type(NCERow, obj_type)
 
-        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)
-        logger.info(
-            "Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name
-        )
+        obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
+        logger.info("Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name)
         return self._insert_component(obj, key=key)
 
-    def remove(self, obj: NscObject | str | int) -> NscObjectData:
+    def remove(self, comp: NscObject | str | int) -> NscObjectData:
         """Remove a NSC object from the system.
 
         .. hint::
@@ -374,6 +302,7 @@ class NscSystem(OpticalSystem):
         ex_r : RuntimeError
             If the object could not be removed via the underlying ZOS-API.
         """
+        obj = comp
         if isinstance(obj, NscObject):
             obj = obj.number
         else:
@@ -385,7 +314,5 @@ class NscSystem(OpticalSystem):
         if not self.NCE.RemoveObjectAt(obj):
             raise RuntimeError(f"Failed to remove object number {obj} from system '{self.name}'")
 
-        logger.info(
-            "Removed object number %d (%s) from system '%s'", obj, data.description, self.name
-        )
+        logger.info("Removed object number %d (%s) from system '%s'", obj, data.description, self.name)
         return self._remove_component(obj, data)

@@ -4,18 +4,25 @@ from functools import wraps
 import importlib.resources as pkg_resources
 import logging
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Any, Literal, Optional, Sequence, Union
 
 import numpy as np
 
 from .. import Quantity
 from ..env import get_windows_theme, is_jupyter
+from ..utilities._type_aliases import AnyArrayTy
 from .misc import is_path_like
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from matplotlib.image import FigureImage
+    from mpl_toolkits.mplot3d import Axes3D
 
 logger = logging.getLogger(__name__)
 
 
-def add_logo_to_figure(fig, **kwargs):
+def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
     """Embed the PyZemax logo in the lower-left (default) corner of the matplotlib figure `fig`.
 
     Parameters
@@ -32,12 +39,9 @@ def add_logo_to_figure(fig, **kwargs):
         The image object added to the figure.
     """
     import matplotlib.image as mpimg
-    import matplotlib.pyplot as plt
-
-    assert isinstance(fig, plt.Figure)
 
     if getattr(fig, "has_pyzemax_logo", False):
-        return
+        return None
 
     kwargs.setdefault("alpha", 0.8)
     kwargs.setdefault("xo", 2)
@@ -49,10 +53,10 @@ def add_logo_to_figure(fig, **kwargs):
     else:
         file = assets_root / "pyzemax_logo_dark.png"
 
-    logo = mpimg.imread(file)
+    logo = mpimg.imread(file)  # pyright: ignore[reportArgumentType]
     img = fig.figimage(logo, **kwargs)
 
-    fig.has_pyzemax_logo = True
+    setattr(fig, "has_pyzemax_logo", True)
     return img
 
 
@@ -87,23 +91,20 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
 
 def auto_plot_output_2D_data(
     out,
-    ax,
+    ax: "Axes",
     plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
     log: bool = False,
-    cmap: str = None,
+    cmap: str | None = None,
     **surface_kwargs,
 ):
     """Automatically plot 2D data from the `z` attribute of the object `out`."""
     import matplotlib.colors as _colors
     import matplotlib.pyplot as plt
-    from matplotlib.pyplot import Axes
 
     getattr_out = lambda attr, default=None: (
         out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
     )
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
-
-    ax: Axes = ax
 
     try:
         z = get_q_mag(getattr_out("z"))
@@ -113,10 +114,10 @@ def auto_plot_output_2D_data(
     if not isinstance(z, np.ndarray) or z.ndim != 2:
         raise RuntimeError(f"Expected 'z' attribute of object {repr(out)} to be a 2D numpy array")
 
-    cmap = plt.get_cmap(cmap)
+    cmap_ = plt.get_cmap(cmap)
     norm = _colors.LogNorm() if log else None
 
-    im_kwargs = {"origin": "lower", "cmap": cmap, "norm": norm}
+    im_kwargs = {"origin": "lower", "cmap": cmap_, "norm": norm}
     try:
         extent = get_q_mag(getattr_out("extent"))
         im_kwargs["extent"] = extent
@@ -133,11 +134,9 @@ def auto_plot_output_2D_data(
             except:
                 raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
 
-            surface_kwargs["cmap"] = cmap
+            surface_kwargs["cmap"] = cmap_
             if surface_kwargs.get("shade", False) or (
-                "color" in surface_kwargs
-                or "facecolors" in surface_kwargs
-                or "edgecolor" in surface_kwargs
+                "color" in surface_kwargs or "facecolors" in surface_kwargs or "edgecolor" in surface_kwargs
             ):
                 surface_kwargs.pop("cmap")
 
@@ -178,7 +177,9 @@ def auto_plot_output_2D_data(
     return ax, surf
 
 
-def get_fig_ax(fig=None, **kwargs):
+def get_fig_ax(
+    fig: Optional["Figure"] = None, **kwargs
+) -> tuple["Figure", Union["Axes", Sequence["Axes"], AnyArrayTy]]:
     """Retrieve or construct a figure and its current Axes handle.
 
     Parameters
@@ -200,37 +201,38 @@ def get_fig_ax(fig=None, **kwargs):
         ax : :class:`matplotlib.Axes`
             The corresponding current axes object.
     """
+    from matplotlib.figure import Figure
     import matplotlib.pyplot as plt
 
     if fig is None:
         kwargs.setdefault("constrained_layout", True)
-        fig, ax = plt.subplots(**kwargs)
+        return plt.subplots(**kwargs)
+
+    if not isinstance(fig, Figure):
+        raise TypeError("Expected fig to be a matplotlib Figure object")
+
+    reqd_rows = kwargs.get("nrows", 0)
+    reqd_cols = kwargs.get("ncols", 0)
+
+    if reqd_rows or reqd_cols:
+        reqd_rows = max(reqd_rows, 1)
+        reqd_cols = max(reqd_cols, 1)
+
+        num_axes = len(fig.axes)
+        reqd_axes = reqd_rows * reqd_cols
+        if num_axes < reqd_axes:
+            for _ in range(reqd_axes - num_axes):
+                fig.add_subplot(reqd_rows, reqd_cols, num_axes + 1)
+                num_axes += 1
+
+        ax = np.array(fig.axes).reshape(reqd_rows, reqd_cols)
     else:
-        if not isinstance(fig, plt.Figure):
-            raise TypeError("Expected fig to be a matplotlib Figure object")
+        ax = fig.gca()
 
-        reqd_rows = kwargs.get("nrows", 0)
-        reqd_cols = kwargs.get("ncols", 0)
-
-        if reqd_rows or reqd_cols:
-            reqd_rows = max(reqd_rows, 1)
-            reqd_cols = max(reqd_cols, 1)
-
-            num_axes = len(fig.axes)
-            reqd_axes = reqd_rows * reqd_cols
-            if num_axes < reqd_axes:
-                for _ in range(reqd_axes - num_axes):
-                    fig.add_subplot(reqd_rows, reqd_cols, num_axes + 1)
-                    num_axes += 1
-
-            ax = np.array(fig.axes).reshape(reqd_rows, reqd_cols)
-        else:
-            ax = fig.gca()
-
-    return fig, ax
+    return fig, ax  # pyright: ignore[reportReturnType]
 
 
-def get_fig_ax3d(fig=None):
+def get_fig_ax3d(fig: Optional["Figure"] = None) -> tuple["Figure", "Axes3D"]:
     """Retrieve or construct a figure and its current Axes3D handle.
 
     Parameters
@@ -250,21 +252,21 @@ def get_fig_ax3d(fig=None):
             The corresponding current axes object.
     """
     import matplotlib.pyplot as plt
-    from mpl_toolkits.mplot3d import Axes3D
 
     if fig is None:
         fig = plt.figure()
         ax = fig.add_subplot(projection="3d")
     else:
-        if not isinstance(fig, plt.Figure):
+        from matplotlib.figure import Figure
+
+        if not isinstance(fig, Figure):
             raise TypeError("Expected fig to be a matplotlib Figure object")
         ax = replace_with_3d_ax(fig.gca())
 
-    ax: Axes3D = ax
     return fig, ax
 
 
-def has_dark_background(color: tuple[float] | str = None, lum_thresh: float = 0.5) -> bool:
+def has_dark_background(color: tuple[float, float, float] | str | None = None, lum_thresh: float = 0.5) -> bool:
     """Check whether the background `color` is dark.
 
     Parameters
@@ -289,16 +291,18 @@ def has_dark_background(color: tuple[float] | str = None, lum_thresh: float = 0.
     from matplotlib.colors import to_rgba
 
     if color is None:
-        color = mpl.rcParams["figure.facecolor"]
+        color_ = mpl.rcParams.get("figure.facecolor", "white")
+    else:
+        color_ = color
 
-    r, g, b, _ = to_rgba(color)
+    r, g, b, _ = to_rgba(color_)
 
     # standard formula for luminance
     luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
     return luminance < lum_thresh
 
 
-def load_style_sheet(style: str | dict[str] | Path):
+def load_style_sheet(style: str | dict[str, Any] | Path):
     """Load a matplotlib style sheet via :func:`matplotlib.style.use`.
 
     Parameters
@@ -320,15 +324,16 @@ def load_style_sheet(style: str | dict[str] | Path):
 
         for file in assets_root.iterdir():
             if file.is_file() and file.name == f"{style}.mplstyle":
-                style = file
+                style = file  # pyright: ignore[reportAssignmentType]
                 break
 
     plt.style.use(style)
-    logger.info("Using matplotlib style: '%s'", Path(style).name if is_path_like(style) else style)
+    if isinstance(style, (str, Path)):
+        logger.info("Using matplotlib style: '%s'", Path(style).name if is_path_like(style) else style)
 
 
 def make_scaled_colorbar(
-    ax,
+    ax: "Axes",
     mappable,
     position: Literal["left", "right", "bottom", "top"] = "right",
     size="5%",
@@ -336,27 +341,23 @@ def make_scaled_colorbar(
     **kwargs,
 ):
     """Attach a colorbar to a matplotlib Axes object with default scaling."""
-    from matplotlib.pyplot import Axes
     from mpl_toolkits.axes_grid1 import make_axes_locatable
 
-    ax_: Axes = ax
-    divider = make_axes_locatable(ax_)
+    divider = make_axes_locatable(ax)
     cax = divider.append_axes(position, size=size, pad=pad)
-    return ax_.figure.colorbar(mappable, cax=cax, **kwargs)
+    return ax.figure.colorbar(mappable, cax=cax, **kwargs)
 
 
-def replace_with_3d_ax(ax):
+def replace_with_3d_ax(ax: "Axes") -> "Axes3D":
     """Replace the given Axes object with a new one in 3D projection mode."""
-    from matplotlib.pyplot import Axes
     from mpl_toolkits.mplot3d import Axes3D
 
     if isinstance(ax, Axes3D):  # already in 3D projection, do nothing
         return ax
 
-    ax_: Axes = ax
-    fig = ax_.figure
+    fig = ax.figure
 
-    row, col, start, _ = ax_.get_subplotspec().get_geometry()
+    row, col, start, _ = ax.get_subplotspec().get_geometry()  # pyright: ignore[reportOptionalMemberAccess]
     fig.delaxes(ax)
 
     return fig.add_subplot(row, col, start + 1, projection="3d")
@@ -367,11 +368,13 @@ def default_header_text(opsys=None) -> str:
     from .. import _SESSION
 
     if _SESSION.active:
+        zos = _SESSION.zos
+        assert zos is not None
         if opsys is None:
-            opsys = _SESSION.zos.primary_system
+            opsys = zos.primary_system
 
-        license = _SESSION.zos.license_type
-        version = _SESSION.zos.version
+        license = zos.license_type
+        version = zos.version
         lens_file = opsys.filepath
         lens_title = opsys.title
         lens_author = opsys.author

@@ -4,12 +4,13 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import Literal
+from typing import TYPE_CHECKING, Literal, Optional, cast, overload
 import warnings
 
 import numpy as np
 
 from .. import Quantity
+from .._typing import TypeVar
 from ..component import Component, ComponentData
 from ..enums import SurfaceType
 from ..parameter.base import _ParameterInfo
@@ -33,6 +34,11 @@ from ..utilities.misc import classproperty
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
 logger = logging.getLogger(__name__)
 
@@ -81,8 +87,8 @@ class SurfaceData(ComponentData, abc.ABC):
         tce: ConvertableToRealScalarQuantityTy = 0.0,
     ):
         """Construct the surface data."""
-        curv = to_quantity(curv, 1 / get_lens_units())
-        radius = lens_quantity(radius)
+        curv = cast(RealQuantityTy, to_quantity(curv, 1 / get_lens_units()))
+        radius = cast(RealQuantityTy, lens_quantity(radius))
 
         if curv.m != 0 and not math.isinf(radius.m):
             raise ValueError("Cannot specify both curv and radius arguments!")
@@ -115,7 +121,10 @@ class SurfaceData(ComponentData, abc.ABC):
         return f"[{self.surf_type.name}]: r = {rs}, z = {ts}, material = {ms}"
 
 
-class Surface(Component, abc.ABC):
+T_SurfData = TypeVar("T_SurfData", bound=SurfaceData, covariant=True, default=SurfaceData)
+
+
+class Surface(Component[T_SurfData], abc.ABC):
     """Abstract base type for a sequential mode surface."""
 
     data_class_type = SurfaceData
@@ -329,7 +338,8 @@ class Surface(Component, abc.ABC):
         r2 = x**2 + y**2
         R = float(self.radius)
         k = float(self.conic)
-        return lens_quantity(r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2))), opsys=opsys)
+        z = r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2)))
+        return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))
 
     def _std_sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
         sd = float(self.clear_sdia)
@@ -363,15 +373,13 @@ class Surface(Component, abc.ABC):
         from .tools import get_surface_class
 
         if isinstance(new_type, str):
-            new_type = getattr(SurfaceType, new_type)
+            new_type = SurfaceType[new_type]
 
         if self.surf_type == new_type:
             warnings.warn(f"Surface {self.name} is already of type {new_type.name}")
         else:
-            self.TheLDERow.ChangeType(
-                self.TheLDERow.GetSurfaceTypeSettings(type(self.TheLDERow.Type)(new_type.value))
-            )
-            self.__class__ = get_surface_class(new_type)
+            self.TheLDERow.ChangeType(self.TheLDERow.GetSurfaceTypeSettings(type(self.TheLDERow.Type)(new_type.value)))
+            self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
             self._init_params()
 
         return self
@@ -413,17 +421,47 @@ class Surface(Component, abc.ABC):
         else:
             self.TheLDERow.IsStop = False
 
+    @overload
+    def plot_sag(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 257,
+        ny: int = 257,
+        offset: ConvertableToRealScalarQuantityTy = 0.0,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        cmap: str | None = None,
+        show: bool = True,
+        **surface_kwargs,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot_sag(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        nx: int = 257,
+        ny: int = 257,
+        offset: ConvertableToRealScalarQuantityTy = 0.0,
+        plot_type: Literal["surface"] = "surface",
+        cmap: str | None = None,
+        show: bool = True,
+        **surface_kwargs,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
     @auto_process_figure()
     def plot_sag(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         nx: int = 257,
         ny: int = 257,
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
-        cmap: str = None,
+        cmap: str | None = None,
         show: bool = True,
         **surface_kwargs,
     ):
@@ -469,7 +507,10 @@ class Surface(Component, abc.ABC):
         **surface_kwargs
             Additional keyword arguments to pass to ``plot_surface`` function.
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         X, Y, Z = self.sag_map(nx, ny, return_xy_grid=True)
         if offset != 0.0:
@@ -523,22 +564,25 @@ class Surface(Component, abc.ABC):
         opsys = self.opsys
 
         def _compute_sag(x_, y_):
-            _, z, _ = opsys.LDE.GetSag(self.number, x_, y_)
+            _, z, _ = opsys.LDE.GetSag(self.number, x_, y_)  # pyright: ignore[reportOptionalMemberAccess]
             return z
 
         compute_sag = np.vectorize(_compute_sag)
 
-        x = lens_quantity(x, opsys=opsys).m
-        y = lens_quantity(y, opsys=opsys).m
+        x_ = lens_quantity(x, opsys=opsys).m
+        y_ = lens_quantity(y, opsys=opsys).m
 
-        return lens_quantity(compute_sag(x, y), opsys=opsys)
+        return lens_quantity(compute_sag(x_, y_), opsys=opsys)
 
+    @overload
     def sag_map(
-        self, nx: int, ny: int, return_xy_grid: bool = False
-    ) -> (
-        DoubleArrayQuantityTy
-        | tuple[DoubleArrayQuantityTy, DoubleArrayQuantityTy, DoubleArrayQuantityTy]
-    ):
+        self, nx: int, ny: int, return_xy_grid: Literal[True]
+    ) -> tuple[DoubleArrayQuantityTy, DoubleArrayQuantityTy, DoubleArrayQuantityTy]: ...
+
+    @overload
+    def sag_map(self, nx: int, ny: int, return_xy_grid: Literal[False]) -> DoubleArrayQuantityTy: ...
+
+    def sag_map(self, nx: int, ny: int, return_xy_grid: bool = False):
         """Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.
 
         Parameters
@@ -558,7 +602,7 @@ class Surface(Component, abc.ABC):
             raise ValueError("nx, ny arguments must be positive integers")
         sd = float(self.clear_sdia)
         X, Y = np.mgrid[-sd : sd : nx * 1j, -sd : sd : ny * 1j]
-        Z = self.sag(X, Y)
+        Z = cast(DoubleArrayQuantityTy, self.sag(X, Y))
 
         mask = self.sag_mask(nx, ny)
         if mask is not None:
@@ -601,31 +645,3 @@ class Surface(Component, abc.ABC):
                 raise RuntimeError(f"Surface number {self.number} cannot be the stop surface!")
 
             self.TheLDERow.IsStop = True
-
-    def getdata(self) -> SurfaceData:
-        """Get a frozen copy of the data associated with the surface.
-
-        Returns
-        -------
-        data : :class:`.SurfaceData`
-            The derived surface data object specific to this surface type.
-        """
-        return super().getdata()
-
-    def setdata(self, data: SurfaceData = None, **kwargs) -> "Surface":
-        """Assign values to multiple properties in one call.
-
-        Parameters
-        ----------
-        data : :class:`.SurfaceData`
-            The derived surface data object specific to this surface type.
-
-        kwargs : Keyword Arguments
-            Arguments corresponding to parameters of the surface.
-
-        Returns
-        -------
-        surface : :class:`.Surface`
-            This surface object (`self`).
-        """
-        return super().setdata(data, **kwargs)

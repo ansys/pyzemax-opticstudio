@@ -1,6 +1,7 @@
 """Wavefront output classes."""
 
-from typing import ClassVar, Literal
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, overload
 
 import numpy as np
 
@@ -10,14 +11,18 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import DoubleArrayTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
-@derived_frozen_dataclass
+
+@dataclass(frozen=True, eq=False)
 class WavefrontMapExecMetadata(BaseExecMetadata):
     """Wavefront map analysis execution metadata."""
 
@@ -28,7 +33,7 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
     ref_wave: dict[str, WavelengthData]
     used_exit_pupil: bool
     removed_tilt: bool
-    subaper_xyr: np.ndarray[float]
+    subaper_xyr: DoubleArrayTy
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -45,7 +50,7 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
         "subaper_xyr": lambda v: f"(Sx, Sy) = ({v[0]:.3f}, {v[1]:.3f}), Sr = {v[2]:.3f}",
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = (
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
         "used_exit_pupil",
         "removed_tilt",
@@ -53,7 +58,7 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
     )
 
 
-class WavefrontMapOutput(AnalysisOutput):
+class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
     """Analysis results class for wavefront map analysis executions."""
 
     __xlabel = "X-Pupil"
@@ -76,11 +81,6 @@ class WavefrontMapOutput(AnalysisOutput):
         self.__ymin = float(Grid.MinY)
         self.__ymax = self.__ymin + (self.ny - 1) * self.dy
         self.__z: DoubleArrayTy = np.array(Grid.Values)
-
-    @property
-    def metadata(self) -> WavefrontMapExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -270,16 +270,43 @@ class WavefrontMapOutput(AnalysisOutput):
 
         return RegularGridInterpolator([self.x, self.y], self.z_masked.filled(0), **kwargs)
 
+    @overload
+    def plot(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["surface"] = "surface",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
+        **_,
     ):
         """Plot the wavefront map output results on a single figure.
 
@@ -305,7 +332,10 @@ class WavefrontMapOutput(AnalysisOutput):
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
 

@@ -65,7 +65,7 @@ class StopEllipticalObjectData(NscObjectData):
         object.__setattr__(self, "mech_sdia_y", lens_quantity(mech_sdia_y))
 
 
-class StopEllipticalObject(NscObject):
+class StopEllipticalObject(NscObject[StopEllipticalObjectData]):
     """Non-sequential elliptical stop object."""
 
     data_class_type = StopEllipticalObjectData
@@ -74,18 +74,10 @@ class StopEllipticalObject(NscObject):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "clear_sdia_x": _ParameterInfo(
-            ClearSDIAParameter, "TheData.ClearSemiDiameterXCell", axis="x"
-        ),
-        "clear_sdia_y": _ParameterInfo(
-            ClearSDIAParameter, "TheData.ClearSemiDiameterYCell", axis="y"
-        ),
-        "mech_sdia_x": _ParameterInfo(
-            MechSDIAParameter, "TheData.MechanicalSemiDiameterXCell", axis="x"
-        ),
-        "mech_sdia_y": _ParameterInfo(
-            MechSDIAParameter, "TheData.MechanicalSemiDiameterYCell", axis="y"
-        ),
+        "clear_sdia_x": _ParameterInfo(ClearSDIAParameter, "TheData.ClearSemiDiameterXCell", axis="x"),
+        "clear_sdia_y": _ParameterInfo(ClearSDIAParameter, "TheData.ClearSemiDiameterYCell", axis="y"),
+        "mech_sdia_x": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterXCell", axis="x"),
+        "mech_sdia_y": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterYCell", axis="y"),
     }
 
     @property
@@ -166,7 +158,7 @@ class StopRectangularObjectData(NscObjectData):
         object.__setattr__(self, "mech_half_width_y", lens_quantity(mech_half_width_y))
 
 
-class StopRectangularObject(NscObject):
+class StopRectangularObject(NscObject[StopRectangularObjectData]):
     """Non-sequential rectangular stop object."""
 
     data_class_type = StopRectangularObjectData
@@ -175,18 +167,10 @@ class StopRectangularObject(NscObject):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "clear_half_width_x": _ParameterInfo(
-            ClearHalfWidthParameter, "TheData.ClearHalfWidthXCell", axis="x"
-        ),
-        "clear_half_width_y": _ParameterInfo(
-            ClearHalfWidthParameter, "TheData.ClearHalfWidthYCell", axis="y"
-        ),
-        "mech_half_width_x": _ParameterInfo(
-            MechHalfWidthParameter, "TheData.MechanicalHalfWidthXCell", axis="x"
-        ),
-        "mech_half_width_y": _ParameterInfo(
-            MechHalfWidthParameter, "TheData.MechanicalHalfWidthYCell", axis="y"
-        ),
+        "clear_half_width_x": _ParameterInfo(ClearHalfWidthParameter, "TheData.ClearHalfWidthXCell", axis="x"),
+        "clear_half_width_y": _ParameterInfo(ClearHalfWidthParameter, "TheData.ClearHalfWidthYCell", axis="y"),
+        "mech_half_width_x": _ParameterInfo(MechHalfWidthParameter, "TheData.MechanicalHalfWidthXCell", axis="x"),
+        "mech_half_width_y": _ParameterInfo(MechHalfWidthParameter, "TheData.MechanicalHalfWidthYCell", axis="y"),
     }
 
     @property

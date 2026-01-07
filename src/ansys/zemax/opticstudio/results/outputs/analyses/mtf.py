@@ -1,11 +1,14 @@
 """MTF output classes."""
 
+from dataclasses import dataclass
 import logging
-from typing import ClassVar, Literal
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, overload
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
+from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
@@ -16,23 +19,26 @@ from ....utilities._type_aliases import (
     RealQuantityTy,
     StructArrayQuantityTy,
 )
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
     fields: dict[str, FieldData]
     waves: dict[str, WavelengthData]
     used_pol: bool
-    mtf_units: Unit
+    mtf_units: PlainUnit
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -41,10 +47,13 @@ class BaseMtfExecMetadata(BaseExecMetadata):
         "mtf_units": "Spatial Frequency Units",
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("fields", "mtf_units")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("fields", "mtf_units")
 
 
-class BaseMtfOutput(AnalysisOutput):
+T_MtfExecMetaData = TypeVar("T_MtfExecMetaData", bound=BaseMtfExecMetadata, default=BaseMtfExecMetadata)
+
+
+class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
     """Base class for MTF versus spatial frequency output analysis executions."""
 
     __xlabel = "Spatial frequency"
@@ -69,13 +78,11 @@ class BaseMtfOutput(AnalysisOutput):
             dtypes.append((f"{field_name}_sag", float))
         dtypes = np.dtype(dtypes)
 
-        self._x: DoubleArrayQuantityTy = Quantity(
-            np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x
-        )
+        self._x: DoubleArrayQuantityTy = Quantity(np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x)
         num_points = self._x.m.size
         y = np.zeros(num_points, dtype=dtypes)
 
-        p_iter = iter(dtypes.names)
+        p_iter = iter(dtypes.names)  # pyright: ignore[reportCallIssue, reportArgumentType]
         for (tan, sag), Series in zip(zip(p_iter, p_iter), self.TheResults.DataSeries):
             assert np.allclose(self._x.m, np.array(Series.XData.Data))
             assert Series.YData.Rows == num_points
@@ -87,8 +94,19 @@ class BaseMtfOutput(AnalysisOutput):
 
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
-    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
+    @overload
+    def __getitem__(self, key: Literal["tan", "sag"]) -> DoubleOrStructArrayQuantityTy: ...
+    @overload
+    def __getitem__(self, key: Field | str | None) -> DoubleArrayQuantityTy: ...
+
+    def __getitem__(self, key):
         """Get MTF data array(s) by field object or identifying name."""
+        if key is None:
+            raise ValueError(
+                "Key cannot be None. This likely indicates that you used "
+                "the 'get_field' method with an invalid input."
+            )
+
         if not isinstance(key, (Field, str)):
             raise TypeError("Expected key to be a Field object or a string.")
 
@@ -102,8 +120,8 @@ class BaseMtfOutput(AnalysisOutput):
             y_tan, y_sag = ym[f"{key}_tan"], ym[f"{key}_sag"]
             return Quantity(np.array([y_tan, y_sag]), self.units_y)
 
-        if key in y.m.dtype.names:
-            return y[key]
+        if key in self.keys():
+            return y[key]  # pyright: ignore[reportIndexIssue]
 
         if key.casefold() == "tan":
             return self.tan
@@ -111,11 +129,6 @@ class BaseMtfOutput(AnalysisOutput):
             return self.sag
 
         raise KeyError(f"Invalid key string: '{key}'")
-
-    @property
-    def metadata(self) -> BaseMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def labels(self) -> list[str]:
@@ -145,11 +158,11 @@ class BaseMtfOutput(AnalysisOutput):
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
-            return self.y[f"{name}_sag"]
+            return self.y[f"{name}_sag"]  # pyright: ignore[reportIndexIssue]
 
         dtypes = np.dtype(dtypes)
         arr = np.zeros(self._x.m.size, dtype=dtypes)
-        for name in dtypes.names:
+        for name in dtypes.names:  # pyright: ignore[reportOptionalIterable]
             arr[name][:] = self._y.m[f"{name}_sag"]
         return Quantity(arr, self.units_y)
 
@@ -164,18 +177,18 @@ class BaseMtfOutput(AnalysisOutput):
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
-            return self.y[f"{name}_tan"]
+            return self.y[f"{name}_tan"]  # pyright: ignore[reportIndexIssue]
 
         dtypes = np.dtype(dtypes)
         arr = np.zeros(self._x.m.size, dtype=dtypes)
-        for name in dtypes.names:
+        for name in dtypes.names:  # pyright: ignore[reportOptionalIterable]
             arr[name][:] = self._y.m[f"{name}_tan"]
         return Quantity(arr, self.units_y)
 
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The spatial frequency values."""
-        return self._x.copy()
+        return self._x.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def xlabel(self) -> str:
@@ -186,7 +199,7 @@ class BaseMtfOutput(AnalysisOutput):
     @property
     def y(self) -> StructArrayQuantityTy:
         """The Modulus of the OFT (MTF) values as a structured :class:`numpy.ndarray`."""
-        return self._y.copy()
+        return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def ylabel(self) -> str:
@@ -194,31 +207,31 @@ class BaseMtfOutput(AnalysisOutput):
         return self.__ylabel
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x (spatial frequency) data."""
         return self.metadata.mtf_units
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y (MTF) data."""
         if getattr(self.metadata, "mtf_type", None) == "phase":
             return Unit("degrees")
         return Unit("")
 
-    def _ipython_key_completions_(self):
-        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self._y.m.dtype.names
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
+        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self.keys()
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+        from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
-        import matplotlib.pyplot as plt
 
-        if not isinstance(fig, plt.Figure):
+        if not isinstance(fig, Figure):
             raise TypeError()
 
         ax = fig.gca()
 
-        p_iter = iter(self._y.m.dtype.names)
+        p_iter = iter(self.keys())
         for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
             ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
             ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
@@ -233,7 +246,12 @@ class BaseMtfOutput(AnalysisOutput):
             ]
         )
 
-    def get(self, key: Field | str) -> DoubleOrStructArrayQuantityTy | None:
+    @overload
+    def get(self, key: Literal["tan", "sag"]) -> DoubleOrStructArrayQuantityTy | None: ...
+    @overload
+    def get(self, key: Field | str | None) -> DoubleArrayQuantityTy | None: ...
+
+    def get(self, key):
         """Retrieve the MTF data for a given field, or other identifying name.
 
         Parameters
@@ -281,9 +299,9 @@ class BaseMtfOutput(AnalysisOutput):
 
         return field in self.metadata.fields
 
-    def keys(self) -> tuple[str]:
+    def keys(self) -> tuple[str, ...]:
         """Retrieve the entry names of the structured array :attr:`.BaseMtfOutput.y`."""
-        return self._y.m.dtype.names
+        return self._y.m.dtype.names or ()
 
     @requires_package("scipy", opt_group="sci-extra")
     def make_spline(self, key: Field | str, **kwargs):
@@ -327,15 +345,16 @@ class BaseMtfOutput(AnalysisOutput):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         logx: bool = False,
         logy: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
         tight_autoscale: bool = True,
-    ):
+        **_,
+    ) -> tuple["Figure", "Axes"]:
         """Plot the MTF versus spatial frequency output results on a single figure.
 
         .. note ::
@@ -366,10 +385,12 @@ class BaseMtfOutput(AnalysisOutput):
 
             Default: True
         """
+        from matplotlib.axes import Axes
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         plot_func = ax.plot
         if logx and logy:
@@ -380,13 +401,13 @@ class BaseMtfOutput(AnalysisOutput):
             plot_func = ax.semilogy
 
         has_diff_lim = getattr(self.metadata, "includes_diff_lim", False)
-        cmap = plt.get_cmap(cmap, int(len(self._y.m.dtype.names) / 2) - int(has_diff_lim))
+        cmap_ = plt.get_cmap(cmap, int(len(self.keys()) / 2) - int(has_diff_lim))
         colors = []
         if has_diff_lim:
             colors.append("k")
-        colors.extend([cmap(i) for i in range(cmap.N)])
+        colors.extend([cmap_(i) for i in range(cmap_.N)])
 
-        p_iter = iter(self._y.m.dtype.names)
+        p_iter = iter(self.keys())
         legend_elements = []
         for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
             plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
@@ -413,7 +434,7 @@ class BaseMtfOutput(AnalysisOutput):
         return fig, ax
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
@@ -437,10 +458,15 @@ class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
         "freq": lambda v: str(v).replace("/ ", "cycles/"),
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("fields", "delta_focus", "num_of_steps")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("fields", "delta_focus", "num_of_steps")
 
 
-class BaseThroughFocusMtfOutput(AnalysisOutput):
+T_TfmExecMetaData = TypeVar(
+    "T_TfmExecMetaData", bound=BaseThroughFocusMtfExecMetadata, default=BaseThroughFocusMtfExecMetadata
+)
+
+
+class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
     """Base class for MTF versus focus shift output analysis executions."""
 
     __xlabel = "Focus Shift"
@@ -450,7 +476,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: BaseMtfExecMetadata,
+        metadata: T_TfmExecMetaData,
         *args,
         **kwargs,
     ):
@@ -466,13 +492,11 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
         if len(self.TheResults.DataSeries) == 0:
             raise RuntimeError("No data series found in the results.")
 
-        self._x: DoubleArrayQuantityTy = Quantity(
-            np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x
-        )
+        self._x: DoubleArrayQuantityTy = Quantity(np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x)
         num_points = self._x.m.size
         y = np.zeros(num_points, dtype=dtypes)
 
-        p_iter = iter(dtypes.names)
+        p_iter = iter(dtypes.names)  # pyright: ignore[reportCallIssue, reportArgumentType]
         for (tan, sag), Series in zip(zip(p_iter, p_iter), self.TheResults.DataSeries):
             assert np.allclose(self._x.m, np.array(Series.XData.Data))
             assert Series.YData.Rows == num_points
@@ -499,8 +523,8 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
             y_tan, y_sag = ym[f"{key}_tan"], ym[f"{key}_sag"]
             return Quantity(np.array([y_tan, y_sag]), self.units_y)
 
-        if key in y.m.dtype.names:
-            return y[key]
+        if key in self.keys():
+            return y[key]  # pyright: ignore[reportIndexIssue]
 
         if key.casefold() == "tan":
             return self.tan
@@ -508,11 +532,6 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
             return self.sag
 
         raise KeyError(f"Invalid key string: '{key}'")
-
-    @property
-    def metadata(self) -> BaseThroughFocusMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def labels(self) -> list[str]:
@@ -538,11 +557,11 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
-            return self.y[f"{name}_sag"]
+            return self.y[f"{name}_sag"]  # pyright: ignore[reportIndexIssue]
 
         dtypes = np.dtype(dtypes)
         arr = np.zeros(self._x.m.size, dtype=dtypes)
-        for name in dtypes.names:
+        for name in dtypes.names:  # pyright: ignore[reportOptionalIterable]
             arr[name][:] = self._y.m[f"{name}_sag"]
         return Quantity(arr, self.units_y)
 
@@ -555,18 +574,18 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
 
         if len(dtypes) == 1:  # just one field, return a standard array of the data
             name, _ = dtypes[0]
-            return self.y[f"{name}_tan"]
+            return self.y[f"{name}_tan"]  # pyright: ignore[reportIndexIssue]
 
         dtypes = np.dtype(dtypes)
         arr = np.zeros(self._x.m.size, dtype=dtypes)
-        for name in dtypes.names:
+        for name in dtypes.names:  # pyright: ignore[reportOptionalIterable]
             arr[name][:] = self._y.m[f"{name}_tan"]
         return Quantity(arr, self.units_y)
 
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The shift focus values."""
-        return self._x.copy()
+        return self._x.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def xlabel(self) -> str:
@@ -576,7 +595,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
     @property
     def y(self) -> StructArrayQuantityTy:
         """The Modulus of the OFT (MTF) values as a structured :class:`numpy.ndarray`."""
-        return self._y.copy()
+        return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def ylabel(self) -> str:
@@ -584,31 +603,31 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
         return self.__ylabel
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x (focus shift) data."""
         return self.metadata.delta_focus.u
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y (MTF) data."""
         if getattr(self.metadata, "mtf_type", None) == "phase":
             return Unit("degrees")
         return Unit("")
 
     def _ipython_key_completions_(self):
-        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self._y.m.dtype.names
+        return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self.keys()
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
         """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+        from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
-        import matplotlib.pyplot as plt
 
-        if not isinstance(fig, plt.Figure):
+        if not isinstance(fig, Figure):
             raise TypeError()
 
         ax = fig.gca()
 
-        p_iter = iter(self._y.m.dtype.names)
+        p_iter = iter(self.keys())
         for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
             ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
             ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
@@ -671,9 +690,9 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
 
         return field in self.metadata.fields
 
-    def keys(self) -> tuple[str]:
-        """Retrieve the entry names of the structured array :attr:`.BaseMtfOutput.y`."""
-        return self._y.m.dtype.names
+    def keys(self) -> tuple[str, ...]:
+        """Retrieve the entry names of the structured array :attr:`.BaseThroughFocusMtfOutput.y`."""
+        return self._y.m.dtype.names or ()
 
     @requires_package("scipy", opt_group="sci-extra")
     def make_spline(self, key: Field | str, **kwargs):
@@ -715,15 +734,16 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         logx: bool = False,
         logy: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
         tight_autoscale: bool = True,
-    ):
+        **_,
+    ) -> tuple["Figure", "Axes"]:
         """Plot the MTF versus spatial frequency output results on a single figure.
 
         .. note ::
@@ -754,10 +774,12 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
 
             Default: True
         """
+        from matplotlib.axes import Axes
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         plot_func = ax.plot
         if logx and logy:
@@ -767,11 +789,11 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
         elif logy:
             plot_func = ax.semilogy
 
-        cmap = plt.get_cmap(cmap, int(len(self._y.m.dtype.names) / 2))
+        cmap_ = plt.get_cmap(cmap, int(len(self.keys()) / 2))
         colors = []
-        colors.extend([cmap(i) for i in range(cmap.N)])
+        colors.extend([cmap_(i) for i in range(cmap_.N)])
 
-        p_iter = iter(self._y.m.dtype.names)
+        p_iter = iter(self.keys())
         legend_elements = []
         for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
             plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
@@ -801,7 +823,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput):
 ##### FFT-MTF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class FftMtfExecMetadata(BaseMtfExecMetadata):
     """FFT-MTF analysis execution metadata."""
 
@@ -830,16 +852,14 @@ class FftMtfExecMetadata(BaseMtfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class FftMtfOutput(BaseMtfOutput):
+class FftMtfOutput(BaseMtfOutput[FftMtfExecMetadata]):
     """Analysis results class for FFT-MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftMtfExecMetadata, *args, **kwargs):
         """Construct the output."""
-        super().__init__(
-            TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs
-        )
+        super().__init__(TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs)
 
-    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
+    def __getitem__(self, key):  # pyright: ignore[reportIncompatibleMethodOverride]
         """Get MTF data array(s) by field object or identifying name."""
         if isinstance(key, str) and key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:
@@ -850,11 +870,6 @@ class FftMtfOutput(BaseMtfOutput):
             return Quantity(np.array([y_tan, y_sag]), self.units_y)
 
         return super().__getitem__(key)
-
-    @property
-    def metadata(self) -> FftMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
@@ -870,7 +885,7 @@ class FftMtfOutput(BaseMtfOutput):
         return self.metadata.includes_diff_lim
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class FftThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """FFT Through Focus MTF analysis execution metadata."""
 
@@ -891,7 +906,7 @@ class FftThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
+class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput[FftThroughFocusMtfExecMetadata]):
     """Analysis results class for FFT Through Focus MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftThroughFocusMtfExecMetadata, *args, **kwargs):
@@ -904,15 +919,6 @@ class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
             **kwargs,
         )
 
-    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
-        """Get MTF data array(s) by field object or identifying name."""
-        return super().__getitem__(key)
-
-    @property
-    def metadata(self) -> FftThroughFocusMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
     @property
     def description(self) -> str:
         """A brief description of what this FFT Through Focus MTF output represents."""
@@ -922,14 +928,14 @@ class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
 ##### Huygens MTF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class HuygensMtfExecMetadata(BaseMtfExecMetadata):
     """Huygens MTF analysis execution metadata."""
 
     _title_base_levels: ClassVar[int] = 1
 
 
-class HuygensMtfOutput(BaseMtfOutput):
+class HuygensMtfOutput(BaseMtfOutput[HuygensMtfExecMetadata]):
     """Analysis results class for Huygens MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensMtfExecMetadata, *args, **kwargs):
@@ -943,17 +949,12 @@ class HuygensMtfOutput(BaseMtfOutput):
         )
 
     @property
-    def metadata(self) -> HuygensMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """A brief description of what this Huygens MTF output represents."""
         return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Diffraction MTF"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class HuygensThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """Huygens Through Focus MTF analysis execution metadata."""
 
@@ -962,7 +963,7 @@ class HuygensThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
+class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput[HuygensThroughFocusMtfExecMetadata]):
     """Analysis results class for Huygens Through Focus MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensThroughFocusMtfExecMetadata, *args, **kwargs):
@@ -975,15 +976,6 @@ class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
             **kwargs,
         )
 
-    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
-        """Get MTF data array(s) by field object or identifying name."""
-        return super().__getitem__(key)
-
-    @property
-    def metadata(self) -> HuygensThroughFocusMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
     @property
     def description(self) -> str:
         """A brief description of what this Huygens Through Focus MTF output represents."""
@@ -993,7 +985,7 @@ class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
 ##### Geometric MTF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class GeometricMtfExecMetadata(BaseMtfExecMetadata):
     """Geometric MTF analysis execution metadata."""
 
@@ -1014,7 +1006,7 @@ class GeometricMtfExecMetadata(BaseMtfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class GeometricMtfOutput(BaseMtfOutput):
+class GeometricMtfOutput(BaseMtfOutput[GeometricMtfExecMetadata]):
     """Analysis results class for Geometric MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: GeometricMtfExecMetadata, *args, **kwargs):
@@ -1028,11 +1020,6 @@ class GeometricMtfOutput(BaseMtfOutput):
         )
 
     @property
-    def metadata(self) -> GeometricMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """A brief description of what this Geometric MTF output represents."""
         pre = ""
@@ -1041,7 +1028,7 @@ class GeometricMtfOutput(BaseMtfOutput):
         return pre + f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Geometric MTF"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class GeometricThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """Geometric Through Focus MTF analysis execution metadata."""
 
@@ -1062,7 +1049,7 @@ class GeometricThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
+class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput[GeometricThroughFocusMtfExecMetadata]):
     """Analysis results class for Geometric Through Focus MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: GeometricThroughFocusMtfExecMetadata, *args, **kwargs):
@@ -1074,15 +1061,6 @@ class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput):
             *args,
             **kwargs,
         )
-
-    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
-        """Get MTF data array(s) by field object or identifying name."""
-        return super().__getitem__(key)
-
-    @property
-    def metadata(self) -> GeometricThroughFocusMtfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:

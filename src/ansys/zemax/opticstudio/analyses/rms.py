@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """RMS analysis classes."""
 
 from contextlib import contextmanager
@@ -160,16 +162,10 @@ class BaseRmsAnalysis(Analysis):
     """Base class for RMS analysis types."""
 
     _setting_metadata = {
-        "data_type": _SettingInfo(
-            "Data", validator=_validate_data_type, converter=_convert_data_type
-        ),
+        "data_type": _SettingInfo("Data", validator=_validate_data_type, converter=_convert_data_type),
         "method": _SettingInfo("Method", validator=_validate_method, converter=_convert_method),
-        "ray_density": _SettingInfo(
-            "RayDensity", validator=_validate_ray_density, converter=_convert_ray_density
-        ),
-        "refer_to": _SettingInfo(
-            "ReferTo", validator=_validate_refer_to, converter=_convert_refer_to
-        ),
+        "ray_density": _SettingInfo("RayDensity", validator=_validate_ray_density, converter=_convert_ray_density),
+        "refer_to": _SettingInfo("ReferTo", validator=_validate_refer_to, converter=_convert_refer_to),
         "show_diff_lim": _SettingInfo("ShowDiffractionLimit"),
         "use_pol": _SettingInfo("UsePolarization"),
     }
@@ -233,9 +229,7 @@ class BaseRmsAnalysis(Analysis):
 
 ##### RMS vs Field #####
 
-_TY_FLD_DENS = Literal[
-    5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100
-]
+_TY_FLD_DENS = Literal[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
 _TY_ORIENTATION = Literal["-x", "+x", "-y", "+y"]
 
 
@@ -285,9 +279,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
         "field_density": _SettingInfo(
             "FieldDensity", validator=_validate_field_density, converter=_convert_field_density
         ),
-        "orientation": _SettingInfo(
-            "Orientation", validator=_validate_orientation, converter=_convert_orientation
-        ),
+        "orientation": _SettingInfo("Orientation", validator=_validate_orientation, converter=_convert_orientation),
         "remove_vign": _SettingInfo("RemoveVignettingFactors"),
     }
 
@@ -334,19 +326,20 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        field_density: _TY_FLD_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        orientation: Literal["-x", "+x", "-y", "+y"] = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
-        remove_vign: bool = None,
+        wave: Wavelength | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        field_density: _TY_FLD_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        orientation: Literal["-x", "+x", "-y", "+y"] | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        remove_vign: bool | None = None,
+        **_,
     ) -> RmsFieldOutput:
         """Execute the RMS vs Field analysis with the specified settings.
 
@@ -438,8 +431,8 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         meta = RmsFieldExecMetadata(
             **base_meta.asdict(),
@@ -449,8 +442,8 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
             used_pol=settings_cache["use_pol"],
             waves=(
                 {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             orientation=settings_cache["orientation"],
         )
@@ -459,16 +452,17 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        field_density: _TY_FLD_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        orientation: Literal["-x", "+x", "-y", "+y"] = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
-        remove_vign: bool = None,
+        wave: Wavelength | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        field_density: _TY_FLD_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        orientation: Literal["-x", "+x", "-y", "+y"] | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        remove_vign: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the RMS vs Field analysis settings.
 
@@ -567,16 +561,17 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        field_density: _TY_FLD_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        orientation: Literal["-x", "+x", "-y", "+y"] = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
-        remove_vign: bool = None,
+        wave: Wavelength | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        field_density: _TY_FLD_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        orientation: Literal["-x", "+x", "-y", "+y"] | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        remove_vign: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -664,15 +659,13 @@ class RmsFieldAnalysis(BaseRmsAnalysis):
                 use_pol=use_pol,
                 remove_vign=remove_vign,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### RMS vs Wavelength #####
 
-_TY_WAVE_DENS = Literal[
-    5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100
-]
+_TY_WAVE_DENS = Literal[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
 
 
 def _validate_wave_density(value, *_):
@@ -691,9 +684,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
     _setting_metadata = {
         **BaseRmsAnalysis._setting_metadata,
         "field": _FIELD_SETTING_INFO,
-        "wave_density": _SettingInfo(
-            "WaveDensity", validator=_validate_wave_density, converter=_convert_wave_density
-        ),
+        "wave_density": _SettingInfo("WaveDensity", validator=_validate_wave_density, converter=_convert_wave_density),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -721,17 +712,18 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        wave_density: _TY_WAVE_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
+        field: Field | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        wave_density: _TY_WAVE_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        **_,
     ) -> RmsWavelengthOutput:
         """Execute the RMS vs Field analysis with the specified settings.
 
@@ -797,6 +789,8 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
         out : :class:`.RmsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -811,9 +805,10 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        field: Field | Literal["all"] = settings_cache["field"]
+        settings_cache = self.get_last_settings()
+        stg_field: Field | Literal["all"] = settings_cache["field"]
 
+        opsys: SeqSystem = self.opsys  # type: ignore[assignment]
         meta = RmsWaveExecMetadata(
             **base_meta.asdict(),
             data_type=settings_cache["data_type"],
@@ -821,9 +816,9 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
             includes_diff_lim=settings_cache["show_diff_lim"],
             used_pol=settings_cache["use_pol"],
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
         )
         return RmsWavelengthOutput(TheResults, meta, name=name)
@@ -831,14 +826,15 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        wave_density: _TY_WAVE_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
+        field: Field | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        wave_density: _TY_WAVE_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the RMS vs Wavelength analysis settings.
 
@@ -925,14 +921,15 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        wave_density: _TY_WAVE_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
+        field: Field | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        wave_density: _TY_WAVE_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1008,15 +1005,13 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis):
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
 
 
 ##### RMS vs Focus #####
 
-_TY_FOCUS_DENS = Literal[
-    5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100
-]
+_TY_FOCUS_DENS = Literal[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
 
 
 def _validate_focus_density(value, *_):
@@ -1052,12 +1047,8 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         "focus_density": _SettingInfo(
             "FocusDensity", validator=_validate_focus_density, converter=_convert_focus_density
         ),
-        "min_defocus": _SettingInfo(
-            "MinimumFocus", validator=_validate_min_focus, converter=_convert_lensquantity
-        ),
-        "max_defocus": _SettingInfo(
-            "MaximumFocus", validator=_validate_max_focus, converter=_convert_lensquantity
-        ),
+        "min_defocus": _SettingInfo("MinimumFocus", validator=_validate_min_focus, converter=_convert_lensquantity),
+        "max_defocus": _SettingInfo("MaximumFocus", validator=_validate_max_focus, converter=_convert_lensquantity),
     }
 
     def __init__(self, opsys=None, **kwargs):
@@ -1103,19 +1094,20 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        focus_density: _TY_FOCUS_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        min_defocus: ConvertableToRealScalarQuantityTy = None,
-        max_defocus: ConvertableToRealScalarQuantityTy = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
+        wave: Wavelength | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        focus_density: _TY_FOCUS_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        min_defocus: ConvertableToRealScalarQuantityTy | None = None,
+        max_defocus: ConvertableToRealScalarQuantityTy | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        **_,
     ) -> RmsFocusOutput:
         """Execute the RMS vs Focus analysis with the specified settings.
 
@@ -1190,6 +1182,8 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
         out : :class:`.RmsFocusOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -1206,38 +1200,40 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # type: ignore[assignment]
         meta = RmsFocusExecMetadata(
             **base_meta.asdict(),
             data_type=settings_cache["data_type"],
             refer_to=settings_cache["refer_to"],
             includes_diff_lim=settings_cache["show_diff_lim"],
             used_pol=settings_cache["use_pol"],
-            fields={fld.name: fld.getdata() for fld in self.opsys.system_data.fields},
+            fields={fld.name: fld.getdata() for fld in opsys.system_data.fields},
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
-            defocus_units=self.opsys.lens_units,
+            defocus_units=opsys.lens_units,
         )
         return RmsFocusOutput(TheResults, meta, name=name)
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        focus_density: _TY_FOCUS_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        min_defocus: ConvertableToRealScalarQuantityTy = None,
-        max_defocus: ConvertableToRealScalarQuantityTy = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
+        wave: Wavelength | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        focus_density: _TY_FOCUS_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        min_defocus: ConvertableToRealScalarQuantityTy | None = None,
+        max_defocus: ConvertableToRealScalarQuantityTy | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the RMS vs Focus analysis settings.
 
@@ -1335,16 +1331,17 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str = None,
-        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = None,
-        focus_density: _TY_FOCUS_DENS = None,
-        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = None,
-        refer_to: Literal["chief", "centroid"] = None,
-        method: Literal["gauss_quad", "rect_array"] = None,
-        min_defocus: ConvertableToRealScalarQuantityTy = None,
-        max_defocus: ConvertableToRealScalarQuantityTy = None,
-        show_diff_lim: bool = None,
-        use_pol: bool = None,
+        wave: Wavelength | int | str | None = None,
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
+        focus_density: _TY_FOCUS_DENS | None = None,
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
+        refer_to: Literal["chief", "centroid"] | None = None,
+        method: Literal["gauss_quad", "rect_array"] | None = None,
+        min_defocus: ConvertableToRealScalarQuantityTy | None = None,
+        max_defocus: ConvertableToRealScalarQuantityTy | None = None,
+        show_diff_lim: bool | None = None,
+        use_pol: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -1431,5 +1428,5 @@ class RmsFocusAnalysis(BaseRmsAnalysis):
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

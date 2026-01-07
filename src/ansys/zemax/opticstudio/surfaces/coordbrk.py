@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 import math
-from typing import Literal
+from typing import Literal, cast
 
 from .. import Quantity
 from ..enums import SurfaceType
@@ -76,7 +76,7 @@ class CoordinateBreakData(SurfaceData):
         object.__setattr__(self, "order", order)
 
 
-class CoordinateBreak(Surface):
+class CoordinateBreak(Surface[CoordinateBreakData]):
     """A sequential coordinate break surface type."""
 
     data_class_type = CoordinateBreakData
@@ -177,4 +177,4 @@ class CoordinateBreak(Surface):
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
-        return lens_quantity(0.0 * (x + y), opsys=opsys)
+        return cast(RealQuantityMaybeArrayTy, lens_quantity(0.0 * (x + y), opsys=opsys))

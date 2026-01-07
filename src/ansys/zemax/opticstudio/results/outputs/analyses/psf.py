@@ -1,23 +1,30 @@
 """PSF output classes."""
 
-from typing import ClassVar, Literal
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, cast, overload
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
+from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
 
-@derived_frozen_dataclass
+
+@dataclass(frozen=True, eq=False)
 class BasePsfExecMetadata(BaseExecMetadata):
     """Base metadata for PSF analysis executions."""
 
@@ -39,17 +46,20 @@ class BasePsfExecMetadata(BaseExecMetadata):
         "psf_type": lambda v: v.capitalize(),
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("normalized",)
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("normalized",)
 
 
-class BasePsfOutput(AnalysisOutput):
+T_PsfExecMetaData = TypeVar("T_PsfExecMetaData", bound=BasePsfExecMetadata, default=BasePsfExecMetadata)
+
+
+class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
     """Base class for PSF output analysis executions."""
 
     def __init__(
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: BasePsfExecMetadata,
+        metadata: T_PsfExecMetaData,
         *args,
         **kwargs,
     ):
@@ -59,20 +69,15 @@ class BasePsfOutput(AnalysisOutput):
         assert len(self.TheResults.DataGrids) == 1
         Grid = self.TheResults.DataGrids[0]
 
-        self._dx = Quantity(float(Grid.Dx), self.units_x)
-        self._dy = Quantity(float(Grid.Dy), self.units_y)
-        self._nx = int(Grid.Nx)
-        self._ny = int(Grid.Ny)
-        self._xmin = Quantity(float(Grid.MinX), self.units_x)
-        self._xmax = self._xmin + (self.nx - 1) * self.dx
-        self._ymin = Quantity(float(Grid.MinY), self.units_y)
-        self._ymax = self._ymin + (self.ny - 1) * self.dy
+        self._dx: RealQuantityTy = Quantity(float(Grid.Dx), self.units_x)
+        self._dy: RealQuantityTy = Quantity(float(Grid.Dy), self.units_y)
+        self._nx: int = int(Grid.Nx)
+        self._ny: int = int(Grid.Ny)
+        self._xmin: RealQuantityTy = Quantity(float(Grid.MinX), self.units_x)
+        self._xmax: RealQuantityTy = cast(RealQuantityTy, self._xmin + (self.nx - 1) * self.dx)
+        self._ymin: RealQuantityTy = Quantity(float(Grid.MinY), self.units_y)
+        self._ymax: RealQuantityTy = cast(RealQuantityTy, self._ymin + (self.ny - 1) * self.dy)
         self._z: DoubleArrayQuantityTy = Quantity(np.array(Grid.Values), self.units_z)
-
-    @property
-    def metadata(self) -> BasePsfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def is_polychromatic(self) -> bool:
@@ -95,9 +100,7 @@ class BasePsfOutput(AnalysisOutput):
 
         Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
         """
-        return Quantity(
-            np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.units_x
-        )
+        return Quantity(np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.units_x)
 
     @property
     def grid(self) -> DoubleArrayQuantityTy:
@@ -108,9 +111,7 @@ class BasePsfOutput(AnalysisOutput):
     def mesh(self) -> DoubleArrayQuantityTy:
         """A mesh-grid of the underlying grid data coordinates."""
         return Quantity(
-            np.mgrid[
-                self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j
-            ],
+            np.mgrid[self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j],
             self.units_x,
         )
 
@@ -188,17 +189,17 @@ class BasePsfOutput(AnalysisOutput):
         return self._ymax
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x coordinate data."""
         return Unit("um")
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y coordinate data."""
         return Unit("um")
 
     @property
-    def units_z(self) -> Unit:
+    def units_z(self) -> PlainUnit:
         """Units of the computed PSF data."""
         match self.metadata.psf_type:
             case "phase":
@@ -224,16 +225,43 @@ class BasePsfOutput(AnalysisOutput):
 
         return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
 
+    @overload
+    def plot(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["surface"] = "surface",
+        log: bool = False,
+        cmap: str | None = None,
+        **_,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str = None,
+        cmap: str | None = None,
+        **_,
     ):
         """Plot the PSF output results on a single figure.
 
@@ -259,7 +287,10 @@ class BasePsfOutput(AnalysisOutput):
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
 
@@ -277,7 +308,7 @@ class BasePsfOutput(AnalysisOutput):
 ##### FFT-PSF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class FftPsfExecMetadata(BasePsfExecMetadata):
     """FFT-PSF analysis execution metadata."""
 
@@ -296,7 +327,7 @@ class FftPsfExecMetadata(BasePsfExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
 
-class FftPsfOutput(BasePsfOutput):
+class FftPsfOutput(BasePsfOutput[FftPsfExecMetadata]):
     """Analysis results class for FFT-PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftPsfExecMetadata, *args, **kwargs):
@@ -310,19 +341,11 @@ class FftPsfOutput(BasePsfOutput):
         )
 
     @property
-    def metadata(self) -> FftPsfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """A brief description of what this FFT PSF output represents."""
         surf = self.metadata.surf_info.label
         pre = "Normalized " if self.metadata.normalized else "Unnormalized "
-        return (
-            pre
-            + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
-        )
+        return pre + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
 
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the PSF grid space.
@@ -391,14 +414,14 @@ class FftPsfOutput(BasePsfOutput):
 ##### Huygens PSF #####
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class HuygensPsfExecMetadata(BasePsfExecMetadata):
     """Huygens PSF analysis execution metadata."""
 
     _title_base_levels: ClassVar[int] = 1
 
 
-class HuygensPsfOutput(BasePsfOutput):
+class HuygensPsfOutput(BasePsfOutput[HuygensPsfExecMetadata]):
     """Analysis results class for Huygens PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensPsfExecMetadata, *args, **kwargs):
@@ -410,11 +433,6 @@ class HuygensPsfOutput(BasePsfOutput):
             *args,
             **kwargs,
         )
-
-    @property
-    def metadata(self) -> HuygensPsfExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:

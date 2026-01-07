@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Non-sequential 2D geometry objects."""
 
 from dataclasses import dataclass
@@ -58,7 +60,7 @@ class AnnulusObjectData(NscObjectData):
         object.__setattr__(self, "max_half_width_y", lens_quantity(max_half_width_y))
 
 
-class AnnulusObject(NscObject):
+class AnnulusObject(NscObject[AnnulusObjectData]):
     """Non-sequential annulus geometry object."""
 
     data_class_type = AnnulusObjectData
@@ -67,18 +69,10 @@ class AnnulusObject(NscObject):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "min_half_width_x": _ParameterInfo(
-            MinHalfWidthParameter, "TheData.MinXHalfWidthCell", axis="x"
-        ),
-        "min_half_width_y": _ParameterInfo(
-            MinHalfWidthParameter, "TheData.MinYHalfWidthCell", axis="y"
-        ),
-        "max_half_width_x": _ParameterInfo(
-            MaxHalfWidthParameter, "TheData.MaxXHalfWidthCell", axis="x"
-        ),
-        "max_half_width_y": _ParameterInfo(
-            MaxHalfWidthParameter, "TheData.MaxYHalfWidthCell", axis="y"
-        ),
+        "min_half_width_x": _ParameterInfo(MinHalfWidthParameter, "TheData.MinXHalfWidthCell", axis="x"),
+        "min_half_width_y": _ParameterInfo(MinHalfWidthParameter, "TheData.MinYHalfWidthCell", axis="y"),
+        "max_half_width_x": _ParameterInfo(MaxHalfWidthParameter, "TheData.MaxXHalfWidthCell", axis="x"),
+        "max_half_width_y": _ParameterInfo(MaxHalfWidthParameter, "TheData.MaxYHalfWidthCell", axis="y"),
     }
 
     @property
@@ -153,7 +147,7 @@ class EllipseObjectData(NscObjectData):
         object.__setattr__(self, "half_width_y", lens_quantity(half_width_y))
 
 
-class EllipseObject(NscObject):
+class EllipseObject(NscObject[EllipseObjectData]):
     """Non-sequential ellipse geometry object."""
 
     data_class_type = EllipseObjectData
@@ -225,7 +219,7 @@ class RectangleObjectData(NscObjectData):
         object.__setattr__(self, "half_width_y", lens_quantity(half_width_y))
 
 
-class RectangleObject(NscObject):
+class RectangleObject(NscObject[RectangleObjectData]):
     """Non-sequential rectangle geometry object."""
 
     data_class_type = RectangleObjectData
@@ -309,7 +303,7 @@ class TriangleObjectData(NscObjectData):
         object.__setattr__(self, "y3", lens_quantity(y3))
 
 
-class TriangleObject(NscObject):
+class TriangleObject(NscObject[TriangleObjectData]):
     """Non-sequential triangle geometry object."""
 
     data_class_type = TriangleObjectData
@@ -420,7 +414,7 @@ class TriangleObject(NscObject):
         if vertex_a not in (1, 2, 3) or vertex_b not in (1, 2, 3):
             raise ValueError("Vertices must be 1, 2, or 3.")
 
-        coords = {
+        coords: dict[int, tuple[float, float]] = {
             1: (self.x1.value.m, self.y1.value.m),
             2: (self.x2.value.m, self.y2.value.m),
             3: (self.x3.value.m, self.y3.value.m),

@@ -89,7 +89,7 @@ class SourceEllipseObjectData(SourceObjectData):
         object.__setattr__(self, "min_y_half_width", lens_quantity(min_y_half_width))
 
 
-class SourceEllipseObject(SourceObject):
+class SourceEllipseObject(SourceObject[SourceEllipseObjectData]):
     """A source ellipse non-sequential object type."""
 
     data_class_type = SourceEllipseObjectData
@@ -100,12 +100,8 @@ class SourceEllipseObject(SourceObject):
         **SourceObject._param_metadata,
         "x_half_width": _ParameterInfo(HalfWidthParameter, "TheData.XHalfWidthCell", axis="x"),
         "y_half_width": _ParameterInfo(HalfWidthParameter, "TheData.YHalfWidthCell", axis="y"),
-        "min_x_half_width": _ParameterInfo(
-            MinHalfWidthParameter, "TheData.MinXHalfWidthCell", axis="x"
-        ),
-        "min_y_half_width": _ParameterInfo(
-            MinHalfWidthParameter, "TheData.MinYHalfWidthCell", axis="y"
-        ),
+        "min_x_half_width": _ParameterInfo(MinHalfWidthParameter, "TheData.MinXHalfWidthCell", axis="x"),
+        "min_y_half_width": _ParameterInfo(MinHalfWidthParameter, "TheData.MinYHalfWidthCell", axis="y"),
         "source_distance": _ParameterInfo(SourceDistanceParameter, "TheData.SourceDistanceCell"),
         "cosine_exp": _ParameterInfo(CosineExponentParameter, "TheData.CosineExponentCell"),
         "gauss_x": _ParameterInfo(GaussDistributionParameter, "TheData.GaussGXCell", axis="x"),

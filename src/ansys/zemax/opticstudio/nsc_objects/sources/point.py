@@ -50,7 +50,7 @@ class SourcePointObjectData(SourceObjectData):
         object.__setattr__(self, "cone_angle", to_quantity(cone_angle, "deg"))
 
 
-class SourcePointObject(SourceObject):
+class SourcePointObject(SourceObject[SourcePointObjectData]):
     """A point source non-sequential object type."""
 
     data_class_type = SourcePointObjectData

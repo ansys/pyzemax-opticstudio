@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """NSC ray trace tool related classes."""
 
 from contextlib import contextmanager
@@ -98,8 +100,8 @@ def _validate_ray_filter(value, _, sview: SettingsView):
 
 def _convert_rayfile(filename, _, sview: SettingsView):
     if Path(filename).suffix.casefold() == ".zrd":
-        return ZRDFileOption(filename, sview.zrd_format)
-    return SourceFileOption(filename, SourceFileOption.extract_object_num(filename))
+        return ZRDFileOption(filename, sview.zrd_format)  # pyright: ignore[reportArgumentType]
+    return SourceFileOption(filename, SourceFileOption.extract_object_num(filename) or 0)
 
 
 def _convert_zrd_format(value, *_):
@@ -123,9 +125,7 @@ class NscRayTraceTool(Tool):
             linked_flag="SaveRays",
         ),
         "save_paths": _SettingInfo("SavePaths"),
-        "pathfile": _SettingInfo(
-            "SavePathsFile", validator=_validate_pathfile, linked_flag="SavePaths"
-        ),
+        "pathfile": _SettingInfo("SavePathsFile", validator=_validate_pathfile, linked_flag="SavePaths"),
         "zrd_format": _SettingInfo("ZRDFormat", converter=_convert_zrd_format),
         "ray_filter": _SettingInfo("Filter", validator=_validate_ray_filter),
     }
@@ -235,7 +235,7 @@ class NscRayTraceTool(Tool):
         extra : str
             Additional text to append to rayfile name.
         """
-        name, ext = os.path.splitext(self.rayfile.filename)
+        name, ext = os.path.splitext(str(self.rayfile.filename))
         self.rayfile = f"{name}{extra}.{ext}"
 
     # TODO (sjr) Add *args to this to allow specific detectors to be cleared
@@ -250,18 +250,19 @@ class NscRayTraceTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
-        num_cores: int | Literal["auto"] = None,
-        use_pol: bool = None,
-        ignore_err: bool = None,
-        split_rays: bool = None,
-        scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
-        pathfile: str | bool = None,
-        ray_filter: str = None,
+        num_cores: int | Literal["auto"] | None = None,
+        use_pol: bool | None = None,
+        ignore_err: bool | None = None,
+        split_rays: bool | None = None,
+        scatter_rays: bool | None = None,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] | None = None,
+        pathfile: str | bool | None = None,
+        ray_filter: str | None = None,
+        **_,
     ):
         """Execute the NSC Ray Trace with the specified settings.
 
@@ -334,7 +335,7 @@ class NscRayTraceTool(Tool):
         out : :class:`NscRayTraceOutput` | :class:`NscRayTraceZRDOutput` | :class:`NscRayTraceSourceOutput`
             Output object containing information about the ray trace.
         """
-        from .. import _SESSION
+        from ..launcher import get_zos
 
         if clear_detectors:
             self.clear_detectors()
@@ -349,20 +350,15 @@ class NscRayTraceTool(Tool):
                     "%d total rays will be traced from the following sources:\n\t- %s",
                     total_rays,
                     "\n\t- ".join(
-                        f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays"
-                        for src in sources
+                        f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays" for src in sources
                     ),
                 )
             else:
                 show_progress = False
-                logger.error(
-                    "All source(s) have zero analysis rays. The ray trace operation will do nothing."
-                )
+                logger.error("All source(s) have zero analysis rays. The ray trace operation will do nothing.")
         else:
             show_progress = False
-            logger.error(
-                "No sources defined in the system. The ray trace operation will do nothing."
-            )
+            logger.error("No sources defined in the system. The ray trace operation will do nothing.")
 
         base_meta = self._base_run(
             show_progress=show_progress,
@@ -380,7 +376,7 @@ class NscRayTraceTool(Tool):
 
         source_units = self.opsys.system_data.units.source_units
 
-        settings_cache = self.last_settings
+        settings_cache = self.get_last_settings()
         saving_rays: bool = settings_cache.get("save_rays", False)
         if not saving_rays:
             meta = NscRayTraceExecMetadata(
@@ -391,15 +387,13 @@ class NscRayTraceTool(Tool):
             )
             return NscRayTraceOutput(meta, name=name)
 
-        rayfile: ZRDFileOption | SourceFileOption = settings_cache.get("rayfile")
-        if isinstance(rayfile, ZRDFileOption):
-            zrd_file = self.opsys.filepath.parent / rayfile.filename
+        stg_rayfile: ZRDFileOption | SourceFileOption = settings_cache["rayfile"]
+        if isinstance(stg_rayfile, ZRDFileOption):
+            zrd_file = self.opsys.filepath.parent / str(stg_rayfile.filename)
             if zrd_file.is_file():
                 logger.info("ZRD file successfully written to: '%s'", zrd_file)
             else:
-                logger.error(
-                    "Ray trace completed, but a ZRD file was not written to: '%s'", zrd_file
-                )
+                logger.error("Ray trace completed, but a ZRD file was not written to: '%s'", zrd_file)
 
             meta = NscRayTraceGenZRDExecMetadata(
                 **base_meta.asdict(),
@@ -407,25 +401,22 @@ class NscRayTraceTool(Tool):
                 lost_energy=Quantity(self.TheTool.DeadRayErrors, source_units),
                 lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
                 zrd_file=zrd_file,
-                zrd_format=rayfile.format_type,
+                zrd_file_size=Quantity(zrd_file.stat().st_size if zrd_file.is_file() else 0, "byte"),
+                zrd_format=stg_rayfile.format_type,
             )
             return NscRayTraceZRDOutput(meta, self.opsys, name=name)
 
         if proj_dir := self.opsys.project_directory:
             source_files_path = proj_dir / "Objects/Sources/Source Files"
         else:
-            source_files_path = (
-                Path(_SESSION.zos.TheApplication.ObjectsDir) / "Sources/Source Files"
-            )
-        filename = rayfile.filename
+            source_files_path = Path(get_zos().TheApplication.ObjectsDir) / "Sources/Source Files"
+        filename = stg_rayfile.filename
         filename = filename.removeprefix(f"{SourceFileOption.extract_object_num(filename)}-")
         source_file = source_files_path / filename
         if source_file.is_file():
             logger.info("Source file successfully written to: '%s'", source_file)
         else:
-            logger.error(
-                "Ray trace completed, but a source file was not written to: '%s'", source_file
-            )
+            logger.error("Ray trace completed, but a source file was not written to: '%s'", source_file)
 
         meta = NscRayTraceGenSourceExecMetadata(
             **base_meta.asdict(),
@@ -439,14 +430,15 @@ class NscRayTraceTool(Tool):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        num_cores: int | Literal["auto"] = None,
-        use_pol: bool = None,
-        ignore_err: bool = None,
-        split_rays: bool = None,
-        scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
-        pathfile: str | bool = None,
-        ray_filter: str = None,
+        num_cores: int | Literal["auto"] | None = None,
+        use_pol: bool | None = None,
+        ignore_err: bool | None = None,
+        split_rays: bool | None = None,
+        scatter_rays: bool | None = None,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] | None = None,
+        pathfile: str | bool | None = None,
+        ray_filter: str | None = None,
+        **_,
     ) -> SettingsView:
         """Specify / retrieve values for the NSC Ray Trace settings.
 
@@ -537,14 +529,15 @@ class NscRayTraceTool(Tool):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        num_cores: int | Literal["auto"] = None,
-        use_pol: bool = None,
-        ignore_err: bool = None,
-        split_rays: bool = None,
-        scatter_rays: bool = None,
-        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = None,
-        pathfile: str | bool = None,
-        ray_filter: str = None,
+        num_cores: int | Literal["auto"] | None = None,
+        use_pol: bool | None = None,
+        ignore_err: bool | None = None,
+        split_rays: bool | None = None,
+        scatter_rays: bool | None = None,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] | None = None,
+        pathfile: str | bool | None = None,
+        ray_filter: str | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -614,5 +607,5 @@ class NscRayTraceTool(Tool):
                 pathfile=pathfile,
                 ray_filter=ray_filter,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

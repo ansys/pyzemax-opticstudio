@@ -108,7 +108,7 @@ class DetectorRectangleObjectData(DetectorObjectData):
         object.__setattr__(self, "front_only", front_only)
 
 
-class DetectorRectangleObject(DetectorObject):
+class DetectorRectangleObject(DetectorObject[DetectorRectangleObjectData]):
     """Non-sequential detector rectangle object."""
 
     data_class_type = DetectorRectangleObjectData

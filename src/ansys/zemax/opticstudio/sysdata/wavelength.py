@@ -7,10 +7,11 @@ from typing import Iterator, Literal
 import weakref
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
-from ..env import _TRACE_LOG_LEVEL
+from ..env import _TRACE_LOG_LEVEL, logtrace
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
@@ -70,7 +71,7 @@ class WavelengthData(EditorRowData):
         return self.format_value("wavelength", spec=".3f")
 
 
-class Wavelength(EditorRowBase):
+class Wavelength(EditorRowBase[WavelengthData]):
     """A wrapped system explorer wavelength instance."""
 
     data_class_type = WavelengthData
@@ -100,11 +101,13 @@ class Wavelength(EditorRowBase):
     @property
     def wavelength(self) -> RealQuantityTy:
         """Value of the wavelength."""
-        return to_quantity(float(self.TheWavelength.Wavelength), self.owner.units)
+        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        return to_quantity(float(self.TheWavelength.Wavelength), units)
 
     @wavelength.setter
     def wavelength(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheWavelength.Wavelength = float(to_quantity(value, self.owner.units).m)
+        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        self.TheWavelength.Wavelength = float(to_quantity(value, units).m)
 
     @property
     def weight(self) -> float:
@@ -200,15 +203,13 @@ class SystemWavelengths(PrintableBase):
 
     def __str__(self) -> str:
         """Make a string representation of all the wavelength data."""
-        return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(
-            str(wav) for wav in self
-        )
+        return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(str(wav) for wav in self)
 
     def _ipython_key_completions_(self):
         return tuple(w.name for w in self) + ("primary",)
 
     @classproperty
-    def reserved_aliases(cls) -> tuple[str]:
+    def reserved_aliases(cls) -> tuple[str, ...]:
         """Reserved names for wavelengths, these cannot be used as custom aliases."""
         return cls.__reserved_wave_names
 
@@ -239,7 +240,7 @@ class SystemWavelengths(PrintableBase):
         return next((wave for wave in self if wave.is_primary))
 
     @property
-    def units(self) -> Unit:
+    def units(self) -> PlainUnit:
         """The units of the wavelengths."""
         return Unit("um")
 
@@ -262,7 +263,7 @@ class SystemWavelengths(PrintableBase):
         for wave in self._waves:
             wave._invalidate()
         self._waves.clear()
-        logger.trace("Cleared internal wavelengths list.")
+        logtrace(logger, "Cleared internal wavelengths list.")
 
     def _refresh_container(self):
         self._clear_container()
@@ -275,14 +276,12 @@ class SystemWavelengths(PrintableBase):
 
             self._append_wave(Wavelength(Wave, self))
 
-    def _append_wave(self, wave: Wavelength, key: str = None):
+    def _append_wave(self, wave: Wavelength, key: str | None = None):
         from .. import _SESSION
 
         self._waves.append(wave)
         if not _SESSION.attempting_connection and logger.isEnabledFor(_TRACE_LOG_LEVEL):
-            logger.trace(
-                "Appended wave (%s) to internal list (size: %d)", wave.description, len(self)
-            )
+            logtrace(logger, "Appended wave (%s) to internal list (size: %d)", wave.description, len(self))
         if key:
             wave.name = key
 
@@ -295,7 +294,8 @@ class SystemWavelengths(PrintableBase):
         self._waves[index]._invalidate()
         del self._waves[index]
         if logger.isEnabledFor(_TRACE_LOG_LEVEL):
-            logger.trace(
+            logtrace(
+                logger,
                 "Deleted wavelength (%s) at index %d, from internal list (size: %d)",
                 data.description,
                 index,
@@ -305,7 +305,7 @@ class SystemWavelengths(PrintableBase):
         return data
 
     def append(
-        self, wavelength: ConvertableToRealScalarQuantityTy, weight: float = 1.0, key: str = None
+        self, wavelength: ConvertableToRealScalarQuantityTy, weight: float = 1.0, key: str | None = None
     ) -> Wavelength:
         """Append a new wavelength to the system data.
 
@@ -329,7 +329,7 @@ class SystemWavelengths(PrintableBase):
         wave : :class:`.Wavelength`
             The wavelength which was added.
         """
-        wavelength = to_quantity(wavelength, self.units).m
+        wavelength = float(to_quantity(wavelength, self.units).m)
 
         opsys = get_owning_opsys(self)
         Wave = self.TheWavelengths.AddWavelength(wavelength, weight)
@@ -339,20 +339,18 @@ class SystemWavelengths(PrintableBase):
                 f"maximum supported number ({self.num}) reached."
             )
 
-        logger.trace("Added Wavelength object to system '%s'", opsys.name)
+        logtrace(logger, "Added Wavelength object to system '%s'", opsys.name)
         wave = self._append_wave(Wavelength(Wave, self), key=key)
-        logger.info(
-            "Added a new wavelength to system '%s'; wave info: %s", opsys.name, wave.description
-        )
+        logger.info("Added a new wavelength to system '%s'; wave info: %s", opsys.name, wave.description)
 
         return wave
 
-    def asarray(self, units: str | Unit = None, exclude_inactive: bool = False):
+    def asarray(self, units: str | PlainUnit | None = None, exclude_inactive: bool = False):
         """Make a structured array of all wavelength values with their weights.
 
         Parameters
         ----------
-        units : str
+        units : str | PlainUnit | None
             Units to convert wavelength values to.
 
             Default: None, such that no conversion is performed.
@@ -372,7 +370,7 @@ class SystemWavelengths(PrintableBase):
 
         n_active = sum(wave.is_active for wave in self) if exclude_inactive else self.num
         data = np.zeros(n_active, dtype=np.dtype([("wavelength", float), ("weight", float)]))
-        for name in data.dtype.names:
+        for name in data.dtype.names:  # pyright: ignore[reportOptionalIterable]
             arr = data[name]
             for i, wave in enumerate(self):
                 v = getattr(wave, name)
@@ -404,9 +402,7 @@ class SystemWavelengths(PrintableBase):
             The wavelength object, or ``None`` if `predicate` was false for all wavelengths.
         """
         if not callable(predicate):
-            raise TypeError(
-                "The predicate must be a unary function taking Wavelength and returning bool"
-            )
+            raise TypeError("The predicate must be a unary function taking Wavelength and returning bool")
 
         return next(filter(predicate, self), None)
 
@@ -436,8 +432,8 @@ class SystemWavelengths(PrintableBase):
         flag : bool
             True if successful, false otherwise.
         """
-        min_wave = to_quantity(min_wave, self.units).m
-        max_wave = to_quantity(max_wave, self.units).m
+        min_wave = float(to_quantity(min_wave, self.units).m)
+        max_wave = float(to_quantity(max_wave, self.units).m)
 
         if max_wave <= min_wave:
             raise ValueError(f"max_wave argument must be greater than min_wave argument")
@@ -515,9 +511,7 @@ class SystemWavelengths(PrintableBase):
 
         opsys = get_owning_opsys(self)
         if not self.TheWavelengths.RemoveWavelength(wavelength):
-            raise RuntimeError(
-                f"Failed to remove wavelength number {wavelength} from system '{opsys.name}'"
-            )
+            raise RuntimeError(f"Failed to remove wavelength number {wavelength} from system '{opsys.name}'")
 
         logger.info(
             "Removed wavelength number %d (%s) from system '%s'",

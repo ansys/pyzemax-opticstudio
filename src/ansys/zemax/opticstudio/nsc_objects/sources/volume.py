@@ -56,7 +56,7 @@ class SourceVolumeEllipseObjectData(SourceObjectData):
         object.__setattr__(self, "z_half_width", lens_quantity(z_half_width))
 
 
-class SourceVolumeEllipseObject(SourceObject):
+class SourceVolumeEllipseObject(SourceObject[SourceVolumeEllipseObjectData]):
     """A volumetric source ellipse non-sequential object type."""
 
     data_class_type = SourceVolumeEllipseObjectData

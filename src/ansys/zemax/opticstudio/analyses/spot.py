@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Spot diagram analysis classes."""
 
 from contextlib import contextmanager
@@ -78,9 +80,7 @@ class StandardSpotAnalysis(Analysis):
         "wave": _WAVE_SETTING_INFO,
         "ray_density": _SettingInfo("RayDensity", validator=_validate_ray_density),
         "pattern": _SettingInfo("Pattern", validator=_validate_pattern, converter=_convert_pattern),
-        "refer_to": _SettingInfo(
-            "ReferTo", validator=_validate_refer_to, converter=_convert_refer_to
-        ),
+        "refer_to": _SettingInfo("ReferTo", validator=_validate_refer_to, converter=_convert_refer_to),
         "use_direction_cosines": _SettingInfo("DirectionCosines"),
         "use_pol": _SettingInfo("UsePolarization"),
         "scatter_rays": _SettingInfo("ScatterRays"),
@@ -176,18 +176,19 @@ class StandardSpotAnalysis(Analysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        ray_density: int = None,
-        pattern: _TY_PATTERN = None,
-        refer_to: _TY_REFER_TO = None,
-        use_direction_cosines: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        ray_density: int | None = None,
+        pattern: _TY_PATTERN | None = None,
+        refer_to: _TY_REFER_TO | None = None,
+        use_direction_cosines: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        **_,
     ) -> StandardSpotOutput:
         """Execute the Standard Spot analysis with the specified settings.
 
@@ -250,6 +251,8 @@ class StandardSpotAnalysis(Analysis):
         out : :class:`.StandardSpotOutput`
             An object containing the results from the analysis execution.
         """
+        from ..opsys.seq import SeqSystem
+
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -265,43 +268,45 @@ class StandardSpotAnalysis(Analysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
-        field: Field | Literal["all"] = settings_cache["field"]
-        wave: Wavelength | Literal["all"] = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
+        opsys: SeqSystem = self.opsys  # type: ignore[assignment]
         meta = StandardSpotExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
+            surf_info=stg_surf.get_basic_info(),
             fields=(
-                {fld.name: fld.getdata() for fld in self.opsys.system_data.fields}
-                if field == "all"
-                else {field.name: field.getdata()}
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
             ),
             waves=(
-                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
-                if wave == "all"
-                else {wave.name: wave.getdata()}
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
             ),
             refer_to=settings_cache["refer_to"],
             used_dir_cosines=settings_cache["use_direction_cosines"],
             used_pol=settings_cache["use_pol"],
-            spatial_units=self.opsys.lens_units,
+            spatial_units=opsys.lens_units,
         )
         return StandardSpotOutput(TheResults, meta, name=name)
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        ray_density: int = None,
-        pattern: _TY_PATTERN = None,
-        refer_to: _TY_REFER_TO = None,
-        use_direction_cosines: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        ray_density: int | None = None,
+        pattern: _TY_PATTERN | None = None,
+        refer_to: _TY_REFER_TO | None = None,
+        use_direction_cosines: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Standard Spot analysis settings.
 
@@ -385,15 +390,16 @@ class StandardSpotAnalysis(Analysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        ray_density: int = None,
-        pattern: _TY_PATTERN = None,
-        refer_to: _TY_REFER_TO = None,
-        use_direction_cosines: bool = None,
-        use_pol: bool = None,
-        scatter_rays: bool = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        ray_density: int | None = None,
+        pattern: _TY_PATTERN | None = None,
+        refer_to: _TY_REFER_TO | None = None,
+        use_direction_cosines: bool | None = None,
+        use_pol: bool | None = None,
+        scatter_rays: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -466,5 +472,5 @@ class StandardSpotAnalysis(Analysis):
                 use_pol=use_pol,
                 scatter_rays=scatter_rays,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

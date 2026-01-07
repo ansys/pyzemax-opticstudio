@@ -1,5 +1,6 @@
 """Logic relating to the creation of a connection to the ZOS-API."""
 
+from dataclasses import dataclass
 import datetime
 import importlib
 import logging
@@ -7,7 +8,8 @@ import os
 from pathlib import Path
 import platform
 import time
-from typing import Literal
+from types import ModuleType
+from typing import Any, Literal, cast
 import warnings
 
 import clr
@@ -15,7 +17,8 @@ from packaging.version import Version
 
 from . import Quantity, __version__
 from .enums.conn import ZOSConnectionType
-from .utilities.data import BaseFrozenData, derived_frozen_dataclass
+from .env import logtrace
+from .utilities.data import BaseFrozenData
 from .utilities.misc import is_path_like
 from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
@@ -28,7 +31,7 @@ from .zos import ZOS
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class SessionMetadata(BaseFrozenData):
     """Meta-data associated with the PyZemax session."""
 
@@ -67,11 +70,11 @@ class _ZOSSession:
 
     def __init__(self):
         self.__dll_path = None
-        self.__TheConnection = None  # ZOS-API connection object
+        self.__TheConnection: Any = None  # ZOS-API connection object
         self.__conn_type = ZOSConnectionType.NotConnected
         self.__attempting_connection = False
         self.__is_being_deleted = False
-        self.__ZOSAPI = None
+        self.__ZOSAPI: ModuleType | None = None
         self.__zos = None  # The ZOS object
         self.__defined_types = tuple()
 
@@ -105,7 +108,7 @@ class _ZOSSession:
         return self.__attempting_connection
 
     @property
-    def cache(self) -> dict[str]:
+    def cache(self) -> dict[str, Any]:
         """Cache of items to store after connection closed."""
         return self.__cache
 
@@ -133,7 +136,7 @@ class _ZOSSession:
         return self.__TheConnection
 
     @property
-    def zos(self) -> ZOS:
+    def zos(self) -> ZOS | None:
         """The :class:`.ZOS` object associated with the session.
 
         This will be `None` if :attr:`._ZOSSession.active` is False.
@@ -142,15 +145,15 @@ class _ZOSSession:
 
     @property
     @raise_if_disconnected
-    def ZOSAPI(self):
+    def ZOSAPI(self) -> ModuleType:
         """A handle to the underlying `ZOSAPI` namespace / module.
 
         Type: ``ZOSAPI``
         """
-        return self.__ZOSAPI
+        return self.__ZOSAPI  # pyright: ignore[reportReturnType]
 
     def __load_defined_types(self, interfaces_path: Path):
-        clr.AddReference("System.Reflection")
+        clr.AddReference("System.Reflection")  # pyright: ignore[reportAttributeAccessIssue]
         Reflection = importlib.import_module("System.Reflection")
 
         interfaces_ref = Reflection.Assembly.LoadFile(str(interfaces_path))
@@ -160,10 +163,10 @@ class _ZOSSession:
         self,
         version: str | Path | AZOSVersion,
         is_standalone: bool,
-        instance_id: int = None,
+        instance_id: int | None = None,
     ) -> ZOS:
         """Open a connection to the ZOS-API."""
-        version, dll_path = self.determine_dll_path(version)
+        rversion, dll_path = self.determine_dll_path(version)
 
         try:
             self.__attempting_connection = True
@@ -186,43 +189,40 @@ class _ZOSSession:
                 raise FileNotFoundError(f"Could not locate '{zosapi_interfaces_path}'!")
 
             logger.debug("Using ZOS-API DLL path: '%s'", zosapi_path)
-            clr.AddReference(str(zosapi_path))
-            clr.AddReference(str(zosapi_interfaces_path))
+            clr.AddReference(str(zosapi_path))  # pyright: ignore[reportAttributeAccessIssue]
+            clr.AddReference(str(zosapi_interfaces_path))  # pyright: ignore[reportAttributeAccessIssue]
             self.__ZOSAPI = importlib.import_module("ZOSAPI")
-            logger.trace("Successfully imported ZOSAPI module.")
+            logtrace(logger, "Successfully imported ZOSAPI module.")
 
             self.__TheConnection = self.ZOSAPI.ZOSAPI_Connection()
             if self.TheConnection is None:
                 raise RuntimeError("Unable to initialize .NET connection to ZOSAPI")
-            self.__conn_type = (
-                ZOSConnectionType.Standalone if is_standalone else ZOSConnectionType.Interactive
-            )
+            self.__conn_type = ZOSConnectionType.Standalone if is_standalone else ZOSConnectionType.Interactive
             dur = Quantity(time.time() - start, "s")
             logger.info(f"Successfully connected to ZOS-API in {dur:.3f~#P}")
 
             self.__load_defined_types(zosapi_interfaces_path)
 
             # Make the ZOS instance
-            self.__zos = ZOS(version, instance_id=instance_id)
+            self.__zos = ZOS(rversion, instance_id=instance_id)
         finally:
             self.__attempting_connection = False
 
-        return self.zos
+        return cast(ZOS, self.zos)
 
     def close(self):
         if not self.active:
             if not self.__is_being_deleted:
-                warnings.warn(
-                    "Skipping attempt to close an API connection which was already closed."
-                )
+                warnings.warn("Skipping attempt to close an API connection which was already closed.")
         else:
+            zos = cast(ZOS, self.zos)
             if not self.__is_being_deleted:
                 logger.info("Closing connection to ZOS-API.")
 
-                self.__cache["license"] = self.zos.license_type
-                self.__cache["zos_version"] = self.zos.version
-            if self.zos:
-                self.zos._shutdown()
+                self.__cache["license"] = zos.license_type
+                self.__cache["zos_version"] = zos.version
+            if zos:
+                zos._shutdown()
             self.__zos = None
             self.__defined_types = tuple()
             self.__TheConnection = None
@@ -231,11 +231,9 @@ class _ZOSSession:
         self.__conn_type = ZOSConnectionType.NotConnected
 
     @classmethod
-    def determine_dll_path(
-        cls, version: str | Path | AZOSVersion
-    ) -> tuple[AZOSVersion | datetime.date, Path]:
-        if is_path_like(version):
-            dll_path = Path(version).expanduser().resolve()
+    def determine_dll_path(cls, version: str | Path | AZOSVersion) -> tuple[AZOSVersion | datetime.date, Path]:
+        if is_path_like(version):  # pyright: ignore[reportArgumentType]
+            dll_path = Path(version).expanduser().resolve()  # pyright: ignore[reportArgumentType]
             if not dll_path.exists():
                 raise ValueError(f"The specified version path '{dll_path}' does not exist!")
             if not dll_path.is_dir():
@@ -243,14 +241,18 @@ class _ZOSSession:
 
             try:
                 # Attempt to parse the version from the final path component
-                version = AZOSVersion(dll_path.name)
+                rversion = AZOSVersion(dll_path.name)
             except:
                 # otherwise just determine the modified date of the ZOSAPI.dll file
                 # in the directory, this will then be used later on in ZOS.__init__
                 # to construct an AZOSVersion object using the app version info
                 zosapi_dll = dll_path / "ZOSAPI.dll"
                 if zosapi_dll.is_file():
-                    version = datetime.datetime.fromtimestamp(zosapi_dll.stat().st_mtime).date()
+                    rversion = datetime.datetime.fromtimestamp(zosapi_dll.stat().st_mtime).date()
+                else:
+                    raise ValueError(
+                        f"Could not determine version from path '{dll_path}'; " "ZOSAPI.dll not found in directory."
+                    )
         else:
             versions = cls.where_zos_versions()
             if not versions:
@@ -262,7 +264,7 @@ class _ZOSSession:
             logger.debug(
                 "Detected versions: %s; installed in '%s'",
                 ", ".join((str(v.info) for v in versions)),
-                Path(os.environ.get("ProgramFiles")),
+                Path(os.environ.get("ProgramFiles")),  # pyright: ignore[reportArgumentType]
             )
 
             match version:
@@ -271,17 +273,18 @@ class _ZOSSession:
                     if not match:
                         raise ValueError(
                             "No 'stable' versions are installed; only pre-releases! The following "
-                            "installed versions were detected: "
-                            + ", ".join((str(v.info) for v in versions))
+                            "installed versions were detected: " + ", ".join((str(v.info) for v in versions))
                         )
-                    version, dll_path = match
+                    rversion, dll_path = match
                 case "latest":
-                    version, dll_path = next(p for p in versions.items())
+                    rversion, dll_path = next(p for p in versions.items())
                 case _:
                     if not isinstance(version, AZOSVersion):
-                        version = AZOSVersion(version)
+                        rversion = AZOSVersion(str(version))
+                    else:
+                        rversion = version
 
-                    dll_path = versions.get(version)
+                    dll_path = versions.get(rversion)
                     if not dll_path:
                         raise ValueError(
                             f"Could not locate {version}. The following installed versions "
@@ -294,11 +297,11 @@ class _ZOSSession:
                 version,
             )
 
-        return version, Path(dll_path).resolve()
+        return rversion, Path(dll_path).resolve()
 
     @staticmethod
     def where_zos_versions(
-        only: Literal["stable", "pre-release"] = None,
+        only: Literal["stable", "pre-release"] | None = None,
     ) -> dict[AZOSVersion, Path]:
         program_files = os.environ.get("ProgramFiles")
         if not program_files:

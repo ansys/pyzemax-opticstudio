@@ -67,7 +67,7 @@ class GaussDistributionParameter(DimensionlessFloatParameter):
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying cell object."""
         super().__init__(*args, **kwargs)
-        self.__axis = axis
+        self.__axis: Literal["x", "y"] = axis
         self._name_suffix = f" {self.axis}"
 
     @property

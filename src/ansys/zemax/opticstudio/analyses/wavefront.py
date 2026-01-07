@@ -1,3 +1,5 @@
+# pyright: reportReturnType=false
+
 """Wavefront analysis classes."""
 
 from contextlib import contextmanager
@@ -96,12 +98,8 @@ class WavefrontMapAnalysis(Analysis):
         "surf": _SURF_SETTING_INFO,
         "field": _FieldSettingInfo("Field", allow_all=False),
         "wave": _WavelengthSettingInfo("Wavelength", allow_all=False),
-        "sampling": _SettingInfo(
-            "Sampling", validator=_validate_sampling, converter=_convert_sampling
-        ),
-        "polarization": _SettingInfo(
-            "Polarization", validator=_validate_polarization, converter=_convert_polarization
-        ),
+        "sampling": _SettingInfo("Sampling", validator=_validate_sampling, converter=_convert_sampling),
+        "polarization": _SettingInfo("Polarization", validator=_validate_polarization, converter=_convert_polarization),
         "ref_to_primary": _SettingInfo("ReferenceToPrimary"),
         "use_exit_pupil": _SettingInfo("UseExitPupil"),
         "remove_tilt": _SettingInfo("RemoveTilt"),
@@ -236,20 +234,21 @@ class WavefrontMapAnalysis(Analysis):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
         polarization: _TY_POLARIZATION | None = None,
-        ref_to_primary: bool = None,
-        use_exit_pupil: bool = None,
-        remove_tilt: bool = None,
-        subaper_x: float = None,
-        subaper_y: float = None,
-        subaper_r: float = None,
+        ref_to_primary: bool | None = None,
+        use_exit_pupil: bool | None = None,
+        remove_tilt: bool | None = None,
+        subaper_x: float | None = None,
+        subaper_y: float | None = None,
+        subaper_r: float | None = None,
+        **_,
     ) -> WavefrontMapOutput:
         """Execute the Wavefront Map analysis with the specified settings.
 
@@ -339,46 +338,45 @@ class WavefrontMapAnalysis(Analysis):
             ),
         )
 
-        settings_cache = self.last_settings
-        surf: Surface = settings_cache["surf"]
-        field: Field = settings_cache["field"]
-        wave: Wavelength = settings_cache["wave"]
+        settings_cache = self.get_last_settings()
+        stg_surf: Surface = settings_cache["surf"]
+        stg_field: Field = settings_cache["field"]
+        stg_wave: Wavelength = settings_cache["wave"]
 
-        ref_wave = self.opsys.primary_wavelength if settings_cache["ref_to_primary"] else wave
+        ref_wave = self.opsys.primary_wavelength if settings_cache["ref_to_primary"] else stg_wave
+
+        stg_sx: float = settings_cache["subaper_x"]
+        stg_sy: float = settings_cache["subaper_y"]
+        stg_sr: float = settings_cache["subaper_r"]
 
         meta = WavefrontMapExecMetadata(
             **base_meta.asdict(),
-            surf_info=surf.get_basic_info(),
-            field={field.name: field.getdata()},
-            wave={wave.name: wave.getdata()},
+            surf_info=stg_surf.get_basic_info(),
+            field={stg_field.name: stg_field.getdata()},
+            wave={stg_wave.name: stg_wave.getdata()},
             polarization=settings_cache["polarization"],
             ref_wave={ref_wave.name: ref_wave.getdata()},
             used_exit_pupil=settings_cache["use_exit_pupil"],
             removed_tilt=settings_cache["remove_tilt"],
-            subaper_xyr=np.array(
-                [
-                    settings_cache["subaper_x"],
-                    settings_cache["subaper_y"],
-                    settings_cache["subaper_r"],
-                ]
-            ),
+            subaper_xyr=np.array([stg_sx, stg_sy, stg_sr]),
         )
         return WavefrontMapOutput(TheResults, meta, name=name)
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
         polarization: _TY_POLARIZATION | None = None,
-        ref_to_primary: bool = None,
-        use_exit_pupil: bool = None,
-        remove_tilt: bool = None,
-        subaper_x: float = None,
-        subaper_y: float = None,
-        subaper_r: float = None,
+        ref_to_primary: bool | None = None,
+        use_exit_pupil: bool | None = None,
+        remove_tilt: bool | None = None,
+        subaper_x: float | None = None,
+        subaper_y: float | None = None,
+        subaper_r: float | None = None,
+        **_,
     ) -> ConfigSettingsView:
         """Specify / retrieve values for the Wavefront Map analysis settings.
 
@@ -475,17 +473,18 @@ class WavefrontMapAnalysis(Analysis):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str = None,
-        field: Field | int | str = None,
-        wave: Wavelength | int | str = None,
-        sampling: _TY_SAMPLING = None,
+        surf: Surface | int | str | None = None,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
         polarization: _TY_POLARIZATION | None = None,
-        ref_to_primary: bool = None,
-        use_exit_pupil: bool = None,
-        remove_tilt: bool = None,
-        subaper_x: float = None,
-        subaper_y: float = None,
-        subaper_r: float = None,
+        ref_to_primary: bool | None = None,
+        use_exit_pupil: bool | None = None,
+        remove_tilt: bool | None = None,
+        subaper_x: float | None = None,
+        subaper_y: float | None = None,
+        subaper_r: float | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -571,5 +570,5 @@ class WavefrontMapAnalysis(Analysis):
                 subaper_y=subaper_y,
                 subaper_r=subaper_r,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

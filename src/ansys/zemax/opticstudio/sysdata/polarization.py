@@ -44,6 +44,7 @@ class BaseSystemPolarization:
                 return "y"
             case method_enum.ZAxisMethod:
                 return "z"
+        raise RuntimeError("Unknown polarization axis reference method returned by ZOS-API.")
 
     @axis_reference.setter
     def axis_reference(self, value: Literal["x", "y", "z"]):
@@ -114,11 +115,13 @@ class SeqSystemPolarization(BaseSystemPolarization):
     @J.setter
     def J(self, value: ComplexArrayTy | tuple[complex, complex] | complex | float):
         if not is_iterable(value):
-            value = (value, value)
-        if len(value) != 2:
-            raise ValueError("Jones vector must have exactly two elements.")
-        self.Jx = value[0]
-        self.Jy = value[1]
+            jx = jy = complex(value)  # type: ignore
+        else:
+            if len(value) != 2:  # pyright: ignore[reportArgumentType]
+                raise ValueError("Jones vector must have exactly two elements.")
+            jx, jy = value  # pyright: ignore[reportGeneralTypeIssues]
+        self.Jx = jx
+        self.Jy = jy
 
     @property
     def Jx(self) -> complex:

@@ -1,9 +1,11 @@
+# pyright: reportReturnType=false
+
 """Conversion of sequential lens systems to non-sequential components."""
 
 from contextlib import contextmanager
 import logging
 import numbers
-from typing import Iterable, Literal
+from typing import Iterable, Literal, cast
 
 from .. import Quantity
 from .._setting_info import (
@@ -33,9 +35,7 @@ logger = logging.getLogger(__name__)
 
 
 def _was_opsys_converted(opsys) -> bool:
-    return isinstance(opsys, NscSystem) or opsys.TheSystem.Mode == get_zosapi_symbol(
-        "SystemType.NonSequential"
-    )
+    return isinstance(opsys, NscSystem) or opsys.TheSystem.Mode == get_zosapi_symbol("SystemType.NonSequential")
 
 
 def _validate_first_surf(surf, opsys, sview: SettingsView):
@@ -45,11 +45,9 @@ def _validate_first_surf(surf, opsys, sview: SettingsView):
         return surf  # No validation needed after conversion
 
     surf_obj = _SurfaceSettingInfo._validate_surf(surf, opsys)
-    if surf_obj.number > sview.last_surf.number:
-        raise ValueError(
-            f"First surface ({surf_obj.number}) must be before last surface "
-            f"({sview.last_surf.number})."
-        )
+    last_surf = cast(Surface, sview.last_surf)
+    if surf_obj.number > last_surf.number:
+        raise ValueError(f"First surface ({surf_obj.number}) must be before last surface " f"({last_surf.number}).")
     return surf_obj.number
 
 
@@ -63,11 +61,9 @@ def _validate_last_surf(surf, opsys, sview: SettingsView):
         surf = min(surf, opsys.num_surfaces - 1)
 
     surf_obj = _SurfaceSettingInfo._validate_surf(surf, opsys)
-    if surf_obj.number < sview.first_surf.number:
-        raise ValueError(
-            f"Last surface ({surf_obj.number}) must be after first surface "
-            f"({sview.first_surf.number})."
-        )
+    first_surf = cast(Surface, sview.first_surf)
+    if surf_obj.number < first_surf.number:
+        raise ValueError(f"Last surface ({surf_obj.number}) must be after first surface " f"({first_surf.number}).")
     return min(surf_obj.number + 1, opsys.num_surfaces)
 
 
@@ -92,15 +88,14 @@ def _validate_create_sources_detectors(value, opsys, sview: SettingsView):
     value = bool(value)
     if value and not _was_opsys_converted(opsys):
         logger.debug(
-            "Setting FirstSurface and LastSurface to cover entire system "
-            "as CreateSourcesAndDetectors is True."
+            "Setting FirstSurface and LastSurface to cover entire system " "as CreateSourcesAndDetectors is True."
         )
         sview.first_surf = 1
         sview.last_surf = opsys.num_surfaces
     return value
 
 
-def _validate_stop_mech_hwidth(value, opsys, *_):
+def _validate_stop_mech_hwidth(value, opsys: SeqSystem, *_):
     if value is None:  # allowed such that linked flag can disable Stop conversion
         return None
 
@@ -109,7 +104,6 @@ def _validate_stop_mech_hwidth(value, opsys, *_):
             return value.m
         return value
 
-    opsys: SeqSystem = opsys
     if isinstance(value, str):
         if value.casefold() == "none":
             return None
@@ -145,9 +139,7 @@ _TY_HIGH_FIDELITY_RESOLUTION = Literal[
 
 def _validate_high_fidelity_resolution(value, *_):
     if value not in _TY_HIGH_FIDELITY_RESOLUTION.__args__:
-        raise ValueError(
-            f"Expected high fidelity resolution must be one of {_TY_HIGH_FIDELITY_RESOLUTION.__args__}"
-        )
+        raise ValueError(f"Expected high fidelity resolution must be one of {_TY_HIGH_FIDELITY_RESOLUTION.__args__}")
     return f"S_{value}"
 
 
@@ -159,12 +151,8 @@ class ConvertToNSCTool(Tool):
     """A tool to convert sequential lens systems to non-sequential components."""
 
     _setting_metadata = {
-        "first_surf": _SettingInfo(
-            "FirstSurface", validator=_validate_first_surf, converter=_convert_first_surf
-        ),
-        "last_surf": _SettingInfo(
-            "LastSurface", validator=_validate_last_surf, converter=_convert_last_surf
-        ),
+        "first_surf": _SettingInfo("FirstSurface", validator=_validate_first_surf, converter=_convert_first_surf),
+        "last_surf": _SettingInfo("LastSurface", validator=_validate_last_surf, converter=_convert_last_surf),
         "ignore_err": _SettingInfo("IgnoreErrors"),
         "convert_system": _SettingInfo("ConvertFileToNSC"),
         "create_sources_detectors": _SettingInfo(
@@ -174,7 +162,7 @@ class ConvertToNSCTool(Tool):
         "to_global_coords": _SettingInfo("ConvertToGlobalCoordinates"),
         "stop_mech_hwidth": _SettingInfo(
             "StopMechanicalHalfWidth",
-            validator=_validate_stop_mech_hwidth,
+            validator=_validate_stop_mech_hwidth,  # pyright: ignore[reportArgumentType]
             converter=_convert_stop_mech_hwidth,
             linked_flag="ConvertStopToNSCAperture",
         ),
@@ -279,18 +267,19 @@ class ConvertToNSCTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        first_surf: Surface | int | str = None,
-        last_surf: Surface | int | str = None,
-        ignore_err: bool = None,
-        convert_system: bool = None,
-        create_sources_detectors: bool = None,
-        to_global_coords: bool = None,
-        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = None,
-        overfill_factor: float = None,
-        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = None,
+        first_surf: Surface | int | str | None = None,
+        last_surf: Surface | int | str | None = None,
+        ignore_err: bool | None = None,
+        convert_system: bool | None = None,
+        create_sources_detectors: bool | None = None,
+        to_global_coords: bool | None = None,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] | None = None,
+        overfill_factor: float | None = None,
+        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION | None = None,
+        **_,
     ) -> ConvertToNscOutput:
         """Execute the conversion with the specified settings.
 
@@ -354,9 +343,7 @@ class ConvertToNSCTool(Tool):
             The output object containing information about the conversion.
         """
         if isinstance(self.opsys, NscSystem):
-            raise RuntimeError(
-                f"The system '{self.opsys.name}' was already converted to a pure NscSystem!"
-            )
+            raise RuntimeError(f"The system '{self.opsys.name}' was already converted to a pure NscSystem!")
 
         base_meta = self._base_run(
             show_progress=show_progress,
@@ -374,7 +361,7 @@ class ConvertToNSCTool(Tool):
         )
 
         opsys = self.opsys
-        settings_cache = self.last_settings
+        settings_cache = self.get_last_settings()
         if settings_cache.get("convert_system", self.convert_system):
             # If system was converted, dynamically change the opsys to NscSystem
             opsys._switch_cls_type()
@@ -416,9 +403,7 @@ class ConvertToNSCTool(Tool):
         if isinstance(opsys, NscSystem):
             num_sources = sum(1 for obj in opsys if obj.is_source)
             num_detectors = sum(1 for obj in opsys if obj.is_detector)
-            num_grid_sag_surfs = sum(
-                1 for obj in opsys if obj.obj_type == NscObjectType.GridSagSurface
-            )
+            num_grid_sag_surfs = sum(1 for obj in opsys if obj.obj_type == NscObjectType.GridSagSurface)
             if not warn_no_stop and self.TheTool.StopObjectNumber > 0:
                 stop_object = opsys[self.TheTool.StopObjectNumber]
 
@@ -429,20 +414,21 @@ class ConvertToNSCTool(Tool):
             num_grid_sag_surfs=num_grid_sag_surfs,
             stop_object=stop_object.get_basic_info() if stop_object else None,
         )
-        return ConvertToNscOutput(opsys, meta, name=name)
+        return ConvertToNscOutput(opsys, meta, name=name)  # pyright: ignore[reportArgumentType]
 
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        first_surf: Surface | int | str = None,
-        last_surf: Surface | int | str = None,
-        ignore_err: bool = None,
-        convert_system: bool = None,
-        create_sources_detectors: bool = None,
-        to_global_coords: bool = None,
-        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = None,
-        overfill_factor: float = None,
-        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = None,
+        first_surf: Surface | int | str | None = None,
+        last_surf: Surface | int | str | None = None,
+        ignore_err: bool | None = None,
+        convert_system: bool | None = None,
+        create_sources_detectors: bool | None = None,
+        to_global_coords: bool | None = None,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] | None = None,
+        overfill_factor: float | None = None,
+        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION | None = None,
+        **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Convert to NSC settings.
 
@@ -520,15 +506,16 @@ class ConvertToNSCTool(Tool):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        first_surf: Surface | int | str = None,
-        last_surf: Surface | int | str = None,
-        ignore_err: bool = None,
-        convert_system: bool = None,
-        create_sources_detectors: bool = None,
-        to_global_coords: bool = None,
-        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = None,
-        overfill_factor: float = None,
-        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION = None,
+        first_surf: Surface | int | str | None = None,
+        last_surf: Surface | int | str | None = None,
+        ignore_err: bool | None = None,
+        convert_system: bool | None = None,
+        create_sources_detectors: bool | None = None,
+        to_global_coords: bool | None = None,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] | None = None,
+        overfill_factor: float | None = None,
+        high_fidelity_resolution: _TY_HIGH_FIDELITY_RESOLUTION | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -595,5 +582,5 @@ class ConvertToNSCTool(Tool):
                 overfill_factor=overfill_factor,
                 high_fidelity_resolution=high_fidelity_resolution,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view

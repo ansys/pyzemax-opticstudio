@@ -13,11 +13,14 @@ from pint.facets.plain import PlainQuantity
 AnyArrayTy = npt.NDArray
 Int32ArrayTy = npt.NDArray[np.int32]
 Int64ArrayTy = npt.NDArray[np.int64]
+IntArrayTy = npt.NDArray[np.intp]
 FloatArrayTy = npt.NDArray[np.float32]
 DoubleArrayTy = npt.NDArray[np.float64]
 ComplexFloatArrayTy = npt.NDArray[np.complex64]
 ComplexArrayTy = npt.NDArray[np.complex128]
 BooleanArrayTy = npt.NDArray[np.bool_]
+
+RealArrayTy = DoubleArrayTy | FloatArrayTy | IntArrayTy
 
 ### Non-quantity type aliases ###
 
@@ -31,17 +34,25 @@ DoubleOrStructArrayTy = DoubleArrayTy | StructArrayTy
 
 ### Physical quantity type aliases ###
 
-QuantityTy = PlainQuantity[float] | PlainQuantity[int] | PlainQuantity[complex]
+QuantityTy = PlainQuantity[float] | PlainQuantity[int] | PlainQuantity[np.complex128]
 RealQuantityTy = PlainQuantity[float] | PlainQuantity[int]
+FloatQuantityTy = PlainQuantity[np.float32]
+DoubleQuantityTy = PlainQuantity[np.float64]
+FloatPQuantityTy = PlainQuantity[float | np.float32 | np.float64]
 RealValueOrQuantityTy = float | int | RealQuantityTy
 
 ConvertableToRealScalarQuantityTy = RealValueOrQuantityTy | str
+
+ParameterValueTy = RealValueOrQuantityTy | str
 
 ### Array-like physical quantity type aliases ###
 
 DoubleArrayQuantityTy = PlainQuantity[DoubleArrayTy]
 FloatArrayQuantityTy = PlainQuantity[FloatArrayTy]
+IntArrayQuantityTy = PlainQuantity[IntArrayTy]
 ComplexArrayQuantityTy = PlainQuantity[ComplexArrayTy]
+
+RealArrayQuantityTy = DoubleArrayQuantityTy | FloatArrayQuantityTy | IntArrayQuantityTy
 
 StructArrayQuantityTy = PlainQuantity[StructArrayTy]
 
@@ -51,4 +62,4 @@ DoubleOrStructArrayQuantityTy = PlainQuantity[DoubleOrStructArrayTy]
 
 QuantityMaybeArrayTy = QuantityTy | DoubleArrayQuantityTy | ComplexArrayQuantityTy
 RealQuantityMaybeArrayTy = RealQuantityTy | DoubleArrayQuantityTy
-RealFlexTy = float | FloatArrayTy | DoubleArrayTy | RealQuantityMaybeArrayTy
+RealFlexTy = float | FloatArrayTy | DoubleArrayTy | int | IntArrayTy | RealQuantityMaybeArrayTy

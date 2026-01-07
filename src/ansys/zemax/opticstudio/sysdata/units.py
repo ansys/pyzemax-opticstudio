@@ -3,8 +3,10 @@
 import logging
 import weakref
 
+from pint.facets.plain import PlainUnit
+
 from .. import Unit, ureg
-from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 
 logger = logging.getLogger(__name__)
@@ -24,15 +26,13 @@ class SystemUnits:
     Lens Units : {self.lens_units:~P}"""
 
     @property
-    def afocal_units(self) -> Unit:
+    def afocal_units(self) -> PlainUnit:
         """Get and set the afocal imaging mode units."""
-        from .. import _SESSION
-
         opsys = get_owning_opsys(self)
         if not getattr(opsys.system_data, "is_afocal", False):
             logger.warning("System '%s' is not in afocal imaging mode.", opsys.name)
 
-        ZAU = _SESSION.ZOSAPI.SystemData.ZemaxAfocalModeUnits
+        ZAU = get_zosapi_symbol("SystemData.ZemaxAfocalModeUnits")
         match self.TheUnits.AfocalModeUnits:
             case ZAU.Microradians:
                 return Unit("urad")
@@ -50,9 +50,7 @@ class SystemUnits:
         return Unit("urad")
 
     @afocal_units.setter
-    def afocal_units(self, value: Unit | str):
-        from .. import _SESSION
-
+    def afocal_units(self, value: PlainUnit | str):
         opsys = get_owning_opsys(self)
         if not getattr(opsys.system_data, "is_afocal", False):
             logger.warning("System '%s' is not in afocal imaging mode.", opsys.name)
@@ -63,7 +61,7 @@ class SystemUnits:
         if value == self.afocal_units:
             logger.warning("System '%s' already has afocal mode units '%s'", opsys.name, value)
 
-        ZAU = _SESSION.ZOSAPI.SystemData.ZemaxAfocalModeUnits
+        ZAU = get_zosapi_symbol("SystemData.ZemaxAfocalModeUnits")
         match value:
             case ureg.urad:
                 self.TheUnits.AfocalModeUnits = ZAU.Microradians
@@ -86,11 +84,9 @@ class SystemUnits:
         logger.info("System '%s' is now using afocal mode units: %s", opsys.name, self.lens_units)
 
     @property
-    def lens_units(self) -> Unit:
+    def lens_units(self) -> PlainUnit:
         """Get and set the system lens units."""
-        from .. import _SESSION
-
-        ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSystemUnits
+        ZSU = get_zosapi_symbol("SystemData.ZemaxSystemUnits")
         match self.TheUnits.LensUnits:
             case ZSU.Millimeters:
                 return Unit("mm")
@@ -104,9 +100,7 @@ class SystemUnits:
         return Unit("mm")
 
     @lens_units.setter
-    def lens_units(self, value: Unit | str):
-        from .. import _SESSION
-
+    def lens_units(self, value: PlainUnit | str):
         if isinstance(value, str):
             value = Unit(value)
 
@@ -114,7 +108,7 @@ class SystemUnits:
         if value == self.lens_units:
             logger.warning("System '%s' already has lens units '%s'", opsys_name, value)
 
-        ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSystemUnits
+        ZSU = get_zosapi_symbol("SystemData.ZemaxSystemUnits")
         # TODO (sjr) Do we need to run the Scale Lens tool after setting this?
         match value:
             case ureg.mm:
@@ -126,24 +120,19 @@ class SystemUnits:
             case ureg.m:
                 self.TheUnits.LensUnits = ZSU.Meters
             case _:
-                raise ValueError(
-                    f"Invalid value '{value}' for lens units, must be one of: "
-                    "(mm, cm, inches, meters)"
-                )
+                raise ValueError(f"Invalid value '{value}' for lens units, must be one of: " "(mm, cm, inches, meters)")
 
         logger.info("System '%s' is now using lens units: %s", opsys_name, self.lens_units)
 
     @property
-    def mtf_units(self) -> Unit:
+    def mtf_units(self) -> PlainUnit:
         """Get and set the system MTF units."""
-        from .. import _SESSION
-
         # Check if the optical system is in afocal imaging mode (set False as
         # default here as non-seq systems do not have this property)
         if getattr(get_owning_opsys(self).system_data, "is_afocal", False):
             return 1 / self.afocal_units
 
-        ZMU = _SESSION.ZOSAPI.SystemData.ZemaxMTFUnits
+        ZMU = get_zosapi_symbol("SystemData.ZemaxMTFUnits")
         match self.TheUnits.MTFUnits:
             case ZMU.CyclesPerMillimeter:
                 return Unit("1/mm")
@@ -153,9 +142,7 @@ class SystemUnits:
         return Unit("1/mm")
 
     @mtf_units.setter
-    def mtf_units(self, value: Unit | str):
-        from .. import _SESSION
-
+    def mtf_units(self, value: PlainUnit | str):
         opsys = get_owning_opsys(self)
         if getattr(opsys.system_data, "is_afocal", False):
             logger.error(
@@ -174,7 +161,7 @@ class SystemUnits:
             if value == self.mtf_units:
                 logger.warning("System '%s' already has MTF units '%s'", opsys_name, value)
 
-            ZMU = _SESSION.ZOSAPI.SystemData.ZemaxMTFUnits
+            ZMU = get_zosapi_symbol("SystemData.ZemaxMTFUnits")
             match str(value):
                 case "1/mm":
                     self.TheUnits.MTFUnits = ZMU.CyclesPerMillimeter
@@ -189,13 +176,11 @@ class SystemUnits:
             logger.info("System '%s' is now using MTF units: %s", opsys_name, self.mtf_units)
 
     @property
-    def source_units(self) -> Unit:
+    def source_units(self) -> PlainUnit:
         """Get and set the system source units."""
-        from .. import _SESSION
-
         prefix = _match_unit_prefix(self.TheUnits.SourceUnitPrefix)
 
-        ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSourceUnits
+        ZSU = get_zosapi_symbol("SystemData.ZemaxSourceUnits")
         match self.TheUnits.SourceUnits:
             case ZSU.Watts:
                 return Unit(f"{prefix}W")
@@ -207,9 +192,7 @@ class SystemUnits:
         return Unit(f"{prefix}W")
 
     @source_units.setter
-    def source_units(self, value: Unit | str):
-        from .. import _SESSION
-
+    def source_units(self, value: PlainUnit | str):
         if isinstance(value, str):
             value = Unit(value)
 
@@ -219,7 +202,7 @@ class SystemUnits:
 
         self.TheUnits.SourceUnitPrefix = _parse_unit_prefix(value)
 
-        ZSU = _SESSION.ZOSAPI.SystemData.ZemaxSourceUnits
+        ZSU = get_zosapi_symbol("SystemData.ZemaxSourceUnits")
         sv = str(value).casefold()
         if "watt" in sv:
             self.TheUnits.SourceUnits = ZSU.Watts
@@ -252,9 +235,7 @@ class SystemUnits:
 
 
 def _match_unit_prefix(ThePrefix):
-    from .. import _SESSION
-
-    ZUP = _SESSION.ZOSAPI.SystemData.ZemaxUnitPrefix
+    ZUP = get_zosapi_symbol("SystemData.ZemaxUnitPrefix")
     match ThePrefix:
         case ZUP.Femto:
             return "f"
@@ -278,11 +259,8 @@ def _match_unit_prefix(ThePrefix):
             return ""
 
 
-def _parse_unit_prefix(unit: Unit):
-    from .. import _SESSION
-
-    ZUP = _SESSION.ZOSAPI.SystemData.ZemaxUnitPrefix
-
+def _parse_unit_prefix(unit: PlainUnit):
+    ZUP = get_zosapi_symbol("SystemData.ZemaxUnitPrefix")
     us = str(unit).casefold()
     if us.startswith("femto"):
         return ZUP.Femto

@@ -1,6 +1,7 @@
 """Longitudinal aberration output classes."""
 
-from typing import ClassVar
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, ClassVar, Optional
 
 import numpy as np
 
@@ -8,13 +9,16 @@ from .... import Quantity, Unit
 from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, StructArrayQuantityTy
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
-@derived_frozen_dataclass
+
+@dataclass(frozen=True, eq=False)
 class LongitudinalAberrationExecMetadata(BaseExecMetadata):
     """Metadata for Longitudinal Aberration analysis executions."""
 
@@ -26,7 +30,7 @@ class LongitudinalAberrationExecMetadata(BaseExecMetadata):
         "waves": "Wavelengths",
     }
 
-    _exclude_from_title: ClassVar[tuple[str]] = ("waves", "units")
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("waves", "units")
 
     @property
     def is_afocal_mode(self) -> bool:
@@ -34,7 +38,7 @@ class LongitudinalAberrationExecMetadata(BaseExecMetadata):
         return self.units.dimensionality["[length]"] == -1
 
 
-class LongitudinalAberrationOutput(AnalysisOutput):
+class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMetadata]):
     """Analysis results class for Longitudinal Aberration analysis executions."""
 
     def __init__(self, TheResults, metadata: LongitudinalAberrationExecMetadata, *args, **kwargs):
@@ -59,7 +63,7 @@ class LongitudinalAberrationOutput(AnalysisOutput):
         y = np.zeros(num_points, dtype=dtypes)
 
         ydata = np.array(Series.YData.Data)
-        for i, wave_name in enumerate(dtypes.names):
+        for i, wave_name in enumerate(dtypes.names):  # pyright: ignore[reportArgumentType]
             y[wave_name][:] = ydata[:, i]
 
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
@@ -72,12 +76,7 @@ class LongitudinalAberrationOutput(AnalysisOutput):
         if isinstance(key, Wavelength):
             key = key.name
 
-        return self.y[key]
-
-    @property
-    def metadata(self) -> LongitudinalAberrationExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
+        return self.y[key]  # pyright: ignore[reportIndexIssue]
 
     @property
     def labels(self) -> list[str]:
@@ -116,15 +115,15 @@ class LongitudinalAberrationOutput(AnalysisOutput):
         - Focal: distance from image surface to the point where the ray crosses the optical axis.
         - Afocal: diopters of power required to bring the rays to collimation.
         """
-        return self._y.copy()
+        return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def units_y(self) -> Unit:
         """Units of the y data."""
         return self.metadata.units
 
-    def _ipython_key_completions_(self):
-        return tuple(self.metadata.waves.keys())
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
+        return self.keys()
 
     def get(self, key: Wavelength | str) -> DoubleArrayQuantityTy | None:
         """Retrieve the Longitudinal Aberration data for a given wavelength or its name.
@@ -161,22 +160,23 @@ class LongitudinalAberrationOutput(AnalysisOutput):
         if isinstance(wave, Wavelength):
             wave = wave.name
 
-        return wave in self._y.m.dtype.names
+        return wave in self.keys()
 
-    def keys(self) -> tuple[str]:
+    def keys(self) -> tuple[str, ...]:
         """Retrieve the entry names of the structured array :attr:`LongitudinalAberrationOutput.y`."""
-        return self._y.m.dtype.names
+        return self._y.m.dtype.names or ()
 
     @auto_process_figure()
     def plot(
         self,
-        fig=None,
+        fig: Optional["Figure"] = None,
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str = None,
+        cmap: str | None = None,
         tight_autoscale: bool = True,
-    ):
+        **_,
+    ) -> tuple["Figure", "Axes"]:
         """Plot the Longitudinal Aberration output results on a single figure.
 
         .. note ::
@@ -197,13 +197,15 @@ class LongitudinalAberrationOutput(AnalysisOutput):
 
             Default: True
         """
+        from matplotlib.axes import Axes
         import matplotlib.pyplot as plt
 
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         keys = self.keys()
-        cmap = plt.get_cmap(cmap, len(keys))
-        colors = [cmap(i) for i in range(cmap.N)]
+        cmap_ = plt.get_cmap(cmap, len(keys))
+        colors = [cmap_(i) for i in range(cmap_.N)]
 
         ax_x_max = 0
         for wave_name, label, color in zip(keys, self.labels, colors):

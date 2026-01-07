@@ -51,9 +51,7 @@ class SystemEnvironment:
         self.TheEnvironment.Temperature = float(value.m)
         logger.info(f"Set system temperature to {value:~P}")
         if value != prev_temp:
-            logger.warning(
-                "System wavelengths may need to be manually adjusted due to temperature change."
-            )
+            logger.warning("System wavelengths may need to be manually adjusted due to temperature change.")
 
     @property
     def pressure(self) -> RealQuantityTy:
@@ -67,9 +65,7 @@ class SystemEnvironment:
         self.TheEnvironment.Pressure = float(value.m)
         logger.info(f"Set system pressure to {value:~P}")
         if value != prev_pressure:
-            logger.warning(
-                "System wavelengths may need to be manually adjusted due to pressure change."
-            )
+            logger.warning("System wavelengths may need to be manually adjusted due to pressure change.")
 
     @property
     @raise_if_owner_destroyed("system", "environment data")
