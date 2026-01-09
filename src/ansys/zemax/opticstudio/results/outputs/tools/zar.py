@@ -1,5 +1,6 @@
 """Result classes for Zemax Archive tool executions."""
 
+from dataclasses import dataclass
 import logging
 from pathlib import Path
 
@@ -50,3 +51,80 @@ class CreateArchiveOutput(ToolOutput):
     def description(self) -> str:
         """Brief description of the output."""
         return "Create the Zemax Archive Execution"
+
+    @property
+    def zar_file(self) -> Path:
+        """The created Zemax Archive file."""
+        return self.metadata.zar_file
+
+
+@dataclass
+class ArchivedFileOverwriteStatus:
+    """Status of a file in a Zemax Archive regarding overwriting."""
+
+    filename: str
+    overwritten: bool
+
+    def to_string(self) -> str:
+        """Convert to string representation of the overwrite status."""
+        status = "Overwritten" if self.overwritten else "Skipped"
+        return f"{quoted(self.filename)}: {status}"
+
+
+@derived_frozen_dataclass
+class RestoreArchiveExecMetadata(BaseExecMetadata):
+    """Restore Zemax Archive execution metadata."""
+
+    zar_file: Path
+    output_folder: Path
+    file_status: list[ArchivedFileOverwriteStatus]
+    to_project_directory: bool
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "zar_file": "The Zemax Archive File",
+        "output_folder": "Output Folder",
+        "file_status": "Files in the ZAR with Overwrite Status",
+        "to_project_directory": "Restore to Project Directory",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "zar_file": quoted,
+        "output_folder": quoted,
+        "file_status": lambda v: ", ".join(i.to_string() for i in v),
+        "to_project_directory": lambda v: "Yes" if v else "No",
+    }
+
+
+class RestoreArchiveOutput(ToolOutput):
+    """Results from the execution of :meth:`.RestoreZARTool.run`."""
+
+    def __init__(self, metadata: RestoreArchiveExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(ToolType.RestoreZAR, metadata, *args, **kwargs)
+
+    @property
+    def metadata(self) -> RestoreArchiveExecMetadata:
+        """Meta-data associated with the output."""
+        return self._meta
+
+    @property
+    def description(self) -> str:
+        """Brief description of the output."""
+        return "Restore from the Zemax Archive Execution"
+
+    @property
+    def zar_file(self) -> Path:
+        """The Zemax Archive file restored from."""
+        return self.metadata.zar_file
+
+    @property
+    def output_folder(self) -> Path:
+        """The folder where files were restored to."""
+        return self.metadata.output_folder
+
+    @property
+    def file_status(self) -> list[ArchivedFileOverwriteStatus]:
+        """The list of files restored from the archive."""
+        return self.metadata.file_status
