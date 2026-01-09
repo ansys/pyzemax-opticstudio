@@ -792,7 +792,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput):
     @property
     def y(self) -> StructArrayQuantityTy:
         """The Modulus of the OFT (MTF) values as a structured :class:`numpy.ndarray`."""
-        return super().y
+        return self._y.copy()
 
     @property
     def ylabel(self) -> str:

@@ -227,7 +227,6 @@ def test_exec_fft_tfm(seq_sys_for_analyses, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.mtf_vs_field
 def test_verify_fft_mtf_vs_field_default_settings(seq_sys_for_analyses, caplog):
     opsys = seq_sys_for_analyses
 
@@ -251,7 +250,6 @@ def test_verify_fft_mtf_vs_field_default_settings(seq_sys_for_analyses, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.mtf_vs_field
 @pytest.mark.parametrize(
     "settings",
     (
@@ -547,7 +545,6 @@ def test_verify_geometric_mtf_vs_field_default_settings(seq_sys_for_analyses, ca
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.mtf_vs_field
 @pytest.mark.parametrize(
     "settings",
     (
@@ -846,7 +843,6 @@ def test_verify_huygens_mtf_vs_field_default_settings(seq_sys_for_analyses, capl
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.mtf_vs_field
 @pytest.mark.parametrize(
     "settings",
     (

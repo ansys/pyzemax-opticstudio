@@ -348,7 +348,6 @@ def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
         assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.mtf_vs_field
 @pytest.mark.parametrize(
     "analysis_name",
     (
