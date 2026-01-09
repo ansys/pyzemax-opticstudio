@@ -12,7 +12,7 @@ from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
 from ..tool import Tool
-from ..zar import CreateZARTool
+from ..zar import CreateZARTool, RestoreZARTool
 
 logger = logging.getLogger(__name__)
 
@@ -192,6 +192,85 @@ class Tools:
 
 T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
 
+    @staticmethod
+    def open_zar_restorer(opsys: SeqSystem | NscSystem = None):
+        """Open a new Zemax Archive Restorer tool.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZARTool`
+            The newly instantiated tool object.
+        """
+        return RestoreZARTool(opsys)
+
+    @classmethod
+    def run_zar_restorer(
+        cls,
+        opsys: SeqSystem | NscSystem | str = None,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        zar_file: str | Path = None,
+        output_folder: str | Path = None,
+        to_project_directory: bool = None,
+        overwrite: bool = False,
+    ):
+        """Execute a new Zemax Archive Restorer tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the restore progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder to restore files to.
+
+            Default: None
+
+        to_project_directory : bool, optional
+            Whether to extract all files to the project directory.
+
+            Default: None
+
+        overwrite : bool
+            Whether to overwrite existing files during restore.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RestoreArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        with cls.open_zar_restorer(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                zar_file=zar_file,
+                output_folder=output_folder,
+                to_project_directory=to_project_directory,
+                overwrite=overwrite,
+            )
+
 
 class SystemTools(Generic[T_SystemType]):
     """An interface through which to open and run tools on a specific optical system."""
@@ -278,7 +357,7 @@ class SystemTools(Generic[T_SystemType]):
         self,
         name: str = None,
         *,
-        show_progress: bool | Literal["auto"] = "auto",
+        show_progress: bool = False,
         zar_file: str | Path = None,
         use_data_compression: bool = True,
         overwrite: bool = False,
@@ -312,5 +391,74 @@ class SystemTools(Generic[T_SystemType]):
             show_progress=show_progress,
             zar_file=zar_file,
             use_data_compression=use_data_compression,
+            overwrite=overwrite,
+        )
+
+    def open_zar_restorer(self):
+        """Open a new Zemax Archive Restorer tool.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZARTool`
+            The newly instantiated tool object.
+        """
+        return Tools.open_zar_restorer(self.opsys)
+
+    def run_zar_restorer(
+        self,
+        name: str = None,
+        *,
+        show_progress: bool = False,
+        zar_file: str | Path = None,
+        output_folder: str | Path = None,
+        to_project_directory: bool = None,
+        overwrite: bool = False,
+    ):
+        """Execute a new Zemax Archive Restorer tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the restore progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder to restore files to.
+
+            Default: None
+
+        to_project_directory : bool, optional
+            Whether to extract all files to the project directory.
+
+            Default: None
+
+        overwrite : bool
+            Whether to overwrite existing files during restore.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RestoreArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        return Tools.run_zar_restorer(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            zar_file=zar_file,
+            output_folder=output_folder,
+            to_project_directory=to_project_directory,
             overwrite=overwrite,
         )
