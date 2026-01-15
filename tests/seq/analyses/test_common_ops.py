@@ -219,9 +219,7 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
         ),
     ),
 )
-def test_analysis_export_import_settings_json(
-    seq_sys_for_analyses, analysis_name_settings, tmp_path, caplog
-):
+def test_analysis_export_import_settings_json(seq_sys_for_analyses, analysis_name_settings, tmp_path, caplog):
     opsys = seq_sys_for_analyses
 
     name, settings = analysis_name_settings
@@ -351,15 +349,36 @@ def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
 @pytest.mark.parametrize(
     "analysis_name",
     (
+        "fft_mtf_vs_field",
+        "huygens_mtf_vs_field",
+        "geometric_mtf_vs_field",
+    ),
+)
+def test_mtf_vs_field_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_analyses
+
+    out = getattr(opsys.analyses, f"run_{analysis_name}")(freq_1=20)
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "analysis_name",
+    (
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
         "longitudinal_aberration",
         "lateral_color",
         "fft_mtf",
+        "fft_mtf_vs_field",
         "huygens_mtf",
+        "huygens_mtf_vs_field",
         "huygens_tfm",
         "geometric_mtf",
+        "geometric_mtf_vs_field",
         "geometric_tfm",
         "fft_psf",
         "huygens_psf",
@@ -396,9 +415,7 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
     if opsys.filepath.name == "Wide angle lens 100 degree field.zmx":
         with pytest.raises(RuntimeError) as excinfo:
             with getattr(opsys.analyses, f"open_fft_tfm")() as an:
-                assert_task_output_serialization_correct(
-                    an, (tmp_path / "fft_tfm").with_suffix(ext)
-                )
+                assert_task_output_serialization_correct(an, (tmp_path / "fft_tfm").with_suffix(ext))
         assert "No data series found in the results." in str(excinfo.value)
     else:
         with getattr(opsys.analyses, f"open_fft_tfm")() as an:
@@ -416,9 +433,18 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "lateral_color",
         "fft_mtf",
         ("fft_mtf", {"logy": True}),
+        "fft_mtf_vs_field",
+        ("fft_mtf_vs_field", {"logy": True}),
         "huygens_mtf",
+        ("huygens_mtf", {"logy": True}),
+        "huygens_mtf_vs_field",
+        ("huygens_mtf_vs_field", {"logy": True}),
         "huygens_tfm",
+        ("huygens_tfm", {"logy": True}),
         "geometric_mtf",
+        ("geometric_mtf", {"logy": True}),
+        "geometric_mtf_vs_field",
+        ("geometric_mtf_vs_field", {"logy": True}),
         "geometric_tfm",
         "fft_psf",
         ("fft_psf", {"plot_type": "surface"}),
@@ -432,9 +458,7 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))
-def test_analysis_output_generate_plot_image(
-    seq_sys_for_analyses, analysis_name_plot_settings, ext, tmp_path, caplog
-):
+def test_analysis_output_generate_plot_image(seq_sys_for_analyses, analysis_name_plot_settings, ext, tmp_path, caplog):
     opsys = seq_sys_for_analyses
 
     try:
