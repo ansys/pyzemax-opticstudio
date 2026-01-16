@@ -17,6 +17,7 @@ from ..mtf import (
     GeometricMtfAnalysis,
     GeometricThroughFocusMtfAnalysis,
     HuygensMtfAnalysis,
+    HuygensMtfVsFieldAnalysis,
     HuygensThroughFocusAnalysis,
 )
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
@@ -886,7 +887,7 @@ class SeqAnalyses(Analyses):
         use_pol: bool | None = False,
         remove_vignetting: bool | None = False,
         field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 10.0,
+        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
@@ -947,7 +948,7 @@ class SeqAnalyses(Analyses):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 10.0
+            Default: 0.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
@@ -1234,6 +1235,163 @@ class SeqAnalyses(Analyses):
                 delta_focus=delta_focus,
                 freq=freq,
                 num_of_steps=num_of_steps,
+            )
+
+    @staticmethod
+    def open_huygens_mtf_vs_field(opsys: SeqSystem | str | None = None) -> HuygensMtfVsFieldAnalysis:
+        """Open a new Huygens MTF vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return HuygensMtfVsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_huygens_mtf_vs_field(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str | None = "all",
+        sampling: _TY_MTF_SAMPLING | None = "64x64",
+        image_delta: ConvertableToRealScalarQuantityTy | None = 0,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
+        use_pol: bool | None = False,
+        remove_vignetting: bool | None = True,
+        field_density: int | None = 10,
+        freq_1: ConvertableToRealScalarQuantityTy | None = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+    ):
+        """Execute a new Huygens MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "64x64"
+
+        image_delta : :class:`pint.Quantity` | float | str
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", "-y", or "-x" for standard systems, or
+            "+elevation", "+azimuth", "-elevation", or "-azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_huygens_mtf_vs_field(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                sampling=sampling,
+                image_delta=image_delta,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
             )
 
     @staticmethod
@@ -4041,7 +4199,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_pol: bool | None = False,
         remove_vignetting: bool | None = False,
         field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 10.0,
+        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
@@ -4095,7 +4253,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 10.0
+            Default: 0.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
@@ -4344,6 +4502,144 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             delta_focus=delta_focus,
             freq=freq,
             num_of_steps=num_of_steps,
+        )
+
+    def open_huygens_mtf_vs_field(self) -> HuygensMtfVsFieldAnalysis:
+        """Open a new Huygens MTF vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_huygens_mtf_vs_field(self.opsys)
+
+    def run_huygens_mtf_vs_field(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str | None = "all",
+        sampling: _TY_MTF_SAMPLING | None = "64x64",
+        image_delta: ConvertableToRealScalarQuantityTy | None = 0,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
+        use_pol: bool | None = False,
+        remove_vignetting: bool | None = True,
+        field_density: int | None = 10,
+        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+    ):
+        """Execute a new Huygens MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "64x64"
+
+        image_delta : :class:`pint.Quantity` | float | str
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", "-y", or "-x" for standard systems, or
+            "+elevation", "+azimuth", "-elevation", or "-azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 0.0
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_huygens_mtf_vs_field(
+            self.opsys,
+            name=name,
+            wave=wave,
+            sampling=sampling,
+            image_delta=image_delta,
+            scan_type=scan_type,
+            use_pol=use_pol,
+            remove_vignetting=remove_vignetting,
+            field_density=field_density,
+            freq_1=freq_1,
+            freq_2=freq_2,
+            freq_3=freq_3,
+            freq_4=freq_4,
+            freq_5=freq_5,
+            freq_6=freq_6,
         )
 
     def open_geometric_mtf(self) -> GeometricMtfAnalysis:

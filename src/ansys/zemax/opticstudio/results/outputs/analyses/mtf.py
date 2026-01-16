@@ -1157,8 +1157,8 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
             axis = 1
 
         spl: BSpline = make_interp_spline(
-            self._x.m, self[key].m, axis=axis, **kwargs
-        )  # pyright: ignore[reportCallIssue, reportArgumentType]
+            self._x.m, self[key].m, axis=axis, **kwargs  # pyright: ignore[reportCallIssue, reportArgumentType]
+        )
         return spl
 
     @auto_process_figure()
@@ -1438,6 +1438,43 @@ class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput[HuygensThroughFocus
     def description(self) -> str:
         """A brief description of what this Huygens Through Focus MTF output represents."""
         return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
+
+
+class HuygensMtfVsFieldExecMetadata(BaseMtfVsFieldExecMetadata):
+    """Huygens MTF versus field analysis execution metadata."""
+
+    image_delta: float
+
+    _name_formatter = {
+        **BaseMtfVsFieldExecMetadata._name_formatter,
+        "image_delta": "Image Delta",
+    }
+
+    _exclude_from_title = (
+        *BaseMtfVsFieldExecMetadata._exclude_from_title,
+        "image_delta",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class HuygensMtfVsFieldOutput(BaseMtfVsFieldOutput[HuygensMtfVsFieldExecMetadata]):
+    """Analysis results class for Huygens MTF versus field analysis executions."""
+
+    def __init__(self, TheResults, metadata: HuygensMtfVsFieldExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.HuygensMtfvsField,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this Huygens MTF versus field output represents."""
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Diffraction MTF versus Field"
 
 
 ##### Geometric MTF #####
