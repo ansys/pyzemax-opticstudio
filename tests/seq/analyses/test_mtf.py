@@ -279,7 +279,7 @@ def test_exec_fft_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
     try:
         out = opsys.analyses.run_fft_mtf_vs_field(**settings)
     except ValueError as e:
-        assert "At least one frequency (freq_1 to freq_6) must be non-zero." == str(e)
+        assert "At least one of freq_1 to freq_6 must be non-zero." == str(e)
         return
 
     assert out.is_polychromatic == (settings.get("wave", "all") == "all")
@@ -572,7 +572,7 @@ def test_exec_geometric_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
     try:
         out = opsys.analyses.run_geometric_mtf_vs_field(**settings)
     except ValueError as e:
-        assert "At least one frequency (freq_1 to freq_6) must be non-zero." == str(e)
+        assert "At least one of freq_1 to freq_6 must be non-zero." == str(e)
         return
 
     assert out.is_polychromatic == (settings.get("wave", "all") == "all")
@@ -868,7 +868,7 @@ def test_exec_huygens_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
     try:
         out = opsys.analyses.run_huygens_mtf_vs_field(**settings)
     except ValueError as e:
-        assert "At least one frequency (freq_1 to freq_6) must be non-zero." == str(e)
+        assert "At least one of freq_1 to freq_6 must be non-zero." == str(e)
         return
 
     assert out.is_polychromatic == (settings.get("wave", "all") == "all")
