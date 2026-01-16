@@ -3,6 +3,7 @@
 """MTF analysis classes."""
 
 from contextlib import contextmanager
+import logging
 from typing import Iterable, Literal
 
 from .._setting_info import (
@@ -12,9 +13,12 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
+from ..enums.fields import FieldType
 from ..results.outputs.analyses.mtf import (
     FftMtfExecMetadata,
     FftMtfOutput,
+    FftMtfVsFieldExecMetadata,
+    FftMtfVsFieldOutput,
     FftThroughFocusMtfExecMetadata,
     FftThroughFocusMtfOutput,
     GeometricMtfExecMetadata,
@@ -34,6 +38,8 @@ from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQua
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import lens_quantity, to_quantity
 from .analysis import Analysis, T_Out
+
+logger = logging.getLogger(__name__)
 
 _TY_SAMPLING = Literal[
     "32x32",
@@ -252,6 +258,217 @@ class BaseThroughFocusMtfAnalysis(Analysis[T_Out]):
                 frequency = 50.0 * opsys.system_data.units.mtf_units
 
             settings_cache["freq"] = frequency
+
+
+_TY_SCAN_TYPE = Literal["+y", "+x", "-y", "-x"]
+_TY_SCAN_TYPE_THEODOLITE = Literal["+Elevation", "+Azimuth", "-Elevation", "-Azimuth"]
+
+
+def _validate_scan_type(value: str, opsys, *_):
+    value = value.lower()
+    match value:
+        case "plus_y" | "+y" | "+elevation":
+            return "Plus_Y"
+        case "plus_x" | "+x" | "+azimuth":
+            return "Plus_X"
+        case "minus_y" | "-y" | "-elevation":
+            return "Minus_Y"
+        case "minus_x" | "-x" | "-azimuth":
+            return "Minus_X"
+
+    if opsys.field_type == FieldType.TheodoliteAngle:
+        raise ValueError(f"Expected scan_type to be one of: {_TY_SCAN_TYPE_THEODOLITE.__args__}")
+    else:
+        raise ValueError(f"Expected scan_type to be one of: {_TY_SCAN_TYPE.__args__}")
+
+
+def _convert_scan_type(value: str, opsys, *_):
+    if opsys.field_type == FieldType.TheodoliteAngle:
+        match value:
+            case "Plus_Y":
+                return "+Elevation"
+            case "Plus_X":
+                return "+Azimuth"
+            case "Minus_Y":
+                return "-Elevation"
+            case "Minus_X":
+                return "-Azimuth"
+    else:
+        match value:
+            case "Plus_Y":
+                return "+Y"
+            case "Plus_X":
+                return "+X"
+            case "Minus_Y":
+                return "-Y"
+            case "Minus_X":
+                return "-X"
+
+
+def _validate_field_density(value, *_):
+    value = int(value)
+    if value < 5 or value > 100:
+        raise ValueError("field_density should be in [5, 100]")
+    return value
+
+
+class BaseMtfVsFieldAnalysis(Analysis):
+    """Base class for Through Focus MTF analysis types."""
+
+    _setting_metadata = {
+        "wave": _WAVE_SETTING_INFO,
+        "use_pol": _SettingInfo("UsePolarization"),
+        "sampling": _SettingInfo("SampleSize", validator=_validate_sampling, converter=_convert_sampling),
+        "scan_type": _SettingInfo("ScanType", validator=_validate_scan_type, converter=_convert_scan_type),
+        "freq_1": _SettingInfo("Freq_1", validator=_validate_freq, converter=_convert_freq),
+        "freq_2": _SettingInfo("Freq_2", validator=_validate_freq, converter=_convert_freq),
+        "freq_3": _SettingInfo("Freq_3", validator=_validate_freq, converter=_convert_freq),
+        "freq_4": _SettingInfo("Freq_4", validator=_validate_freq, converter=_convert_freq),
+        "freq_5": _SettingInfo("Freq_5", validator=_validate_freq, converter=_convert_freq),
+        "freq_6": _SettingInfo("Freq_6", validator=_validate_freq, converter=_convert_freq),
+        "remove_vignetting": _SettingInfo("RemoveVignetting"),
+        "field_density": _SettingInfo("FieldDensity", validator=_validate_field_density),
+    }
+
+    _only_enabled_for = "seq"
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    @property
+    def use_pol(self) -> bool:
+        """Whether polarization is considered in the calculation."""
+        return self.settings_view.use_pol
+
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
+
+    @property
+    def freq_1(self) -> RealQuantityTy:
+        """The frequency."""
+        return self.settings_view.freq_1
+
+    @freq_1.setter
+    def freq_1(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.freq_1 = value
+
+    @property
+    def freq_2(self) -> RealQuantityTy:
+        """The frequency."""
+        return self.settings_view.freq_2
+
+    @freq_2.setter
+    def freq_2(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.freq_2 = value
+
+    @property
+    def freq_3(self) -> RealQuantityTy:
+        """The frequency."""
+        return self.settings_view.freq_3
+
+    @freq_3.setter
+    def freq_3(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.freq_3 = value
+
+    @property
+    def freq_4(self) -> RealQuantityTy:
+        """The frequency."""
+        return self.settings_view.freq_4
+
+    @freq_4.setter
+    def freq_4(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.freq_4 = value
+
+    @property
+    def freq_5(self) -> RealQuantityTy:
+        """The frequency."""
+        return self.settings_view.freq_5
+
+    @freq_5.setter
+    def freq_5(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.freq_5 = value
+
+    @property
+    def freq_6(self) -> RealQuantityTy:
+        """The frequency."""
+        return self.settings_view.freq_6
+
+    @freq_6.setter
+    def freq_6(self, value: ConvertableToRealScalarQuantityTy):
+        self.settings_view.freq_6 = value
+
+    @property
+    def freqs(self) -> dict[str, RealQuantityTy]:
+        """Dictionary of frequencies used in the calculation."""
+        return dict(
+            freq_1=self.freq_1,
+            freq_2=self.freq_2,
+            freq_3=self.freq_3,
+            freq_4=self.freq_4,
+            freq_5=self.freq_5,
+            freq_6=self.freq_6,
+        )
+
+    @freqs.setter
+    def freqs(
+        self, value: dict[str, ConvertableToRealScalarQuantityTy] | list[ConvertableToRealScalarQuantityTy] | None
+    ):
+        if isinstance(value, dict):
+            for key, val in value.items():
+                if key not in {
+                    "freq_1",
+                    "freq_2",
+                    "freq_3",
+                    "freq_4",
+                    "freq_5",
+                    "freq_6",
+                }:
+                    raise ValueError(f"Invalid frequency key: {key}. The key must be one of 'freq_1' to 'freq_6'.")
+                setattr(self, key, val)
+        elif isinstance(value, list):
+            if len(value) < 6:
+                logger.warning("Less than 6 frequencies provided, remaining frequencies will be left unchanged.")
+            elif len(value) > 6:
+                logger.warning("More than 6 frequencies provided, only the first 6 will be used.")
+            for i in range(min(len(value), 6)):
+                val = value[i]
+                setattr(self, f"freq_{i+1}", val)
+        else:
+            raise ValueError("frequencies must be a dict or a list")
+
+    @property
+    def remove_vignetting(self) -> bool:
+        """Whether vignetting is removed in the calculation."""
+        return self.settings_view.remove_vignetting
+
+    @remove_vignetting.setter
+    def remove_vignetting(self, value: bool):
+        self.settings_view.remove_vignetting = value
+
+    @property
+    def field_density(self) -> int:
+        """The field density."""
+        return self.settings_view.field_density
+
+    @field_density.setter
+    def field_density(self, value: int):
+        self.settings_view.field_density = value
 
 
 ##### FFT-MTF #####
@@ -962,6 +1179,402 @@ class FftThroughFocusMtfAnalysis(
                 delta_focus=delta_focus,
                 freq=freq,
                 num_of_steps=num_of_steps,
+            ),
+        ) as settings_view:
+            yield settings_view
+
+
+class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
+    """A sequential mode FFT-MTF vs Field analysis."""
+
+    _setting_metadata = {
+        **BaseMtfVsFieldAnalysis._setting_metadata,
+    }
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct the FFT-MTF vs Field analysis."""
+        super().__init__(AnalysisType.FftMtfvsField, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None,
+        use_pol: bool | None = None,
+        remove_vignetting: bool | None = None,
+        field_density: int | None = None,
+        freq_1: ConvertableToRealScalarQuantityTy | None = None,
+        freq_2: ConvertableToRealScalarQuantityTy | None = None,
+        freq_3: ConvertableToRealScalarQuantityTy | None = None,
+        freq_4: ConvertableToRealScalarQuantityTy | None = None,
+        freq_5: ConvertableToRealScalarQuantityTy | None = None,
+        freq_6: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
+    ) -> FftMtfVsFieldOutput:
+        """Execute the FFT-MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to show a progress bar during execution.
+
+            Default: False
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.wave` is used.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.sampling` is used.
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+            "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.scan_type` is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.use_pol` is used.
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.remove_vignetting`
+            is used.
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.field_density`
+            is used.
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_1` is used.
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_2` is used.
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_3` is used.
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_4` is used.
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_5` is used.
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: None, such that the current value as given by :attr:`.FftMtfVsFieldAnalysis.freq_6` is used.
+
+        Returns
+        -------
+        out : :class:`.FftMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        from ..opsys.seq import SeqSystem
+
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+            ),
+        )
+
+        settings_cache = self.get_last_settings()
+
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+        meta = FftMtfVsFieldExecMetadata(
+            **base_meta.asdict(),
+            waves=(
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
+            ),
+            used_pol=settings_cache["use_pol"],
+            scan_type=settings_cache["scan_type"],
+            freqs=dict(
+                freq_1=settings_cache["freq_1"],
+                freq_2=settings_cache["freq_2"],
+                freq_3=settings_cache["freq_3"],
+                freq_4=settings_cache["freq_4"],
+                freq_5=settings_cache["freq_5"],
+                freq_6=settings_cache["freq_6"],
+            ),
+            remove_vignetting=settings_cache["remove_vignetting"],
+            field_density=settings_cache["field_density"],
+            lens_units=opsys.system_data.units.lens_units,
+        )
+        return FftMtfVsFieldOutput(TheResults, meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None,
+        use_pol: bool | None = None,
+        remove_vignetting: bool | None = None,
+        field_density: int | None = None,
+        freq_1: ConvertableToRealScalarQuantityTy | None = None,
+        freq_2: ConvertableToRealScalarQuantityTy | None = None,
+        freq_3: ConvertableToRealScalarQuantityTy | None = None,
+        freq_4: ConvertableToRealScalarQuantityTy | None = None,
+        freq_5: ConvertableToRealScalarQuantityTy | None = None,
+        freq_6: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
+    ) -> ConfigSettingsView:
+        """Apply settings to the FFT-MTF vs Field analysis.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Whether to lock settings. Can be True (lock all), False (lock none), a single setting name,
+            or an iterable of setting names to lock.
+
+            Default: False
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: None, leaves the setting unchanged.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil.
+
+            Default: None, leaves the setting unchanged.
+
+        scan_type : str
+            The scan type to use.
+
+            Default: None, leaves the setting unchanged.
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: None, leaves the setting unchanged.
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: None, leaves the setting unchanged.
+
+        field_density : int
+            The field density.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        Returns
+        -------
+        settings_view : :class:`.ConfigSettingsView`
+            The settings view object for this analysis.
+        """
+        return super().settings(
+            lock,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        wave: Wavelength | int | str | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None,
+        use_pol: bool | None = None,
+        remove_vignetting: bool | None = None,
+        field_density: int | None = None,
+        freq_1: ConvertableToRealScalarQuantityTy | None = None,
+        freq_2: ConvertableToRealScalarQuantityTy | None = None,
+        freq_3: ConvertableToRealScalarQuantityTy | None = None,
+        freq_4: ConvertableToRealScalarQuantityTy | None = None,
+        freq_5: ConvertableToRealScalarQuantityTy | None = None,
+        freq_6: ConvertableToRealScalarQuantityTy | None = None,
+        **_,
+    ):
+        """Temporarily apply settings to the FFT-MTF vs Field analysis.
+
+        This is a context manager that temporarily applies the specified settings, then
+        restores the previous settings when the context exits.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            Whether to lock settings. Can be True (lock all), False (lock none), a single setting name,
+            or an iterable of setting names to lock.
+
+            Default: False
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation.
+
+            Default: None, leaves the setting unchanged.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil.
+
+            Default: None, leaves the setting unchanged.
+
+        scan_type : str
+            The scan type to use.
+
+            Default: None, leaves the setting unchanged.
+
+        use_pol : bool
+            Whether to enable polarization considerations.
+
+            Default: None, leaves the setting unchanged.
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: None, leaves the setting unchanged.
+
+        field_density : int
+            The field density.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze.
+
+            Default: None, leaves the setting unchanged.
+
+        Yields
+        ------
+        settings_view : :class:`.ConfigSettingsView`
+            The settings view object for this analysis.
+        """
+        with super().temp_settings(
+            lock,
+            **filter_none_to_dict(
+                wave=wave,
+                sampling=sampling,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
             ),
         ) as settings_view:
             yield settings_view
