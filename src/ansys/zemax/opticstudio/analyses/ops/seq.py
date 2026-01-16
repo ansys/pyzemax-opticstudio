@@ -1547,7 +1547,7 @@ class SeqAnalyses(Analyses):
         use_pol: bool | None = False,
         remove_vignetting: bool | None = True,
         field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 10.0,
+        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
         freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
@@ -1616,7 +1616,7 @@ class SeqAnalyses(Analyses):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 10.0
+            Default: 0.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
@@ -1705,12 +1705,12 @@ class SeqAnalyses(Analyses):
         use_pol: bool | None = False,
         remove_vignetting: bool | None = True,
         field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 10.0,
-        freq_2: ConvertableToRealScalarQuantityTy | None = 20.0,
-        freq_3: ConvertableToRealScalarQuantityTy | None = 30.0,
-        freq_4: ConvertableToRealScalarQuantityTy | None = 40.0,
-        freq_5: ConvertableToRealScalarQuantityTy | None = 50.0,
-        freq_6: ConvertableToRealScalarQuantityTy | None = 60.0,
+        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
+        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
     ):
         """Execute a new Geometric MTF vs Field analysis with the specified settings.
 
@@ -1775,37 +1775,37 @@ class SeqAnalyses(Analyses):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 10.0
+            Default: 0.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 20.0
+            Default: 0.0
 
         freq_3 : :class:`pint.Quantity` | float | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 30.0
+            Default: 0.0
 
         freq_4 : :class:`pint.Quantity` | float | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 40.0
+            Default: 0.0
 
         freq_5 : :class:`pint.Quantity` | float | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 50.0
+            Default: 0.0
 
         freq_6 : :class:`pint.Quantity` | float | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 60.0
+            Default: 0.0
 
         Returns
         -------

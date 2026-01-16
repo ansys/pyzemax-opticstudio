@@ -8,10 +8,13 @@ from .fieldcur import FieldCurvatureAndDistortionAnalysis
 from .longitudinal import LongitudinalAberrationAnalysis
 from .mtf import (
     FftMtfAnalysis,
+    FftMtfVsFieldAnalysis,
     FftThroughFocusMtfAnalysis,
     GeometricMtfAnalysis,
+    GeometricMtfVsFieldAnalysis,
     GeometricThroughFocusMtfAnalysis,
     HuygensMtfAnalysis,
+    HuygensMtfVsFieldAnalysis,
     HuygensThroughFocusAnalysis,
 )
 from .nscsurf import NscSurfaceSagAnalysis
@@ -41,16 +44,22 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return FftMtfAnalysis
         case AnalysisType.FftThroughFocusMtf:
             return FftThroughFocusMtfAnalysis
+        case AnalysisType.FftMtfvsField:
+            return FftMtfVsFieldAnalysis
         case AnalysisType.FftPsf:
             return FftPsfAnalysis
         case AnalysisType.GeometricMtf:
             return GeometricMtfAnalysis
         case AnalysisType.GeometricThroughFocusMtf:
             return GeometricThroughFocusMtfAnalysis
+        case AnalysisType.GeometricMtfvsField:
+            return GeometricMtfVsFieldAnalysis
         case AnalysisType.HuygensMtf:
             return HuygensMtfAnalysis
         case AnalysisType.HuygensThroughFocusMtf:
             return HuygensThroughFocusAnalysis
+        case AnalysisType.HuygensMtfvsField:
+            return HuygensMtfVsFieldAnalysis
         case AnalysisType.HuygensPsf:
             return HuygensPsfAnalysis
         case AnalysisType.FieldCurvatureAndDistortion:
