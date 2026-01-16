@@ -1561,3 +1561,56 @@ class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput[GeometricThroughF
     def description(self) -> str:
         """A brief description of what this Geometric Through Focus MTF output represents."""
         return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
+
+
+@dataclass(frozen=True, eq=False)
+class GeometricMtfVsFieldExecMetadata(BaseMtfVsFieldExecMetadata):
+    """Metadata for Geometric MTF vs Field analysis executions.
+
+    Attributes
+    ----------
+    mult_by_diff_lim : bool
+        Whether the MTF is scaled by the diffraction limit.
+    scattered_rays : bool
+        Whether ray scattering was enabled.
+    """
+
+    mult_by_diff_lim: bool
+    scattered_rays: bool
+
+    _name_formatter = {
+        **BaseMtfVsFieldExecMetadata._name_formatter,
+        "mult_by_diff_lim": "Diff. Lim. Scaled",
+        "scattered_rays": "Ray Scattering",
+    }
+
+    _exclude_from_title = (
+        *BaseMtfVsFieldExecMetadata._exclude_from_title,
+        "mult_by_diff_lim",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class GeometricMtfVsFieldOutput(BaseMtfVsFieldOutput[GeometricMtfVsFieldExecMetadata]):
+    """Analysis results class for Geometric MTF vs Field analysis executions."""
+
+    def __init__(self, TheResults, metadata: GeometricMtfVsFieldExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.GeometricMtfvsField,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this Geometric MTF vs Field output represents."""
+        assert isinstance(self.metadata, GeometricMtfVsFieldExecMetadata)
+        descr_prefix = "Diff. Lim. Scaled " if self.metadata.mult_by_diff_lim else ""
+        return (
+            f"{descr_prefix}{'Poly' if self.is_polychromatic else 'Mono'}chromatic "
+            f"Geometric MTF vs {self.metadata.scan_type.replace('_', ' ').title()} Field"
+        )
