@@ -43,6 +43,7 @@ class Analyses:
         AnalysisType.FftMtfvsField: ("mtf.FftMtfVsFieldAnalysis", "fft_mtf_vs_field"),
         AnalysisType.HuygensMtf: ("mtf.HuygensMtfAnalysis", "huygens_mtf"),
         AnalysisType.HuygensThroughFocusMtf: ("mtf.HuygensThroughFocusMtfAnalysis", "huygens_tfm"),
+        AnalysisType.HuygensMtfvsField: ("mtf.HuygensMtfVsFieldAnalysis", "huygens_mtf_vs_field"),
         AnalysisType.GeometricMtf: ("mtf.GeometricMtfAnalysis", "geometric_mtf"),
         AnalysisType.GeometricThroughFocusMtf: ("mtf.GeometricThroughFocusMtfAnalysis", "geometric_tfm"),
         AnalysisType.FftPsf: ("psf.FftPsfAnalysis", "fft_psf"),
