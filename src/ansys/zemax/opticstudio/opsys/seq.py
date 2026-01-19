@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
+import math
 from typing import TYPE_CHECKING, Literal, Optional, cast, overload
 
 import numpy as np
@@ -11,12 +12,14 @@ from rich import box as _rich_Box
 from rich.table import Table as _rich_Table
 from rich.text import Text as _rich_Text
 
+from .. import Quantity
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
 from ..env import logtrace
+from ..parameter.base import NumericParameter, Parameter
 from ..surfaces import Surface, SurfaceData
-from ..surfaces.tools import wrap_surface
+from ..surfaces.tools import get_surface_class, wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
 from ..utilities._type_aliases import (
@@ -918,25 +921,23 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
     def tabulate(
         self,
-        surf_type: SurfaceType | str = SurfaceType.Standard,
-        sort_by: Literal["radius", "thickness", "clear_sdia", "mech_sdia", "conic"] | None = None,
+        row_styler: Optional[Callable[[Surface], str]] = None,
         show: bool = True,
-        double_fmt=".3f",
+        double_fmt=".5g",
         **kwargs,
-    ):
+    ) -> tuple[_rich_Table, dict[SurfaceType, _rich_Table]]:
         """Construct a table of the surface data.
 
         Parameters
         ----------
-        surf_type : :class:`.SurfaceType` | str
-            The type of surface data to tabulate.
+        row_styler : Callable[[Surface], str], optional
+            A function which takes a :class:`.Surface` instance and returns a string
+            representing the style to apply to the corresponding row in the table.
 
-            Default: `SurfaceType.Standard`
+            If ``None``, a default styling scheme will be used, where the Object,
+            Image, and Stop surfaces are highlighted.
 
-        sort_by : str | None
-            An optional attribute by which to sort the table data.
-
-            Default: None, such that the order is the same as the underlying LDE order.
+            Default: ``None``
 
         show : bool
             Whether to display the generated table via a :func:`rich.print` call.
@@ -946,134 +947,159 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         double_fmt : str
             The format specifier for displaying floating point values in the table.
 
-            Default: ``".3f"``
+            Default: ``".5g"``
 
         kwargs: Keyword Arguments
             Arguments to forward to the :class:`rich.table.Table` constructor.
 
         Returns
         -------
-        table : :class:`rich.table.Table`
-            The generated table.
+        base_table : :class:`rich.table.Table`
+            The base table containing common surface data for all surfaces.
+
+        type_tables : dict[:class:`.SurfaceType`, :class:`rich.table.Table`]
+            A dictionary mapping each surface type (other than Standard) to its corresponding
+            table containing surface-type-specific data.
         """
         import matplotlib.pyplot as plt
 
-        if isinstance(surf_type, str):
-            surf_type = SurfaceType[surf_type]
+        if row_styler is None:
 
-        if surf_type != SurfaceType.Standard:
-            raise NotImplementedError()
+            def _row_styler(surf: Surface) -> str:
+                if surf.is_object:
+                    return "bold on grey23"
+                elif surf.is_image:
+                    return "bold on grey27"
+                elif surf.is_stop:
+                    return "italic on grey46"
+                return ""
+
+            row_styler = _row_styler
+
+        var_limits: dict[str, tuple[float, float]] = {}
+        for surf in self:
+            for pname, param in surf.get_params_dict().items():
+                if not param.is_enabled or not param.is_numeric:
+                    continue
+
+                if pname not in var_limits:
+                    var_limits[pname] = (float("inf"), -1 * float("inf"))
+
+                min_val, max_val = var_limits[pname]
+                val = param.value.m if isinstance(param.value, Quantity) else param.value
+                if not math.isinf(val):
+                    min_val = min(min_val, val)
+                    max_val = max(max_val, val)
+                var_limits[pname] = (min_val, max_val)
 
         kwargs.setdefault("box", _rich_Box.SIMPLE)
         kwargs.setdefault("leading", 1)
 
         lu = self.lens_units
 
-        table = _rich_Table(title=f"{surf_type.name} data in '{self.name}'", **kwargs)
-        table.add_column("Name", justify="right", no_wrap=True)
-        table.add_column("Type")
-        table.add_column(rf"Radius \[{lu:~P}]")
-        table.add_column(rf"Thickness \[{lu:~P}]")
-        table.add_column("Material")
-        table.add_column("Coating")
-        table.add_column(rf"Clear SDIA \[{lu:~P}]")
-        table.add_column(rf"Chip Zone \[{lu:~P}]")
-        table.add_column(rf"Mech SDIA \[{lu:~P}]")
-        table.add_column("Conic")
-        table.add_column("TCE x 1E-6")
+        base_table = _rich_Table(title=f"Base data in '{self.name}'", **kwargs)
+        base_table.add_column("Number", justify="right", no_wrap=True)
+        base_table.add_column("Name", justify="right", no_wrap=True)
+        base_table.add_column("Type")
+        base_table.add_column(rf"Radius \[{lu:~P}]")
+        base_table.add_column(rf"Thickness \[{lu:~P}]")
+        base_table.add_column("Material")
+        base_table.add_column("Coating")
+        base_table.add_column(rf"Clear SDIA \[{lu:~P}]")
+        base_table.add_column(rf"Chip Zone \[{lu:~P}]")
+        base_table.add_column(rf"Mech SDIA \[{lu:~P}]")
+        base_table.add_column("Conic")
+        base_table.add_column(rf"TCE \[{self.object_surface.tce._get_units():~P}]")
 
-        radius_cm = plt.get_cmap("coolwarm")
-        thick_cm = plt.get_cmap("Reds")
-        csdia_cm = plt.get_cmap("Oranges")
-        msdia_cm = plt.get_cmap("Oranges")
+        def _make_value_text(surf: Surface, name):
+            param: Parameter = getattr(surf, f"_{name}")
+            if not param.is_enabled:
+                return _rich_Text("-")
 
-        min_radius = float("inf")
-        max_radius = -1 * float("inf")
-        min_z = float("inf")
-        max_z = -1 * float("inf")
-        min_csdia = float("inf")
-        max_csdia = -1 * float("inf")
-        min_msdia = float("inf")
-        max_msdia = -1 * float("inf")
+            val: float = param.value.m if isinstance(param.value, Quantity) else param.value
+            if math.isinf(val):
+                return _rich_Text("\u221e")  # infinity symbol
+
+            style = ""
+            if name in var_limits:
+                min_v, max_v = var_limits[name]
+                if max_v > min_v:
+                    norm_v = (val - min_v) / (max_v - min_v)
+
+                    cmap = plt.get_cmap(param.default_cmap)
+                    r, g, b = cmap(norm_v, bytes=True)[:3]
+                    style = f"rgb({r},{g},{b})"
+            return _rich_Text(f"{val:{double_fmt}}", style=style)
+
+        tables: dict[SurfaceType, _rich_Table] = {}
         for surf in self:
-            if not surf.is_flat:
-                radius = surf.radius.value.m
-                min_radius = min(min_radius, radius)
-                max_radius = max(max_radius, radius)
-
-            if not surf.is_inf_thick:
-                z = surf.thickness.value.m
-                min_z = min(min_z, z)
-                max_z = max(max_z, z)
-
-            if surf.has_finite_extent:
-                csdia = surf.clear_sdia.value.m
-                min_csdia = min(min_csdia, csdia)
-                max_csdia = max(max_csdia, csdia)
-                msdia = surf.mech_sdia.value.m
-                min_msdia = min(min_msdia, msdia)
-                max_msdia = max(max_msdia, msdia)
-
-        def _make_rgb_style(cmap, norm_x):
-            r, g, b = cmap(norm_x, bytes=True)[:3]
-            return f"rgb({r},{g},{b})"
-
-        for surf in (self if not sort_by else sorted(self, key=lambda surf: getattr(getattr(surf, sort_by), "value"))):
             special = ""
             if surf.is_object:
-                special = ", OBJECT"
+                special = " (OBJECT)"
             elif surf.is_stop:
-                special = ", STOP"
+                special = " (STOP)"
             elif surf.is_image:
-                special = ", IMAGE"
+                special = " (IMAGE)"
 
-            radius_style = ""
-            if not surf.is_flat:
-                if max_radius > min_radius:
-                    norm_radius = (surf.radius.value.m - min_radius) / (max_radius - min_radius)
-                    radius_style = _make_rgb_style(radius_cm, norm_radius)
-
-            thick_style = ""
-            if not surf.is_inf_thick:
-                if max_z > min_z:
-                    norm_z = (surf.thickness.value.m - min_z) / (max_z - min_z)
-                    thick_style = _make_rgb_style(thick_cm, norm_z)
-
-            csdia_style = ""
-            msdia_style = ""
-            if surf.has_finite_extent:
-                if max_csdia > min_csdia:
-                    norm_csdia = (surf.clear_sdia.value.m - min_csdia) / (max_csdia - min_csdia)
-                    csdia_style = _make_rgb_style(csdia_cm, norm_csdia)
-
-                if max_msdia > min_msdia:
-                    norm_msdia = (surf.mech_sdia.value.m - min_msdia) / (max_msdia - min_msdia)
-                    msdia_style = _make_rgb_style(msdia_cm, norm_msdia)
-
-            row_style = None
-            if surf.is_object:
-                row_style = "bold on grey23"
-            elif surf.is_image:
-                row_style = "bold on grey27"
-            elif surf.is_stop:
-                row_style = "italic on grey46"
-
-            table.add_row(
-                surf.name + special,
+            base_table.add_row(
+                _rich_Text(f"{surf.number}" + special),
+                surf.name,
                 surf.surf_type.name,
-                _rich_Text(f"{surf.radius.value.m:{double_fmt}}", style=radius_style),
-                _rich_Text(f"{surf.thickness.value.m:{double_fmt}}", style=thick_style),
+                _make_value_text(surf, "radius"),
+                _make_value_text(surf, "thickness"),
                 surf.material.value if surf.has_material else "",
                 surf.coating.value if surf.has_coating else "",
-                _rich_Text(f"{surf.clear_sdia.value.m:{double_fmt}}", style=csdia_style),
-                f"{surf.chip_zone.value.m:{double_fmt}}",
-                _rich_Text(f"{surf.mech_sdia.value.m:{double_fmt}}", style=msdia_style),
-                f"{surf.conic.value.m:{double_fmt}}",
-                f"{surf.tce.value.m:{double_fmt}}",
-                style=row_style,
+                _make_value_text(surf, "clear_sdia"),
+                _make_value_text(surf, "chip_zone"),
+                _make_value_text(surf, "mech_sdia"),
+                _make_value_text(surf, "conic"),
+                _make_value_text(surf, "tce"),
+                style=row_styler(surf),
             )
 
-        if show:
-            rich.print(table)
+            surf_type = surf.surf_type
+            if surf_type == SurfaceType.Standard:
+                continue
 
-        return table
+            try:
+                get_surface_class(surf_type)
+            except NotImplementedError:
+                logger.warning(
+                    "Cannot create detailed table for surface %s (type: %s) - "
+                    "no wrapper class implemented for this surface yet.",
+                    surf.name,
+                    surf_type.name,
+                )
+                continue
+
+            table = tables.get(surf_type)
+            if table is None:
+                table = _rich_Table(title=f"{surf_type.name} surface data in '{self.name}'", **kwargs)
+                table.add_column("Number", justify="right", no_wrap=True)
+                table.add_column("Name", justify="right", no_wrap=True)
+
+                for pname, param in surf.get_params_dict().items():
+                    if pname in Surface._param_metadata.keys():
+                        continue
+
+                    table.add_column(
+                        f"{' '.join(param.name.split()[1:]).title()}"
+                        + (rf" \[{param._get_units():~P}]" if isinstance(param, NumericParameter) else ""),
+                    )
+                tables[surf_type] = table
+
+            row_values = [_rich_Text(f"{surf.number}" + special), surf.name]
+            for pname, param in surf.get_params_dict().items():
+                if pname in Surface._param_metadata.keys():
+                    continue
+
+                row_values.append(_make_value_text(surf, pname))
+            table.add_row(*row_values, style=row_styler(surf))
+
+        if show:
+            if tables:
+                rich.print(*([base_table] + list(tables.values())))
+            else:
+                rich.print(base_table)
+
+        return base_table, tables

@@ -12,4 +12,4 @@ class TCEParameter(QuantityParameter):
 
     def __init__(self, *args, **kwargs):
         """Initialize a TCEParameter instance."""
-        super().__init__(Unit("1/K"), *args, **kwargs)
+        super().__init__(Unit("1/MK"), *args, **kwargs)

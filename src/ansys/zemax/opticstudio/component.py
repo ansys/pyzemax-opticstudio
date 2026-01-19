@@ -141,7 +141,17 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
         params : tuple[:class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component.
         """
-        return tuple(p for p in self.__dict__.values() if isinstance(p, Parameter))
+        return tuple(getattr(self, f"_{name}") for name in self._param_metadata.keys())
+
+    def get_params_dict(self) -> dict[str, Parameter]:
+        """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
+
+        Returns
+        -------
+        params : dict[str, :class:`.Parameter`]
+            All the :class:`.Parameter` instances associated with this component, keyed by their names.
+        """
+        return {name: getattr(self, f"_{name}") for name in self._param_metadata.keys()}
 
     def get_refractive_index(self) -> dict[str, float]:
         """Extract refractive index data for the component.

@@ -15,5 +15,6 @@ def double_gauss_sys(zos_conn):
 def test_tabulate_surfaces(double_gauss_sys):
     opsys = double_gauss_sys
 
-    table = opsys.tabulate()
-    assert table.row_count == opsys.num_surfaces
+    base_table, type_tables = opsys.tabulate()
+    assert base_table.row_count == opsys.num_surfaces
+    assert type_tables == {}

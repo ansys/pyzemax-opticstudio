@@ -13,6 +13,8 @@ class RadiusOfCurvParameter(LensQuantityParameter):
 
     _name = "Radius"
 
+    _default_cmap = "coolwarm"
+
 
 class CurvatureParameter(QuantityParameter):
     """A curvature type parameter.
@@ -23,6 +25,8 @@ class CurvatureParameter(QuantityParameter):
     """
 
     _name = "Curvature"
+
+    _default_cmap = "coolwarm"
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -40,3 +44,5 @@ class ConicParameter(DimensionlessFloatParameter):
     """A conic constant type parameter."""
 
     _name = "Conic"
+
+    _default_cmap = "PiYG"

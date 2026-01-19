@@ -12,6 +12,8 @@ class DecenterParameter(LensQuantityParameter):
 
     _name = "Dec"
 
+    _default_cmap = "coolwarm"
+
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
@@ -54,6 +56,8 @@ class TiltParameter(QuantityParameter):
     """A tilt angle type parameter."""
 
     _name = "Tilt"
+
+    _default_cmap = "coolwarm"
 
     def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
         """Construct from the underlying editor cell object."""

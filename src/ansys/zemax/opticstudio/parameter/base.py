@@ -24,7 +24,7 @@ from ..utilities._type_aliases import (
     RealQuantityTy,
     RealValueOrQuantityTy,
 )
-from ..utilities.misc import PrintableBase, is_iterable
+from ..utilities.misc import PrintableBase, classproperty, is_iterable
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import get_lens_units, to_quantity
@@ -105,6 +105,8 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     _name: ClassVar[str] = "Null"
 
+    _default_cmap: ClassVar[str] = "Reds"
+
     def __init__(
         self,
         owner,
@@ -171,6 +173,11 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         value = self.value
         value_str = f"{value:~P}" if isinstance(value, Quantity) else str(value)
         return f"{self.name} : {value_str}{special}"
+
+    @classproperty
+    def default_cmap(cls) -> str:
+        """Get the default colormap name for the parameter."""
+        return cls._default_cmap
 
     @property
     def data_type(self) -> ParameterDataType:

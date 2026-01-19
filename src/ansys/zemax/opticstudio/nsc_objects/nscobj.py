@@ -15,7 +15,7 @@ from .. import Quantity
 from .._typing import TypeVar
 from ..component import Component, ComponentData
 from ..enums import NscObjectType
-from ..env import tighten_log_level
+from ..env import logdetail, tighten_log_level
 from ..parameter.base import _ParameterInfo
 from ..parameter.coord import PositionParameter, TiltParameter
 from ..parameter.material import MaterialParameter
@@ -313,12 +313,17 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         if isinstance(new_type, str):
             new_type = NscObjectType[new_type]
 
-        if self.obj_type == new_type:
+        old_type = self.obj_type
+        if old_type == new_type:
             warnings.warn(f"Object {self.name} is already of type {new_type.name}")
         else:
-            self.TheNCERow.ChangeType(self.TheNCERow.GetObjectTypeSettings(type(self.TheNCERow.Type)(new_type.value)))
-            self.__class__ = get_nsc_object_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
-            self._init_params()
+            Row = self.TheNCERow
+            if Row.ChangeType(Row.GetObjectTypeSettings(type(Row.Type)(new_type.value))):
+                self.__class__ = get_nsc_object_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
+                self._init_params()
+                logdetail(logger, "Changed type of object %s from %s -> %s", self.name, old_type.name, new_type.name)
+            else:
+                raise RuntimeError(f"Failed to change object {self.name} to type {new_type.name}!")
 
         return self
 

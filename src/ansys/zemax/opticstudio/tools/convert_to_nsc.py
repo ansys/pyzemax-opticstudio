@@ -3,9 +3,12 @@
 """Conversion of sequential lens systems to non-sequential components."""
 
 from contextlib import contextmanager
+from io import StringIO
 import logging
 import numbers
 from typing import Iterable, Literal, cast
+
+from rich.console import Console
 
 from .. import Quantity
 from .._setting_info import (
@@ -17,6 +20,7 @@ from .._setting_info import (
 from ..enums.conn import LicenseType
 from ..enums.nscobjects import NscObjectType
 from ..enums.tools import ToolType
+from ..env import _DETAIL_LOG_LEVEL, logdetail
 from ..opsys import NscSystem, SeqSystem
 from ..results.outputs.tools.convert_to_nsc import (
     ConvertToNscExecMetadata,
@@ -373,6 +377,16 @@ class ConvertToNSCTool(Tool):
                 "it now to 'NscSystem' to avoid type-checking issues and enhance any code-completion.",
                 opsys.name,
             )
+
+            if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
+                base_table, tables = opsys.tabulate(show=False)
+                console = Console(file=StringIO(), record=True)
+                if tables:
+                    console.print(*([base_table] + list(tables.values())))
+                else:
+                    console.print(base_table)
+                rendered = console.export_text()
+                logdetail(logger, "%s", rendered, extra={"renderable": True})
 
         warn_no_stop = False
         if smhw := settings_cache.get("stop_mech_hwidth", self.stop_mech_hwidth):

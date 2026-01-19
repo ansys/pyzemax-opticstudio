@@ -3,14 +3,18 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
+from io import StringIO
 import logging
 import numbers
 from pathlib import Path
 from typing import Any, Literal, cast
 
+from rich.console import Console
+
 from .analyses import Analysis
 from .analyses.ops import AnalysesInterface
 from .enums.conn import LicenseType, ZOSConnectionType
+from .env import _DETAIL_LOG_LEVEL, logdetail
 from .opsys import NscSystem, SeqSystem
 from .task import Task
 from .tools import Tool
@@ -434,6 +438,16 @@ class ZOS(PrintableBase):
                 opsys.name,
                 opsys.analyses.count_open,
             )
+
+        if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
+            base_table, tables = opsys.tabulate(show=False)
+            console = Console(file=StringIO(), record=True)
+            if tables:
+                console.print(*([base_table] + list(tables.values())))
+            else:
+                console.print(base_table)
+            rendered = console.export_text()
+            logdetail(logger, "%s", rendered, extra={"renderable": True})
 
         return opsys
 

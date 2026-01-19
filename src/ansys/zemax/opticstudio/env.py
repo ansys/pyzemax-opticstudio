@@ -136,6 +136,46 @@ def get_windows_theme() -> Literal["light", "dark"] | None:
     return "light"
 
 
+class SkipRenderableFilter(logging.Filter):
+    """Logging filter to skip log records with a 'renderable' attribute set to True."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Decide whether to log the specified record.
+
+        Parameters
+        ----------
+        record : :class:`logging.LogRecord`
+            The log record to evaluate.
+
+        Returns
+        -------
+        flag : bool
+            True if the record should be logged, False otherwise.
+        """
+        return not getattr(record, "renderable", False)
+
+
+class SkipRenderableIfJupyterFilter(logging.Filter):
+    """Logging filter to skip log records with a 'renderable' attribute set to True if in Jupyter."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Decide whether to log the specified record.
+
+        Parameters
+        ----------
+        record : :class:`logging.LogRecord`
+            The log record to evaluate.
+
+        Returns
+        -------
+        flag : bool
+            True if the record should be logged, False otherwise.
+        """
+        if is_jupyter():
+            return not getattr(record, "renderable", False)
+        return True
+
+
 def auto_configure(
     *,
     log_level: int | _TY_LOG_LEVELS = "DETAIL",
@@ -371,6 +411,7 @@ def configure(
             enable_link_path=not is_jpy,
         )
         handler.setFormatter(logging.Formatter(fmt="%(message)s", datefmt=log_datefmt))
+        handler.addFilter(SkipRenderableIfJupyterFilter())
 
         LOGGER.addHandler(handler)
 
@@ -392,6 +433,7 @@ def configure(
 
         log_to_file = Path(log_to_file).resolve()
         handler = logging.FileHandler(log_to_file, mode=log_file_open_mode)
+        handler.addFilter(SkipRenderableFilter())
         handler.setFormatter(
             logging.Formatter(
                 "%(asctime)s - %(name)s - %(levelname)s - %(message)s",

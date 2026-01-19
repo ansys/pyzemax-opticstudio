@@ -13,6 +13,7 @@ from .. import Quantity
 from .._typing import TypeVar
 from ..component import Component, ComponentData
 from ..enums import SurfaceType
+from ..env import logdetail
 from ..parameter.base import _ParameterInfo
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
@@ -56,7 +57,7 @@ class SurfaceData(ComponentData, abc.ABC):
     clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
     mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
     chip_zone: RealQuantityTy = Quantity(0.0, "mm")
-    tce: RealQuantityTy = Quantity(0.0, "1/K")
+    tce: RealQuantityTy = Quantity(0.0, "1/MK")
 
     _surf_type = SurfaceType.Standard
 
@@ -105,7 +106,7 @@ class SurfaceData(ComponentData, abc.ABC):
         object.__setattr__(self, "clear_sdia", lens_quantity(clear_sdia))
         object.__setattr__(self, "mech_sdia", lens_quantity(mech_sdia))
         object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
-        object.__setattr__(self, "tce", to_quantity(tce, "1/K"))
+        object.__setattr__(self, "tce", to_quantity(tce, "1/MK"))
 
     @classproperty
     def surf_type(cls) -> SurfaceType:
@@ -375,12 +376,17 @@ class Surface(Component[T_SurfData], abc.ABC):
         if isinstance(new_type, str):
             new_type = SurfaceType[new_type]
 
-        if self.surf_type == new_type:
+        old_type = self.surf_type
+        if old_type == new_type:
             warnings.warn(f"Surface {self.name} is already of type {new_type.name}")
         else:
-            self.TheLDERow.ChangeType(self.TheLDERow.GetSurfaceTypeSettings(type(self.TheLDERow.Type)(new_type.value)))
-            self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
-            self._init_params()
+            Row = self.TheLDERow
+            if Row.ChangeType(Row.GetSurfaceTypeSettings(type(Row.Type)(new_type.value))):
+                self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
+                self._init_params()
+                logdetail(logger, "Changed type of surface %s from %s -> %s", self.name, old_type.name, new_type.name)
+            else:
+                raise RuntimeError(f"Failed to change surface {self.name} to type {new_type.name}!")
 
         return self
 

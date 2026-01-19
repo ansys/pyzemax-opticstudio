@@ -1,14 +1,22 @@
 """Non-sequential optical system wrapper class and associated logic."""
 
 import logging
-from typing import Iterator, Literal
+import math
+from typing import Callable, Iterator, Literal, Optional
 
+import rich
+from rich import box as _rich_Box
+from rich.table import Table as _rich_Table
+from rich.text import Text as _rich_Text
+
+from .. import Quantity
 from ..enums import NscObjectType
 from ..env import logtrace
 from ..nsc_objects import NscObject, NscObjectData
 from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.sources import SourceObject
-from ..nsc_objects.tools import wrap_nsc_object
+from ..nsc_objects.tools import get_nsc_object_class, wrap_nsc_object
+from ..parameter.base import NumericParameter, Parameter
 from ..sysdata import NscSystemData
 from ..utilities.net import raise_if_disconnected
 from .base import OpticalSystem
@@ -316,3 +324,166 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         logger.info("Removed object number %d (%s) from system '%s'", obj, data.description, self.name)
         return self._remove_component(obj, data)
+
+    def tabulate(
+        self,
+        row_styler: Optional[Callable[[NscObject], str]] = None,
+        show: bool = True,
+        double_fmt=".5g",
+        **kwargs,
+    ) -> tuple[_rich_Table, dict[NscObjectType, _rich_Table]]:
+        """Construct a table of the surface data.
+
+        Parameters
+        ----------
+        row_styler : Callable[[:class:`.NscObject`], str], optional
+            An optional function which, given an NSC object, returns a string representing
+            the style to apply to the corresponding row in the table.
+
+            Default: None
+
+        show : bool
+            Whether to display the generated table via a :func:`rich.print` call.
+
+            Default: True
+
+        double_fmt : str
+            The format specifier for displaying floating point values in the table.
+
+            Default: ``".5g"``
+
+        kwargs: Keyword Arguments
+            Arguments to forward to the :class:`rich.table.Table` constructor.
+
+        Returns
+        -------
+        base_table : :class:`rich.table.Table`
+            The base table containing common object data for all objects.
+
+        type_tables : dict[:class:`.NscObjectType`, :class:`rich.table.Table`]
+            A dictionary mapping each object type (other than Null) to its corresponding
+            table containing object-type-specific data.
+        """
+        import matplotlib.pyplot as plt
+
+        var_limits: dict[str, tuple[float, float]] = {}
+        for obj in self:
+            for pname, param in obj.get_params_dict().items():
+                if not param.is_enabled or not param.is_numeric:
+                    continue
+
+                if pname not in var_limits:
+                    var_limits[pname] = (float("inf"), -1 * float("inf"))
+
+                min_val, max_val = var_limits[pname]
+                val = param.value.m if isinstance(param.value, Quantity) else param.value
+                if not math.isinf(val):
+                    min_val = min(min_val, val)
+                    max_val = max(max_val, val)
+                var_limits[pname] = (min_val, max_val)
+
+        kwargs.setdefault("box", _rich_Box.SIMPLE)
+        kwargs.setdefault("leading", 1)
+
+        lu = self.lens_units
+
+        base_table = _rich_Table(title=f"Base object data in '{self.name}'", **kwargs)
+        base_table.add_column("Number", justify="right", no_wrap=True)
+        base_table.add_column("Name", justify="right", no_wrap=True)
+        base_table.add_column("Type")
+        base_table.add_column("Ref Object #")
+        base_table.add_column("Inside Object #")
+        base_table.add_column(rf"X \[{lu:~P}]")
+        base_table.add_column(rf"Y \[{lu:~P}]")
+        base_table.add_column(rf"Z \[{lu:~P}]")
+        base_table.add_column("Tilt about X [deg]")
+        base_table.add_column("Tilt about Y [deg]")
+        base_table.add_column("Tilt about Z [deg]")
+        base_table.add_column("Material")
+
+        def _make_value_text(obj: NscObject, name):
+            param: Parameter = getattr(obj, f"_{name}")
+            if not param.is_enabled:
+                return _rich_Text("-")
+
+            val: float = param.value.m if isinstance(param.value, Quantity) else param.value
+            if math.isinf(val):
+                return _rich_Text("\u221e")  # infinity symbol
+
+            style = ""
+            if name in var_limits:
+                min_v, max_v = var_limits[name]
+                if max_v > min_v:
+                    norm_v = (val - min_v) / (max_v - min_v)
+
+                    cmap = plt.get_cmap(param.default_cmap)
+                    r, g, b = cmap(norm_v, bytes=True)[:3]
+                    style = f"rgb({r},{g},{b})"
+            return _rich_Text(f"{val:{double_fmt}}", style=style)
+
+        tables: dict[NscObjectType, _rich_Table] = {}
+        for obj in self:
+            ref_obj = obj.ref_object
+            ins_obj = obj.inside_object
+            base_table.add_row(
+                str(obj.number),
+                obj.name,
+                obj.obj_type.name,
+                str(ref_obj.number) if ref_obj else "-",
+                str(ins_obj.number) if ins_obj else "-",
+                _make_value_text(obj, "x"),
+                _make_value_text(obj, "y"),
+                _make_value_text(obj, "z"),
+                _make_value_text(obj, "tx"),
+                _make_value_text(obj, "ty"),
+                _make_value_text(obj, "tz"),
+                obj.material.value if obj.has_material else "",
+                style=row_styler(obj) if row_styler else None,
+            )
+
+            obj_type = obj.obj_type
+            if obj_type == NscObjectType.NullObject:
+                continue
+
+            try:
+                get_nsc_object_class(obj_type)
+            except NotImplementedError:
+                logger.warning(
+                    "Cannot create detailed table for object %s (type: %s) - "
+                    "no wrapper class implemented for this object type yet.",
+                    obj.name,
+                    obj_type.name,
+                )
+                continue
+
+            table = tables.get(obj_type)
+            if table is None:
+                table = _rich_Table(title=f"{obj_type.name} object data in '{self.name}'", **kwargs)
+                table.add_column("Number", justify="right", no_wrap=True)
+                table.add_column("Name", justify="right", no_wrap=True)
+
+                for pname, param in obj.get_params_dict().items():
+                    if pname in NscObject._param_metadata.keys():
+                        continue
+
+                    table.add_column(
+                        f"{' '.join(param.name.split()[1:]).title()}"
+                        + (rf" \[{param._get_units():~P}]" if isinstance(param, NumericParameter) else ""),
+                    )
+                tables[obj_type] = table
+
+            row_values = [_rich_Text(f"{obj.number}"), _rich_Text(obj.name)]
+            for pname, param in obj.get_params_dict().items():
+                if pname in NscObject._param_metadata.keys():
+                    continue
+
+                row_values.append(_make_value_text(obj, pname))
+            table.add_row(*row_values, style=row_styler(obj) if row_styler else None)
+
+        if show:
+            if tables:
+                rich.print(*([base_table] + list(tables.values())))
+            else:
+                rich.print(base_table)
+
+        return base_table, tables
