@@ -556,7 +556,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """Insert a new component at the specified index of the optical system."""
         pass
 
-    def make_copy(self, name: str | None = None) -> "OpticalSystem":
+    def make_copy(self, name: str | None = None) -> Self:
         """Create a deep-copy of the optical system.
 
         .. hint::

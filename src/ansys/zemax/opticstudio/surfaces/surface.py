@@ -41,6 +41,10 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
 
+    from .asphere import EvenAsphere, OddAsphere
+    from .coordbrk import CoordinateBreak
+    from .standard import Standard
+
 logger = logging.getLogger(__name__)
 
 
@@ -351,7 +355,18 @@ class Surface(Component[T_SurfData], abc.ABC):
         #             wrapper is implemented
         return R2 <= aperture_radius**2
 
-    def change_type(self, new_type: SurfaceType | str):
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
+
+    def change_type(self, new_type: SurfaceType | str):  # pyright: ignore[reportInconsistentOverload]
         """Change the surface type of this surface.
 
         .. note::
@@ -384,9 +399,9 @@ class Surface(Component[T_SurfData], abc.ABC):
             if Row.ChangeType(Row.GetSurfaceTypeSettings(type(Row.Type)(new_type.value))):
                 self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
                 self._init_params()
-                logdetail(logger, "Changed type of surface %s from %s -> %s", self.name, old_type.name, new_type.name)
+                logdetail(logger, "Changed type of surface '%s' from %s -> %s", self.name, old_type.name, new_type.name)
             else:
-                raise RuntimeError(f"Failed to change surface {self.name} to type {new_type.name}!")
+                raise RuntimeError(f"Failed to change surface '{self.name}' to type {new_type.name}!")
 
         return self
 
@@ -586,7 +601,7 @@ class Surface(Component[T_SurfData], abc.ABC):
     ) -> tuple[DoubleArrayQuantityTy, DoubleArrayQuantityTy, DoubleArrayQuantityTy]: ...
 
     @overload
-    def sag_map(self, nx: int, ny: int, return_xy_grid: Literal[False]) -> DoubleArrayQuantityTy: ...
+    def sag_map(self, nx: int, ny: int, return_xy_grid: Literal[False] = False) -> DoubleArrayQuantityTy: ...
 
     def sag_map(self, nx: int, ny: int, return_xy_grid: bool = False):
         """Sag profile of the surface, across its full extent as defined by :attr:`.Surface.clear_sdia`.

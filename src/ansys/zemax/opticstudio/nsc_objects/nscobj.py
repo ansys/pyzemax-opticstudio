@@ -6,7 +6,7 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import Union
+from typing import TYPE_CHECKING, Literal, Union, overload
 import warnings
 
 import numpy as np
@@ -28,6 +28,16 @@ from ..utilities._type_aliases import (
 from ..utilities.misc import classproperty
 from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
+
+if TYPE_CHECKING:
+    from .detectors.rectangle import DetectorRectangleObject
+    from .nullobj import NullObject
+    from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
+    from .sources.ellipse import SourceEllipseObject
+    from .sources.point import SourcePointObject
+    from .sources.volume import SourceVolumeEllipseObject
+    from .standard import StandardLensObject, StandardSurfaceObject
+    from .stops import StopEllipticalObject, StopRectangularObject
 
 logger = logging.getLogger(__name__)
 
@@ -293,7 +303,44 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         """
         return self.TheRow
 
-    def change_type(self, new_type: NscObjectType | str):
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.NullObject, "NullObject"]) -> "NullObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.StandardLens, "StandardLens"]) -> "StandardLensObject": ...
+    @overload
+    def change_type(
+        self, new_type: Literal[NscObjectType.StandardSurface, "StandardSurface"]
+    ) -> "StandardSurfaceObject": ...
+    @overload
+    def change_type(
+        self, new_type: Literal[NscObjectType.StopElliptical, "StopElliptical"]
+    ) -> "StopEllipticalObject": ...
+    @overload
+    def change_type(
+        self, new_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]
+    ) -> "StopRectangularObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
+    @overload
+    def change_type(
+        self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]
+    ) -> "SourceVolumeEllipseObject": ...
+    @overload
+    def change_type(
+        self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]
+    ) -> "DetectorRectangleObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> "EllipseObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> "RectangleObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
+
+    def change_type(self, new_type: NscObjectType | str):  # pyright: ignore[reportInconsistentOverload]
         """Change the NSC object type of this object.
 
         .. note::
@@ -321,9 +368,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             if Row.ChangeType(Row.GetObjectTypeSettings(type(Row.Type)(new_type.value))):
                 self.__class__ = get_nsc_object_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
                 self._init_params()
-                logdetail(logger, "Changed type of object %s from %s -> %s", self.name, old_type.name, new_type.name)
+                logdetail(logger, "Changed type of object '%s' from %s -> %s", self.name, old_type.name, new_type.name)
             else:
-                raise RuntimeError(f"Failed to change object {self.name} to type {new_type.name}!")
+                raise RuntimeError(f"Failed to change object '{self.name}' to type {new_type.name}!")
 
         return self
 
