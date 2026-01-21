@@ -3,23 +3,17 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-import math
 from typing import TYPE_CHECKING, Literal, Optional, cast, overload
 
 import numpy as np
-import rich
-from rich import box as _rich_Box
 from rich.table import Table as _rich_Table
-from rich.text import Text as _rich_Text
 
-from .. import Quantity
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
 from ..env import logtrace
-from ..parameter.base import NumericParameter, Parameter
 from ..surfaces import Surface, SurfaceData
-from ..surfaces.tools import get_surface_class, wrap_surface
+from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field
 from ..utilities._type_aliases import (
@@ -40,6 +34,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
+    from rich.console import OverflowMethod
 
 logger = logging.getLogger(__name__)
 
@@ -921,18 +916,30 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
     def tabulate(
         self,
+        enable_cmaps: bool = True,
+        overflow: "OverflowMethod" = "fold",
         row_styler: Optional[Callable[[Surface], str]] = None,
         show: bool = True,
         double_fmt=".5g",
         **kwargs,
-    ) -> tuple[_rich_Table, dict[SurfaceType, _rich_Table]]:
-        """Construct a table of the surface data.
+    ) -> dict[SurfaceType | str, _rich_Table]:
+        """Construct tables of the surface data.
 
         Parameters
         ----------
+        enable_cmaps : bool
+            Whether to enable colormap-based styling for numeric parameters in the tables.
+
+            Default: True
+
+        overflow : {"fold", "crop", "ellipsis", "ignore"}
+            The overflow handling method for each table column.
+
+            Default: "fold"
+
         row_styler : Callable[[Surface], str], optional
             A function which takes a :class:`.Surface` instance and returns a string
-            representing the style to apply to the corresponding row in the table.
+            representing the style to apply to the corresponding row in each table.
 
             If ``None``, a default styling scheme will be used, where the Object,
             Image, and Stop surfaces are highlighted.
@@ -940,28 +947,33 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Default: ``None``
 
         show : bool
-            Whether to display the generated table via a :func:`rich.print` call.
+            Whether to display the generated table(s) via a :func:`rich.print` call.
 
             Default: True
 
         double_fmt : str
-            The format specifier for displaying floating point values in the table.
+            The format specifier for displaying floating point values in each table.
 
             Default: ``".5g"``
 
         kwargs: Keyword Arguments
-            Arguments to forward to the :class:`rich.table.Table` constructor.
+            Arguments to forward to each :class:`rich.table.Table` constructor.
 
         Returns
         -------
-        base_table : :class:`rich.table.Table`
-            The base table containing common surface data for all surfaces.
-
-        type_tables : dict[:class:`.SurfaceType`, :class:`rich.table.Table`]
-            A dictionary mapping each surface type (other than Standard) to its corresponding
-            table containing surface-type-specific data.
+        tables : dict[:class:`.SurfaceType` | str, :class:`rich.table.Table`]
+            A dictionary mapping each surface type (and a special key ``"*"`` for the base
+            surface data) to the corresponding generated rich table.
         """
-        import matplotlib.pyplot as plt
+
+        def extra_id_text_func(surf: Surface) -> str:
+            if surf.is_object:
+                return " (Object)"
+            if surf.is_image:
+                return " (Image)"
+            if surf.is_stop:
+                return " (Stop)"
+            return ""
 
         if row_styler is None:
 
@@ -976,130 +988,15 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             row_styler = _row_styler
 
-        var_limits: dict[str, tuple[float, float]] = {}
-        for surf in self:
-            for pname, param in surf.get_params_dict().items():
-                if not param.is_enabled or not param.is_numeric:
-                    continue
-
-                if pname not in var_limits:
-                    var_limits[pname] = (float("inf"), -1 * float("inf"))
-
-                min_val, max_val = var_limits[pname]
-                val = param.value.m if isinstance(param.value, Quantity) else param.value
-                if not math.isinf(val):
-                    min_val = min(min_val, val)
-                    max_val = max(max_val, val)
-                var_limits[pname] = (min_val, max_val)
-
-        kwargs.setdefault("box", _rich_Box.SIMPLE)
-        kwargs.setdefault("leading", 1)
-
-        lu = self.lens_units
-
-        base_table = _rich_Table(title=f"Base data in '{self.name}'", **kwargs)
-        base_table.add_column("Number", justify="right", no_wrap=True)
-        base_table.add_column("Name", justify="right", no_wrap=True)
-        base_table.add_column("Type")
-        base_table.add_column(rf"Radius \[{lu:~P}]")
-        base_table.add_column(rf"Thickness \[{lu:~P}]")
-        base_table.add_column("Material")
-        base_table.add_column("Coating")
-        base_table.add_column(rf"Clear SDIA \[{lu:~P}]")
-        base_table.add_column(rf"Chip Zone \[{lu:~P}]")
-        base_table.add_column(rf"Mech SDIA \[{lu:~P}]")
-        base_table.add_column("Conic")
-        base_table.add_column(rf"TCE \[{self.object_surface.tce._get_units():~P}]")
-
-        def _make_value_text(surf: Surface, name):
-            param: Parameter = getattr(surf, f"_{name}")
-            if not param.is_enabled:
-                return _rich_Text("-")
-
-            val: float = param.value.m if isinstance(param.value, Quantity) else param.value
-            if math.isinf(val):
-                return _rich_Text("\u221e")  # infinity symbol
-
-            style = ""
-            if name in var_limits:
-                min_v, max_v = var_limits[name]
-                if max_v > min_v:
-                    norm_v = (val - min_v) / (max_v - min_v)
-
-                    cmap = plt.get_cmap(param.default_cmap)
-                    r, g, b = cmap(norm_v, bytes=True)[:3]
-                    style = f"rgb({r},{g},{b})"
-            return _rich_Text(f"{val:{double_fmt}}", style=style)
-
-        tables: dict[SurfaceType, _rich_Table] = {}
-        for surf in self:
-            special = ""
-            if surf.is_object:
-                special = " (OBJECT)"
-            elif surf.is_stop:
-                special = " (STOP)"
-            elif surf.is_image:
-                special = " (IMAGE)"
-
-            base_table.add_row(
-                _rich_Text(f"{surf.number}" + special),
-                surf.name,
-                surf.surf_type.name,
-                _make_value_text(surf, "radius"),
-                _make_value_text(surf, "thickness"),
-                surf.material.value if surf.has_material else "",
-                surf.coating.value if surf.has_coating else "",
-                _make_value_text(surf, "clear_sdia"),
-                _make_value_text(surf, "chip_zone"),
-                _make_value_text(surf, "mech_sdia"),
-                _make_value_text(surf, "conic"),
-                _make_value_text(surf, "tce"),
-                style=row_styler(surf),
-            )
-
-            surf_type = surf.surf_type
-            if surf_type == SurfaceType.Standard:
-                continue
-
-            try:
-                get_surface_class(surf_type)
-            except NotImplementedError:
-                logger.warning(
-                    "Cannot create detailed table for surface %s (type: %s) - "
-                    "no wrapper class implemented for this surface yet.",
-                    surf.name,
-                    surf_type.name,
-                )
-                continue
-
-            table = tables.get(surf_type)
-            if table is None:
-                table = _rich_Table(title=f"{surf_type.name} surface data in '{self.name}'", **kwargs)
-                table.add_column("Number", justify="right", no_wrap=True)
-                table.add_column("Name", justify="right", no_wrap=True)
-
-                for pname, param in surf.get_params_dict().items():
-                    if pname in Surface._param_metadata.keys():
-                        continue
-
-                    table.add_column(
-                        f"{' '.join(param.name.split()[1:]).title()}"
-                        + (rf" \[{param._get_units():~P}]" if isinstance(param, NumericParameter) else ""),
-                    )
-                tables[surf_type] = table
-
-            row_values = [_rich_Text(f"{surf.number}" + special), surf.name]
-            for pname, param in surf.get_params_dict().items():
-                if pname in Surface._param_metadata.keys():
-                    continue
-
-                row_values.append(_make_value_text(surf, pname))
-            table.add_row(*row_values, style=row_styler(surf))
-
-        if show:
-            if tables:
-                rich.print(*([base_table] + list(tables.values())))
-            else:
-                rich.print(base_table)
-
-        return base_table, tables
+        return cast(
+            dict[SurfaceType | str, _rich_Table],
+            self._tabulate_base(
+                enable_cmaps=enable_cmaps,
+                overflow=overflow,
+                extra_id_text=extra_id_text_func,
+                row_styler=row_styler,
+                show=show,
+                double_fmt=double_fmt,
+                **kwargs,
+            ),
+        )

@@ -440,12 +440,9 @@ class ZOS(PrintableBase):
             )
 
         if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
-            base_table, tables = opsys.tabulate(show=False)
+            tables = opsys.tabulate(show=False, leading=0)
             console = Console(file=StringIO(), record=True)
-            if tables:
-                console.print(*([base_table] + list(tables.values())))
-            else:
-                console.print(base_table)
+            console.print(*tables.values())
             rendered = console.export_text()
             logdetail(logger, "%s", rendered, extra={"renderable": True})
 

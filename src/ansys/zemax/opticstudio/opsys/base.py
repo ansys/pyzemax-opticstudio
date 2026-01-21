@@ -4,19 +4,33 @@ import abc
 from collections.abc import Callable
 from contextlib import contextmanager
 from copy import deepcopy
+from enum import Enum
 import logging
+import math
+import numbers
 import os
 from pathlib import Path
-from typing import Any, ClassVar, Generic, Iterator, Literal, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, Iterator, Literal, Optional, Type, cast
 
 import numpy as np
 from pint.facets.plain import PlainUnit
+import rich
+from rich import box as _rich_Box
+from rich.table import Table as _rich_Table
+from rich.text import Text as _rich_Text
 
+from .. import Quantity
 from .._typing import Self, TypeVar
 from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
-from ..env import _TRACE_LOG_LEVEL, logdetail, logtrace
+from ..enums.nscobjects import NscObjectType
+from ..enums.surfaces import SurfaceType
+from ..env import _TRACE_LOG_LEVEL, are_nyi_warnings_enabled, logdetail, logtrace
+from ..nsc_objects.nscobj import NscObjectData
+from ..nsc_objects.tools import get_nsc_object_class
 from ..parameter.base import Parameter
+from ..surfaces.surface import SurfaceData
+from ..surfaces.tools import get_surface_class
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import Wavelength
 from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy
@@ -24,6 +38,9 @@ from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
 from ..utilities.strings import indent, quoted
 from ..utilities.units import lens_quantity
+
+if TYPE_CHECKING:
+    from rich.console import OverflowMethod as _rich_OverflowMethod
 
 logger = logging.getLogger(__name__)
 
@@ -753,3 +770,163 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             self.name,
         )
         return None
+
+    def _tabulate_base(
+        self,
+        enable_cmaps: bool = True,
+        overflow: "_rich_OverflowMethod" = "fold",
+        categories: Optional[dict[str, Type[T_CompData]]] = None,
+        extra_id_text: Optional[Callable[[T_Component], str]] = None,
+        row_styler: Optional[Callable[[T_Component], str]] = None,
+        show: bool = True,
+        double_fmt: str = ".5g",
+        **kwargs,
+    ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
+        import matplotlib.pyplot as plt
+
+        kwargs.setdefault("box", _rich_Box.SIMPLE)
+        kwargs.setdefault("leading", 1)
+
+        tables: dict[SurfaceType | NscObjectType | str, _rich_Table] = {}
+
+        var_limits: dict[str, tuple[float, float]] = {}
+        if enable_cmaps:
+            for comp in self:
+                for pname, param in comp.get_params_dict().items():
+                    if not param.is_enabled or not param.is_numeric:
+                        continue
+
+                    if pname not in var_limits:
+                        var_limits[pname] = (float("inf"), -1 * float("inf"))
+
+                    min_val, max_val = var_limits[pname]
+                    val = param.value.m if isinstance(param.value, Quantity) else param.value
+                    if not math.isinf(val):
+                        min_val = min(min_val, val)
+                        max_val = max(max_val, val)
+                    var_limits[pname] = (min_val, max_val)
+
+        def _make_value_text(value, comp, name: str) -> _rich_Text:
+            param: Parameter | None = getattr(comp, f"_{name}", None)
+            if param is not None and not param.is_enabled:
+                return _rich_Text("-")
+
+            if isinstance(value, Enum):
+                return _rich_Text(value.name)
+            if isinstance(value, bool):
+                return _rich_Text("Yes" if value else "No", style="green" if value else "red")
+            if isinstance(value, (Quantity, numbers.Number)):
+                val = float(value.m if isinstance(value, Quantity) else value)  # type: ignore
+                if math.isinf(val):
+                    return _rich_Text("\u221e")  # infinity symbol
+
+                style = ""
+                if param is not None and name in var_limits:
+                    min_v, max_v = var_limits[name]
+                    if max_v > min_v:
+                        norm_v = (val - min_v) / (max_v - min_v)
+
+                        cmap = plt.get_cmap(param.default_cmap)
+                        r, g, b = cmap(norm_v, bytes=True)[:3]
+                        style = f"rgb({r},{g},{b})"
+                return _rich_Text(f"{val:{double_fmt}}", style=style)
+            return _rich_Text(str(value))
+
+        if self.is_seq:
+            base_data_fields = SurfaceData.only_class_fields()
+        else:
+            base_data_fields = NscObjectData.only_class_fields()
+
+        base_table = _rich_Table(title=f"Base data in '{self.name}'", **kwargs)
+        base_table.add_column("#", justify="right", no_wrap=True, overflow=overflow)
+        base_table.add_column("Name", justify="right", no_wrap=True, overflow=overflow)
+        base_table.add_column("Type", overflow=overflow)
+        dummy_comp_data = next(iter(self)).getdata()
+        for field in base_data_fields:
+            base_table.add_column(dummy_comp_data._format_rich_table_header(field.name), overflow=overflow)
+        tables["*"] = base_table
+
+        if categories is not None:
+            for key, cat in categories.items():
+                comps = [comp for comp in self if issubclass(comp.data_class_type, cat)]
+                if not comps:
+                    continue
+
+                table = _rich_Table(title=f"{cat.__name__} in '{self.name}'", **kwargs)
+                table.add_column("#", justify="right", no_wrap=True, overflow=overflow)
+                table.add_column("Name", justify="right", no_wrap=True, overflow=overflow)
+                table.add_column("Type", overflow=overflow)
+
+                cat_data_fields = cat.only_class_fields()
+                dummy_cat_comp_data = comps[0].getdata()
+                for field in cat_data_fields:
+                    table.add_column(dummy_cat_comp_data._format_rich_table_header(field.name), overflow=overflow)
+                tables[key] = table
+
+                for comp in comps:
+                    comp_data = comp.getdata()
+                    row_values = [
+                        str(comp.number) + (f"{extra_id_text(comp)}" if extra_id_text else ""),
+                        comp.name,
+                        getattr(comp, "surf_type").name if self.is_seq else getattr(comp, "obj_type").name,
+                    ]
+                    for field in cat_data_fields:
+                        value = getattr(comp_data, field.name)
+                        row_values.append(_make_value_text(value, comp, field.name))
+                    table.add_row(*row_values, style=row_styler(comp) if row_styler else "")
+
+        for comp in self:
+            comp_type: NscObjectType | SurfaceType = (
+                getattr(comp, "surf_type") if self.is_seq else getattr(comp, "obj_type")
+            )
+
+            common_row_values: list[str | _rich_Text] = [
+                str(comp.number) + (f"{extra_id_text(comp)}" if extra_id_text else ""),
+                comp.name,
+            ]
+            base_row_values = common_row_values + [comp_type.name]
+            comp_data = comp.getdata()
+            for field in base_data_fields:
+                value = getattr(comp_data, field.name)
+                base_row_values.append(_make_value_text(value, comp, field.name))
+            base_table.add_row(*base_row_values, style=row_styler(comp) if row_styler else "")
+
+            if self.is_seq:
+                if comp_type == SurfaceType.Standard:
+                    continue
+            else:
+                if comp_type == NscObjectType.NullObject:
+                    continue
+
+            try:
+                _ = get_surface_class(comp_type) if self.is_seq else get_nsc_object_class(comp_type)  # type: ignore
+            except NotImplementedError:
+                if are_nyi_warnings_enabled():
+                    logger.warning(
+                        "Cannot create detailed table for component %s (type: %s) - "
+                        "no wrapper class implemented for this component yet.",
+                        comp.name,
+                        comp_type.name,
+                    )
+                continue
+
+            detail_data_fields = comp_data.only_class_fields()
+            table = tables.get(comp_type)
+            if table is None:
+                table = _rich_Table(title=f"{comp_type.name} data in '{self.name}'", **kwargs)
+                table.add_column("#", justify="right", no_wrap=True, overflow=overflow)
+                table.add_column("Name", justify="right", no_wrap=True, overflow=overflow)
+                for field in detail_data_fields:
+                    table.add_column(comp_data._format_rich_table_header(field.name), overflow=overflow)
+                tables[comp_type] = table
+
+            detail_row_values = common_row_values
+            for field in detail_data_fields:
+                value = getattr(comp_data, field.name)
+                detail_row_values.append(_make_value_text(value, comp, field.name))
+            table.add_row(*detail_row_values, style=row_styler(comp) if row_styler else "")
+
+        if show:
+            rich.print(*tables.values())
+
+        return tables  # pyright: ignore[reportReturnType]

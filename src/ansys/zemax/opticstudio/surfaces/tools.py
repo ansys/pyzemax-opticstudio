@@ -3,6 +3,7 @@
 import logging
 
 from ..enums import SurfaceType
+from ..env import are_nyi_warnings_enabled
 from .asphere import EvenAsphere, OddAsphere
 from .coordbrk import CoordinateBreak
 from .standard import Standard
@@ -29,14 +30,9 @@ def get_surface_class(surf_type: SurfaceType):
 #            hidden function in opsys.py or something.
 def wrap_surface(LDERow, opsys):
     """Construct the appropriate :class:`.Surface`-derived wrapper from an ``ILDERow`` object."""
-    from .. import _SESSION
-
     try:
         return get_surface_class(SurfaceType(int(LDERow.Type)))(LDERow, opsys)
     except NotImplementedError as ex:
-        if _SESSION.enable_not_yet_impl_log_warnings:
-            logger.warning(
-                str(ex)
-                + ", returning a Standard surface by default. Some things may not work as expected."
-            )
+        if are_nyi_warnings_enabled():
+            logger.warning(str(ex) + ", returning a Standard surface by default. Some things may not work as expected.")
         return Standard(LDERow, opsys)

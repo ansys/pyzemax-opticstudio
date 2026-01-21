@@ -3,6 +3,7 @@
 import logging
 
 from ..enums import NscObjectType
+from ..env import are_nyi_warnings_enabled
 from .detectors.rectangle import DetectorRectangleObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
@@ -50,14 +51,9 @@ def get_nsc_object_class(obj_type: NscObjectType):
 
 def wrap_nsc_object(NCERow, opsys):
     """Construct the appropriate :class:`.NscObject`-derived wrapper from an ``INCERow`` object."""
-    from .. import _SESSION
-
     try:
         return get_nsc_object_class(NscObjectType(int(NCERow.Type)))(NCERow, opsys)
     except NotImplementedError as ex:
-        if _SESSION.enable_not_yet_impl_log_warnings:
-            logger.warning(
-                str(ex)
-                + ", returning a NullObject by default. Some things may not work as expected."
-            )
+        if are_nyi_warnings_enabled():
+            logger.warning(str(ex) + ", returning a NullObject by default. Some things may not work as expected.")
         return NullObject(NCERow, opsys)

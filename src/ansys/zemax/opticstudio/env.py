@@ -459,6 +459,19 @@ def configure(
     LOGGER.debug("%s", _SESSION)
 
 
+def are_nyi_warnings_enabled() -> bool:
+    """Check if not-yet-implemented warnings are enabled in the logger.
+
+    Returns
+    -------
+    flag : bool
+        True if not-yet-implemented warnings are enabled, False otherwise.
+    """
+    from . import _SESSION
+
+    return _SESSION.enable_not_yet_impl_log_warnings
+
+
 @contextmanager
 def temp_log_level(level: int | _TY_LOG_LEVELS, logger_name: str | None = "package"):
     """Context manager to temporarily change the logging level of a logger.

@@ -30,7 +30,7 @@ class CurvatureParameter(QuantityParameter):
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(lambda: 1 / get_lens_units(get_owning_opsys(self)), *args, **kwargs)
+        super().__init__(lambda: get_lens_units(get_owning_opsys(self)) ** -1, *args, **kwargs)
 
     def _default_converter(self, value) -> RealQuantityTy:
         return curv_from_radius(value, opsys=get_owning_opsys(self))

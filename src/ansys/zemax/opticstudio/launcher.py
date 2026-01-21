@@ -2,11 +2,14 @@
 
 import logging
 from pathlib import Path
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 import warnings
 
 from . import _SESSION
 from .versioning import AZOSVersion
+
+if TYPE_CHECKING:
+    from .zos import ZOS
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +52,7 @@ def launch_zos(
     *,
     load: str | Path | None = None,
     **kwargs,
-):
+) -> "ZOS":
     """Launch a new Ansys Zemax OpticStudio instance from the local machine.
 
     This function will first establish a connection to the ZOS-API, loading the relevant
@@ -147,7 +150,7 @@ def link_zos(
     load: str | Path | None = None,
     instance_id: int | None = None,
     **kwargs,
-):
+) -> "ZOS":
     """Connect to a running Ansys Zemax OpticStudio instance on the local machine.
 
     This function will first establish a connection to the ZOS-API, loading the relevant

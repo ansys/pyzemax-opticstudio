@@ -154,6 +154,13 @@ class BaseFrozenData(PrintableBase):
         """
         return cls._name_formatter.get(name) or _default_name_format(name)
 
+    def _format_rich_table_header(self, name: str) -> str:
+        formatted_name = self.format_name(name)
+        value = getattr(self, name)
+        if isinstance(value, Quantity) and not value.dimensionless:
+            return rf"{formatted_name} \[{value.units:~P}]"
+        return formatted_name
+
     def format_value(self, name: str, spec: str | None = None) -> str:
         """Return a formatted string with the value of the given field `name`.
 

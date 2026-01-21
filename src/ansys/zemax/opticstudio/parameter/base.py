@@ -66,15 +66,17 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
         """Decorate parameter value getters to check if parameter is disabled."""
 
         @wraps(prop)
-        def wrapper(param):
+        def wrapper(param: "Parameter"):
             value = prop(param)
             if not param.is_enabled:
-                if isinstance(value, Quantity):
-                    value = Quantity(math.nan, value.units)
-                elif isinstance(value, str):
-                    value = ""
-                else:
-                    raise TypeError(f"Received unexpected type '{type(value)}' from parameter value")
+                match param.data_type:
+                    case ParameterDataType.Double | ParameterDataType.Integer:
+                        if isinstance(value, Quantity):
+                            value = Quantity(math.nan, value.units)
+                        else:
+                            value = math.nan
+                    case ParameterDataType.String:
+                        value = ""
             return value
 
         return wrapper
@@ -84,7 +86,7 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
         """Decorate parameter value setters to check if parameter is disabled."""
 
         @wraps(prop)
-        def wrapper(param, value):
+        def wrapper(param: "Parameter", value):
             if not param.is_enabled:
                 warnings.warn(f"Parameter '{param.name}' is disabled, value setter has no effect.")
             elif param.is_read_only:
