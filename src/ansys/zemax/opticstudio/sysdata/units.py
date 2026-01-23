@@ -1,6 +1,7 @@
 """System explorer units data classes."""
 
 import logging
+from typing import TYPE_CHECKING
 import weakref
 
 from pint.facets.plain import PlainUnit
@@ -9,13 +10,16 @@ from .. import Unit, ureg
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 
+if TYPE_CHECKING:
+    from .base import SystemData
+
 logger = logging.getLogger(__name__)
 
 
 class SystemUnits:
     """A wrapper around the system explorer units data."""
 
-    def __init__(self, TheUnits, owner):
+    def __init__(self, TheUnits, owner: "SystemData"):
         """Construct the system units data wrapper."""
         self.__TheUnits = TheUnits
         self.__owner = weakref.ref(owner)
@@ -220,9 +224,9 @@ class SystemUnits:
 
     @property
     @raise_if_owner_destroyed("system data", "units data")
-    def owner(self):
+    def owner(self) -> "SystemData":
         """The :class:`.SystemData` which owns this units data object."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected

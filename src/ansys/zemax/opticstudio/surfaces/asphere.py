@@ -7,18 +7,27 @@ import numpy as np
 
 from .. import Quantity
 from ..enums import SurfaceType
-from ..parameter.asphere_coeff import AsphereCoeffParameter
+from ..parameter.asphere_coeff import (
+    NormalizationRadiusParameter,
+    NormalizedSurfacePolynomialCoeffParameter,
+    NumPolynomialTermsParameter,
+    SurfacePolynomialCoeffParameter,
+)
 from ..parameter.base import _ParameterInfo
 from ..utilities._type_aliases import (
     AnyArrayTy,
     BooleanArrayTy,
     ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
     DoubleArrayTy,
+    RealArrayQuantityTy,
+    RealArrayTy,
     RealFlexTy,
     RealQuantityMaybeArrayTy,
     RealQuantityTy,
     RealValueOrQuantityTy,
 )
+from ..utilities.strings import even_power_superscript
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
 
@@ -101,18 +110,18 @@ class EvenAsphere(Surface[EvenAsphereData]):
 
     _param_metadata = {
         **Surface._param_metadata,
-        "a1": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
-        "a2": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
-        "a3": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
-        "a4": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
-        "a5": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
-        "a6": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
-        "a7": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
-        "a8": _ParameterInfo(AsphereCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
+        "a1": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
+        "a2": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
+        "a3": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
+        "a4": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
+        "a5": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
+        "a6": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
+        "a7": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
+        "a8": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
     }
 
     @property
-    def a1(self) -> AsphereCoeffParameter:
+    def a1(self) -> SurfacePolynomialCoeffParameter:
         """First aspheric coefficient, for :math:`r^2` term."""
         return self._a1
 
@@ -121,7 +130,7 @@ class EvenAsphere(Surface[EvenAsphereData]):
         self._a1.value = value
 
     @property
-    def a2(self) -> AsphereCoeffParameter:
+    def a2(self) -> SurfacePolynomialCoeffParameter:
         """Second aspheric coefficient, for :math:`r^4` term."""
         return self._a2
 
@@ -130,7 +139,7 @@ class EvenAsphere(Surface[EvenAsphereData]):
         self._a2.value = value
 
     @property
-    def a3(self) -> AsphereCoeffParameter:
+    def a3(self) -> SurfacePolynomialCoeffParameter:
         """Third aspheric coefficient, for :math:`r^6` term."""
         return self._a3
 
@@ -139,7 +148,7 @@ class EvenAsphere(Surface[EvenAsphereData]):
         self._a3.value = value
 
     @property
-    def a4(self) -> AsphereCoeffParameter:
+    def a4(self) -> SurfacePolynomialCoeffParameter:
         """Fourth aspheric coefficient, for :math:`r^8` term."""
         return self._a4
 
@@ -148,7 +157,7 @@ class EvenAsphere(Surface[EvenAsphereData]):
         self._a4.value = value
 
     @property
-    def a5(self) -> AsphereCoeffParameter:
+    def a5(self) -> SurfacePolynomialCoeffParameter:
         """Fifth aspheric coefficient, for :math:`r^10` term."""
         return self._a5
 
@@ -157,7 +166,7 @@ class EvenAsphere(Surface[EvenAsphereData]):
         self._a5.value = value
 
     @property
-    def a6(self) -> AsphereCoeffParameter:
+    def a6(self) -> SurfacePolynomialCoeffParameter:
         """Sixth aspheric coefficient, for :math:`r^12` term."""
         return self._a6
 
@@ -166,7 +175,7 @@ class EvenAsphere(Surface[EvenAsphereData]):
         self._a6.value = value
 
     @property
-    def a7(self) -> AsphereCoeffParameter:
+    def a7(self) -> SurfacePolynomialCoeffParameter:
         """Seventh aspheric coefficient, for :math:`r^14` term."""
         return self._a7
 
@@ -175,7 +184,7 @@ class EvenAsphere(Surface[EvenAsphereData]):
         self._a7.value = value
 
     @property
-    def a8(self) -> AsphereCoeffParameter:
+    def a8(self) -> SurfacePolynomialCoeffParameter:
         """Eighth aspheric coefficient, for :math:`r^16` term."""
         return self._a8
 
@@ -208,6 +217,222 @@ class EvenAsphere(Surface[EvenAsphereData]):
             ],
             dtype=np.float64,
         )
+
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
+        """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
+
+        See :meth:`.Surface.sag` for parameter and return object details.
+        """
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
+        r2 = x**2 + y**2
+
+        z = super()._std_sag(x, y).m
+        for i, a in enumerate(self.get_coeff_values()):
+            z += a * r2 ** (i + 1)
+        return lens_quantity(z, opsys=opsys)
+
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        """Boolean mask indicating valid sag points within the even asphere aperture.
+
+        See :meth:`.Surface.sag_mask` for parameter and return object details.
+        """
+        return self._std_sag_mask(nx, ny)
+
+
+def _format_even_asphere_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
+    s = ""
+    for i in range(coeffs.m.size):
+        alpha = coeffs[i]  # pyright: ignore[reportIndexIssue]
+        if alpha != 0:
+            s += f"a(p{even_power_superscript(i + 1)}) = {alpha:~P}, "
+    return s.strip(", ") if s else "All coefficients are zero."
+
+
+Ty_ExtAsphCoeffs = RealArrayTy | RealArrayQuantityTy | dict[int, ConvertableToRealScalarQuantityTy]
+
+
+def _parse_ext_asph_coeffs(coeffs: Ty_ExtAsphCoeffs, opsys=None) -> RealArrayQuantityTy:
+    if isinstance(coeffs, dict):
+        if not coeffs:
+            return lens_quantity(np.array([]), opsys=opsys)
+
+        max_radial_order = max(coeffs.keys())
+        if max_radial_order > 240:
+            raise ValueError("Maximum radial order for extended even asphere coefficients is 240.")
+        if any(order % 2 != 0 for order in coeffs.keys()):
+            raise ValueError("All radial orders for extended even asphere coefficients must be even integers.")
+
+        arr = np.zeros(max_radial_order // 2, dtype=np.float64)
+        for order, value in coeffs.items():
+            index = order // 2
+            arr[index - 1] = float(lens_quantity(value, opsys=opsys).m)
+        return lens_quantity(arr, opsys=opsys)
+    else:
+        qv = lens_quantity(coeffs, opsys=opsys)
+        return qv
+
+
+@dataclass(init=False, frozen=True)
+class ExtendedEvenAsphereData(SurfaceData):
+    """Data associated with an Extended Even Aspheric lens surface."""
+
+    norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+
+    _surf_type = SurfaceType.ExtendedAsphere
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "norm_radius": "Normalization Radius",
+        "coeffs": "Coefficients",
+    }
+
+    _value_formatter = {
+        **SurfaceData._value_formatter,
+        "coeffs": _format_even_asphere_coeffs,
+    }
+
+    _split_field_table_columns = {
+        **SurfaceData._split_field_table_columns,
+        "coeffs": lambda v: tuple((f"a{i + 1}", f"a(p{even_power_superscript(i + 1)})") for i in range(v.m.size)),
+    }
+
+    def __init__(
+        self,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        coeffs: Ty_ExtAsphCoeffs | None = None,
+    ):
+        """Construct the extended even aspheric surface data."""
+        super().__init__(
+            chip_zone=chip_zone,
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            mech_sdia=mech_sdia,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+        )
+        object.__setattr__(self, "norm_radius", lens_quantity(norm_radius))
+        if coeffs is None:
+            coeffs = lens_quantity(np.array([]))
+        object.__setattr__(self, "coeffs", _parse_ext_asph_coeffs(coeffs))
+
+
+# TODO (sjr) Add BaseEvenAsphere class to avoid duplication of methods, such as sag, between
+#            EvenAsphere and ExtendedEvenAsphere (and other future wrapper classes).
+
+
+class ExtendedEvenAsphere(Surface[ExtendedEvenAsphereData]):
+    """A sequential extended even aspheric surface type."""
+
+    data_class_type = ExtendedEvenAsphereData
+
+    _api_data_name = "ISurfaceExtendedAsphere"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "norm_radius": _ParameterInfo(NormalizationRadiusParameter, "TheData.NormRadiusCell"),
+        "num_terms": _ParameterInfo(NumPolynomialTermsParameter, "TheData.NumberOfTermsCell", max_terms=240),
+    }
+
+    def _reset_dynamic_param_metadata(self):
+        super()._reset_dynamic_param_metadata()
+        for n in range(1, self.num_terms.value + 1):
+            self._dynamic_param_metadata[f"a{n}"] = _ParameterInfo(
+                NormalizedSurfacePolynomialCoeffParameter,
+                "TheData.Coeff_P_NthEvenPowerCell",
+                2 * n,
+                radial_order=2 * n,
+            )
+
+    @property
+    def norm_radius(self) -> NormalizationRadiusParameter:
+        """Normalization radius parameter."""
+        return self._norm_radius
+
+    @norm_radius.setter
+    def norm_radius(self, value: ConvertableToRealScalarQuantityTy):
+        self._norm_radius.value = value
+
+    @property
+    def num_terms(self) -> NumPolynomialTermsParameter:
+        """Number of polynomial terms parameter."""
+        return self._num_terms
+
+    @num_terms.setter
+    def num_terms(self, value: int):
+        old_value = self.num_terms.value
+        self._num_terms.value = value
+        if old_value != value:
+            # TODO (sjr) This refreshes all parameters, which renders any existing references
+            #            invalid. Add argumnent to _init_params to only add new parameters and
+            #            delete removed ones, whilst leaving existing ones intact?
+            self._init_params()
+
+    @property
+    def coeffs(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of references to each aspheric term."""
+        return np.array([getattr(self, f"_a{n}") for n in range(1, self.num_terms.value + 1)])
+
+    @coeffs.setter
+    def coeffs(self, values: Ty_ExtAsphCoeffs):
+        qv = _parse_ext_asph_coeffs(values, opsys=self.opsys)
+        self.num_terms = qv.m.size
+        for n in range(1, self.num_terms.value + 1):
+            getattr(self, f"_a{n}").value = qv.m[n - 1]
+
+    def get_coeff_values(self) -> DoubleArrayTy:
+        """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
+        return np.array([float(getattr(self, f"_a{n}")) for n in range(1, self.num_terms.value + 1)], dtype=np.float64)
+
+    def get_alpha(self, n: int) -> NormalizedSurfacePolynomialCoeffParameter:
+        """Get the aspheric coefficient parameter for the :math:`r^{2n}` term.
+
+        Parameters
+        ----------
+        n : int
+            The coefficient index, corresponding to the :math:`r^{2n}` term.
+
+        Returns
+        -------
+        coeff_param : :class:`.NormalizedSurfacePolynomialCoeffParameter`
+            The aspheric coefficient parameter for the specified term.
+        """
+        if n < 1 or n > self.num_terms.value:
+            raise ValueError(f"Coefficient index must be between 1 and {self.num_terms.value}.")
+        return getattr(self, f"_a{n}")
+
+    def get_radial_order(self, n: int) -> NormalizedSurfacePolynomialCoeffParameter:
+        """Get the aspheric coefficient parameter for the :math:`r^{n}` term.
+
+        Parameters
+        ----------
+        n : int
+            The radial order, which must be an even integer.
+
+        Returns
+        -------
+        coeff_param : :class:`.NormalizedSurfacePolynomialCoeffParameter`
+            The aspheric coefficient parameter for the specified term.
+        """
+        if n % 2 != 0 or n < 2:
+            raise ValueError("Radial order must be an even integer greater than or equal to 2.")
+        if n // 2 > self.num_terms.value:
+            raise ValueError(f"Radial order {n} exceeds the highest power term: {2 * self.num_terms.value}.")
+        return getattr(self, f"_a{n // 2}")
 
     def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
         """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
@@ -310,18 +535,18 @@ class OddAsphere(Surface[OddAsphereData]):
 
     _param_metadata = {
         **Surface._param_metadata,
-        "a1": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 1, radial_order=1),
-        "a2": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 2, radial_order=2),
-        "a3": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 3, radial_order=3),
-        "a4": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 4, radial_order=4),
-        "a5": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 5, radial_order=5),
-        "a6": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 6, radial_order=6),
-        "a7": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 7, radial_order=7),
-        "a8": _ParameterInfo(AsphereCoeffParameter, "TheData.NthOrderTermCell", 8, radial_order=8),
+        "a1": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 1, radial_order=1),
+        "a2": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 2, radial_order=2),
+        "a3": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 3, radial_order=3),
+        "a4": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 4, radial_order=4),
+        "a5": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 5, radial_order=5),
+        "a6": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 6, radial_order=6),
+        "a7": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 7, radial_order=7),
+        "a8": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 8, radial_order=8),
     }
 
     @property
-    def a1(self) -> AsphereCoeffParameter:
+    def a1(self) -> SurfacePolynomialCoeffParameter:
         """First aspheric coefficient, for :math:`r^1` term."""
         return self._a1
 
@@ -330,7 +555,7 @@ class OddAsphere(Surface[OddAsphereData]):
         self._a1.value = value
 
     @property
-    def a2(self) -> AsphereCoeffParameter:
+    def a2(self) -> SurfacePolynomialCoeffParameter:
         """Second aspheric coefficient, for :math:`r^2` term."""
         return self._a2
 
@@ -339,7 +564,7 @@ class OddAsphere(Surface[OddAsphereData]):
         self._a2.value = value
 
     @property
-    def a3(self) -> AsphereCoeffParameter:
+    def a3(self) -> SurfacePolynomialCoeffParameter:
         """Third aspheric coefficient, for :math:`r^3` term."""
         return self._a3
 
@@ -348,7 +573,7 @@ class OddAsphere(Surface[OddAsphereData]):
         self._a3.value = value
 
     @property
-    def a4(self) -> AsphereCoeffParameter:
+    def a4(self) -> SurfacePolynomialCoeffParameter:
         """Fourth aspheric coefficient, for :math:`r^4` term."""
         return self._a4
 
@@ -357,7 +582,7 @@ class OddAsphere(Surface[OddAsphereData]):
         self._a4.value = value
 
     @property
-    def a5(self) -> AsphereCoeffParameter:
+    def a5(self) -> SurfacePolynomialCoeffParameter:
         """Fifth aspheric coefficient, for :math:`r^5` term."""
         return self._a5
 
@@ -366,7 +591,7 @@ class OddAsphere(Surface[OddAsphereData]):
         self._a5.value = value
 
     @property
-    def a6(self) -> AsphereCoeffParameter:
+    def a6(self) -> SurfacePolynomialCoeffParameter:
         """Sixth aspheric coefficient, for :math:`r^6` term."""
         return self._a6
 
@@ -375,7 +600,7 @@ class OddAsphere(Surface[OddAsphereData]):
         self._a6.value = value
 
     @property
-    def a7(self) -> AsphereCoeffParameter:
+    def a7(self) -> SurfacePolynomialCoeffParameter:
         """Seventh aspheric coefficient, for :math:`r^7` term."""
         return self._a7
 
@@ -384,7 +609,7 @@ class OddAsphere(Surface[OddAsphereData]):
         self._a7.value = value
 
     @property
-    def a8(self) -> AsphereCoeffParameter:
+    def a8(self) -> SurfacePolynomialCoeffParameter:
         """Eighth aspheric coefficient, for :math:`r^8` term."""
         return self._a8
 

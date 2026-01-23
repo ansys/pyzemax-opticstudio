@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-from typing import Iterator
+from typing import TYPE_CHECKING, Iterator
 import weakref
 
 import numpy as np
@@ -18,6 +18,9 @@ from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import to_quantity
+
+if TYPE_CHECKING:
+    from .seqsd import SeqSystemData
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +62,7 @@ class FieldData(EditorRowData):
 
 # TODO (sjr) Need to implement the SolveType stuff for X, Y properties of this class. Will do this when
 #            more generally implementing solve wrappers for parameters.
-class Field(EditorRowBase[FieldData]):
+class Field(EditorRowBase[FieldData, "SystemFields"]):
     """A wrapped system explorer field instance."""
 
     data_class_type = FieldData
@@ -152,23 +155,23 @@ class Field(EditorRowBase[FieldData]):
     @property
     def x(self) -> RealQuantityTy:
         """The x-value of the field."""
-        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        units = self.owner.units
         return to_quantity(float(self.TheField.X), units)
 
     @x.setter
     def x(self, value: ConvertableToRealScalarQuantityTy):
-        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        units = self.owner.units
         self.TheField.X = float(to_quantity(value, units).m)
 
     @property
     def y(self) -> RealQuantityTy:
         """The y-value of the field."""
-        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        units = self.owner.units
         return to_quantity(float(self.TheField.Y), units)
 
     @y.setter
     def y(self, value: ConvertableToRealScalarQuantityTy):
-        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        units = self.owner.units
         self.TheField.Y = float(to_quantity(value, units).m)
 
     @property
@@ -194,7 +197,7 @@ class SystemFields(PrintableBase):
 
     __reserved_field_names = ("all", "diff_lim")
 
-    def __init__(self, TheFields, owner):
+    def __init__(self, TheFields, owner: "SeqSystemData"):
         """Construct the system fields wrapper."""
         self.__TheFields = TheFields
         self.__owner = weakref.ref(owner)
@@ -324,9 +327,9 @@ Normalization : {self.norm.name}\n\n"""
 
     @property
     @raise_if_owner_destroyed("system data", "field data")
-    def owner(self):
+    def owner(self) -> "SeqSystemData":
         """The :class:`.SeqSystemData` instance which owns these field data."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected

@@ -1,10 +1,14 @@
 """System explorer NSC named filters wrapper."""
 
+from typing import TYPE_CHECKING
 import weakref
 
 from ..utilities.misc import PrintableBase
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.strings import quoted, truncated
+
+if TYPE_CHECKING:
+    from .nscsd import NscSystemData
 
 
 class SystemNamedFilters(PrintableBase):
@@ -13,7 +17,7 @@ class SystemNamedFilters(PrintableBase):
     Behaves like a dictionary mapping filter names to their definitions.
     """
 
-    def __init__(self, TheNamedFilters, owner):
+    def __init__(self, TheNamedFilters, owner: "NscSystemData"):
         """Construct from the underlying `ISDNamedFilters`."""
         self.__TheNamedFilters = TheNamedFilters
         self.__owner = weakref.ref(owner)
@@ -89,9 +93,9 @@ class SystemNamedFilters(PrintableBase):
 
     @property
     @raise_if_owner_destroyed("system", "named filters")
-    def owner(self):
+    def owner(self) -> "NscSystemData":
         """The :class:`.SystemData` which owns this system named filters object."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     def text(self) -> str:

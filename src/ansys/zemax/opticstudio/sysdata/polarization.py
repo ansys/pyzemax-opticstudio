@@ -2,7 +2,7 @@
 
 import logging
 import math
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 import weakref
 
 import numpy as np
@@ -16,13 +16,16 @@ from ..utilities.misc import is_iterable
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.units import to_quantity
 
+if TYPE_CHECKING:
+    from .base import SystemData
+
 logger = logging.getLogger(__name__)
 
 
 class BaseSystemPolarization:
     """Base class for system explorer polarization data."""
 
-    def __init__(self, ThePolarization, owner):
+    def __init__(self, ThePolarization, owner: "SystemData"):
         """Construct from the underlying `ISDPolarizationData`."""
         self.__ThePolarization = ThePolarization
         self.__owner = weakref.ref(owner)
@@ -72,9 +75,9 @@ class BaseSystemPolarization:
 
     @property
     @raise_if_owner_destroyed("system", "polarization data")
-    def owner(self):
+    def owner(self) -> "SystemData":
         """The owner of this polarization data object."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected

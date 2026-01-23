@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import importlib
 import logging
-from typing import ClassVar
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Union
 
 import numpy as np
 
@@ -16,6 +16,9 @@ from .parameter.base import Parameter, _ParameterInfo
 from .utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, RealValueOrQuantityTy
 from .utilities.net import get_zosapi_symbol, raise_if_disconnected
 from .utilities.strings import indent, quoted
+
+if TYPE_CHECKING:
+    from .opsys import NscSystem, SeqSystem
 
 logger = logging.getLogger(__name__)
 
@@ -29,11 +32,18 @@ class ComponentData(EditorRowData, abc.ABC):
         "material": lambda v: quoted(v) if v and v.casefold() != "none" else None,
     }
 
+    # Mapping of data class field names to split column info for tabulation. The value type
+    # should be either a tuple of (parameter name, header string) tuples, or a callable which
+    # takes the field value and returns such a tuple.
+    _split_field_table_columns: ClassVar[
+        dict[str, tuple[tuple[str, str], ...] | Callable[[Any], tuple[tuple[str, str], ...]]]
+    ] = {}
+
 
 T_CompData = TypeVar("T_CompData", bound=ComponentData, covariant=True, default=ComponentData)
 
 
-class Component(EditorRowBase[T_CompData], abc.ABC):
+class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.ABC):
     """Abstract base type for Surface and NSC Objects."""
 
     data_class_type = ComponentData
@@ -47,6 +57,7 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
         """Construct the component."""
         super().__init__(Row, opsys)
 
+        self._dynamic_param_metadata: dict[str, _ParameterInfo] = {}
         self._init_params()
 
     def __str__(self):
@@ -79,11 +90,39 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
                 ),
             )
 
+        old_dynamic_param_names = set(self._dynamic_param_metadata.keys())
+        self._reset_dynamic_param_metadata()
+        for name in old_dynamic_param_names:
+            if hasattr(self, f"_{name}") and name not in self._param_metadata:
+                delattr(self, f"_{name}")
+        for name, info in self._dynamic_param_metadata.items():
+            setattr(
+                self,
+                f"_{name}",
+                info.ptype(
+                    owner=self,
+                    cell=info.cell,
+                    cell_func_args=info.cell_func_args,
+                    converter=info.converter,
+                    validator=info.validator,
+                    enabled=name not in self._disabled_params,
+                    **info.kwargs,
+                ),
+            )
+
+    def _reset_dynamic_param_metadata(self):
+        self._dynamic_param_metadata = {}
+
     def _reset_param_handles(self):
         for name in self._param_metadata.keys():
             param: Parameter = getattr(self, name)
             param._reset_cell_handle()
             logtrace(logger, "Updated %s '%s' %s parameter cell handle", self.type_name, self.name, name)
+
+        for name in self._dynamic_param_metadata.keys():
+            param: Parameter = getattr(self, name)
+            param._reset_cell_handle()
+            logtrace(logger, "Updated %s '%s' %s dynamic parameter cell handle", self.type_name, self.name, name)
 
     def _reset_row_handle(self, off: int):
         super()._reset_row_handle(off)
@@ -111,10 +150,7 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
     @property
     def global_transform(self) -> tuple[DoubleArrayTy, DoubleArrayQuantityTy]:
         """The global rotation matrix and coordinates of this component."""
-        from .opsys.base import OpticalSystem
-
-        opsys: OpticalSystem = self.opsys  # pyright: ignore[reportAssignmentType]
-        return opsys.construct_global_matrix(self.number)
+        return self.opsys.construct_global_matrix(self.number)
 
     @property
     def id_number(self) -> int:
@@ -122,9 +158,9 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
         return int(getattr(self.TheRow, f"{self._attr_name}Id"))
 
     @property
-    def opsys(self):
+    def opsys(self) -> Union["SeqSystem", "NscSystem"]:
         """The :class:`.OpticalSystem` which owns this component."""
-        return self.owner
+        return self.owner  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected
@@ -141,7 +177,10 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
         params : tuple[:class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component.
         """
-        return tuple(getattr(self, f"_{name}") for name in self._param_metadata.keys())
+        return (
+            tuple(getattr(self, f"_{name}") for name in self._param_metadata.keys()) +
+            tuple(getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys())
+        )
 
     def get_params_dict(self) -> dict[str, Parameter]:
         """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
@@ -151,7 +190,10 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
         params : dict[str, :class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component, keyed by their names.
         """
-        return {name: getattr(self, f"_{name}") for name in self._param_metadata.keys()}
+        return {
+            **{name: getattr(self, f"_{name}") for name in self._param_metadata.keys()},
+            **{name: getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys()},
+        }
 
     def get_refractive_index(self) -> dict[str, float]:
         """Extract refractive index data for the component.
@@ -161,11 +203,9 @@ class Component(EditorRowBase[T_CompData], abc.ABC):
         data : dict[str, float]
             Refractive index values of the component for each system wavelength name.
         """
-        from .opsys.base import OpticalSystem
-
         System = importlib.import_module("System")
 
-        opsys: OpticalSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+        opsys = self.opsys
         N = len(opsys.system_data.wavelengths)
         data = np.zeros(N, dtype=np.float64)
 

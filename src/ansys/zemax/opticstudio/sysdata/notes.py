@@ -1,14 +1,18 @@
 """System explorer notes data wrapper."""
 
+from typing import TYPE_CHECKING
 import weakref
 
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
+
+if TYPE_CHECKING:
+    from .base import SystemData
 
 
 class SystemNotes:
     """Wrapper for system explorer notes data."""
 
-    def __init__(self, TheNotes, owner):
+    def __init__(self, TheNotes, owner: "SystemData"):
         """Construct from the underlying `SystemNotes`."""
         self.__TheNotes = TheNotes
         self.__owner = weakref.ref(owner)
@@ -49,9 +53,9 @@ class SystemNotes:
 
     @property
     @raise_if_owner_destroyed("system", "notes")
-    def owner(self):
+    def owner(self) -> "SystemData":
         """The :class:`.SystemData` which owns this system notes object."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected

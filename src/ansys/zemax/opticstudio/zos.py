@@ -440,7 +440,7 @@ class ZOS(PrintableBase):
             )
 
         if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
-            tables = opsys.tabulate(show=False, leading=0)
+            tables = opsys.tabulate(show=False, strip_zero_columns=True, leading=0)
             console = Console(file=StringIO(), record=True)
             console.print(*tables.values())
             rendered = console.export_text()

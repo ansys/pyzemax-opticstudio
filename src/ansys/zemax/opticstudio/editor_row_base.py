@@ -9,7 +9,11 @@ from typing import Any, ClassVar, Generic, Type, cast
 import warnings
 import weakref
 
+import numpy as np
+
+from . import Quantity
 from ._typing import Self, TypeVar
+from .parameter.base import Parameter
 from .utilities.data import BaseFrozenData
 from .utilities.misc import PrintableBase, classproperty
 from .utilities.net import raise_if_disconnected, raise_if_owner_destroyed
@@ -31,6 +35,7 @@ class EditorRowData(BaseFrozenData, abc.ABC):
 
 
 T_RowData = TypeVar("T_RowData", bound=EditorRowData, covariant=True)
+T_RowOwner = TypeVar("T_RowOwner")
 
 
 @dataclass(frozen=True)
@@ -43,7 +48,7 @@ class BasicEditorRowInfo(BaseFrozenData):
     description: str
 
 
-class EditorRowBase(Generic[T_RowData], PrintableBase, abc.ABC):
+class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
     """Abstract base type for editor row-like classes."""
 
     data_class_type: ClassVar[Type[EditorRowData]] = EditorRowData
@@ -62,7 +67,7 @@ class EditorRowBase(Generic[T_RowData], PrintableBase, abc.ABC):
     def _attr_name(cls):
         return cls.type_name
 
-    def __init__(self, Row, owner) -> None:
+    def __init__(self, Row, owner: T_RowOwner) -> None:
         """Construct the row base."""
         self.__TheRow: Any = Row
         self.__owner = weakref.ref(owner)
@@ -148,7 +153,7 @@ class EditorRowBase(Generic[T_RowData], PrintableBase, abc.ABC):
                     f"aliases: {', '.join(reserved)}"
                 )
 
-            if obj := owner.get(value):  # pyright: ignore[reportOptionalMemberAccess]
+            if obj := owner.get(value):  # pyright: ignore[reportAttributeAccessIssue]
                 obj.name = None
                 logger.warning(
                     "Key '%s' currently aliases %s number %d, re-assigning " "this alias to %s number %d",
@@ -175,9 +180,9 @@ class EditorRowBase(Generic[T_RowData], PrintableBase, abc.ABC):
 
     @property
     @raise_if_owner_destroyed("system", "editor row")
-    def owner(self):
+    def owner(self) -> T_RowOwner:
         """The owner of the editor row-like object."""
-        return self.__owner()
+        return cast(T_RowOwner, self.__owner())
 
     @property
     @raise_if_disconnected
@@ -246,7 +251,14 @@ class EditorRowBase(Generic[T_RowData], PrintableBase, abc.ABC):
             if isinstance(member, Enum):
                 kwargs[field.name] = member
             else:
-                kwargs[field.name] = getattr(member, "value", member)
+                if isinstance(member, np.ndarray) and member.size > 0:
+                    if all(isinstance(v, Parameter) for v in member):
+                        if isinstance(member[0].value, Quantity):
+                            kwargs[field.name] = Quantity(np.array([v.value.m for v in member]), member[0].value.u)
+                        else:
+                            kwargs[field.name] = np.array([v.value for v in member])
+                else:
+                    kwargs[field.name] = getattr(member, "value", member)
 
         return cast(T_RowData, self.data_class_type(**kwargs))
 

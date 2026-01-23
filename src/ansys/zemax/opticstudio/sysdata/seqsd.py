@@ -1,17 +1,20 @@
 """System explorer data wrappers for sequential mode."""
 
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from .aperture import SystemAperture
 from .base import SystemData
 from .field import SystemFields
 from .polarization import SeqSystemPolarization
 
+if TYPE_CHECKING:
+    from ..opsys.seq import SeqSystem
+
 
 class SeqSystemData(SystemData):
     """Sequential mode specific system explorer wrapper."""
 
-    def __init__(self, TheSystemData, opsys):
+    def __init__(self, TheSystemData, opsys: "SeqSystem"):
         """Construct from the underlying `SystemData`."""
         super().__init__(TheSystemData, opsys)
         self.__fields = SystemFields(self.TheData.Fields, self)
@@ -34,6 +37,11 @@ class SeqSystemData(SystemData):
     def fields(self) -> SystemFields:
         """Get the system fields object."""
         return self.__fields
+
+    @property
+    def opsys(self) -> "SeqSystem":
+        """The :class:`.SeqSystem` which owns this system data object."""
+        return super().opsys  # pyright: ignore[reportReturnType]
 
     @property
     def polarization(self) -> SeqSystemPolarization:

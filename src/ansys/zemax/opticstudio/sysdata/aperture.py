@@ -1,5 +1,6 @@
 """System explorer aperture data classes."""
 
+from typing import TYPE_CHECKING
 import weakref
 
 from ..enums.apertures import (
@@ -13,11 +14,14 @@ from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_o
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
 
+if TYPE_CHECKING:
+    from .seqsd import SeqSystemData
+
 
 class SystemAperture:
     """A wrapper around the system explorer aperture data."""
 
-    def __init__(self, TheAperture, owner):
+    def __init__(self, TheAperture, owner: "SeqSystemData"):
         """Construct the system aperture data wrapper."""
         self.__TheAperture = TheAperture
         self.__owner = weakref.ref(owner)
@@ -73,9 +77,9 @@ class SystemAperture:
 
     @property
     @raise_if_owner_destroyed("system data", "aperture data")
-    def owner(self):
+    def owner(self) -> "SeqSystemData":
         """The :class:`.SeqSystemData` which owns this aperture data object."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     def sdia_margin(self) -> RealQuantityTy:

@@ -774,9 +774,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def _tabulate_base(
         self,
         enable_cmaps: bool = True,
+        strip_zero_columns: bool = False,
         overflow: "_rich_OverflowMethod" = "fold",
         categories: Optional[dict[str, Type[T_CompData]]] = None,
-        extra_id_text: Optional[Callable[[T_Component], str]] = None,
         row_styler: Optional[Callable[[T_Component], str]] = None,
         show: bool = True,
         double_fmt: str = ".5g",
@@ -784,27 +784,46 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
         import matplotlib.pyplot as plt
 
+        def _format_rich_table_header(header: str, value: Any) -> str:
+            if isinstance(value, Quantity) and not value.dimensionless:
+                return rf"{header} \[{value.units:~P}]"
+            return header
+
         kwargs.setdefault("box", _rich_Box.SIMPLE)
         kwargs.setdefault("leading", 1)
 
         tables: dict[SurfaceType | NscObjectType | str, _rich_Table] = {}
 
         var_limits: dict[str, tuple[float, float]] = {}
-        if enable_cmaps:
+        any_nonzero_cols: set[str] = set()
+        if enable_cmaps or strip_zero_columns:
             for comp in self:
                 for pname, param in comp.get_params_dict().items():
-                    if not param.is_enabled or not param.is_numeric:
+                    if not param.is_enabled:
                         continue
 
-                    if pname not in var_limits:
-                        var_limits[pname] = (float("inf"), -1 * float("inf"))
-
-                    min_val, max_val = var_limits[pname]
                     val = param.value.m if isinstance(param.value, Quantity) else param.value
-                    if not math.isinf(val):
-                        min_val = min(min_val, val)
-                        max_val = max(max_val, val)
-                    var_limits[pname] = (min_val, max_val)
+                    if strip_zero_columns:
+                        if param.is_numeric:
+                            if val != 0:
+                                any_nonzero_cols.add(pname)
+                        else:
+                            if not val or (isinstance(val, str) and val.casefold() == "none"):
+                                any_nonzero_cols.add(pname)
+
+                    if enable_cmaps:
+                        if not param.is_numeric:
+                            continue
+                        val = float(val)
+
+                        if pname not in var_limits:
+                            var_limits[pname] = (float("inf"), -1 * float("inf"))
+
+                        min_val, max_val = var_limits[pname]
+                        if not math.isinf(val):
+                            min_val = min(min_val, val)
+                            max_val = max(max_val, val)
+                        var_limits[pname] = (min_val, max_val)
 
         def _make_value_text(value, comp, name: str) -> _rich_Text:
             param: Parameter | None = getattr(comp, f"_{name}", None)
@@ -843,6 +862,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         base_table.add_column("Type", overflow=overflow)
         dummy_comp_data = next(iter(self)).getdata()
         for field in base_data_fields:
+            if strip_zero_columns and field.name not in any_nonzero_cols:
+                continue
             base_table.add_column(dummy_comp_data._format_rich_table_header(field.name), overflow=overflow)
         tables["*"] = base_table
 
@@ -860,19 +881,38 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 cat_data_fields = cat.only_class_fields()
                 dummy_cat_comp_data = comps[0].getdata()
                 for field in cat_data_fields:
-                    table.add_column(dummy_cat_comp_data._format_rich_table_header(field.name), overflow=overflow)
+                    if split := dummy_cat_comp_data._split_field_table_columns.get(field.name):
+                        value = getattr(dummy_cat_comp_data, field.name)
+                        headers = split(value) if callable(split) else split
+                        for spname, header in headers:
+                            if strip_zero_columns and spname not in any_nonzero_cols:
+                                continue
+                            table.add_column(_format_rich_table_header(header, value), overflow=overflow)
+                    else:
+                        if strip_zero_columns and field.name not in any_nonzero_cols:
+                            continue
+                        table.add_column(dummy_cat_comp_data._format_rich_table_header(field.name), overflow=overflow)
                 tables[key] = table
 
                 for comp in comps:
                     comp_data = comp.getdata()
                     row_values = [
-                        str(comp.number) + (f"{extra_id_text(comp)}" if extra_id_text else ""),
+                        str(comp.number) + comp._special_str,
                         comp.name,
                         getattr(comp, "surf_type").name if self.is_seq else getattr(comp, "obj_type").name,
                     ]
                     for field in cat_data_fields:
                         value = getattr(comp_data, field.name)
-                        row_values.append(_make_value_text(value, comp, field.name))
+                        if split := comp_data._split_field_table_columns.get(field.name):
+                            headers = split(value) if callable(split) else split
+                            for (spname, _), v in zip(headers, value):
+                                if strip_zero_columns and spname not in any_nonzero_cols:
+                                    continue
+                                row_values.append(_make_value_text(v, comp, field.name))
+                        else:
+                            if strip_zero_columns and field.name not in any_nonzero_cols:
+                                continue
+                            row_values.append(_make_value_text(value, comp, field.name))
                     table.add_row(*row_values, style=row_styler(comp) if row_styler else "")
 
         for comp in self:
@@ -881,12 +921,14 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             )
 
             common_row_values: list[str | _rich_Text] = [
-                str(comp.number) + (f"{extra_id_text(comp)}" if extra_id_text else ""),
+                str(comp.number) + comp._special_str,
                 comp.name,
             ]
             base_row_values = common_row_values + [comp_type.name]
             comp_data = comp.getdata()
             for field in base_data_fields:
+                if strip_zero_columns and field.name not in any_nonzero_cols:
+                    continue
                 value = getattr(comp_data, field.name)
                 base_row_values.append(_make_value_text(value, comp, field.name))
             base_table.add_row(*base_row_values, style=row_styler(comp) if row_styler else "")
@@ -917,13 +959,32 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 table.add_column("#", justify="right", no_wrap=True, overflow=overflow)
                 table.add_column("Name", justify="right", no_wrap=True, overflow=overflow)
                 for field in detail_data_fields:
-                    table.add_column(comp_data._format_rich_table_header(field.name), overflow=overflow)
+                    if split := comp_data._split_field_table_columns.get(field.name):
+                        value = getattr(comp_data, field.name)
+                        headers = split(value) if callable(split) else split
+                        for spname, header in headers:
+                            if strip_zero_columns and spname not in any_nonzero_cols:
+                                continue
+                            table.add_column(_format_rich_table_header(header, value), overflow=overflow)
+                    else:
+                        if strip_zero_columns and field.name not in any_nonzero_cols:
+                            continue
+                        table.add_column(comp_data._format_rich_table_header(field.name), overflow=overflow)
                 tables[comp_type] = table
 
             detail_row_values = common_row_values
             for field in detail_data_fields:
                 value = getattr(comp_data, field.name)
-                detail_row_values.append(_make_value_text(value, comp, field.name))
+                if split := comp_data._split_field_table_columns.get(field.name):
+                    headers = split(value) if callable(split) else split
+                    for (spname, _), v in zip(headers, value):
+                        if strip_zero_columns and spname not in any_nonzero_cols:
+                            continue
+                        detail_row_values.append(_make_value_text(v, comp, field.name))
+                else:
+                    if strip_zero_columns and field.name not in any_nonzero_cols:
+                        continue
+                    detail_row_values.append(_make_value_text(value, comp, field.name))
             table.add_row(*detail_row_values, style=row_styler(comp) if row_styler else "")
 
         if show:

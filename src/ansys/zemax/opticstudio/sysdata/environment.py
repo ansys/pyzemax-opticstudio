@@ -1,6 +1,7 @@
 """System explorer environment data wrapper."""
 
 import logging
+from typing import TYPE_CHECKING
 import weakref
 
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
@@ -8,13 +9,16 @@ from ..utilities.help_files import get_help_topic_link
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.units import to_quantity
 
+if TYPE_CHECKING:
+    from .base import SystemData
+
 logger = logging.getLogger(__name__)
 
 
 class SystemEnvironment:
     """Wrapper for system explorer environment data."""
 
-    def __init__(self, TheEnvironment, owner):
+    def __init__(self, TheEnvironment, owner: "SystemData"):
         """Construct from the underlying `ISDEnvironmentData`."""
         self.__TheEnvironment = TheEnvironment
         self.__owner = weakref.ref(owner)
@@ -69,9 +73,9 @@ class SystemEnvironment:
 
     @property
     @raise_if_owner_destroyed("system", "environment data")
-    def owner(self):
+    def owner(self) -> "SystemData":
         """The :class:`.SystemData` which owns this system environment object."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected

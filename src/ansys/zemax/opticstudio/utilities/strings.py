@@ -1,6 +1,6 @@
 """String manipulation and helper function utilities."""
 
-from typing import Any, Iterable
+from typing import Any, ClassVar, Iterable
 
 
 def get_longest(items: Iterable[str]) -> str:
@@ -134,3 +134,36 @@ def truncated(s: str | Any, max_len: int = 80, ellipsis: str = "...") -> str:
     if len(s) > max_len:
         return s[: max_len - len(ellipsis)] + ellipsis
     return s
+
+
+class _PowerSuperscript:
+    _digits: ClassVar[dict[str, str]] = {
+        "0": "⁰",
+        "1": "¹",
+        "2": "²",
+        "3": "³",
+        "4": "⁴",
+        "5": "⁵",
+        "6": "⁶",
+        "7": "⁷",
+        "8": "⁸",
+        "9": "⁹",
+    }
+
+    def __getitem__(self, n: int) -> str:
+        return "".join(self._digits[d] for d in str(n))
+
+
+class _EvenPowerSuperscript(_PowerSuperscript):
+    def __getitem__(self, n: int) -> str:
+        return "".join(self._digits[d] for d in str(2 * n))
+
+
+def power_superscript(n: int) -> str:
+    """Return the unicode superscript string for the given integer `n`."""
+    return _PowerSuperscript()[n]
+
+
+def even_power_superscript(n: int) -> str:
+    """Return the unicode superscript string for the given even integer `2n`."""
+    return _EvenPowerSuperscript()[n]

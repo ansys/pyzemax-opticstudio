@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-from typing import Iterator, Literal
+from typing import TYPE_CHECKING, Iterator, Literal
 import weakref
 
 import numpy as np
@@ -17,6 +17,9 @@ from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import to_quantity
+
+if TYPE_CHECKING:
+    from .base import SystemData
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +74,7 @@ class WavelengthData(EditorRowData):
         return self.format_value("wavelength", spec=".3f")
 
 
-class Wavelength(EditorRowBase[WavelengthData]):
+class Wavelength(EditorRowBase[WavelengthData, "SystemWavelengths"]):
     """A wrapped system explorer wavelength instance."""
 
     data_class_type = WavelengthData
@@ -101,12 +104,12 @@ class Wavelength(EditorRowBase[WavelengthData]):
     @property
     def wavelength(self) -> RealQuantityTy:
         """Value of the wavelength."""
-        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        units = self.owner.units
         return to_quantity(float(self.TheWavelength.Wavelength), units)
 
     @wavelength.setter
     def wavelength(self, value: ConvertableToRealScalarQuantityTy):
-        units = self.owner.units  # pyright: ignore[reportOptionalMemberAccess]
+        units = self.owner.units
         self.TheWavelength.Wavelength = float(to_quantity(value, units).m)
 
     @property
@@ -159,7 +162,7 @@ class SystemWavelengths(PrintableBase):
 
     __reserved_wave_names = ("all", "primary", "poly")
 
-    def __init__(self, TheWavelengths, owner):
+    def __init__(self, TheWavelengths, owner: "SystemData"):
         """Construct the system wavelengths wrapper."""
         self.__TheWavelengths = TheWavelengths
         self.__owner = weakref.ref(owner)
@@ -230,9 +233,9 @@ class SystemWavelengths(PrintableBase):
 
     @property
     @raise_if_owner_destroyed("system data", "wavelength data")
-    def owner(self):
+    def owner(self) -> "SystemData":
         """The :class:`.SystemData` instance which owns these wavelength data."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     def primary(self) -> Wavelength:

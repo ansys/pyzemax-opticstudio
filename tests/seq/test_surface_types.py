@@ -2,6 +2,7 @@
 
 from dataclasses import fields
 import math
+import warnings
 
 import pytest
 
@@ -31,6 +32,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.StandardData, zmx.typing.Standard),
         (zmx.SurfaceType.EvenAspheric, zmx.typing.EvenAsphere),
         (zmx.surfaces.EvenAsphereData, zmx.typing.EvenAsphere),
+        (zmx.SurfaceType.ExtendedAsphere, zmx.typing.ExtendedEvenAsphere),
+        (zmx.surfaces.ExtendedEvenAsphereData, zmx.typing.ExtendedEvenAsphere),
         (zmx.SurfaceType.OddAsphere, zmx.typing.OddAsphere),
         (zmx.surfaces.OddAsphereData, zmx.typing.OddAsphere),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
@@ -79,7 +82,13 @@ def test_surface_type_objects(default_seq_sys, type_info):
         if isinstance(p, str) and p.casefold() == "none":
             p = ""
 
-        assert p == expect
+        if zmx.utilities.misc.is_iterable(expect):
+            assert zmx.utilities.misc.is_iterable(p)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                assert zmx.utilities.arrays.check_arrays_match(p, expect)
+        else:
+            assert p == expect
 
     assert surf.is_flat
     assert not surf.is_inf_thick

@@ -1,6 +1,7 @@
 """Common system explorer data wrappers."""
 
 import abc
+from typing import TYPE_CHECKING, Union
 import weakref
 
 from ..utilities.misc import PrintableBase
@@ -12,11 +13,14 @@ from .polarization import BaseSystemPolarization
 from .units import SystemUnits
 from .wavelength import SystemWavelengths
 
+if TYPE_CHECKING:
+    from ..opsys import NscSystem, SeqSystem
+
 
 class SystemData(abc.ABC, PrintableBase):
     """Base class for wrapped system explorer data."""
 
-    def __init__(self, TheSystemData, opsys):
+    def __init__(self, TheSystemData, opsys: Union["NscSystem", "SeqSystem"]):
         """Construct from the underlying `SystemData`."""
         self.__TheData = TheSystemData
         self.__environment = SystemEnvironment(self.TheData.Environment, self)
@@ -59,9 +63,9 @@ class SystemData(abc.ABC, PrintableBase):
 
     @property
     @raise_if_owner_destroyed("system", "data")
-    def opsys(self):
+    def opsys(self) -> Union["NscSystem", "SeqSystem"]:
         """The :class:`.OpticalSystem` which owns this system data object."""
-        return self.__opsys()
+        return self.__opsys()  # pyright: ignore[reportReturnType]
 
     @property
     def polarization(self) -> BaseSystemPolarization:

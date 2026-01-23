@@ -30,6 +30,7 @@ from ..utilities.strings import indent
 from ..utilities.units import lens_quantity, to_quantity
 
 if TYPE_CHECKING:
+    from ..opsys.nsc import NscSystem
     from .detectors.rectangle import DetectorRectangleObject
     from .nullobj import NullObject
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
@@ -194,6 +195,11 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def obj_type(self) -> NscObjectType:
         """The :class:`.NscObjectType` literal corresponding to this NSC object."""
         return self.data_type
+
+    @property
+    def opsys(self) -> "NscSystem":
+        """The :class:`.NscSystem` which owns this NSC object."""
+        return super().opsys  # pyright: ignore[reportReturnType]
 
     @property
     def ref_object(self) -> Union["NscObject", None]:

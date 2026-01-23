@@ -41,7 +41,8 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
 
-    from .asphere import EvenAsphere, OddAsphere
+    from ..opsys.seq import SeqSystem
+    from .asphere import EvenAsphere, ExtendedEvenAsphere, OddAsphere
     from .coordbrk import CoordinateBreak
     from .standard import Standard
 
@@ -293,6 +294,11 @@ class Surface(Component[T_SurfData], abc.ABC):
         self._mech_sdia.value = value
 
     @property
+    def opsys(self) -> "SeqSystem":
+        """The :class:`.SeqSystem` which owns this surface."""
+        return super().opsys  # pyright: ignore[reportReturnType]
+
+    @property
     def radius(self) -> RadiusOfCurvParameter:
         """Radius of curvature of the surface."""
         return self._radius
@@ -361,6 +367,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
     @overload
@@ -585,7 +593,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         opsys = self.opsys
 
         def _compute_sag(x_, y_):
-            _, z, _ = opsys.LDE.GetSag(self.number, x_, y_)  # pyright: ignore[reportOptionalMemberAccess]
+            _, z, _ = opsys.LDE.GetSag(self.number, x_, y_)
             return z
 
         compute_sag = np.vectorize(_compute_sag)

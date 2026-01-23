@@ -917,6 +917,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def tabulate(
         self,
         enable_cmaps: bool = True,
+        strip_zero_columns: bool = False,
         overflow: "OverflowMethod" = "fold",
         row_styler: Optional[Callable[[Surface], str]] = None,
         show: bool = True,
@@ -931,6 +932,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Whether to enable colormap-based styling for numeric parameters in the tables.
 
             Default: True
+
+        strip_zero_columns : bool
+            Whether to remove columns which contain only zero values from the tables.
+
+            Default: False
 
         overflow : {"fold", "crop", "ellipsis", "ignore"}
             The overflow handling method for each table column.
@@ -965,16 +971,6 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             A dictionary mapping each surface type (and a special key ``"*"`` for the base
             surface data) to the corresponding generated rich table.
         """
-
-        def extra_id_text_func(surf: Surface) -> str:
-            if surf.is_object:
-                return " (Object)"
-            if surf.is_image:
-                return " (Image)"
-            if surf.is_stop:
-                return " (Stop)"
-            return ""
-
         if row_styler is None:
 
             def _row_styler(surf: Surface) -> str:
@@ -992,8 +988,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             dict[SurfaceType | str, _rich_Table],
             self._tabulate_base(
                 enable_cmaps=enable_cmaps,
+                strip_zero_columns=strip_zero_columns,
                 overflow=overflow,
-                extra_id_text=extra_id_text_func,
                 row_styler=row_styler,
                 show=show,
                 double_fmt=double_fmt,

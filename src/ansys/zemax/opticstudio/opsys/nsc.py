@@ -325,6 +325,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def tabulate(
         self,
         enable_cmaps: bool = True,
+        strip_zero_columns: bool = False,
         overflow: "OverflowMethod" = "fold",
         row_styler: Optional[Callable[[NscObject], str]] = None,
         show: bool = True,
@@ -339,6 +340,11 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Whether to enable colormap-based styling for numeric parameters in the tables.
 
             Default: True
+
+        strip_zero_columns : bool
+            Whether to remove columns which contain only zero values from the tables.
+
+            Default: False
 
         overflow : {"fold", "crop", "ellipsis", "ignore"}
             The overflow handling method for each table column.
@@ -374,6 +380,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             dict[NscObjectType | str, _rich_Table],
             self._tabulate_base(
                 enable_cmaps=enable_cmaps,
+                strip_zero_columns=strip_zero_columns,
                 overflow=overflow,
                 categories={"sources": SourceObjectData},
                 row_styler=row_styler,

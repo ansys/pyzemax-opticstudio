@@ -2,11 +2,15 @@
 
 import logging
 import numbers
+from typing import TYPE_CHECKING
 import weakref
 
 from ..utilities.misc import get_key
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
+
+if TYPE_CHECKING:
+    from .base import SystemData
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +122,7 @@ class MaterialCatalog:
 class MaterialCatalogs:
     """System material catalog data."""
 
-    def __init__(self, TheMaterialCatalogs, owner):
+    def __init__(self, TheMaterialCatalogs, owner: "SystemData"):
         """Construct from the underlying material catalogs data object."""
         self.__TheMaterialCatalogs = TheMaterialCatalogs
         self.__owner = weakref.ref(owner)
@@ -189,9 +193,9 @@ class MaterialCatalogs:
 
     @property
     @raise_if_owner_destroyed("system data", "catalog data")
-    def owner(self):
+    def owner(self) -> "SystemData":
         """The :class:`.SystemData` instance which owns these catalog data."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected
