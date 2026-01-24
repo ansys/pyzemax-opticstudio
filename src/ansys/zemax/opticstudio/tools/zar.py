@@ -64,10 +64,7 @@ class CreateZARTool(Tool):
 
         result = Path(self.TheTool.GetArchiveFileName())
         if result != self.__zar_file:
-            logger.error(f"Failed to set the ZAR file to '{self.__zar_file}'")
-            raise RuntimeError(
-                f"Failed to set the ZAR file to '{self.__zar_file}'. Please make sure the path is valid."
-            )
+            raise ValueError(f"Failed to set the ZAR file to '{self.__zar_file}'. Please make sure the path is valid.")
 
     @property
     def use_data_compression(self) -> bool:
