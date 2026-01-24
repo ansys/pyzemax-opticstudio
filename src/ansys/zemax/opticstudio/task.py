@@ -292,13 +292,14 @@ class SettingsView(PrintableBase):
             return
 
         if name in task._unreadable_settings:
-            value_type = type(getattr(task, name))
-            if issubclass(value_type, Path):
-                value_type = str
-        else:
-            if com_name not in self.__COMNames:
-                raise AttributeError(f"No setting named '{name}' exists!")
-            value_type = type(getattr(Settings, com_name))
+            # For unreadable settings, set the value directly on the task object
+            # using its property setter, not on the Settings interface
+            setattr(task, name, value)
+            return
+
+        if com_name not in self.__COMNames:
+            raise AttributeError(f"No setting named '{name}' exists!")
+        value_type = type(getattr(Settings, com_name))
 
         match com_name:
             case "Surface":
