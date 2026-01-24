@@ -5,7 +5,6 @@ import logging
 from pathlib import Path
 
 from ....enums.tools import ToolType
-from ....utilities.data import derived_frozen_dataclass
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
@@ -13,7 +12,7 @@ from .generic import ToolOutput
 logger = logging.getLogger(__name__)
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class CreateArchiveExecMetadata(BaseExecMetadata):
     """Create Zemax Archive execution metadata."""
 
@@ -35,7 +34,7 @@ class CreateArchiveExecMetadata(BaseExecMetadata):
     }
 
 
-class CreateArchiveOutput(ToolOutput):
+class CreateArchiveOutput(ToolOutput[CreateArchiveExecMetadata]):
     """Results from the execution of :meth:`.CreateZARTool.run`."""
 
     def __init__(self, metadata: CreateArchiveExecMetadata, *args, **kwargs):
@@ -67,11 +66,11 @@ class ArchivedFileOverwriteStatus:
 
     def to_string(self) -> str:
         """Convert to string representation of the overwrite status."""
-        status = "Overwritten" if self.overwritten else "Skipped"
+        status = "Yes" if self.overwritten else "No"
         return f"{quoted(self.filename)}: {status}"
 
 
-@derived_frozen_dataclass
+@dataclass(frozen=True, eq=False)
 class RestoreArchiveExecMetadata(BaseExecMetadata):
     """Restore Zemax Archive execution metadata."""
 
@@ -97,7 +96,7 @@ class RestoreArchiveExecMetadata(BaseExecMetadata):
     }
 
 
-class RestoreArchiveOutput(ToolOutput):
+class RestoreArchiveOutput(ToolOutput[RestoreArchiveExecMetadata]):
     """Results from the execution of :meth:`.RestoreZARTool.run`."""
 
     def __init__(self, metadata: RestoreArchiveExecMetadata, *args, **kwargs):

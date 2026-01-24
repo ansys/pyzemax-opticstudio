@@ -2,9 +2,8 @@
 
 import importlib
 import logging
-from typing import Generic, cast
 from pathlib import Path
-from typing import Literal
+from typing import Generic, cast
 import weakref
 
 from ..._typing import TypeVar
@@ -15,6 +14,8 @@ from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
 
 logger = logging.getLogger(__name__)
+
+T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
 
 
 class Tools:
@@ -28,7 +29,7 @@ class Tools:
     }
 
     @classmethod
-    def open(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str | None = None):
+    def open(cls, tool_type: ToolType | str, opsys: T_SystemType | str | None = None):
         """Open a new tool of the specified type.
 
         Use :meth:`.Tool.close` to close the returned tool object once you
@@ -92,7 +93,7 @@ class Tools:
         return Tool(tool_type, opsys=opsys)
 
     @classmethod
-    def run(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str | None = None, **kwargs):
+    def run(cls, tool_type: ToolType | str, opsys: T_SystemType | str | None = None, **kwargs):
         """Execute a new tool of the specified type, with settings given via keyword arguments.
 
         .. note::
@@ -122,7 +123,7 @@ class Tools:
             return tool.run(**kwargs)
 
     @staticmethod
-    def open_zar_creator(opsys: SeqSystem | NscSystem = None):
+    def open_zar_creator(opsys: T_SystemType | str | None = None):
         """Open a new Zemax Archive Creator tool.
 
         Parameters
@@ -144,11 +145,11 @@ class Tools:
     @classmethod
     def run_zar_creator(
         cls,
-        opsys: SeqSystem | NscSystem | str = None,
-        name: str = None,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
         *,
-        show_progress: bool | Literal["auto"] = "auto",
-        zar_file: str | Path = None,
+        show_progress: bool = False,
+        zar_file: str | Path | None = None,
         use_data_compression: bool = True,
         overwrite: bool = False,
     ):
@@ -156,7 +157,7 @@ class Tools:
 
         Parameters
         ----------
-        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str | None
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
 
@@ -189,11 +190,10 @@ class Tools:
                 zar_file=zar_file,
                 use_data_compression=use_data_compression,
                 overwrite=overwrite,
-
-T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
+            )
 
     @staticmethod
-    def open_zar_restorer(opsys: SeqSystem | NscSystem = None):
+    def open_zar_restorer(opsys: T_SystemType | str | None = None):
         """Open a new Zemax Archive Restorer tool.
 
         Returns
@@ -206,13 +206,13 @@ T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
     @classmethod
     def run_zar_restorer(
         cls,
-        opsys: SeqSystem | NscSystem | str = None,
-        name: str = None,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        zar_file: str | Path = None,
-        output_folder: str | Path = None,
-        to_project_directory: bool = None,
+        zar_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        to_project_directory: bool | None = None,
         overwrite: bool = False,
     ):
         """Execute a new Zemax Archive Restorer tool with the specified settings.
@@ -355,10 +355,10 @@ class SystemTools(Generic[T_SystemType]):
 
     def run_zar_creator(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        zar_file: str | Path = None,
+        zar_file: str | Path | None = None,
         use_data_compression: bool = True,
         overwrite: bool = False,
     ):
@@ -406,12 +406,12 @@ class SystemTools(Generic[T_SystemType]):
 
     def run_zar_restorer(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        zar_file: str | Path = None,
-        output_folder: str | Path = None,
-        to_project_directory: bool = None,
+        zar_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        to_project_directory: bool | None = None,
         overwrite: bool = False,
     ):
         """Execute a new Zemax Archive Restorer tool with the specified settings.

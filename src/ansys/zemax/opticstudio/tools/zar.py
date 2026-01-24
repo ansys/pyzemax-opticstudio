@@ -1,8 +1,11 @@
+# pyright: reportReturnType=false
+
 """ZAR tool related classes."""
 
 from contextlib import contextmanager
 import logging
 from pathlib import Path
+from typing import Iterable
 
 from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
@@ -35,7 +38,12 @@ class CreateZARTool(Tool):
         """Construct the tool."""
         super().__init__(ToolType.CreateZAR, opsys, defer_sview_init=True)
         self.__overwrite = False
-        self.__zar_file = Path(opsys.filepath).with_suffix(".ZAR")
+        self.__zar_file = Path(self.TheTool.GetArchiveFileName())
+
+        if self.__zar_file == Path("."):
+            self.zar_file = Path(self.opsys.filepath).with_suffix(".ZAR")
+        else:
+            self.zar_file = self.__zar_file.with_suffix(".ZAR")
         self._initialize(self.TheTool, has_interface=True)
 
     @property
@@ -45,9 +53,21 @@ class CreateZARTool(Tool):
 
     @zar_file.setter
     def zar_file(self, value: str | Path):
-        self.settings_view.zar_file = value
         self.__zar_file = Path(value).with_suffix(".ZAR")
+        if self.__zar_file.exists():
+            logger.warning(
+                f"The file '{self.__zar_file.resolve()}' already exists. "
+                "The tool will overwrite it if the overwrite is set to True."
+            )
+
         self.TheTool.SetArchiveFileName(str(self.__zar_file))
+
+        result = Path(self.TheTool.GetArchiveFileName())
+        if result != self.__zar_file:
+            logger.error(f"Failed to set the ZAR file to '{self.__zar_file}'")
+            raise RuntimeError(
+                f"Failed to set the ZAR file to '{self.__zar_file}'. Please make sure the path is valid."
+            )
 
     @property
     def use_data_compression(self) -> bool:
@@ -70,12 +90,13 @@ class CreateZARTool(Tool):
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        zar_file: str | Path = None,
-        use_data_compression: bool = None,
-        overwrite: bool = None,
+        zar_file: str | Path | None = None,
+        use_data_compression: bool | None = None,
+        overwrite: bool | None = None,
+        **_,
     ) -> CreateArchiveOutput:
         """Run the Create Zemax Archive tool.
 
@@ -109,34 +130,30 @@ class CreateZARTool(Tool):
 
         file = self.zar_file
 
-        if file.exists():
-            if self.overwrite:
-                logger.warning(
-                    f"The file '{file.resolve()}' exists, the operation will overwrite it."
-                )
-            else:
-                raise FileExistsError(f"The file '{file}' exists and overwrite is set to False.")
+        if file.exists() and not self.overwrite:
+            raise FileExistsError(f"The file '{file}' exists and overwrite is set to False.")
 
         base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(use_data_compression=use_data_compression),
         )
-
+        settings_cache = self.get_last_settings()
         meta = CreateArchiveExecMetadata(
             **base_meta.asdict(),
-            zar_file=self.last_settings.get("zar_file") or file,
-            use_data_compression=self.settings_view.use_data_compression,
-            overwrite=self.overwrite,
+            zar_file=settings_cache["zar_file"],
+            use_data_compression=settings_cache["use_data_compression"],
+            overwrite=settings_cache["overwrite"],
         )
 
         return CreateArchiveOutput(meta, name=name)
 
     def settings(
         self,
-        lock=False,
-        zar_file: str | Path = None,
-        use_data_compression: bool = None,
-        overwrite: bool = None,
+        lock: bool | str | Iterable[str] = False,
+        zar_file: str | Path | None = None,
+        use_data_compression: bool | None = None,
+        overwrite: bool | None = None,
+        **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Zemax Archive Creator settings.
 
@@ -165,23 +182,20 @@ class CreateZARTool(Tool):
         settings : :class:`.SettingsView`
             A view object of the underlying settings.
         """
-        self.overwrite = overwrite if overwrite is not None else self.overwrite
-        self.zar_file = zar_file if zar_file is not None else self.zar_file
         res = super().settings(
             lock,
-            **filter_none_to_dict(
-                zar_file=zar_file, use_data_compression=use_data_compression, overwrite=overwrite
-            ),
+            **filter_none_to_dict(zar_file=zar_file, use_data_compression=use_data_compression, overwrite=overwrite),
         )
         return res
 
     @contextmanager
     def temp_settings(
         self,
-        lock=False,
-        zar_file: str | Path = None,
-        use_data_compression: bool = None,
-        overwrite: bool = None,
+        lock: bool | str | Iterable[str] = False,
+        zar_file: str | Path | None = None,
+        use_data_compression: bool | None = None,
+        overwrite: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -211,37 +225,24 @@ class CreateZARTool(Tool):
             A dict of all the setting names and their corresponding values. Includes aliases
             as keys.
         """
-        pre_overwrite = self.overwrite
-        pre_zar_file = self.zar_file
-
-        self.overwrite = overwrite if overwrite is not None else self.overwrite
-        self.zar_file = zar_file if zar_file is not None else self.zar_file
-
         with super().temp_settings(
             lock,
-            **filter_none_to_dict(use_data_compression=use_data_compression),
-        ):
-            yield
-
-        self.overwrite = pre_overwrite
-        self.zar_file = pre_zar_file
+            **filter_none_to_dict(zar_file=zar_file, use_data_compression=use_data_compression, overwrite=overwrite),
+        ) as settings_view:
+            yield settings_view
 
 
 class RestoreZARTool(Tool):
     """Tool to restore an OpticStudio system from a Zemax Archive."""
 
     _setting_metadata = {
-        "output_folder": _SettingInfo("OutputFolder"),
-        "files": _SettingInfo("FileOverwriteStatuses"),
         "to_project_directory": _SettingInfo("ExtractAllFilesToProjectDirectory"),
     }
-
-    _unreadable_settings = ("output_folder", "files")
 
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.RestoreZAR, opsys, defer_sview_init=True)
-        self.__output_folder = Path(opsys.filepath).parent
+        self.__output_folder = Path(self.opsys.filepath).parent
         self._initialize(self.TheTool, has_interface=True)
         self.__files = []
 
@@ -249,11 +250,8 @@ class RestoreZARTool(Tool):
         """Initialize the internal file status list from the tool."""
         for i in range(self.TheTool.NumberOfFilesInArchive):
             self.__files.append(
-                ArchivedFileOverwriteStatus(
-                    filename=self.TheTool.GetFileNameInArchive(i), overwritten=False
-                ),
+                ArchivedFileOverwriteStatus(filename=self.TheTool.GetFileNameInArchive(i), overwritten=False),
             )
-        logger.debug(f"The files in archive:\n\t{'\n\t'.join([f.filename for f in self.__files])}")
 
     def _update_all_files_status(self, overwrite: bool = False):
         """Update the internal file status list from the tool."""
@@ -288,7 +286,7 @@ class RestoreZARTool(Tool):
         """The list of files in the Zemax Archive."""
         return self.__files
 
-    def set_overwrite_file(self, file: ArchivedFileOverwriteStatus | str, overwrite: bool = None):
+    def set_overwrite_file(self, file: ArchivedFileOverwriteStatus | str, overwrite: bool | None = None):
         """Set whether to overwrite a specific file during restore.
 
         Parameters
@@ -325,7 +323,7 @@ class RestoreZARTool(Tool):
         filenumber = self.__files.index(next(f for f in self.__files if f.filename == filename))
 
         self.__files[filenumber].overwritten = overwrite
-        self.TheTool.SetFileOverwriteStatus(filenumber, overwrite)
+        self.TheTool.SetFileOverwrite(filenumber, overwrite)
 
     def set_all_overwrite(self):
         """Overwrite all files during restore."""
@@ -337,16 +335,25 @@ class RestoreZARTool(Tool):
         self.TheTool.SetFilesNoOverwrite()
         self._update_all_files_status(overwrite=False)
 
+    def reset_settings(self):
+        """Reset the settings back to their default values."""
+        # Reset normal settings via parent
+        super().reset_settings()
+
+        # Reset unreadable settings to their default values
+        self.output_folder = Path(self.opsys.filepath).parent
+        self.set_no_overwrite()
+
     @Task._wraps_run
     def run(
         self,
-        name: str = None,
+        name: str | None = None,
         *,
         show_progress: bool = False,
-        zar_file: str | Path = None,
-        output_folder: str | Path = None,
-        to_project_directory: bool = None,
-        overwrite: bool = None,
+        zar_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        to_project_directory: bool | None = None,
+        overwrite_all: bool | None = None,
         **kwargs,
     ) -> RestoreArchiveOutput:
         """Run the Restore Zemax Archive tool.
@@ -376,9 +383,11 @@ class RestoreZARTool(Tool):
         if zar_file is not None:
             self.zar_file = zar_file
 
-        self.output_folder = output_folder or self.output_folder
-        if overwrite is not None:
-            if overwrite:
+        if output_folder is not None:
+            self.output_folder = output_folder
+
+        if overwrite_all is not None:
+            if overwrite_all:
                 self.set_all_overwrite()
             else:
                 self.set_no_overwrite()
@@ -389,23 +398,25 @@ class RestoreZARTool(Tool):
             **kwargs,
         )
 
+        settings_cache = self.get_last_settings()
         meta = RestoreArchiveExecMetadata(
             **base_meta.asdict(),
             zar_file=self.zar_file,
             output_folder=self.output_folder,
             file_status=self.files,
-            to_project_directory=self.settings_view.to_project_directory,
+            to_project_directory=settings_cache["to_project_directory"],
         )
 
         return RestoreArchiveOutput(meta, name=name)
 
     def settings(
         self,
-        lock=False,
-        zar_file: str | Path = None,
-        file_status: list[ArchivedFileOverwriteStatus] = None,
-        output_folder: str | Path = None,
-        to_project_directory: bool = None,
+        lock: bool | str | Iterable[str] = False,
+        zar_file: str | Path | None = None,
+        file_status: list[ArchivedFileOverwriteStatus] | dict[str, bool] | None = None,
+        output_folder: str | Path | None = None,
+        to_project_directory: bool | None = None,
+        **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Zemax Archive Creator settings.
 
@@ -439,12 +450,28 @@ class RestoreZARTool(Tool):
         settings : :class:`.SettingsView`
             A view object of the underlying settings.
         """
+        if zar_file is not None:
+            self.zar_file = zar_file
+
+        if output_folder is not None:
+            self.output_folder = output_folder
+
+        if file_status is not None:
+            if isinstance(file_status, dict):
+                for filename, overwrite in file_status.items():
+                    self.set_overwrite_file(filename, overwrite)
+            elif isinstance(file_status, ArchivedFileOverwriteStatus):
+                for file in file_status:
+                    self.set_overwrite_file(file)
+            else:
+                raise TypeError(
+                    "'file_status' must be either a list of ArchivedFileOverwriteStatus "
+                    "or a dict mapping filenames to overwrite booleans."
+                )
+
         res = super().settings(
             lock,
             **filter_none_to_dict(
-                zar_file=zar_file,
-                file_status=file_status,
-                output_folder=output_folder,
                 to_project_directory=to_project_directory,
             ),
         )
@@ -453,11 +480,12 @@ class RestoreZARTool(Tool):
     @contextmanager
     def temp_settings(
         self,
-        lock=False,
-        zar_file: str | Path = None,
-        file_status: list[ArchivedFileOverwriteStatus] = None,
-        output_folder: str | Path = None,
-        to_project_directory: bool = None,
+        lock: bool | str | Iterable[str] = False,
+        zar_file: str | Path | None = None,
+        file_status: list[ArchivedFileOverwriteStatus] | dict[str, bool] | None = None,
+        output_folder: str | Path | None = None,
+        to_project_directory: bool | None = None,
+        **_,
     ):
         """Use temporary settings in a context-managed scope.
 
@@ -500,5 +528,5 @@ class RestoreZARTool(Tool):
                 output_folder=output_folder,
                 to_project_directory=to_project_directory,
             ),
-        ):
-            yield
+        ) as settings_view:
+            yield settings_view
