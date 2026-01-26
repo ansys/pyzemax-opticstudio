@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import math
+from typing import ClassVar
 
 import numpy as np
 
@@ -27,9 +28,78 @@ from ..utilities._type_aliases import (
     RealQuantityTy,
     RealValueOrQuantityTy,
 )
-from ..utilities.strings import even_power_superscript
+from ..utilities.strings import even_power_superscript, power_superscript
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
-from .surface import Surface, SurfaceData
+from .surface import Surface, SurfaceData, T_SurfData
+
+
+class _BaseAsphere(Surface[T_SurfData]):
+    """Base class for aspheric surfaces."""
+
+    _static_num_terms: ClassVar[int] = 8
+
+    @property
+    def coeffs(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of references to each aspheric term."""
+        num_terms = int(getattr(self, "num_terms", self._static_num_terms))
+        return np.array([getattr(self, f"_a{n}") for n in range(1, num_terms + 1)])
+
+    @property
+    def has_nonzero_terms(self) -> np.bool_:
+        """Whether any of the aspheric terms are non-zero."""
+        return np.any(self.get_coeff_values() != 0)
+
+    def get_coeff_values(self) -> DoubleArrayTy:
+        """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
+        num_terms = int(getattr(self, "num_terms", self._static_num_terms))
+        return np.array([float(getattr(self, f"_a{n}")) for n in range(1, num_terms + 1)], dtype=np.float64)
+
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        """Boolean mask indicating valid sag points within the even asphere aperture.
+
+        See :meth:`.Surface.sag_mask` for parameter and return object details.
+        """
+        return self._std_sag_mask(nx, ny)
+
+
+class _BaseEvenAsphere(_BaseAsphere[T_SurfData]):
+    """Base class for even aspheric surfaces."""
+
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
+        """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
+
+        See :meth:`.Surface.sag` for parameter and return object details.
+        """
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
+        r2 = x**2 + y**2
+
+        z = super()._std_sag(x, y).m
+        for i, a in enumerate(self.get_coeff_values()):
+            if a != 0:
+                z += a * r2 ** (i + 1)
+        return lens_quantity(z, opsys=opsys)
+
+
+class _BaseOddAsphere(_BaseAsphere[T_SurfData]):
+    """Base class for odd aspheric surfaces."""
+
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
+        """Sag of the odd asphere surface, as measured from the vertex along the local z-axis.
+
+        See :meth:`.Surface.sag` for parameter and return object details.
+        """
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
+        r = np.sqrt(x**2 + y**2)
+
+        z = super()._std_sag(x, y).m
+        for i, a in enumerate(self.get_coeff_values()):
+            if a != 0:
+                z += a * r ** (i + 1)
+        return lens_quantity(z, opsys=opsys)
 
 
 @dataclass(init=False, frozen=True)
@@ -101,7 +171,7 @@ class EvenAsphereData(SurfaceData):
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
 
 
-class EvenAsphere(Surface[EvenAsphereData]):
+class EvenAsphere(_BaseEvenAsphere[EvenAsphereData]):
     """A sequential even aspheric surface type."""
 
     data_class_type = EvenAsphereData
@@ -192,54 +262,6 @@ class EvenAsphere(Surface[EvenAsphereData]):
     def a8(self, value: ConvertableToRealScalarQuantityTy):
         self._a8.value = value
 
-    @property
-    def has_nonzero_terms(self) -> np.bool_:
-        """Whether any of the aspheric terms are non-zero."""
-        return np.any(self.get_coeff_values() != 0)
-
-    @property
-    def coeffs(self) -> AnyArrayTy:
-        """A :class:`numpy.ndarray` of references to each aspheric term."""
-        return np.array([self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8])
-
-    def get_coeff_values(self) -> DoubleArrayTy:
-        """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
-        return np.array(
-            [
-                float(self.a1),
-                float(self.a2),
-                float(self.a3),
-                float(self.a4),
-                float(self.a5),
-                float(self.a6),
-                float(self.a7),
-                float(self.a8),
-            ],
-            dtype=np.float64,
-        )
-
-    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
-        """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
-
-        See :meth:`.Surface.sag` for parameter and return object details.
-        """
-        opsys = self.opsys
-        x = lens_quantity(x, opsys=opsys).m
-        y = lens_quantity(y, opsys=opsys).m
-        r2 = x**2 + y**2
-
-        z = super()._std_sag(x, y).m
-        for i, a in enumerate(self.get_coeff_values()):
-            z += a * r2 ** (i + 1)
-        return lens_quantity(z, opsys=opsys)
-
-    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
-        """Boolean mask indicating valid sag points within the even asphere aperture.
-
-        See :meth:`.Surface.sag_mask` for parameter and return object details.
-        """
-        return self._std_sag_mask(nx, ny)
-
 
 def _format_even_asphere_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
     s = ""
@@ -253,7 +275,7 @@ def _format_even_asphere_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
 Ty_ExtAsphCoeffs = RealArrayTy | RealArrayQuantityTy | dict[int, ConvertableToRealScalarQuantityTy]
 
 
-def _parse_ext_asph_coeffs(coeffs: Ty_ExtAsphCoeffs, opsys=None) -> RealArrayQuantityTy:
+def _parse_ext_even_asph_coeffs(coeffs: Ty_ExtAsphCoeffs, opsys=None) -> RealArrayQuantityTy:
     if isinstance(coeffs, dict):
         if not coeffs:
             return lens_quantity(np.array([]), opsys=opsys)
@@ -328,14 +350,10 @@ class ExtendedEvenAsphereData(SurfaceData):
         object.__setattr__(self, "norm_radius", lens_quantity(norm_radius))
         if coeffs is None:
             coeffs = lens_quantity(np.array([]))
-        object.__setattr__(self, "coeffs", _parse_ext_asph_coeffs(coeffs))
+        object.__setattr__(self, "coeffs", _parse_ext_even_asph_coeffs(coeffs))
 
 
-# TODO (sjr) Add BaseEvenAsphere class to avoid duplication of methods, such as sag, between
-#            EvenAsphere and ExtendedEvenAsphere (and other future wrapper classes).
-
-
-class ExtendedEvenAsphere(Surface[ExtendedEvenAsphereData]):
+class ExtendedEvenAsphere(_BaseEvenAsphere[ExtendedEvenAsphereData]):
     """A sequential extended even aspheric surface type."""
 
     data_class_type = ExtendedEvenAsphereData
@@ -383,20 +401,16 @@ class ExtendedEvenAsphere(Surface[ExtendedEvenAsphereData]):
             self._init_params()
 
     @property
-    def coeffs(self) -> AnyArrayTy:
+    def coeffs(self):
         """A :class:`numpy.ndarray` of references to each aspheric term."""
-        return np.array([getattr(self, f"_a{n}") for n in range(1, self.num_terms.value + 1)])
+        return super().coeffs
 
     @coeffs.setter
     def coeffs(self, values: Ty_ExtAsphCoeffs):
-        qv = _parse_ext_asph_coeffs(values, opsys=self.opsys)
+        qv = _parse_ext_even_asph_coeffs(values, opsys=self.opsys)
         self.num_terms = qv.m.size
         for n in range(1, self.num_terms.value + 1):
             getattr(self, f"_a{n}").value = qv.m[n - 1]
-
-    def get_coeff_values(self) -> DoubleArrayTy:
-        """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
-        return np.array([float(getattr(self, f"_a{n}")) for n in range(1, self.num_terms.value + 1)], dtype=np.float64)
 
     def get_alpha(self, n: int) -> NormalizedSurfacePolynomialCoeffParameter:
         """Get the aspheric coefficient parameter for the :math:`r^{2n}` term.
@@ -433,28 +447,6 @@ class ExtendedEvenAsphere(Surface[ExtendedEvenAsphereData]):
         if n // 2 > self.num_terms.value:
             raise ValueError(f"Radial order {n} exceeds the highest power term: {2 * self.num_terms.value}.")
         return getattr(self, f"_a{n // 2}")
-
-    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
-        """Sag of the even asphere surface, as measured from the vertex along the local z-axis.
-
-        See :meth:`.Surface.sag` for parameter and return object details.
-        """
-        opsys = self.opsys
-        x = lens_quantity(x, opsys=opsys).m
-        y = lens_quantity(y, opsys=opsys).m
-        r2 = x**2 + y**2
-
-        z = super()._std_sag(x, y).m
-        for i, a in enumerate(self.get_coeff_values()):
-            z += a * r2 ** (i + 1)
-        return lens_quantity(z, opsys=opsys)
-
-    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
-        """Boolean mask indicating valid sag points within the even asphere aperture.
-
-        See :meth:`.Surface.sag_mask` for parameter and return object details.
-        """
-        return self._std_sag_mask(nx, ny)
 
 
 @dataclass(init=False, frozen=True)
@@ -526,7 +518,7 @@ class OddAsphereData(SurfaceData):
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -7))
 
 
-class OddAsphere(Surface[OddAsphereData]):
+class OddAsphere(_BaseOddAsphere[OddAsphereData]):
     """A sequential odd aspheric surface type."""
 
     data_class_type = OddAsphereData
@@ -617,52 +609,182 @@ class OddAsphere(Surface[OddAsphereData]):
     def a8(self, value: ConvertableToRealScalarQuantityTy):
         self._a8.value = value
 
-    @property
-    def has_nonzero_terms(self) -> np.bool_:
-        """Whether any of the aspheric terms are non-zero."""
-        return np.any(self.get_coeff_values() != 0)
+
+def _format_odd_asphere_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
+    s = ""
+    for i in range(coeffs.m.size):
+        alpha = coeffs[i]  # pyright: ignore[reportIndexIssue]
+        if alpha != 0:
+            s += f"a(p{power_superscript(i + 1)}) = {alpha:~P}, "
+    return s.strip(", ") if s else "All coefficients are zero."
+
+
+def _parse_ext_odd_asph_coeffs(coeffs: Ty_ExtAsphCoeffs, opsys=None) -> RealArrayQuantityTy:
+    if isinstance(coeffs, dict):
+        if not coeffs:
+            return lens_quantity(np.array([]), opsys=opsys)
+
+        max_radial_order = max(coeffs.keys())
+        if max_radial_order > 240:
+            raise ValueError("Maximum radial order for extended odd asphere coefficients is 240.")
+
+        arr = np.zeros(max_radial_order, dtype=np.float64)
+        for order, value in coeffs.items():
+            arr[order - 1] = float(lens_quantity(value, opsys=opsys).m)
+        return lens_quantity(arr, opsys=opsys)
+    else:
+        qv = lens_quantity(coeffs, opsys=opsys)
+        return qv
+
+
+@dataclass(init=False, frozen=True)
+class ExtendedOddAsphereData(SurfaceData):
+    """Data associated with an Extended Odd Aspheric lens surface."""
+
+    norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+
+    _surf_type = SurfaceType.ExtendedOddAsphere
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "norm_radius": "Normalization Radius",
+        "coeffs": "Coefficients",
+    }
+
+    _value_formatter = {
+        **SurfaceData._value_formatter,
+        "coeffs": _format_odd_asphere_coeffs,
+    }
+
+    _split_field_table_columns = {
+        **SurfaceData._split_field_table_columns,
+        "coeffs": lambda v: tuple((f"a{i + 1}", f"a(p{power_superscript(i + 1)})") for i in range(v.m.size)),
+    }
+
+    def __init__(
+        self,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        coeffs: Ty_ExtAsphCoeffs | None = None,
+    ):
+        """Construct the extended even aspheric surface data."""
+        super().__init__(
+            chip_zone=chip_zone,
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            mech_sdia=mech_sdia,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+        )
+        object.__setattr__(self, "norm_radius", lens_quantity(norm_radius))
+        if coeffs is None:
+            coeffs = lens_quantity(np.array([]))
+        object.__setattr__(self, "coeffs", _parse_ext_odd_asph_coeffs(coeffs))
+
+
+class ExtendedOddAsphere(_BaseOddAsphere[ExtendedOddAsphereData]):
+    """A sequential extended odd aspheric surface type."""
+
+    data_class_type = ExtendedOddAsphereData
+
+    _api_data_name = "ISurfaceExtendedOddAsphere"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "norm_radius": _ParameterInfo(NormalizationRadiusParameter, "TheData.NormRadiusCell"),
+        "num_terms": _ParameterInfo(NumPolynomialTermsParameter, "TheData.NumberOfTermsCell", max_terms=240),
+    }
+
+    def _reset_dynamic_param_metadata(self):
+        super()._reset_dynamic_param_metadata()
+        for n in range(1, self.num_terms.value + 1):
+            self._dynamic_param_metadata[f"a{n}"] = _ParameterInfo(
+                NormalizedSurfacePolynomialCoeffParameter,
+                "TheData.Coeff_P_NthPowerCell",
+                n,
+                radial_order=n,
+            )
 
     @property
-    def coeffs(self) -> AnyArrayTy:
+    def norm_radius(self) -> NormalizationRadiusParameter:
+        """Normalization radius parameter."""
+        return self._norm_radius
+
+    @norm_radius.setter
+    def norm_radius(self, value: ConvertableToRealScalarQuantityTy):
+        self._norm_radius.value = value
+
+    @property
+    def num_terms(self) -> NumPolynomialTermsParameter:
+        """Number of polynomial terms parameter."""
+        return self._num_terms
+
+    @num_terms.setter
+    def num_terms(self, value: int):
+        old_value = self.num_terms.value
+        self._num_terms.value = value
+        if old_value != value:
+            # TODO (sjr) This refreshes all parameters, which renders any existing references
+            #            invalid. Add argumnent to _init_params to only add new parameters and
+            #            delete removed ones, whilst leaving existing ones intact?
+            self._init_params()
+
+    @property
+    def coeffs(self):
         """A :class:`numpy.ndarray` of references to each aspheric term."""
-        return np.array(
-            [self.a1, self.a2, self.a3, self.a4, self.a5, self.a6, self.a7, self.a8],
-        )
+        return super().coeffs
 
-    def get_coeff_values(self) -> DoubleArrayTy:
-        """Make a :class:`numpy.ndarray` of the current values of each aspheric term."""
-        return np.array(
-            [
-                float(self.a1),
-                float(self.a2),
-                float(self.a3),
-                float(self.a4),
-                float(self.a5),
-                float(self.a6),
-                float(self.a7),
-                float(self.a8),
-            ],
-            dtype=np.float64,
-        )
+    @coeffs.setter
+    def coeffs(self, values: Ty_ExtAsphCoeffs):
+        qv = _parse_ext_odd_asph_coeffs(values, opsys=self.opsys)
+        self.num_terms = qv.m.size
+        for n in range(1, self.num_terms.value + 1):
+            getattr(self, f"_a{n}").value = qv.m[n - 1]
 
-    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
-        """Sag of the odd asphere surface, as measured from the vertex along the local z-axis.
+    def get_alpha(self, n: int) -> NormalizedSurfacePolynomialCoeffParameter:
+        """Get the aspheric coefficient parameter for the :math:`r^{n}` term.
 
-        See :meth:`.Surface.sag` for parameter and return object details.
+        Parameters
+        ----------
+        n : int
+            The coefficient index, corresponding to the :math:`r^{n}` term.
+
+        Returns
+        -------
+        coeff_param : :class:`.NormalizedSurfacePolynomialCoeffParameter`
+            The aspheric coefficient parameter for the specified term.
         """
-        opsys = self.opsys
-        x = lens_quantity(x, opsys=opsys).m
-        y = lens_quantity(y, opsys=opsys).m
-        r = np.sqrt(x**2 + y**2)
+        if n < 1 or n > self.num_terms.value:
+            raise ValueError(f"Coefficient index must be between 1 and {self.num_terms.value}.")
+        return getattr(self, f"_a{n}")
 
-        z = super()._std_sag(x, y).m
-        for i, a in enumerate(self.get_coeff_values()):
-            z += a * r ** (i + 1)
-        return lens_quantity(z, opsys=opsys)
+    def get_radial_order(self, n: int) -> NormalizedSurfacePolynomialCoeffParameter:
+        """Get the aspheric coefficient parameter for the :math:`r^{n}` term.
 
-    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
-        """Boolean mask indicating valid sag points within the odd asphere aperture.
+        Parameters
+        ----------
+        n : int
+            The radial order, which must be an even integer.
 
-        See :meth:`.Surface.sag_mask` for parameter and return object details.
+        Returns
+        -------
+        coeff_param : :class:`.NormalizedSurfacePolynomialCoeffParameter`
+            The aspheric coefficient parameter for the specified term.
         """
-        return self._std_sag_mask(nx, ny)
+        if n < 1:
+            raise ValueError("Radial order must be a positive integer.")
+        if n > self.num_terms.value:
+            raise ValueError(f"Radial order {n} exceeds the highest power term: {self.num_terms.value}.")
+        return getattr(self, f"_a{n}")

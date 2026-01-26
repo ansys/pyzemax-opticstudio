@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from mpl_toolkits.mplot3d import Axes3D
 
     from ..opsys.seq import SeqSystem
-    from .asphere import EvenAsphere, ExtendedEvenAsphere, OddAsphere
+    from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere
     from .coordbrk import CoordinateBreak
     from .standard import Standard
 
@@ -371,6 +371,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ...
     @overload
     def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
 

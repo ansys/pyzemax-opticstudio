@@ -4,7 +4,7 @@ import logging
 
 from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
-from .asphere import EvenAsphere, ExtendedEvenAsphere, OddAsphere
+from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere
 from .coordbrk import CoordinateBreak
 from .standard import Standard
 
@@ -22,6 +22,8 @@ def get_surface_class(surf_type: SurfaceType):
             return ExtendedEvenAsphere
         case SurfaceType.OddAsphere:
             return OddAsphere
+        case SurfaceType.ExtendedOddAsphere:
+            return ExtendedOddAsphere
         case SurfaceType.CoordinateBreak:
             return CoordinateBreak
         case _:

@@ -100,8 +100,6 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
 T_ValueType = TypeVar("T_ValueType", float, int, PlainQuantity[float], PlainQuantity[int], str)
 
 
-# TODO (sjr) Make Parameter generic over a TypeVar representing the value type? This would then
-#            allow stronger type checking for parameter value getters / setters.
 class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
 

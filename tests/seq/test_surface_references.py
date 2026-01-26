@@ -99,7 +99,9 @@ def test_remove_surface_check_references(default_seq_sys):
     "new_type",
     [
         (zmx.SurfaceType.EvenAspheric, zmx.typing.EvenAsphere),
+        (zmx.SurfaceType.ExtendedAsphere, zmx.typing.ExtendedEvenAsphere),
         (zmx.SurfaceType.OddAsphere, zmx.typing.OddAsphere),
+        (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
     ],
 )

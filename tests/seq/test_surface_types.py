@@ -36,6 +36,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.ExtendedEvenAsphereData, zmx.typing.ExtendedEvenAsphere),
         (zmx.SurfaceType.OddAsphere, zmx.typing.OddAsphere),
         (zmx.surfaces.OddAsphereData, zmx.typing.OddAsphere),
+        (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
+        (zmx.surfaces.ExtendedOddAsphereData, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
         (zmx.surfaces.CoordinateBreakData, zmx.typing.CoordinateBreak),
     ),
