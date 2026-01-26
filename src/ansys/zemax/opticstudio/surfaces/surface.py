@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from ..opsys.seq import SeqSystem
     from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere
     from .coordbrk import CoordinateBreak
+    from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .standard import Standard
 
 logger = logging.getLogger(__name__)
@@ -373,6 +374,10 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
     def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
 

@@ -1,6 +1,7 @@
 """Enums for sequential surfaces."""
 
-from enum import auto
+from enum import Enum, auto
+from typing import Literal
 
 from .base import VersionedEnum
 
@@ -90,3 +91,38 @@ class SurfaceType(VersionedEnum):
     ZernikeStandardSag = auto()
     ZonePlate = auto()
     Freeform = auto()
+
+
+class ParaxialSurfaceOPDMode(Enum):
+    """Paraxial surface OPD calculation modes."""
+
+    RealParabasalRayConjugates = 0
+    PhaseIntegration = 1
+    AssumeInfiniteConjugates = 2
+    ParaxialParabasalRayConjugates = 3
+
+    @staticmethod
+    def from_string(mode: str) -> "ParaxialSurfaceOPDMode":
+        """Convert a string to a :class:`ParaxialSurfaceOPDMode`."""
+        match mode.replace(" ", "").lower():
+            case "realparabasalrayconjugates":
+                return ParaxialSurfaceOPDMode.RealParabasalRayConjugates
+            case "phaseintegration":
+                return ParaxialSurfaceOPDMode.PhaseIntegration
+            case "assumeinfiniteconjugates":
+                return ParaxialSurfaceOPDMode.AssumeInfiniteConjugates
+            case "paraxialparabasalrayconjugates":
+                return ParaxialSurfaceOPDMode.ParaxialParabasalRayConjugates
+            case _:
+                raise ValueError(
+                    f"Expected one of 'real parabasal ray conjugates', 'phase integration', "
+                    f"'assume infinite conjugates', or 'paraxial parabasal ray conjugates', but got {mode}"
+                )
+
+
+_TY_PARAXIAL_OPD_MODE = Literal[
+    "real parabasal ray conjugates",
+    "phase integration",
+    "assume infinite conjugates",
+    "paraxial parabasal ray conjugates",
+]

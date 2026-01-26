@@ -1,5 +1,7 @@
 """Radius of curvature, and related, parameter classes."""
 
+from typing import Literal
+
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
@@ -37,6 +39,24 @@ class CurvatureParameter(QuantityParameter):
 
     def _default_validator(self, name: str, value: ConvertableToRealScalarQuantityTy) -> RealQuantityTy:
         return radius_from_curv(super()._default_validator(name, value), opsys=get_owning_opsys(self))
+
+
+class OpticalPowerParameter(QuantityParameter):
+    """An optical power type parameter."""
+
+    _name = "Optical Power"
+
+    def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(lambda: get_lens_units(get_owning_opsys(self)) ** -1, *args, **kwargs)
+        self.__axis: Literal["x", "y"] | None = axis
+        if self.axis is not None:
+            self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"] | None:
+        """The axis this optical power applies to, if applicable."""
+        return self.__axis
 
 
 # TODO (sjr) Define the available solve types for this class
