@@ -41,6 +41,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.ExtendedOddAsphereData, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
         (zmx.surfaces.QTypeAsphereData, zmx.typing.QTypeAsphere),
+        (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
+        (zmx.surfaces.DiffractionGratingData, zmx.typing.DiffractionGratingSurface),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),
         (zmx.surfaces.ParaxialData, zmx.typing.ParaxialSurface),
         (zmx.SurfaceType.ParaxialXY, zmx.typing.ParaxialXYSurface),

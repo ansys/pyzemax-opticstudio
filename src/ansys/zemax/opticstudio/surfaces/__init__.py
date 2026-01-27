@@ -2,6 +2,7 @@
 
 from .asphere import EvenAsphereData, ExtendedEvenAsphereData, ExtendedOddAsphereData, OddAsphereData, QTypeAsphereData
 from .coordbrk import CoordinateBreakData
+from .grating import DiffractionGratingData
 from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
 from .standard import Standard, StandardData
 from .surface import Surface, SurfaceData

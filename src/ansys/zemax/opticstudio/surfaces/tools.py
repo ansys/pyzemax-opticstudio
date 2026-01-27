@@ -6,6 +6,7 @@ from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
 from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
 from .coordbrk import CoordinateBreak
+from .grating import DiffractionGratingSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .standard import Standard
 
@@ -27,6 +28,8 @@ def get_surface_class(surf_type: SurfaceType):
             return ExtendedOddAsphere
         case SurfaceType.QTypeAsphere:
             return QTypeAsphere
+        case SurfaceType.DiffractionGrating:
+            return DiffractionGratingSurface
         case SurfaceType.Paraxial:
             return ParaxialSurface
         case SurfaceType.ParaxialXY:

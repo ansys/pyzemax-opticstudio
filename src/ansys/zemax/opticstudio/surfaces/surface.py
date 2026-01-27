@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from ..opsys.seq import SeqSystem
     from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
     from .coordbrk import CoordinateBreak
+    from .grating import DiffractionGratingSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .standard import Standard
 
@@ -377,6 +378,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload

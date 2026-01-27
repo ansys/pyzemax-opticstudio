@@ -278,7 +278,7 @@ class OutputParamScanSolution(ParamScanSolution):
             logger.error(msg)
             raise RuntimeError(msg)
 
-        fig, ax = get_fig_ax()
+        fig, ax = get_fig_ax(constrained_layout=False)
         assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
@@ -318,8 +318,8 @@ class OutputParamScanSolution(ParamScanSolution):
 
         # Make the colorbars, stacking them up on the RHS of the figure
         norm = Normalize(
-            vmin=self.min_x.m - self.initial_param_value.m if self.was_delta_scan else 0,
-            vmax=self.max_x.m - self.initial_param_value.m if self.was_delta_scan else 0,
+            vmin=self.min_x.m - (self.initial_param_value.m if self.was_delta_scan else 0),
+            vmax=self.max_x.m - (self.initial_param_value.m if self.was_delta_scan else 0),
         )
         divider = make_axes_locatable(ax)
         pad = 0.1
