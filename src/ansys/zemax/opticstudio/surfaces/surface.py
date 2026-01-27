@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from mpl_toolkits.mplot3d import Axes3D
 
     from ..opsys.seq import SeqSystem
-    from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere
+    from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
     from .coordbrk import CoordinateBreak
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .standard import Standard
@@ -362,6 +362,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         #             wrapper is implemented
         return R2 <= aperture_radius**2
 
+    # fmt: off
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
@@ -369,17 +370,20 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
     @overload
-    def change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ...
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
     @overload
-    def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ...
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
     def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
+    # fmt: on
 
     def change_type(self, new_type: SurfaceType | str):  # pyright: ignore[reportInconsistentOverload]
         """Change the surface type of this surface.

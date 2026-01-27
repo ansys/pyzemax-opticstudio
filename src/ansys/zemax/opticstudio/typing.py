@@ -30,7 +30,7 @@ from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
 from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
 from .results.outputs.analyses.spot import StandardSpotOutput
 from .results.outputs.analyses.wavefront import WavefrontMapOutput
-from .surfaces.asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere
+from .surfaces.asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
 from .surfaces.coordbrk import CoordinateBreak
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
 from .surfaces.standard import Standard

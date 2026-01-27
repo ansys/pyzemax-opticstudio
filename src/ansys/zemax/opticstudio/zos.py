@@ -73,7 +73,8 @@ class ZOS(PrintableBase):
         if _SESSION.connection_type == ZOSConnectionType.Standalone:
             logger.info("Launching a new OpticStudio application instance.")
             dur, self.__TheApplication = timed_op(lambda: _SESSION.TheConnection.CreateNewApplication())
-            logger.info(f"Successfully launched new OpticStudio application instance in {dur:.3f~#P}")
+            if self.__TheApplication is not None:
+                logger.info(f"Successfully launched new OpticStudio application instance in {dur:.3f~#P}")
         elif _SESSION.connection_type == ZOSConnectionType.Interactive:
             zemax_id = 0 if not instance_id else int(instance_id)
             if zemax_id:
@@ -81,7 +82,8 @@ class ZOS(PrintableBase):
             else:
                 logger.info("Connecting to first available OpticStudio application instance")
             self.__TheApplication = _SESSION.TheConnection.ConnectAsExtension(zemax_id)
-            logger.info("Successfully established connection to OpticStudio instance.")
+            if self.__TheApplication is not None:
+                logger.info("Successfully established connection to OpticStudio instance.")
         else:  # shouldn't happen but check anyway
             raise RuntimeError(
                 "Connection to API is not open! Make sure you create a connection with "

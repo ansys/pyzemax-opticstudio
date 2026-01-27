@@ -16,9 +16,9 @@ class NumPolynomialTermsParameter(IntegerParameter):
 
     _name = "Number of Terms"
 
-    def __init__(self, max_terms: int, *args, **kwargs):
+    def __init__(self, max_terms: int, min_terms: int = 0, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        super().__init__(vmin=0, vmax=max_terms, *args, **kwargs)
+        super().__init__(vmin=min_terms, vmax=max_terms, *args, **kwargs)
 
 
 # TODO (sjr) Define the available solve types for this class

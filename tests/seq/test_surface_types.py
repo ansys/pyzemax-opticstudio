@@ -4,10 +4,11 @@ from dataclasses import fields
 import math
 import warnings
 
+import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
-from ansys.zemax.opticstudio.parameter.base import Parameter
+from ansys.zemax.opticstudio.parameter.base import NumericParameter, Parameter
 
 from ..utils import assert_entries_in_data_str
 
@@ -38,6 +39,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.OddAsphereData, zmx.typing.OddAsphere),
         (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
         (zmx.surfaces.ExtendedOddAsphereData, zmx.typing.ExtendedOddAsphere),
+        (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
+        (zmx.surfaces.QTypeAsphereData, zmx.typing.QTypeAsphere),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),
         (zmx.surfaces.ParaxialData, zmx.typing.ParaxialSurface),
         (zmx.SurfaceType.ParaxialXY, zmx.typing.ParaxialXYSurface),
@@ -90,6 +93,8 @@ def test_surface_type_objects(default_seq_sys, type_info):
 
         if zmx.utilities.misc.is_iterable(expect):
             assert zmx.utilities.misc.is_iterable(p)
+            if len(p) > 0 and all(isinstance(x, NumericParameter) for x in p):
+                p = zmx.Quantity(np.array([x.value.m for x in p]), p[0]._get_units())
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 assert zmx.utilities.arrays.check_arrays_match(p, expect)
