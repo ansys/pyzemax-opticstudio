@@ -18,7 +18,7 @@ if __name__ == "__main__":
     zos = zmx.launch_zos()
     opsys = zos.load_seq_sample("Sequential/Diffractive components/Grating.zmx")
 
-    grating: zmx.typing.DiffractionGratingSurface = opsys[3]
+    grating = opsys.find_type("DiffractionGrating")
     with opsys.analyses.open_geometric_mtf() as geometric_mtf:
         geometric_mtf.settings(field=1, wave=opsys.primary_wavelength)
         out = zmx.parameter.actions.scan_param_analysis(

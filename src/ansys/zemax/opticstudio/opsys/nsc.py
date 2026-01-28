@@ -1,7 +1,7 @@
 """Non-sequential optical system wrapper class and associated logic."""
 
 import logging
-from typing import TYPE_CHECKING, Callable, Iterator, Literal, Optional, cast
+from typing import TYPE_CHECKING, Callable, Generator, Literal, Optional, cast, overload
 
 from rich.table import Table as _rich_Table
 
@@ -17,6 +17,36 @@ from .base import OpticalSystem
 
 if TYPE_CHECKING:
     from rich.console import OverflowMethod
+
+    from ..analyses import NscSystemAnalyses
+    from ..nsc_objects.detectors.rectangle import DetectorRectangleObject, DetectorRectangleObjectData
+    from ..nsc_objects.nullobj import NullObject, NullObjectData
+    from ..nsc_objects.plane_geometries import (
+        AnnulusObject,
+        AnnulusObjectData,
+        EllipseObject,
+        EllipseObjectData,
+        RectangleObject,
+        RectangleObjectData,
+        TriangleObject,
+        TriangleObjectData,
+    )
+    from ..nsc_objects.sources.ellipse import SourceEllipseObject, SourceEllipseObjectData
+    from ..nsc_objects.sources.point import SourcePointObject, SourcePointObjectData
+    from ..nsc_objects.sources.volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData
+    from ..nsc_objects.standard import (
+        StandardLensObject,
+        StandardLensObjectData,
+        StandardSurfaceObject,
+        StandardSurfaceObjectData,
+    )
+    from ..nsc_objects.stops import (
+        StopEllipticalObject,
+        StopEllipticalObjectData,
+        StopRectangularObject,
+        StopRectangularObjectData,
+    )
+    from ..tools import NscSystemTools
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +96,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             self._append_component(wrap_nsc_object(NCERow, self))
 
     @property
-    def analyses(self):
+    def analyses(self) -> "NscSystemAnalyses":
         """An interface to open and run non-sequential analyses on the optical system."""
         from ..analyses import NscSystemAnalyses
 
@@ -88,7 +118,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         return super().system_data
 
     @property
-    def tools(self):
+    def tools(self) -> "NscSystemTools":
         """An interface to open and run non-sequential tools on the optical system."""
         from ..tools import NscSystemTools
 
@@ -115,6 +145,65 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 prev_type.name,
                 obj_type.name,
             )
+
+    # fmt: off
+    # Overloads keyed on specific NscObjectType enums
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.NullObject, "NullObject"], *, data: None = ..., key: str | None = ..., **kwargs) -> "NullObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.StandardLens, "StandardLens"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StandardLensObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.StandardSurface, "StandardSurface"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StandardSurfaceObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.StopElliptical, "StopElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StopEllipticalObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StopRectangularObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEllipseObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AnnulusObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EllipseObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.Rectangle, "Rectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "RectangleObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TriangleObject": ...  # noqa: E501
+    @overload
+    def append(self, obj_type: NscObjectType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> NscObject: ... # noqa: E501
+    # Overloads keyed on specific NscObjectData subclasses
+    @overload
+    def append(self, *, data: "NullObjectData", key: str | None = ..., **kwargs) -> "NullObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "StandardLensObjectData", key: str | None = ..., **kwargs) -> "StandardLensObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "StandardSurfaceObjectData", key: str | None = ..., **kwargs) -> "StandardSurfaceObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "StopEllipticalObjectData", key: str | None = ..., **kwargs) -> "StopEllipticalObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "StopRectangularObjectData", key: str | None = ..., **kwargs) -> "StopRectangularObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "AnnulusObjectData", key: str | None = ..., **kwargs) -> "AnnulusObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "EllipseObjectData", key: str | None = ..., **kwargs) -> "EllipseObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "RectangleObjectData", key: str | None = ..., **kwargs) -> "RectangleObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "TriangleObjectData", key: str | None = ..., **kwargs) -> "TriangleObject": ... # noqa: E501
+    # fmt: on
 
     def append(
         self,
@@ -180,7 +269,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         logger.info("Added a new %s object at the end of system '%s'", obj_type.name, self.name)
         return self._append_component(obj, key=key)
 
-    def filter_detectors(self) -> Iterator[DetectorObject]:
+    def filter_detectors(self) -> Generator[DetectorObject, None, None]:
         """Retrieve an iterator yielding all NSC objects in the system which are detectors.
 
         Returns
@@ -188,9 +277,11 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         detectors : Iterator[:class:`.DetectorObject`]
             An iterator yielding detector objects.
         """
-        return filter(lambda obj: obj.is_detector, self)  # pyright: ignore[reportReturnType]
+        for obj in self:
+            if obj.is_detector:
+                yield cast(DetectorObject, obj)
 
-    def filter_sources(self) -> Iterator[SourceObject]:
+    def filter_sources(self) -> Generator[SourceObject, None, None]:
         """Retrieve an iterator yielding all NSC objects in the system which are sources.
 
         Returns
@@ -198,7 +289,177 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         sources : Iterator[:class:`.SourceObject`]
             An iterator yielding source objects.
         """
-        return filter(lambda obj: obj.is_source, self)  # pyright: ignore[reportReturnType]
+        for obj in self:
+            if obj.is_source:
+                yield cast(SourceObject, obj)
+
+    # fmt: off
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.NullObject, "NullObject"]) -> "NullObject": ...
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.StandardLens, "StandardLens"]) -> "StandardLensObject": ...
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.StandardSurface, "StandardSurface"]) -> "StandardSurfaceObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.StopElliptical, "StopElliptical"]) -> "StopEllipticalObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> "StopRectangularObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> "EllipseObject": ...
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> "RectangleObject": ...
+    @overload
+    def find_type(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
+    @overload
+    def find_type(self, obj_type: NscObjectType | str) -> NscObject: ...
+    # fmt: on
+
+    def find_type(self, obj_type: NscObjectType | str):
+        """Find the first NSC object in the system of the specified type.
+
+        Parameters
+        ----------
+        obj_type : :class:`.NscObjectType` | str
+            The type of object to find.
+
+        Returns
+        -------
+        object : :class:`.NscObject`
+            The first object of the specified type.
+
+        Raises
+        ------
+        StopIteration
+            If no object of the specified type is found.
+        """
+        if isinstance(obj_type, str):
+            obj_type = NscObjectType[obj_type]
+
+        for obj in self:
+            if obj.obj_type == obj_type:
+                return obj
+
+        raise StopIteration(f"No object of type '{obj_type.name}' found in system '{self.name}'")
+
+    # fmt: off
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.NullObject, "NullObject"]) -> Generator["NullObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.StandardLens, "StandardLens"]) -> Generator["StandardLensObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.StandardSurface, "StandardSurface"]) -> Generator["StandardSurfaceObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.StopElliptical, "StopElliptical"]) -> Generator["StopEllipticalObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> Generator["StopRectangularObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> Generator["SourceEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> Generator["DetectorRectangleObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> Generator["AnnulusObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> Generator["EllipseObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> Generator["RectangleObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"]) -> Generator["TriangleObject", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, obj_type: NscObjectType | str) -> Generator[NscObject, None, None]: ... # noqa: E501
+    # fmt: on
+
+    def filter_type(self, obj_type: NscObjectType | str):
+        """Filter NSC objects in the system by the specified type.
+
+        Parameters
+        ----------
+        obj_type : :class:`.NscObjectType` | str
+            The type of object to filter by.
+
+        Returns
+        -------
+        objects : Iterator[:class:`.NscObject`]
+            An iterator yielding objects of the specified type.
+        """
+        if isinstance(obj_type, str):
+            obj_type = NscObjectType[obj_type]
+
+        for obj in self:
+            if obj.obj_type == obj_type:
+                yield obj
+
+    # fmt: off
+    # Overloads keyed on specific NscObjectType enums
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.NullObject, "NullObject"], *, data: None = ..., key: str | None = ..., **kwargs) -> "NullObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.StandardLens, "StandardLens"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StandardLensObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.StandardSurface, "StandardSurface"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StandardSurfaceObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.StopElliptical, "StopElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StopEllipticalObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "StopRectangularObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEllipseObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.Annulus, "Annulus"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AnnulusObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EllipseObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.Rectangle, "Rectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "RectangleObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.Triangle, "Triangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TriangleObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: NscObjectType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> NscObject: ... # noqa: E501
+    # Overloads keyed on specific NscObjectData subclasses
+    @overload
+    def insert(self, index: int, *, data: "NullObjectData", key: str | None = ..., **kwargs) -> "NullObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "StandardLensObjectData", key: str | None = ..., **kwargs) -> "StandardLensObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "StandardSurfaceObjectData", key: str | None = ..., **kwargs) -> "StandardSurfaceObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "StopEllipticalObjectData", key: str | None = ..., **kwargs) -> "StopEllipticalObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "StopRectangularObjectData", key: str | None = ..., **kwargs) -> "StopRectangularObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "AnnulusObjectData", key: str | None = ..., **kwargs) -> "AnnulusObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "EllipseObjectData", key: str | None = ..., **kwargs) -> "EllipseObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "RectangleObjectData", key: str | None = ..., **kwargs) -> "RectangleObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "TriangleObjectData", key: str | None = ..., **kwargs) -> "TriangleObject": ... # noqa: E501
+    # fmt: on
 
     def insert(
         self,

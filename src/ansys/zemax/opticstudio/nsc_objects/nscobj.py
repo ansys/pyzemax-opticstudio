@@ -309,34 +309,25 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         """
         return self.TheRow
 
+    # fmt: off
     @overload
     def change_type(self, new_type: Literal[NscObjectType.NullObject, "NullObject"]) -> "NullObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.StandardLens, "StandardLens"]) -> "StandardLensObject": ...
     @overload
-    def change_type(
-        self, new_type: Literal[NscObjectType.StandardSurface, "StandardSurface"]
-    ) -> "StandardSurfaceObject": ...
+    def change_type(self, new_type: Literal[NscObjectType.StandardSurface, "StandardSurface"]) -> "StandardSurfaceObject": ... # noqa: E501
     @overload
-    def change_type(
-        self, new_type: Literal[NscObjectType.StopElliptical, "StopElliptical"]
-    ) -> "StopEllipticalObject": ...
+    def change_type(self, new_type: Literal[NscObjectType.StopElliptical, "StopElliptical"]) -> "StopEllipticalObject": ... # noqa: E501
     @overload
-    def change_type(
-        self, new_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]
-    ) -> "StopRectangularObject": ...
+    def change_type(self, new_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> "StopRectangularObject": ... # noqa: E501
     @overload
-    def change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ...
+    def change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
-    def change_type(
-        self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]
-    ) -> "SourceVolumeEllipseObject": ...
+    def change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
-    def change_type(
-        self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]
-    ) -> "DetectorRectangleObject": ...
+    def change_type(self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
     @overload
@@ -345,6 +336,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> "RectangleObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
+    # fmt: on
 
     def change_type(self, new_type: NscObjectType | str):  # pyright: ignore[reportInconsistentOverload]
         """Change the NSC object type of this object.

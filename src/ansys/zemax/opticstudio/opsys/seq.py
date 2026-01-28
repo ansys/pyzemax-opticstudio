@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-from typing import TYPE_CHECKING, Literal, Optional, cast, overload
+from typing import TYPE_CHECKING, Generator, Literal, Optional, cast, overload
 
 import numpy as np
 from rich.table import Table as _rich_Table
@@ -35,6 +35,25 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
     from rich.console import OverflowMethod
+
+    from ..analyses import SeqSystemAnalyses
+    from ..surfaces.asphere import (
+        EvenAsphere,
+        EvenAsphereData,
+        ExtendedEvenAsphere,
+        ExtendedEvenAsphereData,
+        ExtendedOddAsphere,
+        ExtendedOddAsphereData,
+        OddAsphere,
+        OddAsphereData,
+        QTypeAsphere,
+        QTypeAsphereData,
+    )
+    from ..surfaces.coordbrk import CoordinateBreak, CoordinateBreakData
+    from ..surfaces.grating import DiffractionGratingData, DiffractionGratingSurface
+    from ..surfaces.paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
+    from ..surfaces.standard import Standard, StandardData
+    from ..tools import SeqSystemTools
 
 logger = logging.getLogger(__name__)
 
@@ -168,7 +187,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         )
 
     @property
-    def analyses(self):
+    def analyses(self) -> "SeqSystemAnalyses":
         """An interface to open and run sequential analyses on the optical system."""
         from ..analyses import SeqSystemAnalyses
 
@@ -290,7 +309,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         return super().system_data
 
     @property
-    def tools(self):
+    def tools(self) -> "SeqSystemTools":
         """An interface to open and run sequential tools on the optical system."""
         from ..tools import SeqSystemTools
 
@@ -359,6 +378,53 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         """
         X, Y = np.mgrid[-1 : 1 : nx * 1j, -1 : 1 : ny * 1j]
         return cast(DoubleArrayTy, self.apodization(X, Y))
+
+    # fmt: off
+    # Overloads keyed on specific SurfaceType enums
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "OddAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "QTypeAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialSurface": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
+    # Overloads keyed on specific SurfaceData subclasses
+    @overload
+    def append(self, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
+    @overload
+    def append(self, *, data: "DiffractionGratingData", key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
+    @overload
+    def append(self, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ...
+    @overload
+    def append(self, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
+    @overload
+    def append(self, *, data: "ExtendedEvenAsphereData", key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
+    @overload
+    def append(self, *, data: "OddAsphereData", key: str | None = ..., **kwargs) -> "OddAsphere": ...
+    @overload
+    def append(self, *, data: "ExtendedOddAsphereData", key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
+    @overload
+    def append(self, *, data: "QTypeAsphereData", key: str | None = ..., **kwargs) -> "QTypeAsphere": ...
+    @overload
+    def append(self, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
+    @overload
+    def append(self, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...
+    # fmt: on
 
     def append(
         self,
@@ -465,6 +531,103 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
 
+    # fmt: off
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
+    @overload
+    def find_type(self, surf_type: SurfaceType | str) -> Surface: ...
+    # fmt: on
+
+    def find_type(self, surf_type: SurfaceType | str):
+        """Find the first surface of the specified type in the system.
+
+        Parameters
+        ----------
+        surf_type : :class:`.SurfaceType` | str
+            The type of surface to find.
+
+        Returns
+        -------
+        surface : :class:`.Surface`
+            The first surface of the specified type.
+
+        Raises
+        ------
+        StopIteration
+            If no surface of the specified type is found.
+        """
+        if isinstance(surf_type, str):
+            surf_type = SurfaceType[surf_type]
+
+        for surf in self:
+            if surf.surf_type == surf_type:
+                return surf
+
+        raise StopIteration(f"No surface of type '{surf_type.name}' found in system '{self.name}'")
+
+    # fmt: off
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> Generator["ExtendedEvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> Generator["OddAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> Generator["ExtendedOddAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: SurfaceType | str) -> Generator[Surface, None, None]: ...
+    # fmt: on
+
+    def filter_type(self, surf_type: SurfaceType | str):
+        """Filter surfaces of the specified type in the system.
+
+        Parameters
+        ----------
+        surf_type : :class:`.SurfaceType` | str
+            The type of surface to filter.
+
+        Returns
+        -------
+        surfaces : Iterator[:class:`.Surface`]
+            An iterator yielding surfaces of the specified type.
+        """
+        if isinstance(surf_type, str):
+            surf_type = SurfaceType[surf_type]
+
+        for surf in self:
+            if surf.surf_type == surf_type:
+                yield surf
+
     def get_field(self, key: str | int | Callable[[Field], bool]) -> Field | None:
         """Get the :class:`.Field` object pointed to by key.
 
@@ -483,6 +646,53 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             The field object, or ``None`` if `key` was invalid.
         """
         return self.system_data.fields.get(key)
+
+    # fmt: off
+    # Overloads keyed on specific SurfaceType enums
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "OddAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "QTypeAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
+    # Overloads keyed on specific SurfaceData subclasses
+    @overload
+    def insert(self, index: int, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
+    @overload
+    def insert(self, index: int, *, data: "DiffractionGratingData", key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
+    @overload
+    def insert(self, index: int, *, data: "ExtendedEvenAsphereData", key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "OddAsphereData", key: str | None = ..., **kwargs) -> "OddAsphere": ...
+    @overload
+    def insert(self, index: int, *, data: "ExtendedOddAsphereData", key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "QTypeAsphereData", key: str | None = ..., **kwargs) -> "QTypeAsphere": ...
+    @overload
+    def insert(self, index: int, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
+    @overload
+    def insert(self, index: int, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ... # noqa: E501
+    # fmt: on
 
     def insert(
         self,
