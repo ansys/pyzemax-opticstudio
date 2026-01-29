@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Callable, Generator, Literal, Optional, cast, 
 from rich.table import Table as _rich_Table
 
 from ..enums import NscObjectType
-from ..env import logtrace
+from ..env import logtrace, temp_action_system_status_log_verbosity
 from ..nsc_objects import NscObject, NscObjectData
 from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.sources import SourceObject, SourceObjectData
@@ -88,12 +88,14 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         super()._refresh_container()
 
         NCE = self.NCE
-        for i in range(NCE.NumberOfObjects):
-            NCERow = NCE.GetObjectAt(i + 1)
-            if NCERow is None:
-                raise RuntimeError(f"Could not retrieve NCE Row number: {i + 1}")
+        with temp_action_system_status_log_verbosity("Off"):
+            for i in range(NCE.NumberOfObjects):
+                NCERow = NCE.GetObjectAt(i + 1)
+                if NCERow is None:
+                    raise RuntimeError(f"Could not retrieve NCE Row number: {i + 1}")
 
-            self._append_component(wrap_nsc_object(NCERow, self))
+                self._append_component(wrap_nsc_object(NCERow, self))
+        self._auto_check_status("StructuralChanges")
 
     @property
     def analyses(self) -> "NscSystemAnalyses":

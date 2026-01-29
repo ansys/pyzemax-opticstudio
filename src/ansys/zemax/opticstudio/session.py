@@ -17,6 +17,7 @@ from packaging.version import Version
 
 from . import Quantity, __version__
 from .enums.conn import ZOSConnectionType
+from .enums.logs import ActionSystemStatusLogVerbosity
 from .env import logtrace
 from .utilities.data import BaseFrozenData
 from .utilities.misc import is_path_like
@@ -86,6 +87,7 @@ class _ZOSSession:
             pyzemax_version=Version(__version__),
         )
 
+        self.system_status_log_verbosity = ActionSystemStatusLogVerbosity.Off
         self.enable_not_yet_impl_log_warnings = True
 
     @suppress_remoting_exception

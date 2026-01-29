@@ -450,6 +450,7 @@ class ZOS(PrintableBase):
             rendered = console.export_text()
             logdetail(logger, "%s", rendered, extra={"renderable": True})
 
+        opsys._auto_check_status("FullSystemChanges")
         return opsys
 
     def load_sample(

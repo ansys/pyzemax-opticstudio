@@ -31,9 +31,7 @@ def zos_version(request):
             if not version.is_dir():
                 pytest.exit(reason=f"Specified path --zos-version={version} is not a directory!")
             if not (version / "ZOSAPI.dll").is_file():
-                pytest.exit(
-                    reason=f"Specified path --zos-version={version} does not contain a ZOSAPI.dll file!"
-                )
+                pytest.exit(reason=f"Specified path --zos-version={version} does not contain a ZOSAPI.dll file!")
         else:
             version = zmx.versioning.AZOSVersion(version)
             installed = zmx.where_zos_versions()
@@ -41,8 +39,7 @@ def zos_version(request):
                 pytest.exit(
                     reason=(
                         f"Specified --zos-version={version.info} is invalid / not installed. "
-                        "The following installed versions were detected: "
-                        + ", ".join((str(v.info) for v in installed))
+                        "The following installed versions were detected: " + ", ".join((str(v.info) for v in installed))
                     )
                 )
 
@@ -66,7 +63,7 @@ def zos_conn(zos_version):
 @pytest.fixture(scope="session", autouse=True)
 def auto_configure():
     """Fixture, used by all tests, to set-up some PyZemax environment setting defaults."""
-    zmx.auto_configure(log_level="TRACE")
+    zmx.auto_configure(log_level="TRACE", log_system_status_verbosity="All")
     yield
 
 

@@ -52,6 +52,7 @@ class SystemAperture:
 
         ZemAperType = get_zosapi_symbol("SystemData.ZemaxApertureType")
         self.TheAperture.ApertureType = ZemAperType(value.value)
+        get_owning_opsys(self)._auto_check_status("MajorValueChanges")
 
     @property
     def apodization_factor(self) -> float:
@@ -106,7 +107,9 @@ class SystemAperture:
 
     @value.setter
     def value(self, value: ConvertableToRealScalarQuantityTy):
-        self.TheAperture.ApertureValue = float(lens_quantity(value, opsys=get_owning_opsys(self)).m)
+        opsys = get_owning_opsys(self)
+        self.TheAperture.ApertureValue = float(lens_quantity(value, opsys=opsys).m)
+        opsys._auto_check_status("MajorValueChanges")
 
     @property
     @raise_if_disconnected

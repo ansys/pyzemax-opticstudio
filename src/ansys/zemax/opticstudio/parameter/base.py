@@ -246,6 +246,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
             case ParameterDataType.String:
                 self.TheCell.Value = value
         logdetail(logger, "Set parameter '%s' to value: %s", self.name, value)
+        get_owning_opsys(self)._auto_check_status("MinorValueChanges")
 
     @property
     @raise_if_disconnected

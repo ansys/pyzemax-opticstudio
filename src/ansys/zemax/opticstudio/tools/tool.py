@@ -119,6 +119,8 @@ class Tool(Task):
                     status,
                 )
 
+        self.opsys._auto_check_status("MajorValueChanges")
+
         zos = get_zos()
         return BaseExecMetadata(
             zos_version=zos.version,

@@ -16,6 +16,9 @@ from rich.theme import Theme
 import rich.themes
 
 from . import LOGGER
+from .enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
+
+_Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity | _Ty_ActionSystemStatusLogVerbosity
 
 _TY_LOG_LEVELS = Literal["TRACE", "DEBUG", "DETAIL", "INFO", "WARN", "WARNING", "ERROR", "CRITICAL", "FATAL"]
 _TRACE_LOG_LEVEL = 5
@@ -184,6 +187,7 @@ def auto_configure(
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
+    log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.MajorValueChanges,
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
     rich_tracebacks: bool = True,
@@ -242,6 +246,11 @@ def auto_configure(
 
         Default: True
 
+    log_system_status_verbosity : :class:`.ActionSystemStatusLogVerbosity` | str
+        The verbosity level for actions which result in logged system status messages.
+
+        Default: "MajorValueChanges"
+
     log_disable_nyi_warnings : bool
         Whether to switch off logger warnings indicating not-yet-implemented features.
 
@@ -275,6 +284,7 @@ def auto_configure(
         log_file_open_mode=log_file_open_mode,
         log_datefmt=log_datefmt,
         log_showpath=log_showpath,
+        log_system_status_verbosity=log_system_status_verbosity,
         log_disable_nyi_warnings=log_disable_nyi_warnings,
         plot_style=plot_style,
         rich_tracebacks=rich_tracebacks,
@@ -289,6 +299,7 @@ def configure(
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = None,
     log_showpath: bool = False,
+    log_system_status_verbosity: _Ty_SysStatVerbosity | None = None,
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = None,
     rich_tracebacks: bool = False,
@@ -352,6 +363,11 @@ def configure(
         This argument only applies to stream logging mode, it is not used for file logging.
 
         Default: False
+
+    log_system_status_verbosity : _Ty_SysStatVerbosity | None
+        The verbosity level for actions which result in logged system status messages.
+
+        Default: None
 
     log_disable_nyi_warnings : bool
         Whether to switch off logger warnings indicating not-yet-implemented features.
@@ -449,6 +465,8 @@ def configure(
 
         LOGGER.addHandler(handler)
 
+    action_system_status_log_verbosity(log_system_status_verbosity)
+
     if plot_style:
         from .utilities.plotting import load_style_sheet
 
@@ -470,6 +488,52 @@ def are_nyi_warnings_enabled() -> bool:
     from . import _SESSION
 
     return _SESSION.enable_not_yet_impl_log_warnings
+
+
+def action_system_status_log_verbosity(value: _Ty_SysStatVerbosity | None = None) -> ActionSystemStatusLogVerbosity:
+    """Get or set the current verbosity level for action system status logging.
+
+    Parameters
+    ----------
+    value : :class:`.enums.logs.ActionSystemStatusLogVerbosity` | None
+        New verbosity level for action system status logging. If set to None, the verbosity level will not be changed.
+
+        Default: None
+
+    Returns
+    -------
+    verbosity : :class:`.enums.logs.ActionSystemStatusLogVerbosity`
+        Current verbosity level for action system status logging.
+    """
+    from . import _SESSION
+
+    if value is not None:
+        if isinstance(value, str):
+            value = ActionSystemStatusLogVerbosity[value]
+        _SESSION.system_status_log_verbosity = value
+
+    return _SESSION.system_status_log_verbosity
+
+
+@contextmanager
+def temp_action_system_status_log_verbosity(value: _Ty_SysStatVerbosity):
+    """Context manager to temporarily change the action system status log verbosity level.
+
+    Parameters
+    ----------
+    value : :class:`.enums.logs.ActionSystemStatusLogVerbosity`
+        Temporary verbosity level to change to.
+    """
+    from . import _SESSION
+
+    prev_value = _SESSION.system_status_log_verbosity
+    if isinstance(value, str):
+        value = ActionSystemStatusLogVerbosity[value]
+    _SESSION.system_status_log_verbosity = value
+    try:
+        yield
+    finally:
+        _SESSION.system_status_log_verbosity = prev_value
 
 
 @contextmanager

@@ -111,6 +111,7 @@ class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
             raise ValueError(msg)
         self.TheData.BlackBoxLensFilename = value
         logdetail(logger, "Set black box file, on surface '%s', to: %s", self.name, quoted(self.filepath))
+        self.opsys._auto_check_status("MajorValueChanges")
 
     @property
     def filename(self) -> str | None:

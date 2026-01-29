@@ -11,7 +11,7 @@ from pint.facets.plain import PlainUnit
 
 from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
-from ..env import _TRACE_LOG_LEVEL, logtrace
+from ..env import _TRACE_LOG_LEVEL, logtrace, temp_action_system_status_log_verbosity
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
@@ -272,12 +272,18 @@ class SystemWavelengths(PrintableBase):
         self._clear_container()
 
         Waves = self.TheWavelengths
-        for i in range(Waves.NumberOfWavelengths):
-            Wave = Waves.GetWavelength(i + 1)
-            if Wave is None:
-                raise RuntimeError(f"Could not retrieve Wavelength number: {i + 1}")
+        with temp_action_system_status_log_verbosity("Off"):
+            for i in range(Waves.NumberOfWavelengths):
+                Wave = Waves.GetWavelength(i + 1)
+                if Wave is None:
+                    raise RuntimeError(f"Could not retrieve Wavelength number: {i + 1}")
 
-            self._append_wave(Wavelength(Wave, self))
+                self._append_wave(Wavelength(Wave, self))
+
+        try:
+            get_owning_opsys(self)._auto_check_status("StructuralChanges")
+        except AttributeError:
+            pass
 
     def _append_wave(self, wave: Wavelength, key: str | None = None):
         from .. import _SESSION
@@ -288,6 +294,10 @@ class SystemWavelengths(PrintableBase):
         if key:
             wave.name = key
 
+        try:
+            get_owning_opsys(self)._auto_check_status("StructuralChanges")
+        except AttributeError:
+            pass
         return wave
 
     def _remove_wave(self, number: int, data: WavelengthData):
@@ -305,6 +315,10 @@ class SystemWavelengths(PrintableBase):
                 len(self),
             )
 
+        try:
+            get_owning_opsys(self)._auto_check_status("StructuralChanges")
+        except AttributeError:
+            pass
         return data
 
     def append(

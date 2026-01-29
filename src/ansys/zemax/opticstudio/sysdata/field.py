@@ -12,7 +12,7 @@ from pint.facets.plain import PlainUnit
 from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
 from ..enums.fields import FieldNormType, FieldType
-from ..env import _TRACE_LOG_LEVEL, logtrace
+from ..env import _TRACE_LOG_LEVEL, logtrace, temp_action_system_status_log_verbosity
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
@@ -356,12 +356,18 @@ Normalization : {self.norm.name}\n\n"""
         self._clear_container()
 
         Fields = self.TheFields
-        for i in range(Fields.NumberOfFields):
-            Fld = Fields.GetField(i + 1)
-            if Fld is None:
-                raise RuntimeError(f"Could not retrieve Field number: {i + 1}")
+        with temp_action_system_status_log_verbosity("Off"):
+            for i in range(Fields.NumberOfFields):
+                Fld = Fields.GetField(i + 1)
+                if Fld is None:
+                    raise RuntimeError(f"Could not retrieve Field number: {i + 1}")
 
-            self._append_field(Field(Fld, self))
+                self._append_field(Field(Fld, self))
+
+        try:
+            get_owning_opsys(self)._auto_check_status("StructuralChanges")
+        except AttributeError:
+            pass
 
     def _append_field(self, field: Field, key: str | None = None):
         from .. import _SESSION
@@ -372,6 +378,10 @@ Normalization : {self.norm.name}\n\n"""
         if key:
             field.name = key
 
+        try:
+            get_owning_opsys(self)._auto_check_status("StructuralChanges")
+        except AttributeError:
+            pass
         return field
 
     def _insert_field(self, field: Field, key: str | None = None):
@@ -390,6 +400,10 @@ Normalization : {self.norm.name}\n\n"""
         if key:
             field.name = key
 
+        try:
+            get_owning_opsys(self)._auto_check_status("StructuralChanges")
+        except AttributeError:
+            pass
         return field
 
     def _remove_field(self, number: int, data: FieldData):
@@ -407,6 +421,10 @@ Normalization : {self.norm.name}\n\n"""
                 len(self),
             )
 
+        try:
+            get_owning_opsys(self)._auto_check_status("StructuralChanges")
+        except AttributeError:
+            pass
         return data
 
     def append(

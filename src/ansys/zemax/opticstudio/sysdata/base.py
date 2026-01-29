@@ -22,6 +22,8 @@ class SystemData(abc.ABC, PrintableBase):
 
     def __init__(self, TheSystemData, opsys: Union["NscSystem", "SeqSystem"]):
         """Construct from the underlying `SystemData`."""
+        self.__opsys = weakref.ref(opsys)
+
         self.__TheData = TheSystemData
         self.__environment = SystemEnvironment(self.TheData.Environment, self)
         self.__materials = MaterialCatalogs(self.TheData.MaterialCatalogs, self)
@@ -29,8 +31,6 @@ class SystemData(abc.ABC, PrintableBase):
         self._polarization = BaseSystemPolarization(self.TheData.Polarization, self)
         self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths, self)
         self.__units = SystemUnits(self.TheData.Units, self)
-
-        self.__opsys = weakref.ref(opsys)
 
     def __str__(self) -> str:
         """Make a string representation of the system explorer data."""

@@ -23,9 +23,10 @@ from .. import Quantity
 from .._typing import Self, TypeVar
 from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
+from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
 from ..enums.surfaces import SurfaceType
-from ..env import _TRACE_LOG_LEVEL, are_nyi_warnings_enabled, logdetail, logtrace
+from ..env import _TRACE_LOG_LEVEL, action_system_status_log_verbosity, are_nyi_warnings_enabled, logdetail, logtrace
 from ..nsc_objects.nscobj import NscObjectData
 from ..nsc_objects.tools import get_nsc_object_class
 from ..parameter.base import Parameter
@@ -318,6 +319,24 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """
         return self.__TheSystem
 
+    def _auto_check_status(self, severity: ActionSystemStatusLogVerbosity | _Ty_ActionSystemStatusLogVerbosity | int):
+        """Optionally check current system status and log any messages based on verbosity level.
+
+        Parameters
+        ----------
+        severity : ActionSystemStatusLogVerbosity | int
+            The severity of the action being performed, used to compare against the
+            current system status log verbosity level.
+        """
+        if isinstance(severity, str):
+            severity = ActionSystemStatusLogVerbosity[severity]
+
+        verbosity = action_system_status_log_verbosity()
+        if verbosity >= severity:
+            if status := self.TheSystem.GetCurrentStatus():
+                status = str(status).strip()
+                logger.warning("System '%s' reported status message: %s", self.name, status)
+
     @abc.abstractmethod
     def _check_index(self, index: int) -> int:
         pass
@@ -355,6 +374,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             comp.name = key
 
         comp._on_add()
+        self._auto_check_status(ActionSystemStatusLogVerbosity.StructuralChanges)
         return comp
 
     def _insert_component(self, comp: T_Component, key: str | None = None):
@@ -374,6 +394,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             comp.name = key
 
         comp._on_add()
+        self._auto_check_status(ActionSystemStatusLogVerbosity.StructuralChanges)
         return comp
 
     def _remove_component(self, number: int, data: T_CompData) -> T_CompData:
@@ -391,6 +412,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 len(self),
             )
 
+        self._auto_check_status(ActionSystemStatusLogVerbosity.StructuralChanges)
         return data
 
     @abc.abstractmethod
@@ -411,7 +433,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         Returns
         -------
         status : str | None
-            The current status string of the system (if any).
+            The current status message from the system (if any).
         """
         if status := self.TheSystem.GetCurrentStatus():
             status = str(status).strip()
@@ -668,6 +690,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             self._refresh_all_containers()
 
         logger.info("System '%s' reset to default state in %s mode.", self.name, nmode.upper())
+        self._auto_check_status(ActionSystemStatusLogVerbosity.FullSystemChanges)
 
     def save(self, filename: str | Path | None = None):
         """Save the current system.

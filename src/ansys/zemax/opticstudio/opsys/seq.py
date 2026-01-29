@@ -11,7 +11,7 @@ from rich.table import Table as _rich_Table
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
-from ..env import logtrace
+from ..env import logtrace, temp_action_system_status_log_verbosity
 from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
@@ -170,12 +170,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         super()._refresh_container()
 
         LDE = self.LDE
-        for i in range(LDE.NumberOfSurfaces):
-            LDERow = LDE.GetSurfaceAt(i)
-            if LDERow is None:
-                raise RuntimeError(f"Could not retrieve LDE Row number: {i}")
+        with temp_action_system_status_log_verbosity("Off"):
+            for i in range(LDE.NumberOfSurfaces):
+                LDERow = LDE.GetSurfaceAt(i)
+                if LDERow is None:
+                    raise RuntimeError(f"Could not retrieve LDE Row number: {i}")
 
-            self._append_component(wrap_surface(LDERow, self))
+                self._append_component(wrap_surface(LDERow, self))
+        self._auto_check_status("StructuralChanges")
 
     def __str__(self) -> str:
         """Make a string representation of all surfaces in the system, in order."""

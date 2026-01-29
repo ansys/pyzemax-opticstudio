@@ -79,35 +79,37 @@ class MaterialCatalog:
 
     def activate(self):
         """Activate this catalog, adding it to the system."""
-        opsys_name = get_owning_opsys(self).name
+        opsys = get_owning_opsys(self)
         if self.is_active:
-            logger.warning("Material catalog '%s' is already in use in system '%s'", self.name, opsys_name)
+            logger.warning("Material catalog '%s' is already in use in system '%s'", self.name, opsys.name)
         else:
             if self.owner.TheMaterialCatalogs.AddCatalog(self.name):
-                logger.info("Material catalog '%s' is now in use in system '%s'", self.name, opsys_name)
+                logger.info("Material catalog '%s' is now in use in system '%s'", self.name, opsys.name)
+                opsys._auto_check_status("StructuralChanges")
             else:
                 logger.warning(
                     "Failed to activate material catalog '%s' in system '%s'!",
                     self.name,
-                    opsys_name,
+                    opsys.name,
                 )
 
     def deactivate(self):
         """Deactivate this catalog, removing it from the system."""
-        opsys_name = get_owning_opsys(self).name
+        opsys = get_owning_opsys(self)
         if not self.is_active:
             logger.warning(
                 "Material catalog '%s' is already deactivated in system '%s'",
                 self.name,
-                opsys_name,
+                opsys.name,
             )
         else:
             if self.owner.TheMaterialCatalogs.RemoveCatalog(self.name):
                 logger.info(
                     "Material catalog '%s' has been deactivated in system '%s'",
                     self.name,
-                    opsys_name,
+                    opsys.name,
                 )
+                opsys._auto_check_status("StructuralChanges")
 
                 if not self.owner.num_active:
                     logger.warning("There are now no material catalogs active, this may cause issues.")
@@ -115,7 +117,7 @@ class MaterialCatalog:
                 logger.warning(
                     "Failed to deactivate material catalog '%s' in system '%s'!",
                     self.name,
-                    opsys_name,
+                    opsys.name,
                 )
 
 

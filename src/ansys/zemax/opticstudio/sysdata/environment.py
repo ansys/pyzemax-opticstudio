@@ -7,6 +7,7 @@ import weakref
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.help_files import get_help_topic_link
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.refs import get_owning_opsys
 from ..utilities.units import to_quantity
 
 if TYPE_CHECKING:
@@ -56,6 +57,7 @@ class SystemEnvironment:
         logger.info(f"Set system temperature to {value:~P}")
         if value != prev_temp:
             logger.warning("System wavelengths may need to be manually adjusted due to temperature change.")
+        get_owning_opsys(self)._auto_check_status("MajorValueChanges")
 
     @property
     def pressure(self) -> RealQuantityTy:
@@ -70,6 +72,7 @@ class SystemEnvironment:
         logger.info(f"Set system pressure to {value:~P}")
         if value != prev_pressure:
             logger.warning("System wavelengths may need to be manually adjusted due to pressure change.")
+        get_owning_opsys(self)._auto_check_status("MajorValueChanges")
 
     @property
     @raise_if_owner_destroyed("system", "environment data")

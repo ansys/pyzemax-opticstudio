@@ -3,6 +3,7 @@
 import difflib
 
 from ..utilities.net import raise_if_disconnected
+from ..utilities.refs import get_owning_opsys
 from .base import StringParameter
 
 
@@ -53,10 +54,12 @@ class CoatingParameter(StringParameter):
                 raise ValueError(msg)
 
             self.TheCoatingData.Coating = str(value)
+            get_owning_opsys(self)._auto_check_status("MajorValueChanges")
 
     def clear(self):
         """Remove the coating."""
         self.TheCoatingData.Coating = ""
+        get_owning_opsys(self)._auto_check_status("MajorValueChanges")
 
     def get_available(self) -> tuple[str]:
         """Get all the available coating name options that can be chosen.
