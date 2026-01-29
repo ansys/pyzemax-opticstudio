@@ -367,6 +367,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
                 self.__class__ = get_nsc_object_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
                 self._init_params()
                 logdetail(logger, "Changed type of object '%s' from %s -> %s", self.name, old_type.name, new_type.name)
+                self._on_type_change()
             else:
                 raise RuntimeError(f"Failed to change object '{self.name}' to type {new_type.name}!")
 

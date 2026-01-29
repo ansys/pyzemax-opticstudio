@@ -31,6 +31,8 @@ def reset_to_default(zos_conn, default_seq_sys):
     (
         (zmx.SurfaceType.Standard, zmx.typing.Standard),
         (zmx.surfaces.StandardData, zmx.typing.Standard),
+        (zmx.SurfaceType.BlackBoxLens, zmx.typing.BlackBoxSurface),
+        (zmx.surfaces.BlackBoxSurfaceData, zmx.typing.BlackBoxSurface),
         (zmx.SurfaceType.EvenAspheric, zmx.typing.EvenAsphere),
         (zmx.surfaces.EvenAsphereData, zmx.typing.EvenAsphere),
         (zmx.SurfaceType.ExtendedAsphere, zmx.typing.ExtendedEvenAsphere),
@@ -104,7 +106,13 @@ def test_surface_type_objects(default_seq_sys, type_info):
             assert p == expect
 
     assert surf.is_flat
-    assert not surf.is_inf_thick
+    if thick := getattr(default_data, "thickness", None):
+        if isinstance(thick, zmx.Quantity):
+            thick = thick.m
+        if math.isinf(thick):
+            assert surf.is_inf_thick
+    else:
+        assert not surf.is_inf_thick
     assert not surf.has_coating
     assert not surf.has_material
 

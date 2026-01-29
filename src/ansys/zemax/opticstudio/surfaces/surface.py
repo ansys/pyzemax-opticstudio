@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 
     from ..opsys.seq import SeqSystem
     from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
+    from .blackbox import BlackBoxSurface
     from .coordbrk import CoordinateBreak
     from .grating import DiffractionGratingSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
@@ -367,6 +368,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> "BlackBoxSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
@@ -422,6 +425,7 @@ class Surface(Component[T_SurfData], abc.ABC):
                 self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
                 self._init_params()
                 logdetail(logger, "Changed type of surface '%s' from %s -> %s", self.name, old_type.name, new_type.name)
+                self._on_type_change()
             else:
                 raise RuntimeError(f"Failed to change surface '{self.name}' to type {new_type.name}!")
 

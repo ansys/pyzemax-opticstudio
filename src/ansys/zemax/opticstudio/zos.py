@@ -116,8 +116,8 @@ class ZOS(PrintableBase):
             zos_license=self.license_type,
             is_subscription=self.is_subscription_license,
             expiration_date=date(App.ExpirationYear, App.ExpirationMonth, App.ExpirationDay),
-            program_dir=App.ProgramDir,
-            data_dir=App.ZemaxDataDir,
+            program_dir=Path(App.ProgramDir),
+            data_dir=Path(App.ZemaxDataDir),
         )
 
         logger.info("%s", self)
@@ -420,6 +420,8 @@ class ZOS(PrintableBase):
         if not success:
             raise RuntimeError(f"The file '{filename}' could not be loaded.")
         logger.info(f"Lens file loaded in {dur:.3f~#P}")
+        if proj_dir := opsys.project_directory:
+            logger.info("Project directory for loaded system: %s", quoted(proj_dir))
 
         if int(opsys.TheSystem.Mode) != prev_mode:
             opsys = _wrap_system(opsys.TheSystem, opsys.name)

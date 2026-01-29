@@ -71,6 +71,14 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
             + indent(f"Global Rotation : {R.tolist()}")
         )
 
+    def _on_add(self):
+        """Hook called after the component is added to the system."""
+        pass
+
+    def _on_type_change(self):
+        """Hook called after the component type is changed."""
+        pass
+
     def _init_params(self):
         # TODO (sjr) Wrap this in something like with self.__cached_data_handle(), so
         #            that TheData returns a temporarily cached value instead of needing

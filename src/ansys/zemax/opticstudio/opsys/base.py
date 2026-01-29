@@ -354,6 +354,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         if key:
             comp.name = key
 
+        comp._on_add()
         return comp
 
     def _insert_component(self, comp: T_Component, key: str | None = None):
@@ -372,6 +373,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         if key:
             comp.name = key
 
+        comp._on_add()
         return comp
 
     def _remove_component(self, number: int, data: T_CompData) -> T_CompData:

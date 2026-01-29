@@ -5,6 +5,7 @@ import logging
 from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
 from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
+from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
 from .grating import DiffractionGratingSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
@@ -18,6 +19,8 @@ def get_surface_class(surf_type: SurfaceType):
     match surf_type:
         case SurfaceType.Standard:
             return Standard
+        case SurfaceType.BlackBoxLens:
+            return BlackBoxSurface
         case SurfaceType.EvenAspheric:
             return EvenAsphere
         case SurfaceType.ExtendedAsphere:

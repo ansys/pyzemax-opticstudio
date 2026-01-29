@@ -1,0 +1,173 @@
+"""Black box lens surface types and associated logic."""
+
+from dataclasses import dataclass
+import difflib
+import logging
+import math
+from pathlib import Path
+from typing import Generator
+
+from ..enums import SurfaceType
+from ..env import logdetail
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..utilities.strings import quoted
+from .surface import Surface, SurfaceData
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(init=False, frozen=True)
+class BlackBoxSurfaceData(SurfaceData):
+    """Data associated with a black box lens surface."""
+
+    filepath: Path | None = None
+
+    _surf_type = SurfaceType.BlackBoxLens
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "filepath": "File Path",
+    }
+
+    _value_formatter = {
+        **SurfaceData._value_formatter,
+        "filepath": quoted,
+    }
+
+    def __init__(
+        self,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = math.inf,
+        filepath: Path | str | None = None,
+    ):
+        """Construct the black box lens surface data."""
+        super().__init__(clear_sdia=clear_sdia, thickness=thickness)
+        object.__setattr__(self, "filepath", Path(filepath) if filepath else None)
+
+
+class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
+    """A black box lens surface."""
+
+    data_class_type = BlackBoxSurfaceData
+
+    _api_data_name = "ISurfaceBlackBoxLens"
+
+    _disabled_params = (
+        "chip_zone",
+        "coating",
+        "conic",
+        "curv",
+        "material",
+        "mech_sdia",
+        "radius",
+        "tce",
+    )
+
+    def _on_add(self):
+        super()._on_add()
+        logdetail(
+            logger,
+            "Available Black Box file names for '%s': %s",
+            self.name,
+            ", ".join(quoted(name) for name in self.get_available_filenames()),
+        )
+
+    def _on_type_change(self):
+        super()._on_type_change()
+        logdetail(
+            logger,
+            "Available Black Box file names for '%s': %s",
+            self.name,
+            ", ".join(quoted(name) for name in self.get_available_filenames()),
+        )
+
+    def __get_blackbox_directories(self) -> list[Path]:
+        from ..launcher import get_zos
+
+        directories: list[Path] = []
+        if proj_dir := self.opsys.project_directory:
+            directories.append(proj_dir / "BlackBoxes")
+
+        zos = get_zos()
+        directories.append(zos.metadata.data_dir / "BlackBoxes")
+
+        return [d for d in directories if d.is_dir()]
+
+    def __set_filename(self, value: str):
+        value = str(value)
+        available = list(self.get_available_filenames())
+        if value not in available:
+            msg = f"Black box lens filename '{value}' is invalid."
+            if close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
+                msg += " Did you mean "
+                if len(close_matches) > 1:
+                    msg += "any of: "
+                msg += " or ".join(f"'{match}'" for match in close_matches)
+                msg += "?"
+            msg += (
+                "\n\nUse the method blackbox.get_available_filenames to see the available "
+                "black box lens file names which can be used here."
+            )
+            raise ValueError(msg)
+        self.TheData.BlackBoxLensFilename = value
+        logdetail(logger, "Set black box file, on surface '%s', to: %s", self.name, quoted(self.filepath))
+
+    @property
+    def filename(self) -> str | None:
+        """Get and set the black box lens file name."""
+        name = str(self.TheData.BlackBoxLensFilename)
+        return name if name else None
+
+    @filename.setter
+    def filename(self, value: str | None):
+        if not value:
+            self.TheData.BlackBoxLensFilename = ""
+        else:
+            self.__set_filename(value)
+
+    @property
+    def filepath(self) -> Path | None:
+        """Get and set the black box lens file path."""
+        if name := self.filename:
+            poss_paths = [d / name for d in self.__get_blackbox_directories()]
+            return next((p for p in poss_paths if p.is_file()), None)
+
+        return None
+
+    @filepath.setter
+    def filepath(self, value: Path | str | None):
+        if value is None:
+            self.TheData.BlackBoxLensFilePath = ""
+        else:
+            self.__set_filename(Path(value).name)
+
+    def get_available_filenames(self) -> Generator[str, None, None]:
+        """Get the available black box lens files in the current OpticStudio installation.
+
+        Yields:
+            Generator[str, None, None]: Names of available black box lens files.
+        """
+        num = int(self.TheData.NumberOfAvailableBlackBoxLensFilenames)
+        if num != 0:
+            for i in range(num):
+                yield str(self.TheData.GetBlackBoxLensFilenameAt(i))
+        else:
+            # Note that, as of at least OpticStudio 26R1, the ZOS-API does not yet
+            # implement the above functionality, so we manually look for .zbb files.
+            seen: set[str] = set()
+            for p in self.get_available_filepaths():
+                seen.add(p.name)
+
+            for filename in seen:
+                yield filename
+
+    def get_available_filepaths(self) -> Generator[Path, None, None]:
+        """Get the available black box lens file paths in the current OpticStudio installation.
+
+        Yields:
+            Generator[Path, None, None]: Paths of available black box lens files.
+        """
+        for d in self.__get_blackbox_directories():
+            for filepath in d.iterdir():
+                if filepath.is_file() and filepath.suffix.lower() == ".zbb":
+                    yield filepath

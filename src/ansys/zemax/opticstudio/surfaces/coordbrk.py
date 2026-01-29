@@ -96,6 +96,7 @@ class CoordinateBreak(Surface[CoordinateBreakData]):
         "clear_sdia",
         "coating",
         "conic",
+        "curv",
         "material",
         "mech_sdia",
         "radius",

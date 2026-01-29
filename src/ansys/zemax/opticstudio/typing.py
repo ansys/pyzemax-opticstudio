@@ -31,6 +31,7 @@ from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWav
 from .results.outputs.analyses.spot import StandardSpotOutput
 from .results.outputs.analyses.wavefront import WavefrontMapOutput
 from .surfaces.asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
+from .surfaces.blackbox import BlackBoxSurface
 from .surfaces.coordbrk import CoordinateBreak
 from .surfaces.grating import DiffractionGratingSurface
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
