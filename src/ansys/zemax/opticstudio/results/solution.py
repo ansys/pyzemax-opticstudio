@@ -243,7 +243,7 @@ class OutputParamScanSolution(ParamScanSolution):
         return self.y
 
     @auto_process_figure()
-    def plot(self, show: bool = True):
+    def plot(self, show: bool = True, **kwargs):
         """Plot the results for each output produced by the parameter scan.
 
         Parameters
@@ -254,6 +254,9 @@ class OutputParamScanSolution(ParamScanSolution):
             be shown anyway after the execution of a cell.
 
             Default: True
+
+        **kwargs
+            Additional keyword arguments passed to :func:`matplotlib.pyplot.subplots`.
 
         Returns
         -------
@@ -278,7 +281,8 @@ class OutputParamScanSolution(ParamScanSolution):
             logger.error(msg)
             raise RuntimeError(msg)
 
-        fig, ax = get_fig_ax(constrained_layout=False)
+        kwargs.setdefault("constrained_layout", False)
+        fig, ax = get_fig_ax(**kwargs)
         assert isinstance(fig, Figure)
         assert isinstance(ax, Axes)
 
