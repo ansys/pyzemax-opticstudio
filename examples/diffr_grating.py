@@ -20,12 +20,12 @@ if __name__ == "__main__":
 
     grating = opsys.find_type("DiffractionGrating")
     with opsys.analyses.open_geometric_mtf() as geometric_mtf:
-        geometric_mtf.settings(field=1, wave=opsys.primary_wavelength)
+        geometric_mtf.settings(wave=opsys.primary_wavelength)
         out = zmx.parameter.actions.scan_param_analysis(
             geometric_mtf,
             grating.grating_spacing,
-            2,
-            5,
+            "2 um",
+            "5 um",
             num=40,
             show_progress=True,
         )

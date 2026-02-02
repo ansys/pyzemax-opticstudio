@@ -9,6 +9,7 @@ from typing import Iterable
 from .. import Quantity
 from .._setting_info import _SettingInfo
 from ..enums.files import ZRDFormatType
+from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..enums.tools import ToolType
 from ..results.outputs.tools.zrd import ZRDReaderExecMetadata, ZRDResultsReader
 from ..task import SettingsView, Task
@@ -38,6 +39,8 @@ class RayDatabaseReaderTool(Tool):
     _unreadable_settings = ("zrd_file",)
 
     _only_enabled_for = "nsc"
+
+    _action_severity = ActionSystemStatusLogVerbosity.Off  # this tool does not modify the system
 
     @requires_zos_version("24R1", feature_name="RayDatabaseReaderTool")
     @unavailable_in_zos_version(

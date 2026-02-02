@@ -273,7 +273,7 @@ Normalization : {self.norm.name}\n\n"""
 
     @property
     def minimum_mag(self) -> Field:
-        """Get the wavelength object with the minimum field magnitude."""
+        """Get the field object with the minimum field magnitude."""
         return min(self, key=lambda f: f.x.m * f.x.m + f.y.m * f.y.m)
 
     @property
@@ -283,7 +283,7 @@ Normalization : {self.norm.name}\n\n"""
 
     @property
     def minimum_x(self) -> Field:
-        """Get the wavelength object with the minimum field x-value."""
+        """Get the field object with the minimum field x-value."""
         return min(self, key=lambda f: f.x.m)
 
     @property
@@ -293,7 +293,7 @@ Normalization : {self.norm.name}\n\n"""
 
     @property
     def minimum_y(self) -> Field:
-        """Get the wavelength object with the minimum field y-value."""
+        """Get the field object with the minimum field y-value."""
         return min(self, key=lambda f: f.y.m)
 
     @property

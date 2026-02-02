@@ -5,6 +5,7 @@ import difflib
 from itertools import chain
 from typing import ClassVar
 
+from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..sysdata.materials import MaterialCatalog
 from ..utilities.misc import PrintableBase
 from ..utilities.refs import get_owning_opsys
@@ -33,6 +34,8 @@ class MaterialParameter(StringParameter):
     """A material type parameter."""
 
     _name = "Material"
+
+    _value_severity = ActionSystemStatusLogVerbosity.MajorValueChanges
 
     _special_values: ClassVar[tuple[str, ...]] = ("ABSORB", "MIRROR")
 

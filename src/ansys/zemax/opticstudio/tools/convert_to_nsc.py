@@ -18,6 +18,7 @@ from .._setting_info import (
     _validate_lensquantity,
 )
 from ..enums.conn import LicenseType
+from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
 from ..enums.tools import ToolType
 from ..env import _DETAIL_LOG_LEVEL, logdetail
@@ -181,6 +182,8 @@ class ConvertToNSCTool(Tool):
     }
 
     _only_enabled_for = "seq"
+
+    _action_severity = ActionSystemStatusLogVerbosity.FullSystemChanges
 
     @requires_zos_license(LicenseType.ProfessionalEdition, feature_name="ConvertToNSCTool")
     def __init__(self, opsys=None):

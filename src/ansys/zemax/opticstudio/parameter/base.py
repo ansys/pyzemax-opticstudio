@@ -17,6 +17,7 @@ from pint.facets.plain import PlainQuantity, PlainUnit
 
 from .. import Quantity, Unit
 from .._typing import TypeVar
+from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..env import logdetail, logtrace
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
@@ -104,6 +105,8 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
     """Abstract base class for a parameter of an optical system."""
 
     _name: ClassVar[str] = "Null"
+
+    _value_severity: ClassVar[ActionSystemStatusLogVerbosity] = ActionSystemStatusLogVerbosity.MinorValueChanges
 
     _default_cmap: ClassVar[str] = "Reds"
 
@@ -246,7 +249,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
             case ParameterDataType.String:
                 self.TheCell.Value = value
         logdetail(logger, "Set parameter '%s' to value: %s", self.name, value)
-        get_owning_opsys(self)._auto_check_status("MinorValueChanges")
+        get_owning_opsys(self)._auto_check_status(severity=self._value_severity)
 
     @property
     @raise_if_disconnected

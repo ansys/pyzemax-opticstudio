@@ -2,10 +2,12 @@
 
 import logging
 import time
+from typing import ClassVar
 
 from rich.progress import Progress
 
 from .. import Quantity
+from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..enums.tools import ToolType
 from ..results.outputs.base import BaseExecMetadata
 from ..results.outputs.tools import ToolOutput
@@ -19,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 class Tool(Task):
     """A representation of a tool from the ZOS-API."""
+
+    _action_severity: ClassVar[ActionSystemStatusLogVerbosity] = ActionSystemStatusLogVerbosity.MajorValueChanges
 
     def __init__(self, tool_type: ToolType, opsys=None, defer_sview_init=False):
         """Construct the tool."""
@@ -119,7 +123,7 @@ class Tool(Task):
                     status,
                 )
 
-        self.opsys._auto_check_status("MajorValueChanges")
+        self.opsys._auto_check_status(severity=self._action_severity)
 
         zos = get_zos()
         return BaseExecMetadata(
