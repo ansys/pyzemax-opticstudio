@@ -27,6 +27,7 @@ class GratingSpacingAuxParameter(QuantityParameter):
     """
 
     _name = "Grating Spacing"
+    _linked_name = "Groove Density"
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""

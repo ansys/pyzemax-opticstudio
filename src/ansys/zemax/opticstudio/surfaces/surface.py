@@ -17,7 +17,7 @@ from ..env import logdetail
 from ..parameter.base import _ParameterInfo
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
-from ..parameter.radius import ConicParameter, CurvatureParameter, RadiusOfCurvParameter
+from ..parameter.radius import ConicParameter, CurvatureAuxParameter, RadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
@@ -152,7 +152,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
         "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
         "radius": _ParameterInfo(RadiusOfCurvParameter, "RadiusCell"),
-        "curv": _ParameterInfo(CurvatureParameter, "RadiusCell"),
+        "curv": _ParameterInfo(CurvatureAuxParameter, "RadiusCell"),
         "tce": _ParameterInfo(TCEParameter, "TCECell"),
         "thickness": _ParameterInfo(ThicknessParameter, "ThicknessCell"),
     }
@@ -207,7 +207,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         self._conic.value = value
 
     @property
-    def curv(self) -> CurvatureParameter:
+    def curv(self) -> CurvatureAuxParameter:
         """Curvature (reciprocal of radius of curvature) of the surface.
 
         .. note::
@@ -215,7 +215,7 @@ class Surface(Component[T_SurfData], abc.ABC):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             LDE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.Surface.radius` (i.e., the
-            radius cell). The :attr:`.CurvatureParameter.value` property will apply the
+            radius cell). The :attr:`.CurvatureAuxParameter.value` property will apply the
             reciprocal to the value of the underlying cell to get / set the radius from
             the curvature.
 

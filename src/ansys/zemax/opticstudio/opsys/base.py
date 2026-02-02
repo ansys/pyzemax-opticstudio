@@ -65,6 +65,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         self._sysdata: T_SysData | None = None
         self._comps: list[T_Component] = []
 
+        self.__temp_params_changed: set[Parameter] | None = None
+
         self.__ncopies: int = 0
 
         self.__closed: str | None = None
@@ -415,6 +417,10 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         self._auto_check_status(ActionSystemStatusLogVerbosity.StructuralChanges)
         return data
 
+    def _mark_param_changed(self, param: Parameter):
+        if self.__temp_params_changed is not None:
+            self.__temp_params_changed.add(param)
+
     @abc.abstractmethod
     def append(self, *args, **kwargs) -> T_Component:
         """Append a new component to the end of the optical system."""
@@ -763,6 +769,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 # Re-compute the sag values with new, temporary lens parameters
                 Z2 = lens.sag_map(257, 257)
         """
+        self.__temp_params_changed = set()
         initial_param_values: dict[Parameter, ParameterValueTy] = {}
         try:
             for surf in self:
@@ -771,12 +778,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
             yield
         finally:
-            for p, v in initial_param_values.items():
-                # Setting the value may force lens update, so only reset
-                # the parameters which were actually changed
-                if p.is_enabled and p.value != v:
-                    logger.debug("Resetting parameter %s to original value %s", p, v)
-                    p.value = v
+            for p in self.__temp_params_changed:
+                if p.is_enabled:
+                    value = initial_param_values[p]
+                    p.value = value
+                    logger.debug("Reset parameter '%s' to original value %s", p.name, value)
+
+            self.__temp_params_changed = None
 
     def update(self) -> str | None:
         """Force an update of the optical system.

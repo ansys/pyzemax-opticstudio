@@ -9,7 +9,7 @@ from functools import reduce, wraps
 import logging
 import math
 import numbers
-from typing import Any, ClassVar, Generic, Type, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, Optional, Type, cast
 import warnings
 import weakref
 
@@ -21,20 +21,23 @@ from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..env import logdetail, logtrace
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
-    QuantityTy,
     RealQuantityTy,
     RealValueOrQuantityTy,
 )
 from ..utilities.misc import PrintableBase, classproperty, is_iterable
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
-from ..utilities.units import get_lens_units, to_quantity
+from ..utilities.strings import quoted
+from ..utilities.units import get_lens_units, to_quantity, value_magnitude
+
+if TYPE_CHECKING:
+    from ..component import Component
 
 logger = logging.getLogger(__name__)
 
 _Ty_Param_Converter = Callable[[RealValueOrQuantityTy | str], RealValueOrQuantityTy | str]
 
-_Ty_Param_Validator = Callable[[str, ConvertableToRealScalarQuantityTy | Any], QuantityTy | float | str | Any]
+_Ty_Param_Validator = Callable[[str, ConvertableToRealScalarQuantityTy | Any], RealQuantityTy | float | str | Any]
 
 
 class ParameterDataType(Enum):
@@ -105,6 +108,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
     """Abstract base class for a parameter of an optical system."""
 
     _name: ClassVar[str] = "Null"
+    _linked_name: ClassVar[Optional[str]] = None
 
     _value_severity: ClassVar[ActionSystemStatusLogVerbosity] = ActionSystemStatusLogVerbosity.MinorValueChanges
 
@@ -112,7 +116,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     def __init__(
         self,
-        owner,
+        owner: "Component",
         cell: str,
         cell_func_args: tuple | None = None,
         converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None,
@@ -120,17 +124,14 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         enabled: bool = True,
     ):
         """Construct from the underlying editor cell object."""
-        from ..component import Component
-
-        owner_: Component = owner
-        self.__owner = weakref.ref(owner_)
+        self.__owner = weakref.ref(owner)
 
         if "." not in cell:
             cell = "TheRow." + cell
         self.__api_cell_name = cell
         self.__api_cell_args = cell_func_args or tuple()
 
-        TheCellHandle = reduce(getattr, self.__api_cell_name.split("."), owner)
+        TheCellHandle: Any = reduce(getattr, self.__api_cell_name.split("."), owner)
         if self.__api_cell_args:
             TheCellHandle = TheCellHandle(*self.__api_cell_args)
         self.__TheCell = TheCellHandle
@@ -188,6 +189,15 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         return self.__data_type
 
     @property
+    def is_auxiliary(self) -> bool:
+        """Whether the parameter is an auxiliary parameter.
+
+        An auxiliary parameter is one which is linked to another primary parameter,
+        such as a curvature parameter being linked to a radius parameter.
+        """
+        return self._linked_name is not None
+
+    @property
     def is_enabled(self) -> bool:
         """Whether the parameter is enabled.
 
@@ -216,15 +226,20 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
     @property
     def name(self) -> str:
         """Name of the parameter."""
-        return f"{self.owner.name} {self._name + self._name_suffix}"  # pyright: ignore[reportOptionalMemberAccess]
+        return f"{self.owner.name} {self._name + self._name_suffix}"
+
+    @property
+    def linked_name(self) -> Optional[str]:
+        """Linked name of the underlying parameter, if applicable."""
+        if self._linked_name is not None:
+            return f"{self.owner.name} {self._linked_name + self._name_suffix}"
+        return None
 
     @property
     @raise_if_owner_destroyed("component", "parameter")
-    def owner(self):
-        """The :class:`.Surface` or :class:`.NscObject` which owns this parameter."""
-        from ..component import Component
-
-        return cast(Component | Any, self.__owner())
+    def owner(self) -> "Component":
+        """The :class:`.Component` which owns this parameter."""
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     def value(self) -> T_ValueType:
@@ -240,16 +255,31 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     @value.setter
     def value(self, value: RealValueOrQuantityTy | str):
-        value = self._validate_value(value)
+        validated_value = self._validate_value(value)
         match self.__data_type:
             case ParameterDataType.Double:
-                self.TheCell.DoubleValue = value
+                assert not isinstance(validated_value, str)
+                self.TheCell.DoubleValue = float(value_magnitude(validated_value))
             case ParameterDataType.Integer:
-                self.TheCell.IntegerValue = value
+                assert not isinstance(validated_value, str)
+                self.TheCell.IntegerValue = int(value_magnitude(validated_value))
             case ParameterDataType.String:
-                self.TheCell.Value = value
-        logdetail(logger, "Set parameter '%s' to value: %s", self.name, value)
-        get_owning_opsys(self)._auto_check_status(severity=self._value_severity)
+                validated_value = str(validated_value)
+                self.TheCell.Value = validated_value
+
+        if isinstance(validated_value, Quantity):
+            logdetail(logger, f"Set parameter '{self.linked_name or self.name}' to value: {validated_value:~P}")
+        else:
+            logdetail(
+                logger,
+                "Set parameter '%s' to value: %s",
+                self.linked_name or self.name,
+                quoted(validated_value) if isinstance(validated_value, str) else validated_value,
+            )
+
+        opsys = get_owning_opsys(self)
+        opsys._mark_param_changed(self)
+        opsys._auto_check_status(severity=self._value_severity)
 
     @property
     @raise_if_disconnected
@@ -290,7 +320,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         )
         return value
 
-    def _validate_value(self, orig_value: ConvertableToRealScalarQuantityTy | Any) -> float | int | str:
+    def _validate_value(self, orig_value: ConvertableToRealScalarQuantityTy | Any) -> RealValueOrQuantityTy | str:
         """Run the value through all validators."""
         value = orig_value
         for validator in self.__validators:
@@ -302,18 +332,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
             orig_value,
             value,
         )
-
-        match self.__data_type:
-            case ParameterDataType.Double:
-                if isinstance(value, Quantity):
-                    value = value.m
-                return float(value)
-            case ParameterDataType.Integer:
-                if isinstance(value, Quantity):
-                    value = value.m
-                return int(value)
-            case ParameterDataType.String:
-                return str(value)
+        return value
 
     @contextmanager
     def temp_value(self, value: ConvertableToRealScalarQuantityTy | None = None, fractional: bool = False):

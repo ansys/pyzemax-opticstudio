@@ -18,7 +18,7 @@ class RadiusOfCurvParameter(LensQuantityParameter):
     _default_cmap = "coolwarm"
 
 
-class CurvatureParameter(QuantityParameter):
+class CurvatureAuxParameter(QuantityParameter):
     """A curvature type parameter.
 
     This is effectively the reciprocal of a :class:`.RadiusOfCurvParameter`, in which
@@ -27,6 +27,7 @@ class CurvatureParameter(QuantityParameter):
     """
 
     _name = "Curvature"
+    _linked_name = "Radius"
 
     _default_cmap = "coolwarm"
 

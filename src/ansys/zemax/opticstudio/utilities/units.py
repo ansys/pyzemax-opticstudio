@@ -13,6 +13,7 @@ from ._type_aliases import (
     RealArrayQuantityTy,
     RealArrayTy,
     RealQuantityTy,
+    RealValueOrQuantityTy,
 )
 
 
@@ -126,3 +127,23 @@ def lens_quantity(value, opsys=None):
         Quantity converted from `value`, in lens units.
     """
     return to_quantity(value, get_lens_units(opsys))
+
+
+@overload
+def value_magnitude(value: RealValueOrQuantityTy) -> float | int: ...
+@overload
+def value_magnitude(value: RealArrayQuantityTy | RealArrayTy) -> RealArrayTy: ...
+def value_magnitude(value):
+    """Get the magnitude of a value if it is a :class:`pint.Quantity`, else the value itself.
+
+    Parameters
+    ----------
+    value : :class:`pint.Quantity` | float | int | :class:`numpy.ndarray`
+        The value to get the magnitude of.
+
+    Returns
+    -------
+    mag : float | int | :class:`numpy.ndarray`
+        The magnitude of the value.
+    """
+    return value.m if isinstance(value, Quantity) else value

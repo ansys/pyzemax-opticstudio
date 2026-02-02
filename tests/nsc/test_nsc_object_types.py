@@ -7,7 +7,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.parameter.base import Parameter
-from ansys.zemax.opticstudio.parameter.radius import CurvatureParameter, RadiusOfCurvParameter
+from ansys.zemax.opticstudio.parameter.radius import CurvatureAuxParameter, RadiusOfCurvParameter
 
 from ..utils import assert_entries_in_data_str
 
@@ -97,7 +97,7 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
 
             assert "DISABLED" not in str(p)
 
-            if isinstance(p, (RadiusOfCurvParameter, CurvatureParameter)):
+            if isinstance(p, (RadiusOfCurvParameter, CurvatureAuxParameter)):
                 assert p.value.m == 0 or math.isinf(p.value.m)
                 continue
 
@@ -107,10 +107,7 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
 
         assert p == expect
 
-    if (
-        obj.obj_type == zmx.NscObjectType.StopElliptical
-        or obj.obj_type == zmx.NscObjectType.StopRectangular
-    ):
+    if obj.obj_type == zmx.NscObjectType.StopElliptical or obj.obj_type == zmx.NscObjectType.StopRectangular:
         assert obj.is_stop_object
         assert obj.material.value == "ABSORB"
     else:

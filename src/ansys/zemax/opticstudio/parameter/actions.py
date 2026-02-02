@@ -117,7 +117,7 @@ def _scan_param_delegate(
     units = param._get_units()
     a = to_quantity(a, units)
     b = to_quantity(b, units)
-    logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
+    logger.info(f"Parameter '{param.name}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
     x_arr = Quantity(np.linspace(a.m, b.m, num), units)
 
     def _run_scanning_loop(pbar: Progress | None = None):
@@ -226,7 +226,7 @@ def _scan_param_analysis_delegate(
     units = param._get_units()
     a = to_quantity(a, units)
     b = to_quantity(b, units)
-    logger.info(f"Parameter '{param}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
+    logger.info(f"Parameter '{param.name}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps")
     x_arr = Quantity(np.linspace(a.m, b.m, num), units)
 
     def _run_scanning_loop(pbar: Progress | None = None):

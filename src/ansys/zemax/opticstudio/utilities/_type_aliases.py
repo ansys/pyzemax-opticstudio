@@ -36,6 +36,7 @@ DoubleOrStructArrayTy = DoubleArrayTy | StructArrayTy
 
 QuantityTy = PlainQuantity[float] | PlainQuantity[int] | PlainQuantity[np.complex128]
 RealQuantityTy = PlainQuantity[float] | PlainQuantity[int]
+IntQuantityTy = PlainQuantity[int]
 FloatQuantityTy = PlainQuantity[np.float32]
 DoubleQuantityTy = PlainQuantity[np.float64]
 FloatPQuantityTy = PlainQuantity[float | np.float32 | np.float64]
