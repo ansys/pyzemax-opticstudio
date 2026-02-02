@@ -448,7 +448,7 @@ def configure(
             log_to_file = Path(filename).with_suffix(".pyzemax.log")
 
         log_to_file = Path(log_to_file).resolve()
-        handler = logging.FileHandler(log_to_file, mode=log_file_open_mode)
+        handler = logging.FileHandler(log_to_file, encoding="utf-8", mode=log_file_open_mode)
         handler.addFilter(SkipRenderableFilter())
         handler.setFormatter(
             logging.Formatter(
