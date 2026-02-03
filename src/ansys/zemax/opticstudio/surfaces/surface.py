@@ -692,3 +692,5 @@ class Surface(Component[T_SurfData], abc.ABC):
                 raise RuntimeError(f"Surface number {self.number} cannot be the stop surface!")
 
             self.TheLDERow.IsStop = True
+            logdetail(logger, "Set surface '%s' as the stop surface.", self.name)
+            self.opsys._auto_check_status("StructuralChanges")

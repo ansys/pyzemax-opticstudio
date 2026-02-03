@@ -77,7 +77,7 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
 
     def _on_type_change(self):
         """Hook called after the component type is changed."""
-        pass
+        self.opsys._auto_check_status("StructuralChanges")
 
     def _init_params(self):
         # TODO (sjr) Wrap this in something like with self.__cached_data_handle(), so
@@ -185,10 +185,12 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
         params : tuple[:class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component.
         """
+        # fmt: off
         return (
             tuple(getattr(self, f"_{name}") for name in self._param_metadata.keys()) +
             tuple(getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys())
         )
+        # fmt: on
 
     def get_params_dict(self) -> dict[str, Parameter]:
         """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
@@ -198,10 +200,12 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
         params : dict[str, :class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component, keyed by their names.
         """
+        # fmt: off
         return {
             **{name: getattr(self, f"_{name}") for name in self._param_metadata.keys()},
             **{name: getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys()},
         }
+        # fmt: on
 
     def get_refractive_index(self) -> dict[str, float]:
         """Extract refractive index data for the component.

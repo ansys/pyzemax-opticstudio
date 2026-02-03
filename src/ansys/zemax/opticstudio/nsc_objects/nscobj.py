@@ -223,6 +223,11 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             raise ValueError("Reference object must have a lower object number than this object.")
 
         self.TheNCERow.RefObject = ref_objnum
+        if ref_objnum != 0:
+            logdetail(logger, "Set reference object of '%s' to: %s", self.name, self.opsys[ref_objnum].description)
+        else:
+            logdetail(logger, "Cleared reference object of '%s'.", self.name)
+        self.opsys._auto_check_status("MajorValueChanges")
 
     @property
     def inside_object(self) -> Union["NscObject", None]:
@@ -246,6 +251,11 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             raise ValueError("Inside object must have a lower object number than this object.")
 
         self.TheNCERow.InsideOf = ref_objnum
+        if ref_objnum != 0:
+            logdetail(logger, "Flagged '%s' as inside object: %s", self.name, self.opsys[ref_objnum].description)
+        else:
+            logdetail(logger, "Cleared inside object of '%s'.", self.name)
+        self.opsys._auto_check_status("MajorValueChanges")
 
     @property
     def x(self) -> PositionParameter:
