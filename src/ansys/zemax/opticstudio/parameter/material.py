@@ -79,7 +79,7 @@ class MaterialParameter(StringParameter):
 
     def clear(self):
         """Remove the material."""
-        self.TheCell.Value = ""
+        self.value = ""
 
     def get_available(self) -> tuple[str, ...]:
         """Get all the available material name options that can be chosen.

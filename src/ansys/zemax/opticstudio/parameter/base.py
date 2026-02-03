@@ -110,6 +110,9 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
     _name: ClassVar[str] = "Null"
     _linked_name: ClassVar[Optional[str]] = None
 
+    _static_cell_proxy_name: ClassVar[Optional[str]] = None
+    _static_cell_proxy_attr: ClassVar[Optional[str]] = None
+
     _value_severity: ClassVar[ActionSystemStatusLogVerbosity] = ActionSystemStatusLogVerbosity.MinorValueChanges
 
     _default_cmap: ClassVar[str] = "Reds"
@@ -246,11 +249,11 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         """Get and set the value of the parameter."""
         match self.__data_type:
             case ParameterDataType.Double:
-                value = self._convert_value(float(self.TheCell.DoubleValue))
+                value = self._convert_value(float(self._get_cell_proxy_value() or self.TheCell.DoubleValue))
             case ParameterDataType.Integer:
-                value = self._convert_value(int(self.TheCell.IntegerValue))
+                value = self._convert_value(int(self._get_cell_proxy_value() or self.TheCell.IntegerValue))
             case ParameterDataType.String:
-                value = self._convert_value(str(self.TheCell.Value))
+                value = self._convert_value(str(self._get_cell_proxy_value() or self.TheCell.Value))
         return cast(T_ValueType, value)
 
     @value.setter
@@ -259,13 +262,22 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         match self.__data_type:
             case ParameterDataType.Double:
                 assert not isinstance(validated_value, str)
-                self.TheCell.DoubleValue = float(value_magnitude(validated_value))
+                if self._has_cell_proxy:
+                    self._set_cell_proxy_value(float(value_magnitude(validated_value)))
+                else:
+                    self.TheCell.DoubleValue = float(value_magnitude(validated_value))
             case ParameterDataType.Integer:
                 assert not isinstance(validated_value, str)
-                self.TheCell.IntegerValue = int(value_magnitude(validated_value))
+                if self._has_cell_proxy:
+                    self._set_cell_proxy_value(int(value_magnitude(validated_value)))
+                else:
+                    self.TheCell.IntegerValue = int(value_magnitude(validated_value))
             case ParameterDataType.String:
                 validated_value = str(validated_value)
-                self.TheCell.Value = validated_value
+                if self._has_cell_proxy:
+                    self._set_cell_proxy_value(validated_value)
+                else:
+                    self.TheCell.Value = validated_value
 
         if isinstance(validated_value, Quantity):
             logdetail(logger, f"Set parameter '{self.linked_name or self.name}' to value: {validated_value:~P}")
@@ -289,6 +301,29 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         Type: ``ZOSAPI.Editors.IEditorCell``
         """
         return self.__TheCell
+
+    @property
+    def _has_cell_proxy(self) -> bool:
+        return self._static_cell_proxy_name is not None
+
+    def _get_cell_proxy(self) -> Any | None:
+        if self._static_cell_proxy_name is None:
+            return None
+        TheCellProxy: Any = reduce(getattr, self._static_cell_proxy_name.split("."), self)
+        return TheCellProxy
+
+    def _get_cell_proxy_value(self) -> Any | None:
+        cell_proxy = self._get_cell_proxy()
+        if cell_proxy is None:
+            return None
+        return getattr(cell_proxy, self._static_cell_proxy_attr) if self._static_cell_proxy_attr else cell_proxy
+
+    def _set_cell_proxy_value(self, value):
+        if cell_proxy := self._get_cell_proxy():
+            if self._static_cell_proxy_attr:
+                setattr(cell_proxy, self._static_cell_proxy_attr, value)
+            else:
+                cell_proxy = value
 
     def _reset_cell_handle(self):
         TheCellHandle: Any = reduce(getattr, self.__api_cell_name.split("."), self.owner)
