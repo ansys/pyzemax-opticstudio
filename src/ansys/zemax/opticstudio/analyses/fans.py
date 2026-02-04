@@ -25,10 +25,10 @@ from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
-from .analysis import Analysis
+from .analysis import Analysis, T_Out
 
 
-class BaseFanAnalysis(Analysis):
+class BaseFanAnalysis(Analysis[T_Out]):
     """Base class for aberration fan analysis types."""
 
     _setting_metadata = {
@@ -90,7 +90,7 @@ class BaseFanAnalysis(Analysis):
 ##### Optical Path Difference #####
 
 
-class OpticalPathFanAnalysis(BaseFanAnalysis):
+class OpticalPathFanAnalysis(BaseFanAnalysis[OpticalPathFanOutput]):
     """A sequential mode OPD Fan analysis."""
 
     _setting_metadata = {
@@ -350,7 +350,7 @@ class OpticalPathFanAnalysis(BaseFanAnalysis):
 ##### Pupil Aberration #####
 
 
-class PupilAberrationFanAnalysis(BaseFanAnalysis):
+class PupilAberrationFanAnalysis(BaseFanAnalysis[PupilAberrationFanOutput]):
     """A sequential mode Pupil Aberration Fan analysis."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -590,7 +590,7 @@ def _convert_aberr_comp_type(value, *_):
             return "y"
 
 
-class RayFanAnalysis(BaseFanAnalysis):
+class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
     """A sequential mode Ray Aberration Fan analysis."""
 
     _setting_metadata = {

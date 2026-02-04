@@ -221,8 +221,9 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
     def _ipython_key_completions_(self) -> tuple[str, ...]:
         return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self.keys()
 
-    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
-        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+    def __cycle_or_scan_plot_hook_base(
+        self, fig, colors: tuple[tuple[float, float, float, float], ...], only_first: bool
+    ):
         from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
 
@@ -235,6 +236,8 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
             ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
             ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
+            if only_first:
+                break
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
@@ -245,6 +248,14 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
                 Line2D([0], [0], color=def_color, linestyle="--", label="Sagittal"),
             ]
         )
+
+    def _cycle_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float], ...]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=True)
+
+    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=False)
 
     @overload
     def get(self, key: Literal["tan", "sag"]) -> DoubleOrStructArrayQuantityTy | None: ...
@@ -618,7 +629,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self.keys()
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
-        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
         from matplotlib.figure import Figure
         from matplotlib.lines import Line2D
 

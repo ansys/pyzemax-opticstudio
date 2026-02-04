@@ -27,7 +27,7 @@ from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
-from .analysis import Analysis
+from .analysis import Analysis, T_Out
 
 logger = logging.getLogger(__name__)
 
@@ -158,7 +158,7 @@ def _convert_method(value, *_):
             return "rect_array"
 
 
-class BaseRmsAnalysis(Analysis):
+class BaseRmsAnalysis(Analysis[T_Out]):
     """Base class for RMS analysis types."""
 
     _setting_metadata = {
@@ -270,7 +270,7 @@ def _convert_orientation(value, *_):
             return "+y"
 
 
-class RmsFieldAnalysis(BaseRmsAnalysis):
+class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
     """A sequential mode RMS vs Field analysis."""
 
     _setting_metadata = {
@@ -678,7 +678,7 @@ def _convert_wave_density(value, *_):
     return int(value.removeprefix("WaveDens_"))
 
 
-class RmsWavelengthAnalysis(BaseRmsAnalysis):
+class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
     """A sequential mode RMS vs Wavelength analysis."""
 
     _setting_metadata = {
@@ -1038,7 +1038,7 @@ def _validate_max_focus(value, opsys, *_):
     return value
 
 
-class RmsFocusAnalysis(BaseRmsAnalysis):
+class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
     """A sequential mode RMS vs Focus analysis."""
 
     _setting_metadata = {

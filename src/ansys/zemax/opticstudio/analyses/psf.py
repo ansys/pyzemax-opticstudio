@@ -20,7 +20,7 @@ from ..task import ConfigSettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
-from .analysis import Analysis
+from .analysis import Analysis, T_Out
 
 _TY_PSF_TYPE = Literal["intensity", "phase", "real", "imag"]
 _TY_ROTATION = Literal[0, 90, 180, 270]
@@ -94,7 +94,7 @@ def _convert_image_delta(value, *_):
     return to_quantity(value, "um")
 
 
-class BasePsfAnalysis(Analysis):
+class BasePsfAnalysis(Analysis[T_Out]):
     """Base class for PSF analyses."""
 
     _setting_metadata = {
@@ -190,7 +190,7 @@ def _convert_psf_sampling(value, *_):
     return value.removeprefix("PsfS_")
 
 
-class FftPsfAnalysis(BasePsfAnalysis):
+class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
     """A sequential mode FFT-PSF analysis."""
 
     _setting_metadata = {
@@ -527,7 +527,7 @@ def _convert_sampling(value, *_):
     return value.removeprefix("S_")
 
 
-class HuygensPsfAnalysis(BasePsfAnalysis):
+class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
     """A sequential mode Huygens PSF analysis."""
 
     _setting_metadata = {

@@ -3,12 +3,17 @@
 from collections import defaultdict
 from itertools import chain
 import logging
-from typing import Iterable, overload
+from typing import Any, Generic, Iterable, overload
 
+from .._typing import TypeVar
 from ..env import is_jupyter
+from ..parameter.base import NumericParameter, Parameter, T_NumericValueType, T_ValueType
 from ..utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy
 from ..utilities.plotting import auto_process_figure, get_fig_ax
+from ..utilities.strings import quoted
+from ..utilities.units import value_magnitude
 from .outputs import Output
+from .outputs.analyses.generic import AnalysisOutput
 
 logger = logging.getLogger(__name__)
 
@@ -146,33 +151,75 @@ class OutputSolution(Solution):
         return figs
 
 
-class ParamScanSolution(Solution):
+T_ResultsInnerType = TypeVar("T_ResultsInnerType", default=Any)
+
+
+class ParamCycleSolution(Solution, Generic[T_ValueType, T_ResultsInnerType]):
+    """Solution from a parameter cycle action."""
+
+    def __init__(
+        self,
+        name: str,
+        param: Parameter[T_ValueType],
+        cycle_values: list[T_ValueType],
+        cycle_results: list[T_ResultsInnerType],
+    ):
+        """Construct the solution."""
+        super().__init__(name)
+        self.__param: Parameter[T_ValueType] = param
+        self.__param_name = self.param.name
+        self.__initial_pvalue: T_ValueType = param.value
+        self.__values = cycle_values
+        self.__results = cycle_results
+
+    @property
+    def initial_param_value(self) -> T_ValueType:
+        """The initial value of the parameter (immediately before and after cycle)."""
+        return self.__initial_pvalue
+
+    @property
+    def param(self) -> Parameter[T_ValueType]:
+        """The derivative object of :class:`.Parameter` which was cycled."""
+        return self.__param
+
+    @property
+    def param_name(self) -> str:
+        """Name of the cycled parameter."""
+        return self.__param_name
+
+    @property
+    def x(self) -> list[T_ValueType]:
+        """The cycle values."""
+        return self.__values
+
+    @property
+    def y(self) -> list[T_ResultsInnerType]:
+        """The results from the cycle."""
+        return self.__results
+
+
+class ParamScanSolution(Solution, Generic[T_NumericValueType, T_ResultsInnerType]):
     """Solution from a parameter scan action."""
 
     def __init__(
         self,
         name: str,
-        param,
+        param: NumericParameter[T_NumericValueType],
         scan_array: DoubleArrayQuantityTy,
-        scan_results: list,
+        scan_results: list[T_ResultsInnerType],
         delta_mode: bool,
     ):
         """Construct the solution."""
-        from ..parameter.base import NumericParameter
-
-        if not isinstance(param, NumericParameter):
-            raise TypeError()
-
         super().__init__(name)
-        self.__param = param
+        self.__param: NumericParameter[T_NumericValueType] = param
         self.__param_name = self.param.name
-        self.__initial_pvalue = param.value
+        self.__initial_pvalue: T_NumericValueType = param.value
         self.__x = scan_array
         self.__y = scan_results
         self.__delta_mode = delta_mode
 
     @property
-    def initial_param_value(self) -> RealQuantityTy:
+    def initial_param_value(self) -> T_NumericValueType:
         """The initial value of the parameter (immediately before and after scan)."""
         return self.__initial_pvalue
 
@@ -192,7 +239,7 @@ class ParamScanSolution(Solution):
         return self.__x.m.size
 
     @property
-    def param(self):
+    def param(self) -> NumericParameter[T_NumericValueType]:
         """The derivative object of :class:`.NumericParameter` which was scanned."""
         return self.__param
 
@@ -212,33 +259,165 @@ class ParamScanSolution(Solution):
         return self.__x
 
     @property
-    def y(self) -> list:
+    def y(self) -> list[T_ResultsInnerType]:
         """The results from the scan."""
         return self.__y
 
 
-class OutputParamScanSolution(ParamScanSolution):
+T_AnalysisResultsInnerType = TypeVar("T_AnalysisResultsInnerType", bound=AnalysisOutput, default=AnalysisOutput)
+
+
+class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResultsInnerType]):
+    """Solution from a parameter cycle action performed on an analysis object."""
+
+    def __init__(
+        self,
+        param: Parameter[T_ValueType],
+        cycle_values: list[T_ValueType],
+        outputs: list[T_AnalysisResultsInnerType],
+    ):
+        """Construct the solution."""
+        dummy_output = next(out for out in outputs if out is not None)
+        super().__init__(
+            f"{dummy_output.description} across {param.name}",
+            param=param,
+            cycle_values=cycle_values,
+            cycle_results=outputs,
+        )
+        self.__output_type = type(dummy_output)
+
+    @property
+    def outputs(self) -> list[T_AnalysisResultsInnerType]:
+        """The output objects generated by the cycle at each step."""
+        return self.y
+
+    @auto_process_figure()
+    def plot(self, show: bool = True, **kwargs):
+        """Plot results from an analysis parameter cycle.
+
+        This mirrors the scan solution plotting, but produces a discrete colorbar whose
+        sections correspond to each cycled parameter value. If an output class defines
+        ``_cycle_solution_plot_hook`` it will be used to render its content on the axes.
+
+        Parameters
+        ----------
+        show : bool
+            Whether to show the figure after plotting (ignored in notebooks if inline).
+        kwargs : dict
+            Additional keyword arguments forwarded to output-specific plot hooks.
+        """
+        from matplotlib.axes import Axes
+        from matplotlib.colors import BoundaryNorm, ListedColormap
+        from matplotlib.figure import Figure
+        import matplotlib.pyplot as plt
+        import numpy as np
+
+        if not hasattr(self.__output_type, "_cycle_solution_plot_hook"):
+            msg = (
+                f"Output class {self.__output_type.__name__} has no plot hook method "
+                "for cycle solution plotting functionality."
+            )
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        kwargs.setdefault("constrained_layout", False)
+        fig, ax = get_fig_ax(**kwargs)
+        assert isinstance(fig, Figure)
+        assert isinstance(ax, Axes)
+
+        outputs = self.outputs
+        dummy_output = next(out for out in outputs if out is not None)
+        cmap_labels: list[str] | None = getattr(dummy_output, "labels", None)
+        if not cmap_labels:
+            msg = (
+                f"Output class {self.__output_type.__name__} has no labels property, or this "
+                "is an empty list. Cannot continue with scan solution plotting."
+            )
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        n_labels = len(cmap_labels)
+        if n_labels > 1:
+            logger.warning(
+                "Output class %s has %d independent series, only the first (%s) will be plotted in "
+                "the automated plot method of cycle solution %s.",
+                self.__output_type.__name__,
+                n_labels,
+                quoted(cmap_labels[0]),
+                quoted(self.name, '"'),
+            )
+
+        # Build a discrete colormap with one color per cycle value
+        n = len(self.x)
+        if n == 0:
+            logger.error("No outputs available to plot for cycle solution '%s'", self.name)
+            return fig, ax
+
+        # Use a default palette; allow override via kwargs
+        default_cmap_small = plt.get_cmap("tab20")
+        if hasattr(default_cmap_small, "colors"):
+            small_colors = list(getattr(default_cmap_small, "colors"))
+        else:
+            small_colors = [default_cmap_small(i / max(n, 1)) for i in range(n)]
+        spectral = plt.get_cmap("nipy_spectral")
+        spectral_colors = [spectral(v) for v in np.linspace(0, 1, n)]
+        colors = kwargs.pop("colors", small_colors[:n] if n <= 20 else spectral_colors)
+        cmap = ListedColormap(colors[:n])
+        boundaries = np.arange(0, n + 1)
+        norm = BoundaryNorm(boundaries, cmap.N, clip=True)
+
+        for i, out in enumerate(self.outputs):
+            if out is not None:
+                colors = (cmap(i),)
+                out._cycle_solution_plot_hook(fig, colors=colors)  # pyright: ignore[reportAttributeAccessIssue]
+
+        mappable = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+        mappable.set_array([])
+
+        # Build tick positions centered in each discrete segment
+        tick_positions = np.arange(0.5, n + 0.5)
+
+        def _label(v):
+            try:
+                return str(value_magnitude(v))
+            except Exception:
+                return str(v)
+
+        tick_labels = tuple(_label(v) for v in self.x)
+
+        cbar = fig.colorbar(mappable, ax=ax, boundaries=boundaries, ticks=tick_positions)
+        cbar.ax.set_yticklabels(tick_labels)
+        cbar.set_label(f"{self.param_name} for {cmap_labels[0]}")
+
+        ax.set_title(self.name)
+        ax.autoscale(enable=True, tight=True)
+
+        return fig, ax
+
+
+class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_AnalysisResultsInnerType]):
     """Solution from a parameter scan action performed on an analysis object."""
 
     def __init__(
         self,
-        param,
+        param: NumericParameter[T_NumericValueType],
         scan_arr: DoubleArrayQuantityTy,
-        outputs: list[Output],
+        outputs: list[T_AnalysisResultsInnerType],
         delta_mode: bool,
     ):
         """Construct the solution."""
+        dummy_output = next(out for out in outputs if out is not None)
         super().__init__(
-            f"{outputs[0].description} across {param.name}",
+            f"{dummy_output.description} across {param.name}",
             param=param,
             scan_array=scan_arr,
             scan_results=outputs,
             delta_mode=delta_mode,
         )
-        self.__output_type = type(outputs[0])
+        self.__output_type = type(dummy_output)
 
     @property
-    def outputs(self) -> list[Output]:
+    def outputs(self) -> list[T_AnalysisResultsInnerType]:
         """The output objects generated by the scan at each step."""
         return self.y
 
@@ -293,7 +472,9 @@ class OutputParamScanSolution(ParamScanSolution):
         else:
             cmap_names = ("viridis", "cividis", "plasma", "inferno", "magma")
 
-        cmap_labels: list[str] | None = getattr(self.outputs[0], "labels", None)
+        outputs = self.outputs
+        dummy_output = next(out for out in outputs if out is not None)
+        cmap_labels: list[str] | None = getattr(dummy_output, "labels", None)
         if not cmap_labels:
             msg = (
                 f"Output class {self.__output_type.__name__} has no labels property, or this "
@@ -317,13 +498,14 @@ class OutputParamScanSolution(ParamScanSolution):
         # Get the colors themselves from these maps for each point in the scan range
         all_colors = [tuple(cmap(i) for cmap in cmaps) for i in range(self.num_points)]
 
-        for output, colors in zip(self.outputs, all_colors):
-            output._scan_solution_plot_hook(fig, colors=colors)  # pyright: ignore[reportAttributeAccessIssue]
+        for output, colors in zip(outputs, all_colors):
+            if output is not None:
+                output._scan_solution_plot_hook(fig, colors=colors)  # pyright: ignore[reportAttributeAccessIssue]
 
         # Make the colorbars, stacking them up on the RHS of the figure
         norm = Normalize(
-            vmin=self.min_x.m - (self.initial_param_value.m if self.was_delta_scan else 0),
-            vmax=self.max_x.m - (self.initial_param_value.m if self.was_delta_scan else 0),
+            vmin=self.min_x.m - (value_magnitude(self.initial_param_value) if self.was_delta_scan else 0),
+            vmax=self.max_x.m - (value_magnitude(self.initial_param_value) if self.was_delta_scan else 0),
         )
         divider = make_axes_locatable(ax)
         pad = 0.1

@@ -91,7 +91,7 @@ def _validate_subaper_r(value, *_):
     return value
 
 
-class WavefrontMapAnalysis(Analysis):
+class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
     """A sequential mode wavefront error map analysis."""
 
     _setting_metadata = {

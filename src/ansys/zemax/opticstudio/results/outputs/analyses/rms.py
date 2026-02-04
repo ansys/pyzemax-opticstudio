@@ -265,7 +265,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         return self.keys() + maybe_dl
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
-        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
         from matplotlib.figure import Figure
 
         if not isinstance(fig, Figure):
@@ -461,8 +461,9 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         maybe_poly = ("poly",) if self.has_poly_data else ()
         return self.keys() + maybe_dl + maybe_poly
 
-    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
-        """Plot hook method used by :class:`OutputParamScanSolution` for automated plotting."""
+    def __cycle_or_scan_plot_hook_base(
+        self, fig, colors: tuple[tuple[float, float, float, float], ...], only_first: bool
+    ):
         from matplotlib.figure import Figure
         import matplotlib.pyplot as plt
 
@@ -475,9 +476,19 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         for wave_name, color in zip(self.keys(), colors):
             lw = 2 * default_lw if wave_name == "poly" else default_lw
             ax.plot(self._x.m, self.__y.m[wave_name], color=color, lw=lw)
+            if only_first:
+                break
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
+
+    def _cycle_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float], ...]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=True)
+
+    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float], ...]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=False)
 
     def get(self, key: Wavelength | str) -> DoubleArrayQuantityTy | None:
         """Retrieve the RMS data for a given wavelength, or other identifying name.

@@ -71,7 +71,7 @@ def _convert_refer_to(value, *_):
             return value.lower()
 
 
-class StandardSpotAnalysis(Analysis):
+class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
     """A sequential standard spot analysis."""
 
     _setting_metadata = {

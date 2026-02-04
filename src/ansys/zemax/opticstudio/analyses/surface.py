@@ -34,7 +34,7 @@ from ..task import ConfigSettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
-from .analysis import Analysis
+from .analysis import Analysis, T_Out
 
 _TY_SAMPLING = Literal[
     "33x33",
@@ -258,7 +258,7 @@ def _convert_angle(value, *_):
     return to_quantity(value, "deg")
 
 
-class BaseSurfaceAnalysis(Analysis):
+class BaseSurfaceAnalysis(Analysis[T_Out]):
     """Base class of surface-related analysis."""
 
     _setting_metadata = {
@@ -285,7 +285,7 @@ class BaseSurfaceAnalysis(Analysis):
         self.settings_view.sampling = value
 
 
-class BaseSurfaceCrossAnalysis(Analysis):
+class BaseSurfaceCrossAnalysis(Analysis[T_Out]):
     """Base class of surface-cross-related analysis."""
 
     _setting_metadata = {
@@ -322,8 +322,8 @@ class BaseSurfaceCrossAnalysis(Analysis):
         self.settings_view.angle = value
 
 
-class BaseSurfaceSagAnalysis(Analysis):
-    """Base class for Sruface Sag analysis types."""
+class BaseSurfaceSagAnalysis(Analysis[T_Out]):
+    """Base class for Surface Sag analysis types."""
 
     _setting_metadata = {
         "remove_option": _SettingInfo(
@@ -373,7 +373,7 @@ class BaseSurfaceSagAnalysis(Analysis):
         self.settings_view.reversed = value
 
 
-class BaseSurfacePhaseAnalysis(Analysis):
+class BaseSurfacePhaseAnalysis(Analysis[T_Out]):
     """Base class for Surface Phase analysis types."""
 
     _setting_metadata = {
@@ -423,7 +423,9 @@ class BaseSurfacePhaseAnalysis(Analysis):
 
 
 ##### Surface Sag #####
-class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
+
+
+class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAnalysis[SurfaceSagOutput]):
     """A sequential mode surface sag map analysis."""
 
     _setting_metadata = {
@@ -448,7 +450,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> SurfaceSagOutput:
         """Execute the Surface Sag analysis with the specified settings.
 
         Parameters
@@ -733,7 +735,11 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
 
 
 ##### Surface Sag Cross #####
-class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
+
+
+class SurfaceSagCrossAnalysis(
+    BaseSurfaceCrossAnalysis[SurfaceSagCrossOutput], BaseSurfaceSagAnalysis[SurfaceSagCrossOutput]
+):
     """A sequential mode surface sag map analysis."""
 
     _setting_metadata = {
@@ -759,7 +765,7 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> SurfaceSagCrossOutput:
         """Execute the Surface Sag Cross analysis with the specified settings.
 
         Parameters
@@ -1066,7 +1072,9 @@ class SurfaceSagCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
 
 
 ##### Surface Slope #####
-class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
+
+
+class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceSagAnalysis[SurfaceSlopeOutput]):
     """A sequential mode surface slope map analysis."""
 
     _setting_metadata = {
@@ -1102,7 +1110,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> SurfaceSlopeOutput:
         """Execute the Surface Slope analysis with the specified settings.
 
         Parameters
@@ -1411,7 +1419,9 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
 
 
 ##### Surface Slope Cross #####
-class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
+class SurfaceSlopeCrossAnalysis(
+    BaseSurfaceCrossAnalysis[SurfaceSlopeCrossOutput], BaseSurfaceSagAnalysis[SurfaceSlopeCrossOutput]
+):
     """A sequential mode surface slope cross analysis."""
 
     _setting_metadata = {
@@ -1448,7 +1458,7 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> SurfaceSlopeCrossOutput:
         """Execute the Surface Slope Cross analysis with the specified settings.
 
         Parameters
@@ -1781,7 +1791,11 @@ class SurfaceSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis
 
 
 ##### Surface Curvature #####
-class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
+
+
+class SurfaceCurvatureAnalysis(
+    BaseSurfaceAnalysis[SurfaceCurvatureOutput], BaseSurfaceSagAnalysis[SurfaceCurvatureOutput]
+):
     """A sequential mode surface curvature map analysis."""
 
     _setting_metadata = {
@@ -1817,7 +1831,7 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> SurfaceCurvatureOutput:
         """Execute the Surface Curvature analysis with the specified settings.
 
         Parameters
@@ -2129,7 +2143,11 @@ class SurfaceCurvatureAnalysis(BaseSurfaceAnalysis, BaseSurfaceSagAnalysis):
 
 
 ##### Surface Curvature Cross #####
-class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnalysis):
+
+
+class SurfaceCurvatureCrossAnalysis(
+    BaseSurfaceCrossAnalysis[SurfaceCurvatureCrossOutput], BaseSurfaceSagAnalysis[SurfaceCurvatureCrossOutput]
+):
     """A sequential mode surface curvature cross analysis."""
 
     _setting_metadata = {
@@ -2166,7 +2184,7 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> SurfaceCurvatureCrossOutput:
         """Execute the Surface Curvature Cross analysis with the specified settings.
 
         Parameters
@@ -2503,7 +2521,9 @@ class SurfaceCurvatureCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfaceSagAnal
 
 
 ##### Surface Phase #####
-class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
+
+
+class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfacePhaseAnalysis[SurfacePhaseOutput]):
     """A sequential mode surface phase map analysis."""
 
     _setting_metadata = {
@@ -2528,7 +2548,7 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> SurfacePhaseOutput:
         """Execute the Surface Phase analysis with the specified settings.
 
         Parameters
@@ -2734,7 +2754,11 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
 
 
 ##### Surface Phase Cross #####
-class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalysis):
+
+
+class SurfacePhaseCrossAnalysis(
+    BaseSurfaceCrossAnalysis[SurfacePhaseCrossOutput], BaseSurfacePhaseAnalysis[SurfacePhaseCrossOutput]
+):
     """A sequential mode surface phase cross analysis."""
 
     _setting_metadata = {
@@ -2760,7 +2784,7 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> SurfacePhaseCrossOutput:
         """Execute the Surface Phase Cross analysis with the specified settings.
 
         Parameters
@@ -2991,7 +3015,11 @@ class SurfacePhaseCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalys
 
 
 ##### Phase Slope #####
-class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
+
+
+class SurfacePhaseSlopeAnalysis(
+    BaseSurfaceAnalysis[SurfacePhaseSlopeOutput], BaseSurfacePhaseAnalysis[SurfacePhaseSlopeOutput]
+):
     """A sequential mode surface phase slope map analysis."""
 
     _setting_metadata = {
@@ -3027,7 +3055,7 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> SurfacePhaseSlopeOutput:
         """Execute the Surface Phase Slope analysis with the specified settings.
 
         Parameters
@@ -3073,7 +3101,6 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.remove_power` is
             used.
-
 
         Returns
         -------
@@ -3258,7 +3285,11 @@ class SurfacePhaseSlopeAnalysis(BaseSurfaceAnalysis, BaseSurfacePhaseAnalysis):
 
 
 ##### Phase Slope Cross #####
-class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseAnalysis):
+
+
+class SurfacePhaseSlopeCrossAnalysis(
+    BaseSurfaceCrossAnalysis[SurfacePhaseSlopeCrossOutput], BaseSurfacePhaseAnalysis[SurfacePhaseSlopeCrossOutput]
+):
     """A sequential mode surface phase slope cross analysis."""
 
     _setting_metadata = {
@@ -3295,7 +3326,7 @@ class SurfacePhaseSlopeCrossAnalysis(BaseSurfaceCrossAnalysis, BaseSurfacePhaseA
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> SurfacePhaseSlopeCrossOutput:
         """Execute the Surface Phase Slope Cross analysis with the specified settings.
 
         Parameters

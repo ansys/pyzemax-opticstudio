@@ -463,6 +463,9 @@ class IntegerParameter(Parameter[int]):
         """Convert the parameter value magnitude to an int."""
         return int(self.value)
 
+    def _default_converter(self, value):
+        return int(value)
+
     def _default_validator(self, name: str, value: ConvertableToRealScalarQuantityTy) -> int:
         if not isinstance(value, numbers.Integral):
             raise ValueError(f"Parameter ({name}) value must be an integer, got {type(value)}.")
@@ -492,7 +495,7 @@ class QuantityParameter(NumericParameter[PlainQuantity[float]]):
         return self.__units
 
     def _default_converter(self, value: float | int | str) -> RealQuantityTy:
-        return cast(RealQuantityTy, to_quantity(value, self._get_units()))
+        return to_quantity(value, self._get_units())
 
     def _default_validator(self, name: str, value: ConvertableToRealScalarQuantityTy) -> RealQuantityTy:
         qv = to_quantity(value, self._get_units())
@@ -506,7 +509,7 @@ class QuantityParameter(NumericParameter[PlainQuantity[float]]):
             raise ValueError(f"Parameter ({name}) value cannot be complex.")
         if math.isnan(qv.m):
             raise ValueError(f"Parameter ({name}) value cannot be NaN.")
-        return cast(RealQuantityTy, qv)
+        return qv
 
 
 class DimensionlessFloatParameter(QuantityParameter):

@@ -13,7 +13,7 @@ from ..utilities.misc import filter_none_to_dict
 from .analysis import Analysis
 
 
-class LateralColorAnalysis(Analysis):
+class LateralColorAnalysis(Analysis[LateralColorOutput]):
     """A sequential mode lateral color analysis."""
 
     _setting_metadata = {

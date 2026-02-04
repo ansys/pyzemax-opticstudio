@@ -9,7 +9,7 @@ from ..task import Task
 from .analysis import Analysis
 
 
-class LongitudinalAberrationAnalysis(Analysis):
+class LongitudinalAberrationAnalysis(Analysis[LongitudinalAberrationOutput]):
     """A sequential mode Longitudinal Aberration analysis."""
 
     _only_enabled_for = "seq"

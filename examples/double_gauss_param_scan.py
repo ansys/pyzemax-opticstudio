@@ -76,10 +76,19 @@ with zmx.launch_zos() as zos:
             show_progress=True,
         )
 
+        # Run the analysis whilst cycling through the material parameter
+        out_mat = zmx.parameter.actions.cycle_param_analysis(
+            an,
+            surf.material,
+            ["SK16", "F2"],
+            show_progress=True,
+        )
+
 # Plot each of the solutions...
 out_conic.plot(show=False)
 out_radius.plot(show=False)
 out_thick.plot(show=False)
+out_mat.plot(show=False)
 
 # ... and show all figures at once.
 plt.show()

@@ -1,11 +1,13 @@
 """Base analysis object and associated logic."""
 
 import logging
-from typing import cast
+from typing import Generic, cast
 
+from .._typing import TypeVar
 from ..enums.analyses import AnalysisType
 from ..env import logtrace
 from ..results.outputs.analyses import _make_generic_output
+from ..results.outputs.analyses.generic import AnalysisOutput
 from ..results.outputs.base import BaseExecMetadata
 from ..task import ConfigSettingsView, Task
 from ..utilities import net
@@ -15,7 +17,10 @@ from ..utilities.strings import indent
 logger = logging.getLogger(__name__)
 
 
-class Analysis(Task):
+T_Out = TypeVar("T_Out", bound=AnalysisOutput, default=AnalysisOutput, covariant=True)
+
+
+class Analysis(Task, Generic[T_Out]):
     """A representation of an analysis from the ZOS-API.
 
     This class acts as a wrapper around the corresponding API analysis object
@@ -69,7 +74,7 @@ class Analysis(Task):
             self._initialize(self.TheSettings, has_interface=has_interface, support_cfg_files=True)
 
     @staticmethod
-    def _from_existing(TheAnalysis, opsys) -> "Analysis":
+    def _from_existing(TheAnalysis, opsys):
         from ._mapper import _get_analysis_cls_from_type
 
         an_type = AnalysisType(int(TheAnalysis.AnalysisType))
@@ -194,7 +199,7 @@ class Analysis(Task):
         return TheResults, meta
 
     @Task._wraps_run
-    def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs):
+    def run(self, name: str | None = None, *, show_progress: bool = False, **kwargs) -> T_Out:
         """Execute the analysis using settings specified via keyword arguments.
 
         Any settings specified here will be reset to their values prior to this method call
@@ -216,4 +221,4 @@ class Analysis(Task):
             An object containing the results from the analysis execution.
         """
         TheResults, meta = self._base_run(show_progress=show_progress, **kwargs)
-        return _make_generic_output(TheResults, self.analysis_type, meta, name=name)
+        return cast(T_Out, _make_generic_output(TheResults, self.analysis_type, meta, name=name))

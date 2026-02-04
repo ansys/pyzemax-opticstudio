@@ -33,7 +33,7 @@ from ..task import ConfigSettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import lens_quantity, to_quantity
-from .analysis import Analysis
+from .analysis import Analysis, T_Out
 
 _TY_SAMPLING = Literal[
     "32x32",
@@ -111,7 +111,7 @@ def _convert_delta_focus(value, opsys, *_):
     return value
 
 
-class BaseMtfAnalysis(Analysis):
+class BaseMtfAnalysis(Analysis[T_Out]):
     """Base class for MTF versus spatial frequency analysis types."""
 
     _setting_metadata = {
@@ -160,7 +160,7 @@ class BaseMtfAnalysis(Analysis):
         self.settings_view.max_freq = value
 
 
-class BaseThroughFocusMtfAnalysis(Analysis):
+class BaseThroughFocusMtfAnalysis(Analysis[T_Out]):
     """Base class for Through Focus MTF analysis types."""
 
     _setting_metadata = {
@@ -294,7 +294,7 @@ def _convert_mtf_type(value, *_):
             return "square"
 
 
-class BaseFftAnalysis(Analysis):
+class BaseFftAnalysis(Analysis[T_Out]):
     """Base interface of the FFT settings."""
 
     _setting_metadata = {
@@ -321,7 +321,7 @@ class BaseFftAnalysis(Analysis):
         self.settings_view.sampling = value
 
 
-class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
+class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput]):
     """A sequential mode FFT-MTF analysis."""
 
     _setting_metadata = {
@@ -643,7 +643,9 @@ class FftMtfAnalysis(BaseFftAnalysis, BaseMtfAnalysis):
             yield settings_view
 
 
-class FftThroughFocusMtfAnalysis(BaseFftAnalysis, BaseThroughFocusMtfAnalysis):
+class FftThroughFocusMtfAnalysis(
+    BaseFftAnalysis[FftThroughFocusMtfOutput], BaseThroughFocusMtfAnalysis[FftThroughFocusMtfOutput]
+):
     """A sequential mode FFT Through Focus MTF analysis."""
 
     _setting_metadata = {
@@ -976,7 +978,7 @@ def _convert_image_delta(value, *_):
     return to_quantity(value, "um")
 
 
-class BaseHuygensAnalysis(Analysis):
+class BaseHuygensAnalysis(Analysis[T_Out]):
     """A base class of the Huygens settings."""
 
     _setting_metadata = {
@@ -1007,7 +1009,7 @@ class BaseHuygensAnalysis(Analysis):
         self.settings_view.image_delta = value
 
 
-class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
+class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[HuygensMtfOutput]):
     """A sequential mode Huygens MTF analysis base class."""
 
     _setting_metadata = {
@@ -1300,7 +1302,9 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis, BaseMtfAnalysis):
             yield settings_view
 
 
-class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalysis):
+class HuygensThroughFocusAnalysis(
+    BaseHuygensAnalysis[HuygensThroughFocusMtfOutput], BaseThroughFocusMtfAnalysis[HuygensThroughFocusMtfOutput]
+):
     """A sequential mode Huygens MTF analysis."""
 
     _setting_metadata = {
@@ -1664,7 +1668,7 @@ class HuygensThroughFocusAnalysis(BaseHuygensAnalysis, BaseThroughFocusMtfAnalys
 ##### Geometric MTF #####
 
 
-class BaseGeometricAnalysis(Analysis):
+class BaseGeometricAnalysis(Analysis[T_Out]):
     """A sequential mode Geometric MTF analysis base class."""
 
     _setting_metadata = {
@@ -1701,7 +1705,7 @@ class BaseGeometricAnalysis(Analysis):
         self.settings_view.scatter_rays = value
 
 
-class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
+class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAnalysis[GeometricMtfOutput]):
     """A sequential mode Geometric MTF analysis."""
 
     _setting_metadata = {
@@ -1975,7 +1979,9 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis, BaseMtfAnalysis):
             yield settings_view
 
 
-class GeometricThroughFocusMtfAnalysis(BaseGeometricAnalysis, BaseThroughFocusMtfAnalysis):
+class GeometricThroughFocusMtfAnalysis(
+    BaseGeometricAnalysis[GeometricThroughFocusMtfOutput], BaseThroughFocusMtfAnalysis[GeometricThroughFocusMtfOutput]
+):
     """A sequential mode Geometric Through Focus MTF analysis."""
 
     _setting_metadata = {
