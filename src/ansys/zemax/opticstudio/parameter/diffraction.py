@@ -8,10 +8,10 @@ from ..utilities.units import to_quantity
 from .base import IntegerParameter, QuantityParameter
 
 
-class GrooveDensityParameter(QuantityParameter):
-    """A groove density type parameter."""
+class GratingFrequencyParameter(QuantityParameter):
+    """A grating frequency type parameter."""
 
-    _name = "Groove Density"
+    _name = "Grating Frequency"
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -21,13 +21,13 @@ class GrooveDensityParameter(QuantityParameter):
 class GratingSpacingAuxParameter(QuantityParameter):
     """A grating spacing auxiliary type parameter.
 
-    This is effectively the reciprocal of a :class:`.GrooveDensityParameter`, in which
+    This is effectively the reciprocal of a :class:`.GratingFrequencyParameter`, in which
     the same underlying cell will be used with the inversion operations applied
     automatically in the value property getter / setter.
     """
 
     _name = "Grating Spacing"
-    _linked_name = "Groove Density"
+    _linked_name = "Grating Frequency"
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""

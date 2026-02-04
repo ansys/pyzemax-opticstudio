@@ -7,7 +7,7 @@ Steps:
 - Access the diffraction grating surface and its spacing parameter.
 - Open a geometric MTF analysis and configure it for a specific field and wavelength.
 - Perform a parameter scan on the grating spacing from 2 to 5 um with 40 steps.
-- Auto-plot the resulting MTF curves to visualize the impact of groove density variations.
+- Auto-plot the resulting MTF curves to visualize the impact of grating frequency variations.
 """
 
 import ansys.zemax.opticstudio as zmx
@@ -23,7 +23,7 @@ if __name__ == "__main__":
         geometric_mtf.settings(wave=opsys.primary_wavelength)
         out = zmx.parameter.actions.scan_param_analysis(
             geometric_mtf,
-            grating.grating_spacing,
+            grating.spacing,
             "2 um",
             "5 um",
             num=40,
