@@ -204,3 +204,29 @@ class TestRestoreZAR:
         assert not zar.is_open
 
         assert_max_log_level(caplog.records, logging.WARNING)
+
+    @pytest.mark.parametrize(
+        "settings",
+        (
+            {},
+            {"to_project_directory": True},
+        ),
+    )
+    def test_exec_restore_zar(self, sys_for_tools, zar_file_t, caplog, tmpdir, settings):
+        opsys = sys_for_tools
+
+        out = opsys.tools.run_zar_restorer(
+            zar_file=zar_file_t, output_folder=tmpdir, to_project_directory=settings.get("to_project_directory", False)
+        )
+
+        assert out.metadata.zar_file == zar_file_t
+        assert out.metadata.to_project_directory == settings.get("to_project_directory", False)
+
+        if settings.get("to_project_directory", False):
+            assert sys_for_tools.project_directory is not None
+        else:
+            assert sys_for_tools.project_directory is None
+
+        assert len(out.metadata.file_status) > 0
+
+        assert_max_log_level(caplog.records, logging.WARNING)
