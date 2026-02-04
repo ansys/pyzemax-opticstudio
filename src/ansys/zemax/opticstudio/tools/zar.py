@@ -233,15 +233,21 @@ class RestoreZARTool(Tool):
     """Tool to restore an OpticStudio system from a Zemax Archive."""
 
     _setting_metadata = {
+        "zar_file": _SettingInfo("ArchiveFile"),
         "to_project_directory": _SettingInfo("ExtractAllFilesToProjectDirectory"),
+        "output_folder": _SettingInfo("OutputFolder"),
+        "file_status": _SettingInfo("FileOverwriteStatus"),
     }
+
+    _unreadable_settings = ("zar_file", "output_folder", "file_status")
 
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.RestoreZAR, opsys, defer_sview_init=True)
         self.__output_folder = Path(self.opsys.filepath).parent
-        self._initialize(self.TheTool, has_interface=True)
         self.__files = []
+        self.__zar_file = Path(self.TheTool.ArchiveFile)
+        self._initialize(self.TheTool, has_interface=True)
 
     def _initialize_file_status(self):
         """Initialize the internal file status list from the tool."""
@@ -262,26 +268,57 @@ class RestoreZARTool(Tool):
 
     @zar_file.setter
     def zar_file(self, value: str | Path):
-        self.__zar_file = Path(value).with_suffix(".ZAR")
+        val = Path(value)
+        if val == Path("."):
+            self.__zar_file = val
+            logger.warning(
+                "Setting the ZAR file to the current directory '.' won't change the ZAR file. "
+                "Note:If you are using the reset_settings method, the ZAR file will not be "
+                "reset to the current directory."
+            )
+        else:
+            self.__zar_file = val.with_suffix(".ZAR")
         self.TheTool.SetFileName(str(self.__zar_file))
         self._initialize_file_status()
 
     @property
     def output_folder(self) -> Path:
         """The output folder to restore files to."""
-        self.__output_folder = Path(self.TheTool.GetOutputFolder())
         return self.__output_folder
 
     @output_folder.setter
     def output_folder(self, value: str | Path):
-        self.settings_view.output_folder = value
         self.__output_folder = Path(value)
         self.TheTool.SetOutputFolder(str(Path(value)))
 
     @property
-    def files(self) -> list[ArchivedFileOverwriteStatus]:
+    def file_status(self) -> list[ArchivedFileOverwriteStatus]:
         """The list of files in the Zemax Archive."""
         return self.__files
+
+    @file_status.setter
+    def file_status(self, value: list[ArchivedFileOverwriteStatus] | dict[str, bool] | None):
+        if value is not None:
+            if isinstance(value, dict):
+                for filename, overwrite in value.items():
+                    self.set_overwrite_file(filename, overwrite)
+            elif isinstance(value, list):
+                for file in value:
+                    self.set_overwrite_file(file)
+            else:
+                raise TypeError(
+                    "'file_status' must be either a list of ArchivedFileOverwriteStatus "
+                    "or a dict mapping filenames to overwrite booleans."
+                )
+
+    @property
+    def to_project_directory(self) -> bool:
+        """Whether to restore all files to the project directory."""
+        return self.settings_view.to_project_directory
+
+    @to_project_directory.setter
+    def to_project_directory(self, value: bool):
+        self.settings_view.to_project_directory = value
 
     def set_overwrite_file(self, file: ArchivedFileOverwriteStatus | str, overwrite: bool | None = None):
         """Set whether to overwrite a specific file during restore.
@@ -331,15 +368,6 @@ class RestoreZARTool(Tool):
         """Do not overwrite any files during restore."""
         self.TheTool.SetFilesNoOverwrite()
         self._update_all_files_status(overwrite=False)
-
-    def reset_settings(self):
-        """Reset the settings back to their default values."""
-        # Reset normal settings via parent
-        super().reset_settings()
-
-        # Reset unreadable settings to their default values
-        self.output_folder = Path(self.opsys.filepath).parent
-        self.set_no_overwrite()
 
     @Task._wraps_run
     def run(
@@ -400,7 +428,7 @@ class RestoreZARTool(Tool):
             **base_meta.asdict(),
             zar_file=self.zar_file,
             output_folder=self.output_folder,
-            file_status=self.files,
+            file_status=self.file_status,
             to_project_directory=settings_cache["to_project_directory"],
         )
 
@@ -447,28 +475,12 @@ class RestoreZARTool(Tool):
         settings : :class:`.SettingsView`
             A view object of the underlying settings.
         """
-        if zar_file is not None:
-            self.zar_file = zar_file
-
-        if output_folder is not None:
-            self.output_folder = output_folder
-
-        if file_status is not None:
-            if isinstance(file_status, dict):
-                for filename, overwrite in file_status.items():
-                    self.set_overwrite_file(filename, overwrite)
-            elif isinstance(file_status, ArchivedFileOverwriteStatus):
-                for file in file_status:
-                    self.set_overwrite_file(file)
-            else:
-                raise TypeError(
-                    "'file_status' must be either a list of ArchivedFileOverwriteStatus "
-                    "or a dict mapping filenames to overwrite booleans."
-                )
-
         res = super().settings(
             lock,
             **filter_none_to_dict(
+                zar_file=zar_file,
+                output_folder=output_folder,
+                file_status=file_status,
                 to_project_directory=to_project_directory,
             ),
         )
