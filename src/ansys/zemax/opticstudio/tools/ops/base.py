@@ -212,7 +212,7 @@ class Tools:
         show_progress: bool = False,
         zar_file: str | Path | None = None,
         output_folder: str | Path | None = None,
-        to_project_directory: bool | None = None,
+        to_project_directory: bool | None = False,
         overwrite: bool = False,
     ):
         """Execute a new Zemax Archive Restorer tool with the specified settings.
@@ -249,7 +249,7 @@ class Tools:
         to_project_directory : bool, optional
             Whether to extract all files to the project directory.
 
-            Default: None
+            Default: False
 
         overwrite : bool
             Whether to overwrite existing files during restore.
@@ -411,7 +411,7 @@ class SystemTools(Generic[T_SystemType]):
         show_progress: bool = False,
         zar_file: str | Path | None = None,
         output_folder: str | Path | None = None,
-        to_project_directory: bool | None = None,
+        to_project_directory: bool | None = False,
         overwrite: bool = False,
     ):
         """Execute a new Zemax Archive Restorer tool with the specified settings.
@@ -441,7 +441,7 @@ class SystemTools(Generic[T_SystemType]):
         to_project_directory : bool, optional
             Whether to extract all files to the project directory.
 
-            Default: None
+            Default: False
 
         overwrite : bool
             Whether to overwrite existing files during restore.
