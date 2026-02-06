@@ -19,15 +19,20 @@ class BaseFrozenData(PrintableBase):
     _name_formatter: ClassVar[dict[str, str]] = {}
     _value_formatter: ClassVar[dict[str, str | Callable[[Any], str | Any | None]]] = {}
 
+    _exclude_from_auto_str: ClassVar[tuple[str, ...]] = ()
+
     def __str__(self) -> str:
         """Make a string representation of the execution meta-data."""
         meta_fields = fields(self)
         nf = self._name_formatter
+        excl = self._exclude_from_auto_str
 
-        len_longest_name = len(get_longest((nf.get(f.name) or f.name for f in meta_fields)))
+        len_longest_name = len(get_longest((nf.get(f.name) or f.name for f in meta_fields if f.name not in excl)))
 
         s = ""
         for f in meta_fields:
+            if f.name in excl:
+                continue
             name = self.format_name(f.name)
             pad = " " * (len_longest_name - len(name))
             s += name + pad + " : "

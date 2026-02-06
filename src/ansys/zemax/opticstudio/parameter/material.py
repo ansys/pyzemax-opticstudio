@@ -7,13 +7,14 @@ from typing import ClassVar
 
 from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..sysdata.materials import MaterialCatalog
-from ..utilities.misc import PrintableBase
+from ..utilities.data import BaseFrozenData
 from ..utilities.refs import get_owning_opsys
+from ..utilities.strings import indent
 from .base import StringParameter
 
 
 @dataclass(frozen=True)
-class GlassData(PrintableBase):
+class GlassData(BaseFrozenData):
     """Data associated with a glass material."""
 
     name: str
@@ -22,12 +23,18 @@ class GlassData(PrintableBase):
     vd: float
     dpgf: float
 
+    _name_formatter = {
+        **BaseFrozenData._name_formatter,
+        "nd": "Refractive Index (nd)",
+        "vd": "Abbe Number (vd)",
+        "dpgf": "Partial Dispersion (dpgf)",
+    }
+
+    _exclude_from_auto_str = ("name", "catalog")
+
     def __str__(self) -> str:
         """Make a string representation of the glass data."""
-        return f"""{self.name} (in catalog: {self.catalog})
-    nd   : {self.nd}
-    vd   : {self.vd}
-    dpgf : {self.dpgf}"""
+        return f"{self.name} (in catalog: '{self.catalog}')\n" + indent(super().__str__())
 
 
 class MaterialParameter(StringParameter):
