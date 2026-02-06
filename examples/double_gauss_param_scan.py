@@ -10,6 +10,9 @@ Steps:
     1. conic constant
     2. radius of curvature
     3. thickness
+    4. material (cycled between two different materials)
+- Additionally, also scan over the system primary wavelength parameter in the visible
+  range to see the chromatic response of the system.
 - Plot the results via automated solution plotting method
 """
 
@@ -84,11 +87,23 @@ with zmx.launch_zos() as zos:
             show_progress=True,
         )
 
+        # Run the analysis whilst scanning over...
+        out_wave = zmx.parameter.scan_param_analysis(
+            an,
+            # ... the system primary wavelength parameter...
+            opsys.primary_wavelength.wavelength,
+            # ... from 380 nm to 750 nm; with default 50 steps
+            "380 nm",
+            "750 nm",
+            show_progress=True,
+        )
+
 # Plot each of the solutions...
 out_conic.plot(show=False)
 out_radius.plot(show=False)
 out_thick.plot(show=False)
 out_mat.plot(show=False)
+out_wave.plot(show=False)
 
 # ... and show all figures at once.
 plt.show()

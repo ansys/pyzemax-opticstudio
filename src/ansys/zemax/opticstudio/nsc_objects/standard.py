@@ -166,6 +166,9 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
     def radius(self, value: ConvertableToRealScalarQuantityTy):
         self._radius.value = value
 
+    def _skip_getdata_member(self, name):
+        return super()._skip_getdata_member(name) or name == "curv"
+
     def flatten(self):
         """Flatten the surface, setting the :attr:`.StandardSurfaceObject.radius` to infinite."""
         self.radius = math.inf
@@ -418,6 +421,9 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
     @thickness.setter
     def thickness(self, value: ConvertableToRealScalarQuantityTy):
         self._thickness.value = value
+
+    def _skip_getdata_member(self, name):
+        return super()._skip_getdata_member(name) or name.endswith("curv")
 
     def flatten_front(self):
         """Flatten the front surface."""

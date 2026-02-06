@@ -12,6 +12,8 @@ from pint.facets.plain import PlainUnit
 from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
 from ..env import _TRACE_LOG_LEVEL, logtrace, temp_action_system_status_log_verbosity
+from ..parameter.base import _ParameterInfo
+from ..parameter.waves import SystemWavelengthParameter, SystemWavelengthWeightParameter
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
@@ -62,12 +64,6 @@ class WavelengthData(EditorRowData):
     wavelength: RealQuantityTy
     weight: float
 
-    _name_formatter = {
-        **EditorRowData._name_formatter,
-        "wavelength": "Wavelength",
-        "weight": "Weight",
-    }
-
     @property
     def description(self) -> str:
         """A brief description of the wavelength data."""
@@ -82,6 +78,12 @@ class Wavelength(EditorRowBase[WavelengthData, "SystemWavelengths"]):
     _type_name = "Wavelength"
 
     _api_row_getter = "TheWavelengths.GetWavelength"
+
+    _param_metadata = {
+        **EditorRowBase._param_metadata,
+        "wavelength": _ParameterInfo(SystemWavelengthParameter),
+        "weight": _ParameterInfo(SystemWavelengthWeightParameter),
+    }
 
     @property
     def _special_str(self):
@@ -102,24 +104,22 @@ class Wavelength(EditorRowBase[WavelengthData, "SystemWavelengths"]):
         return bool(self.TheWavelength.IsPrimary)
 
     @property
-    def wavelength(self) -> RealQuantityTy:
+    def wavelength(self) -> SystemWavelengthParameter:
         """Value of the wavelength."""
-        units = self.owner.units
-        return to_quantity(float(self.TheWavelength.Wavelength), units)
+        return self._wavelength
 
     @wavelength.setter
     def wavelength(self, value: ConvertableToRealScalarQuantityTy):
-        units = self.owner.units
-        self.TheWavelength.Wavelength = float(to_quantity(value, units).m)
+        self._wavelength.value = value
 
     @property
-    def weight(self) -> float:
+    def weight(self) -> SystemWavelengthWeightParameter:
         """Weight value associated with the wavelength."""
-        return float(self.TheWavelength.Weight)
+        return self._weight
 
     @weight.setter
     def weight(self, value: float):
-        self.TheWavelength.Weight = float(value)
+        self._weight.value = value
 
     @property
     @raise_if_disconnected
@@ -219,12 +219,12 @@ class SystemWavelengths(PrintableBase):
     @property
     def maximum(self) -> Wavelength:
         """Get the wavelength object with the maximum wavelength value."""
-        return max(self, key=lambda x: x.wavelength)
+        return max(self, key=lambda x: x.wavelength.value)
 
     @property
     def minimum(self) -> Wavelength:
         """Get the wavelength object with the minimum wavelength value."""
-        return min(self, key=lambda x: x.wavelength)
+        return min(self, key=lambda x: x.wavelength.value)
 
     @property
     def num(self) -> int:
@@ -392,7 +392,7 @@ class SystemWavelengths(PrintableBase):
             for i, wave in enumerate(self):
                 v = getattr(wave, name)
                 if name == "wavelength":
-                    v = v.to(units).m
+                    v = v.value.to(units).m
                 arr[i] = v
 
         return data

@@ -341,6 +341,9 @@ class Surface(Component[T_SurfData], abc.ABC):
         """
         return self.TheRow
 
+    def _skip_getdata_member(self, name):
+        return super()._skip_getdata_member(name) or name == "curv"
+
     def _std_sag(
         self,
         x: RealFlexTy | str,

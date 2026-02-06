@@ -31,7 +31,7 @@ from ..utilities.strings import quoted
 from ..utilities.units import get_lens_units, to_quantity, value_magnitude
 
 if TYPE_CHECKING:
-    from ..component import Component
+    from ..editor_row_base import EditorRowBase, T_RowData, T_RowOwner
 
 logger = logging.getLogger(__name__)
 
@@ -119,7 +119,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     def __init__(
         self,
-        owner: "Component",
+        owner: "EditorRowBase[T_RowData, T_RowOwner]",
         cell: str,
         cell_func_args: tuple | None = None,
         converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None,
@@ -129,17 +129,30 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         """Construct from the underlying editor cell object."""
         self.__owner = weakref.ref(owner)
 
-        if "." not in cell:
-            cell = "TheRow." + cell
-        self.__api_cell_name = cell
-        self.__api_cell_args = cell_func_args or tuple()
+        if cell.startswith("<") and cell.endswith(">"):
+            if self._static_cell_proxy_name is None:
+                raise AssertionError(
+                    f"Parameter '{self.name}' is configured to use a static cell proxy, but no "
+                    "static cell proxy attribute has been specified. Please report this as an issue."
+                )
+            noncell_type = cell[1:-1].strip().capitalize()
+            self.__api_cell_name = None
+            self.__api_cell_args = tuple()
+            self.__TheCell = None
+            self.__data_type = ParameterDataType[noncell_type]
+            self.__is_read_only = False
+        else:
+            if "." not in cell:
+                cell = "TheRow." + cell
+            self.__api_cell_name = cell
+            self.__api_cell_args = cell_func_args or tuple()
 
-        TheCellHandle: Any = reduce(getattr, self.__api_cell_name.split("."), owner)
-        if self.__api_cell_args:
-            TheCellHandle = TheCellHandle(*self.__api_cell_args)
-        self.__TheCell = TheCellHandle
-        self.__data_type = ParameterDataType(int(self.TheCell.DataType))
-        self.__is_read_only: bool = self.TheCell.IsReadOnly
+            TheCellHandle: Any = reduce(getattr, self.__api_cell_name.split("."), owner)
+            if self.__api_cell_args:
+                TheCellHandle = TheCellHandle(*self.__api_cell_args)
+            self.__TheCell = TheCellHandle
+            self.__data_type = ParameterDataType(int(self.TheCell.DataType))
+            self.__is_read_only: bool = self.TheCell.IsReadOnly
 
         converters: list[_Ty_Param_Converter] = []
         if converter is not None:
@@ -240,8 +253,8 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     @property
     @raise_if_owner_destroyed("component", "parameter")
-    def owner(self) -> "Component":
-        """The :class:`.Component` which owns this parameter."""
+    def owner(self) -> "EditorRowBase":
+        """The :class:`.EditorRowBase` which owns this parameter."""
         return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
@@ -295,7 +308,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     @property
     @raise_if_disconnected
-    def TheCell(self):
+    def TheCell(self) -> Any:
         """The underlying editor cell object.
 
         Type: ``ZOSAPI.Editors.IEditorCell``
@@ -326,10 +339,11 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
                 cell_proxy = value
 
     def _reset_cell_handle(self):
-        TheCellHandle: Any = reduce(getattr, self.__api_cell_name.split("."), self.owner)
-        if self.__api_cell_args:
-            TheCellHandle = TheCellHandle(*self.__api_cell_args)
-        self.__TheCell = TheCellHandle
+        if cell_name := self.__api_cell_name:
+            TheCellHandle: Any = reduce(getattr, cell_name.split("."), self.owner)
+            if self.__api_cell_args:
+                TheCellHandle = TheCellHandle(*self.__api_cell_args)
+            self.__TheCell = TheCellHandle
 
     def _default_converter(self, value: float | int | str) -> RealValueOrQuantityTy | str:
         """Convert the value retrieved from the underlying editor cell."""
@@ -539,7 +553,7 @@ class _ParameterInfo:
     """Meta-data associated with dynamic parameter creation."""
 
     ptype: Type[Parameter]
-    cell: str
+    cell: str | None = None
     cell_func_args: tuple[Any] | None = None
     converter: _Ty_Param_Converter | None = None
     validator: _Ty_Param_Validator | None = None
@@ -548,12 +562,15 @@ class _ParameterInfo:
     def __init__(
         self,
         ptype: Type[Parameter],
-        cell: str,
+        cell: str | None = None,
         cell_func_args: tuple[Any] | Any = None,
         converter: _Ty_Param_Converter | None = None,
         validator: _Ty_Param_Validator | None = None,
         **kwargs,
     ):
+        if cell is None and ptype._static_cell_proxy_name is None:
+            raise ValueError("Cell must be specified for parameter types without a static cell proxy.")
+
         object.__setattr__(self, "ptype", ptype)
         object.__setattr__(self, "cell", cell)
         if cell_func_args is not None:
