@@ -13,6 +13,18 @@ from .. import Unit
 from ..editor_row_base import EditorRowBase, EditorRowData
 from ..enums.fields import FieldNormType, FieldType
 from ..env import _TRACE_LOG_LEVEL, logtrace, temp_action_system_status_log_verbosity
+from ..parameter.base import _ParameterInfo
+from ..parameter.fields import (
+    SystemFieldTANParameter,
+    SystemFieldVANParameter,
+    SystemFieldVCXParameter,
+    SystemFieldVCYParameter,
+    SystemFieldVDXParameter,
+    SystemFieldVDYParameter,
+    SystemFieldWeightParameter,
+    SystemFieldXParameter,
+    SystemFieldYParameter,
+)
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
@@ -41,9 +53,6 @@ class FieldData(EditorRowData):
 
     _name_formatter = {
         **EditorRowData._name_formatter,
-        "x": "X",
-        "y": "Y",
-        "weight": "Weight",
         "vdx": "VDX",
         "vdy": "VDY",
         "vcx": "VCX",
@@ -60,8 +69,6 @@ class FieldData(EditorRowData):
         return f"(x, y) = ({xs}, {ys})"
 
 
-# TODO (sjr) Need to implement the SolveType stuff for X, Y properties of this class. Will do this when
-#            more generally implementing solve wrappers for parameters.
 class Field(EditorRowBase[FieldData, "SystemFields"]):
     """A wrapped system explorer field instance."""
 
@@ -70,6 +77,19 @@ class Field(EditorRowBase[FieldData, "SystemFields"]):
     _type_name = "Field"
 
     _api_row_getter = "TheFields.GetField"
+
+    _param_metadata = {
+        **EditorRowBase._param_metadata,
+        "x": _ParameterInfo(SystemFieldXParameter),
+        "y": _ParameterInfo(SystemFieldYParameter),
+        "weight": _ParameterInfo(SystemFieldWeightParameter),
+        "vdx": _ParameterInfo(SystemFieldVDXParameter),
+        "vdy": _ParameterInfo(SystemFieldVDYParameter),
+        "vcx": _ParameterInfo(SystemFieldVCXParameter),
+        "vcy": _ParameterInfo(SystemFieldVCYParameter),
+        "van": _ParameterInfo(SystemFieldVANParameter),
+        "tan": _ParameterInfo(SystemFieldTANParameter),
+    }
 
     @property
     def _special_str(self):
@@ -90,89 +110,85 @@ class Field(EditorRowBase[FieldData, "SystemFields"]):
         return bool(self.TheField.IsActive)
 
     @property
-    def vdx(self) -> float:
+    def vdx(self) -> SystemFieldVDXParameter:
         """Value of vignetting factor VDX."""
-        return float(self.TheField.VDX)
+        return self._vdx
 
     @vdx.setter
     def vdx(self, value: float):
-        self.TheField.VDX = float(value)
+        self._vdx.value = value
 
     @property
-    def vdy(self) -> float:
+    def vdy(self) -> SystemFieldVDYParameter:
         """Value of vignetting factor VDY."""
-        return float(self.TheField.VDY)
+        return self._vdy
 
     @vdy.setter
     def vdy(self, value: float):
-        self.TheField.VDY = float(value)
+        self._vdy.value = value
 
     @property
-    def vcx(self) -> float:
+    def vcx(self) -> SystemFieldVCXParameter:
         """Value of vignetting factor VCX."""
-        return float(self.TheField.VCX)
+        return self._vcx
 
     @vcx.setter
     def vcx(self, value: float):
-        self.TheField.VCX = float(value)
+        self._vcx.value = value
 
     @property
-    def vcy(self) -> float:
+    def vcy(self) -> SystemFieldVCYParameter:
         """Value of vignetting factor VCY."""
-        return float(self.TheField.VCY)
+        return self._vcy
 
     @vcy.setter
     def vcy(self, value: float):
-        self.TheField.VCY = float(value)
+        self._vcy.value = value
 
     @property
-    def van(self) -> float:
+    def van(self) -> SystemFieldVANParameter:
         """Value of vignetting factor VAN."""
-        return float(self.TheField.VAN)
+        return self._van
 
     @van.setter
     def van(self, value: float):
-        self.TheField.VAN = float(value)
+        self._van.value = value
 
     @property
-    def tan(self) -> float:
+    def tan(self) -> SystemFieldTANParameter:
         """Value of vignetting factor TAN."""
-        return float(self.TheField.TAN)
+        return self._tan
 
     @tan.setter
     def tan(self, value: float):
-        self.TheField.TAN = float(value)
+        self._tan.value = value
 
     @property
-    def weight(self) -> float:
+    def weight(self) -> SystemFieldWeightParameter:
         """Weight value associated with the field."""
-        return float(self.TheField.Weight)
+        return self._weight
 
     @weight.setter
     def weight(self, value: float):
-        self.TheField.Weight = float(value)
+        self._weight.value = value
 
     @property
-    def x(self) -> RealQuantityTy:
+    def x(self) -> SystemFieldXParameter:
         """The x-value of the field."""
-        units = self.owner.units
-        return to_quantity(float(self.TheField.X), units)
+        return self._x
 
     @x.setter
     def x(self, value: ConvertableToRealScalarQuantityTy):
-        units = self.owner.units
-        self.TheField.X = float(to_quantity(value, units).m)
+        self._x.value = value
 
     @property
-    def y(self) -> RealQuantityTy:
+    def y(self) -> SystemFieldYParameter:
         """The y-value of the field."""
-        units = self.owner.units
-        return to_quantity(float(self.TheField.Y), units)
+        return self._y
 
     @y.setter
     def y(self, value: ConvertableToRealScalarQuantityTy):
-        units = self.owner.units
-        self.TheField.Y = float(to_quantity(value, units).m)
+        self._y.value = value
 
     @property
     @raise_if_disconnected
@@ -269,32 +285,32 @@ Normalization : {self.norm.name}\n\n"""
     @property
     def maximum_mag(self) -> Field:
         """Get the field object with the maximum field magnitude."""
-        return max(self, key=lambda f: f.x.m * f.x.m + f.y.m * f.y.m)
+        return max(self, key=lambda f: f.x.value.m * f.x.value.m + f.y.value.m * f.y.value.m)
 
     @property
     def minimum_mag(self) -> Field:
         """Get the field object with the minimum field magnitude."""
-        return min(self, key=lambda f: f.x.m * f.x.m + f.y.m * f.y.m)
+        return min(self, key=lambda f: f.x.value.m * f.x.value.m + f.y.value.m * f.y.value.m)
 
     @property
     def maximum_x(self) -> Field:
         """Get the field object with the maximum field x-value."""
-        return max(self, key=lambda f: f.x.m)
+        return max(self, key=lambda f: f.x.value.m)
 
     @property
     def minimum_x(self) -> Field:
         """Get the field object with the minimum field x-value."""
-        return min(self, key=lambda f: f.x.m)
+        return min(self, key=lambda f: f.x.value.m)
 
     @property
     def maximum_y(self) -> Field:
         """Get the field object with the maximum field y-value."""
-        return max(self, key=lambda f: f.y.m)
+        return max(self, key=lambda f: f.y.value.m)
 
     @property
     def minimum_y(self) -> Field:
         """Get the field object with the minimum field y-value."""
-        return min(self, key=lambda f: f.y.m)
+        return min(self, key=lambda f: f.y.value.m)
 
     @property
     def norm(self) -> FieldNormType:
@@ -534,7 +550,9 @@ Normalization : {self.norm.name}\n\n"""
             for i, field in enumerate(self):
                 v = getattr(field, name)
                 if name == "x" or name == "y":
-                    v = v.to(units).m
+                    v = v.value.to(units).m
+                else:
+                    v = float(v)
                 arr[i] = v
 
         return data

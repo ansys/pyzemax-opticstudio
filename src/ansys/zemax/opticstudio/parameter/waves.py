@@ -22,7 +22,7 @@ class SystemWavelengthParameter(QuantityParameter):
 class SystemWavelengthWeightParameter(DimensionlessFloatParameter):
     """A parameter representing a dimensionless relative weight value."""
 
-    _name = "Weight"
+    _name = "Wavelength Weight"
 
     _static_cell_proxy_name = "owner.TheWavelength"
     _static_cell_proxy_attr = "Weight"

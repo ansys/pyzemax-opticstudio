@@ -260,13 +260,23 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
     @property
     def value(self) -> T_ValueType:
         """Get and set the value of the parameter."""
+        proxy_value = self._get_cell_proxy_value()
         match self.__data_type:
             case ParameterDataType.Double:
-                value = self._convert_value(float(self._get_cell_proxy_value() or self.TheCell.DoubleValue))
+                if proxy_value is not None:
+                    value = self._convert_value(float(proxy_value))
+                else:
+                    value = self._convert_value(float(self.TheCell.DoubleValue))
             case ParameterDataType.Integer:
-                value = self._convert_value(int(self._get_cell_proxy_value() or self.TheCell.IntegerValue))
+                if proxy_value is not None:
+                    value = self._convert_value(int(proxy_value))
+                else:
+                    value = self._convert_value(int(self.TheCell.IntegerValue))
             case ParameterDataType.String:
-                value = self._convert_value(str(self._get_cell_proxy_value() or self.TheCell.Value))
+                if proxy_value is not None:
+                    value = self._convert_value(str(proxy_value))
+                else:
+                    value = self._convert_value(str(self.TheCell.Value))
         return cast(T_ValueType, value)
 
     @value.setter

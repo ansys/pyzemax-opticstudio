@@ -68,12 +68,12 @@ def test_exec_standard_spot(seq_sys_for_analyses, settings, caplog):
             assert info.field == field.getdata()
             assert info.wavelength == wave.getdata()
 
-            if field.x.m == 0 or refer_to == "middle" or refer_to == "vertex":
+            if field.x.value.m == 0 or refer_to == "middle" or refer_to == "vertex":
                 assert info.x_reference.m == pytest.approx(0)
             else:
                 assert info.x_reference.m != pytest.approx(0)
 
-            if field.y.m == 0 or refer_to == "middle" or refer_to == "vertex":
+            if field.y.value.m == 0 or refer_to == "middle" or refer_to == "vertex":
                 assert info.y_reference.m == pytest.approx(0)
             else:
                 assert info.y_reference.m != pytest.approx(0)
