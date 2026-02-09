@@ -1,6 +1,7 @@
 """Aspheric coefficient parameter classes."""
 
 from ..utilities.refs import get_owning_opsys
+from ..utilities.strings import power_superscript
 from ..utilities.units import get_lens_units
 from .base import IntegerParameter, LensQuantityParameter, QuantityParameter
 
@@ -36,7 +37,7 @@ class SurfacePolynomialCoeffParameter(QuantityParameter):
         # the coeff * r^n to have units equal to <lens_units>
         super().__init__(lambda: get_lens_units(get_owning_opsys(self)) ** (1 - radial_order), *args, **kwargs)
         self.__order = radial_order
-        self._name_suffix = f" {self.order}"
+        self._name_suffix = f" (r{power_superscript(self.order)})"
 
     @property
     def order(self) -> int:
@@ -55,7 +56,7 @@ class NormalizedSurfacePolynomialCoeffParameter(LensQuantityParameter):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
         self.__order = radial_order
-        self._name_suffix = f" {self.order}"
+        self._name_suffix = f" (r{power_superscript(self.order)})"
 
     @property
     def order(self) -> int:

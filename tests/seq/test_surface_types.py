@@ -117,3 +117,169 @@ def test_surface_type_objects(default_seq_sys, type_info):
     assert not surf.has_material
 
     assert_entries_in_data_str(str(surf), expect_cls.data_class_type)
+
+
+@pytest.mark.parametrize(
+    "surf_type",
+    (
+        zmx.SurfaceType.EvenAspheric,
+        zmx.SurfaceType.ExtendedAsphere,
+        zmx.SurfaceType.OddAsphere,
+        zmx.SurfaceType.ExtendedOddAsphere,
+        zmx.SurfaceType.QTypeAsphere,
+    ),
+)
+def test_asphere_coeffs_setter_array(default_seq_sys, surf_type):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=surf_type)
+    # Set via array; choose 4 terms for simplicity
+    arr = np.array([1.0, 2.0, 0.0, 4.0], dtype=np.float64)
+    surf.coeffs = arr
+
+    vals = surf.get_coeff_values()
+    assert vals.shape[0] >= arr.size
+    assert np.isclose(vals[: arr.size], arr).all()
+    assert surf.has_nonzero_terms
+
+    # zero and verify
+    surf.zero_coeffs()
+    vals2 = surf.get_coeff_values()
+    assert np.all(vals2 == 0.0)
+    assert not surf.has_nonzero_terms
+
+
+@pytest.mark.parametrize(
+    "surf_type, dict_vals",
+    (
+        # Even-asphere dict uses even radial powers
+        (zmx.SurfaceType.EvenAspheric, {2: 1.5, 6: 3.0}),
+        (zmx.SurfaceType.ExtendedAsphere, {2: 1.5, 8: 2.5}),
+        # Odd-asphere dict uses odd powers starting at 1
+        (zmx.SurfaceType.OddAsphere, {1: 0.25, 4: 0.75}),
+        (zmx.SurfaceType.ExtendedOddAsphere, {3: 0.5, 5: 1.25}),
+        # Q-type allows even powers starting at 0 (a0, a1, ...)
+        (zmx.SurfaceType.QTypeAsphere, {0: 0.1, 4: 0.3}),
+    ),
+)
+def test_asphere_coeffs_setter_dict(default_seq_sys, surf_type, dict_vals):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=surf_type)
+
+    # Setting via dict should map powers to correct a_n terms
+    surf.coeffs = dict_vals
+    vals = surf.get_coeff_values()
+    assert surf.has_nonzero_terms
+
+    # Validate expected mapping by checking non-zero locations
+    nonzero_ix = np.where(vals != 0.0)[0]
+    assert nonzero_ix.size > 0
+
+    # Validate specific expected indices according to type/power mapping rules
+    if surf_type in (zmx.SurfaceType.EvenAspheric, zmx.SurfaceType.ExtendedAsphere):
+        # alpha(n) corresponds to r^(2n); index n-1
+        for power, v in dict_vals.items():
+            n = power // 2
+            assert np.isclose(vals[n - 1], v)
+    elif surf_type in (zmx.SurfaceType.OddAsphere, zmx.SurfaceType.ExtendedOddAsphere):
+        # alpha(n) corresponds to r^n; index n-1
+        for power, v in dict_vals.items():
+            assert np.isclose(vals[power - 1], v)
+    else:
+        # Q-type: start_index=0, min_terms=2. index = (power + 2)//2 - 1
+        # powers 0,2,4 map to a0,a1,a2 => indices 0,1,2
+        for power, v in dict_vals.items():
+            idx = (power + 2) // 2 - 1
+            assert np.isclose(vals[idx], v)
+
+    # Ensure coeffs dict does not clear unspecified terms (NaN fill preserves)
+    # Any index not set should remain zero
+    for i, val in enumerate(vals):
+        if surf_type in (zmx.SurfaceType.EvenAspheric, zmx.SurfaceType.ExtendedAsphere):
+            power = 2 * (i + 1)
+            if power not in dict_vals:
+                assert val == 0.0
+        elif surf_type in (zmx.SurfaceType.OddAsphere, zmx.SurfaceType.ExtendedOddAsphere):
+            power = i + 1
+            if power not in dict_vals:
+                assert val == 0.0
+        else:
+            # Q-type mapping: i -> power 2*i (except a0->power 0)
+            power = 2 * (i + 1) - 2
+            if power not in dict_vals:
+                assert val == 0.0
+
+
+@pytest.mark.parametrize(
+    "surf_type, alpha_index, value",
+    (
+        (zmx.SurfaceType.EvenAspheric, 1, 1.1),  # r^2
+        (zmx.SurfaceType.EvenAspheric, 3, 3.3),  # r^6
+        (zmx.SurfaceType.OddAsphere, 1, 0.9),  # r^1
+        (zmx.SurfaceType.OddAsphere, 4, 4.4),  # r^4
+    ),
+)
+def test_asphere_alpha_set_get(default_seq_sys, surf_type, alpha_index, value):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=surf_type)
+
+    p = surf.alpha(alpha_index)
+
+    surf.alpha(alpha_index, value=value)
+    vals = surf.get_coeff_values()
+    # Indexing into get_coeff_values uses start_index alignment
+    idx = alpha_index - getattr(surf, "_start_index", 1)
+    assert np.isclose(vals[idx], value)
+    assert surf.has_nonzero_terms
+
+
+@pytest.mark.parametrize(
+    "surf_type, radial_power_value, set_value, expect_index",
+    (
+        # Even-asphere: radial_power(2) -> alpha(1), index 0
+        (zmx.SurfaceType.EvenAspheric, 2, 1.23, 0),
+        (zmx.SurfaceType.EvenAspheric, 8, 8.76, 3),
+        # Odd-asphere: radial_power(n) -> alpha(n), index n-1
+        (zmx.SurfaceType.OddAsphere, 1, 0.12, 0),
+        (zmx.SurfaceType.OddAsphere, 5, 5.67, 4),
+    ),
+)
+def test_asphere_radial_power_set_get(default_seq_sys, surf_type, radial_power_value, set_value, expect_index):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=surf_type)
+
+    # Set via radial_power and verify mapping
+    surf.radial_power(radial_power_value, value=set_value)
+    vals = surf.get_coeff_values()
+    assert np.isclose(vals[expect_index], set_value)
+    assert surf.has_nonzero_terms
+
+
+def test_asphere_invalid_inputs(default_seq_sys):
+    opsys = default_seq_sys
+    even = opsys.insert(1, surf_type=zmx.SurfaceType.EvenAspheric)
+    odd = opsys.insert(2, surf_type=zmx.SurfaceType.OddAsphere)
+    qtype = opsys.insert(3, surf_type=zmx.SurfaceType.QTypeAsphere)
+
+    # Even-asphere rejects odd radial powers
+    with pytest.raises(ValueError):
+        even.radial_power(3, value=1.0)
+    # Negative power rejected
+    with pytest.raises(ValueError):
+        even.radial_power(-2, value=1.0)
+    # Alpha out-of-range
+    with pytest.raises(ValueError):
+        even.alpha(999, value=1.0)
+
+    # Odd-asphere accepts odd/even non-negative
+    odd.radial_power(3, value=0.3)
+    odd.radial_power(4, value=0.4)
+    vals_odd = odd.get_coeff_values()
+    assert np.isclose(vals_odd[2], 0.3)
+    assert np.isclose(vals_odd[3], 0.4)
+
+    # Q-type coeffs setter should expand num_terms when array longer than current
+    qtype.num_terms.value = 2
+    qtype.coeffs = np.array([0.1, 0.2, 0.3])
+    assert int(qtype.num_terms) >= 3
+    vals_q = qtype.get_coeff_values()
+    assert np.isclose(vals_q[:3], np.array([0.1, 0.2, 0.3])).all()
