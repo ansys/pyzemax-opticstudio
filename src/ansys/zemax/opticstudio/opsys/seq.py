@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     )
     from ..surfaces.blackbox import BlackBoxSurface, BlackBoxSurfaceData
     from ..surfaces.coordbrk import CoordinateBreak, CoordinateBreakData
+    from ..surfaces.geometries import TiltedSurface, TiltedSurfaceData
     from ..surfaces.grating import DiffractionGratingData, DiffractionGratingSurface
     from ..surfaces.paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
     from ..surfaces.standard import Standard, StandardData
@@ -407,6 +408,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
     @overload
@@ -431,6 +434,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def append(self, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload
     def append(self, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...
+    @overload
+    def append(self, *, data: "TiltedSurfaceData", key: str | None = ..., **kwargs) -> "TiltedSurface": ...
     # fmt: on
 
     def append(
@@ -562,6 +567,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
+    @overload
     def find_type(self, surf_type: SurfaceType | str) -> Surface: ...
     # fmt: on
 
@@ -615,6 +622,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def filter_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: SurfaceType | str) -> Generator[Surface, None, None]: ...
     # fmt: on
@@ -683,6 +692,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
     @overload
@@ -707,6 +718,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload
     def insert(self, index: int, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "TiltedSurfaceData", key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
     # fmt: on
 
     def insert(

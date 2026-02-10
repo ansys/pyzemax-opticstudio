@@ -278,10 +278,12 @@ class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
         self._reset_param_handles()
 
     def _skip_getdata_member(self, name: str) -> bool:
-        return name in self._disabled_params
+        param = getattr(self, f"_{name}", None)
+        return name in self._disabled_params or getattr(param, "is_auxiliary", False)
 
     def _skip_setdata_member(self, name: str) -> bool:
-        return name in self._disabled_params
+        param = getattr(self, f"_{name}", None)
+        return name in self._disabled_params or getattr(param, "is_auxiliary", False)
 
     def get_basic_info(self) -> BasicEditorRowInfo:
         """Get basic metadata associated with the row-like object.

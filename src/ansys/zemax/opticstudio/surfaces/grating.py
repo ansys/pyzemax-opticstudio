@@ -118,6 +118,3 @@ class DiffractionGratingSurface(Surface[DiffractionGratingData]):
     @diffraction_order.setter
     def diffraction_order(self, value: int):
         self._diffraction_order.value = value
-
-    def _skip_getdata_member(self, name):
-        return super()._skip_getdata_member(name) or name == "spacing"

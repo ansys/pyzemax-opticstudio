@@ -7,6 +7,7 @@ from ..env import are_nyi_warnings_enabled
 from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
 from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
+from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .standard import Standard
@@ -37,6 +38,8 @@ def get_surface_class(surf_type: SurfaceType):
             return ParaxialSurface
         case SurfaceType.ParaxialXY:
             return ParaxialXYSurface
+        case SurfaceType.Tilted:
+            return TiltedSurface
         case SurfaceType.CoordinateBreak:
             return CoordinateBreak
         case _:

@@ -49,6 +49,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.ParaxialData, zmx.typing.ParaxialSurface),
         (zmx.SurfaceType.ParaxialXY, zmx.typing.ParaxialXYSurface),
         (zmx.surfaces.ParaxialXYData, zmx.typing.ParaxialXYSurface),
+        (zmx.SurfaceType.Tilted, zmx.typing.TiltedSurface),
+        (zmx.surfaces.TiltedSurfaceData, zmx.typing.TiltedSurface),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
         (zmx.surfaces.CoordinateBreakData, zmx.typing.CoordinateBreak),
     ),

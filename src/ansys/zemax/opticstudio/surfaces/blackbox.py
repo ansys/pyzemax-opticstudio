@@ -138,7 +138,7 @@ class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
     @filepath.setter
     def filepath(self, value: Path | str | None):
         if value is None:
-            self.TheData.BlackBoxLensFilePath = ""
+            self.TheData.BlackBoxLensFilename = ""
         else:
             self.__set_filename(Path(value).name)
 

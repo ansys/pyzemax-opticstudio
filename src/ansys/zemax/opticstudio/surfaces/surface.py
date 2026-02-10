@@ -45,6 +45,7 @@ if TYPE_CHECKING:
     from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
     from .blackbox import BlackBoxSurface
     from .coordbrk import CoordinateBreak
+    from .geometries import TiltedSurface
     from .grating import DiffractionGratingSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .standard import Standard
@@ -341,9 +342,6 @@ class Surface(Component[T_SurfData], abc.ABC):
         """
         return self.TheRow
 
-    def _skip_getdata_member(self, name):
-        return super()._skip_getdata_member(name) or name == "curv"
-
     def _std_sag(
         self,
         x: RealFlexTy | str,
@@ -390,6 +388,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
     def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
     # fmt: on

@@ -3,6 +3,7 @@
 from .asphere import EvenAsphereData, ExtendedEvenAsphereData, ExtendedOddAsphereData, OddAsphereData, QTypeAsphereData
 from .blackbox import BlackBoxSurface, BlackBoxSurfaceData
 from .coordbrk import CoordinateBreakData
+from .geometries import TiltedSurfaceData
 from .grating import DiffractionGratingData
 from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
 from .standard import Standard, StandardData
