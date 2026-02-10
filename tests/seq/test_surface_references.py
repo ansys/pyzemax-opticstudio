@@ -103,6 +103,7 @@ def test_remove_surface_check_references(default_seq_sys):
         (zmx.SurfaceType.ExtendedAsphere, zmx.typing.ExtendedEvenAsphere),
         (zmx.SurfaceType.OddAsphere, zmx.typing.OddAsphere),
         (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
+        (zmx.SurfaceType.Fresnel, zmx.typing.FresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),

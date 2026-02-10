@@ -435,6 +435,165 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a8.value = value
 
 
+@dataclass(init=False, frozen=True)
+class FresnelSurfaceData(SurfaceData):
+    """Data associated with a Fresnel lens surface."""
+
+    a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+
+    _surf_type = SurfaceType.Fresnel
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "a1": "Alpha 1 (r²)",
+        "a2": "Alpha 2 (r⁴)",
+        "a3": "Alpha 3 (r⁶)",
+        "a4": "Alpha 4 (r⁸)",
+        "a5": "Alpha 5 (r¹⁰)",
+        "a6": "Alpha 6 (r¹²)",
+        "a7": "Alpha 7 (r¹⁴)",
+        "a8": "Alpha 8 (r¹⁶)",
+    }
+
+    def __init__(
+        self,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        a1: ConvertableToRealScalarQuantityTy = 0.0,
+        a2: ConvertableToRealScalarQuantityTy = 0.0,
+        a3: ConvertableToRealScalarQuantityTy = 0.0,
+        a4: ConvertableToRealScalarQuantityTy = 0.0,
+        a5: ConvertableToRealScalarQuantityTy = 0.0,
+        a6: ConvertableToRealScalarQuantityTy = 0.0,
+        a7: ConvertableToRealScalarQuantityTy = 0.0,
+        a8: ConvertableToRealScalarQuantityTy = 0.0,
+    ):
+        """Construct the even aspheric surface data."""
+        super().__init__(
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+        )
+        object.__setattr__(self, "a1", to_quantity(a1, get_lens_units() ** -1))
+        object.__setattr__(self, "a2", to_quantity(a2, get_lens_units() ** -3))
+        object.__setattr__(self, "a3", to_quantity(a3, get_lens_units() ** -5))
+        object.__setattr__(self, "a4", to_quantity(a4, get_lens_units() ** -7))
+        object.__setattr__(self, "a5", to_quantity(a5, get_lens_units() ** -9))
+        object.__setattr__(self, "a6", to_quantity(a6, get_lens_units() ** -11))
+        object.__setattr__(self, "a7", to_quantity(a7, get_lens_units() ** -13))
+        object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
+
+
+class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSurfaceData]):
+    """A sequential Fresnel surface type."""
+
+    data_class_type = FresnelSurfaceData
+
+    _api_data_name = "ISurfaceFresnel"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "a1": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
+        "a2": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
+        "a3": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
+        "a4": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
+        "a5": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
+        "a6": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
+        "a7": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
+        "a8": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
+    }
+
+    _disabled_params = ("chip_zone", "mech_sdia")
+
+    @property
+    def a1(self) -> SurfacePolynomialCoeffParameter:
+        """First aspheric coefficient, for :math:`r^2` term."""
+        return self._a1
+
+    @a1.setter
+    def a1(self, value: ConvertableToRealScalarQuantityTy):
+        self._a1.value = value
+
+    @property
+    def a2(self) -> SurfacePolynomialCoeffParameter:
+        """Second aspheric coefficient, for :math:`r^4` term."""
+        return self._a2
+
+    @a2.setter
+    def a2(self, value: ConvertableToRealScalarQuantityTy):
+        self._a2.value = value
+
+    @property
+    def a3(self) -> SurfacePolynomialCoeffParameter:
+        """Third aspheric coefficient, for :math:`r^6` term."""
+        return self._a3
+
+    @a3.setter
+    def a3(self, value: ConvertableToRealScalarQuantityTy):
+        self._a3.value = value
+
+    @property
+    def a4(self) -> SurfacePolynomialCoeffParameter:
+        """Fourth aspheric coefficient, for :math:`r^8` term."""
+        return self._a4
+
+    @a4.setter
+    def a4(self, value: ConvertableToRealScalarQuantityTy):
+        self._a4.value = value
+
+    @property
+    def a5(self) -> SurfacePolynomialCoeffParameter:
+        """Fifth aspheric coefficient, for :math:`r^10` term."""
+        return self._a5
+
+    @a5.setter
+    def a5(self, value: ConvertableToRealScalarQuantityTy):
+        self._a5.value = value
+
+    @property
+    def a6(self) -> SurfacePolynomialCoeffParameter:
+        """Sixth aspheric coefficient, for :math:`r^12` term."""
+        return self._a6
+
+    @a6.setter
+    def a6(self, value: ConvertableToRealScalarQuantityTy):
+        self._a6.value = value
+
+    @property
+    def a7(self) -> SurfacePolynomialCoeffParameter:
+        """Seventh aspheric coefficient, for :math:`r^14` term."""
+        return self._a7
+
+    @a7.setter
+    def a7(self, value: ConvertableToRealScalarQuantityTy):
+        self._a7.value = value
+
+    @property
+    def a8(self) -> SurfacePolynomialCoeffParameter:
+        """Eighth aspheric coefficient, for :math:`r^16` term."""
+        return self._a8
+
+    @a8.setter
+    def a8(self, value: ConvertableToRealScalarQuantityTy):
+        self._a8.value = value
+
+
 def _format_even_asphere_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
     s = ""
     for i in range(coeffs.m.size):

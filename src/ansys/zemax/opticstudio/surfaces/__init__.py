@@ -1,6 +1,13 @@
 """Sequential surface wrappers and tools."""
 
-from .asphere import EvenAsphereData, ExtendedEvenAsphereData, ExtendedOddAsphereData, OddAsphereData, QTypeAsphereData
+from .asphere import (
+    EvenAsphereData,
+    ExtendedEvenAsphereData,
+    ExtendedOddAsphereData,
+    FresnelSurfaceData,
+    OddAsphereData,
+    QTypeAsphereData,
+)
 from .blackbox import BlackBoxSurface, BlackBoxSurfaceData
 from .coordbrk import CoordinateBreakData
 from .geometries import TiltedSurfaceData

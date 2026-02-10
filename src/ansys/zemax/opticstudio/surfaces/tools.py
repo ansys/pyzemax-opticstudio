@@ -4,7 +4,7 @@ import logging
 
 from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
-from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, OddAsphere, QTypeAsphere
+from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, FresnelSurface, OddAsphere, QTypeAsphere
 from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
 from .geometries import TiltedSurface
@@ -30,6 +30,8 @@ def get_surface_class(surf_type: SurfaceType):
             return OddAsphere
         case SurfaceType.ExtendedOddAsphere:
             return ExtendedOddAsphere
+        case SurfaceType.Fresnel:
+            return FresnelSurface
         case SurfaceType.QTypeAsphere:
             return QTypeAsphere
         case SurfaceType.DiffractionGrating:

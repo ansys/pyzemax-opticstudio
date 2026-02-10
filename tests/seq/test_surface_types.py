@@ -41,6 +41,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.OddAsphereData, zmx.typing.OddAsphere),
         (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
         (zmx.surfaces.ExtendedOddAsphereData, zmx.typing.ExtendedOddAsphere),
+        (zmx.SurfaceType.Fresnel, zmx.typing.FresnelSurface),
+        (zmx.surfaces.FresnelSurfaceData, zmx.typing.FresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
         (zmx.surfaces.QTypeAsphereData, zmx.typing.QTypeAsphere),
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
@@ -128,6 +130,7 @@ def test_surface_type_objects(default_seq_sys, type_info):
         zmx.SurfaceType.ExtendedAsphere,
         zmx.SurfaceType.OddAsphere,
         zmx.SurfaceType.ExtendedOddAsphere,
+        zmx.SurfaceType.Fresnel,
         zmx.SurfaceType.QTypeAsphere,
     ),
 )
@@ -156,6 +159,7 @@ def test_asphere_coeffs_setter_array(default_seq_sys, surf_type):
         # Even-asphere dict uses even radial powers
         (zmx.SurfaceType.EvenAspheric, {2: 1.5, 6: 3.0}),
         (zmx.SurfaceType.ExtendedAsphere, {2: 1.5, 8: 2.5}),
+        (zmx.SurfaceType.Fresnel, {2: 1e-3, 6: 1e-4, 10: 1e-5}),
         # Odd-asphere dict uses odd powers starting at 1
         (zmx.SurfaceType.OddAsphere, {1: 0.25, 4: 0.75}),
         (zmx.SurfaceType.ExtendedOddAsphere, {3: 0.5, 5: 1.25}),
@@ -177,7 +181,7 @@ def test_asphere_coeffs_setter_dict(default_seq_sys, surf_type, dict_vals):
     assert nonzero_ix.size > 0
 
     # Validate specific expected indices according to type/power mapping rules
-    if surf_type in (zmx.SurfaceType.EvenAspheric, zmx.SurfaceType.ExtendedAsphere):
+    if surf_type in (zmx.SurfaceType.EvenAspheric, zmx.SurfaceType.ExtendedAsphere, zmx.SurfaceType.Fresnel):
         # alpha(n) corresponds to r^(2n); index n-1
         for power, v in dict_vals.items():
             n = power // 2
@@ -196,7 +200,7 @@ def test_asphere_coeffs_setter_dict(default_seq_sys, surf_type, dict_vals):
     # Ensure coeffs dict does not clear unspecified terms (NaN fill preserves)
     # Any index not set should remain zero
     for i, val in enumerate(vals):
-        if surf_type in (zmx.SurfaceType.EvenAspheric, zmx.SurfaceType.ExtendedAsphere):
+        if surf_type in (zmx.SurfaceType.EvenAspheric, zmx.SurfaceType.ExtendedAsphere, zmx.SurfaceType.Fresnel):
             power = 2 * (i + 1)
             if power not in dict_vals:
                 assert val == 0.0
