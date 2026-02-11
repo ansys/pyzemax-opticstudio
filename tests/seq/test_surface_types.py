@@ -31,6 +31,8 @@ def reset_to_default(zos_conn, default_seq_sys):
     (
         (zmx.SurfaceType.Standard, zmx.typing.Standard),
         (zmx.surfaces.StandardData, zmx.typing.Standard),
+        (zmx.SurfaceType.Biconic, zmx.typing.BiconicSurface),
+        (zmx.surfaces.BiconicData, zmx.typing.BiconicSurface),
         (zmx.SurfaceType.BlackBoxLens, zmx.typing.BlackBoxSurface),
         (zmx.surfaces.BlackBoxSurfaceData, zmx.typing.BlackBoxSurface),
         (zmx.SurfaceType.EvenAspheric, zmx.typing.EvenAsphere),
@@ -109,7 +111,18 @@ def test_surface_type_objects(default_seq_sys, type_info):
                 warnings.simplefilter("ignore")
                 assert zmx.utilities.arrays.check_arrays_match(p, expect)
         else:
-            assert p == expect
+            if surf_type == zmx.SurfaceType.Biconic:
+                # Biconic X radius interprets zero as infinite, so default of 0 should be inf
+                if field.name == "radius_x":
+                    assert p.m == 0
+                    assert math.isinf(expect.m)
+                elif field.name == "curv_x":
+                    assert math.isinf(p.m)
+                    assert expect.m == 0
+                else:
+                    assert p == expect
+            else:
+                assert p == expect
 
     assert surf.is_flat
     if thick := getattr(default_data, "thickness", None):

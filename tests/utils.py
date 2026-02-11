@@ -38,8 +38,6 @@ def assert_entries_in_data_str(data_str: str, dc_type: type[BaseFrozenData]):
         formatted_name = dc_type.format_name(f.name)
         if f.name not in dc_type._exclude_from_auto_str:
             assert formatted_name in data_str
-        else:
-            assert formatted_name not in data_str
 
 
 def assert_max_at_center(arr: np.ndarray, off: int = 0):

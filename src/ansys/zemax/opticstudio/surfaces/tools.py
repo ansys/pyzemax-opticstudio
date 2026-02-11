@@ -11,7 +11,7 @@ from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polynomial import PolynomialSurface
-from .standard import Standard
+from .standard import BiconicSurface, Standard
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +21,8 @@ def get_surface_class(surf_type: SurfaceType):
     match surf_type:
         case SurfaceType.Standard:
             return Standard
+        case SurfaceType.Biconic:
+            return BiconicSurface
         case SurfaceType.BlackBoxLens:
             return BlackBoxSurface
         case SurfaceType.EvenAspheric:

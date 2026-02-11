@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from ..surfaces.grating import DiffractionGratingData, DiffractionGratingSurface
     from ..surfaces.paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
     from ..surfaces.polynomial import PolynomialSurface, PolynomialSurfaceData
-    from ..surfaces.standard import Standard, StandardData
+    from ..surfaces.standard import BiconicData, BiconicSurface, Standard, StandardData
     from ..tools import SeqSystemTools
 
 logger = logging.getLogger(__name__)
@@ -391,6 +391,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BlackBoxSurface": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
@@ -421,6 +423,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # Overloads keyed on specific SurfaceData subclasses
     @overload
     def append(self, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
+    @overload
+    def append(self, *, data: "BiconicData", key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
     @overload
     def append(self, *, data: "BlackBoxSurfaceData", key: str | None = ..., **kwargs) -> "BlackBoxSurface": ...  # noqa: E501
     @overload
@@ -558,6 +562,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> "BlackBoxSurface": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
@@ -617,6 +623,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # fmt: off
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> Generator["BiconicSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> Generator["BlackBoxSurface", None, None]: ... # noqa: E501
     @overload
@@ -691,6 +699,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BlackBoxSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
@@ -721,6 +731,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # Overloads keyed on specific SurfaceData subclasses
     @overload
     def insert(self, index: int, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
+    @overload
+    def insert(self, index: int, *, data: "BiconicData", key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "BlackBoxSurfaceData", key: str | None = ..., **kwargs) -> "BlackBoxSurface": ...  # noqa: E501
     @overload

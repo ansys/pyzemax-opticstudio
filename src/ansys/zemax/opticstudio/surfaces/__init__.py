@@ -14,5 +14,5 @@ from .geometries import TiltedSurfaceData
 from .grating import DiffractionGratingData
 from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
 from .polynomial import PolynomialSurfaceData
-from .standard import Standard, StandardData
+from .standard import BiconicData, Standard, StandardData
 from .surface import Surface, SurfaceData

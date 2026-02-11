@@ -98,6 +98,7 @@ def test_remove_surface_check_references(default_seq_sys):
 @pytest.mark.parametrize(
     "new_type",
     [
+        (zmx.SurfaceType.Biconic, zmx.typing.BiconicSurface),
         (zmx.SurfaceType.BlackBoxLens, zmx.typing.BlackBoxSurface),
         (zmx.SurfaceType.EvenAspheric, zmx.typing.EvenAsphere),
         (zmx.SurfaceType.ExtendedAsphere, zmx.typing.ExtendedEvenAsphere),

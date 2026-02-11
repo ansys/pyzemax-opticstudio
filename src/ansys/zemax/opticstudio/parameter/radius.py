@@ -17,6 +17,18 @@ class RadiusOfCurvParameter(LensQuantityParameter):
 
     _default_cmap = "coolwarm"
 
+    def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__axis: Literal["x", "y"] | None = axis
+        if self.axis is not None:
+            self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"] | None:
+        """The axis this radius of curvature applies to, if applicable."""
+        return self.__axis
+
 
 class CurvatureAuxParameter(QuantityParameter):
     """A curvature type parameter.
@@ -31,9 +43,17 @@ class CurvatureAuxParameter(QuantityParameter):
 
     _default_cmap = "coolwarm"
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(lambda: get_lens_units(get_owning_opsys(self)) ** -1, *args, **kwargs)
+        self.__axis: Literal["x", "y"] | None = axis
+        if self.axis is not None:
+            self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"] | None:
+        """The axis this curvature applies to, if applicable."""
+        return self.__axis
 
     def _default_converter(self, value) -> RealQuantityTy:
         return curv_from_radius(value, opsys=get_owning_opsys(self))
@@ -67,3 +87,15 @@ class ConicParameter(DimensionlessFloatParameter):
     _name = "Conic"
 
     _default_cmap = "PiYG"
+
+    def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__axis: Literal["x", "y"] | None = axis
+        if self.axis is not None:
+            self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"] | None:
+        """The axis this conic constant applies to, if applicable."""
+        return self.__axis

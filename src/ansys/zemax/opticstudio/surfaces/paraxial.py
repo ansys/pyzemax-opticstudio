@@ -181,8 +181,8 @@ class ParaxialXYSurface(Surface[ParaxialXYData]):
 
     _param_metadata = {
         **Surface._param_metadata,
-        "power_x": _ParameterInfo(OpticalPowerParameter, "TheData.X_PowerCell"),
-        "power_y": _ParameterInfo(OpticalPowerParameter, "TheData.Y_PowerCell"),
+        "power_x": _ParameterInfo(OpticalPowerParameter, "TheData.X_PowerCell", axis="x"),
+        "power_y": _ParameterInfo(OpticalPowerParameter, "TheData.Y_PowerCell", axis="y"),
     }
 
     @property

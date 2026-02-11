@@ -49,7 +49,7 @@ if TYPE_CHECKING:
     from .grating import DiffractionGratingSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .polynomial import PolynomialSurface
-    from .standard import Standard
+    from .standard import BiconicSurface, Standard
 
 logger = logging.getLogger(__name__)
 
@@ -369,6 +369,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     # fmt: off
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> "BlackBoxSurface": ...
     @overload
