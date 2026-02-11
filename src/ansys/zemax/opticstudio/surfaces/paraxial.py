@@ -41,6 +41,16 @@ class ParaxialData(SurfaceData):
         "opd_mode": lambda v: quoted(v.name) + f" ({v.value})",
     }
 
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "coating",
+        "conic",
+        "material",
+        "mech_sdia",
+        "radius",
+        "curv",
+    )
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
@@ -66,15 +76,6 @@ class ParaxialSurface(Surface[ParaxialData]):
         **Surface._param_metadata,
         "focal_length": _ParameterInfo(FocalLengthParameter, "TheData.FocalLengthCell"),
     }
-
-    _disabled_params = (
-        "chip_zone",
-        "coating",
-        "conic",
-        "material",
-        "mech_sdia",
-        "radius",
-    )
 
     @property
     def focal_length(self) -> FocalLengthParameter:
@@ -147,6 +148,16 @@ class ParaxialXYData(SurfaceData):
 
     _surf_type = SurfaceType.ParaxialXY
 
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "coating",
+        "conic",
+        "material",
+        "mech_sdia",
+        "radius",
+        "curv",
+    )
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
@@ -173,15 +184,6 @@ class ParaxialXYSurface(Surface[ParaxialXYData]):
         "power_x": _ParameterInfo(OpticalPowerParameter, "TheData.X_PowerCell"),
         "power_y": _ParameterInfo(OpticalPowerParameter, "TheData.Y_PowerCell"),
     }
-
-    _disabled_params = (
-        "chip_zone",
-        "coating",
-        "conic",
-        "material",
-        "mech_sdia",
-        "radius",
-    )
 
     @property
     def power_x(self) -> OpticalPowerParameter:

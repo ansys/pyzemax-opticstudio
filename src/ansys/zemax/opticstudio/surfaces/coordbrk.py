@@ -46,6 +46,18 @@ class CoordinateBreakData(SurfaceData):
         "order": lambda v: quoted(v),
     }
 
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "clear_sdia",
+        "coating",
+        "conic",
+        "curv",
+        "material",
+        "mech_sdia",
+        "radius",
+        "tce",
+    )
+
     def __init__(
         self,
         thickness: ConvertableToRealScalarQuantityTy = 0.0,
@@ -91,17 +103,6 @@ class CoordinateBreak(Surface[CoordinateBreakData]):
         "ytilt": _ParameterInfo(TiltParameter, "TheData.TiltAbout_Y_Cell", axis="y"),
         "ztilt": _ParameterInfo(TiltParameter, "TheData.TiltAbout_Z_Cell", axis="z"),
     }
-    _disabled_params = (
-        "chip_zone",
-        "clear_sdia",
-        "coating",
-        "conic",
-        "curv",
-        "material",
-        "mech_sdia",
-        "radius",
-        "tce",
-    )
 
     @property
     def order(self) -> Literal["decenter -> tilt", "tilt -> decenter"]:

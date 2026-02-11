@@ -32,6 +32,15 @@ class TiltedSurfaceData(SurfaceData):
         "y_tangent": "Tilt Tan \u03b8 (Y)",
     }
 
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "conic",
+        "mech_sdia",
+        "radius",
+        "curv",
+        "tce",
+    )
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
@@ -66,15 +75,6 @@ class TiltedSurface(Surface[TiltedSurfaceData]):
         "x_angle": _ParameterInfo(AngleFromTangentAuxParameter, "TheData.X_TangentCell", axis="x"),
         "y_angle": _ParameterInfo(AngleFromTangentAuxParameter, "TheData.Y_TangentCell", axis="y"),
     }
-
-    _disabled_params = (
-        "chip_zone",
-        "conic",
-        "mech_sdia",
-        "radius",
-        "curv",
-        "tce",
-    )
 
     @property
     def x_angle(self) -> AngleFromTangentAuxParameter:

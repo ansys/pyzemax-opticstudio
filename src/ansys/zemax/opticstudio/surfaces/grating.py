@@ -29,6 +29,8 @@ class DiffractionGratingData(SurfaceData):
 
     _surf_type = SurfaceType.DiffractionGrating
 
+    _exclude_from_auto_str = ("chip_zone", "mech_sdia")
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
@@ -76,8 +78,6 @@ class DiffractionGratingSurface(Surface[DiffractionGratingData]):
         "spacing": _ParameterInfo(GratingSpacingAuxParameter, "TheData.LinesPerMicroMeterCell"),
         "diffraction_order": _ParameterInfo(DiffractionOrderParameter, "TheData.DiffractionOrderCell"),
     }
-
-    _disabled_params = ("chip_zone", "mech_sdia")
 
     @property
     def frequency(self) -> GratingFrequencyParameter:

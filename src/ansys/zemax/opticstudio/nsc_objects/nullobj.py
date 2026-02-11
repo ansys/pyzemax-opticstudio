@@ -12,6 +12,8 @@ class NullObjectData(NscObjectData):
 
     _obj_type = NscObjectType.NullObject
 
+    _exclude_from_auto_str = ("material",)
+
 
 class NullObject(NscObject[NullObjectData]):
     """A null non-sequential object type."""
@@ -19,5 +21,3 @@ class NullObject(NscObject[NullObjectData]):
     data_class_type = NullObjectData
 
     _api_data_name = "NullObject"
-
-    _disabled_params = ("material",)

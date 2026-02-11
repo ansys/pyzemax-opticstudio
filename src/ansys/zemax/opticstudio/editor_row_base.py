@@ -62,7 +62,6 @@ class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
     _api_row_getter: ClassVar[str]
 
     _param_metadata: ClassVar[dict[str, _ParameterInfo]] = {}
-    _disabled_params: ClassVar[tuple[str, ...]] = tuple()
 
     @classproperty
     def type_name(cls) -> str:
@@ -72,6 +71,10 @@ class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
     @classproperty
     def _attr_name(cls):
         return cls.type_name
+
+    @classproperty
+    def _disabled_params(cls) -> tuple[str, ...]:
+        return cls.data_class_type._exclude_from_auto_str
 
     def __init__(self, Row, owner: T_RowOwner) -> None:
         """Construct the row base."""

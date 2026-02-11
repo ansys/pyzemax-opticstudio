@@ -34,6 +34,17 @@ class BlackBoxSurfaceData(SurfaceData):
         "filepath": quoted,
     }
 
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "coating",
+        "conic",
+        "curv",
+        "material",
+        "mech_sdia",
+        "radius",
+        "tce",
+    )
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
@@ -51,17 +62,6 @@ class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
     data_class_type = BlackBoxSurfaceData
 
     _api_data_name = "ISurfaceBlackBoxLens"
-
-    _disabled_params = (
-        "chip_zone",
-        "coating",
-        "conic",
-        "curv",
-        "material",
-        "mech_sdia",
-        "radius",
-        "tce",
-    )
 
     def _on_add(self):
         super()._on_add()

@@ -27,6 +27,8 @@ class SourceObjectData(NscObjectData, abc.ABC):
         "num_analysis_rays": lambda v: f"{Quantity(v):~#P}",
     }
 
+    _exclude_from_auto_str = ("material",)
+
     def __init__(
         self,
         x: ConvertableToRealScalarQuantityTy = 0.0,
@@ -75,7 +77,6 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
         "power": _ParameterInfo(PowerParameter, "TheData.PowerCell"),
         "wave_number": _ParameterInfo(WavenumberParameter, "TheData.WaveNumberCell"),
     }
-    _disabled_params = ("material",)
 
     @property
     def is_detector(self):

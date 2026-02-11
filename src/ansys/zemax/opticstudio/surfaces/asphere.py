@@ -462,6 +462,8 @@ class FresnelSurfaceData(SurfaceData):
         "a8": "Alpha 8 (r¹⁶)",
     }
 
+    _exclude_from_auto_str = ("chip_zone", "mech_sdia")
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
@@ -518,8 +520,6 @@ class FresnelSurface(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, FresnelS
         "a7": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
         "a8": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
     }
-
-    _disabled_params = ("chip_zone", "mech_sdia")
 
     @property
     def a1(self) -> SurfaceRadialPowerCoeffParameter:

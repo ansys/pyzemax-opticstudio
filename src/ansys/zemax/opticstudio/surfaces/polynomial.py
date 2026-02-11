@@ -45,6 +45,15 @@ class PolynomialSurfaceData(SurfaceData):
         "cy4": "Gamma 8 (y⁸)",
     }
 
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "conic",
+        "radius",
+        "curv",
+        "mech_sdia",
+        "tce",
+    )
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
@@ -111,15 +120,6 @@ class PolynomialSurface(Surface[PolynomialSurfaceData]):
             SurfacePolynomialCoeffParameter, "TheData.Coeff_Y_NthEvenPowerCell", 8, axis="y", order=8
         ),
     }
-
-    _disabled_params = (
-        "chip_zone",
-        "conic",
-        "radius",
-        "curv",
-        "mech_sdia",
-        "tce",
-    )
 
     @property
     def cx1(self) -> SurfacePolynomialCoeffParameter:
