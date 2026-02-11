@@ -108,6 +108,7 @@ def test_remove_surface_check_references(default_seq_sys):
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),
         (zmx.SurfaceType.ParaxialXY, zmx.typing.ParaxialXYSurface),
+        (zmx.SurfaceType.Polynomial, zmx.typing.PolynomialSurface),
         (zmx.SurfaceType.Tilted, zmx.typing.TiltedSurface),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
     ],

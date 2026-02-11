@@ -1,5 +1,7 @@
 """Aspheric coefficient parameter classes."""
 
+from typing import Literal
+
 from ..utilities.refs import get_owning_opsys
 from ..utilities.strings import power_superscript
 from ..utilities.units import get_lens_units
@@ -23,7 +25,7 @@ class NumPolynomialTermsParameter(IntegerParameter):
 
 
 # TODO (sjr) Define the available solve types for this class
-class SurfacePolynomialCoeffParameter(QuantityParameter):
+class SurfaceRadialPowerCoeffParameter(QuantityParameter):
     """An aspheric surface coefficient type parameter."""
 
     _name = "Alpha"
@@ -45,7 +47,7 @@ class SurfacePolynomialCoeffParameter(QuantityParameter):
         return self.__order
 
 
-class NormalizedSurfacePolynomialCoeffParameter(LensQuantityParameter):
+class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter):
     """A normalized aspheric surface coefficient type parameter."""
 
     _name = "Alpha"
@@ -61,4 +63,29 @@ class NormalizedSurfacePolynomialCoeffParameter(LensQuantityParameter):
     @property
     def order(self) -> int:
         """The radial order associated with this term."""
+        return self.__order
+
+
+class SurfacePolynomialCoeffParameter(QuantityParameter):
+    """A polynomial term coefficient parameter."""
+
+    _name = "Gamma"
+
+    _default_cmap = "viridis"
+
+    def __init__(self, axis: Literal["x", "y"], order: int, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(lambda: get_lens_units(get_owning_opsys(self)) ** (1 - order), *args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self.__order = order
+        self._name_suffix = f" ({self.axis}{power_superscript(self.order)})"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis associated with this term."""
+        return self.__axis
+
+    @property
+    def order(self) -> int:
+        """The order associated with this term."""
         return self.__order

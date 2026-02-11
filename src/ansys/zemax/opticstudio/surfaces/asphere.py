@@ -11,9 +11,9 @@ from .._typing import TypeVar
 from ..enums import SurfaceType
 from ..parameter.asphere_coeff import (
     NormalizationRadiusParameter,
-    NormalizedSurfacePolynomialCoeffParameter,
+    NormalizedSurfaceRadialPowerCoeffParameter,
     NumPolynomialTermsParameter,
-    SurfacePolynomialCoeffParameter,
+    SurfaceRadialPowerCoeffParameter,
 )
 from ..parameter.base import _ParameterInfo
 from ..utilities._type_aliases import (
@@ -34,7 +34,7 @@ from ..utilities.strings import even_power_superscript, power_superscript, quote
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .surface import Surface, SurfaceData, T_SurfData
 
-T_Coeff = TypeVar("T_Coeff", SurfacePolynomialCoeffParameter, NormalizedSurfacePolynomialCoeffParameter)
+T_Coeff = TypeVar("T_Coeff", SurfaceRadialPowerCoeffParameter, NormalizedSurfaceRadialPowerCoeffParameter)
 
 
 Ty_Coeffs = RealArrayTy | RealArrayQuantityTy | dict[int, ConvertableToRealScalarQuantityTy]
@@ -343,7 +343,7 @@ class EvenAsphereData(SurfaceData):
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
 
 
-class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereData]):
+class EvenAsphere(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, EvenAsphereData]):
     """A sequential even aspheric surface type."""
 
     data_class_type = EvenAsphereData
@@ -352,18 +352,18 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
 
     _param_metadata = {
         **Surface._param_metadata,
-        "a1": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
-        "a2": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
-        "a3": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
-        "a4": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
-        "a5": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
-        "a6": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
-        "a7": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
-        "a8": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
+        "a1": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
+        "a2": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
+        "a3": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
+        "a4": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
+        "a5": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
+        "a6": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
+        "a7": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
+        "a8": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
     }
 
     @property
-    def a1(self) -> SurfacePolynomialCoeffParameter:
+    def a1(self) -> SurfaceRadialPowerCoeffParameter:
         """First aspheric coefficient, for :math:`r^2` term."""
         return self._a1
 
@@ -372,7 +372,7 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a1.value = value
 
     @property
-    def a2(self) -> SurfacePolynomialCoeffParameter:
+    def a2(self) -> SurfaceRadialPowerCoeffParameter:
         """Second aspheric coefficient, for :math:`r^4` term."""
         return self._a2
 
@@ -381,7 +381,7 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a2.value = value
 
     @property
-    def a3(self) -> SurfacePolynomialCoeffParameter:
+    def a3(self) -> SurfaceRadialPowerCoeffParameter:
         """Third aspheric coefficient, for :math:`r^6` term."""
         return self._a3
 
@@ -390,7 +390,7 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a3.value = value
 
     @property
-    def a4(self) -> SurfacePolynomialCoeffParameter:
+    def a4(self) -> SurfaceRadialPowerCoeffParameter:
         """Fourth aspheric coefficient, for :math:`r^8` term."""
         return self._a4
 
@@ -399,7 +399,7 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a4.value = value
 
     @property
-    def a5(self) -> SurfacePolynomialCoeffParameter:
+    def a5(self) -> SurfaceRadialPowerCoeffParameter:
         """Fifth aspheric coefficient, for :math:`r^10` term."""
         return self._a5
 
@@ -408,7 +408,7 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a5.value = value
 
     @property
-    def a6(self) -> SurfacePolynomialCoeffParameter:
+    def a6(self) -> SurfaceRadialPowerCoeffParameter:
         """Sixth aspheric coefficient, for :math:`r^12` term."""
         return self._a6
 
@@ -417,7 +417,7 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a6.value = value
 
     @property
-    def a7(self) -> SurfacePolynomialCoeffParameter:
+    def a7(self) -> SurfaceRadialPowerCoeffParameter:
         """Seventh aspheric coefficient, for :math:`r^14` term."""
         return self._a7
 
@@ -426,7 +426,7 @@ class EvenAsphere(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, EvenAsphereD
         self._a7.value = value
 
     @property
-    def a8(self) -> SurfacePolynomialCoeffParameter:
+    def a8(self) -> SurfaceRadialPowerCoeffParameter:
         """Eighth aspheric coefficient, for :math:`r^16` term."""
         return self._a8
 
@@ -500,7 +500,7 @@ class FresnelSurfaceData(SurfaceData):
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
 
 
-class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSurfaceData]):
+class FresnelSurface(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, FresnelSurfaceData]):
     """A sequential Fresnel surface type."""
 
     data_class_type = FresnelSurfaceData
@@ -509,20 +509,20 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
 
     _param_metadata = {
         **Surface._param_metadata,
-        "a1": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
-        "a2": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
-        "a3": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
-        "a4": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
-        "a5": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
-        "a6": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
-        "a7": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
-        "a8": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
+        "a1": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
+        "a2": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
+        "a3": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
+        "a4": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
+        "a5": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
+        "a6": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
+        "a7": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
+        "a8": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
     }
 
     _disabled_params = ("chip_zone", "mech_sdia")
 
     @property
-    def a1(self) -> SurfacePolynomialCoeffParameter:
+    def a1(self) -> SurfaceRadialPowerCoeffParameter:
         """First aspheric coefficient, for :math:`r^2` term."""
         return self._a1
 
@@ -531,7 +531,7 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
         self._a1.value = value
 
     @property
-    def a2(self) -> SurfacePolynomialCoeffParameter:
+    def a2(self) -> SurfaceRadialPowerCoeffParameter:
         """Second aspheric coefficient, for :math:`r^4` term."""
         return self._a2
 
@@ -540,7 +540,7 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
         self._a2.value = value
 
     @property
-    def a3(self) -> SurfacePolynomialCoeffParameter:
+    def a3(self) -> SurfaceRadialPowerCoeffParameter:
         """Third aspheric coefficient, for :math:`r^6` term."""
         return self._a3
 
@@ -549,7 +549,7 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
         self._a3.value = value
 
     @property
-    def a4(self) -> SurfacePolynomialCoeffParameter:
+    def a4(self) -> SurfaceRadialPowerCoeffParameter:
         """Fourth aspheric coefficient, for :math:`r^8` term."""
         return self._a4
 
@@ -558,7 +558,7 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
         self._a4.value = value
 
     @property
-    def a5(self) -> SurfacePolynomialCoeffParameter:
+    def a5(self) -> SurfaceRadialPowerCoeffParameter:
         """Fifth aspheric coefficient, for :math:`r^10` term."""
         return self._a5
 
@@ -567,7 +567,7 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
         self._a5.value = value
 
     @property
-    def a6(self) -> SurfacePolynomialCoeffParameter:
+    def a6(self) -> SurfaceRadialPowerCoeffParameter:
         """Sixth aspheric coefficient, for :math:`r^12` term."""
         return self._a6
 
@@ -576,7 +576,7 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
         self._a6.value = value
 
     @property
-    def a7(self) -> SurfacePolynomialCoeffParameter:
+    def a7(self) -> SurfaceRadialPowerCoeffParameter:
         """Seventh aspheric coefficient, for :math:`r^14` term."""
         return self._a7
 
@@ -585,7 +585,7 @@ class FresnelSurface(_BaseEvenAsphere[SurfacePolynomialCoeffParameter, FresnelSu
         self._a7.value = value
 
     @property
-    def a8(self) -> SurfacePolynomialCoeffParameter:
+    def a8(self) -> SurfaceRadialPowerCoeffParameter:
         """Eighth aspheric coefficient, for :math:`r^16` term."""
         return self._a8
 
@@ -660,7 +660,7 @@ class ExtendedEvenAsphereData(SurfaceData):
         object.__setattr__(self, "coeffs", _parse_even_asph_coeffs(coeffs, max_order=240))
 
 
-class ExtendedEvenAsphere(_BaseEvenAsphere[NormalizedSurfacePolynomialCoeffParameter, ExtendedEvenAsphereData]):
+class ExtendedEvenAsphere(_BaseEvenAsphere[NormalizedSurfaceRadialPowerCoeffParameter, ExtendedEvenAsphereData]):
     """A sequential extended even aspheric surface type."""
 
     data_class_type = ExtendedEvenAsphereData
@@ -679,7 +679,7 @@ class ExtendedEvenAsphere(_BaseEvenAsphere[NormalizedSurfacePolynomialCoeffParam
         super()._reset_dynamic_param_metadata()
         for n in range(1, self.num_terms.value + 1):
             self._dynamic_param_metadata[f"a{n}"] = _ParameterInfo(
-                NormalizedSurfacePolynomialCoeffParameter,
+                NormalizedSurfaceRadialPowerCoeffParameter,
                 "TheData.Coeff_P_NthEvenPowerCell",
                 2 * n,
                 radial_order=2 * n,
@@ -777,7 +777,7 @@ class QTypeAsphereData(SurfaceData):
         object.__setattr__(self, "coeffs", _parse_even_asph_coeffs(coeffs, max_order=100, min_terms=2))
 
 
-class QTypeAsphere(BaseAsphere[NormalizedSurfacePolynomialCoeffParameter, QTypeAsphereData]):
+class QTypeAsphere(BaseAsphere[NormalizedSurfaceRadialPowerCoeffParameter, QTypeAsphereData]):
     """A sequential Q-Type aspheric surface type."""
 
     data_class_type = QTypeAsphereData
@@ -801,7 +801,7 @@ class QTypeAsphere(BaseAsphere[NormalizedSurfacePolynomialCoeffParameter, QTypeA
         super()._reset_dynamic_param_metadata()
         for n in range(self.num_terms.value):
             self._dynamic_param_metadata[f"a{n}"] = _ParameterInfo(
-                NormalizedSurfacePolynomialCoeffParameter,
+                NormalizedSurfaceRadialPowerCoeffParameter,
                 "TheData.AnCell",
                 n,
                 radial_order=2 * n,
@@ -922,7 +922,7 @@ class OddAsphereData(SurfaceData):
         object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -7))
 
 
-class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData]):
+class OddAsphere(_BaseOddAsphere[SurfaceRadialPowerCoeffParameter, OddAsphereData]):
     """A sequential odd aspheric surface type."""
 
     data_class_type = OddAsphereData
@@ -931,18 +931,18 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
 
     _param_metadata = {
         **Surface._param_metadata,
-        "a1": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 1, radial_order=1),
-        "a2": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 2, radial_order=2),
-        "a3": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 3, radial_order=3),
-        "a4": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 4, radial_order=4),
-        "a5": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 5, radial_order=5),
-        "a6": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 6, radial_order=6),
-        "a7": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 7, radial_order=7),
-        "a8": _ParameterInfo(SurfacePolynomialCoeffParameter, "TheData.NthOrderTermCell", 8, radial_order=8),
+        "a1": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 1, radial_order=1),
+        "a2": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 2, radial_order=2),
+        "a3": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 3, radial_order=3),
+        "a4": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 4, radial_order=4),
+        "a5": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 5, radial_order=5),
+        "a6": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 6, radial_order=6),
+        "a7": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 7, radial_order=7),
+        "a8": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 8, radial_order=8),
     }
 
     @property
-    def a1(self) -> SurfacePolynomialCoeffParameter:
+    def a1(self) -> SurfaceRadialPowerCoeffParameter:
         """First aspheric coefficient, for :math:`r^1` term."""
         return self._a1
 
@@ -951,7 +951,7 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
         self._a1.value = value
 
     @property
-    def a2(self) -> SurfacePolynomialCoeffParameter:
+    def a2(self) -> SurfaceRadialPowerCoeffParameter:
         """Second aspheric coefficient, for :math:`r^2` term."""
         return self._a2
 
@@ -960,7 +960,7 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
         self._a2.value = value
 
     @property
-    def a3(self) -> SurfacePolynomialCoeffParameter:
+    def a3(self) -> SurfaceRadialPowerCoeffParameter:
         """Third aspheric coefficient, for :math:`r^3` term."""
         return self._a3
 
@@ -969,7 +969,7 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
         self._a3.value = value
 
     @property
-    def a4(self) -> SurfacePolynomialCoeffParameter:
+    def a4(self) -> SurfaceRadialPowerCoeffParameter:
         """Fourth aspheric coefficient, for :math:`r^4` term."""
         return self._a4
 
@@ -978,7 +978,7 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
         self._a4.value = value
 
     @property
-    def a5(self) -> SurfacePolynomialCoeffParameter:
+    def a5(self) -> SurfaceRadialPowerCoeffParameter:
         """Fifth aspheric coefficient, for :math:`r^5` term."""
         return self._a5
 
@@ -987,7 +987,7 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
         self._a5.value = value
 
     @property
-    def a6(self) -> SurfacePolynomialCoeffParameter:
+    def a6(self) -> SurfaceRadialPowerCoeffParameter:
         """Sixth aspheric coefficient, for :math:`r^6` term."""
         return self._a6
 
@@ -996,7 +996,7 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
         self._a6.value = value
 
     @property
-    def a7(self) -> SurfacePolynomialCoeffParameter:
+    def a7(self) -> SurfaceRadialPowerCoeffParameter:
         """Seventh aspheric coefficient, for :math:`r^7` term."""
         return self._a7
 
@@ -1005,7 +1005,7 @@ class OddAsphere(_BaseOddAsphere[SurfacePolynomialCoeffParameter, OddAsphereData
         self._a7.value = value
 
     @property
-    def a8(self) -> SurfacePolynomialCoeffParameter:
+    def a8(self) -> SurfaceRadialPowerCoeffParameter:
         """Eighth aspheric coefficient, for :math:`r^8` term."""
         return self._a8
 
@@ -1080,7 +1080,7 @@ class ExtendedOddAsphereData(SurfaceData):
         object.__setattr__(self, "coeffs", _parse_odd_asph_coeffs(coeffs, max_order=240))
 
 
-class ExtendedOddAsphere(_BaseOddAsphere[NormalizedSurfacePolynomialCoeffParameter, ExtendedOddAsphereData]):
+class ExtendedOddAsphere(_BaseOddAsphere[NormalizedSurfaceRadialPowerCoeffParameter, ExtendedOddAsphereData]):
     """A sequential extended odd aspheric surface type."""
 
     data_class_type = ExtendedOddAsphereData
@@ -1099,7 +1099,7 @@ class ExtendedOddAsphere(_BaseOddAsphere[NormalizedSurfacePolynomialCoeffParamet
         super()._reset_dynamic_param_metadata()
         for n in range(1, self.num_terms.value + 1):
             self._dynamic_param_metadata[f"a{n}"] = _ParameterInfo(
-                NormalizedSurfacePolynomialCoeffParameter,
+                NormalizedSurfaceRadialPowerCoeffParameter,
                 "TheData.Coeff_P_NthPowerCell",
                 n,
                 radial_order=n,

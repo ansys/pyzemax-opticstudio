@@ -43,5 +43,6 @@ from .surfaces.coordbrk import CoordinateBreak
 from .surfaces.geometries import TiltedSurface
 from .surfaces.grating import DiffractionGratingSurface
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
+from .surfaces.polynomial import PolynomialSurface
 from .surfaces.standard import Standard
 from .surfaces.surface import Surface

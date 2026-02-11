@@ -48,6 +48,7 @@ if TYPE_CHECKING:
     from .geometries import TiltedSurface
     from .grating import DiffractionGratingSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
+    from .polynomial import PolynomialSurface
     from .standard import Standard
 
 logger = logging.getLogger(__name__)
@@ -391,6 +392,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
     def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
@@ -570,7 +573,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         extent = [X.m.min(), X.m.max(), Y.m.min(), Y.m.max()]
         ax, _ = auto_plot_output_2D_data(
             {
-                "z": Z.m,
+                "z": Z.m.T,
                 "extent": extent,
                 "mesh": (X.m, Y.m),
                 "xmin": extent[0],
