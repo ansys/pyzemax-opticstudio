@@ -368,6 +368,61 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     # fmt: off
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> "BlackBoxSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
+    # fmt: on
+
+    def infer_as(self, surf_type: SurfaceType | str):  # pyright: ignore[reportInconsistentOverload]
+        """Infer this surface as a more specific surface type, if possible.
+
+        This does not change the underlying surface type or class of this surface object, it only returns the
+        surface itself with no modifications or any other operations. It primarily exists as a convenience method
+        for type hinting purposes. For example, if you have a surface object that you know is actually a
+        :class:`.EvenAsphere` but is currently typed as a :class:`.Surface`, you can call
+        ``surf.infer_as(zmx.SurfaceType.EvenAspheric)`` to get an object of type :class:`.EvenAsphere` which will
+        have the appropriate type hints for aspheric-specific parameters and methods.
+
+        Parameters
+        ----------
+        surf_type : :class:`.SurfaceType` | str
+            The surface type to infer as.
+
+        Returns
+        -------
+        surface : :class:`.Surface`
+            This surface object (`self`), but with type hints corresponding to the inferred surface type.
+        """
+        return self
+
+    # fmt: off
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...

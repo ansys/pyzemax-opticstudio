@@ -321,6 +321,57 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     # fmt: off
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.NullObject, "NullObject"]) -> "NullObject": ...
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.StandardLens, "StandardLens"]) -> "StandardLensObject": ...
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.StandardSurface, "StandardSurface"]) -> "StandardSurfaceObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.StopElliptical, "StopElliptical"]) -> "StopEllipticalObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> "StopRectangularObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> "EllipseObject": ...
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> "RectangleObject": ...
+    @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
+    # fmt: on
+
+    def infer_as(self, obj_type: NscObjectType | str):  # pyright: ignore[reportInconsistentOverload]
+        """Infer this NSC object as a more specific object type, if possible.
+
+        This does not change the underlying object type or class of this NSC object, it only returns the
+        object itself with no modifications or any other operations. It primarily exists as a convenience method
+        for type hinting purposes. For example, if you have a NSC object that you know is actually a
+        :class:`.StopEllipticalObject` but is currently typed as a :class:`.NscObject`, you can call
+        ``obj.infer_as(zmx.NscObjectType.StopElliptical)`` to get an object of type :class:`.StopEllipticalObject`
+        which will have the appropriate type hints for stop-elliptical-specific parameters and methods.
+
+        Parameters
+        ----------
+        obj_type : :class:`.NscObjectType` | str
+            The object type to infer as.
+
+        Returns
+        -------
+        object : :class:`.NscObject`
+            This NSC object (`self`), but with type hints corresponding to the inferred object type.
+        """
+        return self
+
+    # fmt: off
+    @overload
     def change_type(self, new_type: Literal[NscObjectType.NullObject, "NullObject"]) -> "NullObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.StandardLens, "StandardLens"]) -> "StandardLensObject": ...

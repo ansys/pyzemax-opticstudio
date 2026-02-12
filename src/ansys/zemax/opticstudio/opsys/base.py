@@ -10,7 +10,7 @@ import math
 import numbers
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, Iterator, Literal, Optional, Type, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Generic, Iterator, Literal, Optional, Type, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -42,6 +42,9 @@ from ..utilities.units import lens_quantity, value_magnitude
 
 if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
+
+    from .nsc import NscSystem
+    from .seq import SeqSystem
 
 logger = logging.getLogger(__name__)
 
@@ -420,6 +423,32 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def _mark_param_changed(self, param: Parameter):
         if self.__temp_params_changed is not None:
             self.__temp_params_changed.add(param)
+
+    @overload
+    def infer_as(self, mode: Literal["seq"]) -> "SeqSystem": ...
+    @overload
+    def infer_as(self, mode: Literal["nsc"]) -> "NscSystem": ...
+
+    def infer_as(self, mode: Literal["seq", "nsc"]):  # pyright: ignore[reportInconsistentOverload]
+        """Infer this system as either a sequential or non-sequential system.
+
+        This does not actually change the system's mode, it only returns the system object
+        itself with no modifications or any other operations. It primarily exists as a convenience
+        method for type hinting purposes. This is useful for cases where you know the system is in
+        a certain mode but a call was not made to any mode-specific methods or properties which would
+        allow the type checker to automatically infer the mode.
+
+        Parameters
+        ----------
+        mode : Literal["seq", "nsc"]
+            The mode to infer this system as.
+
+        Returns
+        -------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+            This system, but with the type inferred as the given mode.
+        """
+        return self
 
     @abc.abstractmethod
     def append(self, *args, **kwargs) -> T_Component:
