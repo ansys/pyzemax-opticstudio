@@ -139,6 +139,64 @@ def test_surface_type_objects(default_seq_sys, type_info):
 
 
 @pytest.mark.parametrize(
+    "type_info",
+    (
+        (
+            zmx.enums.apertures.SurfaceApertureType.CircularAperture,
+            zmx.typing.CircularApertureSettings,
+            {"min_radius": 1.2, "max_radius": 5.6, "decenter_x": 0.1, "decenter_y": -0.2},
+        ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.CircularObscuration,
+            zmx.typing.CircularObscurationSettings,
+            {"min_radius": 0.5, "max_radius": 2.5, "decenter_x": -0.05, "decenter_y": 0.05},
+        ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.EllipticalAperture,
+            zmx.typing.EllipticalApertureSettings,
+            {"half_width_x": 2.5, "half_width_y": 1.5, "decenter_x": -0.1, "decenter_y": 0.2},
+        ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.EllipticalObscuration,
+            zmx.typing.EllipticalObscurationSettings,
+            {"half_width_x": 1.0, "half_width_y": 0.5, "decenter_x": 0.05, "decenter_y": -0.05},
+        ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.RectangularAperture,
+            zmx.typing.RectangularApertureSettings,
+            {"half_width_x": 3.0, "half_width_y": 2.0, "decenter_x": -0.09, "decenter_y": -0.03},
+        ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.RectangularObscuration,
+            zmx.typing.RectangularObscurationSettings,
+            {"half_width_x": 1.5, "half_width_y": 1.0, "decenter_x": -0.02, "decenter_y": 0.07},
+        ),
+    ),
+)
+def test_surface_aperture_settings(default_seq_sys, type_info):
+    opsys = default_seq_sys
+    aperture_type, expect_cls, init_kwargs = type_info
+
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Standard)
+    surf.clear_sdia = 10.0  # Set some non-default SDIA to verify aperture settings applied correctly
+    assert not surf.has_aperture
+
+    aper = surf.change_aperture_type(aperture_type, **init_kwargs)
+    assert isinstance(aper, expect_cls)
+    assert surf.has_aperture
+    assert surf.aperture is aper
+
+    for k, v in init_kwargs.items():
+        val = getattr(aper, k)
+        if isinstance(val, Parameter):
+            assert np.isclose(val.value.m, v)
+        else:
+            assert val == v
+
+    assert_entries_in_data_str(str(aper), expect_cls.data_class_type)
+
+
+@pytest.mark.parametrize(
     "surf_type",
     (
         zmx.SurfaceType.EvenAspheric,

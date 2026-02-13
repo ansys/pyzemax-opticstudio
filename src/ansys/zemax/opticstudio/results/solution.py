@@ -517,7 +517,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
                 cm.ScalarMappable(norm=norm, cmap=cmap),
                 cax=cax,
                 orientation="vertical",
-                label=pre_label + f"{self.param_name} [{pm}{self.x.u:~P}] for {label}",
+                label=pre_label + f"{self.param_name} [{pm}{self.x.u:~P}]\nfor {label}",
             )
             pad += 0.7
 

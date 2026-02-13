@@ -1,5 +1,14 @@
 """Sequential surface wrappers and tools."""
 
+from .apertures import (
+    CircularApertureData,
+    CircularObscurationData,
+    EllipticalApertureData,
+    EllipticalObscurationData,
+    FloatingApertureData,
+    RectangularApertureData,
+    RectangularObscurationData,
+)
 from .asphere import (
     EvenAsphereData,
     ExtendedEvenAsphereData,

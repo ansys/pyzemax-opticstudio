@@ -4,7 +4,7 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import TYPE_CHECKING, Literal, Optional, cast, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, cast, overload
 import warnings
 
 import numpy as np
@@ -13,6 +13,7 @@ from .. import Quantity
 from .._typing import TypeVar
 from ..component import Component, ComponentData
 from ..enums import SurfaceType
+from ..enums.apertures import SurfaceApertureType, _Ty_SurfaceApertureType
 from ..env import logdetail
 from ..parameter.base import _ParameterInfo
 from ..parameter.coating import CoatingParameter
@@ -32,9 +33,21 @@ from ..utilities._type_aliases import (
 )
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import classproperty
+from ..utilities.net import get_zosapi_symbol
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
+from .apertures import (
+    BaseApertureSettings,
+    CircularApertureSettings,
+    CircularObscurationSettings,
+    EllipticalApertureSettings,
+    EllipticalObscurationSettings,
+    FloatingApertureSettings,
+    RectangularApertureSettings,
+    RectangularObscurationSettings,
+    _wrap_aperture_settings,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -69,7 +82,7 @@ class SurfaceData(ComponentData, abc.ABC):
     chip_zone: RealQuantityTy = Quantity(0.0, "mm")
     tce: RealQuantityTy = Quantity(0.0, "1/MK")
 
-    _surf_type = SurfaceType.Standard
+    _surf_type: ClassVar[SurfaceType] = SurfaceType.Standard
 
     _name_formatter = {
         **ComponentData._name_formatter,
@@ -159,8 +172,10 @@ class Surface(Component[T_SurfData], abc.ABC):
         "thickness": _ParameterInfo(ThicknessParameter, "ThicknessCell"),
     }
 
-    # TODO (sjr) Add any other necessary property wrappers, see ILDERow for reference. In particular, need
-    #            wrappers for all the <>Data properties now (e.g., ApertureData, TiltDecenterData, ...)
+    def __init__(self, Row, owner):
+        super().__init__(Row, owner)
+
+        self.__aperture = _wrap_aperture_settings(self)
 
     @property
     def _special_str(self):
@@ -171,6 +186,58 @@ class Surface(Component[T_SurfData], abc.ABC):
         if self.is_stop:
             return " (STOP)"
         return super()._special_str
+
+    @property
+    def aperture(self) -> Optional[BaseApertureSettings]:
+        """The aperture settings for this surface, if any."""
+        if pickup_surf := self.aperture_pickup_from:
+            return pickup_surf.aperture
+        return self.__aperture
+
+    @property
+    def aperture_pickup_from(self) -> Optional["Surface"]:
+        """The surface from which this surface picks up its aperture, if any."""
+        if self.TheLDERow.ApertureData.IsPickedUp:
+            return self.opsys[self.TheLDERow.ApertureData.PickupFrom]
+        return None
+
+    @aperture_pickup_from.setter
+    def aperture_pickup_from(self, value: Union["Surface", int, str, None]):
+        if value is None:
+            self.TheLDERow.ApertureData.SetPickupNone()
+            logdetail(logger, "Set surface '%s' to not pick up aperture from any other surface", self.name)
+            self.__aperture = _wrap_aperture_settings(self)
+        else:
+            if isinstance(value, Surface):
+                surf_num = value.number
+            elif isinstance(value, str):
+                surf_num = self.opsys[value].number
+            else:
+                surf_num = int(value)
+
+            self.TheLDERow.ApertureData.PickupFrom = surf_num
+            if self.TheLDERow.ApertureData.PickupFrom == surf_num:
+                logdetail(
+                    logger,
+                    "Set surface '%s' to pick up aperture from surface: %s",
+                    self.name,
+                    self.opsys[surf_num].description,
+                )
+                self.opsys._auto_check_status("MajorValueChanges")
+            else:
+                raise RuntimeError(
+                    f"Failed to set surface '{self.name}' to pick up aperture from surface number {surf_num}!"
+                )
+
+            self.__aperture = None
+
+    @property
+    def aperture_type(self) -> SurfaceApertureType | None:
+        """The type of aperture on this surface, if any."""
+        at = int(self.TheLDERow.ApertureData.CurrentType)
+        if at == 0:
+            return None
+        return SurfaceApertureType(at)
 
     @property
     def chip_zone(self) -> ChipZoneParameter:
@@ -234,6 +301,29 @@ class Surface(Component[T_SurfData], abc.ABC):
     def data_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
         return SurfaceType(int(self.TheLDERow.Type))
+
+    @property
+    def disable_clear_sdia_margins(self) -> bool:
+        """Whether to disable margins on clear semi-diameter values."""
+        return bool(self.TheLDERow.ApertureData.DisableClearSemiDiameterMarginsForThisSurface)
+
+    @disable_clear_sdia_margins.setter
+    def disable_clear_sdia_margins(self, value: bool):
+        value = bool(value)
+        self.TheLDERow.ApertureData.DisableClearSemiDiameterMarginsForThisSurface = value
+        if value:
+            logdetail(
+                logger,
+                "Disabled clear semi-diameter margins for surface '%s'. This means that the sdia_margin and ",
+                "sdia_margin_pct values on the system aperture will not be applied to the clear semi-diameter "
+                "of this surface.",
+                self.name,
+            )
+
+    @property
+    def has_aperture(self) -> bool:
+        """Whether an aperture has been applied to the surface."""
+        return self.aperture is not None
 
     @property
     def has_coating(self) -> bool:
@@ -496,6 +586,92 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         return self
 
+    # fmt: off
+    @overload
+    def change_aperture_type(self, new_type: None) -> None: ...
+    @overload
+    def change_aperture_type(self, new_type: Literal[SurfaceApertureType.FloatingAperture, "FloatingAperture"]) -> FloatingApertureSettings: ... # noqa: E501
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.CircularAperture, "CircularAperture"],
+        *,
+        min_radius: ConvertableToRealScalarQuantityTy | None=..., max_radius: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> CircularApertureSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.CircularObscuration, "CircularObscuration"],
+        *,
+        min_radius: ConvertableToRealScalarQuantityTy | None=..., max_radius: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> CircularObscurationSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.EllipticalAperture, "EllipticalAperture"],
+        *,
+        half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> EllipticalApertureSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.EllipticalObscuration, "EllipticalObscuration"],
+        *,
+        half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> EllipticalObscurationSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.RectangularAperture, "RectangularAperture"],
+        *,
+        half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> RectangularApertureSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.RectangularObscuration, "RectangularObscuration"],
+        *,
+        half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> RectangularObscurationSettings: ...
+    # fmt: on
+
+    def change_aperture_type(self, new_type: SurfaceApertureType | _Ty_SurfaceApertureType | None, **kwargs):
+        if isinstance(new_type, str):
+            if new_type.casefold() == "none":
+                new_type = None
+            else:
+                new_type = SurfaceApertureType[new_type]
+
+        if pickup_surf := self.aperture_pickup_from:
+            raise RuntimeError(
+                f"Cannot change aperture type on surface '{self.name}' because it is currently picking up its "
+                f"aperture from surface: {pickup_surf.description}. Clear the aperture pickup first, via "
+                "`surf.aperture_pickup_from = None`, before changing the aperture type."
+            )
+
+        prev_aper_type = self.aperture_type
+        if prev_aper_type == new_type:
+            warnings.warn(f"Surface '{self.name}' already has aperture type {new_type}, doing nothing.")
+            return
+
+        ApertureSettings = self.TheLDERow.ApertureData.CreateApertureTypeSettings(
+            get_zosapi_symbol("Editors.LDE.SurfaceApertureTypes")(new_type.value if new_type is not None else 0)
+        )
+        if self.TheLDERow.ApertureData.ChangeApertureTypeSettings(ApertureSettings):
+            logdetail(
+                logger, "Changed aperture type of surface '%s' from %s -> %s", self.name, prev_aper_type, new_type
+            )
+            self.__aperture = _wrap_aperture_settings(self)
+            for key, value in kwargs.items():
+                if hasattr(self.aperture, key):
+                    setattr(self.aperture, key, value)
+                else:
+                    warnings.warn(f"Aperture type {new_type} does not have a '{key}' setting, ignoring this argument.")
+        else:
+            raise RuntimeError(f"Failed to change aperture type of surface '{self.name}' to {new_type}!")
+
+        return self.aperture
+
     def enable(self):
         """Enable this surface."""
         if not self.TheLDERow.TypeData.IgnoreSurface:
@@ -517,6 +693,12 @@ class Surface(Component[T_SurfData], abc.ABC):
     def make_mirror(self):
         """Set the surface material to mirror."""
         self.material = "MIRROR"
+
+    def remove_aperture(self):
+        """Remove the aperture on the surface."""
+        if self.aperture_pickup_from is not None:
+            self.aperture_pickup_from = None
+        self.change_aperture_type(None)
 
     def remove_coating(self):
         """Remove the coating applied to the surface."""

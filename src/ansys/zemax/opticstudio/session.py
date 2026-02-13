@@ -207,6 +207,14 @@ class _ZOSSession:
 
             # Make the ZOS instance
             self.__zos = ZOS(rversion, instance_id=instance_id)
+            if self.connection_type == ZOSConnectionType.Interactive:
+                from .analyses import Analysis
+
+                opsys = self.__zos.primary_system
+                for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
+                    if TheAnalysis := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
+                        an = Analysis._from_existing(TheAnalysis, opsys)
+                        logger.debug("Loaded existing analysis %s into system '%s'", an.name, opsys.name)
         finally:
             self.__attempting_connection = False
 

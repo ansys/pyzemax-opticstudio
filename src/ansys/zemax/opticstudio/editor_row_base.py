@@ -1,25 +1,16 @@
 """Base classes and logic for editor row-like objects."""
 
 import abc
-from contextlib import contextmanager
-from dataclasses import dataclass, fields
-from enum import Enum
+from dataclasses import dataclass
 from functools import reduce
 import logging
-from typing import Any, ClassVar, Generic, Type, cast
-import warnings
-import weakref
+from typing import Any, ClassVar
 
-import numpy as np
-
-from . import Quantity
-from ._typing import Self, TypeVar
-from .env import logtrace
-from .parameter.base import Parameter, _ParameterInfo
-from .utilities._type_aliases import RealValueOrQuantityTy
+from ._typing import TypeVar
+from .model_dep_base import OpticalModelDependentBase, OpticalModelDependentData, T_Owner
 from .utilities.data import BaseFrozenData
-from .utilities.misc import PrintableBase, classproperty
-from .utilities.net import raise_if_disconnected, raise_if_owner_destroyed
+from .utilities.misc import classproperty
+from .utilities.net import raise_if_disconnected
 from .utilities.refs import get_owning_opsys
 from .utilities.strings import indent, quoted
 
@@ -27,18 +18,13 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
-class EditorRowData(BaseFrozenData, abc.ABC):
+class EditorRowData(OpticalModelDependentData):
     """Abstract dataclass for editor row-like data objects."""
 
-    @property
-    @abc.abstractmethod
-    def description(self) -> str:
-        """A brief, one-liner description of the data."""
-        pass
+    pass
 
 
 T_RowData = TypeVar("T_RowData", bound=EditorRowData, covariant=True)
-T_RowOwner = TypeVar("T_RowOwner")
 
 
 @dataclass(frozen=True)
@@ -51,94 +37,24 @@ class BasicEditorRowInfo(BaseFrozenData):
     description: str
 
 
-class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
+class EditorRowBase(OpticalModelDependentBase[T_RowData, T_Owner], abc.ABC):
     """Abstract base type for editor row-like classes."""
 
-    data_class_type: ClassVar[Type[EditorRowData]] = EditorRowData
-
-    _type_name: ClassVar[str]
+    data_class_type = EditorRowData
 
     _api_editor_name: ClassVar[str]
     _api_row_getter: ClassVar[str]
-
-    _param_metadata: ClassVar[dict[str, _ParameterInfo]] = {}
-
-    @classproperty
-    def type_name(cls) -> str:
-        """Name of the class type."""
-        return cls._type_name
 
     @classproperty
     def _attr_name(cls):
         return cls.type_name
 
-    @classproperty
-    def _disabled_params(cls) -> tuple[str, ...]:
-        return cls.data_class_type._exclude_from_auto_str
-
-    def __init__(self, Row, owner: T_RowOwner) -> None:
+    def __init__(self, Row, owner: T_Owner):
         """Construct the row base."""
         self.__TheRow: Any = Row
-        self.__owner = weakref.ref(owner)
         self.__alias: str | None = None
-
         self.__invalid = False
-
-        self._dynamic_param_metadata: dict[str, _ParameterInfo] = {}
-        self._init_params()
-
-    def _init_params(self):
-        # TODO (sjr) Wrap this in something like with self.__cached_data_handle(), so
-        #            that TheData returns a temporarily cached value instead of needing
-        #            to retrieve this handle for each parameter. Do same in _reset below.
-        for name, info in self._param_metadata.items():
-            setattr(
-                self,
-                f"_{name}",
-                info.ptype(
-                    owner=self,
-                    cell=info.cell or str(),
-                    cell_func_args=info.cell_func_args,
-                    converter=info.converter,
-                    validator=info.validator,
-                    enabled=name not in self._disabled_params,
-                    **info.kwargs,
-                ),
-            )
-
-        old_dynamic_param_names = set(self._dynamic_param_metadata.keys())
-        self._reset_dynamic_param_metadata()
-        for name in old_dynamic_param_names:
-            if hasattr(self, f"_{name}") and name not in self._param_metadata:
-                delattr(self, f"_{name}")
-        for name, info in self._dynamic_param_metadata.items():
-            setattr(
-                self,
-                f"_{name}",
-                info.ptype(
-                    owner=self,
-                    cell=info.cell or str(),
-                    cell_func_args=info.cell_func_args,
-                    converter=info.converter,
-                    validator=info.validator,
-                    enabled=name not in self._disabled_params,
-                    **info.kwargs,
-                ),
-            )
-
-    def _reset_dynamic_param_metadata(self):
-        self._dynamic_param_metadata = {}
-
-    def _reset_param_handles(self):
-        for name in self._param_metadata.keys():
-            param: Parameter = getattr(self, name)
-            param._reset_cell_handle()
-            logtrace(logger, "Updated %s '%s' %s parameter cell handle", self.type_name, self.name, name)
-
-        for name in self._dynamic_param_metadata.keys():
-            param: Parameter = getattr(self, name)
-            param._reset_cell_handle()
-            logtrace(logger, "Updated %s '%s' %s dynamic parameter cell handle", self.type_name, self.name, name)
+        super().__init__(owner)
 
     def __getattribute__(self, attr):
         """Intercept access to attributes, checking if the row has been removed."""
@@ -165,9 +81,9 @@ class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
         if dt := getattr(self, "data_type", None):
             data_type = f" {getattr(dt, 'name', dt)}"
 
-        return f"{alias}{self.type_name} {self.number}{self._special_str}{comment}:{data_type}\n" + indent(
-            self.getdata()
-        )
+        spec = self._special_str
+        num = self.number
+        return f"{alias}{self.type_name} {num}{spec}{comment}:{data_type}\n" + indent(self.getdata())
 
     @property
     def _special_str(self) -> str:
@@ -244,12 +160,6 @@ class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
         return int(getattr(self.TheRow, f"{self._attr_name}Number"))
 
     @property
-    @raise_if_owner_destroyed("system", "editor row")
-    def owner(self) -> T_RowOwner:
-        """The owner of the editor row-like object."""
-        return cast(T_RowOwner, self.__owner())
-
-    @property
     @raise_if_disconnected
     def TheRow(self):
         """The underlying editor row-like object."""
@@ -280,14 +190,6 @@ class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
 
         self._reset_param_handles()
 
-    def _skip_getdata_member(self, name: str) -> bool:
-        param = getattr(self, f"_{name}", None)
-        return name in self._disabled_params or getattr(param, "is_auxiliary", False)
-
-    def _skip_setdata_member(self, name: str) -> bool:
-        param = getattr(self, f"_{name}", None)
-        return name in self._disabled_params or getattr(param, "is_auxiliary", False)
-
     def get_basic_info(self) -> BasicEditorRowInfo:
         """Get basic metadata associated with the row-like object.
 
@@ -302,128 +204,3 @@ class EditorRowBase(Generic[T_RowData, T_RowOwner], PrintableBase, abc.ABC):
             label=self.label,
             description=self.description,
         )
-
-    def get_params(self) -> tuple[Parameter, ...]:
-        """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
-
-        Returns
-        -------
-        params : tuple[:class:`.Parameter`]
-            All the :class:`.Parameter` instances associated with this component.
-        """
-        # fmt: off
-        return (
-            tuple(getattr(self, f"_{name}") for name in self._param_metadata.keys()) +
-            tuple(getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys())
-        )
-        # fmt: on
-
-    def get_params_dict(self) -> dict[str, Parameter]:
-        """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
-
-        Returns
-        -------
-        params : dict[str, :class:`.Parameter`]
-            All the :class:`.Parameter` instances associated with this component, keyed by their names.
-        """
-        # fmt: off
-        return {
-            **{name: getattr(self, f"_{name}") for name in self._param_metadata.keys()},
-            **{name: getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys()},
-        }
-        # fmt: on
-
-    @contextmanager
-    def temp_params(self):
-        """Use temporary parameter values within a context-managed scope.
-
-        Any changes to :class:`.Parameter` values, associated with this component, inside the
-        context block will be reversed (to their initial values) on exit from the scope.
-        """
-        initial_param_values: dict[Parameter, RealValueOrQuantityTy | str] = {}
-        try:
-            for p in self.get_params():
-                initial_param_values[p] = p.value
-
-            yield
-        finally:
-            for p, v in initial_param_values.items():
-                # Setting the value may force lens update, so only reset
-                # the parameters which were actually changed
-                if p.is_enabled and p.value != v:
-                    logger.debug("Resetting parameter %s original value %s", p, v)
-                    p.value = v
-
-    def getdata(self) -> T_RowData:
-        """Get a frozen copy of the data associated with the row-like object.
-
-        Returns
-        -------
-        data : :class:`.EditorRowData`
-            The derived row object data.
-        """
-        kwargs = {}
-        for field in fields(self.data_class_type):
-            if self._skip_getdata_member(field.name):
-                continue
-
-            member = getattr(self, field.name)
-            if isinstance(member, Enum):
-                kwargs[field.name] = member
-            else:
-                if isinstance(member, np.ndarray) and member.size > 0:
-                    if all(isinstance(v, Parameter) for v in member):
-                        if isinstance(member[0].value, Quantity):
-                            kwargs[field.name] = Quantity(np.array([v.value.m for v in member]), member[0].value.u)
-                        else:
-                            kwargs[field.name] = np.array([v.value for v in member])
-                else:
-                    kwargs[field.name] = getattr(member, "value", member)
-
-        return cast(T_RowData, self.data_class_type(**kwargs))
-
-    def setdata(self, data: T_RowData | None = None, **kwargs) -> Self:
-        """Assign values to multiple properties of the row-like object.
-
-        Parameters
-        ----------
-        data : :class:`.EditorRowData`
-            The derived row object data.
-
-            Default: None
-
-        kwargs : Keyword Arguments
-            Arguments corresponding to parameters of the object.
-
-        Returns
-        -------
-        self : :class:`.EditorRowBase`
-            This object.
-        """
-        if data is not None:
-            if type(data) != self.data_class_type:
-                data_typename = data.__class__.__name__
-                dc_typename = self.data_class_type.__name__
-                raise ValueError(
-                    f"Mismatch between specified data type ({data_typename}) and the "
-                    f"type expected by this object ({dc_typename})."
-                )
-
-            for field in fields(data):
-                if self._skip_setdata_member(field.name):
-                    continue
-
-                if field.name in kwargs:
-                    warnings.warn(
-                        f"{field.name} given in both data and keyword args, the entry of the "
-                        "former will be overridden by the entry in the latter."
-                    )
-                setattr(self, field.name, getattr(data, field.name))
-
-        for arg, value in kwargs.items():
-            if not hasattr(self, arg):
-                warnings.warn(f"Ignoring invalid keyword argument '{arg}' passed to setdata")
-            else:
-                setattr(self, arg, value)
-
-        return self

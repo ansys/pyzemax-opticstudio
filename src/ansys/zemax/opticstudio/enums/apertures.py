@@ -45,3 +45,32 @@ class PupilApodizationType(Enum):
 
     Gaussian = 1
     Tangential = auto()
+
+
+class SurfaceApertureType(Enum):
+    """Sequential mode surface aperture types."""
+
+    CircularAperture = 1
+    CircularObscuration = 2
+    Spider = 3
+    RectangularAperture = 4
+    RectangularObscuration = 5
+    EllipticalAperture = 6
+    EllipticalObscuration = 7
+    UserAperture = 8
+    UserObscuration = 9
+    FloatingAperture = 10
+
+
+_Ty_SurfaceApertureType = Literal[
+    "CircularAperture",
+    "CircularObscuration",
+    "Spider",
+    "RectangularAperture",
+    "RectangularObscuration",
+    "EllipticalAperture",
+    "EllipticalObscuration",
+    "UserAperture",
+    "UserObscuration",
+    "FloatingAperture",
+]

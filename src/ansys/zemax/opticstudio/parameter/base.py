@@ -31,7 +31,7 @@ from ..utilities.strings import quoted
 from ..utilities.units import get_lens_units, to_quantity, value_magnitude
 
 if TYPE_CHECKING:
-    from ..editor_row_base import EditorRowBase, T_RowData, T_RowOwner
+    from ..model_dep_base import OpticalModelDependentBase, T_ModelDependentData, T_Owner
 
 logger = logging.getLogger(__name__)
 
@@ -119,7 +119,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     def __init__(
         self,
-        owner: "EditorRowBase[T_RowData, T_RowOwner]",
+        owner: "OpticalModelDependentBase[T_ModelDependentData, T_Owner]",
         cell: str,
         cell_func_args: tuple | None = None,
         converter: list[_Ty_Param_Converter] | _Ty_Param_Converter | None = None,
@@ -253,8 +253,8 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     @property
     @raise_if_owner_destroyed("component", "parameter")
-    def owner(self) -> "EditorRowBase":
-        """The :class:`.EditorRowBase` which owns this parameter."""
+    def owner(self) -> "OpticalModelDependentBase":
+        """The :class:`.OpticalModelDependentBase` which owns this parameter."""
         return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
@@ -342,11 +342,14 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         return getattr(cell_proxy, self._static_cell_proxy_attr) if self._static_cell_proxy_attr else cell_proxy
 
     def _set_cell_proxy_value(self, value):
-        if cell_proxy := self._get_cell_proxy():
-            if self._static_cell_proxy_attr:
-                setattr(cell_proxy, self._static_cell_proxy_attr, value)
-            else:
-                cell_proxy = value
+        if hasattr(self, "_static_cell_proxy_setter"):
+            self._static_cell_proxy_setter(value)  # pyright: ignore[reportAttributeAccessIssue]
+        else:
+            if cell_proxy := self._get_cell_proxy():
+                if self._static_cell_proxy_attr:
+                    setattr(cell_proxy, self._static_cell_proxy_attr, value)
+                else:
+                    cell_proxy = value
 
     def _reset_cell_handle(self):
         if cell_name := self.__api_cell_name:
