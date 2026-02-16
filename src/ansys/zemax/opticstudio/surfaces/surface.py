@@ -35,7 +35,7 @@ from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import classproperty
 from ..utilities.net import get_zosapi_symbol
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
-from ..utilities.strings import quoted
+from ..utilities.strings import indent, quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .apertures import (
     BaseApertureSettings,
@@ -46,6 +46,9 @@ from .apertures import (
     FloatingApertureSettings,
     RectangularApertureSettings,
     RectangularObscurationSettings,
+    SpiderApertureSettings,
+    UserDefinedApertureSettings,
+    UserDefinedObscurationSettings,
     _wrap_aperture_settings,
 )
 
@@ -173,9 +176,16 @@ class Surface(Component[T_SurfData], abc.ABC):
     }
 
     def __init__(self, Row, owner):
+        """Initialize the surface."""
         super().__init__(Row, owner)
 
         self.__aperture = _wrap_aperture_settings(self)
+
+    def __str__(self):
+        """Make a string representation of the surface, containing associated surface data."""
+        base_str = super().__str__()
+        aper_str = f"\n\n{indent(self.aperture)}" if self.has_aperture else ""
+        return base_str + aper_str
 
     @property
     def _special_str(self):
@@ -450,11 +460,60 @@ class Surface(Component[T_SurfData], abc.ABC):
     def _std_sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
         sd = float(self.clear_sdia)
         X, Y = np.mgrid[-sd : sd : nx * 1j, -sd : sd : ny * 1j]
-        R2 = X**2 + Y**2
-        aperture_radius = sd
-        # TODO (sjr): Handle possible aperture type on surface, do this after ApertureData
-        #             wrapper is implemented
-        return R2 <= aperture_radius**2
+        aper_mask: BooleanArrayTy | None = None
+        if aperture := self.aperture:
+            match aperture.aperture_type:
+                case SurfaceApertureType.CircularAperture:
+                    aper = aperture.infer_as(SurfaceApertureType.CircularAperture)
+                    rmin = float(aper.min_radius)
+                    rmax = float(aper.max_radius)
+                    R2 = X**2 + Y**2
+                    aper_mask = (R2 >= rmin**2) & (R2 <= rmax**2)
+                case SurfaceApertureType.CircularObscuration:
+                    aper = aperture.infer_as(SurfaceApertureType.CircularObscuration)
+                    rmin = float(aper.min_radius)
+                    rmax = float(aper.max_radius)
+                    R2 = X**2 + Y**2
+                    aper_mask = (R2 <= rmin**2) | (R2 >= rmax**2)
+                case SurfaceApertureType.EllipticalAperture:
+                    aper = aperture.infer_as(SurfaceApertureType.EllipticalAperture)
+                    hx = float(aper.half_width_x)
+                    hy = float(aper.half_width_y)
+                    aper_mask = (X / hx) ** 2 + (Y / hy) ** 2 <= 1
+                case SurfaceApertureType.EllipticalObscuration:
+                    aper = aperture.infer_as(SurfaceApertureType.EllipticalObscuration)
+                    hx = float(aper.half_width_x)
+                    hy = float(aper.half_width_y)
+                    aper_mask = (X / hx) ** 2 + (Y / hy) ** 2 >= 1
+                case SurfaceApertureType.RectangularAperture:
+                    aper = aperture.infer_as(SurfaceApertureType.RectangularAperture)
+                    hwx = float(aper.half_width_x)
+                    hwy = float(aper.half_width_y)
+                    aper_mask = (np.abs(X) <= hwx) & (np.abs(Y) <= hwy)
+                case SurfaceApertureType.RectangularObscuration:
+                    aper = aperture.infer_as(SurfaceApertureType.RectangularObscuration)
+                    hwx = float(aper.half_width_x)
+                    hwy = float(aper.half_width_y)
+                    aper_mask = (np.abs(X) >= hwx) | (np.abs(Y) >= hwy)
+                case SurfaceApertureType.Spider:
+                    aper = aperture.infer_as(SurfaceApertureType.Spider)
+                    w_arm = float(aper.arm_width)
+                    num_arms = int(aper.num_arms)
+                    theta = np.arctan2(Y, X)
+                    phi = np.pi / num_arms
+                    aper_mask = np.abs(np.mod(theta, 2 * phi) - phi) >= np.arctan2(w_arm, 2 * np.hypot(X, Y))
+                case _:
+                    logger.warning(
+                        "Aperture type '%s', on surface '%s', is not currently supported for sag mask generation. "
+                        "Please use the Surface Sag analysis for built-in support of masking with arbitrary "
+                        "apertures on surfaces.",
+                        aperture.aperture_type.name,  # pyright: ignore[reportOptionalMemberAccess]
+                        self.name,
+                    )
+
+        if aper_mask is not None:
+            return aper_mask & ((X**2 + Y**2) <= sd**2)
+        return (X**2 + Y**2) <= sd**2
 
     # fmt: off
     @overload
@@ -633,9 +692,51 @@ class Surface(Component[T_SurfData], abc.ABC):
         half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> RectangularObscurationSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.Spider, "Spider"],
+        *,
+        arm_width: ConvertableToRealScalarQuantityTy | None=..., num_arms: int | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> SpiderApertureSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.UserAperture, "UserAperture"],
+        *,
+        filename: str | None=..., scale_factor: RealValueOrQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> UserDefinedApertureSettings: ...
+    @overload
+    def change_aperture_type(
+        self, new_type: Literal[SurfaceApertureType.UserObscuration, "UserObscuration"],
+        *,
+        filename: str | None=..., scale_factor: RealValueOrQuantityTy | None=..., # noqa: E501
+        decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
+    ) -> UserDefinedObscurationSettings: ...
     # fmt: on
 
     def change_aperture_type(self, new_type: SurfaceApertureType | _Ty_SurfaceApertureType | None, **kwargs):
+        """Change the aperture type on this surface.
+
+        Parameters
+        ----------
+        new_type : :class:`.SurfaceApertureType` | str | None
+            The new aperture type to apply to this surface. If ``None`` or ``"None"``, any existing aperture on the
+            surface will be removed.
+
+        kwargs : dict
+            Additional keyword arguments to set on the aperture settings after changing the aperture type. The
+            available keyword arguments will depend on the aperture type being applied. For example, if applying a
+            circular aperture type, the available keyword arguments will be ``min_radius``, ``max_radius``, ``decenter_x``,
+            and ``decenter_y``. If a provided keyword argument is not applicable to the aperture type being applied, it
+            will be ignored with a warning.
+
+        Returns
+        -------
+        aperture_settings : :class:`.BaseApertureSettings` | None
+            The aperture settings object for this surface after changing the aperture type, or ``None`` if no aperture
+            is present on the surface.
+        """
         if isinstance(new_type, str):
             if new_type.casefold() == "none":
                 new_type = None
@@ -651,24 +752,36 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         prev_aper_type = self.aperture_type
         if prev_aper_type == new_type:
-            warnings.warn(f"Surface '{self.name}' already has aperture type {new_type}, doing nothing.")
-            return
-
-        ApertureSettings = self.TheLDERow.ApertureData.CreateApertureTypeSettings(
-            get_zosapi_symbol("Editors.LDE.SurfaceApertureTypes")(new_type.value if new_type is not None else 0)
-        )
-        if self.TheLDERow.ApertureData.ChangeApertureTypeSettings(ApertureSettings):
-            logdetail(
-                logger, "Changed aperture type of surface '%s' from %s -> %s", self.name, prev_aper_type, new_type
-            )
-            self.__aperture = _wrap_aperture_settings(self)
-            for key, value in kwargs.items():
-                if hasattr(self.aperture, key):
-                    setattr(self.aperture, key, value)
-                else:
-                    warnings.warn(f"Aperture type {new_type} does not have a '{key}' setting, ignoring this argument.")
+            warnings.warn(f"Surface '{self.name}' already has aperture type {new_type}")
         else:
-            raise RuntimeError(f"Failed to change aperture type of surface '{self.name}' to {new_type}!")
+            ApertureSettings = self.TheLDERow.ApertureData.CreateApertureTypeSettings(
+                get_zosapi_symbol("Editors.LDE.SurfaceApertureTypes")(new_type.value if new_type is not None else 0)
+            )
+            if self.TheLDERow.ApertureData.ChangeApertureTypeSettings(ApertureSettings):
+                logdetail(
+                    logger,
+                    "Changed aperture type of surface '%s' from %s -> %s",
+                    self.name,
+                    prev_aper_type.name if prev_aper_type is not None else "None",
+                    new_type.name if new_type is not None else "None",
+                )
+                self.__aperture = _wrap_aperture_settings(self)
+            else:
+                raise RuntimeError(f"Failed to change aperture type of surface '{self.name}' to {new_type}!")
+
+        for key, value in kwargs.items():
+            if hasattr(self.aperture, key):
+                setattr(self.aperture, key, value)
+            else:
+                warnings.warn(f"Aperture type {new_type} does not have a '{key}' setting, ignoring this argument.")
+
+        if isinstance(self.aperture, (UserDefinedApertureSettings, UserDefinedObscurationSettings)):
+            logdetail(
+                logger,
+                "Available UDA file names for '%s': %s",
+                self.name,
+                ", ".join(quoted(name) for name in self.aperture.get_available_filenames()),
+            )
 
         return self.aperture
 

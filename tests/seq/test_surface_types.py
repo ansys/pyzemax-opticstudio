@@ -171,6 +171,21 @@ def test_surface_type_objects(default_seq_sys, type_info):
             zmx.typing.RectangularObscurationSettings,
             {"half_width_x": 1.5, "half_width_y": 1.0, "decenter_x": -0.02, "decenter_y": 0.07},
         ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.Spider,
+            zmx.typing.SpiderApertureSettings,
+            {"num_arms": 8, "arm_width": 0.1},
+        ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.UserAperture,
+            zmx.typing.UserDefinedApertureSettings,
+            {"filename": "square.uda"},
+        ),
+        (
+            zmx.enums.apertures.SurfaceApertureType.UserObscuration,
+            zmx.typing.UserDefinedObscurationSettings,
+            {"filename": "5185-9441.UDA", "scale_factor": 1.5},
+        ),
     ),
 )
 def test_surface_aperture_settings(default_seq_sys, type_info):
@@ -189,7 +204,7 @@ def test_surface_aperture_settings(default_seq_sys, type_info):
     for k, v in init_kwargs.items():
         val = getattr(aper, k)
         if isinstance(val, Parameter):
-            assert np.isclose(val.value.m, v)
+            assert np.isclose(zmx.value_magnitude(val.value), v)
         else:
             assert val == v
 

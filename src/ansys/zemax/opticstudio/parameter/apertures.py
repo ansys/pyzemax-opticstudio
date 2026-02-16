@@ -1,6 +1,6 @@
 """Surface aperture related parameter classes."""
 
-from .base import LensQuantityParameter
+from .base import DimensionlessFloatParameter, IntegerParameter, LensQuantityParameter
 
 
 class _ApertureParameterBase(LensQuantityParameter):
@@ -9,7 +9,7 @@ class _ApertureParameterBase(LensQuantityParameter):
     _static_cell_proxy_name = "owner.TheSettings.__implementation__"
 
     def __init__(self, *args, **kwargs):
-        """Initialize the aperture decenter parameter."""
+        """Initialize the aperture parameter."""
         kwargs["cell"] = "<Double>"
         super().__init__(*args, **kwargs)
 
@@ -134,3 +134,59 @@ class SurfaceRectangularObscurationHalfWidthYParameter(_ApertureParameterBase):
     _name = "Rectangular Obscuration Half-Width Y"
 
     _static_cell_proxy_attr = "YHalfWidth"
+
+
+class SurfaceSpiderApertureArmWidthParameter(_ApertureParameterBase):
+    """A parameter representing the width of a spider aperture arm."""
+
+    _name = "Spider Aperture Arm Width"
+
+    _static_cell_proxy_attr = "WidthOfArms"
+
+
+class SurfaceSpiderNumberOfArmsParameter(IntegerParameter):
+    """A parameter representing the number of arms in a spider aperture."""
+
+    _name = "Spider Aperture Number of Arms"
+
+    _static_cell_proxy_name = "owner.TheSettings.__implementation__"
+    _static_cell_proxy_attr = "NumberOfArms"
+
+    def __init__(self, *args, **kwargs):
+        """Initialize the aperture parameter."""
+        kwargs["cell"] = "<Integer>"
+        super().__init__(*args, **kwargs)
+
+    def _static_cell_proxy_setter(self, value):
+        AperData = self.owner.owner.TheRow.ApertureData
+        SettingsObj = AperData.CurrentTypeSettings.__implementation__
+        setattr(SettingsObj, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
+        if not AperData.ChangeApertureTypeSettings(SettingsObj):
+            raise RuntimeError(
+                f"Failed to set '{self.name}' to {value}. The underlying ChangeApertureTypeSettings "
+                "call did not succeed."
+            )
+
+
+class SurfaceUserDefinedApertureScaleParameter(DimensionlessFloatParameter):
+    """A parameter representing the scale of a user-defined aperture."""
+
+    _name = "User Defined Aperture Scale"
+
+    _static_cell_proxy_name = "owner.TheSettings.__implementation__"
+    _static_cell_proxy_attr = "UDASCale"
+
+    def __init__(self, *args, **kwargs):
+        """Initialize the aperture parameter."""
+        kwargs["cell"] = "<Double>"
+        super().__init__(*args, **kwargs)
+
+    def _static_cell_proxy_setter(self, value):
+        AperData = self.owner.owner.TheRow.ApertureData
+        SettingsObj = AperData.CurrentTypeSettings.__implementation__
+        setattr(SettingsObj, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
+        if not AperData.ChangeApertureTypeSettings(SettingsObj):
+            raise RuntimeError(
+                f"Failed to set '{self.name}' to {value}. The underlying ChangeApertureTypeSettings "
+                "call did not succeed."
+            )

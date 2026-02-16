@@ -3,11 +3,15 @@
 """Sequential surface apertures."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, overload
+import difflib
+import logging
+from pathlib import Path
+from typing import TYPE_CHECKING, ClassVar, Generator, Literal, overload
 
 from .. import Quantity
 from .._typing import TypeVar
 from ..enums.apertures import SurfaceApertureType
+from ..env import logdetail
 from ..model_dep_base import OpticalModelDependentBase, OpticalModelDependentData
 from ..parameter.apertures import (
     SurfaceApertureDecenterXParameter,
@@ -24,14 +28,20 @@ from ..parameter.apertures import (
     SurfaceRectangularApertureHalfWidthYParameter,
     SurfaceRectangularObscurationHalfWidthXParameter,
     SurfaceRectangularObscurationHalfWidthYParameter,
+    SurfaceSpiderApertureArmWidthParameter,
+    SurfaceSpiderNumberOfArmsParameter,
+    SurfaceUserDefinedApertureScaleParameter,
 )
 from ..parameter.base import _ParameterInfo
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy, RealValueOrQuantityTy
 from ..utilities.misc import classproperty
-from ..utilities.units import lens_quantity
+from ..utilities.strings import quoted
+from ..utilities.units import dimensionless_quantity, lens_quantity
 
 if TYPE_CHECKING:
     from .surface import Surface
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -42,7 +52,7 @@ class SurfaceApertureData(OpticalModelDependentData):
 
     @classproperty
     def aperture_type(cls) -> SurfaceApertureType:
-        """The type of aperture."""
+        """Type of aperture."""
         return cls._aper_type
 
     @property
@@ -92,9 +102,32 @@ class BaseApertureSettings(OpticalModelDependentBase[T_AperData, "Surface"]):
     def infer_as(self, aper_type: Literal[SurfaceApertureType.RectangularAperture, "RectangularAperture"]) -> "RectangularApertureSettings": ... # noqa: E501
     @overload
     def infer_as(self, aper_type: Literal[SurfaceApertureType.RectangularObscuration, "RectangularObscuration"]) -> "RectangularObscurationSettings": ... # noqa: E501
+    @overload
+    def infer_as(self, aper_type: Literal[SurfaceApertureType.Spider, "Spider"]) -> "SpiderApertureSettings": ... # noqa: E501
+    @overload
+    def infer_as(self, aper_type: Literal[SurfaceApertureType.UserAperture, "UserAperture"]) -> "UserDefinedApertureSettings": ... # noqa: E501
+    @overload
+    def infer_as(self, aper_type: Literal[SurfaceApertureType.UserObscuration, "UserObscuration"]) -> "UserDefinedObscurationSettings": ... # noqa: E501
     # fmt: on
 
     def infer_as(self, aper_type: SurfaceApertureType | str):  # pyright: ignore[reportInconsistentOverload]
+        """Infer the aperture settings as a specific aperture type.
+
+        This does not change the underlying aperture type or class of this settings object, it only returns
+        the aperture settings object itself with no modifications or any other operations. It primarily exists
+        as a convenience method for type hinting purposes.
+
+        Parameters
+        ----------
+        aper_type : SurfaceApertureType | str
+            The aperture type to infer as.
+
+        Returns
+        -------
+        aper : :class:`.BaseApertureSettings`
+            This aperture settings object (`self`), but with the type hint of the specific aperture
+            settings class corresponding to the given aperture type.
+        """
         return self
 
 
@@ -522,6 +555,222 @@ class RectangularObscurationSettings(DecenterableApertureSettings[RectangularObs
         self._half_width_y.value = value
 
 
+@dataclass(init=False, frozen=True)
+class SpiderApertureData(DecenterableApertureData):
+    """Data class representing the frozen aperture data for a spider aperture."""
+
+    _aper_type = SurfaceApertureType.Spider
+
+    arm_width: RealQuantityTy = Quantity(0.0, "mm")
+    num_arms: int = 0
+
+    def __init__(
+        self,
+        arm_width: ConvertableToRealScalarQuantityTy = 1.0,
+        num_arms: int = 3,
+        decenter_x: ConvertableToRealScalarQuantityTy = 0.0,
+        decenter_y: ConvertableToRealScalarQuantityTy = 0.0,
+    ):
+        """Initialize the spider aperture data."""
+        super().__init__(decenter_x=decenter_x, decenter_y=decenter_y)
+        object.__setattr__(self, "arm_width", lens_quantity(arm_width))
+        object.__setattr__(self, "num_arms", int(num_arms))
+
+    @property
+    def description(self) -> str:
+        """A brief, one-liner description of the spider aperture data."""
+        arm_w = self.format_value("arm_width", spec=".3f")
+        return super().description + f", arm width = {arm_w}, number of arms = {self.num_arms}"
+
+
+class SpiderApertureSettings(DecenterableApertureSettings[SpiderApertureData]):
+    """Aperture settings for a spider aperture."""
+
+    data_class_type = SpiderApertureData
+
+    _param_metadata = {
+        **DecenterableApertureSettings._param_metadata,
+        "arm_width": _ParameterInfo(SurfaceSpiderApertureArmWidthParameter),
+        "num_arms": _ParameterInfo(SurfaceSpiderNumberOfArmsParameter),
+    }
+
+    @property
+    def arm_width(self) -> SurfaceSpiderApertureArmWidthParameter:
+        """The width of the spider aperture arms."""
+        return self._arm_width
+
+    @arm_width.setter
+    def arm_width(self, value: ConvertableToRealScalarQuantityTy):
+        self._arm_width.value = value
+
+    @property
+    def num_arms(self) -> SurfaceSpiderNumberOfArmsParameter:
+        """The number of arms in the spider aperture."""
+        return self._num_arms
+
+    @num_arms.setter
+    def num_arms(self, value: int):
+        self._num_arms.value = value
+
+
+@dataclass(init=False, frozen=True)
+class BaseUserDefinedApertureData(DecenterableApertureData):
+    """Data class representing the frozen data for a user-defined aperture or obscuration."""
+
+    _aper_type = SurfaceApertureType.UserAperture
+
+    filepath: Path | None = None
+    scale_factor: RealQuantityTy = Quantity(1.0)
+
+    _name_formatter = {
+        **DecenterableApertureData._name_formatter,
+        "filepath": "File Path",
+    }
+
+    _value_formatter = {
+        **DecenterableApertureData._value_formatter,
+        "filepath": quoted,
+    }
+
+    def __init__(self, filepath: Path | str | None = None, scale_factor: RealValueOrQuantityTy = 1.0):
+        """Initialize the user-defined aperture data."""
+        object.__setattr__(self, "filepath", Path(filepath) if filepath is not None else None)
+        object.__setattr__(self, "scale_factor", dimensionless_quantity(scale_factor))
+
+    @property
+    def description(self) -> str:
+        """A brief, one-liner description of the user-defined aperture data."""
+        scale = self.format_value("scale_factor", spec=".3f")
+        return super().description + f"file = {quoted(self.filepath)}, scale factor = {scale}"
+
+
+T_UDAData = TypeVar("T_UDAData", bound=BaseUserDefinedApertureData, default=BaseUserDefinedApertureData)
+
+
+class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
+    """Aperture settings for a user-defined aperture."""
+
+    data_class_type = BaseUserDefinedApertureData
+
+    _param_metadata = {
+        **DecenterableApertureSettings._param_metadata,
+        "scale_factor": _ParameterInfo(SurfaceUserDefinedApertureScaleParameter),
+    }
+
+    def __get_uda_directories(self) -> list[Path]:
+        from ..launcher import get_zos
+
+        directories: list[Path] = []
+        if proj_dir := self.owner.opsys.project_directory:
+            directories.append(proj_dir / "Objects" / "Apertures")
+
+        zos = get_zos()
+        directories.append(zos.metadata.data_dir / "Objects" / "Apertures")
+
+        return [d for d in directories if d.is_dir()]
+
+    def __set_filename(self, value: str):
+        value = str(value)
+        available = list(self.get_available_filenames())
+        if value not in available:
+            msg = f"UDA filename '{value}' is invalid."
+            if close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
+                msg += f" Did you mean "
+                if len(close_matches) > 1:
+                    msg += "any of: "
+                msg += " or ".join(quoted(m) for m in close_matches)
+                msg += "?"
+            msg += "\n\nUse the method `get_available_filenames()` to get a list of available UDA files."
+            raise ValueError(msg)
+
+        AperData = self.owner.TheRow.ApertureData
+        SettingsObj = AperData.CurrentTypeSettings.__implementation__
+        SettingsObj.ApertureFile = value
+        if AperData.ChangeApertureTypeSettings(SettingsObj):
+            logdetail(logger, "Set UDA file, on surface '%s', to: %s", self.owner.name, quoted(self.filepath))
+            self.owner.opsys._auto_check_status("MinorValueChanges")
+        else:
+            raise RuntimeError(
+                f"Failed to set UDA file to '{value}' for surface '{self.owner.name}'. The underlying "
+                "ChangeApertureTypeSettings call did not succeed."
+            )
+
+    @property
+    def filename(self) -> str | None:
+        """The file name of the user-defined aperture file."""
+        name = str(self.TheSettings.__implementation__.ApertureFile)
+        return name if name else None
+
+    @filename.setter
+    def filename(self, value: str | None):
+        if not value:
+            self.TheSettings.__implementation__.ApertureFile = ""
+        else:
+            self.__set_filename(value)
+
+    @property
+    def filepath(self) -> Path | None:
+        """The file path of the user-defined aperture file, if it can be found in the available UDA directories."""
+        if name := self.filename:
+            poss_paths = [d / name for d in self.__get_uda_directories()]
+            return next((p for p in poss_paths if p.is_file()), None)
+        return None
+
+    @filepath.setter
+    def filepath(self, value: Path | str | None):
+        if value is None:
+            self.filename = None
+        else:
+            self.__set_filename(Path(value).name)
+
+    @property
+    def scale_factor(self) -> SurfaceUserDefinedApertureScaleParameter:
+        """The scale factor for the user-defined aperture."""
+        return self._scale_factor
+
+    @scale_factor.setter
+    def scale_factor(self, value: RealValueOrQuantityTy):
+        self._scale_factor.value = value
+
+    def get_available_filenames(self) -> Generator[str, None, None]:
+        """Get the available file names for user-defined aperture files."""
+        for filepath in self.get_available_filepaths():
+            yield filepath.name
+
+    def get_available_filepaths(self) -> Generator[Path, None, None]:
+        """Get the available file paths for user-defined aperture files."""
+        for d in self.__get_uda_directories():
+            for filepath in d.iterdir():
+                if filepath.is_file() and filepath.suffix.lower() == ".uda":
+                    yield filepath
+
+
+@dataclass(frozen=True)
+class UserDefinedApertureData(BaseUserDefinedApertureData):
+    """Data class representing the frozen data for a user-defined aperture."""
+
+    _aper_type = SurfaceApertureType.UserAperture
+
+
+class UserDefinedApertureSettings(BaseUserDefinedApertureSettings[UserDefinedApertureData]):
+    """Aperture settings for a user-defined aperture."""
+
+    data_class_type = UserDefinedApertureData
+
+
+@dataclass(frozen=True)
+class UserDefinedObscurationData(BaseUserDefinedApertureData):
+    """Data class representing the frozen data for a user-defined obscuration."""
+
+    _aper_type = SurfaceApertureType.UserObscuration
+
+
+class UserDefinedObscurationSettings(BaseUserDefinedApertureSettings[UserDefinedObscurationData]):
+    """Aperture settings for a user-defined obscuration."""
+
+    data_class_type = UserDefinedObscurationData
+
+
 def _wrap_aperture_settings(owner: "Surface"):
     match owner.aperture_type:
         case None:
@@ -540,5 +789,11 @@ def _wrap_aperture_settings(owner: "Surface"):
             return RectangularApertureSettings(owner)
         case SurfaceApertureType.RectangularObscuration:
             return RectangularObscurationSettings(owner)
+        case SurfaceApertureType.Spider:
+            return SpiderApertureSettings(owner)
+        case SurfaceApertureType.UserAperture:
+            return UserDefinedApertureSettings(owner)
+        case SurfaceApertureType.UserObscuration:
+            return UserDefinedObscurationSettings(owner)
         case _:
             raise NotImplementedError(f"Unsupported aperture type: {owner.aperture_type}")

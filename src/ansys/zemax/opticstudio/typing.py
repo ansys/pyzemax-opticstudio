@@ -38,6 +38,9 @@ from .surfaces.apertures import (
     FloatingApertureSettings,
     RectangularApertureSettings,
     RectangularObscurationSettings,
+    SpiderApertureSettings,
+    UserDefinedApertureSettings,
+    UserDefinedObscurationSettings,
 )
 from .surfaces.asphere import (
     EvenAsphere,
