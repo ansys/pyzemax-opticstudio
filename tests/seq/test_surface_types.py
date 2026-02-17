@@ -134,6 +134,7 @@ def test_surface_type_objects(default_seq_sys, type_info):
         assert not surf.is_inf_thick
     assert not surf.has_coating
     assert not surf.has_material
+    assert not surf.is_composite
 
     assert_entries_in_data_str(str(surf), expect_cls.data_class_type)
 

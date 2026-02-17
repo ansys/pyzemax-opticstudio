@@ -351,6 +351,30 @@ class Surface(Component[T_SurfData], abc.ABC):
         return bool(self.material)
 
     @property
+    def is_composite(self) -> bool:
+        """Whether this surface is a composite surface."""
+        return bool(self.TheLDERow.CompositeData.IsCompositeSurface)
+
+    @is_composite.setter
+    def is_composite(self, value: bool):
+        was_composite = self.is_composite
+        flag = bool(value)
+        self.TheLDERow.CompositeData.IsCompositeSurface = flag
+        if self.is_composite != flag:
+            raise RuntimeError(f"Failed to set surface '{self.name}' composite state to {flag}!")
+
+        if self.is_composite:
+            if not was_composite:
+                logdetail(logger, "Set surface '%s' to be a composite surface", self.name)
+            else:
+                logger.warning("Surface '%s' is already a composite surface", self.name)
+        else:
+            if was_composite:
+                logdetail(logger, "Set surface '%s' to not be a composite surface", self.name)
+            else:
+                logger.warning("Surface '%s' is already not a composite surface", self.name)
+
+    @property
     def is_flat(self) -> bool:
         """Whether the surface is flat (i.e., has infinite-valued :attr:`.Surface.radius`)."""
         return not self.radius.is_enabled or math.isinf(self.radius)
@@ -802,6 +826,35 @@ class Surface(Component[T_SurfData], abc.ABC):
             warnings.warn(f"Surface {self.name} is already being ignored")
         else:
             self.TheLDERow.TypeData.IgnoreSurface = True
+
+    def auto_set_composite_off_axis_transforms(self):
+        """Automatically set the composite surface off-axis tilt and decenter."""
+        if not self.is_composite:
+            warnings.warn(f"Surface '{self.name}' is not a composite surface!")
+            return
+
+        self.TheLDERow.CompositeData.SetOffAxisTiltAndDecenter()
+        logdetail(
+            logger,
+            "Automatically set composite off-axis transforms for surface '%s'",
+            self.name,
+        )
+
+    def make_composite(self, set_transforms: bool = True):
+        """Set the surface to be a composite surface.
+
+        Parameters
+        ----------
+        set_transforms : bool, optional
+            Whether to automatically set the composite off-axis transforms via
+            :meth:`.Surface.auto_set_composite_off_axis_transforms` after setting
+            the surface to be a composite.
+
+            Default: True
+        """
+        self.is_composite = True
+        if set_transforms:
+            self.auto_set_composite_off_axis_transforms()
 
     def make_mirror(self):
         """Set the surface material to mirror."""
