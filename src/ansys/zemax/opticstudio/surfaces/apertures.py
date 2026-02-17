@@ -744,6 +744,33 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
                 if filepath.is_file() and filepath.suffix.lower() == ".uda":
                     yield filepath
 
+    def read_file(self, filepath: Path | str | None = None) -> str:
+        """Read the contents of the user-defined aperture file.
+
+        Parameters
+        ----------
+        filepath : Path | str | None, optional
+            The path to the UDA file to read. If not provided, the current file path,
+            as given by :attr:`.BaseUserDefinedApertureSettings.filepath`, will be used.
+
+        Returns
+        -------
+        text : str
+            The contents of the user-defined aperture file.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the UDA file does not exist, or if `filepath` is not provided and there
+            is no current UDA file set.
+        """
+        filepath = Path(filepath) if filepath is not None else self.filepath
+        if not filepath:
+            raise FileNotFoundError("No UDA file is currently set for '%s'", self.name)
+        if not filepath.is_file():
+            raise FileNotFoundError(f"The UDA file '{filepath}' does not exist.")
+        return filepath.read_text()
+
 
 @dataclass(frozen=True)
 class UserDefinedApertureData(BaseUserDefinedApertureData):

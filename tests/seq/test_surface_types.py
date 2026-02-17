@@ -180,7 +180,7 @@ def test_surface_type_objects(default_seq_sys, type_info):
         (
             zmx.enums.apertures.SurfaceApertureType.UserAperture,
             zmx.typing.UserDefinedApertureSettings,
-            {"filename": "square.uda"},
+            {"filename": "hexagon.uda"},
         ),
         (
             zmx.enums.apertures.SurfaceApertureType.UserObscuration,
@@ -210,6 +210,12 @@ def test_surface_aperture_settings(default_seq_sys, type_info):
             assert val == v
 
     assert_entries_in_data_str(str(aper), expect_cls.data_class_type)
+
+    if isinstance(aper, (zmx.typing.UserDefinedApertureSettings, zmx.typing.UserDefinedObscurationSettings)):
+        assert aper.filename == init_kwargs["filename"]
+        expect_path = zmx.get_zos().metadata.data_dir / "Objects" / "Apertures" / init_kwargs["filename"]
+        assert aper.filepath == expect_path
+        assert aper.read_file().strip() == expect_path.read_text().strip()
 
 
 @pytest.mark.parametrize(
