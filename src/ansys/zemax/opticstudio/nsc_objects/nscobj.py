@@ -6,7 +6,7 @@ import abc
 from dataclasses import dataclass
 import logging
 import math
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Union, overload
 import warnings
 
 import numpy as np
@@ -123,6 +123,11 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         "ty": _ParameterInfo(TiltParameter, "TiltAboutYCell", axis="y"),
         "tz": _ParameterInfo(TiltParameter, "TiltAboutZCell", axis="z"),
     }
+
+    # TODO (sjr) This is set as True for now to allow reloading of NSC objects which haven't
+    #            been wrapped in PyZemax yet. Change to False once all NSC object type subclasses
+    #            have been implemented, and override in any subclasses as needed.
+    _supports_reloading: ClassVar[bool] = True
 
     @classproperty
     def _attr_name(cls):
@@ -473,6 +478,21 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             f"    (x, y, z) = ({self.x.value:~P}, {self.y.value:~P}, {self.z.value:~P})\n"
             f"    (tx, ty, tz) = ({self.tx.value:~P}, {self.ty.value:~P}, {self.tz.value:~P})"
         )
+
+    def reload(self) -> bool:
+        """Reload the data file(s) that this NSC object depends on.
+
+        Returns
+        -------
+        was_reloaded : bool
+            Whether the reload operation was performed. If ``False``, then this NSC object type does not
+            support reloading, and no operation was performed.
+        """
+        if not self._supports_reloading:
+            logger.warning(f"Reloading is not supported for objects of type '{self.obj_type.name}', so doing nothing.")
+        else:
+            self.opsys.NCE.ReloadObject(self.number)
+        return self._supports_reloading
 
     def remove_material(self):
         """Remove the material applied to the surface."""

@@ -776,7 +776,12 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         prev_aper_type = self.aperture_type
         if prev_aper_type == new_type:
-            warnings.warn(f"Surface '{self.name}' already has aperture type {new_type}")
+            msg = f"Surface '{self.name}' already has aperture type {new_type}, "
+            if kwargs:
+                msg += "but the aperture settings will still be updated with the provided keyword arguments."
+            else:
+                msg += "and no new settings were provided, so doing nothing."
+            warnings.warn(msg)
         else:
             ApertureSettings = self.TheLDERow.ApertureData.CreateApertureTypeSettings(
                 get_zosapi_symbol("Editors.LDE.SurfaceApertureTypes")(new_type.value if new_type is not None else 0)
@@ -818,7 +823,9 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
-        self.radius = math.inf
+        for param in self.get_params():
+            if isinstance(param, RadiusOfCurvParameter):
+                param.value = math.inf
 
     def ignore(self):
         """Ignore this surface."""
@@ -1102,8 +1109,11 @@ class Surface(Component[T_SurfData], abc.ABC):
             warnings.warn("This surface is already the stop surface.")
         else:
             if not self.TheLDERow.TypeData.CanBeStop:
-                raise RuntimeError(f"Surface number {self.number} cannot be the stop surface!")
+                raise RuntimeError(f"Surface '{self.name}' cannot be the stop surface!")
 
             self.TheLDERow.IsStop = True
-            logdetail(logger, "Set surface '%s' as the stop surface.", self.name)
-            self.opsys._auto_check_status("StructuralChanges")
+            if self.is_stop:
+                logdetail(logger, "Set surface '%s' as the stop surface.", self.name)
+                self.opsys._auto_check_status("StructuralChanges")
+            else:
+                raise RuntimeError(f"Failed to set surface '{self.name}' as the stop surface!")

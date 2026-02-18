@@ -183,26 +183,17 @@ class StructuredZRDSegmentData(  # pyright: ignore[reportGeneralTypeIssues]
                 obj, f"_StructuredZRDSegmentData__segment_dataclass", ZRDRaySegmentCompressed
             )  # pyright: ignore[reportAttributeAccessIssue]
 
+    # fmt: off
     @overload
     def __getitem__(self, key: int) -> np.void: ...
-
     @overload
-    def __getitem__(
-        self, key: slice
-    ) -> "StructuredZRDSegmentData[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]": ...
-
+    def __getitem__(self, key: slice) -> "StructuredZRDSegmentData[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]": ... # noqa: E501
     @overload
-    def __getitem__(
-        self, key: AnyArrayTy
-    ) -> "StructuredZRDSegmentData[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]": ...
-
+    def __getitem__(self, key: AnyArrayTy) -> "StructuredZRDSegmentData[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]": ... # noqa: E501
     @overload
     def __getitem__(self, key: Literal["level", "parent", "hit_obj", "xy_bin", "lm_bin"]) -> Int32ArrayTy: ...
-
     @overload
-    def __getitem__(
-        self, key: Literal["x", "y", "z", "intensity", "path_length", "phase_init", "phase_of", "phase_at"]
-    ) -> T_ArrayQuantity: ...
+    def __getitem__(self, key: Literal["x", "y", "z", "intensity", "path_length", "phase_init", "phase_of", "phase_at"]) -> T_ArrayQuantity: ... # noqa: E501
     @overload
     def __getitem__(self, key: Literal["status"]) -> AnyArrayTy: ...
     @overload
@@ -211,6 +202,7 @@ class StructuredZRDSegmentData(  # pyright: ignore[reportGeneralTypeIssues]
     def __getitem__(self, key: Literal["l", "m", "n", "xnorm", "ynorm", "znorm", "nr"]) -> T_Array: ...
     @overload
     def __getitem__(self, key: Literal["ex", "ey", "ez"]) -> T_ComplexArray: ...
+    # fmt: on
 
     def __getitem__(self, key):  # type: ignore
         """Get the specific data in a named column, or all segment data at a given row / slice."""

@@ -534,6 +534,17 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         logger.info("Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name)
         return self._insert_component(obj, key=key)
 
+    def reload_all(self) -> int:
+        """Reload all NSC objects in the system which depend on external data file(s).
+
+        Returns
+        -------
+        num_reloaded : int
+            The number of objects which were reloaded.
+        """
+        self.NCE.ReloadAllObjects()
+        return sum(int(obj._supports_reloading) for obj in self)
+
     def remove(self, comp: NscObject | str | int) -> NscObjectData:
         """Remove a NSC object from the system.
 

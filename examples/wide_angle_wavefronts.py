@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 with zmx.launch_zos() as zos:
     # Load a sample file
     zos.load_sample("Sequential/Objectives/Wide angle lens 210 degree field.zmx")
-    opsys: zmx.typing.SeqSystem = zos.primary_system
+    opsys = zos.primary_system.infer_as("seq")
 
     # Determine number of wavelengths and fields in the system
     nwaves = len(opsys.system_data.wavelengths)
