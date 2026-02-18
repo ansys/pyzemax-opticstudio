@@ -23,8 +23,8 @@ with zmx.launch_zos() as zos:
     opsys = zos.primary_system.infer_as("seq")
 
     # Determine number of wavelengths and fields in the system
-    nwaves = len(opsys.system_data.wavelengths)
-    nfields = len(opsys.system_data.fields)
+    nwaves = len(opsys.wavelengths)
+    nfields = len(opsys.fields)
 
     # Create a grid of subplots, where we will plot the wavefront for
     # each field and wavelength on a separate axis
@@ -33,17 +33,22 @@ with zmx.launch_zos() as zos:
 
     axes = axes.flatten()
     count = 0
-    for wave in opsys.system_data.wavelengths:
-        for field in opsys.system_data.fields:
-            # Execute a Wavefront Map analysis for each field and wavelength...
-            out = opsys.analyses.run_wavefront_map(wave=wave, field=field, sampling="512x512")
 
-            fig.sca(axes[count])
-            # ... and use the automated plotting method to add it to our figure. We
-            # also specify a plot_type of "surface" here so that a surface plot on
-            # a 3D axis is shown.
-            out.plot(fig=fig, plot_type="surface", show=False)
-            count += 1
+    # Temporarily reduce log level to INFO, from the default DETAIL, to avoid too much
+    # noise in the logs from the multiple analyses we are about to run. The log level
+    # will automatically be reset to its previous value (DETAIL) after this block.
+    with zmx.temp_log_level("INFO"):
+        for wave in opsys.wavelengths:
+            for field in opsys.fields:
+                # Execute a Wavefront Map analysis for each field and wavelength...
+                out = opsys.analyses.run_wavefront_map(wave=wave, field=field, sampling="512x512")
+
+                fig.sca(axes[count])
+                # ... and use the automated plotting method to add it to our figure. We
+                # also specify a plot_type of "surface" here so that a surface plot on
+                # a 3D axis is shown.
+                out.plot(fig=fig, plot_type="surface", show=False)
+                count += 1
 
     # Do some adjustments to the figure to make it display nicely.
     w, h = fig.get_size_inches()

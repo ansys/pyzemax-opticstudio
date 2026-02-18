@@ -33,7 +33,7 @@ from ..parameter.base import Parameter
 from ..surfaces.surface import SurfaceData
 from ..surfaces.tools import get_surface_class
 from ..sysdata import NscSystemData, SeqSystemData
-from ..sysdata.wavelength import Wavelength
+from ..sysdata.wavelength import SystemWavelengths, Wavelength
 from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy
 from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
@@ -314,6 +314,15 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def tools(self) -> Any:
         """An interface to open and run tools on the optical system."""
         pass
+
+    @property
+    def wavelengths(self) -> SystemWavelengths:
+        """Get the wavelengths container for this system, which holds all wavelength definitions.
+
+        This is a short-hand for :attr:`.SystemWavelengths`, which is accessed in long-form via
+        ``opsys.system_data.wavelengths``.
+        """
+        return self.system_data.wavelengths
 
     @property
     @raise_if_disconnected

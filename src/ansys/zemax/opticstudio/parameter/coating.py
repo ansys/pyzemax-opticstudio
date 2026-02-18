@@ -56,12 +56,12 @@ class CoatingParameter(StringParameter):
         """Remove the coating."""
         self.value = ""
 
-    def get_available(self) -> tuple[str]:
+    def get_available(self) -> tuple[str, ...]:
         """Get all the available coating name options that can be chosen.
 
         Returns
         -------
-        coatings : tuple[str]
+        coatings : tuple[str, ...]
             The names of all available coatings.
         """
         return tuple(self.TheCoatingData.GetAvailableCoatings())

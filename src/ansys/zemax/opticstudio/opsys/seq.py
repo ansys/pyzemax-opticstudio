@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from itertools import pairwise
 import logging
 from typing import TYPE_CHECKING, Generator, Literal, Optional, cast, overload
 
@@ -9,13 +10,13 @@ import numpy as np
 from rich.table import Table as _rich_Table
 
 from ..enums import SurfaceType
-from ..enums.apertures import PupilApodizationType, SystemApertureType, _Ty_SystemApertureType
+from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
 from ..env import logtrace, temp_action_system_status_log_verbosity
 from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
-from ..sysdata.field import Field
+from ..sysdata.field import Field, SystemFields
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     DoubleArrayTy,
@@ -26,7 +27,7 @@ from ..utilities.data import BaseFrozenData
 from ..utilities.misc import timed_op
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
-from ..utilities.strings import indent
+from ..utilities.strings import indent, quoted
 from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
 
@@ -230,6 +231,21 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @aperture_value.setter
     def aperture_value(self, value: ConvertableToRealScalarQuantityTy):
         self.system_data.aperture.value = value
+
+    @property
+    def available_coatings(self) -> tuple[str, ...]:
+        """Get the names of all coatings that can be applied to surfaces in this system."""
+        ToolSettings = self.LDE.GetTool_AddCoatingsToAllSurfaces()
+        return tuple(str(s) for s in ToolSettings.AvailableCoatings)
+
+    @property
+    def fields(self) -> SystemFields:
+        """Get the fields container for this system, which holds all field definitions.
+
+        This is a short-hand for :attr:`.SystemFields`, which is accessed in long-form via
+        ``opsys.system_data.fields``.
+        """
+        return self.system_data.fields
 
     @property
     def field_type(self) -> FieldType:
@@ -558,6 +574,73 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
 
+    def apply_coating(self, coating_name: str | None) -> list[Surface]:
+        """Apply a coating to all surfaces with air-glass boundaries in the system.
+
+        Parameters
+        ----------
+        coating_name : str | None
+            The name of the coating to apply. Must be one of the coatings returned by
+            :attr:`.available_coatings`. If None or empty string is given, then any
+            existing coatings will be removed.
+
+        Returns
+        -------
+        changed_surfs : list[:class:`.Surface`]
+            A list of all surfaces which had the coating applied (i.e., those with air-glass boundaries).
+
+        Raises
+        ------
+        ValueError
+            If the specified coating name is not in the list of available coatings.
+        """
+        if not coating_name:
+            coating_name = "None"
+
+        if coating_name not in self.available_coatings:
+            raise ValueError(
+                f"Coating '{coating_name}' is not in the list of available coatings for system '{self.name}'. "
+                f"Available coatings are: {', '.join(self.available_coatings)}"
+            )
+
+        prev_coatings = [surf.coating.value for surf in self]
+
+        ToolSettings = self.LDE.GetTool_AddCoatingsToAllSurfaces()
+        ToolSettings.CoatingToAdd = coating_name
+        self.LDE.RunTool_AddCoatingsToAllSurfaces(ToolSettings)
+
+        changed_surfs: list[Surface] = []
+        for surf, prev_coat in zip(self, prev_coatings):
+            if surf.coating.value != prev_coat:
+                changed_surfs.append(surf)
+                self._mark_param_changed(surf.coating)
+
+        if changed_surfs:
+            if coating_name == "None":
+                logger.info(
+                    "Removed coatings from the following surfaces in system '%s': %s",
+                    self.name,
+                    ", ".join(quoted(surf.name) for surf in changed_surfs),
+                )
+            else:
+                logger.info(
+                    "Applied coating '%s' to the following surfaces in system '%s': %s",
+                    coating_name,
+                    self.name,
+                    ", ".join(quoted(surf.name) for surf in changed_surfs),
+                )
+        return changed_surfs
+
+    def remove_coatings(self) -> list[Surface]:
+        """Remove coatings from all surfaces with air-glass boundaries in the system.
+
+        Returns
+        -------
+        changed_surfs : list[:class:`.Surface`]
+            A list of all surfaces which had coatings removed.
+        """
+        return self.apply_coating(None)
+
     # fmt: off
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
@@ -674,6 +757,20 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         for surf in self:
             if surf.surf_type == surf_type:
                 yield surf
+
+    def get_boundary_surfaces(self) -> list[Surface]:
+        """Get a list of all surfaces in the system which have an air-glass boundary.
+
+        Returns
+        -------
+        boundary_surfs : list[:class:`.Surface`]
+            A list of all surfaces in the system which have an air-glass boundary.
+        """
+        return [
+            surf2
+            for surf1, surf2 in pairwise(self)
+            if (not surf1.has_material and surf2.has_material) or (surf1.has_material and not surf2.has_material)
+        ]
 
     def get_field(self, key: str | int | Callable[[Field], bool]) -> Field | None:
         """Get the :class:`.Field` object pointed to by key.
@@ -856,7 +953,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         dur, status = timed_op(lambda: self.LDE.RunTool_MakeFocal(float(fl_quantity.m)))
         if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
             raise RuntimeError(
-                f"Execution of Make Focal tool, on system '{self.name}', " f"failed with message: {status.Text}"
+                f"Execution of Make Focal tool, on system '{self.name}', failed with message: {status.Text}"
             )
         logger.info(f"System '{self.name}' scaled to focal length {fl_quantity:~P} in {dur:.3f~#P}")
 
@@ -1041,6 +1138,109 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         logger.info("Removed surface number %d (%s) from system '%s'", surface, data.description, self.name)
         return self._remove_component(surface, data)
+
+    def convert_semi_diameters(
+        self,
+        to_aperture_type: Literal["circular", "floating", "maximum"],
+        remove_vignetting_factors: bool = False,
+    ) -> list[Surface]:
+        """Convert all surfaces which do not already have apertures to the specified aperture type.
+
+        Parameters
+        ----------
+        to_aperture_type : {"circular", "floating", "maximum"}
+            The type of aperture to convert to.
+
+            - "circular": converts semi-diameters to circular apertures.
+            - "floating": converts semi-diameters to floating apertures.
+            - "maximum": converts semi-diameters to apertures with maximum required size for all rays
+                         to pass without vignetting across all configurations.
+
+        remove_vignetting_factors : bool
+            Whether to automatically zero the vignetting factors of all defined fields after
+            converting the semi-diameters to apertures.
+
+            Default: False
+
+        Returns
+        -------
+        surfs : list[:class:`.Surface`]
+            A list of surfaces that were converted to the specified aperture type.
+        """
+        no_prev_aper_surfs = [
+            surf for surf in self if not surf.has_aperture and not surf.is_object and not surf.is_image
+        ]
+
+        match to_aperture_type.lower():
+            case "circular":
+                self.LDE.RunTool_ConvertSemiDiametersToCircularApertures()
+            case "floating":
+                self.LDE.RunTool_ConvertSemiDiametersToFloatingApertures()
+            case "maximum":
+                self.LDE.RunTool_ConvertSemiDiametersToMaximumApertures()
+            case _:
+                raise ValueError(
+                    f"Invalid aperture type '{to_aperture_type}' specified for conversion! "
+                    "Must be one of: 'circular', 'floating', or 'maximum'."
+                )
+
+        converted: list[Surface] = []
+        for surf in no_prev_aper_surfs:
+            surf._refresh_aperture()
+            if surf.has_aperture:
+                converted.append(surf)
+
+        if converted:
+            logger.info(
+                "Converted semi-diameters to %s apertures on the following surfaces in system '%s': %s",
+                to_aperture_type.lower(),
+                self.name,
+                ", ".join(quoted(surf.name) for surf in converted),
+            )
+
+        if remove_vignetting_factors:
+            self.fields.clear_vignetting()
+
+        return converted
+
+    def remove_apertures(self) -> list[Surface]:
+        """Switches off all surface apertures in the system.
+
+        Returns
+        -------
+        removed_apertures : list[:class:`.Surface`]
+            A list of surfaces from which apertures were removed.
+        """
+        no_prev_aper_surfs = [surf.number for surf in self if not surf.has_aperture]
+
+        removed: list[Surface] = []
+        self.LDE.RunTool_RemoveAllApertures()
+
+        for surf in self:
+            surf._refresh_aperture()
+            if surf.number not in no_prev_aper_surfs and not surf.has_aperture:
+                removed.append(surf)
+
+        if removed:
+            logger.info(
+                "Removed apertures from the following surfaces in system '%s': %s",
+                self.name,
+                ", ".join(quoted(surf.name) for surf in removed),
+            )
+
+        if fl_aper_surfs := [surf for surf in self if surf.aperture_type == SurfaceApertureType.FloatingAperture]:
+            logger.info(
+                "Floating apertures remain on the following surfaces in system '%s', as these apertures were "
+                "previously added automatically due to the surfaces having user-defined semi-diameter(s): %s",
+                self.name,
+                ", ".join(quoted(surf.name) for surf in fl_aper_surfs),
+            )
+
+        return removed
+
+    def replace_vignetting_with_apertures(self):
+        """Switches off vignetting factors for all fields and places apertures on surfaces."""
+        self.LDE.RunTool_ReplaceVignettingWithApertures()
 
     def transform_elements(
         self,

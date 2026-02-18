@@ -179,6 +179,9 @@ class Surface(Component[T_SurfData], abc.ABC):
         """Initialize the surface."""
         super().__init__(Row, owner)
 
+        self._refresh_aperture()
+
+    def _refresh_aperture(self):
         self.__aperture = _wrap_aperture_settings(self)
 
     def __str__(self):
@@ -216,7 +219,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         if value is None:
             self.TheLDERow.ApertureData.SetPickupNone()
             logdetail(logger, "Set surface '%s' to not pick up aperture from any other surface", self.name)
-            self.__aperture = _wrap_aperture_settings(self)
+            self._refresh_aperture()
         else:
             if isinstance(value, Surface):
                 surf_num = value.number
@@ -674,63 +677,63 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_aperture_type(self, new_type: None) -> None: ...
     @overload
     def change_aperture_type(self, new_type: Literal[SurfaceApertureType.FloatingAperture, "FloatingAperture"]) -> FloatingApertureSettings: ... # noqa: E501
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.CircularAperture, "CircularAperture"],
         *,
         min_radius: ConvertableToRealScalarQuantityTy | None=..., max_radius: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> CircularApertureSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.CircularObscuration, "CircularObscuration"],
         *,
         min_radius: ConvertableToRealScalarQuantityTy | None=..., max_radius: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> CircularObscurationSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.EllipticalAperture, "EllipticalAperture"],
         *,
         half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> EllipticalApertureSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.EllipticalObscuration, "EllipticalObscuration"],
         *,
         half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> EllipticalObscurationSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.RectangularAperture, "RectangularAperture"],
         *,
         half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> RectangularApertureSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.RectangularObscuration, "RectangularObscuration"],
         *,
         half_width_x: ConvertableToRealScalarQuantityTy | None=..., half_width_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> RectangularObscurationSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.Spider, "Spider"],
         *,
         arm_width: ConvertableToRealScalarQuantityTy | None=..., num_arms: int | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> SpiderApertureSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.UserAperture, "UserAperture"],
         *,
         filename: str | None=..., scale_factor: RealValueOrQuantityTy | None=..., # noqa: E501
         decenter_x: ConvertableToRealScalarQuantityTy | None=..., decenter_y: ConvertableToRealScalarQuantityTy | None=..., # noqa: E501
     ) -> UserDefinedApertureSettings: ...
-    @overload
+    @overload # noqa: E301
     def change_aperture_type(
         self, new_type: Literal[SurfaceApertureType.UserObscuration, "UserObscuration"],
         *,
@@ -751,9 +754,9 @@ class Surface(Component[T_SurfData], abc.ABC):
         kwargs : dict
             Additional keyword arguments to set on the aperture settings after changing the aperture type. The
             available keyword arguments will depend on the aperture type being applied. For example, if applying a
-            circular aperture type, the available keyword arguments will be ``min_radius``, ``max_radius``, ``decenter_x``,
-            and ``decenter_y``. If a provided keyword argument is not applicable to the aperture type being applied, it
-            will be ignored with a warning.
+            circular aperture type, the available keyword arguments will be ``min_radius``, ``max_radius``,
+            ``decenter_x``, and ``decenter_y``. If a provided keyword argument is not applicable to the aperture type
+            being applied, it will be ignored with a warning.
 
         Returns
         -------
@@ -794,7 +797,7 @@ class Surface(Component[T_SurfData], abc.ABC):
                     prev_aper_type.name if prev_aper_type is not None else "None",
                     new_type.name if new_type is not None else "None",
                 )
-                self.__aperture = _wrap_aperture_settings(self)
+                self._refresh_aperture()
             else:
                 raise RuntimeError(f"Failed to change aperture type of surface '{self.name}' to {new_type}!")
 
