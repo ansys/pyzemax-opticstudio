@@ -6,6 +6,7 @@ import weakref
 
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.help_files import get_help_topic_link
+from ..utilities.misc import PrintableBase
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import to_quantity
@@ -16,7 +17,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class SystemEnvironment:
+class SystemEnvironment(PrintableBase):
     """Wrapper for system explorer environment data."""
 
     def __init__(self, TheEnvironment, owner: "SystemData"):

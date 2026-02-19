@@ -1,15 +1,13 @@
 """Material parameter classes."""
 
 from dataclasses import dataclass
-import difflib
-from itertools import chain
 from typing import ClassVar
 
 from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..sysdata.materials import MaterialCatalog
 from ..utilities.data import BaseFrozenData
 from ..utilities.refs import get_owning_opsys
-from ..utilities.strings import indent
+from ..utilities.strings import indent, suggest_matches
 from .base import StringParameter
 
 
@@ -67,13 +65,9 @@ class MaterialParameter(StringParameter):
                     f"this via `opsys.system_data.material_catalogs.activate('{cat.name}')`, "
                     "where opsys is the optical system instance."
                 )
-            elif close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
-                msg += " Did you mean "
-                if len(close_matches) > 1:
-                    msg += "any of: "
-                msg += " or ".join(f"'{match}'" for match in close_matches)
-                msg += "?"
-            msg += "\n\nUse the method material.get_available to see which materials can be used."
+            elif close_matches := suggest_matches(value, available):
+                msg += " " + close_matches
+            msg += "\n\nAvailable materials are: " + ", ".join(available)
             raise ValueError(msg)
         return value
 
@@ -102,8 +96,7 @@ class MaterialParameter(StringParameter):
         materials : tuple[str]
             The names of all available materials.
         """
-        active_cats = get_owning_opsys(self).system_data.material_catalogs.active
-        return tuple(chain.from_iterable(active_cats.values()))
+        return tuple(get_owning_opsys(self).system_data.material_catalogs.get_available_materials())
 
     def get_data(self) -> GlassData | None:
         """Retrieve data associated with the material.
@@ -120,7 +113,7 @@ class MaterialParameter(StringParameter):
 
         opsys = get_owning_opsys(self)
         Editor = opsys.LDE if opsys.is_seq else opsys.NCE
-        success, name, nd, vd, dpgf = Editor.GetGlass(self.owner.number)
+        success, name, nd, vd, dpgf = Editor.GetGlass(self.owner.number)  # pyright: ignore[reportAttributeAccessIssue]
         if not success:
             raise RuntimeError(f"Failed to retrieve glass data for {self}!")
         assert name == self.value

@@ -12,7 +12,7 @@ from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     RealQuantityTy,
 )
-from ..utilities.misc import is_iterable
+from ..utilities.misc import PrintableBase, is_iterable
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.units import to_quantity
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class BaseSystemPolarization:
+class BaseSystemPolarization(PrintableBase):
     """Base class for system explorer polarization data."""
 
     def __init__(self, ThePolarization, owner: "SystemData"):

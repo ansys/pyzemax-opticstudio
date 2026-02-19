@@ -10,6 +10,7 @@ from ..enums.apertures import (
     _Ty_SystemApertureType,
 )
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities.misc import PrintableBase
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import lens_quantity
@@ -18,7 +19,7 @@ if TYPE_CHECKING:
     from .seqsd import SeqSystemData
 
 
-class SystemAperture:
+class SystemAperture(PrintableBase):
     """A wrapper around the system explorer aperture data."""
 
     def __init__(self, TheAperture, owner: "SeqSystemData"):

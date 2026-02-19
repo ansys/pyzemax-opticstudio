@@ -7,6 +7,7 @@ import weakref
 from pint.facets.plain import PlainUnit
 
 from .. import Unit, ureg
+from ..utilities.misc import PrintableBase
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 
@@ -16,7 +17,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-class SystemUnits:
+class SystemUnits(PrintableBase):
     """A wrapper around the system explorer units data."""
 
     def __init__(self, TheUnits, owner: "SystemData"):

@@ -1,9 +1,8 @@
 """Coating parameter classes."""
 
-import difflib
-
 from ..enums.logs import ActionSystemStatusLogVerbosity
 from ..utilities.net import raise_if_disconnected
+from ..utilities.strings import suggest_matches
 from .base import StringParameter
 
 
@@ -31,7 +30,7 @@ class CoatingParameter(StringParameter):
 
         Type: ``ZOSAPI.Editors.LDE.ILDECoatingData``
         """
-        return self.owner.TheRow.CoatingData
+        return self.owner.TheRow.CoatingData  # pyright: ignore[reportAttributeAccessIssue]
 
     def _default_validator(self, name: str, value: str) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
         if not value:
@@ -41,13 +40,9 @@ class CoatingParameter(StringParameter):
         available = self.get_available()
         if value not in available:
             msg = f"'{value}' is invalid for parameter {name}."
-            if close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
-                msg += " Did you mean "
-                if len(close_matches) > 1:
-                    msg += "any of: "
-                msg += " or ".join(f"'{match}'" for match in close_matches)
-                msg += "?"
-            msg += "\n\nUse the method coating.get_available to see which coatings can be used."
+            if close_matches := suggest_matches(value, available):
+                msg += " " + close_matches
+            msg += "\n\nAvailable coatings are: " + ", ".join(available)
             raise ValueError(msg)
 
         return value

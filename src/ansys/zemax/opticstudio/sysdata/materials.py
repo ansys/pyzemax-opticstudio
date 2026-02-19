@@ -1,11 +1,12 @@
 """Material catalog system data classes."""
 
+from itertools import chain
 import logging
 import numbers
 from typing import TYPE_CHECKING
 import weakref
 
-from ..utilities.misc import get_key
+from ..utilities.misc import PrintableBase, get_key
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 
@@ -121,7 +122,7 @@ class MaterialCatalog:
                 )
 
 
-class MaterialCatalogs:
+class MaterialCatalogs(PrintableBase):
     """System material catalog data."""
 
     def __init__(self, TheMaterialCatalogs, owner: "SystemData"):
@@ -270,6 +271,10 @@ class MaterialCatalogs:
             return self[name]
         except KeyError:
             return default
+
+    def get_available_materials(self) -> chain[str]:
+        """Get an iterator over the names of all materials in active catalogs."""
+        return chain.from_iterable(self.active.values())
 
     def replace(self, old_catalog: str, new_catalog: str):
         """Replace an active catalog with another catalog.

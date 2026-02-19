@@ -3,7 +3,6 @@
 """Sequential surface apertures."""
 
 from dataclasses import dataclass
-import difflib
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Generator, Literal, overload
@@ -35,7 +34,7 @@ from ..parameter.apertures import (
 from ..parameter.base import _ParameterInfo
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy, RealValueOrQuantityTy
 from ..utilities.misc import classproperty
-from ..utilities.strings import quoted
+from ..utilities.strings import quoted, suggest_matches
 from ..utilities.units import dimensionless_quantity, lens_quantity
 
 if TYPE_CHECKING:
@@ -674,13 +673,9 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
         available = list(self.get_available_filenames())
         if value not in available:
             msg = f"UDA filename '{value}' is invalid."
-            if close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
-                msg += f" Did you mean "
-                if len(close_matches) > 1:
-                    msg += "any of: "
-                msg += " or ".join(quoted(m) for m in close_matches)
-                msg += "?"
-            msg += "\n\nUse the method `get_available_filenames()` to get a list of available UDA files."
+            if close_matches := suggest_matches(value, available):
+                msg += " " + close_matches
+            msg += "\n\nAvailable UDA files are: " + ", ".join(quoted(f) for f in available)
             raise ValueError(msg)
 
         AperData = self.owner.TheRow.ApertureData

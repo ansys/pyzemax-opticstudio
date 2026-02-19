@@ -3,13 +3,14 @@
 from typing import TYPE_CHECKING
 import weakref
 
+from ..utilities.misc import PrintableBase
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 
 if TYPE_CHECKING:
     from .base import SystemData
 
 
-class SystemNotes:
+class SystemNotes(PrintableBase):
     """Wrapper for system explorer notes data."""
 
     def __init__(self, TheNotes, owner: "SystemData"):

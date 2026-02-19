@@ -218,6 +218,56 @@ def test_surface_aperture_settings(default_seq_sys, type_info):
         assert aper.read_file().strip() == expect_path.read_text().strip()
 
 
+def test_invalid_aperture_uda_filename(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Standard)
+
+    with pytest.raises(ValueError, match="UDA filename.*is invalid"):
+        surf.change_aperture_type(
+            zmx.enums.apertures.SurfaceApertureType.UserAperture,
+            filename="non_existent_file.uda",
+        )
+
+
+def test_invalid_black_box_lens_filename(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Standard)
+
+    bbl = surf.change_type("BlackBoxLens")
+    with pytest.raises(ValueError, match="Black box lens filename.*is invalid"):
+        bbl.filename = "non_existent_file.zbb"
+
+
+def test_invalid_coating(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Standard)
+
+    with pytest.raises(ValueError, match="invalid for parameter.*Coating"):
+        surf.coating = "NonExistentCoating"
+
+
+def test_invalid_material(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Standard)
+
+    with pytest.raises(ValueError, match="invalid for parameter.*Material"):
+        surf.material = "NonExistentMaterial"
+
+
+def test_inactive_material(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Standard)
+
+    assert "HIKARI" not in opsys.system_data.material_catalogs.active
+    with pytest.raises(ValueError, match="invalid for parameter.*Material.*exists in the inactive catalog 'HIKARI'"):
+        surf.material = "NIFS-V"
+
+    opsys.system_data.material_catalogs.activate("HIKARI")
+    surf.material = "NIFS-V"
+    assert surf.material.value == "NIFS-V"
+    opsys.system_data.material_catalogs.deactivate("HIKARI")
+
+
 @pytest.mark.parametrize(
     "surf_type",
     (

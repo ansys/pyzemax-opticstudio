@@ -1,7 +1,6 @@
 """Black box lens surface types and associated logic."""
 
 from dataclasses import dataclass
-import difflib
 import logging
 import math
 from pathlib import Path
@@ -10,7 +9,7 @@ from typing import Generator
 from ..enums import SurfaceType
 from ..env import logdetail
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
-from ..utilities.strings import quoted
+from ..utilities.strings import quoted, suggest_matches
 from .surface import Surface, SurfaceData
 
 logger = logging.getLogger(__name__)
@@ -98,16 +97,9 @@ class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
         available = list(self.get_available_filenames())
         if value not in available:
             msg = f"Black box lens filename '{value}' is invalid."
-            if close_matches := difflib.get_close_matches(value, available, n=3, cutoff=0.4):
-                msg += " Did you mean "
-                if len(close_matches) > 1:
-                    msg += "any of: "
-                msg += " or ".join(f"'{match}'" for match in close_matches)
-                msg += "?"
-            msg += (
-                "\n\nUse the method blackbox.get_available_filenames to see the available "
-                "black box lens file names which can be used here."
-            )
+            if close_matches := suggest_matches(value, available):
+                msg += " " + close_matches
+            msg += "\n\nAvailable black box lens files are: " + ", ".join(quoted(f) for f in available)
             raise ValueError(msg)
         self.TheData.BlackBoxLensFilename = value
         logdetail(logger, "Set black box file, on surface '%s', to: %s", self.name, quoted(self.filepath))

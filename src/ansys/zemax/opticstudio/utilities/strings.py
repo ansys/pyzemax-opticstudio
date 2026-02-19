@@ -1,5 +1,6 @@
 """String manipulation and helper function utilities."""
 
+import difflib
 from typing import Any, ClassVar, Iterable
 
 
@@ -134,6 +135,15 @@ def truncated(s: str | Any, max_len: int = 80, ellipsis: str = "...") -> str:
     if len(s) > max_len:
         return s[: max_len - len(ellipsis)] + ellipsis
     return s
+
+
+def suggest_matches(s: str, options: Iterable[str], n: int = 3, cutoff: float = 0.4) -> str | None:
+    """Form a suggestion message for close matches to `s` from `options`."""
+    if matches := difflib.get_close_matches(s, options, n=n, cutoff=cutoff):
+        if len(matches) == 1:
+            return f"Did you mean '{matches[0]}'?"
+        return "Did you mean any of: " + " or ".join(quoted(match) for match in matches) + "?"
+    return None
 
 
 class _PowerSuperscript:
