@@ -219,9 +219,7 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
         ),
     ),
 )
-def test_analysis_export_import_settings_json(
-    seq_sys_for_analyses, analysis_name_settings, tmp_path, caplog
-):
+def test_analysis_export_import_settings_json(seq_sys_for_analyses, analysis_name_settings, tmp_path, caplog):
     opsys = seq_sys_for_analyses
 
     name, settings = analysis_name_settings
@@ -389,6 +387,48 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+@pytest.mark.parametrize(
+    "analysis_name",
+    (
+        "opd_fan",
+        "pupil_aberration_fan",
+        "ray_fan",
+        "longitudinal_aberration",
+        "lateral_color",
+        "fft_mtf",
+        "huygens_mtf",
+        "huygens_tfm",
+        "geometric_mtf",
+        "geometric_tfm",
+        "fft_psf",
+        "huygens_psf",
+        "rms_field",
+        "rms_focus",
+        "rms_wavelength",
+        "wavefront_map",
+        "surface_sag",
+        "surface_sag_cross",
+        "surface_slope",
+        "surface_slope_cross",
+        "surface_curvature",
+        "surface_curvature_cross",
+        "surface_phase",
+        "surface_phase_cross",
+        "surface_phase_slope",
+        "surface_phase_slope_cross",
+    ),
+)
+def test_analysis_output_retrieve_results_text(seq_sys_for_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_analyses
+
+    with getattr(opsys.analyses, f"open_{analysis_name}")() as an:
+        out = an.run()
+
+        assert out.retrieve_results_text() != ""
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 @pytest.mark.parametrize("ext", (".json", ".pkl"))
 def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, caplog):
     opsys = seq_sys_for_analyses
@@ -396,9 +436,7 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
     if opsys.filepath.name == "Wide angle lens 100 degree field.zmx":
         with pytest.raises(RuntimeError) as excinfo:
             with getattr(opsys.analyses, f"open_fft_tfm")() as an:
-                assert_task_output_serialization_correct(
-                    an, (tmp_path / "fft_tfm").with_suffix(ext)
-                )
+                assert_task_output_serialization_correct(an, (tmp_path / "fft_tfm").with_suffix(ext))
         assert "No data series found in the results." in str(excinfo.value)
     else:
         with getattr(opsys.analyses, f"open_fft_tfm")() as an:
@@ -432,9 +470,7 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))
-def test_analysis_output_generate_plot_image(
-    seq_sys_for_analyses, analysis_name_plot_settings, ext, tmp_path, caplog
-):
+def test_analysis_output_generate_plot_image(seq_sys_for_analyses, analysis_name_plot_settings, ext, tmp_path, caplog):
     opsys = seq_sys_for_analyses
 
     try:

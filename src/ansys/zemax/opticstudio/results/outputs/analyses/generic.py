@@ -2,7 +2,9 @@
 
 import logging
 import math
-from typing import Any
+from pathlib import Path
+import tempfile
+from typing import Any, Literal
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -83,6 +85,81 @@ class AnalysisOutput(Output[T_ExecMetaData]):
         Type: ``ZOSAPI.Analysis.Data.IAR_``
         """
         return self.__TheResults
+
+    def retrieve_results_text(self) -> str:
+        """Retrieve a text representation of the results as a string.
+
+        Returns
+        -------
+        text : str
+            The text representation of the results.
+        """
+        # TODO (sjr) Alternative approach: create the temp txt file in AnalysisOutput.__init__ then simply
+        #            read from it here, and delete it in __del__. This would avoid the issue with the results
+        #            object being closed and unable to write to a file, but would require creating and deleting
+        #            a temp file for every analysis output, even if the text representation is never needed. Best
+        #            approach will probably be to make this configurable via an argument to __init__, but that is
+        #            a non-trivial amount of work (as all tailored output classes would need to be updated to pass
+        #            the argument through), so for now we will just create the temp file here and handle the potential
+        #            issue with the results object being closed in the error message if writing fails.
+
+        with tempfile.NamedTemporaryFile(suffix=".txt") as tmp:
+            tmp_file = Path(tmp.name)
+
+        file = self.write_results_text(tmp_file, on_overwrite="silent")
+        txt = file.read_text(encoding="utf-16-le")
+        if file.is_file():
+            file.unlink()
+        return txt
+
+    def write_results_text(self, file: Path | str, on_overwrite: Literal["error", "warn", "silent"] = "warn") -> Path:
+        """Write a text representation of the results to the given file.
+
+        Parameters
+        ----------
+        file : Path | str
+            The file path to write the results to.
+
+        on_overwrite : {"error", "warn", "silent"}
+            What to do if the file already exists.
+
+                - "error": Raise a FileExistsError.
+                - "warn": Log a warning and overwrite the file.
+                - "silent": Overwrite the file without any warning or error.
+
+        Returns
+        -------
+        file : Path
+            The path to the written results file.
+        """
+        file = Path(file).expanduser().resolve().with_suffix(".txt")
+        if file.is_file():
+            match on_overwrite:
+                case "error":
+                    raise FileExistsError(f"File {file} already exists.")
+                case "warn":
+                    logger.warning("File %s already exists and will be overwritten.", file)
+
+        try:
+            success: bool = self.TheResults.GetTextFile(str(file))
+        except:
+            raise RuntimeError(
+                f"The {self.analysis_type.name} has been closed, so the results cannot be written "
+                "to a text file. Note that using the one-shot analysis execution methods, such as "
+                "`opsys.analyses.run_fft_mtf()`, will automatically close the analysis after execution, "
+                "meaning that the underlying IAR_ result object will not be usable. To avoid this, you "
+                "could instead use, for example, the context manager open methods to keep the analysis "
+                "open within a `with` block."
+            )
+        if success:
+            if name := self.name:
+                logger.info("Results of %s ('%s') successfully written to %s", self.analysis_type.name, name, file)
+            else:
+                logger.info("Results of %s successfully written to %s", self.analysis_type.name, file)
+        else:
+            raise RuntimeError(f"Failed to write results of {self.analysis_type.name} to {file}")
+
+        return file
 
 
 class MultiSeriesOutput(AnalysisOutput):
