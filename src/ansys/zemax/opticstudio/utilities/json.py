@@ -43,11 +43,18 @@ def struct_array_to_dict(arr: StructArrayTy):
     if names is None:
         raise ValueError("arr is not a structured array, use non_struct_array_to_dict instead")
 
-    return {
+    d = {
         "__struct_dtype__": arr.dtype.descr,
         "__struct_arr_shape__": arr.shape,
-        **{name: non_struct_array_to_dict(arr[name]) for name in names},
     }
+    for name in names:
+        obj = arr[name]
+        if isinstance(obj, Quantity):
+            d[name] = {"magnitude": non_struct_array_to_dict(obj.m), "units": str(obj.u)}
+        else:
+            d[name] = non_struct_array_to_dict(obj)
+
+    return d
 
 
 class CustomEncoder(json.JSONEncoder):

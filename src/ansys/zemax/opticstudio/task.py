@@ -243,14 +243,27 @@ class SettingsView(PrintableBase):
                 logger.exception("Validation of setting '%s' failed:", name)
                 raise
 
-            # The setting has a flag-like setting linked to it, so toggle the
-            # state of that based on the return from the validator
-            if info.linked_flag:
-                if value is None or not value:
-                    setattr(self, info.linked_flag, False)
+        if info.callback:
+            try:
+                if not info.callback(value, self):
+                    logtrace(
+                        logger,
+                        "Callback function for setting '%s' returned False, so the setting value will not be updated.",
+                        name,
+                    )
                     return
-                else:
-                    setattr(self, info.linked_flag, True)
+            except:
+                logger.exception("Callback function for setting '%s' raised an exception:", name)
+                raise
+
+        # The setting has a flag-like setting linked to it, so toggle the
+        # state of that based on the return from the validator
+        if info.linked_flag:
+            if value is None or not value:
+                setattr(self, info.linked_flag, False)
+                return
+            else:
+                setattr(self, info.linked_flag, True)
 
         if isinstance(value, Path):
             value = str(value)

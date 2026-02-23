@@ -31,6 +31,8 @@ from ..rms import (
     RmsFocusAnalysis,
     RmsWavelengthAnalysis,
 )
+from ..seqsrt import SingleRayTraceAnalysis
+from ..seqsrt import _TY_RAY_TRACE_TYPE as _TY_SINGLE_RAY_TRACE_TYPE
 from ..spot import StandardSpotAnalysis
 from ..spot import _TY_PATTERN as _TY_SPOT_PATTERN
 from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
@@ -59,6 +61,111 @@ from .base import Analyses, SystemAnalyses
 
 class SeqAnalyses(Analyses):
     """An interface through which to open and run sequential mode analyses on any open system."""
+
+    #### Single Ray Trace #####
+
+    @staticmethod
+    def open_single_ray_trace(opsys: SeqSystem | str | None = None) -> SingleRayTraceAnalysis:
+        """Open a new Single Ray Trace analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SingleRayTraceAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SingleRayTraceAnalysis(opsys)
+
+    @classmethod
+    def run_single_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str | Literal["arbitrary"] | None = None,
+        wave: Wavelength | int | str | None = "primary",
+        use_global: bool = False,
+        ray_trace_type: _TY_SINGLE_RAY_TRACE_TYPE = "DirectionCosines",
+        hx: float | None = 0.0,
+        hy: float | None = 0.0,
+        px: float | None = 0.0,
+        py: float | None = 1.0,
+    ):
+        """Execute a new Single Ray Trace analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str | "arbitrary"
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, a string corresponding
+            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
+            field point via hx and hy.
+
+            Default: None, such that an arbitrary field point specification is used via hx and hy.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        use_global : bool
+            Whether ray coordinates will be given in global (vs local) coordinates.
+
+            Default: False
+
+        ray_trace_type : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+            The type of single ray trace calculation to perform.
+
+            Default: "DirectionCosines"
+
+        hx, hy : float
+            The normalized field point coordinates for an arbitrary field point specification. These are only
+            considered if `field` is set to "arbitrary" or None.
+
+            Default: (0.0, 0.0)
+
+        px, py : float
+            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            set to "DirectionCosines" or "TangentAngle".
+
+            Default: (0.0, 1.0), such that the ray trace is performed for a marginal ray.
+
+        Returns
+        -------
+        out : :class:`.SingleRayTraceOutput`
+            An object containing the results from the analysis execution.
+        """
+        if field is None:
+            field = "arbitrary"
+        with cls.open_single_ray_trace(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                use_global=use_global,
+                ray_trace_type=ray_trace_type,
+                hx=hx,
+                hy=hy,
+                px=px,
+                py=py,
+            )
 
     ##### Spot #####
 
@@ -3265,6 +3372,90 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
     def __init__(self, opsys: SeqSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    ##### Single Ray Trace #####
+
+    def open_single_ray_trace(self) -> SingleRayTraceAnalysis:
+        """Open a new Single Ray Trace analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SingleRayTraceAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_single_ray_trace(self.opsys)
+
+    def run_single_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str | Literal["arbitrary"] | None = None,
+        wave: Wavelength | int | str | None = "primary",
+        use_global: bool = False,
+        ray_trace_type: _TY_SINGLE_RAY_TRACE_TYPE = "DirectionCosines",
+        hx: float | None = 0.0,
+        hy: float | None = 0.0,
+        px: float | None = 0.0,
+        py: float | None = 1.0,
+    ):
+        """Execute a new Single Ray Trace analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str | "arbitrary"
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, a string corresponding
+            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
+            field point via hx and hy.
+
+            Default: None, such that an arbitrary field point specification is used via hx and hy.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        use_global : bool
+            Whether ray coordinates will be given in global (vs local) coordinates.
+
+            Default: False
+
+        ray_trace_type : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+            The type of single ray trace calculation to perform.
+
+            Default: "DirectionCosines"
+
+        hx, hy : float
+            The normalized field point coordinates for an arbitrary field point specification. These are only
+            considered if `field` is set to "arbitrary" or None.
+
+            Default: (0.0, 0.0)
+
+        px, py : float
+            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            set to "DirectionCosines" or "TangentAngle".
+
+            Default: (0.0, 1.0), such that the ray trace is performed for a marginal ray.
+
+        Returns
+        -------
+        out : :class:`.SingleRayTraceOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_single_ray_trace(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            use_global=use_global,
+            ray_trace_type=ray_trace_type,
+            hx=hx,
+            hy=hy,
+            px=px,
+            py=py,
+        )
 
     ##### Spot #####
 

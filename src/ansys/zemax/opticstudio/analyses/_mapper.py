@@ -16,6 +16,7 @@ from .mtf import (
 from .nscsurf import NscSurfaceSagAnalysis
 from .psf import FftPsfAnalysis, HuygensPsfAnalysis
 from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
+from .seqsrt import SingleRayTraceAnalysis
 from .spot import StandardSpotAnalysis
 from .surface import (
     SurfaceCurvatureAnalysis,
@@ -69,6 +70,8 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return RmsFocusAnalysis
         case AnalysisType.RMSLambdaDiagram:
             return RmsWavelengthAnalysis
+        case AnalysisType.RayTrace:
+            return SingleRayTraceAnalysis
         case AnalysisType.StandardSpot:
             return StandardSpotAnalysis
         case AnalysisType.SurfaceCurvature:

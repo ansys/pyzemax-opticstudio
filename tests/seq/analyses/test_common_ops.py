@@ -28,6 +28,14 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
     "analysis_name_settings",
     (
         (
+            "single_ray_trace",
+            {
+                "field": "opsys.fields.minimum_y",
+                "wave": "opsys.wavelengths.primary",
+                "use_global": True,
+            },
+        ),
+        (
             "standard_spot",
             {
                 "surf": "opsys.stop_surface",
@@ -294,6 +302,7 @@ def test_phase_analysis_export_import_settings_json(
 @pytest.mark.parametrize(
     "analysis_name",
     (
+        "single_ray_trace",
         "standard_spot",
         "opd_fan",
         "pupil_aberration_fan",
@@ -349,6 +358,7 @@ def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
 @pytest.mark.parametrize(
     "analysis_name",
     (
+        "single_ray_trace",
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
@@ -390,6 +400,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
 @pytest.mark.parametrize(
     "analysis_name",
     (
+        "single_ray_trace",
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
@@ -447,6 +458,9 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
 @pytest.mark.parametrize(
     "analysis_name_plot_settings",
     (
+        "single_ray_trace",
+        ("single_ray_trace", {"plot_type": ("z", "n")}),
+        ("single_ray_trace", {"plot_type": ("surf", "angle")}),
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
@@ -480,6 +494,8 @@ def test_analysis_output_generate_plot_image(seq_sys_for_analyses, analysis_name
         settings = {}
 
     with getattr(opsys.analyses, f"open_{name}")() as an:
+        if name == "single_ray_trace":  # single ray trace needs global coordinates to plot rays currently
+            an.use_global = True
         assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
 
     assert_max_log_level(caplog.records, logging.INFO)

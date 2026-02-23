@@ -37,6 +37,7 @@ class Analyses:
         AnalysisType.RMSField: ("rms.RmsFieldAnalysis", "rms_field"),
         AnalysisType.RMSFocus: ("rms.RmsFocusAnalysis", "rms_focus"),
         AnalysisType.RMSLambdaDiagram: ("rms.RmsWavelengthAnalysis", "rms_wavelength"),
+        AnalysisType.RayTrace: ("seqsrt.SingleRayTraceAnalysis", "single_ray_trace"),
         AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
         AnalysisType.SurfaceSag: ("surface.SurfaceSagAnalysis", "surface_sag"),

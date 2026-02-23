@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import numbers
 import os
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from .enums.conn import LicenseType
 from .opsys import NscSystem, SeqSystem
@@ -14,15 +14,19 @@ from .utilities.refs import get_owning_opsys
 from .utilities.units import lens_quantity
 from .versioning import AZOSVersion
 
+if TYPE_CHECKING:
+    from .task import SettingsView
+
 
 @dataclass(frozen=True)
 class _SettingInfo:
     """Meta-data and validation / conversion functions for underlying setting."""
 
     name: str  # Name of the setting in the ZOS-API
-    validator: Callable[[Any, SeqSystem | NscSystem, Any], Any] | None = None
-    converter: Callable[[Any, SeqSystem | NscSystem, Any], Any] | None = None
+    validator: Callable[[Any, SeqSystem | NscSystem, "SettingsView"], Any] | None = None
+    converter: Callable[[Any, SeqSystem | NscSystem, "SettingsView"], Any] | None = None
     linked_flag: str | None = None  # Name of a flag-like setting this links to
+    callback: Callable[[Any, "SettingsView"], bool] | None = None  # Optional callback to run after validation
     min_version: AZOSVersion | None = None  # Minimum version required for this setting
     min_license: LicenseType | None = None  # Minimum license required for this setting
 
