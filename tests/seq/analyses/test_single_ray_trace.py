@@ -130,6 +130,8 @@ def test_exec_single_ray_trace(seq_sys_for_analyses, settings, caplog):
         assert isinstance(real_data.surf, np.ndarray)
         assert isinstance(parax_data.surf, np.ndarray)
 
+        assert out.real_ray_data.tabulate().row_count == opsys.num_surfaces
+
     # Execution time should be well under 50 ms for this analysis
     assert out.metadata.exec_time < zmx.Quantity("50ms")
 

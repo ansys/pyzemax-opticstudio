@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Optional, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
+from rich.table import Table as _rich_Table
 
 from .... import Quantity, Unit
 from ...._typing import TypeVar
@@ -20,6 +21,7 @@ from ....utilities._type_aliases import (
     Int32ArrayTy,
     StructArrayTy,
 )
+from ....utilities.arrays import rich_tabulate_array
 from ....utilities.data import BaseFrozenData
 from ....utilities.plotting import auto_process_figure, get_fig_ax, get_fig_ax3d
 from ....utilities.strings import quoted
@@ -97,12 +99,14 @@ class StructuredSingleRayTraceRayData(Generic[T_Segment], np.ndarray):  # pyrigh
     """Structured array class for real ray data in a single ray trace."""
 
     def __new__(cls, input_array: StructArrayTy, segment_type: type[T_Segment], units_map: dict[str, PlainUnit]):
+        """Construct the structured data."""
         obj = np.asarray(input_array).view(cls)
         obj._units_map = units_map
         obj._segment_type = segment_type
         return obj
 
     def __array_finalize__(self, obj):
+        """Finalize array creation."""
         if obj is not None:
             self._units_map: dict[str, PlainUnit] = getattr(obj, "_units_map", {})
             self._segment_type: type[T_Segment] = getattr(
@@ -248,6 +252,13 @@ class StructuredSingleRayTraceRayData(Generic[T_Segment], np.ndarray):  # pyrigh
         """Get the units for a given field, if it is a physical quantity."""
         return self._units_map.get(key)
 
+    def tabulate(self, title: str | None = None, show: bool = True, double_fmt: str = ".5g", **kwargs) -> _rich_Table:
+        """Create a rich table from the ray data.
+
+        See :func:`.rich_tabulate_array` for details on parameters and return value.
+        """
+        return rich_tabulate_array(self, title=title, show=show, double_fmt=double_fmt, **kwargs)
+
 
 @dataclass(frozen=True, eq=False)
 class SingleRayTraceExecMetadata(BaseExecMetadata):
@@ -292,6 +303,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
     """Analysis results class for sequential single ray trace executions."""
 
     def __init__(self, TheResults, metadata: SingleRayTraceExecMetadata, *args, **kwargs):
+        """Initialize the results object."""
         super().__init__(TheResults, AnalysisType.RayTrace, metadata, *args, **kwargs)
 
         with tighten_log_level("WARNING"):
@@ -396,6 +408,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
             )
 
     def __setstate__(self, state):
+        """Restore the state of the object, ensuring that the ray data arrays are properly reconstructed."""
         super().__setstate__(state)
 
         lens_units = self.metadata.lens_units
@@ -459,6 +472,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
 
     @property
     def description(self) -> str:
+        """Brief description of the single ray trace analysis results."""
         s = "Single Ray Trace "
         if self.metadata.ray_trace_type == "YmUmYcUc":
             s += " for paraxial marginal and chief rays; "
@@ -591,11 +605,6 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
                 ax.set_xlabel(f"Z [{data.get_units('z'):~P}]")
                 ax.set_ylabel(f"X [{data.get_units('x'):~P}]")
                 ax.set_zlabel(f"Y [{data.get_units('y'):~P}]")
-
-            if title == True:
-                title = self.title
-            if title:
-                ax.set_title(title)
         else:
             x_ax, y_ax = plot_type
             rdata = self.real_ray_data
@@ -630,5 +639,10 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
                 ax.set_ylabel(y_ax)
 
             ax.autoscale(enable=True, tight=True)
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
 
         return fig, ax
