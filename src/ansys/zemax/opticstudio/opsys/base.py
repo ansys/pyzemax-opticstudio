@@ -697,7 +697,16 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """Remove a component from the optical system."""
         pass
 
-    def reset(self, mode: Literal["nsc", "seq"] | None = None):
+    # fmt: off
+    @overload
+    def reset(self, mode: Literal["seq"]) -> "SeqSystem": ...
+    @overload
+    def reset(self, mode: Literal["nsc"]) -> "NscSystem": ...
+    @overload
+    def reset(self, mode: None = None) -> Self: ...
+    # fmt: on
+
+    def reset(self, mode: Literal["nsc", "seq"] | None = None):  # pyright: ignore[reportInconsistentOverload]
         """Clear all data in the system and reset it to a default state.
 
         Parameters
@@ -735,6 +744,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         logger.info("System '%s' reset to default state in %s mode.", self.name, nmode.upper())
         self._auto_check_status(ActionSystemStatusLogVerbosity.FullSystemChanges)
+
+        return self
 
     def save(self, filename: str | Path | None = None):
         """Save the current system.

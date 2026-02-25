@@ -7,7 +7,7 @@ from io import StringIO
 import logging
 import numbers
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, Literal, cast, overload
 
 from rich.console import Console
 
@@ -663,15 +663,15 @@ class ZOS(PrintableBase):
         """
         return self.load_new_system(Path(self.TheApplication.SamplesDir) / filename, name=name, **kwargs)
 
+    # fmt: off
+    @overload
+    def make_new_system(self, mode: Literal["seq"], name: str) -> SeqSystem: ...
+    @overload
+    def make_new_system(self, mode: Literal["nsc"], name: str) -> NscSystem: ...
+    # fmt: on
+
     def make_new_system(self, mode: Literal["seq", "nsc"], name: str) -> SeqSystem | NscSystem:
         """Construct a new empty optical system in the specified mode.
-
-        .. hint::
-
-            It is better to explicitly use :meth:`.ZOS.make_new_seq_system` if you want a new
-            sequential system, or :meth:`.ZOS.make_new_nsc_system` if you want a new non-sequential
-            system, as you will then get type hints and auto-completion on the exact system class
-            rather than it being either or.
 
         Parameters
         ----------
@@ -701,38 +701,6 @@ class ZOS(PrintableBase):
         self._systems[opsys.name] = opsys
         return opsys
 
-    def make_new_seq_system(self, name: str) -> SeqSystem:
-        """Construct a new empty optical system in sequential mode.
-
-        Parameters
-        ----------
-        name : str
-            Name to assign to the optical system. This will allow you to retrieve
-            the system from this class via :meth:`.ZOS.get_system`.
-
-        Returns
-        -------
-        opsys : :class:`.SeqSystem`
-            The newly constructed sequential mode optical system.
-        """
-        return cast(SeqSystem, self.make_new_system("seq", name))
-
-    def make_new_nsc_system(self, name: str) -> NscSystem:
-        """Construct a new empty optical system in non-sequential mode.
-
-        Parameters
-        ----------
-        name : str
-            Name to assign to the optical system. This will allow you to retrieve
-            the system from this class via :meth:`.ZOS.get_system`.
-
-        Returns
-        -------
-        opsys : :class:`.NscSystem`
-            The newly constructed non-sequential mode optical system.
-        """
-        return cast(NscSystem, self.make_new_system("nsc", name))
-
     def remove_system(self, key: str | int):
         """Remove an optical system by name or index.
 
@@ -755,6 +723,15 @@ class ZOS(PrintableBase):
             system opened, after the primary system).
         """
         self.get_system(key).close()
+
+    # fmt: off
+    @overload
+    def reset_system(self, opsys: SeqSystem | NscSystem | str | int | None = ..., *, mode: Literal["seq"]) -> SeqSystem: ... # noqa: E501
+    @overload
+    def reset_system(self, opsys: SeqSystem | NscSystem | str | int | None = ..., *, mode: Literal["nsc"]) -> NscSystem: ... # noqa: E501
+    @overload
+    def reset_system(self, opsys: SeqSystem | NscSystem | str | int | None = ..., mode: None = None) -> SeqSystem | NscSystem: ... # noqa: E501
+    # fmt: on
 
     def reset_system(
         self,

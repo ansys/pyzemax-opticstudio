@@ -28,7 +28,12 @@ class SystemUnits(PrintableBase):
     def __str__(self) -> str:
         """Make a string representation of the system units data."""
         return f"""Units data
-    Lens Units : {self.lens_units:~P}"""
+    Lens Units     : {self.lens_units:~P}
+    Source Units   : {self.source_units:~P}
+    Analysis Units : {self.analysis_units:~P}
+    Afocal Units   : {self.afocal_units:~P}
+    MTF Units      : {self.mtf_units:~P}
+    CAD Units      : {self.cad_units:~P}"""
 
     @property
     def afocal_units(self) -> PlainUnit:
@@ -89,6 +94,122 @@ class SystemUnits(PrintableBase):
         logger.info("System '%s' is now using afocal mode units: %s", opsys.name, self.lens_units)
 
     @property
+    def analysis_units(self) -> PlainUnit:
+        """Get and set the system detector-analysis units."""
+        prefix = _match_unit_prefix(self.TheUnits.AnalysisUnitPrefix)
+
+        ZAU = get_zosapi_symbol("SystemData.ZemaxAnalysisUnits")
+        match self.TheUnits.AnalysisUnits:
+            case ZAU.WattsPerMMSq:
+                return Unit(f"{prefix}W/mm^2")
+            case ZAU.WattsPerCMSq:
+                return Unit(f"{prefix}W/cm^2")
+            case ZAU.WattsPerinSq:
+                return Unit(f"{prefix}W/in^2")
+            case ZAU.WattsPerMSq:
+                return Unit(f"{prefix}W/m^2")
+            case ZAU.WattsPerftSq:
+                return Unit(f"{prefix}W/ft^2")
+
+        return Unit(f"{prefix}W/cm^2")
+
+    @analysis_units.setter
+    def analysis_units(self, value: PlainUnit | str):
+        if isinstance(value, str):
+            value = Unit(value)
+
+        opsys_name = get_owning_opsys(self).name
+        if value == self.analysis_units:
+            logger.warning("System '%s' already has analysis units '%s'", opsys_name, value)
+
+        self.TheUnits.AnalysisUnitPrefix = _parse_unit_prefix(value)
+
+        ZAU = get_zosapi_symbol("SystemData.ZemaxAnalysisUnits")
+        sv = str(value).casefold().replace(" ", "")
+        if "watt/millimeter**2" in sv:
+            self.TheUnits.AnalysisUnits = ZAU.WattsPerMMSq
+        elif "watt/centimeter**2" in sv:
+            self.TheUnits.AnalysisUnits = ZAU.WattsPerCMSq
+        elif "watt/inch**2" in sv:
+            self.TheUnits.AnalysisUnits = ZAU.WattsPerinSq
+        elif "watt/meter**2" in sv:
+            self.TheUnits.AnalysisUnits = ZAU.WattsPerMSq
+        elif "watt/foot**2" in sv:
+            self.TheUnits.AnalysisUnits = ZAU.WattsPerftSq
+        else:
+            raise ValueError(
+                f"Invalid value '{value}' for analysis units, must be one of: "
+                "(W/mm^2, W/cm^2, W/in^2, W/m^2, W/ft^2) or (Watts/mm^2, Watts/cm^2, "
+                "Watts/in^2, Watts/m^2, Watts/ft^2) (with optional prefix)"
+            )
+
+        logger.info("System '%s' is now using analysis units: %s", opsys_name, self.analysis_units)
+
+    @property
+    def cad_units(self) -> PlainUnit:
+        """Get and set the system CAD units."""
+        if self.use_lens_units_for_cad:
+            return self.lens_units
+
+        ZSU = get_zosapi_symbol("SystemData.ZemaxSystemUnits")
+        match self.TheUnits.CADUnits:
+            case ZSU.Millimeters:
+                return Unit("mm")
+            case ZSU.Centimeters:
+                return Unit("cm")
+            case ZSU.Inches:
+                return Unit("in")
+            case ZSU.Meters:
+                return Unit("m")
+
+        return Unit("mm")
+
+    @cad_units.setter
+    def cad_units(self, value: PlainUnit | str):
+        if isinstance(value, str):
+            value = Unit(value)
+
+        opsys_name = get_owning_opsys(self).name
+        if value == self.cad_units:
+            logger.warning("System '%s' already has CAD units '%s'", opsys_name, value)
+
+        if self.use_lens_units_for_cad and value != self.lens_units:
+            logger.warning(
+                "System '%s' is currently set to use lens units for CAD units, changing CAD "
+                "units to '%s' will disable this setting.",
+                opsys_name,
+                value,
+            )
+            self.TheUnits.UseLensUnitsForCAD = False
+
+        ZSU = get_zosapi_symbol("SystemData.ZemaxSystemUnits")
+        match value:
+            case ureg.mm:
+                self.TheUnits.CADUnits = ZSU.Millimeters
+            case ureg.cm:
+                self.TheUnits.CADUnits = ZSU.Centimeters
+            case ureg.inch:
+                self.TheUnits.CADUnits = ZSU.Inches
+            case ureg.m:
+                self.TheUnits.CADUnits = ZSU.Meters
+            case _:
+                raise ValueError(f"Invalid value '{value}' for CAD units, must be one of: (mm, cm, inches, meters)")
+
+        logger.info("System '%s' is now using CAD units: %s", opsys_name, self.cad_units)
+
+    @property
+    def use_lens_units_for_cad(self) -> bool:
+        """Get and set whether to use lens units for CAD units."""
+        return bool(self.TheUnits.UseLensUnitsForCAD)
+
+    @use_lens_units_for_cad.setter
+    def use_lens_units_for_cad(self, value: bool):
+        flag = bool(value)
+        if flag:
+            self.cad_units = self.lens_units
+        self.TheUnits.UseLensUnitsForCAD = flag
+
+    @property
     def lens_units(self) -> PlainUnit:
         """Get and set the system lens units."""
         ZSU = get_zosapi_symbol("SystemData.ZemaxSystemUnits")
@@ -125,7 +246,7 @@ class SystemUnits(PrintableBase):
             case ureg.m:
                 self.TheUnits.LensUnits = ZSU.Meters
             case _:
-                raise ValueError(f"Invalid value '{value}' for lens units, must be one of: " "(mm, cm, inches, meters)")
+                raise ValueError(f"Invalid value '{value}' for lens units, must be one of: (mm, cm, inches, meters)")
 
         logger.info("System '%s' is now using lens units: %s", opsys_name, self.lens_units)
 
@@ -135,7 +256,7 @@ class SystemUnits(PrintableBase):
         # Check if the optical system is in afocal imaging mode (set False as
         # default here as non-seq systems do not have this property)
         if getattr(get_owning_opsys(self).system_data, "is_afocal", False):
-            return 1 / self.afocal_units
+            return self.afocal_units**-1
 
         ZMU = get_zosapi_symbol("SystemData.ZemaxMTFUnits")
         match self.TheUnits.MTFUnits:
@@ -160,17 +281,17 @@ class SystemUnits(PrintableBase):
                 # In pint "cycles" translates to "turns" which has units of radians,
                 # that's not what we want here as it is a spatial frequency with units
                 # of 1/<length> that we need. So if given str has cycles prefix, remove it.
-                value = Unit(value.removeprefix("cycles"))
+                value = Unit(value.replace("cycles", "1"))
 
             opsys_name = opsys.name
             if value == self.mtf_units:
                 logger.warning("System '%s' already has MTF units '%s'", opsys_name, value)
 
             ZMU = get_zosapi_symbol("SystemData.ZemaxMTFUnits")
-            match str(value):
-                case "1/mm":
+            match str(value).casefold().replace(" ", ""):
+                case "1/millimeter":
                     self.TheUnits.MTFUnits = ZMU.CyclesPerMillimeter
-                case "1/mrad":
+                case "1/milliradian":
                     self.TheUnits.MTFUnits = ZMU.CyclesPerMilliradian
                 case _:
                     raise ValueError(
@@ -202,7 +323,7 @@ class SystemUnits(PrintableBase):
             value = Unit(value)
 
         opsys_name = get_owning_opsys(self).name
-        if value == self.lens_units:
+        if value == self.source_units:
             logger.warning("System '%s' already has source units '%s'", opsys_name, value)
 
         self.TheUnits.SourceUnitPrefix = _parse_unit_prefix(value)
