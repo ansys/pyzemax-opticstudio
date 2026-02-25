@@ -107,6 +107,8 @@ class AnalysisOutput(Output[T_ExecMetaData]):
             tmp_file = Path(tmp.name)
 
         file = self.write_results_text(tmp_file, on_overwrite="silent")
+        # TODO (sjr) Set encoding to UTF-8 if OpticStudio/Preferences/Text File Encoding is set to ASCII,
+        #            or UTF-16-LE (current behaviour below) if Unicode.
         txt = file.read_text(encoding="utf-16-le")
         if file.is_file():
             file.unlink()
