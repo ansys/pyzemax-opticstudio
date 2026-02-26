@@ -821,17 +821,35 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         self.__temp_params_changed = set()
         initial_param_values: dict[Parameter, ParameterValueTy] = {}
         try:
-            for surf in self:
-                for p in surf.get_params():
+            for comp in self:
+                for p in comp.get_params():
                     initial_param_values[p] = p.value
+
+            for wave in self.wavelengths:
+                for p in wave.get_params():
+                    initial_param_values[p] = p.value
+
+            if self.is_seq:
+                assert isinstance(self.system_data, SeqSystemData)
+                for field in self.system_data.fields:
+                    for p in field.get_params():
+                        initial_param_values[p] = p.value
 
             yield
         finally:
             for p in self.__temp_params_changed:
                 if p.is_enabled:
-                    value = initial_param_values[p]
-                    p.value = value
-                    logger.debug("Reset parameter '%s' to original value %s", p.name, value)
+                    value = initial_param_values.get(p)
+                    if value is None:
+                        logger.error(
+                            "Parameter '%s' was changed during temp_params scope, but its initial value "
+                            "could not be found! This parameter will not be reset. Please report this as "
+                            "an issue on the PyZemax GitHub repository.",
+                            p.name,
+                        )
+                    else:
+                        p.value = value
+                        logger.debug("Reset parameter '%s' to original value %s", p.name, value)
 
             self.__temp_params_changed = None
 

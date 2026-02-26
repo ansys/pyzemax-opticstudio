@@ -15,7 +15,7 @@ from . import Quantity
 from ._typing import Self, TypeVar
 from .env import logtrace
 from .parameter.base import Parameter, _ParameterInfo
-from .utilities._type_aliases import RealValueOrQuantityTy
+from .utilities._type_aliases import ParameterValueTy
 from .utilities.data import BaseFrozenData
 from .utilities.misc import PrintableBase, classproperty
 from .utilities.net import raise_if_owner_destroyed
@@ -63,6 +63,8 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
 
         self._dynamic_param_metadata: dict[str, _ParameterInfo] = {}
         self._init_params()
+
+        self.__temp_params_changed: set[Parameter] | None = None
 
     def __str__(self):
         return f"{self.type_name} of {self.name}:\n" + indent(self.getdata())
@@ -157,6 +159,10 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
                 base.update(attr.get_params_dict())
         return base
 
+    def _mark_param_changed(self, param: Parameter):
+        if self.__temp_params_changed is not None:
+            self.__temp_params_changed.add(param)
+
     @contextmanager
     def temp_params(self):
         """Use temporary parameter values within a context-managed scope.
@@ -164,19 +170,29 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         Any changes to :class:`.Parameter` values, associated with this component, inside the
         context block will be reversed (to their initial values) on exit from the scope.
         """
-        initial_param_values: dict[Parameter, RealValueOrQuantityTy | str] = {}
+        self.__temp_params_changed = set()
+        initial_param_values: dict[Parameter, ParameterValueTy] = {}
         try:
             for p in self.get_params():
                 initial_param_values[p] = p.value
 
             yield
         finally:
-            for p, v in initial_param_values.items():
-                # Setting the value may force lens update, so only reset
-                # the parameters which were actually changed
-                if p.is_enabled and p.value != v:
-                    logger.debug("Resetting parameter %s original value %s", p, v)
-                    p.value = v
+            for p in self.__temp_params_changed:
+                if p.is_enabled:
+                    value = initial_param_values.get(p)
+                    if value is None:
+                        logger.error(
+                            "Parameter '%s' was changed during temp_params scope, but its initial value "
+                            "could not be found! This parameter will not be reset. Please report this as "
+                            "an issue on the PyZemax GitHub repository.",
+                            p.name,
+                        )
+                    else:
+                        p.value = value
+                        logger.debug("Reset parameter '%s' to original value %s", p.name, value)
+
+            self.__temp_params_changed = None
 
     def _skip_getdata_member(self, name: str) -> bool:
         param = getattr(self, f"_{name}", None)

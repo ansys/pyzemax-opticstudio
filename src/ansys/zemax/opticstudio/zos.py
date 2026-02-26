@@ -769,33 +769,6 @@ class ZOS(PrintableBase):
         opsys.reset(mode=mode)
         return opsys
 
-    def save(self, filename: str | Path | None = None, opsys: str | int | SeqSystem | NscSystem | None = None):
-        """Save the specified optical system (defaults as :attr:`.ZOS.primary_system`).
-
-        Parameters
-        ----------
-        filename : str
-            The name of the file (if in current working directory), or path to it, to save
-            the system to.
-
-            Default: None, such that current filename of `opsys` will be used.
-
-        opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
-            The optical system to save. If not given then this will default to the primary
-            system as given by :attr:`.ZOS.primary_system`.
-
-            If a string or integer is given, then the system will be looked-up via the
-            method :meth:`.ZOS.get_system`.
-
-            Default: None, such that :attr:`.ZOS.primary_system` will be used.
-        """
-        if opsys is None:
-            opsys = self.primary_system
-        if not isinstance(opsys, (SeqSystem, NscSystem)):
-            opsys = self.get_system(opsys)
-
-        opsys.save(filename)
-
 
 def _wrap_system(TheSystem, name: str):
     from . import _SESSION

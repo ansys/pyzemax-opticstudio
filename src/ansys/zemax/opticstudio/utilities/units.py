@@ -5,7 +5,7 @@ from typing import overload
 
 from pint.facets.plain import PlainUnit
 
-from .. import Quantity
+from .. import Quantity, Unit
 from ._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     DoubleArrayQuantityTy,
@@ -43,7 +43,7 @@ def to_quantity(value, units: str | PlainUnit):
     else:
         q = Quantity(value)
 
-    if q.dimensionless:
+    if q.units == Unit(""):
         return Quantity(q.m, units)
     return q.to(units)
 

@@ -312,6 +312,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
                 quoted(validated_value) if isinstance(validated_value, str) else validated_value,
             )
 
+        self.owner._mark_param_changed(self)
         opsys = get_owning_opsys(self)
         opsys._mark_param_changed(self)
         opsys._auto_check_status(severity=self._value_severity)
