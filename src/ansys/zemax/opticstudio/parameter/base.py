@@ -281,7 +281,12 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
     @value.setter
     def value(self, value: RealValueOrQuantityTy | str):
+        curr_value = self.value
         validated_value = self._validate_value(value)
+        if validated_value == curr_value:
+            logtrace(logger, "Parameter '%s' value set to same value: %s, no change made.", self.name, validated_value)
+            return
+
         match self.__data_type:
             case ParameterDataType.Double:
                 assert not isinstance(validated_value, str)
@@ -302,15 +307,33 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
                 else:
                     self.TheCell.Value = validated_value
 
-        if isinstance(validated_value, Quantity):
-            logdetail(logger, f"Set parameter '{self.linked_name or self.name}' to value: {validated_value:~P}")
-        else:
-            logdetail(
-                logger,
-                "Set parameter '%s' to value: %s",
-                self.linked_name or self.name,
-                quoted(validated_value) if isinstance(validated_value, str) else validated_value,
+        if self.linked_name is None:
+            new_value = self.value
+            was_updated = new_value == validated_value or (
+                abs(value_magnitude(new_value) - value_magnitude(validated_value)) < 1e-13  # type: ignore
+                if self.is_numeric
+                else False
             )
+            if not was_updated:
+                logger.warning(
+                    "Failed to set parameter '%s' to value: %s. Current value is: %s",
+                    self.name,
+                    validated_value,
+                    self.value,
+                )
+                return
+
+        logdetail(
+            logger,
+            "Set parameter '%s'%s to value: %s",
+            self.name,
+            f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+            (
+                f"{validated_value:~P}"
+                if isinstance(validated_value, Quantity)
+                else (quoted(validated_value) if isinstance(validated_value, str) else validated_value)
+            ),
+        )
 
         self.owner._mark_param_changed(self)
         opsys = get_owning_opsys(self)
