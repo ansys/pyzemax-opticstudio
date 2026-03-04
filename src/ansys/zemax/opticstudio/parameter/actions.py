@@ -14,7 +14,7 @@ from .._typing import TypeVar
 from ..env import _TY_LOG_LEVELS, temp_log_level
 from ..parameter.base import NumericParameter, Parameter, T_NumericValueType
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
-from ..utilities.misc import is_iterable
+from ..utilities.misc import is_iterable, timed_op
 from ..utilities.units import to_quantity
 
 if TYPE_CHECKING:
@@ -40,6 +40,7 @@ def cycle_param(
     values: Iterable[T_CycleParamValueType],
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    use_unsafe_param_setter: bool = False,
 ) -> "ParamCycleSolution[T_CycleParamValueType, T_FuncReturn]":
     """Cycle through an iterable of `values`, setting `param` and calling `func` at each step.
 
@@ -82,6 +83,16 @@ def cycle_param(
 
         Default: None, meaning the log level is not changed.
 
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
     Returns
     -------
     solution : :class:`.ParamCycleSolution`
@@ -106,14 +117,24 @@ def cycle_param(
 
         results: list[T_FuncReturn] = []
         for x in values:
-            param.value = x
+            if use_unsafe_param_setter:
+                param.unsafe_set_value(x)
+            else:
+                param.value = x
             results.append(func(param.value))
             if pbar:
                 pbar.advance(ptask)  # pyright: ignore[reportPossiblyUnboundVariable]
 
         return results
 
-    results = _exec_scanning_block(param, _run_scanning_loop, show_progress, temp_log_lvl)
+    dur, results = timed_op(
+        _exec_scanning_block,
+        param=param,
+        scan_loop_func=_run_scanning_loop,
+        show_progress=show_progress,
+        temp_log_lvl=temp_log_lvl,
+    )
+    logger.info(f"Completed cycle of parameter '{param.name}' in {dur:.3f~#P}")
     return ParamCycleSolution(f"Cycle of {param.name}", param, values, results)
 
 
@@ -123,6 +144,7 @@ def cycle_param_analysis(
     values: Iterable[T_CycleParamValueType],
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
     **kwargs,
 ) -> "AnalysisParamCycleSolution[T_CycleParamValueType, T_Out]":
     """Cycle `param` through the given `values`, calling :meth:`.Analysis.run` on `analysis` for each.
@@ -162,6 +184,16 @@ def cycle_param_analysis(
 
         Default: None, meaning the log level is not changed.
 
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
     Returns
     -------
     solution : :class:`.AnalysisParamCycleSolution`
@@ -191,7 +223,10 @@ def cycle_param_analysis(
 
         results: list["T_Out"] = []
         for x in values:
-            param.value = x
+            if use_unsafe_param_setter:
+                param.unsafe_set_value(x)
+            else:
+                param.value = x
             try:
                 results.append(analysis.run(**kwargs))
             except Exception as ex:
@@ -209,7 +244,14 @@ def cycle_param_analysis(
 
         return results
 
-    results = _exec_scanning_block(param, _run_scanning_loop, show_progress, temp_log_lvl)
+    dur, results = timed_op(
+        _exec_scanning_block,
+        param=param,
+        scan_loop_func=_run_scanning_loop,
+        show_progress=show_progress,
+        temp_log_lvl=temp_log_lvl,
+    )
+    logger.info(f"Completed cycle of parameter '{param.name}' in {dur:.3f~#P}")
     return AnalysisParamCycleSolution(param, values, results)
 
 
@@ -222,6 +264,7 @@ def _scan_param_delegate(
     num: int = 50,
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    use_unsafe_param_setter: bool = False,
 ):
     from ..results.solution import ParamScanSolution
 
@@ -247,14 +290,24 @@ def _scan_param_delegate(
 
         results: list[T_FuncReturn] = []
         for x in x_arr:
-            param.value = x
+            if use_unsafe_param_setter:
+                param.unsafe_set_value(x)
+            else:
+                param.value = x
             results.append(func(x))
             if pbar:
                 pbar.advance(ptask)  # pyright: ignore[reportPossiblyUnboundVariable]
 
         return results
 
-    results = _exec_scanning_block(param, _run_scanning_loop, show_progress, temp_log_lvl)
+    dur, results = timed_op(
+        _exec_scanning_block,
+        param=param,
+        scan_loop_func=_run_scanning_loop,
+        show_progress=show_progress,
+        temp_log_lvl=temp_log_lvl,
+    )
+    logger.info(f"Completed scan of parameter '{param.name}' in {dur:.3f~#P}")
     return ParamScanSolution(f"Scan of {param.name}", param, x_arr, results, delta_mode=delta_mode)
 
 
@@ -266,6 +319,7 @@ def scan_param(
     num: int = 50,
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    use_unsafe_param_setter: bool = False,
 ) -> "ParamScanSolution[T_NumericValueType, T_FuncReturn]":
     """Scan the specified parameter, calling `func` at each step.
 
@@ -307,6 +361,16 @@ def scan_param(
 
         Default: None, meaning the log level is not changed.
 
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
     Returns
     -------
     solution : :class:`.ParamScanSolution`
@@ -321,6 +385,7 @@ def scan_param(
         num=num,
         show_progress=show_progress,
         temp_log_lvl=temp_log_lvl,
+        use_unsafe_param_setter=use_unsafe_param_setter,
     )
 
 
@@ -333,6 +398,7 @@ def _scan_param_analysis_delegate(
     num: int = 50,
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    use_unsafe_param_setter: bool = False,
     **kwargs,
 ):
     from ..analyses.analysis import Analysis
@@ -360,7 +426,10 @@ def _scan_param_analysis_delegate(
 
         results: list["T_Out"] = []
         for x in x_arr:
-            param.value = x
+            if use_unsafe_param_setter:
+                param.unsafe_set_value(x)
+            else:
+                param.value = x
             try:
                 results.append(analysis.run(**kwargs))
             except Exception as ex:
@@ -378,7 +447,14 @@ def _scan_param_analysis_delegate(
 
         return results
 
-    results = _exec_scanning_block(param, _run_scanning_loop, show_progress, temp_log_lvl)
+    dur, results = timed_op(
+        _exec_scanning_block,
+        param=param,
+        scan_loop_func=_run_scanning_loop,
+        show_progress=show_progress,
+        temp_log_lvl=temp_log_lvl,
+    )
+    logger.info(f"Completed scan of parameter '{param.name}' in {dur:.3f~#P}")
     return AnalysisParamScanSolution(param, x_arr, results, delta_mode=delta_mode)
 
 
@@ -390,6 +466,7 @@ def scan_param_analysis(
     num: int = 50,
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
     **kwargs,
 ) -> "AnalysisParamScanSolution[T_NumericValueType, T_Out]":
     """Scan the specified parameter, calling :meth:`.Analysis.run` on `analysis` at each step.
@@ -431,6 +508,16 @@ def scan_param_analysis(
 
         Default: "WARNING", to reduce log noise of analysis executions during the scan.
 
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
     kwargs : Any
         Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
@@ -448,6 +535,7 @@ def scan_param_analysis(
         num=num,
         show_progress=show_progress,
         temp_log_lvl=temp_log_lvl,
+        use_unsafe_param_setter=use_unsafe_param_setter,
         **kwargs,
     )
 
@@ -460,6 +548,7 @@ def scan_param_delta(
     num: int = 51,
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = None,
+    use_unsafe_param_setter: bool = False,
 ) -> "ParamScanSolution[T_NumericValueType, T_FuncReturn]":
     """Scan the specified parameter, deviated from its current value, calling `func` at each step.
 
@@ -507,6 +596,16 @@ def scan_param_delta(
 
         Default: None, meaning the log level is not changed.
 
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
     Returns
     -------
     solution : :class:`.ParamScanSolution`
@@ -530,6 +629,7 @@ def scan_param_delta(
         num=num,
         show_progress=show_progress,
         temp_log_lvl=temp_log_lvl,
+        use_unsafe_param_setter=use_unsafe_param_setter,
     )
 
 
@@ -541,6 +641,7 @@ def scan_param_delta_analysis(
     num: int = 51,
     show_progress: bool = False,
     temp_log_lvl: _TY_LOG_LEVELS | int | None = "WARNING",
+    use_unsafe_param_setter: bool = False,
     **kwargs,
 ) -> "AnalysisParamScanSolution[T_NumericValueType, T_Out]":
     """Scan the specified parameter, deviated, calling :meth:`.Analysis.run` on `analysis` at each step.
@@ -588,6 +689,16 @@ def scan_param_delta_analysis(
 
         Default: "WARNING", to reduce log noise of analysis executions during the scan.
 
+    use_unsafe_param_setter : bool
+        Whether to use the unsafe parameter setter method (:meth:`.Parameter.unsafe_set_value`) when setting
+        the parameter value at each step, instead of the normal :attr:`.Parameter.value` setter.
+
+        This can provide a performance boost for large scans, at the cost of bypassing validation and other
+        logic in the normal setter. It should only be used if the caller can guarantee that the values being
+        set are valid for the parameter.
+
+        Default: False
+
     kwargs : Any
         Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
@@ -614,6 +725,7 @@ def scan_param_delta_analysis(
         num=num,
         show_progress=show_progress,
         temp_log_lvl=temp_log_lvl,
+        use_unsafe_param_setter=use_unsafe_param_setter,
         **kwargs,
     )
 

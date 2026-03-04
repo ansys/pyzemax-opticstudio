@@ -617,6 +617,26 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             analyses = [a for a in analyses if a.analysis_type == analysis_type]
         return analyses
 
+    def get_params(self) -> tuple[Parameter, ...]:
+        """Get all parameters associated with this system.
+
+        Returns
+        -------
+        params : tuple[Parameter, ...]
+            A tuple of all parameters associated with this system, including those from all components,
+            wavelengths, and fields (if in sequential mode).
+        """
+        params: list[Parameter] = []
+        for comp in self:
+            params.extend(comp.get_params())
+        for wave in self.wavelengths:
+            params.extend(wave.get_params())
+        if self.is_seq:
+            assert isinstance(self.system_data, SeqSystemData)
+            for field in self.system_data.fields:
+                params.extend(field.get_params())
+        return tuple(params)
+
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
 
@@ -819,22 +839,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 Z2 = lens.sag_map(257, 257)
         """
         self.__temp_params_changed = set()
-        initial_param_values: dict[Parameter, ParameterValueTy] = {}
+        initial_param_values: dict[Parameter, ParameterValueTy] = {p: p.value for p in self.get_params()}
         try:
-            for comp in self:
-                for p in comp.get_params():
-                    initial_param_values[p] = p.value
-
-            for wave in self.wavelengths:
-                for p in wave.get_params():
-                    initial_param_values[p] = p.value
-
-            if self.is_seq:
-                assert isinstance(self.system_data, SeqSystemData)
-                for field in self.system_data.fields:
-                    for p in field.get_params():
-                        initial_param_values[p] = p.value
-
             yield
         finally:
             for p in self.__temp_params_changed:
@@ -926,7 +932,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                             if val.is_enabled:
                                 if val.is_numeric:
                                     v = float(value_magnitude(val.value))
-                                    if not math.isclose(v, 0.0):
+                                    if not math.isclose(v, 0.0) and not math.isinf(v):
                                         all_zero = False
                                         break
                                 else:

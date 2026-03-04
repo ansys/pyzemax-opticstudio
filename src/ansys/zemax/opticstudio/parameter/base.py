@@ -18,7 +18,7 @@ from pint.facets.plain import PlainQuantity, PlainUnit
 from .. import Quantity, Unit
 from .._typing import TypeVar
 from ..enums.logs import ActionSystemStatusLogVerbosity
-from ..env import logdetail, logtrace
+from ..env import _DETAIL_LOG_LEVEL, logdetail, logtrace
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     RealQuantityTy,
@@ -287,25 +287,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
             logtrace(logger, "Parameter '%s' value set to same value: %s, no change made.", self.name, validated_value)
             return
 
-        match self.__data_type:
-            case ParameterDataType.Double:
-                assert not isinstance(validated_value, str)
-                if self._has_cell_proxy:
-                    self._set_cell_proxy_value(float(value_magnitude(validated_value)))
-                else:
-                    self.TheCell.DoubleValue = float(value_magnitude(validated_value))
-            case ParameterDataType.Integer:
-                assert not isinstance(validated_value, str)
-                if self._has_cell_proxy:
-                    self._set_cell_proxy_value(int(value_magnitude(validated_value)))
-                else:
-                    self.TheCell.IntegerValue = int(value_magnitude(validated_value))
-            case ParameterDataType.String:
-                validated_value = str(validated_value)
-                if self._has_cell_proxy:
-                    self._set_cell_proxy_value(validated_value)
-                else:
-                    self.TheCell.Value = validated_value
+        self.unsafe_set_value(validated_value)
 
         if self.linked_name is None:
             new_value = self.value
@@ -323,17 +305,18 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
                 )
                 return
 
-        logdetail(
-            logger,
-            "Set parameter '%s'%s to value: %s",
-            self.name,
-            f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
-            (
-                f"{validated_value:~P}"
-                if isinstance(validated_value, Quantity)
-                else (quoted(validated_value) if isinstance(validated_value, str) else validated_value)
-            ),
-        )
+        if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
+            logdetail(
+                logger,
+                "Set parameter '%s'%s to value: %s",
+                self.name,
+                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+                (
+                    f"{validated_value:~P}"
+                    if isinstance(validated_value, Quantity)
+                    else (quoted(validated_value) if isinstance(validated_value, str) else validated_value)
+                ),
+            )
 
         self.owner._mark_param_changed(self)
         opsys = get_owning_opsys(self)
@@ -472,6 +455,43 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         finally:
             self.value = initial
             logger.debug("Reset parameter: %s", self)
+
+    def unsafe_set_value(self, value: ConvertableToRealScalarQuantityTy):
+        """Set the parameter value without any checks or conversions, directly on the underlying editor cell.
+
+        .. warning::
+
+            This method should be used with caution, as it bypasses all validation and conversion logic, as well
+            as other safeguards and status checks that occur in the normal :attr:`.value` setter. This could lead
+            to unexpected behavior if the value being set is not compatible with the underlying editor cell or the
+            expected parameter value type. It is recommended only for use cases where faster setting of the parameter
+            value is desired and the caller can guarantee the correctness of the value being set.
+
+            Use of this method will also not trigger any of the usual logging messages, regardless of the logging
+            level configured for the current session.
+
+        Parameters
+        ----------
+        value : :class:`pint.Quantity` | str | float
+            The value to set the parameter to.
+        """
+        match self.__data_type:
+            case ParameterDataType.Double:
+                if self._has_cell_proxy:
+                    self._set_cell_proxy_value(float(value_magnitude(value)))
+                else:
+                    self.TheCell.DoubleValue = float(value_magnitude(value))
+            case ParameterDataType.Integer:
+                if self._has_cell_proxy:
+                    self._set_cell_proxy_value(int(value_magnitude(value)))
+                else:
+                    self.TheCell.IntegerValue = int(value_magnitude(value))
+            case ParameterDataType.String:
+                validated_value = str(value)
+                if self._has_cell_proxy:
+                    self._set_cell_proxy_value(validated_value)
+                else:
+                    self.TheCell.Value = validated_value
 
 
 T_NumericValueType = TypeVar("T_NumericValueType", float, int, PlainQuantity[float], PlainQuantity[int], default=float)
