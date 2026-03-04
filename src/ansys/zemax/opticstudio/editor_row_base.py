@@ -82,11 +82,16 @@ class EditorRowBase(OpticalModelDependentBase[T_RowData, T_Owner], abc.ABC):
             data_type = f" {getattr(dt, 'name', dt)}"
 
         spec = self._special_str
+        extra = self._extra_type_info_str
         num = self.number
-        return f"{alias}{self.type_name} {num}{spec}{comment}:{data_type}\n" + indent(self.getdata())
+        return f"{alias}{self.type_name} {num}{spec}{comment}:{data_type}{extra}\n" + indent(self.getdata())
 
     @property
     def _special_str(self) -> str:
+        return ""
+
+    @property
+    def _extra_type_info_str(self) -> str:
         return ""
 
     @property

@@ -187,7 +187,10 @@ class Surface(Component[T_SurfData], abc.ABC):
     def __str__(self):
         """Make a string representation of the surface, containing associated surface data."""
         base_str = super().__str__()
-        aper_str = f"\n\n{indent(self.aperture)}" if self.has_aperture else ""
+        if self.has_aperture and self.aperture_type != SurfaceApertureType.FloatingAperture:
+            aper_str = f"\n\n{indent(self.aperture)}"
+        else:
+            aper_str = ""
         return base_str + aper_str
 
     @property
@@ -199,6 +202,12 @@ class Surface(Component[T_SurfData], abc.ABC):
         if self.is_stop:
             return " (STOP)"
         return super()._special_str
+
+    @property
+    def _extra_type_info_str(self) -> str:
+        if self.has_aperture:
+            return f" ({self.aperture_type.name})"  # pyright: ignore[reportOptionalMemberAccess]
+        return super()._extra_type_info_str
 
     @property
     def aperture(self) -> Optional[BaseApertureSettings]:
