@@ -289,21 +289,21 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 
         self.unsafe_set_value(validated_value)
 
-        if self.linked_name is None:
-            new_value = self.value
-            was_updated = new_value == validated_value or (
-                abs(value_magnitude(new_value) - value_magnitude(validated_value)) < 1e-13  # type: ignore
-                if self.is_numeric
-                else False
+        new_value = self._validate_value(self.value) if self.is_auxiliary else self.value
+        was_updated = new_value == validated_value or (
+            abs(value_magnitude(new_value) - value_magnitude(validated_value)) < 1e-13  # type: ignore
+            if self.is_numeric
+            else False
+        )
+        if not was_updated:
+            logger.warning(
+                "Failed to set parameter '%s'%s to value: %s. Current value is: %s",
+                self.name,
+                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+                validated_value,
+                new_value,
             )
-            if not was_updated:
-                logger.warning(
-                    "Failed to set parameter '%s' to value: %s. Current value is: %s",
-                    self.name,
-                    validated_value,
-                    self.value,
-                )
-                return
+            return
 
         if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
             logdetail(
