@@ -38,10 +38,6 @@ class SystemUnits(PrintableBase):
     @property
     def afocal_units(self) -> PlainUnit:
         """Get and set the afocal imaging mode units."""
-        opsys = get_owning_opsys(self)
-        if not getattr(opsys.system_data, "is_afocal", False):
-            logger.warning("System '%s' is not in afocal imaging mode.", opsys.name)
-
         ZAU = get_zosapi_symbol("SystemData.ZemaxAfocalModeUnits")
         match self.TheUnits.AfocalModeUnits:
             case ZAU.Microradians:

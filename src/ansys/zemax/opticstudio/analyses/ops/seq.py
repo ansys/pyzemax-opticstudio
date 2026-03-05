@@ -6,9 +6,13 @@ from ...opsys import SeqSystem
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
-from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
 from ..color import LateralColorAnalysis
 from ..fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
+from ..fieldcur import (
+    _TY_DISTORTION_TYPE,
+    FieldCurvatureAndDistortionAnalysis,
+)
 from ..longitudinal import LongitudinalAberrationAnalysis
 from ..mtf import (
     FftMtfAnalysis,
@@ -582,6 +586,107 @@ class SeqAnalyses(Analyses):
             )
 
     ##### Aberration #####
+
+    @staticmethod
+    def open_field_curvature_and_distortion(
+        opsys: SeqSystem | str | None = None,
+    ) -> FieldCurvatureAndDistortionAnalysis:
+        """Open a new Field Curvature and Distortion analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.FieldCurvatureAndDistortionAnalysis`
+            The newly instantiated analysis object.
+        """
+        return FieldCurvatureAndDistortionAnalysis(opsys)
+
+    @classmethod
+    def run_field_curvature_and_distortion(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
+        distortion_type: _TY_DISTORTION_TYPE = "ftan-theta",
+        use_relative_distortion: bool = True,
+        ignore_vignetting: bool = True,
+        reference_field: Field | int | str | None = None,
+        field_aspect_ratio: RealValueOrQuantityTy = 1.0,
+    ):
+        """Execute a new field curvature and distortion analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str | "all"
+            Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
+            to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
+            all wavelengths defined in the system will be analyzed.
+
+            Default: "all", such that all wavelengths in the system are analyzed.
+
+        orientation : {"-x", "+x", "-y", "+y"}
+            Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
+            "-y" and "+y" correspond to the vertical direction.
+
+            Default: "+y", such that the vertical positive field direction is analyzed.
+
+        distortion_type : {"ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"}
+            Type of distortion to analyze.
+
+            Default: "ftan-theta", such that the f*tan(theta) distortion type is analyzed.
+
+        use_relative_distortion : bool
+            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            reported in the same units as the field curvature.
+
+            Default: True, such that distortion is reported as a percentage of the field height.
+
+        ignore_vignetting : bool
+            Whether to ignore vignetted rays in the analysis.
+
+            Default: True
+
+        reference_field : :class:`.Field` | int | str | None
+            The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
+            an integer corresponding to the field number, or a string corresponding to a field alias / name.
+
+            This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+
+            Default: None
+
+        field_aspect_ratio : float
+            The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
+
+            This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+
+            Default: 1.0, such that the field of view is square.
+
+        Returns
+        -------
+        out : :class:`.FieldCurvatureAndDistortionOutput`
+            The field curvature and distortion analysis results.
+        """
+        with cls.open_field_curvature_and_distortion(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                orientation=orientation,
+                distortion_type=distortion_type,
+                use_relative_distortion=use_relative_distortion,
+                ignore_vignetting=ignore_vignetting,
+                reference_field=reference_field,
+                field_aspect_ratio=field_aspect_ratio,
+            )
 
     @staticmethod
     def open_longitudinal_aberration(opsys: SeqSystem | str | None = None) -> LongitudinalAberrationAnalysis:
@@ -3796,6 +3901,93 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         )
 
     ##### Aberration #####
+
+    def open_field_curvature_and_distortion(self) -> FieldCurvatureAndDistortionAnalysis:
+        """Open a new Field Curvature and Distortion analysis.
+
+        Returns
+        -------
+        analysis : :class:`.FieldCurvatureAndDistortionAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_field_curvature_and_distortion(self.opsys)
+
+    def run_field_curvature_and_distortion(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
+        distortion_type: _TY_DISTORTION_TYPE = "ftan-theta",
+        use_relative_distortion: bool = True,
+        ignore_vignetting: bool = True,
+        reference_field: Field | int | str | None = None,
+        field_aspect_ratio: RealValueOrQuantityTy = 1.0,
+    ):
+        """Execute a new field curvature and distortion analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str | "all"
+            Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
+            to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
+            all wavelengths defined in the system will be analyzed.
+
+            Default: "all", such that all wavelengths in the system are analyzed.
+
+        orientation : {"-x", "+x", "-y", "+y"}
+            Direction of field to analyze. "-x" and "+x" correspond to the horizontal direction, while
+            "-y" and "+y" correspond to the vertical direction.
+
+            Default: "+y", such that the vertical positive field direction is analyzed.
+
+        distortion_type : {"ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"}
+            Type of distortion to analyze.
+
+            Default: "ftan-theta", such that the f*tan(theta) distortion type is analyzed.
+
+        use_relative_distortion : bool
+            Whether to report distortion as a percentage of the field height. If False, distortion will be
+            reported in the same units as the field curvature.
+
+            Default: True, such that distortion is reported as a percentage of the field height.
+
+        ignore_vignetting : bool
+            Whether to ignore vignetted rays in the analysis.
+
+            Default: True
+
+        reference_field : :class:`.Field` | int | str | None
+            The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
+            an integer corresponding to the field number, or a string corresponding to a field alias / name.
+
+            This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+
+            Default: None
+
+        field_aspect_ratio : float
+            The aspect ratio of the field of view, defined as the ratio of the field height to the field width.
+
+            This setting is only used for the "smia-tv" distortion type, and is ignored for other distortion types.
+
+            Default: 1.0, such that the field of view is square.
+
+        Returns
+        -------
+        out : :class:`.FieldCurvatureAndDistortionOutput`
+            The field curvature and distortion analysis results.
+        """
+        return SeqAnalyses.run_field_curvature_and_distortion(
+            self.opsys,
+            name=name,
+            wave=wave,
+            orientation=orientation,
+            distortion_type=distortion_type,
+            use_relative_distortion=use_relative_distortion,
+            ignore_vignetting=ignore_vignetting,
+            reference_field=reference_field,
+            field_aspect_ratio=field_aspect_ratio,
+        )
 
     def open_longitudinal_aberration(self) -> LongitudinalAberrationAnalysis:
         """Open a new Longitudinal Aberration analysis.

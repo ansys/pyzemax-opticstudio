@@ -25,6 +25,10 @@ class Analyses:
             "pupil_aberration_fan",
         ),
         AnalysisType.RayFan: ("fans.RayFanAnalysis", "ray_fan"),
+        AnalysisType.FieldCurvatureAndDistortion: (
+            "fieldcur.FieldCurvatureAndDistortionAnalysis",
+            "field_curvature_and_distortion",
+        ),
         AnalysisType.LongitudinalAberration: (
             "longitudinal.LongitudinalAberrationAnalysis",
             "longitudinal_aberration",

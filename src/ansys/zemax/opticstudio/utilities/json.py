@@ -62,9 +62,9 @@ class CustomEncoder(json.JSONEncoder):
 
     def default(self, obj):  # pyright: ignore[reportIncompatibleMethodOverride]
         """Convert `obj` to serializable format for JSON encoding."""
-        from ..results.outputs.base import Output
+        from ..results.outputs.base import _StateBasedSerializationMixin
 
-        if isinstance(obj, Output):
+        if isinstance(obj, _StateBasedSerializationMixin):
 
             def _clean_key(key: str):
                 if m := re.search("^(_.*__)", key):  # remove name-mangling

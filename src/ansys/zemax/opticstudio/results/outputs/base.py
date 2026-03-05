@@ -22,6 +22,18 @@ from ...versioning import AZOSVersion
 logger = logging.getLogger(__name__)
 
 
+class _StateBasedSerializationMixin:
+    """Mixin class for providing state-based serialization and de-serialization methods."""
+
+    def __getstate__(self):
+        """Copy object state as dict."""
+        return self.__dict__.copy()
+
+    def __setstate__(self, state):
+        """Restore instance attributes."""
+        self.__dict__.update(state)
+
+
 @dataclass(frozen=True, eq=False)
 class BaseExecMetadata(BaseFrozenData):
     """Base class for task execution meta-data."""
@@ -57,7 +69,7 @@ class BaseExecMetadata(BaseFrozenData):
 T_ExecMetaData = TypeVar("T_ExecMetaData", covariant=True, bound=BaseExecMetadata, default=BaseExecMetadata)
 
 
-class Output(Generic[T_ExecMetaData], PrintableBase):
+class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBase):
     """Base class for storing any kind of results."""
 
     def __init__(self, meta: T_ExecMetaData, name: str | None = None):
@@ -114,7 +126,7 @@ class Output(Generic[T_ExecMetaData], PrintableBase):
 
     def __getstate__(self):
         """Copy object state with underlying API attributes removed."""
-        state = self.__dict__.copy()
+        state = super().__getstate__()
 
         api_attrs = tuple(filter(lambda name: "The" in name, state.keys()))
         for attr_name in api_attrs:
@@ -124,7 +136,7 @@ class Output(Generic[T_ExecMetaData], PrintableBase):
 
     def __setstate__(self, state):
         """Restore instance attributes."""
-        self.__dict__.update(state)
+        super().__setstate__(state)
 
         # Here is where we do any "fix-up" operations to automatically restore
         # the correct types from generic deserialization routines.

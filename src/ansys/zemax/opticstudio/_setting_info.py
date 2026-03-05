@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import numbers
 import os
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from .enums.conn import LicenseType
 from .opsys import NscSystem, SeqSystem
@@ -23,6 +23,7 @@ class _SettingInfo:
     """Meta-data and validation / conversion functions for underlying setting."""
 
     name: str  # Name of the setting in the ZOS-API
+    needs_special_setter: Literal["Surface", "Detector", "Field", "Wavelength"] | None = None
     validator: Callable[[Any, SeqSystem | NscSystem, "SettingsView"], Any] | None = None
     converter: Callable[[Any, SeqSystem | NscSystem, "SettingsView"], Any] | None = None
     linked_flag: str | None = None  # Name of a flag-like setting this links to

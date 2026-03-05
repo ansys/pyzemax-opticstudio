@@ -324,6 +324,18 @@ class SettingsView(PrintableBase):
                 self.__set_wavelength(com_name, Settings, opsys, value)
             case _:
                 try:
+                    if info.needs_special_setter is not None:
+                        match info.needs_special_setter:
+                            case "Surface":
+                                self.__set_surface(com_name, Settings, opsys, value)
+                            case "Detector":
+                                self.__set_detector(com_name, Settings, opsys, value)
+                            case "Field":
+                                self.__set_field(com_name, Settings, opsys, value)
+                            case "Wavelength":
+                                self.__set_wavelength(com_name, Settings, opsys, value)
+                        return
+
                     if type(value) == value_type:
                         logtrace(
                             logger,
@@ -415,7 +427,7 @@ class SettingsView(PrintableBase):
                 DetectorSettings = int(value)
 
     def __set_field(self, TheName, TheSettings, opsys, value):
-        FieldSettings = TheSettings.Field
+        FieldSettings = getattr(TheSettings, TheName)
         is_special_type = isinstance(FieldSettings, get_zosapi_symbol("Analysis.Settings.IAS_Field"))
         if isinstance(value, str):
             if value.casefold() == "all":
