@@ -98,4 +98,6 @@ source_suffix = ".rst"
 master_doc = "index"
 
 suppress_warnings = ["autoapi"]
-autodoc_typehints = "description"
+# Note: Uncomment the following line to exclude type-hints from the signatures
+#       of documented symbols.
+# autodoc_typehints = "description"

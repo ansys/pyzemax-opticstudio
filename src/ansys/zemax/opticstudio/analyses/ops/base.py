@@ -34,6 +34,10 @@ class Analyses:
             "longitudinal_aberration",
         ),
         AnalysisType.LateralColor: ("color.LateralColorAnalysis", "lateral_color"),
+        AnalysisType.FocalShiftDiagram: (
+            "color.ChromaticFocalShiftAnalysis",
+            "chromatic_focal_shift",
+        ),
         AnalysisType.FftMtf: ("mtf.FftMtfAnalysis", "fft_mtf"),
         AnalysisType.HuygensMtf: ("mtf.HuygensMtfAnalysis", "huygens_mtf"),
         AnalysisType.GeometricMtf: ("mtf.GeometricMtfAnalysis", "geometric_mtf"),

@@ -275,3 +275,118 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
         ax.autoscale(enable=True, axis="y", tight=tight_autoscale)
 
         return fig, ax
+
+
+@dataclass(frozen=True, eq=False)
+class ChromaticFocalShiftExecMetadata(BaseExecMetadata):
+    """Metadata for Chromatic Focal Shift analysis executions."""
+
+    ref_wave: WavelengthData
+    pupil_zone: float
+    units: PlainUnit
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "ref_wave": "Reference Wavelength",
+    }
+
+    _exclude_from_auto_str = ("units",)
+
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("units",)
+
+
+class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata]):
+    """Analysis results class for Chromatic Focal Shift analysis executions."""
+
+    def __init__(self, TheResults, metadata: ChromaticFocalShiftExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.FocalShiftDiagram, metadata, *args, **kwargs)
+
+        assert len(self.TheResults.DataSeries) == 1
+        Series = self.TheResults.DataSeries[0]
+        self._x: DoubleArrayQuantityTy = Quantity(np.array(Series.XData.Data), self.units_x)
+        num_points = self._x.m.size
+
+        assert Series.YData.Rows == num_points
+        assert Series.YData.Cols == 1
+        y = np.zeros(num_points)
+        y[:] = np.array(Series.YData.Data)[:, 0]
+
+        self._y: DoubleArrayQuantityTy = Quantity(y, self.units_y)
+
+    @property
+    def description(self) -> str:
+        """Description of the output."""
+        return "Chromatic Focal Shift"
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return f"Focal Shift [{self.units_y:~P}]"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return f"Wavelength [{self.units_x:~P}]"
+
+    @property
+    def x(self) -> DoubleArrayQuantityTy:
+        """The wavelength values."""
+        return self._x.copy()  # pyright: ignore[reportAttributeAccessIssue]
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The focal shift values."""
+        return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
+
+    @property
+    def units_x(self) -> PlainUnit:
+        """Units of the x data."""
+        return self.metadata.ref_wave.wavelength.units
+
+    @property
+    def units_y(self) -> PlainUnit:
+        """Units of the y data."""
+        return self.metadata.units
+
+    @auto_process_figure()
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        tight_autoscale: bool = False,
+        **_,
+    ) -> tuple["Figure", "Axes"]:
+        """Plot the Chromatic Focal Shift output results on a single figure.
+
+        .. note ::
+
+            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
+            on the return values.
+        """
+        from matplotlib.axes import Axes
+
+        fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
+
+        ax.plot(self.y.m, self.x.m)
+        ax.axvline(0, color="w" if has_dark_background() else "k")
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+
+        if tight_autoscale:
+            ax.autoscale(enable=True, axis="both", tight=tight_autoscale)
+        else:
+            max_shift = np.max(np.abs(self.y.m))
+            ax.set_xlim(-max_shift, max_shift)
+            ax.autoscale(enable=True, axis="y", tight=True)
+
+        return fig, ax

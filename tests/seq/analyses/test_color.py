@@ -85,3 +85,46 @@ def test_exec_lateral_color(seq_sys_for_analyses, settings, caplog):
             assert_no_nan_or_inf(data.m)
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_verify_chromatic_focal_shift_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_chromatic_focal_shift() as an:
+        assert an.is_open
+
+        assert an.pupil_zone == 0.0
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"pupil_zone": 0.5, "ref_wave": zmx.Quantity(0.5, "um")},
+    ),
+)
+def test_exec_chromatic_focal_shift(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
+
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
+    out = opsys.analyses.run_chromatic_focal_shift(**settings)
+
+    assert out.metadata.pupil_zone == settings.get("pupil_zone", 0.0)
+    assert out.metadata.ref_wave.wavelength == settings.get("ref_wave", opsys.primary_wavelength.wavelength.value)
+
+    assert out.units_x == opsys.wavelengths.units
+    assert out.units_y == opsys.lens_units
+
+    x = out.x
+    y = out.y
+    assert y.units == out.units_y
+    assert isinstance(y.m, np.ndarray)
+    assert y.m.shape == x.shape
+    assert_no_nan_or_inf(y.m)
+
+    assert_max_log_level(caplog.records, logging.INFO)

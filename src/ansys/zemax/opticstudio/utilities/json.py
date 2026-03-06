@@ -223,8 +223,8 @@ def _strip_metadata_from_loaded_json(data, filename: str | None = None):
                     __version__,
                 )
 
-        if len(data) == 1:
-            data = next(obj for obj in data.values())
+            if len(data) == 1:
+                data = next(obj for obj in data.values())
 
     return data
 

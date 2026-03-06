@@ -7,7 +7,7 @@ from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
-from ..color import LateralColorAnalysis
+from ..color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
 from ..fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from ..fieldcur import (
     _TY_DISTORTION_TYPE,
@@ -798,6 +798,70 @@ class SeqAnalyses(Analyses):
                 all_waves=all_waves,
                 use_real_rays=use_real_rays,
                 include_airy_disk=include_airy_disk,
+            )
+
+    @staticmethod
+    def open_chromatic_focal_shift(opsys: SeqSystem | str | None = None) -> ChromaticFocalShiftAnalysis:
+        """Open a new Chromatic Focal Shift analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.ChromaticFocalShiftAnalysis`
+            The newly instantiated analysis object.
+        """
+        return ChromaticFocalShiftAnalysis(opsys)
+
+    @classmethod
+    def run_chromatic_focal_shift(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        ref_wave: Wavelength | ConvertableToRealScalarQuantityTy | None = None,
+        pupil_zone: float = 0.0,
+    ):
+        """Execute a new Chromatic Focal Shift analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        ref_wave : :class:`.Wavelength` | float | str
+            The reference wavelength to use for the analysis. This can be a :class:`.Wavelength`
+            instance, a float corresponding to the wavelength in nanometers, or a string
+            corresponding to a wavelength alias / name.
+
+            Default: None, meaning the current primary wavelength value will be used.
+
+        pupil_zone : float
+            The normalized radius of the pupil zone to consider for the analysis.
+
+            Default: 0.0
+
+        Returns
+        -------
+        out : :class:`.ChromaticFocalShiftOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_chromatic_focal_shift(opsys) as an:
+            return an.run(
+                name=name,
+                ref_wave=ref_wave,
+                pupil_zone=pupil_zone,
             )
 
     ##### MTF #####
@@ -4059,6 +4123,51 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             all_waves=all_waves,
             use_real_rays=use_real_rays,
             include_airy_disk=include_airy_disk,
+        )
+
+    def open_chromatic_focal_shift(self) -> ChromaticFocalShiftAnalysis:
+        """Open a new Chromatic Focal Shift analysis.
+
+        Returns
+        -------
+        analysis : :class:`.ChromaticFocalShiftAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_chromatic_focal_shift(self.opsys)
+
+    def run_chromatic_focal_shift(
+        self,
+        name: str | None = None,
+        *,
+        ref_wave: Wavelength | ConvertableToRealScalarQuantityTy | None = None,
+        pupil_zone: float = 0.0,
+    ):
+        """Execute a new Chromatic Focal Shift analysis with the specified settings.
+
+        Parameters
+        ----------
+        ref_wave : :class:`.Wavelength` | float | str
+            The reference wavelength to use for the analysis. This can be a :class:`.Wavelength`
+            instance, a float corresponding to the wavelength in nanometers, or a string
+            corresponding to a wavelength alias / name.
+
+            Default: None, meaning the current primary wavelength value will be used.
+
+        pupil_zone : float
+            The normalized radius of the pupil zone to consider for the analysis.
+
+            Default: 0.0
+
+        Returns
+        -------
+        out : :class:`.ChromaticFocalShiftOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_chromatic_focal_shift(
+            self.opsys,
+            name=name,
+            ref_wave=ref_wave,
+            pupil_zone=pupil_zone,
         )
 
     ##### MTF #####

@@ -2,7 +2,7 @@
 
 from ..enums.analyses import AnalysisType
 from .analysis import Analysis
-from .color import LateralColorAnalysis
+from .color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
 from .fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from .fieldcur import FieldCurvatureAndDistortionAnalysis
 from .longitudinal import LongitudinalAberrationAnalysis
@@ -57,6 +57,8 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return FieldCurvatureAndDistortionAnalysis
         case AnalysisType.LateralColor:
             return LateralColorAnalysis
+        case AnalysisType.FocalShiftDiagram:
+            return ChromaticFocalShiftAnalysis
         case AnalysisType.LongitudinalAberration:
             return LongitudinalAberrationAnalysis
         case AnalysisType.NSCSurfaceSag:

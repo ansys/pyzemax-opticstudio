@@ -335,6 +335,7 @@ def _make_generic_output(TheResults, analysis_type: AnalysisType, *args, **kwarg
         "nsc_single_trace_data": 1 if TheResults.NSCSingleRayTraceData is not None else 0,
     }
 
+    orig_num_data = num_data.copy()
     if n_series := num_data.pop("series"):
         if any(num_data.values()):
             logger.warning(
@@ -361,6 +362,6 @@ def _make_generic_output(TheResults, analysis_type: AnalysisType, *args, **kwarg
     logger.warning(
         "An output specialization for results with the number of data properties shown "
         "below does not yet exist. Defaulting to a base AnalysisOutput object.\n%s",
-        num_data,
+        orig_num_data,
     )
     return AnalysisOutput(TheResults, analysis_type, *args, **kwargs)
