@@ -1,26 +1,27 @@
 """Sphinx documentation configuration file."""
+
 from datetime import datetime
 import os
 
-from ansys_sphinx_theme import get_version_match
-from ansys_sphinx_theme import pyansys_logo_black as logo
+from ansys_sphinx_theme import ansys_favicon, get_version_match
 
 from ansys.zemax.opticstudio import __version__
 
 # Project information
-project = "ansys.zemax.opticstudio"
+project = "ansys-zemax-opticstudio"
 copyright = f"(c) {datetime.now().year} ANSYS, Inc. All rights reserved"
 author = "ANSYS, Inc."
 release = version = __version__
 cname = os.getenv("DOCUMENTATION_CNAME", "docs.pyansys.com")
 
 # Select desired logo, theme, and declare the html title
-html_logo = logo
 html_theme = "ansys_sphinx_theme"
+html_favicon = ansys_favicon
 html_short_title = html_title = "pyzemax-opticstudio"
 
 # specify the location of your github repo
 html_theme_options = {
+    "logo": "pyansys",
     "github_url": "https://github.com/ansys-internal/pyzemax-opticstudio",
     "show_prev_next": False,
     "show_breadcrumbs": True,
@@ -32,13 +33,16 @@ html_theme_options = {
         "version_match": get_version_match(__version__),
     },
     "check_switcher": False,
+    "ansys_sphinx_theme_autoapi": {
+        "project": project,
+    },
 }
 
 # Sphinx extensions
 extensions = [
-    # "sphinx.ext.autodoc",
-    # "sphinx.ext.autosummary",
-    "autoapi.extension",
+    "sphinx.ext.autodoc",
+    "sphinx_jinja",
+    "ansys_sphinx_theme.extension.autoapi",
     "numpydoc",
     "sphinx.ext.intersphinx",
     "sphinx_copybutton",
@@ -51,12 +55,11 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/devdocs", None),
     "matplotlib": ("https://matplotlib.org/stable", None),
-    "pint": ("https://pint.readthedocs.io/en/stable/api", None),
-    "rich": ("https://rich.readthedocs.io/en/stable/reference", None),
     "scipy": ("http://docs.scipy.org/doc/scipy/reference", None),
+    # TODO: uncomment (and adjust links) when these support intersphinx mappings
+    # "pint": ("https://pint.readthedocs.io/en/stable/api", None),
+    # "rich": ("https://rich.readthedocs.io/en/stable/reference", None),
 }
-
-autoapi_dirs = ["../../src"]
 
 # numpydoc configuration
 numpydoc_show_class_members = False
@@ -93,3 +96,6 @@ source_suffix = ".rst"
 
 # The master toctree document.
 master_doc = "index"
+
+suppress_warnings = ["autoapi"]
+autodoc_typehints = "description"

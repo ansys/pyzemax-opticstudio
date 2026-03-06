@@ -5,6 +5,19 @@ Getting Started
 
 On the pages below you will find details on how to get started with PyZemax.
 
+Unless otherwise specified, where code snippets are included in the pages below, the following
+import aliases are used:
+
+.. code:: python
+
+    import ansys.zemax.opticstudio as zmx
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    # Each page will also typically need to launch an OpticStudio application instance, so
+    # to avoid repetition this is the default pattern used in the examples:
+    zos = zmx.launch_zos()
+
 .. grid:: 3
 
     .. grid-item-card:: Installation

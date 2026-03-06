@@ -132,7 +132,7 @@ def is_path_like(s: str | Path) -> bool:
     """Check if the input string has a path component.
 
     Parameters
-    ---------
+    ----------
     s : str
         An input string to check for path-like format.
 

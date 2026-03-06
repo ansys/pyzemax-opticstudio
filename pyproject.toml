@@ -48,11 +48,9 @@ optional = true
 [tool.poetry.group.doc.dependencies]
 sphinx = "^8.0.2"
 numpydoc = "^1.8.0"
-ansys-sphinx-theme = "^1.0.7"
 sphinx-copybutton = "^0.5.1"
-sphinx-autoapi = "^3.3.0"
-sphinx-design = "^0.6.1"
 jupyter-sphinx = "^0.5.3"
+ansys-sphinx-theme = {extras = ["autoapi"], version = "^1.7.2"}
 
 
 # Optional testing dependencies

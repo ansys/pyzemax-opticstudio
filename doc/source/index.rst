@@ -44,7 +44,7 @@ Key features:
 
    .. grid-item-card:: API Reference
       :padding: 2 2 2 2
-      :link: autoapi/index
+      :link: api/index
       :link-type: doc
 
       The API reference contains detailed descriptions of the modules, objects, and functions
@@ -67,5 +67,5 @@ Key features:
    :hidden:
 
    using/index
-   autoapi/index
+   api/index
    contributing/index

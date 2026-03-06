@@ -11,7 +11,6 @@ Running Analyses
     zmx.auto_configure()
 
     import matplotlib.pyplot as plt
-    plt.rcParams["figure.figsize"] = (12, 9)
 
     zos = zmx.launch_zos()
 
