@@ -42,11 +42,6 @@ class CreateArchiveOutput(ToolOutput[CreateArchiveExecMetadata]):
         super().__init__(ToolType.CreateZAR, metadata, *args, **kwargs)
 
     @property
-    def metadata(self) -> CreateArchiveExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def description(self) -> str:
         """Brief description of the output."""
         return "Create the Zemax Archive Execution"
@@ -102,11 +97,6 @@ class RestoreArchiveOutput(ToolOutput[RestoreArchiveExecMetadata]):
     def __init__(self, metadata: RestoreArchiveExecMetadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(ToolType.RestoreZAR, metadata, *args, **kwargs)
-
-    @property
-    def metadata(self) -> RestoreArchiveExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
 
     @property
     def description(self) -> str:
