@@ -547,7 +547,7 @@ class SettingsView(PrintableBase):
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         with open(Path(json_file).with_suffix(".json").resolve(), mode="r") as fp:
-            data = _json_load(fp, strip_metadata=False)
+            data = _json_load(fp)
             if not isinstance(data, dict):
                 raise RuntimeError(
                     f"Expected loaded data from '{json_file}' to be a dict " "mapping setting names to their values."
