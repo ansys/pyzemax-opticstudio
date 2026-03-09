@@ -79,6 +79,10 @@ with zmx.launch_zos() as zos:
             show_progress=True,
         )
 
+    # Open an RMS vs Focus analysis...
+    with opsys.analyses.open_rms_focus() as an:
+        an.settings(wave=opsys.primary_wavelength)
+
         # Run the analysis whilst cycling through the material parameter
         out_mat = zmx.parameter.actions.cycle_param_analysis(
             an,
@@ -92,9 +96,25 @@ with zmx.launch_zos() as zos:
             an,
             # ... the system primary wavelength parameter...
             opsys.primary_wavelength.wavelength,
-            # ... from 380 nm to 750 nm; with default 50 steps
-            "380 nm",
-            "750 nm",
+            # ... from 400 nm to 700 nm; with default 50 steps
+            "400 nm",
+            "700 nm",
+            show_progress=True,
+        )
+
+    # Open a chromatic focal shift analysis...
+    with opsys.analyses.open_chromatic_focal_shift() as an:
+        front_surf = opsys.front_surface
+        front_surf.name = "Front Surface"
+
+        # Run the analysis whilst scanning over...
+        out_cfs = zmx.parameter.actions.scan_param_delta_analysis(
+            an,
+            # ... the radius of curvature of the front surface...
+            front_surf.radius,
+            # ... deviated +/- 800 microns from its initial value...
+            "800 um",
+            num=199,
             show_progress=True,
         )
 
@@ -104,6 +124,7 @@ out_radius.plot(show=False)
 out_thick.plot(show=False)
 out_mat.plot(show=False)
 out_wave.plot(show=False)
+out_cfs.plot(show=False)
 
 # ... and show all figures at once.
 plt.show()

@@ -1,6 +1,7 @@
 """MTF output classes."""
 
 from dataclasses import dataclass
+from itertools import batched
 import logging
 from typing import TYPE_CHECKING, ClassVar, Literal, Optional, overload
 
@@ -77,13 +78,13 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
             dtypes.append((f"{field_name}_tan", float))
             dtypes.append((f"{field_name}_sag", float))
         dtypes = np.dtype(dtypes)
+        assert dtypes.names is not None
 
         self._x: DoubleArrayQuantityTy = Quantity(np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x)
         num_points = self._x.m.size
         y = np.zeros(num_points, dtype=dtypes)
 
-        p_iter = iter(dtypes.names)  # pyright: ignore[reportCallIssue, reportArgumentType]
-        for (tan, sag), Series in zip(zip(p_iter, p_iter), self.TheResults.DataSeries):
+        for (tan, sag), Series in zip(batched(dtypes.names, 2), self.TheResults.DataSeries):
             assert np.allclose(self._x.m, np.array(Series.XData.Data))
             assert Series.YData.Rows == num_points
             assert Series.YData.Cols == 2
@@ -221,26 +222,15 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
     def _ipython_key_completions_(self) -> tuple[str, ...]:
         return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self.keys()
 
-    def __cycle_or_scan_plot_hook_base(
-        self, fig, colors: tuple[tuple[float, float, float, float], ...], only_first: bool
-    ):
-        from matplotlib.figure import Figure
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
         from matplotlib.lines import Line2D
 
-        if not isinstance(fig, Figure):
-            raise TypeError()
-
+        fig, ax = get_fig_ax()
         ax = fig.gca()
-
-        p_iter = iter(self.keys())
-        for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
-            ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
-            ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
-            if only_first:
-                break
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
+
         def_color = "w" if has_dark_background() else "k"
         ax.legend(
             handles=[
@@ -249,13 +239,22 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
             ]
         )
 
-    def _cycle_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float], ...]):
-        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
-        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=True)
+        return fig
 
-    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+
+        tan, sag = next(batched(self.keys(), 2))
+        ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
+        ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
         """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
-        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=False)
+        self.__cycle_or_scan_plot_hook_base(fig, color)
 
     @overload
     def get(self, key: Literal["tan", "sag"]) -> DoubleOrStructArrayQuantityTy | None: ...
@@ -418,9 +417,8 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
             colors.append("k")
         colors.extend([cmap_(i) for i in range(cmap_.N)])
 
-        p_iter = iter(self.keys())
         legend_elements = []
-        for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
+        for (tan, sag), label, color in zip(batched(self.keys(), 2), self.labels, colors):
             plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
             plot_func(self._x.m, self._y.m[sag], color=color, ls="--")
             legend_elements.extend(
@@ -499,6 +497,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
             dtypes.append((f"{field_name}_tan", float))
             dtypes.append((f"{field_name}_sag", float))
         dtypes = np.dtype(dtypes)
+        assert dtypes.names is not None
 
         if len(self.TheResults.DataSeries) == 0:
             raise RuntimeError("No data series found in the results.")
@@ -507,8 +506,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         num_points = self._x.m.size
         y = np.zeros(num_points, dtype=dtypes)
 
-        p_iter = iter(dtypes.names)  # pyright: ignore[reportCallIssue, reportArgumentType]
-        for (tan, sag), Series in zip(zip(p_iter, p_iter), self.TheResults.DataSeries):
+        for (tan, sag), Series in zip(batched(dtypes.names, 2), self.TheResults.DataSeries):
             assert np.allclose(self._x.m, np.array(Series.XData.Data))
             assert Series.YData.Rows == num_points
             assert Series.YData.Cols == 2
@@ -628,23 +626,15 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
     def _ipython_key_completions_(self):
         return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self.keys()
 
-    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
-        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
-        from matplotlib.figure import Figure
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
         from matplotlib.lines import Line2D
 
-        if not isinstance(fig, Figure):
-            raise TypeError()
-
+        fig, ax = get_fig_ax()
         ax = fig.gca()
-
-        p_iter = iter(self.keys())
-        for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
-            ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
-            ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
+
         def_color = "w" if has_dark_background() else "k"
         ax.legend(
             handles=[
@@ -652,6 +642,24 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
                 Line2D([0], [0], color=def_color, linestyle="--", label="Sagittal"),
             ]
         )
+        ax.set_title(f"{self.description}, at spatial frequency {self.metadata.freq:~P}, vs {param_name}")
+
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+
+        tan, sag = next(batched(self.keys(), 2))
+        ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
+        ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
 
     def get(self, key: Field | str) -> DoubleOrStructArrayQuantityTy | None:
         """Retrieve the MTF data for a given field, or other identifying name.
@@ -804,9 +812,8 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         colors = []
         colors.extend([cmap_(i) for i in range(cmap_.N)])
 
-        p_iter = iter(self.keys())
         legend_elements = []
-        for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
+        for (tan, sag), label, color in zip(batched(self.keys(), 2), self.labels, colors):
             plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
             plot_func(self._x.m, self._y.m[sag], color=color, ls="--")
             legend_elements.extend(
@@ -933,7 +940,7 @@ class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput[FftThroughFocusMtfExecM
     @property
     def description(self) -> str:
         """A brief description of what this FFT Through Focus MTF output represents."""
-        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF"
 
 
 ##### Huygens MTF #####
@@ -990,7 +997,7 @@ class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput[HuygensThroughFocus
     @property
     def description(self) -> str:
         """A brief description of what this Huygens Through Focus MTF output represents."""
-        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF"
 
 
 ##### Geometric MTF #####
@@ -1076,4 +1083,4 @@ class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput[GeometricThroughF
     @property
     def description(self) -> str:
         """A brief description of what this Geometric Through Focus MTF output represents."""
-        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF "
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic MTF"

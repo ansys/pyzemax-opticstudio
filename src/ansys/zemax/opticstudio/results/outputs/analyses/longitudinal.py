@@ -166,6 +166,31 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
         """Retrieve the entry names of the structured array :attr:`LongitudinalAberrationOutput.y`."""
         return self._y.m.dtype.names or ()
 
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        fig, ax = get_fig_ax()
+        ax = fig.gca()
+
+        # Specify inf zorder to ensure the vertical line is plotted above any data points
+        ax.axvline(0, color="w" if has_dark_background() else "k", zorder=np.inf)
+        ax.set_xlabel(self.ylabel)
+        ax.set_ylabel(self.xlabel)
+
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+
+        wave_name = self.keys()[0]
+        ax.plot(self._y.m[wave_name], self._x, color=color)
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
     @auto_process_figure()
     def plot(
         self,
@@ -212,10 +237,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
             ax_x_max = max(ax_x_max, np.max(np.abs(self._y.m[wave_name])))
             ax.plot(self._y.m[wave_name], self._x, color=color, label=label)
 
-        ax.axvline(
-            color="w" if has_dark_background() else "k",
-            linestyle="--",
-        )
+        ax.axvline(0, color="w" if has_dark_background() else "k")
         ax.set_xlim(-2 * ax_x_max, 2 * ax_x_max)
 
         ax.set_xlabel(self.ylabel)

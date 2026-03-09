@@ -1,5 +1,6 @@
 """Test field curvature and distortion analyses."""
 
+from itertools import batched
 import logging
 
 import pytest
@@ -78,8 +79,7 @@ def test_exec_field_curv_distortion(seq_sys_for_analyses, settings, caplog):
     assert len(curv.keys()) == 2 * len(expect_waves)
     assert len(dist.keys()) == len(expect_waves)
 
-    p_iter = iter(curv.keys())
-    for wave, (tan_name, sag_name) in zip(expect_waves, zip(p_iter, p_iter)):
+    for wave, (tan_name, sag_name) in zip(expect_waves, batched(curv.keys(), 2)):
         if isinstance(wave, Wavelength):
             wav_name = wave.name
         else:

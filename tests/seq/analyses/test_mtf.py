@@ -1,5 +1,6 @@
 """Test MTF analyses."""
 
+from itertools import batched
 import logging
 
 import numpy as np
@@ -82,8 +83,7 @@ def test_exec_fft_mtf(seq_sys_for_analyses, settings, caplog):
         assert len(tan_data.dtype.names) == len(expect_fields)
         assert len(sag_data.dtype.names) == len(expect_fields)
 
-    p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
+    for field, (tan_name, sag_name) in zip(expect_fields, batched(y.dtype.names, 2)):
         if isinstance(field, Field):
             fld_name = field.name
 
@@ -190,8 +190,7 @@ def test_exec_fft_tfm(seq_sys_for_analyses, settings, caplog):
         assert len(tan_data.dtype.names) == len(expect_fields)
         assert len(sag_data.dtype.names) == len(expect_fields)
 
-    p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
+    for (tan_name, sag_name), field in zip(batched(y.dtype.names, 2), expect_fields):
         if isinstance(field, Field):
             fld_name = field.name
 
@@ -283,8 +282,7 @@ def test_exec_geometric_mtf(seq_sys_for_analyses, settings, caplog):
         assert len(tan_data.dtype.names) == len(expect_fields)
         assert len(sag_data.dtype.names) == len(expect_fields)
 
-    p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
+    for (tan_name, sag_name), field in zip(batched(y.dtype.names, 2), expect_fields):
         assert tan_name == f"{field.name}_tan"
         assert sag_name == f"{field.name}_sag"
 
@@ -379,8 +377,7 @@ def test_exec_geometry_tfm(seq_sys_for_analyses, settings, caplog):
         assert len(tan_data.dtype.names) == len(expect_fields)
         assert len(sag_data.dtype.names) == len(expect_fields)
 
-    p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
+    for (tan_name, sag_name), field in zip(batched(y.dtype.names, 2), expect_fields):
         if isinstance(field, Field):
             fld_name = field.name
 
@@ -472,8 +469,7 @@ def test_exec_huygens_mtf(seq_sys_for_analyses, settings, caplog):
         assert len(tan_data.dtype.names) == len(expect_fields)
         assert len(sag_data.dtype.names) == len(expect_fields)
 
-    p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
+    for (tan_name, sag_name), field in zip(batched(y.dtype.names, 2), expect_fields):
         assert tan_name == f"{field.name}_tan"
         assert sag_name == f"{field.name}_sag"
 
@@ -570,8 +566,7 @@ def test_exec_huygens_tfm(seq_sys_for_analyses, settings, caplog):
         assert len(tan_data.dtype.names) == len(expect_fields)
         assert len(sag_data.dtype.names) == len(expect_fields)
 
-    p_iter = iter(y.dtype.names)
-    for field, (tan_name, sag_name) in zip(expect_fields, zip(p_iter, p_iter)):
+    for (tan_name, sag_name), field in zip(batched(y.dtype.names, 2), expect_fields):
         if isinstance(field, Field):
             fld_name = field.name
 

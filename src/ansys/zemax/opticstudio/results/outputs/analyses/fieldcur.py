@@ -1,6 +1,7 @@
 """Field curvature and distortion output results."""
 
 from dataclasses import dataclass
+from itertools import batched
 from typing import TYPE_CHECKING, ClassVar, Literal, Optional
 
 import numpy as np
@@ -150,9 +151,8 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
         cmap_ = plt.get_cmap(cmap, int(len(self.keys()) / 2))
         colors = [cmap_(i) for i in range(cmap_.N)]
 
-        p_iter = iter(self.keys())
         legend_elements = []
-        for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
+        for (tan, sag), label, color in zip(batched(self.keys(), 2), self.labels, colors):
             ax.plot(self._y.m[tan], self.x.m, label=tan, color=color, ls="-")
             ax.plot(self._y.m[sag], self.x.m, label=sag, color=color, ls="--")
             legend_elements.extend(
@@ -330,9 +330,8 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
         assert y_curv.dtype.names is not None
         assert y_dist.dtype.names is not None
 
-        p_curv_iter = iter(y_curv.dtype.names)
         for (curv_tan, curv_sag), dist, Series in zip(
-            zip(p_curv_iter, p_curv_iter), y_dist.dtype.names, self.TheResults.DataSeries
+            batched(y_curv.dtype.names, 2), y_dist.dtype.names, self.TheResults.DataSeries
         ):
             assert np.allclose(self._x.m, np.array(Series.XData.Data))
             assert Series.YData.Rows == num_points
@@ -352,6 +351,12 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
 
         self.__curvature._owner = self  # restore owner reference after deserialization
         self.__distortion._owner = self  # restore owner reference after deserialization
+
+    @property
+    def labels(self) -> list[str]:
+        """The labels for the field curvature and distortion data."""
+        own_label = f" [{self.name}]" if self.name else ""
+        return [wave_data.description + own_label for wave_data in self.metadata.waves.values()]
 
     @property
     def description(self) -> str:
@@ -382,6 +387,48 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
     def x(self) -> DoubleArrayQuantityTy:
         """The x data, which is the field height."""
         return self._x.copy()  # pyright: ignore[reportAttributeAccessIssue]
+
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        from matplotlib.lines import Line2D
+
+        fig, _ = get_fig_ax(nrows=1, ncols=2, sharey=True)
+        ax_curv, ax_dist = fig.get_axes()
+        def_color = "w" if has_dark_background() else "k"
+
+        ax_curv.axvline(0, color=def_color, zorder=np.inf)
+        ax_curv.set_xlabel(f"Curvature [{self.metadata.curvature_units:~P}]")
+        ax_curv.set_ylabel(f"Field Height ({self.metadata.orientation}) [{self.units_x:~P}]")
+        ax_curv.legend(
+            handles=[
+                Line2D([0], [0], color=def_color, linestyle="-", label="Tangential"),
+                Line2D([0], [0], color=def_color, linestyle="--", label="Sagittal"),
+            ]
+        )
+        ax_curv.set_title(f"Field Curvature vs {param_name}")
+
+        ax_dist.axvline(0, color=def_color, zorder=np.inf)
+        ax_dist.set_xlabel(f"Distortion [{self.metadata.distortion_units:~P}]")
+        ax_dist.set_title(f"Distortion vs {param_name}")
+
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax_curv, ax_dist = fig.get_axes()
+
+        tan, sag = next(batched(self.curvature.keys(), 2))
+        ax_curv.plot(self.curvature._y.m[tan], self.curvature.x.m, color=color, ls="-")
+        ax_curv.plot(self.curvature._y.m[sag], self.curvature.x.m, color=color, ls="--")
+
+        wave_name = self.distortion.keys()[0]
+        ax_dist.plot(self.distortion._y.m[wave_name], self.distortion.x.m, color=color)
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
 
     @auto_process_figure()
     def plot(

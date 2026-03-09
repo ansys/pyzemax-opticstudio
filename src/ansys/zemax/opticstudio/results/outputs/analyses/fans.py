@@ -20,7 +20,7 @@ from ....utilities._type_aliases import (
     StructArrayQuantityTy,
 )
 from ....utilities.misc import is_iterable
-from ....utilities.plotting import auto_process_figure, get_fig_ax
+from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -298,6 +298,73 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         spl: BSpline = make_interp_spline(self._x, self[key].m, axis=1 if is_iterable(key) else 0, **kwargs)
         return spl
 
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        from matplotlib.axes import Axes
+        from matplotlib.lines import Line2D
+
+        has_twin_axes = isinstance(self.ylabel, tuple)
+        field_names = tuple(self.metadata.fields.keys())
+        N = len(field_names)
+        cols = math.ceil(math.sqrt(N))
+        rows = math.ceil(N / cols)
+
+        fig, axes = get_fig_ax(nrows=rows, ncols=cols, squeeze=False)
+        for ax in axes.flatten()[N:]:  # pyright: ignore[reportAttributeAccessIssue]
+            fig.delaxes(ax)
+
+        for idx in range(N):
+            ax = cast(Axes, axes[divmod(idx, cols)])  # type: ignore
+            field_name = field_names[idx]
+
+            ax.set_xlabel(self.xlabel)
+            ylabel = self.ylabel
+            if has_twin_axes:  # For Ray Aberration Fan plots
+                ylabel_t, ylabel_s = ylabel
+                ax.set_ylabel(ylabel_t)
+                ax_s = ax.twinx()
+                ax_s.set_ylabel(ylabel_s)
+                ax_s.grid(False)
+                ax_s.set_title(" ")
+            else:
+                ax.set_ylabel(ylabel)
+
+            ax.set_title(f"{self.metadata.fields[field_name].description} vs {param_name}")
+
+        def_color = "w" if has_dark_background() else "k"
+        fig.legend(
+            handles=[
+                Line2D([0], [0], color=def_color, lw=2, linestyle="-", label="  Tangential"),
+                Line2D([0], [0], color=def_color, lw=2, linestyle="--", label="  Sagittal"),
+            ]
+        )
+
+        w, h = fig.get_size_inches()
+        fig.set_size_inches(rows * w, cols * h)
+
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        has_twin_axes = isinstance(self.ylabel, tuple)
+        field_names = tuple(self.metadata.fields.keys())
+        N = len(field_names)
+        wave_name = next(iter(self.metadata.waves.keys()))
+
+        for idx in range(N):
+            ax = fig.axes[idx]
+            ax_s = fig.axes[idx + N] if has_twin_axes else ax
+            field_name = field_names[idx]
+
+            ax.plot(self._x, self._y.m[f"{field_name}_{wave_name}_tan"], color=color, ls="-")
+            ax_s.plot(self._x, self._y.m[f"{field_name}_{wave_name}_sag"], color=color, ls="--")
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
     @auto_process_figure()
     def plot(
         self,
@@ -343,6 +410,9 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
         assert is_iterable(axes)
 
+        for ax in axes.flatten()[N:]:  # pyright: ignore[reportAttributeAccessIssue]
+            fig.delaxes(ax)
+
         cmap_ = plt.get_cmap(cmap, len(wave_names))
         colors = [cmap_(i) for i in range(cmap_.N)]
 
@@ -373,9 +443,6 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
             ax.set_title(self.metadata.fields[field_name].description)
 
             ax.autoscale(enable=True, tight=tight_autoscale)
-
-        for idx in range(N, rows * cols):
-            axes[divmod(idx, cols)].axis("off")  # type: ignore
 
         legend_elements = []
         for label, color in zip(self.labels, colors):

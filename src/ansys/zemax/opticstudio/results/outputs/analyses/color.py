@@ -191,6 +191,35 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
         """Retrieve the entry names of the structured array :attr:`LateralColorOutput.y`."""
         return self._y.m.dtype.names or ()
 
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        fig, ax = get_fig_ax()
+        ax = fig.gca()
+
+        # Specify inf zorder to ensure the vertical line is plotted above any data points
+        ax.axvline(0, color="w" if has_dark_background() else "k", zorder=np.inf)
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+
+        keys = self.keys()
+        if not keys:
+            ax.plot(self._y.m, self._x, color=color)
+        else:
+            wave_name = keys[0]
+            ax.plot(self._y.m[wave_name], self._x, color=color)  # type: ignore
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
     @auto_process_figure()
     def plot(
         self,
@@ -320,6 +349,12 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
         return "Chromatic Focal Shift"
 
     @property
+    def labels(self) -> list[str]:
+        """A list of labels for each result series."""
+        own_label = f" [{self.name}]" if self.name else ""
+        return [self.description + own_label]
+
+    @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
         return f"Focal Shift [{self.units_y:~P}]"
@@ -349,6 +384,29 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
         """Units of the y data."""
         return self.metadata.units
 
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        fig, ax = get_fig_ax()
+        ax = fig.gca()
+
+        # Specify inf zorder to ensure the vertical line is plotted above any data points
+        ax.axvline(0, color="w" if has_dark_background() else "k", zorder=np.inf)
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+        ax.plot(self._y.m, self._x.m, color=color)
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
     @auto_process_figure()
     def plot(
         self,
@@ -371,7 +429,7 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
         fig, ax = get_fig_ax(fig)
         assert isinstance(ax, Axes)
 
-        ax.plot(self.y.m, self.x.m)
+        ax.plot(self._y.m, self._x.m)
         ax.axvline(0, color="w" if has_dark_background() else "k")
 
         if title == True:
@@ -385,7 +443,7 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
         if tight_autoscale:
             ax.autoscale(enable=True, axis="both", tight=tight_autoscale)
         else:
-            max_shift = np.max(np.abs(self.y.m))
+            max_shift = np.max(np.abs(self._y.m))
             ax.set_xlim(-max_shift, max_shift)
             ax.autoscale(enable=True, axis="y", tight=True)
 

@@ -264,20 +264,28 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         maybe_dl = ("diff_lim",) if self.has_diff_lim_data else ()
         return self.keys() + maybe_dl
 
-    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
-        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
-        from matplotlib.figure import Figure
-
-        if not isinstance(fig, Figure):
-            raise TypeError()
-
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        fig, ax = get_fig_ax()
         ax = fig.gca()
-
-        for field_name, color in zip(self.keys(), colors):
-            ax.plot(self._x.m, self._y.m[field_name], color=color)
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
+
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+
+        field_name = self.keys()[0]
+        ax.plot(self._x.m, self._y.m[field_name], color=color)
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
 
     @auto_process_figure()
     def plot(
@@ -461,34 +469,28 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         maybe_poly = ("poly",) if self.has_poly_data else ()
         return self.keys() + maybe_dl + maybe_poly
 
-    def __cycle_or_scan_plot_hook_base(
-        self, fig, colors: tuple[tuple[float, float, float, float], ...], only_first: bool
-    ):
-        from matplotlib.figure import Figure
-        import matplotlib.pyplot as plt
-
-        if not isinstance(fig, Figure):
-            raise TypeError()
-
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        fig, ax = get_fig_ax()
         ax = fig.gca()
-
-        default_lw = plt.rcParams["lines.linewidth"]
-        for wave_name, color in zip(self.keys(), colors):
-            lw = 2 * default_lw if wave_name == "poly" else default_lw
-            ax.plot(self._x.m, self.__y.m[wave_name], color=color, lw=lw)
-            if only_first:
-                break
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
 
-    def _cycle_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float], ...]):
-        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
-        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=True)
+        return fig
 
-    def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float], ...]):
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+
+        wave_name = self.keys()[0]
+        ax.plot(self._x.m, self.__y.m[wave_name], color=color)
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
         """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
-        self.__cycle_or_scan_plot_hook_base(fig, colors, only_first=False)
+        self.__cycle_or_scan_plot_hook_base(fig, color)
 
     def get(self, key: Wavelength | str) -> DoubleArrayQuantityTy | None:
         """Retrieve the RMS data for a given wavelength, or other identifying name.
