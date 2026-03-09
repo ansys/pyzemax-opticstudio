@@ -457,31 +457,38 @@ zmx.launch_zos(load="lens_file.zmx").primary_system.analyses.run_fft_mtf().plot(
 <details>
 <summary>Using type hints</summary>
 
-A sub-module, `zmx.typing`, is provided for convenience when "declaring" variable types. This is
-never strictly necessary (because this is Python), but can be incredibly useful to improve auto-complete
-suggestions, enable better static analysis of your code, and provide more informative docstrings in
-real-time.
-
-As an example, if you load a file and know that this is a non-sequential system then you can declare
-this via a type hint:
+Overload stubs of many common methods also exist to enhance static type annotations. This can be incredibly
+useful to improve auto-complete suggestions, enable better static analysis of your code, and provide more
+informative docstrings without needing to execute the code. As an example, if you load a file and know that
+this is a non-sequential system then you can use the `infer_as` method to easily inform the type-system of this:
 
 ```python
 zos = zmx.launch_zos(load="Samples/NSC_Data1.zmx")
-opsys: zmx.typing.NscSystem = zos.primary_system
+# Using this method does not do anything at run-time, except for returning the object itself
+opsys = zos.primary_system.infer_as("nsc")
 ```
 
 Now the variable `opsys` will be assumed to be of type `NscSystem` in the Python session, and so you
 will get auto-complete (such as via Intellisense if you are using vscode) suggestions based on this.
 
 This pattern is recommended whenever calling any function in PyZemax which returns a "base" class, or union
-of types, *and* you know a-priori what the returned object actually will be for your use-case. As another
-example, following on from above, we can use `opsys.find` to get the first `NscObject`-derived object in
-the system which is a source, then use a type-hint for `SourceEllipseObject` if we know that this source
-is a Source Ellipse:
+of types, *and* you know a-priori what the returned object actually will be for your use-case.
+
+An example of where PyZemax automatically infers the type for you is shown below:
 
 ```python
-source: zmx.typing.SourceEllipseObject = opsys.find(lambda obj: obj.is_source)
+source = opsys.find_type("SourceEllipse")
+# or equivalently:
+source = opsys.find_type(zmx.NscObjectType.SourceEllipse)
 ```
+
+This will find the first object of the specified type in the system, and the returned object will be type-annotated
+to the class corresponding to that type (the `SourceEllipseObject` class in this case).
+
+Finally, a sub-module, `zmx.typing`, is also provided for convenience when "declaring" variable types. The types
+from this module can be used if any automatic type-inference methods for some specific part of PyZemax have not
+yet been implemented.
+
 </details>
 
 <details>
