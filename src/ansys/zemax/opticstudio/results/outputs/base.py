@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import logging
 from pathlib import Path
 import pickle
-from typing import Any, Generic, Iterable
+from typing import TYPE_CHECKING, Any, Generic, Iterable
 
 import numpy as np
 
@@ -18,6 +18,9 @@ from ...utilities.json import load as _json_load
 from ...utilities.misc import PrintableBase, is_iterable
 from ...utilities.strings import indent, quoted
 from ...versioning import AZOSVersion
+
+if TYPE_CHECKING:
+    from pyvista import Plotter
 
 logger = logging.getLogger(__name__)
 
@@ -272,6 +275,30 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
             fig.savefig(filename, bbox_inches="tight")
             logger.info("Saved %s figure to: '%s'", type(self).__name__, Path(filename).resolve())
             plt.close(fig)
+
+    def save_pvplot(self, filepath: str | Path, **kwargs):
+        """Save a PyVista plot of the wavefront map results to a file.
+
+        Parameters
+        ----------
+        filepath : Path
+            The file path to save the plot to. The file format is inferred from the file extension.
+
+        **kwargs
+            Additional keyword arguments passed to the ``pvplot`` method of the output.
+        """
+        if not hasattr(self, "pvplot"):
+            logger.error(
+                "Output class %s has no PyVista plotting functionality defined, cannot save plot.",
+                type(self).__name__,
+            )
+            return
+
+        filepath = Path(filepath)
+        plotter: "Plotter" = self.pvplot(show=False, off_screen=True, **kwargs)  # type: ignore
+        plotter.show(screenshot=filepath)
+        if filepath.is_file():
+            logger.info("Saved %s PyVista figure to: %s", type(self).__name__, filepath.resolve())
 
     def plot(
         self,

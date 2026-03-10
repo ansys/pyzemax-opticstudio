@@ -9,6 +9,7 @@ from ...utils import (
     assert_export_import_task_settings_json,
     assert_max_log_level,
     assert_task_output_generate_plot_image,
+    assert_task_output_generate_pyvista_plot_image,
     assert_task_output_serialization_correct,
     evaluate_lazy_settings,
 )
@@ -520,6 +521,28 @@ def test_analysis_output_generate_plot_image(seq_sys_for_analyses, analysis_name
         if name == "single_ray_trace":  # single ray trace needs global coordinates to plot rays currently
             an.use_global = True
         assert_task_output_generate_plot_image(an, (tmp_path / name).with_suffix(ext), **settings)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "analysis_name",
+    (
+        "fft_psf",
+        "huygens_psf",
+        "wavefront_map",
+        "surface_sag",
+        "surface_curvature",
+        "surface_phase",
+        "surface_slope",
+    ),
+)
+@pytest.mark.parametrize("ext", (".png",))
+def test_analysis_output_generate_pyvista_plot_image(seq_sys_for_analyses, analysis_name, ext, tmp_path, caplog):
+    opsys = seq_sys_for_analyses
+
+    with getattr(opsys.analyses, f"open_{analysis_name}")() as an:
+        assert_task_output_generate_pyvista_plot_image(an, (tmp_path / analysis_name).with_suffix(ext))
 
     assert_max_log_level(caplog.records, logging.INFO)
 

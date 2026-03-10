@@ -111,6 +111,15 @@ def assert_task_output_generate_plot_image(task: Task, tpath: Path, **kwargs):
         assert tpath.is_file()
 
 
+def assert_task_output_generate_pyvista_plot_image(task: Task, tpath: Path, **kwargs):
+    """Check that serializing the result of `task.run` works correctly."""
+    assert task.is_open
+
+    out = task.run()
+    out.save_pvplot(tpath, **kwargs)
+    assert tpath.is_file()
+
+
 def evaluate_lazy_settings(settings: dict[str], opsys):
     return {
         name: (

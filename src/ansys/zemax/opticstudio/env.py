@@ -190,6 +190,7 @@ def auto_configure(
     log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.MajorValueChanges,
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
+    pyvista_theme: Literal["auto", "default", "dark"] | None = "auto",
     rich_tracebacks: bool = True,
 ):
     """Configure PyZemax run-time environment settings with a sensible set of defaults.
@@ -269,6 +270,12 @@ def auto_configure(
 
         Default: "pyzemax-auto"
 
+    pyvista_theme : Literal["auto", "default", "dark"] | None
+        The PyVista theme to use for PyVista-based plotting.
+
+        Default: "auto", which selects the dark theme if the Windows theme is dark, and the default
+        theme otherwise.
+
     rich_tracebacks : bool
         Whether to enable tracebacks with syntax highlighting and formatting, provided
         via :class:`rich.logging.RichHandler`.
@@ -287,6 +294,7 @@ def auto_configure(
         log_system_status_verbosity=log_system_status_verbosity,
         log_disable_nyi_warnings=log_disable_nyi_warnings,
         plot_style=plot_style,
+        pyvista_theme=pyvista_theme,
         rich_tracebacks=rich_tracebacks,
     )
 
@@ -302,6 +310,7 @@ def configure(
     log_system_status_verbosity: _Ty_SysStatVerbosity | None = None,
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = None,
+    pyvista_theme: Literal["auto", "default", "dark"] | None = None,
     rich_tracebacks: bool = False,
 ):
     """Configure PyZemax run-time environment settings.
@@ -384,6 +393,11 @@ def configure(
 
         Alternatively, set to "pyzemax-auto" to automatically select between the default
         and dark styles based on the current Windows theme (if on Windows).
+
+        Default: None
+
+    pyvista_theme : Literal["auto", "default", "dark"] | None
+        The PyVista theme to use for PyVista-based plotting.
 
         Default: None
 
@@ -471,6 +485,16 @@ def configure(
         from .utilities.plotting import load_style_sheet
 
         load_style_sheet(plot_style)
+
+    if pyvista_theme:
+        if pyvista_theme == "auto":
+            pyvista_theme = "dark" if get_windows_theme() == "dark" else "default"
+        if pyvista_theme == "dark":
+            import pyvista as pv
+            from pyvista.plotting.themes import DarkTheme
+
+            LOGGER.info("Using PyVista dark theme.")
+            pv.global_theme.load_theme(DarkTheme())
 
     _SESSION.enable_not_yet_impl_log_warnings = not log_disable_nyi_warnings
 

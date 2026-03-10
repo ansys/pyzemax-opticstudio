@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
     from matplotlib.image import FigureImage
     from mpl_toolkits.mplot3d import Axes3D
+    from pyvista import Plotter
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +88,75 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
         return wrapper
 
     return decorator
+
+
+def auto_process_plotter(show: bool = True, add_logo: bool = True):
+    """Decorate automated PyVista plotting functions.
+
+    This is the PyVista equivalent of :func:`auto_process_figure`. It wraps a
+    plotting method that returns a :class:`pyvista.Plotter`, optionally adding
+    the PyZemax logo and calling :meth:`pyvista.Plotter.show`.
+
+    Parameters
+    ----------
+    show : bool
+        Whether to call :meth:`pyvista.Plotter.show` after the plot function
+        has returned.
+
+        Default: True
+
+    add_logo : bool
+        Whether to embed the PyZemax logo in the plotter window.
+
+        Default: True
+    """
+
+    def decorator(plot_func):
+        @wraps(plot_func)
+        def wrapper(self, *args, **kwargs):
+            plotter: "Plotter" = plot_func(self, *args, **kwargs)
+
+            add_logo_ = kwargs.pop("add_logo", add_logo)
+            if add_logo_:
+                add_logo_to_plotter(plotter)
+
+            show_ = kwargs.pop("show", show)
+            if show_:
+                logger.info("Displaying PyVista plotter. This may take a moment if the grid resolution is high.")
+                plotter.show()
+
+            return plotter
+
+        return wrapper
+
+    return decorator
+
+
+def add_logo_to_plotter(plotter: "Plotter") -> None:
+    """Embed the PyZemax logo in the lower-left corner of a PyVista plotter.
+
+    Parameters
+    ----------
+    plotter : :class:`pyvista.Plotter`
+        A PyVista plotter instance.
+    """
+    import pyvista as pv
+
+    if getattr(plotter, "has_pyzemax_logo", False):
+        return
+
+    assets_root = pkg_resources.files("ansys.zemax.opticstudio._assets")
+    if has_dark_background(color=plotter.background_color.float_rgb):
+        file = assets_root / "pyzemax_logo_light.png"
+    else:
+        file = assets_root / "pyzemax_logo_dark.png"
+
+    try:
+        plotter.add_logo_widget(str(file), position=(0.005, 0.005), size=(0.15, 0.05), opacity=0.8)
+    except Exception:
+        logger.debug("Could not add logo widget to PyVista plotter.", exc_info=True)
+
+    pv.set_new_attribute(plotter, "has_pyzemax_logo", True)
 
 
 def auto_plot_output_2D_data(
@@ -175,6 +245,55 @@ def auto_plot_output_2D_data(
             )
 
     return ax, surf
+
+
+def auto_plot_pv_mesh_data(out, plotter: "Plotter", **kwargs) -> "Plotter":
+    """Automatically plot 2D data from the `z` attribute of the object `out` onto a PyVista plotter."""
+    import pyvista as pv
+
+    getattr_out = lambda attr, default=None: (
+        out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
+    )
+    get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
+
+    try:
+        z = get_q_mag(getattr_out("z"))
+    except:
+        raise RuntimeError(f"Object {repr(out)} has no 'z' attribute!")
+
+    if not isinstance(z, np.ndarray) or z.ndim != 2:
+        raise RuntimeError(f"Expected 'z' attribute of object {repr(out)} to be a 2D numpy array")
+
+    try:
+        mesh = get_q_mag(getattr_out("mesh"))
+    except:
+        raise RuntimeError(f"Object {repr(out)} has no 'mesh' attribute!")
+
+    X, Y = mesh
+    Z = z
+
+    # Replace NaNs with zero for meshing, but track the mask for display
+    nan_mask = np.isnan(Z)
+    Z_filled = np.where(nan_mask, 0.0, Z)
+
+    zlabel = out.zlabel if hasattr(out, "zlabel") else out.get("zlabel", "")
+    mesh_kwargs = dict(
+        show_edges=False,
+        show_scalar_bar=True,
+        lighting=True,
+        nan_color="lightgray",
+        nan_opacity=0.0,
+        scalars=zlabel,
+    )
+    mesh_kwargs.update(kwargs)
+
+    grid = pv.StructuredGrid(X, Y, Z_filled)
+    scalars = Z.ravel(order="F")
+    grid.point_data[zlabel] = scalars
+    plotter.add_mesh(grid, **mesh_kwargs)  # type: ignore
+    plotter.add_axes()  # pyright: ignore[reportCallIssue]
+
+    return plotter
 
 
 def get_fig_ax(

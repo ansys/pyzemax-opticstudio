@@ -15,7 +15,9 @@ from ....enums.analyses import AnalysisType
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, RealQuantityTy
 from ....utilities.plotting import (
     auto_plot_output_2D_data,
+    auto_plot_pv_mesh_data,
     auto_process_figure,
+    auto_process_plotter,
     get_fig_ax,
     has_dark_background,
 )
@@ -27,6 +29,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
+    from pyvista import Plotter
 
 
 def _convert_option_name(value: str):
@@ -354,6 +357,90 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
             ax.set_title(title)
 
         return fig, ax
+
+    @auto_process_plotter()
+    def pvplot(
+        self,
+        plotter: Optional["Plotter"] = None,
+        title: str | bool = True,
+        cmap: str | None = None,
+        show_edges: bool = False,
+        show_scalar_bar: bool = True,
+        lighting: bool = True,
+        off_screen: bool = False,
+        show: bool = True,
+        **kwargs,
+    ):
+        """Plot the PSF results as a 3D surface using PyVista.
+
+        Parameters
+        ----------
+        plotter : :class:`pyvista.Plotter` | None, optional
+            An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
+            will be created.
+
+            Default: None
+
+        cmap : str | None, optional
+            Name of a Matplotlib or PyVista colormap to use.
+
+            Default: None, such that PyVista's default colormap is used.
+
+        show_edges : bool, optional
+            Whether to show the mesh edges.
+
+            Default: False
+
+        show_scalar_bar : bool, optional
+            Whether to display the scalar bar (colorbar).
+
+            Default: True
+
+        lighting : bool, optional
+            Whether to enable lighting on the surface.
+
+            Default: True
+
+        show : bool, optional
+            Whether to display the plotter window. Set to ``False`` if you want to
+            further customise the plotter before displaying.
+
+            Default: True
+
+        **kwargs
+            Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+        Returns
+        -------
+        plotter : :class:`pyvista.Plotter`
+            The PyVista plotter object.
+        """
+        import pyvista as pv
+
+        if plotter is None:
+            plotter = pv.Plotter(off_screen=off_screen)
+
+        plotter = auto_plot_pv_mesh_data(
+            self,
+            plotter,
+            cmap=cmap,
+            show_edges=show_edges,
+            show_scalar_bar=show_scalar_bar,
+            lighting=lighting,
+            **kwargs,
+        )
+        plotter.show_grid(
+            xtitle=self.xlabel,
+            ytitle=self.ylabel,
+            ztitle=getattr(self, "zlabel", "Z"),
+        )  # pyright: ignore[reportCallIssue]
+
+        if title == True:
+            title = self.title
+        if title:
+            plotter.add_title(title, font_size=10)
+
+        return plotter
 
 
 @dataclass(frozen=True, eq=False)
