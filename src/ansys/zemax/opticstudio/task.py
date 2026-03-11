@@ -305,13 +305,14 @@ class SettingsView(PrintableBase):
             return
 
         if name in task._unreadable_settings:
-            value_type = type(getattr(task, name))
-            if issubclass(value_type, Path):
-                value_type = str
-        else:
-            if com_name not in self.__COMNames:
-                raise AttributeError(f"No setting named '{name}' exists!")
-            value_type = type(getattr(Settings, com_name))
+            # For unreadable settings, set the value directly on the task object
+            # using its property setter, not on the Settings interface
+            setattr(task, name, value)
+            return
+
+        if com_name not in self.__COMNames:
+            raise AttributeError(f"No setting named '{name}' exists!")
+        value_type = type(getattr(Settings, com_name))
 
         match com_name:
             case "Surface":
@@ -571,7 +572,7 @@ class SettingsView(PrintableBase):
             The name (possibly including path) of the JSON file to read and load settings from.
         """
         with open(Path(json_file).with_suffix(".json").resolve(), mode="r") as fp:
-            data = _json_load(fp)
+            data = _json_load(fp, strip_metadata=False)
             if not isinstance(data, dict):
                 raise RuntimeError(
                     f"Expected loaded data from '{json_file}' to be a dict " "mapping setting names to their values."
