@@ -39,7 +39,7 @@ from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
-from ..utilities.misc import filter_none_to_dict
+from ..utilities.misc import filter_none_to_dict, is_iterable
 from ..utilities.units import lens_quantity, to_quantity
 from .analysis import Analysis, T_Out
 
@@ -430,9 +430,7 @@ class BaseMtfVsFieldAnalysis(Analysis):
         )
 
     @freqs.setter
-    def freqs(
-        self, value: dict[str, ConvertableToRealScalarQuantityTy] | list[ConvertableToRealScalarQuantityTy] | None
-    ):
+    def freqs(self, value: dict[str, ConvertableToRealScalarQuantityTy] | Iterable[ConvertableToRealScalarQuantityTy]):
         if isinstance(value, dict):
             for key, val in value.items():
                 if key not in {
@@ -444,17 +442,16 @@ class BaseMtfVsFieldAnalysis(Analysis):
                     "freq_6",
                 }:
                     raise ValueError(f"Invalid frequency key: {key}. The key must be one of 'freq_1' to 'freq_6'.")
-                setattr(self, key, val)
-        elif isinstance(value, list):
-            if len(value) < 6:
-                logger.warning("Less than 6 frequencies provided, remaining frequencies will be left unchanged.")
-            elif len(value) > 6:
-                logger.warning("More than 6 frequencies provided, only the first 6 will be used.")
-            for i in range(min(len(value), 6)):
-                val = value[i]
-                setattr(self, f"freq_{i+1}", val)
+                setattr(self, key, val)  # pyright: ignore[reportArgumentType]
         else:
-            raise ValueError("frequencies must be a dict or a list")
+            if not is_iterable(value):
+                raise ValueError("frequencies must be a dict of frequency names to values, or an iterable of values")
+
+            for i, val in enumerate(value):
+                if i == 6:
+                    logger.warning("More than 6 frequencies provided, only the first 6 will be used.")
+                    break
+                setattr(self, f"freq_{i + 1}", val)
 
     @property
     def remove_vignetting(self) -> bool:
