@@ -226,6 +226,112 @@ def test_exec_fft_tfm(seq_sys_for_analyses, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_verify_fft_mtf_vs_field_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_fft_mtf_vs_field() as an:
+        assert an.is_open
+        assert an.wave == "all"
+        assert an.scan_type == "+y"
+        assert an.sampling == "64x64"
+        assert an.remove_vignetting
+        assert not an.use_pol
+        assert an.freq_1.m == 10.0
+        assert an.freq_2.m == 20.0
+        assert an.freq_3.m == 30.0
+        assert an.freq_4.m == 40.0
+        assert an.freq_5.m == 50.0
+        assert an.freq_6.m == 60.0
+        assert an.field_density == 10
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"use_pol": True, "freq_1": 25, "freq_4": 75},
+        {
+            "wave": "opsys.primary_wavelength",
+            "freq_1": 50,
+            "freq_2": 50,
+            "freq_3": 70.1,
+            "sampling": "512x512",
+        },
+        {"freq_1": 20, "remove_vignetting": False, "field_density": 15},
+        {"field_density": 15, "scan_type": "+azimuth", "freq_2": 30, "freq_5": 90},
+        {
+            "freq_6": 30,
+            "wave": "opsys.system_data.wavelengths.minimum",
+            "use_pol": True,
+            "scan_type": "+x",
+        },
+    ),
+)
+def test_exec_fft_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
+
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
+    try:
+        out = opsys.analyses.run_fft_mtf_vs_field(**settings)
+    except ValueError as e:
+        assert "At least one frequency (freq_1 to freq_6) must be non-zero." == str(e)
+        return
+
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
+    assert out.units_x.dimensionless
+    assert out.units_y.dimensionless
+
+    expect_freqs = []
+    for i in range(1, 7):
+        freq_key = f"freq_{i}"
+        freq_value = settings.get(freq_key, 0)
+        if freq_value != 0:
+            expect_freqs.append(freq_key)
+
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
+
+    assert len(y.dtype.names) == 2 * len(expect_freqs)  # tan, sag for each freq
+    tan_data = out.tan.m
+    sag_data = out.sag.m
+
+    if len(expect_freqs) == 1:  # only one field; so tan, sag will be non-structured arrays
+        assert tan_data.dtype.names is None
+        assert sag_data.dtype.names is None
+    else:
+        assert len(tan_data.dtype.names) == len(expect_freqs)
+        assert len(sag_data.dtype.names) == len(expect_freqs)
+
+    p_iter = iter(y.dtype.names)
+    for freq_name, (tan_name, sag_name) in zip(expect_freqs, zip(p_iter, p_iter)):
+        assert tan_name == f"{freq_name}_tan"
+        assert sag_name == f"{freq_name}_sag"
+
+        fdata = out.get(freq_name)
+        assert isinstance(fdata.m, np.ndarray) and len(fdata.m) == 2
+        ftan, fsag = fdata.m
+        assert_array_equal(ftan, y[f"{freq_name}_tan"])
+        assert_array_equal(fsag, y[f"{freq_name}_sag"])
+
+        if len(expect_freqs) == 1:
+            assert_array_equal(tan_data, ftan)
+            assert_array_equal(sag_data, fsag)
+        else:
+            assert_array_equal(tan_data[freq_name], ftan)
+            assert_array_equal(sag_data[freq_name], fsag)
+
+        assert_no_nan_or_inf(ftan)
+        assert_no_nan_or_inf(fsag)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 def test_verify_geometric_mtf_default_settings(seq_sys_for_analyses, caplog):
     opsys = seq_sys_for_analyses
 
@@ -409,6 +515,112 @@ def test_exec_geometry_tfm(seq_sys_for_analyses, settings, caplog):
     if out.has_field_data(1):
         onax_tan, onax_sag = out[opsys.get_field(1)].m
         assert_array_almost_equal(onax_tan, onax_sag, decimal=10)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_verify_geometric_mtf_vs_field_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_geometric_mtf_vs_field() as an:
+        assert an.is_open
+        assert an.wave == "all"
+        assert an.scan_type == "+y"
+        assert an.sampling == "64x64"
+        assert an.remove_vignetting
+        assert not an.use_pol
+        assert an.freq_1.m == 10.0
+        assert an.freq_2.m == 20.0
+        assert an.freq_3.m == 30.0
+        assert an.freq_4.m == 40.0
+        assert an.freq_5.m == 50.0
+        assert an.freq_6.m == 60.0
+        assert an.field_density == 10
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"use_pol": True, "freq_1": 25, "freq_4": 75},
+        {
+            "wave": "opsys.primary_wavelength",
+            "freq_1": 50,
+            "freq_2": 50,
+            "freq_3": 70.1,
+            "sampling": "512x512",
+        },
+        {"freq_1": 20, "remove_vignetting": False, "field_density": 15},
+        {"field_density": 15, "scan_type": "+azimuth", "freq_2": 30, "freq_5": 90},
+        {
+            "freq_6": 30,
+            "wave": "opsys.system_data.wavelengths.minimum",
+            "use_pol": True,
+            "scan_type": "+x",
+        },
+    ),
+)
+def test_exec_geometric_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
+
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
+    try:
+        out = opsys.analyses.run_geometric_mtf_vs_field(**settings)
+    except ValueError as e:
+        assert "At least one frequency (freq_1 to freq_6) must be non-zero." == str(e)
+        return
+
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
+    assert out.units_x.dimensionless
+    assert out.units_y.dimensionless
+
+    expect_freqs = []
+    for i in range(1, 7):
+        freq_key = f"freq_{i}"
+        freq_value = settings.get(freq_key, 0)
+        if freq_value != 0:
+            expect_freqs.append(freq_key)
+
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
+
+    assert len(y.dtype.names) == 2 * len(expect_freqs)  # tan, sag for each freq
+    tan_data = out.tan.m
+    sag_data = out.sag.m
+
+    if len(expect_freqs) == 1:  # only one field; so tan, sag will be non-structured arrays
+        assert tan_data.dtype.names is None
+        assert sag_data.dtype.names is None
+    else:
+        assert len(tan_data.dtype.names) == len(expect_freqs)
+        assert len(sag_data.dtype.names) == len(expect_freqs)
+
+    p_iter = iter(y.dtype.names)
+    for freq_name, (tan_name, sag_name) in zip(expect_freqs, zip(p_iter, p_iter)):
+        assert tan_name == f"{freq_name}_tan"
+        assert sag_name == f"{freq_name}_sag"
+
+        fdata = out.get(freq_name)
+        assert isinstance(fdata.m, np.ndarray) and len(fdata.m) == 2
+        ftan, fsag = fdata.m
+        assert_array_equal(ftan, y[f"{freq_name}_tan"])
+        assert_array_equal(fsag, y[f"{freq_name}_sag"])
+
+        if len(expect_freqs) == 1:
+            assert_array_equal(tan_data, ftan)
+            assert_array_equal(sag_data, fsag)
+        else:
+            assert_array_equal(tan_data[freq_name], ftan)
+            assert_array_equal(sag_data[freq_name], fsag)
+
+        assert_no_nan_or_inf(ftan)
+        assert_no_nan_or_inf(fsag)
 
     assert_max_log_level(caplog.records, logging.INFO)
 
@@ -602,11 +814,142 @@ def test_exec_huygens_tfm(seq_sys_for_analyses, settings, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_verify_huygens_mtf_vs_field_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_huygens_mtf_vs_field() as an:
+        assert an.is_open
+        assert an.wave == "all"
+        assert an.scan_type == "+y"
+        assert an.sampling == "64x64"
+        assert an.remove_vignetting
+        assert not an.use_pol
+        assert an.freq_1.m == 10.0
+        assert an.freq_2.m == 20.0
+        assert an.freq_3.m == 30.0
+        assert an.freq_4.m == 40.0
+        assert an.freq_5.m == 50.0
+        assert an.freq_6.m == 60.0
+        assert an.field_density == 10
+        assert an.image_delta == 0.0
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"use_pol": True, "freq_1": 25, "freq_4": 75},
+        {
+            "wave": "opsys.primary_wavelength",
+            "freq_1": 50,
+            "freq_2": 50,
+            "freq_3": 70.1,
+            "sampling": "256x256",
+        },
+        {"freq_1": 20, "remove_vignetting": False, "field_density": 15, "image_delta": 0.5},
+        {"field_density": 15, "scan_type": "+azimuth", "freq_2": 30, "freq_5": 90},
+        {
+            "freq_6": 30,
+            "wave": "opsys.system_data.wavelengths.minimum",
+            "use_pol": True,
+            "scan_type": "+x",
+        },
+    ),
+)
+def test_exec_huygens_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
+
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
+    try:
+        out = opsys.analyses.run_huygens_mtf_vs_field(**settings)
+    except ValueError as e:
+        assert "At least one frequency (freq_1 to freq_6) must be non-zero." == str(e)
+        return
+
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
+    assert out.units_x.dimensionless
+    assert out.units_y.dimensionless
+
+    expect_freqs = []
+    for i in range(1, 7):
+        freq_key = f"freq_{i}"
+        freq_value = settings.get(freq_key, 0)
+        if freq_value != 0:
+            expect_freqs.append(freq_key)
+
+    yq = out.y
+    assert yq.units == out.units_y
+    y = yq.m
+
+    assert len(y.dtype.names) == 2 * len(expect_freqs)  # tan, sag for each freq
+    tan_data = out.tan.m
+    sag_data = out.sag.m
+
+    if len(expect_freqs) == 1:  # only one field; so tan, sag will be non-structured arrays
+        assert tan_data.dtype.names is None
+        assert sag_data.dtype.names is None
+    else:
+        assert len(tan_data.dtype.names) == len(expect_freqs)
+        assert len(sag_data.dtype.names) == len(expect_freqs)
+
+    p_iter = iter(y.dtype.names)
+    for freq_name, (tan_name, sag_name) in zip(expect_freqs, zip(p_iter, p_iter)):
+        assert tan_name == f"{freq_name}_tan"
+        assert sag_name == f"{freq_name}_sag"
+
+        fdata = out.get(freq_name)
+        assert isinstance(fdata.m, np.ndarray) and len(fdata.m) == 2
+        ftan, fsag = fdata.m
+        assert_array_equal(ftan, y[f"{freq_name}_tan"])
+        assert_array_equal(fsag, y[f"{freq_name}_sag"])
+
+        if len(expect_freqs) == 1:
+            assert_array_equal(tan_data, ftan)
+            assert_array_equal(sag_data, fsag)
+        else:
+            assert_array_equal(tan_data[freq_name], ftan)
+            assert_array_equal(sag_data[freq_name], fsag)
+
+        assert_no_nan_or_inf(ftan)
+        assert_no_nan_or_inf(fsag)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 @pytest.mark.parametrize("mtf_analysis", ("fft", "geometric", "huygens"))
 def test_exec_mtf_spline_output(seq_sys_for_analyses, mtf_analysis, caplog):
     opsys = seq_sys_for_analyses
 
     out = getattr(opsys.analyses, f"run_{mtf_analysis}_mtf")()
+    x = out.x
+
+    for field in opsys.system_data.fields:
+        y = out[field]
+        y_spl = out.make_spline(field)
+
+        y_spl_test = y_spl(x.m)
+
+        # Check that spline evaluates to same as data at reference points
+        assert_array_almost_equal(y_spl_test, y.m)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize("tfm_analysis", ("fft", "geometric", "huygens"))
+def test_exec_tfm_spline_output(seq_sys_for_analyses, tfm_analysis, caplog):
+    opsys = seq_sys_for_analyses
+
+    try:
+        out = getattr(opsys.analyses, f"run_{tfm_analysis}_tfm")()
+    except RuntimeError as e:
+        assert "No data series found in the results." == str(e)
+        return
+
     x = out.x
 
     for field in opsys.system_data.fields:
