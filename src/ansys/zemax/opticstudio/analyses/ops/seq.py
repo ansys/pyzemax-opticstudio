@@ -1158,18 +1158,18 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str | None = "all",
-        sampling: _TY_MTF_SAMPLING | None = "128x128",
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
-        use_pol: bool | None = False,
-        remove_vignetting: bool | None = False,
-        field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = False,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
     ):
         """Execute a new FFT-MTF vs Field analysis with the specified settings.
 
@@ -1225,37 +1225,37 @@ class SeqAnalyses(Analyses):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 60.0
 
         Returns
         -------
@@ -1540,19 +1540,19 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str | None = "all",
-        sampling: _TY_MTF_SAMPLING | None = "64x64",
-        image_delta: ConvertableToRealScalarQuantityTy | None = 0,
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
-        use_pol: bool | None = False,
-        remove_vignetting: bool | None = True,
-        field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
     ):
         """Execute a new Huygens MTF vs Field analysis with the specified settings.
 
@@ -1616,37 +1616,37 @@ class SeqAnalyses(Analyses):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 60.0
 
         Returns
         -------
@@ -1697,20 +1697,20 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str | None = "all",
-        sampling: _TY_MTF_SAMPLING | None = "64x64",
-        multiply_by_diff_lim: bool | None = True,
-        scatter_rays: bool | None = False,
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
-        use_pol: bool | None = False,
-        remove_vignetting: bool | None = True,
-        field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        multiply_by_diff_lim: bool = True,
+        scatter_rays: bool = False,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
     ):
         """Execute a new Geometric MTF vs Field analysis with the specified settings.
 
@@ -1775,37 +1775,37 @@ class SeqAnalyses(Analyses):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 60.0
 
         Returns
         -------
@@ -4846,18 +4846,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str | None = "all",
-        sampling: _TY_MTF_SAMPLING | None = "128x128",
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
-        use_pol: bool | None = False,
-        remove_vignetting: bool | None = False,
-        field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = False,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
     ):
         """Execute a new FFT-MTF vs Field analysis with the specified settings.
 
@@ -4906,37 +4906,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 60.0
 
         Returns
         -------
@@ -5171,19 +5171,19 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str | None = "all",
-        sampling: _TY_MTF_SAMPLING | None = "64x64",
-        image_delta: ConvertableToRealScalarQuantityTy | None = 0,
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
-        use_pol: bool | None = False,
-        remove_vignetting: bool | None = True,
-        field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
     ):
         """Execute a new Huygens MTF vs Field analysis with the specified settings.
 
@@ -5240,37 +5240,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 60.0
 
         Returns
         -------
@@ -5309,20 +5309,20 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str | None = "all",
-        sampling: _TY_MTF_SAMPLING | None = "64x64",
-        multiply_by_diff_lim: bool | None = True,
-        scatter_rays: bool | None = False,
-        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE | None = "+y",
-        use_pol: bool | None = False,
-        remove_vignetting: bool | None = True,
-        field_density: int | None = 10,
-        freq_1: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_2: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_3: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_4: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_5: ConvertableToRealScalarQuantityTy | None = 0.0,
-        freq_6: ConvertableToRealScalarQuantityTy | None = 0.0,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        multiply_by_diff_lim: bool = True,
+        scatter_rays: bool = False,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
     ):
         """Execute a new Geometric MTF vs Field analysis with the specified settings.
 
@@ -5381,37 +5381,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 10.0
 
         freq_2 : :class:`pint.Quantity` | float | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 20.0
 
         freq_3 : :class:`pint.Quantity` | float | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 30.0
 
         freq_4 : :class:`pint.Quantity` | float | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 40.0
 
         freq_5 : :class:`pint.Quantity` | float | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 50.0
 
         freq_6 : :class:`pint.Quantity` | float | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
-            Default: 0.0
+            Default: 60.0
 
         Returns
         -------
