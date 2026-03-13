@@ -1026,11 +1026,6 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         return Quantity(arr, self.units_y)
 
     @property
-    def metadata(self) -> BaseMtfVsFieldExecMetadata:
-        """Meta-data associated with the output."""
-        return self._meta
-
-    @property
     def x(self) -> DoubleArrayQuantityTy:
         """The field values."""
         ## TODO: Adjust for different field types
