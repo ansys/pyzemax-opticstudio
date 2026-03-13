@@ -132,7 +132,7 @@ def auto_process_plotter(show: bool = True, add_logo: bool = True):
     return decorator
 
 
-def add_logo_to_plotter(plotter: "Plotter") -> None:
+def add_logo_to_plotter(plotter: "Plotter", avoid_duplicate: bool = True) -> None:
     """Embed the PyZemax logo in the lower-left corner of a PyVista plotter.
 
     Parameters
@@ -156,7 +156,8 @@ def add_logo_to_plotter(plotter: "Plotter") -> None:
     except Exception:
         logger.debug("Could not add logo widget to PyVista plotter.", exc_info=True)
 
-    pv.set_new_attribute(plotter, "has_pyzemax_logo", True)
+    if avoid_duplicate:
+        pv.set_new_attribute(plotter, "has_pyzemax_logo", True)
 
 
 def auto_plot_output_2D_data(
@@ -272,10 +273,6 @@ def auto_plot_pv_mesh_data(out, plotter: "Plotter", **kwargs) -> "Plotter":
     X, Y = mesh
     Z = z
 
-    # Replace NaNs with zero for meshing, but track the mask for display
-    nan_mask = np.isnan(Z)
-    Z_filled = np.where(nan_mask, 0.0, Z)
-
     zlabel = out.zlabel if hasattr(out, "zlabel") else out.get("zlabel", "")
     mesh_kwargs = dict(
         show_edges=False,
@@ -287,7 +284,7 @@ def auto_plot_pv_mesh_data(out, plotter: "Plotter", **kwargs) -> "Plotter":
     )
     mesh_kwargs.update(kwargs)
 
-    grid = pv.StructuredGrid(X, Y, Z_filled)
+    grid = pv.StructuredGrid(X, Y, Z)
     scalars = Z.ravel(order="F")
     grid.point_data[zlabel] = scalars
     plotter.add_mesh(grid, **mesh_kwargs)  # type: ignore

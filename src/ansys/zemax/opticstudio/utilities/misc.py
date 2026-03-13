@@ -10,6 +10,7 @@ from typing import IO, Any, Literal, Optional
 import rich
 
 from .. import Quantity
+from .._typing import TypeVar
 from ._type_aliases import RealQuantityTy
 
 logger = logging.getLogger(__name__)
@@ -165,7 +166,10 @@ def has_path(file: str | Path) -> bool:
     return head != ""
 
 
-def timed_op(func: Callable, **kwargs) -> tuple[RealQuantityTy, Any]:
+T_FuncReturn = TypeVar("T_FuncReturn")
+
+
+def timed_op(func: Callable[..., T_FuncReturn], **kwargs) -> tuple[RealQuantityTy, T_FuncReturn]:
     """Call a function and return how long it took to execute in seconds.
 
     Parameters

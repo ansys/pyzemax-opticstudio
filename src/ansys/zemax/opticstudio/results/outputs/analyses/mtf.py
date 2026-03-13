@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from itertools import batched
 import logging
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -95,12 +95,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
-    @overload
-    def __getitem__(self, key: Literal["tan", "sag"]) -> DoubleOrStructArrayQuantityTy: ...
-    @overload
-    def __getitem__(self, key: Field | str | None) -> DoubleArrayQuantityTy: ...
-
-    def __getitem__(self, key):
+    def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
         """Get MTF data array(s) by field object or identifying name."""
         if key is None:
             raise ValueError(
@@ -256,12 +251,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
         self.__cycle_or_scan_plot_hook_base(fig, color)
 
-    @overload
-    def get(self, key: Literal["tan", "sag"]) -> DoubleOrStructArrayQuantityTy | None: ...
-    @overload
-    def get(self, key: Field | str | None) -> DoubleArrayQuantityTy | None: ...
-
-    def get(self, key):
+    def get(self, key: Field | str) -> DoubleOrStructArrayQuantityTy | None:
         """Retrieve the MTF data for a given field, or other identifying name.
 
         Parameters
