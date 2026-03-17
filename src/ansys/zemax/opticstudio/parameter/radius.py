@@ -6,11 +6,12 @@ from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQua
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import get_lens_units
-from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter
+from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter, T_SolverType
+from .solvers.curvature import ConicParameterSolver, SeqCurvatureParameterSolver
+from .solvers.nsc import NSCCommonParameterSolver
 
 
-# TODO (sjr) Define the available solve types for this class
-class RadiusOfCurvParameter(LensQuantityParameter):
+class RadiusOfCurvParameter(LensQuantityParameter[T_SolverType]):
     """A radius of curvature type parameter."""
 
     _name = "Radius"
@@ -30,7 +31,19 @@ class RadiusOfCurvParameter(LensQuantityParameter):
         return self.__axis
 
 
-class CurvatureAuxParameter(QuantityParameter):
+class SeqRadiusOfCurvParameter(RadiusOfCurvParameter[SeqCurvatureParameterSolver]):
+    """A radius of curvature parameter on a sequential surface."""
+
+    _solver_class_type = SeqCurvatureParameterSolver
+
+
+class NscRadiusOfCurvParameter(RadiusOfCurvParameter[NSCCommonParameterSolver]):
+    """A radius of curvature parameter on a non-sequential surface."""
+
+    _solver_class_type = NSCCommonParameterSolver
+
+
+class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
     """A curvature type parameter.
 
     This is effectively the reciprocal of a :class:`.RadiusOfCurvParameter`, in which
@@ -62,6 +75,18 @@ class CurvatureAuxParameter(QuantityParameter):
         return radius_from_curv(super()._default_validator(name, value), opsys=get_owning_opsys(self))
 
 
+class SeqCurvatureAuxParameter(CurvatureAuxParameter[SeqCurvatureParameterSolver]):
+    """A curvature parameter on a sequential surface."""
+
+    _solver_class_type = SeqCurvatureParameterSolver
+
+
+class NscCurvatureAuxParameter(CurvatureAuxParameter[NSCCommonParameterSolver]):
+    """A curvature parameter on a non-sequential surface."""
+
+    _solver_class_type = NSCCommonParameterSolver
+
+
 class OpticalPowerParameter(QuantityParameter):
     """An optical power type parameter."""
 
@@ -80,11 +105,12 @@ class OpticalPowerParameter(QuantityParameter):
         return self.__axis
 
 
-# TODO (sjr) Define the available solve types for this class
-class ConicParameter(DimensionlessFloatParameter):
+class ConicParameter(DimensionlessFloatParameter[ConicParameterSolver]):
     """A conic constant type parameter."""
 
     _name = "Conic"
+
+    _solver_class_type = ConicParameterSolver
 
     _default_cmap = "PiYG"
 

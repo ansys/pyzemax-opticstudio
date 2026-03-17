@@ -7,7 +7,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.parameter.base import Parameter
-from ansys.zemax.opticstudio.parameter.radius import CurvatureAuxParameter, RadiusOfCurvParameter
+from ansys.zemax.opticstudio.parameter.radius import NscCurvatureAuxParameter, NscRadiusOfCurvParameter
 
 from ..utils import assert_entries_in_data_str
 
@@ -97,7 +97,7 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
 
             assert "DISABLED" not in str(p)
 
-            if isinstance(p, (RadiusOfCurvParameter, CurvatureAuxParameter)):
+            if isinstance(p, (NscRadiusOfCurvParameter, NscCurvatureAuxParameter)):
                 assert p.value.m == 0 or math.isinf(p.value.m)
                 continue
 

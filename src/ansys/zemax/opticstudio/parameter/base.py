@@ -29,6 +29,7 @@ from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
 from ..utilities.strings import quoted
 from ..utilities.units import get_lens_units, to_quantity, value_magnitude
+from .solvers.base import BaseParameterSolver
 
 if TYPE_CHECKING:
     from ..model_dep_base import OpticalModelDependentBase, T_ModelDependentData, T_Owner
@@ -102,9 +103,10 @@ class CheckEnabledParamDecorator(abc.ABCMeta):
 
 
 T_ValueType = TypeVar("T_ValueType", float, int, PlainQuantity[float], PlainQuantity[int], str)
+T_SolverType = TypeVar("T_SolverType", bound=BaseParameterSolver, default=BaseParameterSolver, covariant=True)
 
 
-class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParamDecorator):
+class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
 
     _name: ClassVar[str] = "Null"
@@ -114,6 +116,8 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
     _static_cell_proxy_attr: ClassVar[Optional[str]] = None
 
     _value_severity: ClassVar[ActionSystemStatusLogVerbosity] = ActionSystemStatusLogVerbosity.MinorValueChanges
+
+    _solver_class_type: ClassVar[Optional[Type[BaseParameterSolver]]] = None
 
     _default_cmap: ClassVar[str] = "Reds"
 
@@ -171,6 +175,10 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         if self._default_validator not in validators:
             validators.append(self._default_validator)  # pyright: ignore[reportArgumentType]
         self.__validators: list[_Ty_Param_Validator] = validators
+
+        self.__solver: Optional[T_SolverType] = (
+            cast(T_SolverType, self._solver_class_type(self)) if self._solver_class_type is not None else None
+        )
 
         self.__enabled = enabled
         self._name_suffix = ""
@@ -238,6 +246,11 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         Attempting to set the value of a read-only parameter will raise a warning.
         """
         return self.__is_read_only
+
+    @property
+    def has_active_solver(self) -> bool:
+        """Whether the parameter currently has an active solver applied to it."""
+        return self.solver is not None and bool(self.solver.settings)
 
     @property
     def name(self) -> str:
@@ -322,6 +335,13 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
         opsys = get_owning_opsys(self)
         opsys._mark_param_changed(self)
         opsys._auto_check_status(severity=self._value_severity)
+
+    @property
+    def solver(self) -> T_SolverType:
+        """The solver associated with this parameter, if applicable."""
+        if self.__solver is None:
+            raise RuntimeError(f"Parameter '{self.name}' does not have an associated solver.")
+        return self.__solver
 
     @property
     @raise_if_disconnected
@@ -497,7 +517,7 @@ class Parameter(Generic[T_ValueType], PrintableBase, metaclass=CheckEnabledParam
 T_NumericValueType = TypeVar("T_NumericValueType", float, int, PlainQuantity[float], PlainQuantity[int], default=float)
 
 
-class NumericParameter(Parameter[T_NumericValueType]):
+class NumericParameter(Parameter[T_NumericValueType, T_SolverType]):
     """Abstract base class for a numeric parameter of an optical system."""
 
     def __float__(self):
@@ -515,7 +535,7 @@ class NumericParameter(Parameter[T_NumericValueType]):
         return Unit("")
 
 
-class IntegerParameter(Parameter[int]):
+class IntegerParameter(Parameter[int, T_SolverType]):
     """Specialization of :class:`.Parameter` for an integer parameter."""
 
     def __init__(
@@ -550,7 +570,7 @@ class IntegerParameter(Parameter[int]):
         return value
 
 
-class QuantityParameter(NumericParameter[PlainQuantity[float]]):
+class QuantityParameter(NumericParameter[PlainQuantity[float], T_SolverType]):
     """Specialization of :class:`.NumericParameter` for a parameter with physical units."""
 
     def __init__(self, units: PlainUnit | str | Callable[[], PlainUnit], *args, **kwargs):
@@ -583,7 +603,7 @@ class QuantityParameter(NumericParameter[PlainQuantity[float]]):
         return qv
 
 
-class DimensionlessFloatParameter(QuantityParameter):
+class DimensionlessFloatParameter(QuantityParameter[T_SolverType]):
     """Specialization of :class:`.NumericParameter` for a dimensionless floating-point parameter."""
 
     def __init__(self, *args, **kwargs):
@@ -591,7 +611,7 @@ class DimensionlessFloatParameter(QuantityParameter):
         super().__init__(Unit(""), *args, **kwargs)
 
 
-class LensQuantityParameter(QuantityParameter):
+class LensQuantityParameter(QuantityParameter[T_SolverType]):
     """Specialization of :class:`.NumericParameter` for a parameter with lens units."""
 
     def __init__(self, *args, **kwargs):
@@ -599,7 +619,7 @@ class LensQuantityParameter(QuantityParameter):
         super().__init__(lambda: get_lens_units(get_owning_opsys(self)), *args, **kwargs)
 
 
-class StringParameter(Parameter[str]):
+class StringParameter(Parameter[str, T_SolverType]):
     """Specialization of :class:`.Parameter` for a string parameter."""
 
     pass

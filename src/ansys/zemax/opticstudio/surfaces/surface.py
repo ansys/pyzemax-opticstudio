@@ -18,7 +18,7 @@ from ..env import logdetail
 from ..parameter.base import _ParameterInfo
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
-from ..parameter.radius import ConicParameter, CurvatureAuxParameter, RadiusOfCurvParameter
+from ..parameter.radius import ConicParameter, SeqCurvatureAuxParameter, SeqRadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
@@ -169,8 +169,8 @@ class Surface(Component[T_SurfData], abc.ABC):
         "conic": _ParameterInfo(ConicParameter, "ConicCell"),
         "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
         "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
-        "radius": _ParameterInfo(RadiusOfCurvParameter, "RadiusCell"),
-        "curv": _ParameterInfo(CurvatureAuxParameter, "RadiusCell"),
+        "radius": _ParameterInfo(SeqRadiusOfCurvParameter, "RadiusCell"),
+        "curv": _ParameterInfo(SeqCurvatureAuxParameter, "RadiusCell"),
         "tce": _ParameterInfo(TCEParameter, "TCECell"),
         "thickness": _ParameterInfo(ThicknessParameter, "ThicknessCell"),
     }
@@ -298,7 +298,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         self._conic.value = value
 
     @property
-    def curv(self) -> CurvatureAuxParameter:
+    def curv(self) -> SeqCurvatureAuxParameter:
         """Curvature (reciprocal of radius of curvature) of the surface.
 
         .. note::
@@ -440,7 +440,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         return super().opsys  # pyright: ignore[reportReturnType]
 
     @property
-    def radius(self) -> RadiusOfCurvParameter:
+    def radius(self) -> SeqRadiusOfCurvParameter:
         """Radius of curvature of the surface."""
         return self._radius
 
@@ -836,7 +836,7 @@ class Surface(Component[T_SurfData], abc.ABC):
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
         for param in self.get_params():
-            if isinstance(param, RadiusOfCurvParameter):
+            if isinstance(param, SeqRadiusOfCurvParameter):
                 param.value = math.inf
 
     def ignore(self):
