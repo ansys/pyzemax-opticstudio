@@ -45,6 +45,8 @@ from .analysis import Analysis, T_Out
 
 logger = logging.getLogger(__name__)
 
+logger = logging.getLogger(__name__)
+
 _TY_SAMPLING = Literal[
     "32x32",
     "64x64",
