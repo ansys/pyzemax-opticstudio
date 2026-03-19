@@ -115,13 +115,13 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     _param_metadata = {
         **Component._param_metadata,
-        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
         "x": _ParameterInfo(PositionParameter, "XPositionCell", axis="x"),
         "y": _ParameterInfo(PositionParameter, "YPositionCell", axis="y"),
         "z": _ParameterInfo(PositionParameter, "ZPositionCell", axis="z"),
         "tx": _ParameterInfo(TiltParameter, "TiltAboutXCell", axis="x"),
         "ty": _ParameterInfo(TiltParameter, "TiltAboutYCell", axis="y"),
         "tz": _ParameterInfo(TiltParameter, "TiltAboutZCell", axis="z"),
+        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
     }
 
     # TODO (sjr) This is set as True for now to allow reloading of NSC objects which haven't

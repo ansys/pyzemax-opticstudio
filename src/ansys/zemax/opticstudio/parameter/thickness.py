@@ -1,12 +1,15 @@
 """Surface thickness parameter classes."""
 
 from .base import LensQuantityParameter
+from .solvers.thickness import ThicknessParameterSolver
 
 
-class ThicknessParameter(LensQuantityParameter):
+class ThicknessParameter(LensQuantityParameter[ThicknessParameterSolver]):
     """A surface thickness type parameter."""
 
     _name = "Thickness"
+
+    _solver_class_type = ThicknessParameterSolver
 
 
 class FocalLengthParameter(LensQuantityParameter):

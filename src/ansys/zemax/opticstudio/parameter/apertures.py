@@ -1,16 +1,38 @@
+# pyright: reportAttributeAccessIssue=false
+
 """Surface aperture related parameter classes."""
+
+from typing import ClassVar
 
 from .base import DimensionlessFloatParameter, IntegerParameter, LensQuantityParameter
 
 
-class _ApertureParameterBase(LensQuantityParameter):
-    """Base class for surface aperture parameters."""
+class _ApertureParameterMixin:
+    """Mixin providing shared aperture parameter behaviour.
+
+    This mixin supplies the ``_static_cell_proxy_setter`` implementation
+    and a cooperative ``__init__`` that sets a default *cell* keyword
+    argument.  It is designed to be combined with a concrete parameter
+    base class (e.g. ``LensQuantityParameter``, ``DimensionlessFloatParameter``,
+    ``IntegerParameter``) via multiple inheritance::
+
+        class MyParam(_ApertureParameterMixin, LensQuantityParameter):
+            ...
+
+    Place the mixin **first** in the MRO so that its ``__init__`` can
+    inject the ``cell`` kwarg before the parameter base's ``__init__``
+    runs via ``super()``.
+    """
 
     _static_cell_proxy_name = "owner.TheSettings.__implementation__"
 
+    # Subclasses should set this to the cell tag that matches the
+    # parameter type (e.g. "<Double>", "<Integer>").
+    _cell_type_tag: ClassVar[str] = "<Double>"
+
     def __init__(self, *args, **kwargs):
         """Initialize the aperture parameter."""
-        kwargs["cell"] = "<Double>"
+        kwargs["cell"] = self._cell_type_tag
         super().__init__(*args, **kwargs)
 
     def _static_cell_proxy_setter(self, value):
@@ -24,7 +46,7 @@ class _ApertureParameterBase(LensQuantityParameter):
             )
 
 
-class SurfaceApertureDecenterXParameter(_ApertureParameterBase):
+class SurfaceApertureDecenterXParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing a surface aperture decenter value."""
 
     _name = "Aperture Decenter X"
@@ -32,7 +54,7 @@ class SurfaceApertureDecenterXParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "ApertureXDecenter"
 
 
-class SurfaceApertureDecenterYParameter(_ApertureParameterBase):
+class SurfaceApertureDecenterYParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing a surface aperture decenter value."""
 
     _name = "Aperture Decenter Y"
@@ -40,7 +62,7 @@ class SurfaceApertureDecenterYParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "ApertureYDecenter"
 
 
-class SurfaceCircularApertureMinRadiusParameter(_ApertureParameterBase):
+class SurfaceCircularApertureMinRadiusParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the minimum radius of a circular aperture."""
 
     _name = "Circular Aperture Min Radius"
@@ -48,7 +70,7 @@ class SurfaceCircularApertureMinRadiusParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "MinimumRadius"
 
 
-class SurfaceCircularApertureMaxRadiusParameter(_ApertureParameterBase):
+class SurfaceCircularApertureMaxRadiusParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the maximum radius of a circular aperture."""
 
     _name = "Circular Aperture Max Radius"
@@ -56,7 +78,7 @@ class SurfaceCircularApertureMaxRadiusParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "MaximumRadius"
 
 
-class SurfaceCircularObscurationMinRadiusParameter(_ApertureParameterBase):
+class SurfaceCircularObscurationMinRadiusParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the minimum radius of a circular obscuration."""
 
     _name = "Circular Obscuration Min Radius"
@@ -64,7 +86,7 @@ class SurfaceCircularObscurationMinRadiusParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "MinimumRadius"
 
 
-class SurfaceCircularObscurationMaxRadiusParameter(_ApertureParameterBase):
+class SurfaceCircularObscurationMaxRadiusParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the maximum radius of a circular obscuration."""
 
     _name = "Circular Obscuration Max Radius"
@@ -72,7 +94,7 @@ class SurfaceCircularObscurationMaxRadiusParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "MaximumRadius"
 
 
-class SurfaceEllipticalApertureHalfWidthXParameter(_ApertureParameterBase):
+class SurfaceEllipticalApertureHalfWidthXParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in x of a elliptical aperture."""
 
     _name = "Elliptical Aperture Half-Width X"
@@ -80,7 +102,7 @@ class SurfaceEllipticalApertureHalfWidthXParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "XHalfWidth"
 
 
-class SurfaceEllipticalApertureHalfWidthYParameter(_ApertureParameterBase):
+class SurfaceEllipticalApertureHalfWidthYParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in y of a elliptical aperture."""
 
     _name = "Elliptical Aperture Half-Width Y"
@@ -88,7 +110,7 @@ class SurfaceEllipticalApertureHalfWidthYParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "YHalfWidth"
 
 
-class SurfaceEllipticalObscurationHalfWidthXParameter(_ApertureParameterBase):
+class SurfaceEllipticalObscurationHalfWidthXParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in x of a elliptical obscuration."""
 
     _name = "Elliptical Obscuration Half-Width X"
@@ -96,7 +118,7 @@ class SurfaceEllipticalObscurationHalfWidthXParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "XHalfWidth"
 
 
-class SurfaceEllipticalObscurationHalfWidthYParameter(_ApertureParameterBase):
+class SurfaceEllipticalObscurationHalfWidthYParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in y of a elliptical obscuration."""
 
     _name = "Elliptical Obscuration Half-Width Y"
@@ -104,7 +126,7 @@ class SurfaceEllipticalObscurationHalfWidthYParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "YHalfWidth"
 
 
-class SurfaceRectangularApertureHalfWidthXParameter(_ApertureParameterBase):
+class SurfaceRectangularApertureHalfWidthXParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in x of a rectangular aperture."""
 
     _name = "Rectangular Aperture Half-Width X"
@@ -112,7 +134,7 @@ class SurfaceRectangularApertureHalfWidthXParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "XHalfWidth"
 
 
-class SurfaceRectangularApertureHalfWidthYParameter(_ApertureParameterBase):
+class SurfaceRectangularApertureHalfWidthYParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in y of a rectangular aperture."""
 
     _name = "Rectangular Aperture Half-Width Y"
@@ -120,7 +142,7 @@ class SurfaceRectangularApertureHalfWidthYParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "YHalfWidth"
 
 
-class SurfaceRectangularObscurationHalfWidthXParameter(_ApertureParameterBase):
+class SurfaceRectangularObscurationHalfWidthXParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in x of a rectangular obscuration."""
 
     _name = "Rectangular Obscuration Half-Width X"
@@ -128,7 +150,7 @@ class SurfaceRectangularObscurationHalfWidthXParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "XHalfWidth"
 
 
-class SurfaceRectangularObscurationHalfWidthYParameter(_ApertureParameterBase):
+class SurfaceRectangularObscurationHalfWidthYParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the half-width in y of a rectangular obscuration."""
 
     _name = "Rectangular Obscuration Half-Width Y"
@@ -136,7 +158,7 @@ class SurfaceRectangularObscurationHalfWidthYParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "YHalfWidth"
 
 
-class SurfaceSpiderApertureArmWidthParameter(_ApertureParameterBase):
+class SurfaceSpiderApertureArmWidthParameter(_ApertureParameterMixin, LensQuantityParameter):
     """A parameter representing the width of a spider aperture arm."""
 
     _name = "Spider Aperture Arm Width"
@@ -144,49 +166,18 @@ class SurfaceSpiderApertureArmWidthParameter(_ApertureParameterBase):
     _static_cell_proxy_attr = "WidthOfArms"
 
 
-class SurfaceSpiderNumberOfArmsParameter(IntegerParameter):
+class SurfaceSpiderNumberOfArmsParameter(_ApertureParameterMixin, IntegerParameter):
     """A parameter representing the number of arms in a spider aperture."""
 
     _name = "Spider Aperture Number of Arms"
 
-    _static_cell_proxy_name = "owner.TheSettings.__implementation__"
+    _cell_type_tag = "<Integer>"
     _static_cell_proxy_attr = "NumberOfArms"
 
-    def __init__(self, *args, **kwargs):
-        """Initialize the aperture parameter."""
-        kwargs["cell"] = "<Integer>"
-        super().__init__(*args, **kwargs)
 
-    def _static_cell_proxy_setter(self, value):
-        AperData = self.owner.owner.TheRow.ApertureData
-        SettingsObj = AperData.CurrentTypeSettings.__implementation__
-        setattr(SettingsObj, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
-        if not AperData.ChangeApertureTypeSettings(SettingsObj):
-            raise RuntimeError(
-                f"Failed to set '{self.name}' to {value}. The underlying ChangeApertureTypeSettings "
-                "call did not succeed."
-            )
-
-
-class SurfaceUserDefinedApertureScaleParameter(DimensionlessFloatParameter):
+class SurfaceUserDefinedApertureScaleParameter(_ApertureParameterMixin, DimensionlessFloatParameter):
     """A parameter representing the scale of a user-defined aperture."""
 
     _name = "User Defined Aperture Scale"
 
-    _static_cell_proxy_name = "owner.TheSettings.__implementation__"
     _static_cell_proxy_attr = "UDASCale"
-
-    def __init__(self, *args, **kwargs):
-        """Initialize the aperture parameter."""
-        kwargs["cell"] = "<Double>"
-        super().__init__(*args, **kwargs)
-
-    def _static_cell_proxy_setter(self, value):
-        AperData = self.owner.owner.TheRow.ApertureData
-        SettingsObj = AperData.CurrentTypeSettings.__implementation__
-        setattr(SettingsObj, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
-        if not AperData.ChangeApertureTypeSettings(SettingsObj):
-            raise RuntimeError(
-                f"Failed to set '{self.name}' to {value}. The underlying ChangeApertureTypeSettings "
-                "call did not succeed."
-            )

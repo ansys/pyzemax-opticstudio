@@ -151,11 +151,14 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
             All the :class:`.Parameter` instances associated with this component, keyed by their names.
         """
         # fmt: off
-        base = {
+        base: dict[str, "Parameter"] = {
             **{name: getattr(self, f"_{name}") for name in self._param_metadata.keys()},
             **{name: getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys()},
         }
         # fmt: on
+        for param in list(base.values()):
+            if param.is_solvable:
+                base.update(param.solver.settings.get_params_dict())
         for attr in self.__dict__.values():
             if isinstance(attr, OpticalModelDependentBase):
                 base.update(attr.get_params_dict())

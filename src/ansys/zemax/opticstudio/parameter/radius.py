@@ -2,13 +2,15 @@
 
 from typing import Literal
 
+from pint.facets.plain import PlainQuantity
+
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import get_lens_units
 from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter, T_SolverType
-from .solvers.curvature import ConicParameterSolver, SeqCurvatureParameterSolver
-from .solvers.nsc import NSCCommonParameterSolver
+from .solvers.base import CommonParameterSolver
+from .solvers.curvature import SeqCurvatureParameterSolver
 
 
 class RadiusOfCurvParameter(LensQuantityParameter[T_SolverType]):
@@ -37,10 +39,10 @@ class SeqRadiusOfCurvParameter(RadiusOfCurvParameter[SeqCurvatureParameterSolver
     _solver_class_type = SeqCurvatureParameterSolver
 
 
-class NscRadiusOfCurvParameter(RadiusOfCurvParameter[NSCCommonParameterSolver]):
+class NscRadiusOfCurvParameter(RadiusOfCurvParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A radius of curvature parameter on a non-sequential surface."""
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
 class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
@@ -81,16 +83,18 @@ class SeqCurvatureAuxParameter(CurvatureAuxParameter[SeqCurvatureParameterSolver
     _solver_class_type = SeqCurvatureParameterSolver
 
 
-class NscCurvatureAuxParameter(CurvatureAuxParameter[NSCCommonParameterSolver]):
+class NscCurvatureAuxParameter(CurvatureAuxParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A curvature parameter on a non-sequential surface."""
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
-class OpticalPowerParameter(QuantityParameter):
+class OpticalPowerParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """An optical power type parameter."""
 
     _name = "Optical Power"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -105,12 +109,12 @@ class OpticalPowerParameter(QuantityParameter):
         return self.__axis
 
 
-class ConicParameter(DimensionlessFloatParameter[ConicParameterSolver]):
+class ConicParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A conic constant type parameter."""
 
     _name = "Conic"
 
-    _solver_class_type = ConicParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     _default_cmap = "PiYG"
 

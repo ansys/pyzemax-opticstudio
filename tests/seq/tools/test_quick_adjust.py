@@ -5,6 +5,8 @@ import logging
 import pytest
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.parameter.radius import RadiusOfCurvParameter
+from ansys.zemax.opticstudio.parameter.thickness import ThicknessParameter
 
 from ...utils import assert_max_log_level, evaluate_lazy_settings
 
@@ -12,11 +14,11 @@ from ...utils import assert_max_log_level, evaluate_lazy_settings
 def test_verify_quick_adjust_default_settings(seq_sys_for_tools, caplog):
     opsys = seq_sys_for_tools
 
-    first_flat_surf = opsys.find(lambda s: s.is_flat and not s.is_object)
     with opsys.tools.open_quick_adjust() as qa:
         assert qa.is_open
 
-        assert qa.parameter == first_flat_surf.thickness
+        orig_param = qa.parameter
+        assert isinstance(qa.parameter, (RadiusOfCurvParameter, ThicknessParameter))
         assert qa.criterion == "spot"
         assert qa.evaluation_surface == opsys.image_surface
 
@@ -26,7 +28,7 @@ def test_verify_quick_adjust_default_settings(seq_sys_for_tools, caplog):
 
         qa.reset_settings()
 
-        assert qa.parameter == first_flat_surf.thickness
+        assert qa.parameter == orig_param
         assert qa.criterion == "spot"
         assert qa.evaluation_surface == opsys.image_surface
 

@@ -1,6 +1,8 @@
+# pyright: reportAttributeAccessIssue=false
+
 """Base parameter solver settings."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Generator, Literal, overload
@@ -8,6 +10,7 @@ from typing import TYPE_CHECKING, ClassVar, Generator, Literal, overload
 from ...._typing import TypeVar
 from ....env import logdetail
 from ....model_dep_base import OpticalModelDependentBase, OpticalModelDependentData
+from ....utilities.misc import classproperty
 from ....utilities.net import get_zosapi_symbol
 from ....utilities.refs import get_owning_opsys
 from ....utilities.strings import quoted, suggest_matches
@@ -25,8 +28,64 @@ if TYPE_CHECKING:
         MarginalRayAngleParameterSolveSettings,
         MarginalRayNormalParameterSolveSettings,
     )
+    from .material import (
+        MaterialModelParameterSolveSettings,
+        MaterialOffsetParameterSolveSettings,
+        MaterialSubstituteParameterSolveSettings,
+    )
+    from .sdia import (
+        AutomaticSDIASolveSettings,
+        MaximumSDIASolveSettings,
+    )
+    from .thickness import (
+        CenterOfCurvatureParameterSolveSettings,
+        ChiefRayHeightParameterSolveSettings,
+        CompensatorParameterSolveSettings,
+        EdgeThicknessParameterSolveSettings,
+        MarginalRayHeightParameterSolveSettings,
+        OPDParameterSolveSettings,
+        PositionParameterSolveSettings,
+        PupilPositionParameterSolveSettings,
+    )
 
 logger = logging.getLogger(__name__)
+
+
+class _SolverParameterMixin:
+    """Mixin providing shared solver parameter behaviour.
+
+    This mixin supplies the ``_static_cell_proxy_setter`` implementation
+    and a cooperative ``__init__`` that sets a default *cell* keyword
+    argument.  It is designed to be combined with a concrete parameter
+    base class (e.g. ``QuantityParameter``, ``DimensionlessFloatParameter``)
+    via multiple inheritance::
+
+        class MyParam(_SolverParameterMixin, QuantityParameter):
+            ...
+
+    Place the mixin **first** in the MRO so that its ``__init__`` can
+    inject the ``cell`` kwarg before the parameter base's ``__init__``
+    runs via ``super()``.
+    """
+
+    _static_cell_proxy_name = "owner.TheSolveData"
+
+    # Subclasses should set this to the cell tag that matches the
+    # parameter type (e.g. "<Double>", "<Integer>").
+    _cell_type_tag: ClassVar[str] = "<Double>"
+
+    def __init__(self, *args, **kwargs):
+        """Initialize the solver parameter."""
+        kwargs["cell"] = self._cell_type_tag
+        super().__init__(*args, **kwargs)
+
+    def _static_cell_proxy_setter(self, value):
+        SolveData = self.owner.TheSolveData
+        setattr(SolveData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
+        if not self.owner._set_solve_data(SolveData):
+            raise RuntimeError(
+                f"Failed to set '{self.name}' to {value}. The underlying SetSolveData call did not succeed."
+            )
 
 
 @dataclass(frozen=True)
@@ -55,9 +114,24 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
         self.__new_solve_data = NewSolveData
         self.__is_new_solve_data = NewSolveData is not None
 
+    @classproperty
+    def has_settings(cls) -> bool:
+        """Whether the solve settings class has any specific settings."""
+        return len(fields(cls.data_class_type)) > 0
+
     def __bool__(self) -> bool:
         """Whether these solve settings represent an actual solve setting, or the absence of one."""
-        return str(self.TheSolveData.Type).casefold() != "none"
+        return str(self.TheSolveData.Type).casefold() not in ("none", "fixed", "variable", "automatic")
+
+    @property
+    def is_fixed(self) -> bool:
+        """Whether these solve settings represent a fixed solve."""
+        return str(self.TheSolveData.Type).casefold() == "fixed"
+
+    @property
+    def is_variable(self) -> bool:
+        """Whether these solve settings represent a variable solve."""
+        return str(self.TheSolveData.Type).casefold() == "variable"
 
     @property
     def is_new(self) -> bool:
@@ -106,6 +180,32 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
     def infer_as(self, stype: Literal["concentric surface"]) -> "ConcentricSurfaceParameterSolveSettings": ...
     @overload
     def infer_as(self, stype: Literal["f-number", "f/#"]) -> "FNumberParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["marginal ray height"]) -> "MarginalRayHeightParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["chief ray height"]) -> "ChiefRayHeightParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["edge thickness"]) -> "EdgeThicknessParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["center of curvature"]) -> "CenterOfCurvatureParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["pupil position"]) -> "PupilPositionParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["position"]) -> "PositionParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["opd", "optical path difference"]) -> "OPDParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["compensator"]) -> "CompensatorParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["automatic"]) -> "AutomaticSDIASolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["maximum"]) -> "MaximumSDIASolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["material model"]) -> "MaterialModelParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["material offset"]) -> "MaterialOffsetParameterSolveSettings": ...
+    @overload
+    def infer_as(self, stype: Literal["material substitute"]) -> "MaterialSubstituteParameterSolveSettings": ...
     # fmt: on
 
     def infer_as(self, stype: str):  # pyright: ignore[reportInconsistentOverload]
@@ -190,10 +290,22 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
     def pickup_param(self) -> Parameter:
         """The parameter from which to pick up the value for this surface pickup solve."""
         opsys = get_owning_opsys(self).infer_as("seq")
-        surf = opsys[int(self.TheSolveData.Surface)]
-        # FIXME (sjr) This won't work currently! I need to ensure that the ordering of _param_metadata for
-        #             all Surfaces is consistent with the ordering of the parameter columns of the LDE.
-        return surf.get_params()[int(self.TheSolveData.Column) - 1]  # -1 as Comment column is not a Parameter
+        surf_num = int(self.TheSolveData.Surface)
+        if surf_num < 0 or surf_num >= len(opsys):
+            return opsys.front_surface.radius
+
+        surf = opsys[surf_num]
+        col_num = int(self.TheSolveData.Column)
+        if col_num == 1:  # Comment column, not a parameter
+            raise NotImplementedError(
+                "The currently set pickup parameter column corresponds to the Comment "
+                "column, which is not currently a valid parameter in PyZemax."
+            )
+        # TODO (sjr) This may be a bit unstable for certain surface types, probably need some
+        #            more robust way to map SurfaceColumn values to Parameters.
+        if col_num > 2:
+            col_num -= 1  # adjust for extra curvature parameter in PyZemax, not present in SurfaceColumn enum
+        return surf.get_params()[col_num]
 
     @pickup_param.setter
     def pickup_param(self, value: Parameter):
@@ -211,7 +323,11 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
 
         SolveData = self.TheSolveData
         SolveData.Surface = vnumber
-        SolveData.Column = get_zosapi_symbol(f"Editors.LDE.SurfaceColumn.{value._name}")
+        if value._name in ("Radius", "Curvature"):
+            col_num = 2
+        else:
+            col_num = value.owner.get_params().index(value) + 1  # adjust for extra curvature parameter in PyZemax
+        SolveData.Column = get_zosapi_symbol(f"Editors.LDE.SurfaceColumn")(col_num)
         if not self.is_new:
             if self._set_solve_data(SolveData):
                 logdetail(logger, "Set surface pickup parameter, on '%s', to: %s", self.name, quoted(value.name))
@@ -279,9 +395,10 @@ class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePi
         """The parameter from which to pick up the value for this NSC object pickup solve."""
         opsys = get_owning_opsys(self).infer_as("nsc")
         obj = opsys[int(self.TheSolveData.Object)]
-        # FIXME (sjr) This won't work currently! I need to ensure that the ordering of _param_metadata for
-        #             all Nsc Objects is consistent with the ordering of the parameter columns of the NCE.
-        return obj.get_params()[int(self.TheSolveData.Column) - 3]  # -3 as Comment, Ref, InsideOf are not Parameters
+        # TODO (sjr) This may be a bit unstable for certain surface types, probably need some
+        #            more robust way to map SurfaceColumn values to Parameters.
+        offset = -4  # Comment, Ref, InsideOf are not Parameters; and ObjectColumn enum starts at 1, not 0
+        return obj.get_params()[int(self.TheSolveData.Column) + offset]
 
     @pickup_param.setter
     def pickup_param(self, value: Parameter):
@@ -299,7 +416,8 @@ class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePi
 
         SolveData = self.TheSolveData
         SolveData.Surface = vnumber
-        SolveData.Column = get_zosapi_symbol(f"Editors.NCE.ObjectColumn.{value._name}")
+        col_num = value.owner.get_params().index(value) + 4
+        SolveData.Column = get_zosapi_symbol(f"Editors.NCE.ObjectColumn")(col_num)
         if not self.is_new:
             if self._set_solve_data(SolveData):
                 logdetail(logger, "Set NSC object pickup parameter, on '%s', to: %s", self.name, quoted(value.name))

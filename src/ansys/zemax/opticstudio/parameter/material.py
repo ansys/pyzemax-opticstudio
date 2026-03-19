@@ -9,6 +9,7 @@ from ..utilities.data import BaseFrozenData
 from ..utilities.refs import get_owning_opsys
 from ..utilities.strings import indent, suggest_matches
 from .base import StringParameter
+from .solvers.material import MaterialParameterSolver
 
 
 @dataclass(frozen=True)
@@ -23,9 +24,9 @@ class GlassData(BaseFrozenData):
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
-        "nd": "Refractive Index (nd)",
-        "vd": "Abbe Number (vd)",
-        "dpgf": "Partial Dispersion (dpgf)",
+        "nd": "Refractive Index (Nd)",
+        "vd": "Abbe Number (Vd)",
+        "dpgf": "Partial Dispersion (dPgF)",
     }
 
     _exclude_from_auto_str = ("name", "catalog")
@@ -35,10 +36,12 @@ class GlassData(BaseFrozenData):
         return f"{self.name} (in catalog: '{self.catalog}')\n" + indent(super().__str__())
 
 
-class MaterialParameter(StringParameter):
+class MaterialParameter(StringParameter[MaterialParameterSolver]):
     """A material type parameter."""
 
     _name = "Material"
+
+    _solver_class_type = MaterialParameterSolver
 
     _value_severity = ActionSystemStatusLogVerbosity.MajorValueChanges
 

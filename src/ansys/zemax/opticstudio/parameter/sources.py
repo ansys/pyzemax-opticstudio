@@ -2,6 +2,8 @@
 
 from typing import Literal
 
+from pint.facets.plain import PlainQuantity
+
 from ..utilities.refs import get_owning_opsys
 from .base import (
     DimensionlessFloatParameter,
@@ -9,15 +11,15 @@ from .base import (
     LensQuantityParameter,
     QuantityParameter,
 )
-from .solvers.nsc import NSCCommonParameterSolver
+from .solvers.base import CommonParameterSolver
 
 
-class NumRaysParameter(IntegerParameter[NSCCommonParameterSolver]):
+class NumRaysParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A number of rays type parameter."""
 
     _name = "Num"
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[int]
 
     def __init__(self, rays_type: str, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -25,24 +27,24 @@ class NumRaysParameter(IntegerParameter[NSCCommonParameterSolver]):
         self._name_suffix = f" {rays_type} rays"
 
 
-class PowerParameter(QuantityParameter[NSCCommonParameterSolver]):
+class PowerParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A power type parameter."""
 
     _name = "Power"
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__("W", *args, **kwargs)
 
 
-class WavenumberParameter(IntegerParameter[NSCCommonParameterSolver]):
+class WavenumberParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A wave-number type parameter."""
 
     _name = "Wave Number"
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[int]
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -54,28 +56,28 @@ class WavenumberParameter(IntegerParameter[NSCCommonParameterSolver]):
         )
 
 
-class SourceDistanceParameter(LensQuantityParameter[NSCCommonParameterSolver]):
+class SourceDistanceParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A parameter representing distance along the local z-axis from source point to object."""
 
     _name = "Source Distance"
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
-class CosineExponentParameter(DimensionlessFloatParameter[NSCCommonParameterSolver]):
+class CosineExponentParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A parameter representing power on cosine term of cosine distribution for a source."""
 
     _name = "Cn"
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
-class GaussDistributionParameter(DimensionlessFloatParameter[NSCCommonParameterSolver]):
+class GaussDistributionParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A parameter representing a term in a Gaussian distribution for a source."""
 
     _name = "Gauss"
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying cell object."""
@@ -89,12 +91,12 @@ class GaussDistributionParameter(DimensionlessFloatParameter[NSCCommonParameterS
         return self.__axis
 
 
-class ConeAngleParameter(QuantityParameter[NSCCommonParameterSolver]):
+class ConeAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A cone angle type parameter."""
 
     _name = "Cone angle"
 
-    _solver_class_type = NSCCommonParameterSolver
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""

@@ -2,6 +2,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from ....env import are_nyi_warnings_enabled
+from ....utilities.net import get_zosapi_symbol
 from .base import (
     BaseParameterSolveSettings,
     FixedParameterSolveSettings,
@@ -20,6 +21,25 @@ from .curvature import (
     FNumberParameterSolveSettings,
     MarginalRayAngleParameterSolveSettings,
     MarginalRayNormalParameterSolveSettings,
+)
+from .material import (
+    MaterialModelParameterSolveSettings,
+    MaterialOffsetParameterSolveSettings,
+    MaterialSubstituteParameterSolveSettings,
+)
+from .sdia import (
+    AutomaticSDIASolveSettings,
+    MaximumSDIASolveSettings,
+)
+from .thickness import (
+    CenterOfCurvatureParameterSolveSettings,
+    ChiefRayHeightParameterSolveSettings,
+    CompensatorParameterSolveSettings,
+    EdgeThicknessParameterSolveSettings,
+    MarginalRayHeightParameterSolveSettings,
+    OPDParameterSolveSettings,
+    PositionParameterSolveSettings,
+    PupilPositionParameterSolveSettings,
 )
 
 if TYPE_CHECKING:
@@ -59,8 +79,34 @@ def _get_solve_settings_class(solve_type: str):
             return ConcentricRadiusParameterSolveSettings
         case "concentric":
             return ConcentricSurfaceParameterSolveSettings
-        case "fnumber":
+        case "f/#" | "fnumber":
             return FNumberParameterSolveSettings
+        case "marginalrayheight":
+            return MarginalRayHeightParameterSolveSettings
+        case "chiefrayheight":
+            return ChiefRayHeightParameterSolveSettings
+        case "edgethickness":
+            return EdgeThicknessParameterSolveSettings
+        case "centerofcurvature" | "coc":
+            return CenterOfCurvatureParameterSolveSettings
+        case "pupilposition":
+            return PupilPositionParameterSolveSettings
+        case "position":
+            return PositionParameterSolveSettings
+        case "opd" | "opticalpathdifference":
+            return OPDParameterSolveSettings
+        case "compensator":
+            return CompensatorParameterSolveSettings
+        case "automatic":
+            return AutomaticSDIASolveSettings
+        case "maximum":
+            return MaximumSDIASolveSettings
+        case "model" | "materialmodel":
+            return MaterialModelParameterSolveSettings
+        case "offset" | "materialoffset":
+            return MaterialOffsetParameterSolveSettings
+        case "substitute" | "materialsubstitute":
+            return MaterialSubstituteParameterSolveSettings
         case _:
             raise NotImplementedError(f"Unrecognized parameter solve type '{solve_type}'.")
 
@@ -72,3 +118,9 @@ def _wrap_solve_settings(SolveData, owner: "Parameter", as_new: bool = False):
         if are_nyi_warnings_enabled():
             logger.warning(str(ex) + f" Returning a generic fixed parameter solve settings object by default.")
         return FixedParameterSolveSettings(owner=owner, NewSolveData=SolveData if as_new else None)
+
+
+def _map_solve_type(solve_type: str):
+    ZST = get_zosapi_symbol("Editors.SolveType")
+    settings_cls = _get_solve_settings_class(solve_type)
+    return getattr(ZST, settings_cls.data_class_type._solve_type)  # pyright: ignore[reportAttributeAccessIssue]

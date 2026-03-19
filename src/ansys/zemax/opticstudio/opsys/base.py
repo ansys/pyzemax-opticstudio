@@ -26,10 +26,18 @@ from ..enums.analyses import AnalysisType
 from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
 from ..enums.surfaces import SurfaceType
-from ..env import _TRACE_LOG_LEVEL, action_system_status_log_verbosity, are_nyi_warnings_enabled, logdetail, logtrace
+from ..env import (
+    _TRACE_LOG_LEVEL,
+    action_system_status_log_verbosity,
+    are_nyi_warnings_enabled,
+    logdetail,
+    logtrace,
+    tighten_log_level,
+)
 from ..nsc_objects.nscobj import NscObjectData
 from ..nsc_objects.tools import get_nsc_object_class
 from ..parameter.base import Parameter
+from ..parameter.radius import RadiusOfCurvParameter
 from ..surfaces.surface import SurfaceData
 from ..surfaces.tools import get_surface_class
 from ..sysdata import NscSystemData, SeqSystemData
@@ -486,6 +494,16 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         logger.info("System '%s' has no current warning or error status messages.", self.name)
         return None
 
+    def clear_variable_params(self):
+        """Clear all variable parameters in the system, clearing their solvers."""
+        num_cleared = 0
+        with tighten_log_level("WARNING"):
+            for param in self.get_params():
+                if param.is_variable:
+                    param.solver.clear()
+                    num_cleared += 1
+        logger.info("Cleared %d variable parameters in system '%s'.", num_cleared, self.name)
+
     def close(self):
         """Close the system."""
         from ..launcher import get_zos
@@ -636,6 +654,16 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             for field in self.system_data.fields:
                 params.extend(field.get_params())
         return tuple(params)
+
+    def get_variable_params(self) -> tuple[Parameter, ...]:
+        """Get all parameters associated with this system which are currently set as variable in their solvers.
+
+        Returns
+        -------
+        params : tuple[Parameter, ...]
+            A tuple of all variable parameters associated with this system.
+        """
+        return tuple(p for p in self.get_params() if p.is_variable)
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
@@ -796,6 +824,30 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             logger.info(f"Save completed in {dur:.3f~#P}")
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
+
+    def set_all_params_variable(self):
+        """Set all parameters as variable via their solvers, if they can be set as variable.
+
+        The solve type of any parameters which cannot be set as variable will be left unchanged.
+        """
+        num_set = 0
+        for param in self.get_params():
+            if param.can_be_variable:
+                param.solver.solve("variable")
+                num_set += 1
+        logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)
+
+    def set_all_curvature_params_variable(self):
+        """Set all curvature parameters as variable via their solvers, if they can be set as variable.
+
+        The solve type of any curvature parameters which cannot be set as variable will be left unchanged.
+        """
+        num_set = 0
+        for param in self.get_params():
+            if isinstance(param, RadiusOfCurvParameter) and param.can_be_variable:
+                param.solver.solve("variable")
+                num_set += 1
+        logger.info("Set %d curvature parameters as variable in system '%s'.", num_set, self.name)
 
     @contextmanager
     def temp_params(self):

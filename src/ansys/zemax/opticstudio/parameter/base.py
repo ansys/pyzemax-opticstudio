@@ -248,9 +248,29 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
         return self.__is_read_only
 
     @property
+    def is_solvable(self) -> bool:
+        """Whether the parameter is solvable (i.e., has an associated :attr:`.Parameter.solver`)."""
+        return self.__solver is not None
+
+    @property
+    def is_fixed(self) -> bool:
+        """Whether the parameter is currently set as fixed in its solver."""
+        return self.__solver is not None and self.__solver.settings.is_fixed
+
+    @property
+    def is_variable(self) -> bool:
+        """Whether the parameter is currently set as variable in its solver."""
+        return self.__solver is not None and self.__solver.settings.is_variable
+
+    @property
+    def can_be_variable(self) -> bool:
+        """Whether the parameter can be set as variable in a solver."""
+        return self.__solver is not None and self.__solver.supports("variable")
+
+    @property
     def has_active_solver(self) -> bool:
         """Whether the parameter currently has an active solver applied to it."""
-        return self.solver is not None and bool(self.solver.settings)
+        return self.__solver is not None and bool(self.__solver.settings)
 
     @property
     def name(self) -> str:
@@ -294,6 +314,16 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
 
     @value.setter
     def value(self, value: RealValueOrQuantityTy | str):
+        if self.has_active_solver:
+            logger.error(
+                "Cannot set value of parameter '%s'%s to %s while it has an active solver. Please clear the "
+                "solver before setting the value.",
+                self.name,
+                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+                value,
+            )
+            return
+
         curr_value = self.value
         validated_value = self._validate_value(value)
         if validated_value == curr_value:

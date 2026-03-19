@@ -163,16 +163,16 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     _param_metadata = {
         **Component._param_metadata,
-        "chip_zone": _ParameterInfo(ChipZoneParameter, "ChipZoneCell"),
-        "clear_sdia": _ParameterInfo(ClearSDIAParameter, "SemiDiameterCell"),
-        "coating": _ParameterInfo(CoatingParameter, "CoatingCell"),
-        "conic": _ParameterInfo(ConicParameter, "ConicCell"),
-        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
-        "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
         "radius": _ParameterInfo(SeqRadiusOfCurvParameter, "RadiusCell"),
         "curv": _ParameterInfo(SeqCurvatureAuxParameter, "RadiusCell"),
-        "tce": _ParameterInfo(TCEParameter, "TCECell"),
         "thickness": _ParameterInfo(ThicknessParameter, "ThicknessCell"),
+        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
+        "coating": _ParameterInfo(CoatingParameter, "CoatingCell"),
+        "clear_sdia": _ParameterInfo(ClearSDIAParameter, "SemiDiameterCell"),
+        "chip_zone": _ParameterInfo(ChipZoneParameter, "ChipZoneCell"),
+        "conic": _ParameterInfo(ConicParameter, "ConicCell"),
+        "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
+        "tce": _ParameterInfo(TCEParameter, "TCECell"),
     }
 
     def __init__(self, Row, owner):

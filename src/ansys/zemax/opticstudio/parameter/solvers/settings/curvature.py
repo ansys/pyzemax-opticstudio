@@ -4,7 +4,7 @@
 
 from dataclasses import dataclass
 import logging
-from typing import TYPE_CHECKING, ClassVar, Union
+from typing import TYPE_CHECKING, Union
 
 from .... import Unit
 from ....env import logdetail
@@ -15,6 +15,7 @@ from ...base import DimensionlessFloatParameter, QuantityParameter, _ParameterIn
 from .base import (
     BaseParameterSolveSettings,
     BaseParameterSolveSettingsData,
+    _SolverParameterMixin,
 )
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ logger = logging.getLogger(__name__)
 class MarginalRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for marginal ray angle solve settings."""
 
-    _solve_type: ClassVar[str] = "MarginalRayAngle"
+    _solve_type = "MarginalRayAngle"
 
     angle: RealQuantityTy
 
@@ -41,26 +42,16 @@ class MarginalRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData)
         object.__setattr__(self, "angle", to_quantity(angle, "deg"))
 
 
-class MarginalRayAngleSolveParameter(QuantityParameter):
+class MarginalRayAngleSolveParameter(_SolverParameterMixin, QuantityParameter):
     """A parameter representing the target value for a marginal ray angle solve."""
 
     _name = "Marginal Ray Angle Target"
 
-    _static_cell_proxy_name = "owner.TheSolveData"
     _static_cell_proxy_attr = "Angle"
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        kwargs["cell"] = "<Double>"
         super().__init__(Unit("degrees"), *args, **kwargs)
-
-    def _static_cell_proxy_setter(self, value):
-        SolveData = self.owner.TheSolveData
-        setattr(SolveData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
-        if not self.owner._set_solve_data(SolveData):
-            raise RuntimeError(
-                f"Failed to set marginal ray angle target value on parameter solve '{self.owner.name}' to '{value}'."
-            )
 
 
 class MarginalRayAngleParameterSolveSettings(BaseParameterSolveSettings[MarginalRayAngleParameterSolveSettingsData]):
@@ -88,7 +79,7 @@ class MarginalRayAngleParameterSolveSettings(BaseParameterSolveSettings[Marginal
 class ChiefRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for chief ray angle solve settings."""
 
-    _solve_type: ClassVar[str] = "ChiefRayAngle"
+    _solve_type = "ChiefRayAngle"
 
     angle: RealQuantityTy
 
@@ -102,26 +93,16 @@ class ChiefRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData):
         object.__setattr__(self, "angle", to_quantity(angle, "deg"))
 
 
-class ChiefRayAngleSolveParameter(QuantityParameter):
+class ChiefRayAngleSolveParameter(_SolverParameterMixin, QuantityParameter):
     """A parameter representing the target value for a chief ray angle solve."""
 
     _name = "Chief Ray Angle Target"
 
-    _static_cell_proxy_name = "owner.TheSolveData"
     _static_cell_proxy_attr = "Angle"
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        kwargs["cell"] = "<Double>"
         super().__init__(Unit("degrees"), *args, **kwargs)
-
-    def _static_cell_proxy_setter(self, value):
-        SolveData = self.owner.TheSolveData
-        setattr(SolveData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
-        if not self.owner._set_solve_data(SolveData):
-            raise RuntimeError(
-                f"Failed to set chief ray angle target value on parameter solve '{self.owner.name}' to '{value}'."
-            )
 
 
 class ChiefRayAngleParameterSolveSettings(BaseParameterSolveSettings[ChiefRayAngleParameterSolveSettingsData]):
@@ -188,7 +169,7 @@ class AplanaticParameterSolveSettings(BaseParameterSolveSettings[AplanaticParame
 class ElementPowerParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for element power solve settings."""
 
-    _solve_type: ClassVar[str] = "ElementPower"
+    _solve_type = "ElementPower"
 
     power: RealQuantityTy
 
@@ -202,26 +183,16 @@ class ElementPowerParameterSolveSettingsData(BaseParameterSolveSettingsData):
         object.__setattr__(self, "power", to_quantity(power, get_lens_units() ** -1))
 
 
-class ElementPowerSolveParameter(QuantityParameter):
+class ElementPowerSolveParameter(_SolverParameterMixin, QuantityParameter):
     """A parameter representing the target value for an element power solve."""
 
     _name = "Element Power Target"
 
-    _static_cell_proxy_name = "owner.TheSolveData"
     _static_cell_proxy_attr = "Power"
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
-        kwargs["cell"] = "<Double>"
         super().__init__(get_lens_units(get_owning_opsys(self)) ** -1, *args, **kwargs)
-
-    def _static_cell_proxy_setter(self, value):
-        SolveData = self.owner.TheSolveData
-        setattr(SolveData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
-        if not self.owner._set_solve_data(SolveData):
-            raise RuntimeError(
-                f"Failed to set element power target value on parameter solve '{self.owner.name}' to '{value}'."
-            )
 
 
 class ElementPowerParameterSolveSettings(BaseParameterSolveSettings[ElementPowerParameterSolveSettingsData]):
@@ -263,11 +234,16 @@ class ConcentricSurfaceParameterSolveSettings(BaseParameterSolveSettings[Concent
     def surf(self) -> "Surface":
         """The surface about which the concentric surface solve is applied."""
         opsys = get_owning_opsys(self).infer_as("seq")
-        return opsys[int(self.TheSolveData.AboutSurface)]
+        surf_num = int(self.TheSolveData.AboutSurface)
+        if surf_num < 0 or surf_num >= len(opsys):
+            surf_num = 1  # default to the first surface if the current number is out of bounds
+        return opsys[surf_num]
 
     @surf.setter
     def surf(self, value: Union["Surface", str, int]):
         """Set the surface about which the concentric surface solve is applied."""
+        from ....surfaces.surface import Surface
+
         opsys = get_owning_opsys(self).infer_as("seq")
 
         if isinstance(value, Surface):
@@ -315,11 +291,16 @@ class ConcentricRadiusParameterSolveSettings(BaseParameterSolveSettings[Concentr
     def surf(self) -> "Surface":
         """The surface about which the concentric radius solve is applied."""
         opsys = get_owning_opsys(self).infer_as("seq")
-        return opsys[int(self.TheSolveData.WithSurface)]
+        surf_num = int(self.TheSolveData.WithSurface)
+        if surf_num < 0 or surf_num >= len(opsys):
+            surf_num = 1  # default to the first surface if the current number is out of bounds
+        return opsys[surf_num]
 
     @surf.setter
     def surf(self, value: Union["Surface", str, int]):
         """Set the surface about which the concentric radius solve is applied."""
+        from ....surfaces.surface import Surface
+
         opsys = get_owning_opsys(self).infer_as("seq")
 
         if isinstance(value, Surface):
@@ -353,7 +334,7 @@ class ConcentricRadiusParameterSolveSettings(BaseParameterSolveSettings[Concentr
 class FNumberParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for F-number solve settings."""
 
-    _solve_type: ClassVar[str] = "FNumber"
+    _solve_type = "FNumber"
 
     f_number: float
 
@@ -367,26 +348,12 @@ class FNumberParameterSolveSettingsData(BaseParameterSolveSettingsData):
         object.__setattr__(self, "f_number", float(f_number))
 
 
-class FNumberSolveParameter(DimensionlessFloatParameter):
+class FNumberSolveParameter(_SolverParameterMixin, DimensionlessFloatParameter):
     """A parameter representing the target value for an F-number solve."""
 
     _name = "F/# Target"
 
-    _static_cell_proxy_name = "owner.TheSolveData"
     _static_cell_proxy_attr = "FNumber"
-
-    def __init__(self, *args, **kwargs):
-        """Construct from the underlying editor cell object."""
-        kwargs["cell"] = "<Double>"
-        super().__init__(*args, **kwargs)
-
-    def _static_cell_proxy_setter(self, value):
-        SolveData = self.owner.TheSolveData
-        setattr(SolveData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
-        if not self.owner._set_solve_data(SolveData):
-            raise RuntimeError(
-                f"Failed to set element power target value on parameter solve '{self.owner.name}' to '{value}'."
-            )
 
 
 class FNumberParameterSolveSettings(BaseParameterSolveSettings[FNumberParameterSolveSettingsData]):
