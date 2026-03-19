@@ -14,6 +14,7 @@ from .... import Quantity, Unit
 from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
+from ....enums.fields import FieldNormType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import (
@@ -851,6 +852,10 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     field_density: int
     lens_units: PlainUnit
     freqs: dict[str, RealQuantityTy]
+    field_units: PlainUnit
+    max_field_x: RealQuantityTy
+    max_field_y: RealQuantityTy
+    field_normalization_type: FieldNormType
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -861,6 +866,10 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "remove_vignetting": "Remove Vignetting",
         "freqs": "Frequencies",
         "lens_units": "Lens Units",
+        "field_units": "Field Units",
+        "max_field_x": "Max Field X",
+        "max_field_y": "Max Field Y",
+        "field_normalization_type": "Field Noralization Type",
     }
 
     _value_formatter = {
@@ -872,6 +881,10 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "freqs",
         "lens_units",
+        "field_units",
+        "max_field_x",
+        "max_field_y",
+        "field_normalization_type",
     )
 
 
@@ -885,7 +898,6 @@ T_MtfVsFieldExecMetaData = TypeVar(
 class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
     """Base class for MTF versus field output analysis executions."""
 
-    __xlabel = "Normalized Field"
     __ylabel = "Modulus of the OTF"
 
     def __init__(
@@ -1028,14 +1040,34 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The field values."""
-        ## TODO: Adjust for different field types
-        return to_quantity(self._x.m, Unit(""))
+        res = self._x.m
+        if self.metadata.field_normalization_type == FieldNormType.Radial:
+            max_field = (self.metadata.max_field_x.m**2 + self.metadata.max_field_y.m**2) ** 0.5
+            res = self._x.m * max_field
+        elif self.metadata.field_normalization_type == FieldNormType.Rectangular:
+            if self.metadata.scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
+                res = self._x.m * self.metadata.max_field_x.m
+            elif self.metadata.scan_type in ("+y", "-y", "+Elevation", "-Elevation"):
+                res = self._x.m * self.metadata.max_field_y.m
+        else:
+            raise ValueError(f"Invalid field normalization type: '{self.metadata.field_normalization_type}'")
+        return to_quantity(res, self.units_x)
 
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        ## TODO: Adjust for different field types
-        return self.__xlabel
+        scan_type = self.metadata.scan_type
+        if scan_type in ("+x", "-x"):
+            res = "X Field"
+        elif scan_type in ("+y", "-y"):
+            res = "Y Field"
+        elif scan_type in ("+Elevation", "-Elevation"):
+            res = "Elevation"
+        elif scan_type in ("+Azimuth", "-Azimuth"):
+            res = "Azimuth"
+        else:
+            raise ValueError(f"Invalid scan type: '{self.metadata.scan_type}'")
+        return f"{res} [{self.units_x}]"
 
     @property
     def y(self) -> StructArrayQuantityTy:
@@ -1048,14 +1080,14 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         return self.__ylabel
 
     @property
-    def units_x(self) -> Unit:
+    def units_x(self) -> PlainUnit:
         """Units of the x (field) data."""
-        return Unit("")
+        return self.metadata.field_units
 
     @property
-    def units_y(self) -> Unit:
+    def units_y(self) -> PlainUnit:
         """Units of the y (MTF) data."""
-        return Unit("")
+        return PlainUnit("")
 
     @property
     def is_polychromatic(self) -> bool:
@@ -1077,8 +1109,8 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         p_iter = iter(self.keys())
         for (tan, sag), color in zip(zip(p_iter, p_iter), colors):
-            ax.plot(self._x.m, self._y.m[tan], color=color, ls="-")
-            ax.plot(self._x.m, self._y.m[sag], color=color, ls="--")
+            ax.plot(self.x.m, self._y.m[tan], color=color, ls="-")
+            ax.plot(self.x.m, self._y.m[sag], color=color, ls="--")
 
         ax.set_xlabel(self.xlabel)
         ax.set_ylabel(self.ylabel)
@@ -1170,7 +1202,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
             axis = 1
 
         spl: BSpline = make_interp_spline(
-            self._x.m, self[key].m, axis=axis, **kwargs  # pyright: ignore[reportCallIssue, reportArgumentType]
+            self.x.m, self[key].m, axis=axis, **kwargs  # pyright: ignore[reportCallIssue, reportArgumentType]
         )
         return spl
 
@@ -1241,8 +1273,8 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         p_iter = iter(self.keys())
         legend_elements = []
         for (tan, sag), label, color in zip(zip(p_iter, p_iter), self.labels, colors):
-            plot_func(self._x.m, self._y.m[tan], color=color, ls="-")
-            plot_func(self._x.m, self._y.m[sag], color=color, ls="--")
+            plot_func(self.x.m, self._y.m[tan], color=color, ls="-")
+            plot_func(self.x.m, self._y.m[sag], color=color, ls="--")
             legend_elements.extend(
                 (
                     Line2D([0], [0], color=color, lw=3, label=label),

@@ -253,7 +253,7 @@ def test_verify_fft_mtf_vs_field_default_settings(seq_sys_for_analyses, caplog):
     "settings",
     (
         {},
-        {"use_pol": True, "freq_1": 25, "freq_4": 75},
+        {"use_pol": True, "freq_1": 25, "freq_4": 75, "freq_5": 0},
         {
             "wave": "opsys.primary_wavelength",
             "freq_1": 50,
@@ -287,11 +287,10 @@ def test_exec_fft_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
     assert out.units_y.dimensionless
 
     expect_freqs = []
-    for i in range(1, 7):
-        freq_key = f"freq_{i}"
-        freq_value = settings.get(freq_key, 0)
-        if freq_value != 0:
-            expect_freqs.append(freq_key)
+    freqs = out.metadata.freqs
+    for i in freqs:
+        if freqs[i].m != 0:
+            expect_freqs.append(i)
 
     yq = out.y
     assert yq.units == out.units_y
@@ -546,7 +545,7 @@ def test_verify_geometric_mtf_vs_field_default_settings(seq_sys_for_analyses, ca
     "settings",
     (
         {},
-        {"use_pol": True, "freq_1": 25, "freq_4": 75},
+        {"use_pol": True, "freq_1": 25, "freq_4": 75, "freq_5": 0},
         {
             "wave": "opsys.primary_wavelength",
             "freq_1": 50,
@@ -580,11 +579,10 @@ def test_exec_geometric_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
     assert out.units_y.dimensionless
 
     expect_freqs = []
-    for i in range(1, 7):
-        freq_key = f"freq_{i}"
-        freq_value = settings.get(freq_key, 0)
-        if freq_value != 0:
-            expect_freqs.append(freq_key)
+    freqs = out.metadata.freqs
+    for i in freqs:
+        if freqs[i].m != 0:
+            expect_freqs.append(i)
 
     yq = out.y
     assert yq.units == out.units_y
@@ -842,7 +840,7 @@ def test_verify_huygens_mtf_vs_field_default_settings(seq_sys_for_analyses, capl
     "settings",
     (
         {},
-        {"use_pol": True, "freq_1": 25, "freq_4": 75},
+        {"use_pol": True, "freq_1": 25, "freq_4": 75, "freq_5": 0},
         {
             "wave": "opsys.primary_wavelength",
             "freq_1": 50,
@@ -876,11 +874,10 @@ def test_exec_huygens_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
     assert out.units_y.dimensionless
 
     expect_freqs = []
-    for i in range(1, 7):
-        freq_key = f"freq_{i}"
-        freq_value = settings.get(freq_key, 0)
-        if freq_value != 0:
-            expect_freqs.append(freq_key)
+    freqs = out.metadata.freqs
+    for i in freqs:
+        if freqs[i].m != 0:
+            expect_freqs.append(i)
 
     yq = out.y
     assert yq.units == out.units_y

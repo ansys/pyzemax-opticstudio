@@ -1344,6 +1344,10 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+
+        max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
+        max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+
         meta = FftMtfVsFieldExecMetadata(
             **base_meta.asdict(),
             waves=(
@@ -1364,6 +1368,10 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             remove_vignetting=settings_cache["remove_vignetting"],
             field_density=settings_cache["field_density"],
             lens_units=opsys.system_data.units.lens_units,
+            field_units=opsys.system_data.fields.units,
+            max_field_x=max_field_x,
+            max_field_y=max_field_y,
+            field_normalization_type=opsys.system_data.fields.norm,
         )
         return FftMtfVsFieldOutput(TheResults, meta, name=name)
 
@@ -2462,6 +2470,8 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+        max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
+        max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
         meta = HuygensMtfVsFieldExecMetadata(
             **base_meta.asdict(),
             waves=(
@@ -2482,6 +2492,10 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             remove_vignetting=settings_cache["remove_vignetting"],
             field_density=settings_cache["field_density"],
             lens_units=opsys.system_data.units.lens_units,
+            field_units=opsys.system_data.fields.units,
+            max_field_x=max_field_x,
+            max_field_y=max_field_y,
+            field_normalization_type=opsys.system_data.fields.norm,
         )
         return HuygensMtfVsFieldOutput(TheResults, meta, name=name)
 
@@ -3230,6 +3244,8 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+        max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
+        max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
         meta = GeometricMtfVsFieldExecMetadata(
             **base_meta.asdict(),
             waves=(
@@ -3250,6 +3266,10 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             remove_vignetting=settings_cache["remove_vignetting"],
             field_density=settings_cache["field_density"],
             lens_units=opsys.system_data.units.lens_units,
+            field_units=opsys.system_data.fields.units,
+            max_field_x=max_field_x,
+            max_field_y=max_field_y,
+            field_normalization_type=opsys.system_data.fields.norm,
             mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
             scattered_rays=settings_cache["scatter_rays"],
         )
