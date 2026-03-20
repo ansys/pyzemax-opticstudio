@@ -63,7 +63,7 @@ def _convert_criterion(value, *_):
 def _validate_parameter(value, opsys, sview: SettingsView):
     if isinstance(value, str):
         for surf in opsys:
-            for param in surf.get_params():
+            for param in surf.iter_params():
                 if param.name == value:
                     value = param
                     break

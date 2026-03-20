@@ -4,6 +4,7 @@
 
 from typing import ClassVar
 
+from ..enums.parameters import ParameterCategory
 from .base import DimensionlessFloatParameter, IntegerParameter, LensQuantityParameter
 
 
@@ -23,6 +24,8 @@ class _ApertureParameterMixin:
     inject the ``cell`` kwarg before the parameter base's ``__init__``
     runs via ``super()``.
     """
+
+    _category: ClassVar[ParameterCategory] = ParameterCategory.Aperture
 
     _static_cell_proxy_name = "owner.TheSettings.__implementation__"
 

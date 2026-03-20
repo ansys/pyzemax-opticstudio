@@ -835,7 +835,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
-        for param in self.get_params():
+        for param in self.iter_params():
             if isinstance(param, SeqRadiusOfCurvParameter):
                 param.value = math.inf
 

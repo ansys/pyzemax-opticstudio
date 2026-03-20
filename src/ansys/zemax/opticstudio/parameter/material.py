@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from ..enums.logs import ActionSystemStatusLogVerbosity
+from ..enums.parameters import ParameterCategory
 from ..sysdata.materials import MaterialCatalog
 from ..utilities.data import BaseFrozenData
 from ..utilities.refs import get_owning_opsys
@@ -40,6 +41,8 @@ class MaterialParameter(StringParameter[MaterialParameterSolver]):
     """A material type parameter."""
 
     _name = "Material"
+
+    _category = ParameterCategory.Material
 
     _solver_class_type = MaterialParameterSolver
 

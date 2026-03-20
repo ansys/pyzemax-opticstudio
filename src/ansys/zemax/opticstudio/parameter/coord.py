@@ -6,6 +6,7 @@ from typing import Literal
 from pint.facets.plain import PlainQuantity
 
 from .. import Unit
+from ..enums.parameters import ParameterCategory
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import dimensionless_quantity
 from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter
@@ -17,6 +18,8 @@ class DecenterParameter(LensQuantityParameter):
     """A decenter type parameter."""
 
     _name = "Dec"
+
+    _category = ParameterCategory.Decenter
 
     _default_cmap = "coolwarm"
 
@@ -36,6 +39,8 @@ class PositionParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantit
     """A coordinate position type parameter."""
 
     _name = ""
+
+    _category = ParameterCategory.Position
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
@@ -65,6 +70,8 @@ class TiltParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]
     """A tilt angle type parameter."""
 
     _name = "Tilt"
+
+    _category = ParameterCategory.TiltAngle
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 

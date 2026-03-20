@@ -13,7 +13,6 @@ from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
 from ..env import logtrace, temp_action_system_status_log_verbosity
-from ..parameter.thickness import ThicknessParameter
 from ..surfaces import Surface, SurfaceData
 from ..surfaces.tools import wrap_surface
 from ..sysdata import SeqSystemData
@@ -1242,18 +1241,6 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def replace_vignetting_with_apertures(self):
         """Switches off vignetting factors for all fields and places apertures on surfaces."""
         self.LDE.RunTool_ReplaceVignettingWithApertures()
-
-    def set_all_thickness_params_variable(self):
-        """Set all thickness parameters as variable via their solvers, if they can be set as variable.
-
-        The solve type of any thickness parameters which cannot be set as variable will be left unchanged.
-        """
-        num_set = 0
-        for param in self.get_params():
-            if isinstance(param, ThicknessParameter) and param.can_be_variable:
-                param.solver.solve("variable")
-                num_set += 1
-        logger.info("Set %d thickness parameters as variable in system '%s'.", num_set, self.name)
 
     def transform_elements(
         self,

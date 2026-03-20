@@ -4,6 +4,7 @@ from typing import Literal
 
 from pint.facets.plain import PlainQuantity
 
+from ..enums.parameters import ParameterCategory
 from .base import LensQuantityParameter, T_SolverType
 from .solvers.base import CommonParameterSolver
 from .solvers.sdia import ClearSDIAParameterSolver, MechanicalSDIAParameterSolver
@@ -13,6 +14,8 @@ class ChipZoneParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantit
     """A chip zone type parameter."""
 
     _name = "Chip Zone"
+
+    _category = ParameterCategory.SDIA
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
@@ -40,6 +43,8 @@ class MinApertureParameter(TransverseLengthParameter[CommonParameterSolver[Plain
 
     _name = "Min. Aperture"
 
+    _category = ParameterCategory.Aperture
+
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
@@ -47,6 +52,8 @@ class MaxApertureParameter(TransverseLengthParameter[CommonParameterSolver[Plain
     """A maximum aperture type parameter."""
 
     _name = "Max. Aperture"
+
+    _category = ParameterCategory.Aperture
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
@@ -56,6 +63,8 @@ class ClearSDIAParameter(TransverseLengthParameter[ClearSDIAParameterSolver]):
 
     _name = "Clear SDIA"
 
+    _category = ParameterCategory.SDIA
+
     _solver_class_type = ClearSDIAParameterSolver
 
 
@@ -63,6 +72,8 @@ class MechSDIAParameter(TransverseLengthParameter[MechanicalSDIAParameterSolver]
     """A mechanical semi-diameter type parameter."""
 
     _name = "Mech SDIA"
+
+    _category = ParameterCategory.SDIA
 
     _solver_class_type = MechanicalSDIAParameterSolver
 
@@ -98,11 +109,15 @@ class ClearHalfWidthParameter(HalfWidthParameter):
 
     _name = "Clear Half Width"
 
+    _category = ParameterCategory.SDIA
+
 
 class MechHalfWidthParameter(HalfWidthParameter):
     """A mechanical half-width type parameter."""
 
     _name = "Mech Half Width"
+
+    _category = ParameterCategory.SDIA
 
 
 class MinHalfWidthParameter(HalfWidthParameter):
@@ -110,8 +125,12 @@ class MinHalfWidthParameter(HalfWidthParameter):
 
     _name = "Min. Half Width"
 
+    _category = ParameterCategory.SDIA
+
 
 class MaxHalfWidthParameter(HalfWidthParameter):
     """A half-width type parameter."""
 
     _name = "Max. Half Width"
+
+    _category = ParameterCategory.SDIA

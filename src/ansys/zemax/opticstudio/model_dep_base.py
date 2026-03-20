@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, fields
 from enum import Enum
 import logging
-from typing import TYPE_CHECKING, ClassVar, Generic, Optional, Type, cast
+from typing import TYPE_CHECKING, ClassVar, Generator, Generic, Optional, Type, cast
 import warnings
 import weakref
 
@@ -132,37 +132,78 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         """The owner of this model-dependent object."""
         return cast(T_Owner, self.__owner())
 
+    def __iter_params_base(self):
+        for name in self._param_metadata.keys():
+            param: "Parameter" = getattr(self, f"_{name}")
+            yield name, param
+            if param.is_solvable:
+                yield from param.solver.settings.iter_named_params()
+
+        for name in self._dynamic_param_metadata.keys():
+            param: "Parameter" = getattr(self, f"_{name}")
+            yield name, param
+            if param.is_solvable:
+                yield from param.solver.settings.iter_named_params()
+
+        for attr in self.__dict__.values():
+            if isinstance(attr, OpticalModelDependentBase):
+                yield from attr.iter_named_params()
+
+    def iter_params(self) -> Generator["Parameter", None, None]:
+        """Iterate over all :class:`.Parameter` objects owned by this component.
+
+        This includes parameters directly associated with this component, as well as any
+        parameters associated with sub-components (e.g., parameters of a solver settings object
+        associated with a parameter of this component).
+
+        Yields
+        ------
+        param : :class:`.Parameter`
+            Each :class:`.Parameter` instance associated with this component.
+        """
+        yield from (p for _, p in self.__iter_params_base())
+
+    def iter_named_params(self) -> Generator[tuple[str, "Parameter"], None, None]:
+        """Iterate over all :class:`.Parameter` objects owned by this component, along with their names.
+
+        This includes parameters directly associated with this component, as well as any
+        parameters associated with sub-components (e.g., parameters of a solver settings object
+        associated with a parameter of this component).
+
+        Yields
+        ------
+        name, param : tuple[str, :class:`.Parameter`]
+            Each :class:`.Parameter` instance associated with this component, along with its attribute name.
+        """
+        yield from self.__iter_params_base()
+
     def get_params(self) -> tuple["Parameter", ...]:
         """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
+
+        This includes parameters directly associated with this component, as well as any
+        parameters associated with sub-components (e.g., parameters of a solver settings object
+        associated with a parameter of this component).
 
         Returns
         -------
         params : tuple[:class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component.
         """
-        return tuple(self.get_params_dict().values())
+        return tuple(self.iter_params())
 
     def get_params_dict(self) -> dict[str, "Parameter"]:
         """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
 
+        This includes parameters directly associated with this component, as well as any
+        parameters associated with sub-components (e.g., parameters of a solver settings object
+        associated with a parameter of this component).
+
         Returns
         -------
         params : dict[str, :class:`.Parameter`]
-            All the :class:`.Parameter` instances associated with this component, keyed by their names.
+            All the :class:`.Parameter` instances associated with this component, keyed by their attribute names.
         """
-        # fmt: off
-        base: dict[str, "Parameter"] = {
-            **{name: getattr(self, f"_{name}") for name in self._param_metadata.keys()},
-            **{name: getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys()},
-        }
-        # fmt: on
-        for param in list(base.values()):
-            if param.is_solvable:
-                base.update(param.solver.settings.get_params_dict())
-        for attr in self.__dict__.values():
-            if isinstance(attr, OpticalModelDependentBase):
-                base.update(attr.get_params_dict())
-        return base
+        return {name: param for name, param in self.iter_named_params()}
 
     def _mark_param_changed(self, param: "Parameter"):
         if self.__temp_params_changed is not None:
@@ -178,7 +219,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         self.__temp_params_changed = set()
         initial_param_values: dict["Parameter", ParameterValueTy] = {}
         try:
-            for p in self.get_params():
+            for p in self.iter_params():
                 initial_param_values[p] = p.value
 
             yield

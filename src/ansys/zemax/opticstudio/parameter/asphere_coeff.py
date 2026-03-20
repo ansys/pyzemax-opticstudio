@@ -4,6 +4,7 @@ from typing import Literal
 
 from pint.facets.plain import PlainQuantity
 
+from ..enums.parameters import ParameterCategory
 from ..utilities.refs import get_owning_opsys
 from ..utilities.strings import power_superscript
 from ..utilities.units import get_lens_units
@@ -16,6 +17,8 @@ class NormalizationRadiusParameter(LensQuantityParameter[CommonParameterSolver[P
 
     _name = "Norm Radius"
 
+    _category = ParameterCategory.SurfaceProfile
+
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
@@ -23,6 +26,8 @@ class NumPolynomialTermsParameter(IntegerParameter):
     """A parameter for the number of polynomial coefficients."""
 
     _name = "Number of Terms"
+
+    _category = ParameterCategory.SurfaceProfile
 
     def __init__(self, max_terms: int, min_terms: int = 0, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -33,6 +38,8 @@ class SurfaceRadialPowerCoeffParameter(QuantityParameter[CommonParameterSolver[P
     """An aspheric surface coefficient type parameter."""
 
     _name = "Alpha"
+
+    _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
@@ -58,6 +65,8 @@ class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter[CommonPar
 
     _name = "Alpha"
 
+    _category = ParameterCategory.SurfaceProfile
+
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     _default_cmap = "viridis"
@@ -78,6 +87,8 @@ class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[Pl
     """A polynomial term coefficient parameter."""
 
     _name = "Gamma"
+
+    _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 

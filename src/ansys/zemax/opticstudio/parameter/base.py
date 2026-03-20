@@ -18,6 +18,7 @@ from pint.facets.plain import PlainQuantity, PlainUnit
 from .. import Quantity, Unit
 from .._typing import TypeVar
 from ..enums.logs import ActionSystemStatusLogVerbosity
+from ..enums.parameters import ParameterCategory
 from ..env import _DETAIL_LOG_LEVEL, logdetail, logtrace
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
@@ -112,6 +113,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
     _name: ClassVar[str] = "Null"
     _linked_name: ClassVar[Optional[str]] = None
 
+    _category: ClassVar[ParameterCategory] = ParameterCategory.Misc
+
     _static_cell_proxy_name: ClassVar[Optional[str]] = None
     _static_cell_proxy_attr: ClassVar[Optional[str]] = None
 
@@ -201,6 +204,11 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
         value = self.value
         value_str = f"{value:~P}" if isinstance(value, Quantity) else str(value)
         return f"{self.name} : {value_str}{special}"
+
+    @classproperty
+    def category(cls) -> ParameterCategory:
+        """Get the parameter category."""
+        return cls._category
 
     @classproperty
     def default_cmap(cls) -> str:

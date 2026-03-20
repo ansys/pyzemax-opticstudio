@@ -1,5 +1,6 @@
 """Base parameter solver types."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 import math
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
     from ..base import NumericParameter, Parameter
     from .settings.base import (
         BaseParameterSolveSettings,
+        BaseParameterSolveSettingsData,
         NscObjectPickupParameterSolveSettings,
         SurfacePickupParameterSolveSettings,
     )
@@ -83,7 +85,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
             return self.solve("fixed")
 
     def solve(self, solve_type: str, **kwargs) -> ParameterSolveResults[T_ParValueType]:
-        """Solve the parameter.
+        """Apply a solve to the parameter.
 
         Parameters
         ----------
@@ -134,7 +136,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
 
         # For non-manually-set parameters, ZOS-API may return NaN as the initial value - so reset these to zero here
         with tighten_log_level("WARNING"):
-            for param in self.settings.get_params():
+            for param in self.settings.iter_params():
                 if param.is_numeric:
                     if math.isnan(value_magnitude(param.value)):
                         param.value = 0
@@ -144,10 +146,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
 
         dur, status = timed_op(lambda: TheCell.SetSolveData(self.settings.TheSolveData))
         if status != get_zosapi_symbol("Editors.SolveStatus.Success"):
-            raise RuntimeError(
-                f"Failed to solve parameter '{self.owner.name}' with solve type '{solve_type}'. "
-                f"Solve status: {status}"
-            )
+            raise RuntimeError(_make_solve_error_message(self.owner, solve_type, status))
         logger.info("Successfully solved parameter '%s' using solve type '%s'.", self.owner.name, solve_type)
 
         new_value = self.owner.value
@@ -161,8 +160,54 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         )
         return results_meta
 
+    def solve_once(self, solve_type: str, **kwargs) -> ParameterSolveResults[T_ParValueType]:
+        """Apply a solve to the parameter, but do not keep the solve type on the parameter after applying it.
+
+        This is a convenience method that uses the :meth:`.temp_solve` context manager to apply the solve only
+        temporarily, so that the parameter's original solve type will be restored after applying the solve, even
+        if an error occurs.
+
+        Parameters
+        ----------
+        solve_type : str
+            The type of solve to apply. See the ZOS-API documentation for details on all
+            the available solve types.
+
+        **kwargs
+            Additional keyword arguments specifying settings for the solve.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of the solve operation, including the old and new parameter values and the time taken.
+
+        Examples
+        --------
+        The curvature of the last surface in a system may already be set as Variable (e.g., from loading the file),
+        but one may want to quickly set it with a solve for the marginal ray angle without keeping this solve type
+        (i.e., if this parameter should still be a Variable for optimization purposes). In this case, one can use
+        ``solve_once`` to apply the solve temporarily, returning to the original Variable solve type after applying
+        the solve:
+
+        >>> opsys.last_surface.curvature.solver.solve_once("marginal ray angle", angle=-0.15)
+        """
+        with self.temp_solve(solve_type, **kwargs) as results:
+            return results
+
     def supports(self, solve_type: str) -> bool:
-        """Whether the given solve type is supported for this parameter."""
+        """Whether the given solve type is supported for this parameter.
+
+        Parameters
+        ----------
+        solve_type : str
+            The type of solve to check. See the ZOS-API documentation for details on all
+            the available solve types.
+
+        Returns
+        -------
+        flag : bool
+            True if the solve type is supported for this parameter, False otherwise.
+        """
         from .settings._mapper import _map_solve_type
 
         if solve_type.casefold() == "pickup":
@@ -176,6 +221,37 @@ class BaseParameterSolver(Generic[T_ParValueType]):
             return self.owner.TheCell.IsSolveTypeSupported(TheSolveType)
         except NotImplementedError:
             return False
+
+    @contextmanager
+    def temp_solve(self, solve_type: str, reset_value: bool = False, **kwargs):
+        """Context manager to temporarily apply a solve to the parameter.
+
+        The given solve will apply only within the context, and the parameter will be reset to its
+        original solve after exiting the context, even if an error occurs within the context.
+
+        Parameters
+        ----------
+        solve_type : str
+            The type of solve to apply. See the ZOS-API documentation for details on all
+            the available solve types.
+
+        reset_value : bool, optional
+            Whether to reset the parameter value to its original value after exiting the context.
+
+            Default: False
+
+        **kwargs
+            Additional keyword arguments specifying settings for the solve.
+        """
+        curr_value = self.owner.value
+        curr_solve_data: "BaseParameterSolveSettingsData" = self.settings.getdata()
+        try:
+            results = self.solve(solve_type, **kwargs)
+            yield results
+        finally:
+            self.solve(curr_solve_data._solve_type, **curr_solve_data.asdict())
+            if reset_value:
+                self.owner.value = curr_value
 
 
 class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
@@ -246,3 +322,24 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
     def apply_macro(self, macro_file: Path | str) -> ParameterSolveResults[T_ParValueType]:
         """Apply a ZPL macro to the parameter."""
         return self.solve("zplmacro", filename=macro_file)
+
+
+def _make_solve_error_message(param: "Parameter", solve_type: str, status) -> str:
+    msg = f"Failed to solve parameter '{param.name}' with solve type '{solve_type}'. "
+    ZSS = get_zosapi_symbol("Editors.SolveStatus")
+    match status:
+        case ZSS.InvalidSolveType:
+            msg += "The solve type is invalid for this parameter."
+        case ZSS.InvalidRow | ZSS.InvalidColumn:
+            msg += "The pickup parameter specified is not valid for this parameter."
+        case ZSS.PostSurfaceStopOnly:
+            msg += (
+                "The solve type specified is only valid for surfaces after the stop surface, "
+                "but this parameter is on a surface before the stop."
+            )
+        case ZSS.InvalidMacro:
+            msg += "The ZPL macro is badly formed or contains errors."
+        case ZSS.Failed:
+            msg += "The parameter failed to solve for an unknown reason."
+
+    return msg

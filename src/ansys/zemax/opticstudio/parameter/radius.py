@@ -4,6 +4,7 @@ from typing import Literal
 
 from pint.facets.plain import PlainQuantity
 
+from ..enums.parameters import ParameterCategory
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
@@ -17,6 +18,8 @@ class RadiusOfCurvParameter(LensQuantityParameter[T_SolverType]):
     """A radius of curvature type parameter."""
 
     _name = "Radius"
+
+    _category = ParameterCategory.Curvature
 
     _default_cmap = "coolwarm"
 
@@ -55,6 +58,8 @@ class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
 
     _name = "Curvature"
     _linked_name = "Radius"
+
+    _category = ParameterCategory.Curvature
 
     _default_cmap = "coolwarm"
 
@@ -113,6 +118,8 @@ class ConicParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuan
     """A conic constant type parameter."""
 
     _name = "Conic"
+
+    _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 

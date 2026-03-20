@@ -320,13 +320,20 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
 
         if vnumber > self_number:
             raise ValueError(f"Parameter '{value.name}' is on a later surface than the current surface.")
+        value_param_idx = value.owner.get_params().index(value)
+        if vnumber == self_number:
+            if value_param_idx > self.owner.owner.get_params().index(self.owner):
+                raise ValueError(
+                    f"Parameter '{value.name}' is on a later column of the same surface than the current parameter."
+                )
 
         SolveData = self.TheSolveData
         SolveData.Surface = vnumber
         if value._name in ("Radius", "Curvature"):
             col_num = 2
         else:
-            col_num = value.owner.get_params().index(value) + 1  # adjust for extra curvature parameter in PyZemax
+            col_num = value_param_idx + 1  # adjust for extra curvature parameter in PyZemax
+
         SolveData.Column = get_zosapi_symbol(f"Editors.LDE.SurfaceColumn")(col_num)
         if not self.is_new:
             if self._set_solve_data(SolveData):
@@ -413,10 +420,16 @@ class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePi
 
         if vnumber > self_number:
             raise ValueError(f"Parameter '{value.name}' is on a later object than the current object.")
+        value_param_idx = value.owner.get_params().index(value)
+        if vnumber == self_number:
+            if value_param_idx > self.owner.owner.get_params().index(self.owner):
+                raise ValueError(
+                    f"Parameter '{value.name}' is on a later column of the same object than the current parameter."
+                )
 
         SolveData = self.TheSolveData
         SolveData.Surface = vnumber
-        col_num = value.owner.get_params().index(value) + 4
+        col_num = value_param_idx + 4
         SolveData.Column = get_zosapi_symbol(f"Editors.NCE.ObjectColumn")(col_num)
         if not self.is_new:
             if self._set_solve_data(SolveData):
