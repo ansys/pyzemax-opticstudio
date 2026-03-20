@@ -19,6 +19,17 @@ if TYPE_CHECKING:
 class ThicknessParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
     """A parameter solver for thickness parameters on sequential surfaces."""
 
+    _nominally_supported_solve_types = CommonParameterSolver._nominally_supported_solve_types + (
+        "marginal ray height",
+        "chief ray height",
+        "edge thickness",
+        "opd",
+        "position",
+        "compensator",
+        "coc",
+        "pupil position",
+    )
+
     # fmt: off
     @overload
     def solve(self, solve_type: Literal["fixed"]) -> ParameterSolveResults[PlainQuantity[float]]: ...

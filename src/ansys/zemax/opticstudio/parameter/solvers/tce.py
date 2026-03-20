@@ -1,0 +1,56 @@
+"""TCE parameter solver classes."""
+
+from typing import TYPE_CHECKING, Literal, overload
+
+from pint.facets.plain import PlainQuantity
+
+from .base import (
+    BaseParameterSolver,
+    ParameterSolveResults,
+)
+
+if TYPE_CHECKING:
+    from ..base import NumericParameter
+
+
+class TCEParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
+    """A parameter solver for the TCE parameter on sequential surfaces."""
+
+    _nominally_supported_solve_types = BaseParameterSolver._nominally_supported_solve_types + (
+        "fixed",
+        "variable",
+        "pickup",
+    )
+
+    # fmt: off
+    @overload
+    def solve(self, solve_type: Literal["fixed"]) -> ParameterSolveResults[PlainQuantity[float]]: ...
+    @overload
+    def solve(self, solve_type: Literal["variable"]) -> ParameterSolveResults[PlainQuantity[float]]: ...
+    @overload # noqa: E301
+    def solve(
+        self,
+        solve_type: Literal["pickup"],
+        *,
+        pickup_param: "NumericParameter" = ...,
+    ) -> ParameterSolveResults[PlainQuantity[float]]: ...
+    # fmt: on
+
+    def solve(self, solve_type: str, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
+        """Solve the chip zone parameter."""
+        return super().solve(solve_type, **kwargs)
+
+    def make_fixed(self) -> ParameterSolveResults[PlainQuantity[float]]:
+        """Make the parameter fixed."""
+        return self.solve("fixed")
+
+    def make_variable(self) -> ParameterSolveResults[PlainQuantity[float]]:
+        """Make the parameter variable."""
+        return self.solve("variable")
+
+    def pickup_from(
+        self,
+        from_param: "NumericParameter",
+    ) -> ParameterSolveResults[PlainQuantity[float]]:
+        """Pickup the clear semi-diameter parameter value from another numeric parameter."""
+        return self.solve("pickup", pickup_param=from_param)

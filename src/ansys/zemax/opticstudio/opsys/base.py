@@ -494,13 +494,20 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         return None
 
     def clear_variable_params(self):
-        """Clear all variable parameters in the system, clearing their solvers."""
+        """Clear all variable parameters in the system, clearing their solvers.
+
+        Returns
+        -------
+        num : int
+            The number of variable parameters cleared.
+        """
         num_cleared = 0
         with tighten_log_level("WARNING"):
             for param in self.iter_variable_params():
                 param.solver.clear()
                 num_cleared += 1
         logger.info("Cleared %d variable parameters in system '%s'.", num_cleared, self.name)
+        return num_cleared
 
     def close(self):
         """Close the system."""
@@ -858,6 +865,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """Set all parameters as variable via their solvers, if they can be set as variable.
 
         The solve type of any parameters which cannot be set as variable will be left unchanged.
+
+        Returns
+        -------
+        num : int
+            The number of parameters successfully set as variable.
         """
         num_set = 0
         with tighten_log_level("WARNING"):
@@ -866,6 +878,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                     param.solver.solve("variable")
                     num_set += 1
         logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)
+        return num_set
 
     @contextmanager
     def temp_params(self):

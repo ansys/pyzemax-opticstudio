@@ -19,6 +19,18 @@ if TYPE_CHECKING:
 class SeqCurvatureParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
     """A parameter solver for curvature parameters on sequential surfaces."""
 
+    _nominally_supported_solve_types = CommonParameterSolver._nominally_supported_solve_types + (
+        "marginal ray angle",
+        "chief ray angle",
+        "marginal ray normal",
+        "chief ray normal",
+        "aplanatic",
+        "power",
+        "concentric surface",
+        "concentric radius",
+        "f/#",
+    )
+
     # fmt: off
     @overload
     def solve(self, solve_type: Literal["fixed"]) -> ParameterSolveResults[PlainQuantity[float]]: ...

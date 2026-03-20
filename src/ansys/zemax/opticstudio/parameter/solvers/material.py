@@ -15,6 +15,14 @@ if TYPE_CHECKING:
 class MaterialParameterSolver(BaseParameterSolver[str]):
     """A parameter solver for material parameters."""
 
+    _nominally_supported_solve_types = BaseParameterSolver._nominally_supported_solve_types + (
+        "fixed",
+        "model",
+        "substitute",
+        "pickup",
+        "offset",
+    )
+
     # fmt: off
     @overload
     def solve(self, solve_type: Literal["fixed"]) -> ParameterSolveResults[str]: ...
@@ -54,6 +62,10 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
     def solve(self, solve_type: str, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
         """Solve the material parameter."""
         return super().solve(solve_type, **kwargs)
+
+    def make_fixed(self) -> ParameterSolveResults[str]:
+        """Make the parameter fixed."""
+        return self.solve("fixed")
 
     def pickup_from(self, from_param: "MaterialParameter") -> ParameterSolveResults[str]:
         """Pickup the material parameter value from another material parameter."""

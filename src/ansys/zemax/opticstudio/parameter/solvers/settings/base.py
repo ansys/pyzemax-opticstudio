@@ -119,6 +119,11 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
         """Whether the solve settings class has any specific settings."""
         return len(fields(cls.data_class_type)) > 0
 
+    @classproperty
+    def solve_type(cls) -> str:
+        """Solve type associated with these solve settings."""
+        return cls.data_class_type._solve_type
+
     def __bool__(self) -> bool:
         """Whether these solve settings represent an actual solve setting, or the absence of one."""
         return str(self.TheSolveData.Type).casefold() not in ("none", "fixed", "variable", "automatic")
@@ -259,11 +264,6 @@ class SurfacePickupParameterSolveSettingsData(BaseParameterSolveSettingsData):
         "pickup_param": "From Parameter",
     }
 
-    _value_formatter = {
-        **BaseParameterSolveSettingsData._value_formatter,
-        "scale_factor": "~#P",
-    }
-
     def __init__(self, pickup_param: Parameter, scale_factor: float | None = None, offset: float | None = None):
         """Construct the frozen solve settings for a surface pickup solve."""
         object.__setattr__(self, "pickup_param", pickup_param)
@@ -303,9 +303,9 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
             )
         # TODO (sjr) This may be a bit unstable for certain surface types, probably need some
         #            more robust way to map SurfaceColumn values to Parameters.
-        if col_num > 2:
+        if col_num >= 2:
             col_num -= 1  # adjust for extra curvature parameter in PyZemax, not present in SurfaceColumn enum
-        return surf.get_params()[col_num]
+        return surf.get_params()[col_num - 1]
 
     @pickup_param.setter
     def pickup_param(self, value: Parameter):

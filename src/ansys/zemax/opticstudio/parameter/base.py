@@ -378,7 +378,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
     def solver(self) -> T_SolverType:
         """The solver associated with this parameter, if applicable."""
         if self.__solver is None:
-            raise RuntimeError(f"Parameter '{self.name}' does not have an associated solver.")
+            raise AttributeError(f"Parameter '{self.name}' does not have an associated solver.")
         return self.__solver
 
     @property

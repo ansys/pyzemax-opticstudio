@@ -73,11 +73,11 @@ def _get_solve_settings_class(solve_type: str):
             return ChiefRayNormalParameterSolveSettings
         case "aplanatic":
             return AplanaticParameterSolveSettings
-        case "elementpower":
+        case "power" | "elementpower":
             return ElementPowerParameterSolveSettings
         case "concentricradius":
             return ConcentricRadiusParameterSolveSettings
-        case "concentric":
+        case "concentricsurface":
             return ConcentricSurfaceParameterSolveSettings
         case "f/#" | "fnumber":
             return FNumberParameterSolveSettings

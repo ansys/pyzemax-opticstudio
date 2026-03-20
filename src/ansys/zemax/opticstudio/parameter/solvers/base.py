@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import logging
 import math
 from pathlib import Path
-from typing import TYPE_CHECKING, Generic, Literal, Union, overload
+from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Union, overload
 import weakref
 
 from pint.facets.plain import PlainQuantity
@@ -56,6 +56,8 @@ class ParameterSolveResults(BaseFrozenData, Generic[T_ParValueType]):
 class BaseParameterSolver(Generic[T_ParValueType]):
     """Base parameter solver."""
 
+    _nominally_supported_solve_types: ClassVar[tuple[str, ...]] = ()
+
     def __init__(self, owner: "Parameter[T_ParValueType, Self]"):
         """Construct from the owning parameter."""
         from .settings._mapper import _wrap_solve_settings
@@ -72,6 +74,11 @@ class BaseParameterSolver(Generic[T_ParValueType]):
     def settings(self) -> "BaseParameterSolveSettings":
         """The parameter solve settings."""
         return self.__settings
+
+    @property
+    def solve_type(self) -> str:
+        """The current solve type on the parameter."""
+        return self.settings.solve_type
 
     def clear(self) -> ParameterSolveResults[T_ParValueType]:
         """Clear the solve from the parameter, if any."""
@@ -256,6 +263,8 @@ class BaseParameterSolver(Generic[T_ParValueType]):
 
 class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
     """A base class for common parameter solver types."""
+
+    _nominally_supported_solve_types = ("fixed", "variable", "pickup", "macro")
 
     # fmt: off
     @overload

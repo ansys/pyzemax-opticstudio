@@ -19,3 +19,4 @@ class ParameterCategory(Enum):
     Wavelength = auto()
     FieldOfView = auto()
     Aperture = auto()
+    Thermal = auto()

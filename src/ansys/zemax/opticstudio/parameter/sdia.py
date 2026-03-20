@@ -7,17 +7,17 @@ from pint.facets.plain import PlainQuantity
 from ..enums.parameters import ParameterCategory
 from .base import LensQuantityParameter, T_SolverType
 from .solvers.base import CommonParameterSolver
-from .solvers.sdia import ClearSDIAParameterSolver, MechanicalSDIAParameterSolver
+from .solvers.sdia import ChipZoneParameterSolver, ClearSDIAParameterSolver, MechanicalSDIAParameterSolver
 
 
-class ChipZoneParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+class ChipZoneParameter(LensQuantityParameter[ChipZoneParameterSolver]):
     """A chip zone type parameter."""
 
     _name = "Chip Zone"
 
     _category = ParameterCategory.SDIA
 
-    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+    _solver_class_type = ChipZoneParameterSolver
 
 
 class TransverseLengthParameter(LensQuantityParameter[T_SolverType]):

@@ -1,18 +1,19 @@
 """Thermal coefficient of expansion parameter classes."""
 
-from pint.facets.plain import PlainQuantity
-
 from .. import Unit
+from ..enums.parameters import ParameterCategory
 from .base import QuantityParameter
-from .solvers.base import CommonParameterSolver
+from .solvers.tce import TCEParameterSolver
 
 
-class TCEParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+class TCEParameter(QuantityParameter[TCEParameterSolver]):
     """A thermal coefficient of expansion parameter type."""
 
     _name = "TCE"
 
-    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+    _category = ParameterCategory.Thermal
+
+    _solver_class_type = TCEParameterSolver
 
     def __init__(self, *args, **kwargs):
         """Initialize a TCEParameter instance."""
