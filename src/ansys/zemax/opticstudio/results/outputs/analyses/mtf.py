@@ -14,7 +14,6 @@ from .... import Quantity, Unit
 from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
 from ....enums.analyses import AnalysisType
-from ....enums.fields import FieldNormType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import (
@@ -855,7 +854,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     field_units: PlainUnit
     max_field_x: RealQuantityTy
     max_field_y: RealQuantityTy
-    field_normalization_type: FieldNormType
+    field_normalization_type: Literal["radial", "rectangular"]
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -1041,10 +1040,10 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
     def x(self) -> DoubleArrayQuantityTy:
         """The field values."""
         res = self._x.m
-        if self.metadata.field_normalization_type == FieldNormType.Radial:
+        if self.metadata.field_normalization_type == "radial":
             max_field = (self.metadata.max_field_x.m**2 + self.metadata.max_field_y.m**2) ** 0.5
             res = self._x.m * max_field
-        elif self.metadata.field_normalization_type == FieldNormType.Rectangular:
+        elif self.metadata.field_normalization_type == "rectangular":
             if self.metadata.scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
                 res = self._x.m * self.metadata.max_field_x.m
             elif self.metadata.scan_type in ("+y", "-y", "+Elevation", "-Elevation"):

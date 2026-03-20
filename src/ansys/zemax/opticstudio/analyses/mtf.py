@@ -13,7 +13,7 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
-from ..enums.fields import FieldType
+from ..enums.fields import FieldNormType, FieldType
 from ..results.outputs.analyses.mtf import (
     FftMtfExecMetadata,
     FftMtfOutput,
@@ -1348,6 +1348,11 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
 
+        if opsys.system_data.fields.norm == FieldNormType.Radial:
+            field_normalization_type = "radial"
+        else:
+            field_normalization_type = "rectangular"
+
         meta = FftMtfVsFieldExecMetadata(
             **base_meta.asdict(),
             waves=(
@@ -1371,7 +1376,7 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_units=opsys.system_data.fields.units,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
-            field_normalization_type=opsys.system_data.fields.norm,
+            field_normalization_type=field_normalization_type,
         )
         return FftMtfVsFieldOutput(TheResults, meta, name=name)
 
@@ -2472,6 +2477,12 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+
+        if opsys.system_data.fields.norm == FieldNormType.Radial:
+            field_normalization_type = "radial"
+        else:
+            field_normalization_type = "rectangular"
+
         meta = HuygensMtfVsFieldExecMetadata(
             **base_meta.asdict(),
             waves=(
@@ -2495,7 +2506,7 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_units=opsys.system_data.fields.units,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
-            field_normalization_type=opsys.system_data.fields.norm,
+            field_normalization_type=field_normalization_type,
         )
         return HuygensMtfVsFieldOutput(TheResults, meta, name=name)
 
@@ -3246,6 +3257,12 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+
+        if opsys.system_data.fields.norm == FieldNormType.Radial:
+            field_normalization_type = "radial"
+        else:
+            field_normalization_type = "rectangular"
+
         meta = GeometricMtfVsFieldExecMetadata(
             **base_meta.asdict(),
             waves=(
@@ -3269,7 +3286,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_units=opsys.system_data.fields.units,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
-            field_normalization_type=opsys.system_data.fields.norm,
+            field_normalization_type=field_normalization_type,
             mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
             scattered_rays=settings_cache["scatter_rays"],
         )
