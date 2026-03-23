@@ -7,6 +7,7 @@ import logging
 from typing import TYPE_CHECKING, Union
 
 from .... import Quantity
+from ....enums.parameters import ParameterSolveType
 from ....env import logdetail
 from ....utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy, RealValueOrQuantityTy
 from ....utilities.refs import get_owning_opsys
@@ -28,7 +29,7 @@ logger = logging.getLogger(__name__)
 class MarginalRayHeightParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for marginal ray height solve settings."""
 
-    _solve_type = "MarginalRayHeight"
+    _solve_type = ParameterSolveType.MarginalRayHeight
 
     height: RealQuantityTy = Quantity(0.0, "mm")
     pupil_zone: float = 0.0
@@ -94,7 +95,7 @@ class MarginalRayHeightParameterSolveSettings(BaseParameterSolveSettings[Margina
 class ChiefRayHeightParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for chief ray height solve settings."""
 
-    _solve_type = "ChiefRayHeight"
+    _solve_type = ParameterSolveType.ChiefRayHeight
 
     height: RealQuantityTy = Quantity(0.0, "mm")
 
@@ -140,7 +141,7 @@ class ChiefRayHeightParameterSolveSettings(BaseParameterSolveSettings[ChiefRayHe
 class EdgeThicknessParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for edge thickness solve settings."""
 
-    _solve_type = "EdgeThickness"
+    _solve_type = ParameterSolveType.EdgeThickness
 
     thickness: RealQuantityTy = Quantity(0.0, "mm")
     radial_height: RealQuantityTy = Quantity(0.0, "mm")
@@ -210,7 +211,7 @@ class EdgeThicknessParameterSolveSettings(BaseParameterSolveSettings[EdgeThickne
 class OPDParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for optical path difference solve settings."""
 
-    _solve_type = "OpticalPathDifference"
+    _solve_type = ParameterSolveType.OpticalPathDifference
 
     opd: RealQuantityTy = Quantity(0.0, "")
     pupil_zone: float = 0.0
@@ -268,7 +269,7 @@ class OPDParameterSolveSettings(BaseParameterSolveSettings[OPDParameterSolveSett
 class PositionParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for position solve settings."""
 
-    _solve_type = "Position"
+    _solve_type = ParameterSolveType.Position
 
     from_surf: "Surface"
     distance: RealQuantityTy = Quantity(0.0, "mm")
@@ -355,7 +356,7 @@ class PositionParameterSolveSettings(BaseParameterSolveSettings[PositionParamete
 class CompensatorParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for compensator solve settings."""
 
-    _solve_type = "Compensator"
+    _solve_type = ParameterSolveType.Compensator
 
     ref_surf: "Surface"
     distance_sum: RealQuantityTy = Quantity(0.0, "mm")
@@ -442,7 +443,7 @@ class CompensatorParameterSolveSettings(BaseParameterSolveSettings[CompensatorPa
 class CenterOfCurvatureParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for center of curvature solve settings."""
 
-    _solve_type = "CenterOfCurvature"
+    _solve_type = ParameterSolveType.CenterOfCurvature
 
     ref_surf: "Surface"
 
@@ -501,7 +502,7 @@ class CenterOfCurvatureParameterSolveSettings(BaseParameterSolveSettings[CenterO
 class PupilPositionParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for pupil position solve settings."""
 
-    _solve_type = "PupilPosition"
+    _solve_type = ParameterSolveType.PupilPosition
 
 
 class PupilPositionParameterSolveSettings(BaseParameterSolveSettings[PupilPositionParameterSolveSettingsData]):

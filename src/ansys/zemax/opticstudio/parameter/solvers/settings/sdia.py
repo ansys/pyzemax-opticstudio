@@ -4,6 +4,7 @@
 
 from dataclasses import dataclass
 
+from ....enums.parameters import ParameterSolveType
 from .base import (
     BaseParameterSolveSettings,
     BaseParameterSolveSettingsData,
@@ -14,7 +15,7 @@ from .base import (
 class AutomaticSDIASolveSettingsData(BaseParameterSolveSettingsData):
     """Data class for automatic SDIA solve settings."""
 
-    _solve_type = "Automatic"
+    _solve_type = ParameterSolveType.Automatic
 
 
 class AutomaticSDIASolveSettings(BaseParameterSolveSettings[AutomaticSDIASolveSettingsData]):
@@ -27,7 +28,7 @@ class AutomaticSDIASolveSettings(BaseParameterSolveSettings[AutomaticSDIASolveSe
 class MaximumSDIASolveSettingsData(BaseParameterSolveSettingsData):
     """Data class for maximum SDIA solve settings."""
 
-    _solve_type = "Maximum"
+    _solve_type = ParameterSolveType.Maximum
 
 
 class MaximumSDIASolveSettings(BaseParameterSolveSettings[MaximumSDIASolveSettingsData]):

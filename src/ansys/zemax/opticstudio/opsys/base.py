@@ -25,6 +25,7 @@ from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
+from ..enums.parameters import ParameterSolveType
 from ..enums.surfaces import SurfaceType
 from ..env import (
     _TRACE_LOG_LEVEL,
@@ -875,7 +876,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         with tighten_log_level("WARNING"):
             for param in self.iter_params():
                 if param.can_be_variable:
-                    param.solver.solve("variable")
+                    param.solver.solve(ParameterSolveType.Variable)
                     num_set += 1
         logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)
         return num_set

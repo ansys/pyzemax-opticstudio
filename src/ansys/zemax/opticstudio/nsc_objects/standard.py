@@ -91,11 +91,11 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "conic": _ParameterInfo(ConicParameter, "TheData.ConicCell"),
         "radius": _ParameterInfo(NscRadiusOfCurvParameter, "TheData.RadiusCell"),
         "curv": _ParameterInfo(NscCurvatureAuxParameter, "TheData.RadiusCell"),
-        "min_aper": _ParameterInfo(MinApertureParameter, "TheData.MinApertureCell"),
+        "conic": _ParameterInfo(ConicParameter, "TheData.ConicCell"),
         "max_aper": _ParameterInfo(MaxApertureParameter, "TheData.MaxApertureCell"),
+        "min_aper": _ParameterInfo(MinApertureParameter, "TheData.MinApertureCell"),
     }
 
     @property
@@ -266,17 +266,17 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "front_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear1Cell"),
-        "front_conic": _ParameterInfo(ConicParameter, "TheData.Conic1Cell"),
-        "front_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge1Cell"),
         "front_radius": _ParameterInfo(NscRadiusOfCurvParameter, "TheData.Radius1Cell"),
         "front_curv": _ParameterInfo(NscCurvatureAuxParameter, "TheData.Radius1Cell"),
-        "back_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear2Cell"),
-        "back_conic": _ParameterInfo(ConicParameter, "TheData.Conic2Cell"),
-        "back_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge2Cell"),
+        "front_conic": _ParameterInfo(ConicParameter, "TheData.Conic1Cell"),
+        "front_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear1Cell"),
+        "front_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge1Cell"),
+        "thickness": _ParameterInfo(ThicknessParameter, "TheData.ThicknessCell"),
         "back_radius": _ParameterInfo(NscRadiusOfCurvParameter, "TheData.Radius2Cell"),
         "back_curv": _ParameterInfo(NscCurvatureAuxParameter, "TheData.Radius2Cell"),
-        "thickness": _ParameterInfo(ThicknessParameter, "TheData.ThicknessCell"),
+        "back_conic": _ParameterInfo(ConicParameter, "TheData.Conic2Cell"),
+        "back_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear2Cell"),
+        "back_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge2Cell"),
     }
 
     @property

@@ -7,14 +7,18 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Generator, Literal, overload
 
+from .... import Unit
 from ...._typing import TypeVar
+from ....enums.parameters import ParameterSolveType
 from ....env import logdetail
 from ....model_dep_base import OpticalModelDependentBase, OpticalModelDependentData
+from ....utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy, RealValueOrQuantityTy
 from ....utilities.misc import classproperty
 from ....utilities.net import get_zosapi_symbol
 from ....utilities.refs import get_owning_opsys
 from ....utilities.strings import quoted, suggest_matches
-from ...base import Parameter
+from ....utilities.units import to_quantity
+from ...base import NumericParameter, Parameter
 
 if TYPE_CHECKING:
     from .curvature import (
@@ -92,12 +96,17 @@ class _SolverParameterMixin:
 class BaseParameterSolveSettingsData(OpticalModelDependentData):
     """Data class representing the frozen solve settings for a parameter solve operation."""
 
-    _solve_type: ClassVar[str] = "None"
+    _solve_type: ClassVar[ParameterSolveType] = ParameterSolveType.NoSolve
+
+    @classproperty
+    def solve_type(cls) -> ParameterSolveType:
+        """Get the solve type associated with these solve settings."""
+        return cls._solve_type
 
     @property
     def description(self) -> str:
         """A brief description of these solve settings data."""
-        return f"Solve settings for solve type '{self._solve_type}'"
+        return f"Solve settings for solve type '{self._solve_type.name}'"
 
 
 T_SolveSettingsData = TypeVar("T_SolveSettingsData", bound=BaseParameterSolveSettingsData)
@@ -120,23 +129,28 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
         return len(fields(cls.data_class_type)) > 0
 
     @classproperty
-    def solve_type(cls) -> str:
+    def solve_type(cls) -> ParameterSolveType:
         """Solve type associated with these solve settings."""
-        return cls.data_class_type._solve_type
+        return cls.data_class_type.solve_type
 
     def __bool__(self) -> bool:
         """Whether these solve settings represent an actual solve setting, or the absence of one."""
-        return str(self.TheSolveData.Type).casefold() not in ("none", "fixed", "variable", "automatic")
+        return self.solve_type not in (
+            ParameterSolveType.NoSolve,
+            ParameterSolveType.Fixed,
+            ParameterSolveType.Variable,
+            ParameterSolveType.Automatic,
+        )
 
     @property
     def is_fixed(self) -> bool:
         """Whether these solve settings represent a fixed solve."""
-        return str(self.TheSolveData.Type).casefold() == "fixed"
+        return self.solve_type == ParameterSolveType.Fixed
 
     @property
     def is_variable(self) -> bool:
         """Whether these solve settings represent a variable solve."""
-        return str(self.TheSolveData.Type).casefold() == "variable"
+        return self.solve_type == ParameterSolveType.Variable
 
     @property
     def is_new(self) -> bool:
@@ -158,62 +172,62 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
 
     # fmt: off
     @overload
-    def infer_as(self, stype: Literal["fixed"]) -> "FixedParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.Fixed, "Fixed"]) -> "FixedParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["variable"]) -> "VariableParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.Variable, "Variable"]) -> "VariableParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["surface pickup"]) -> "SurfacePickupParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.SurfacePickup, "SurfacePickup"]) -> "SurfacePickupParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["object pickup"]) -> "NscObjectPickupParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ObjectPickup, "ObjectPickup"]) -> "NscObjectPickupParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["zplmacro", "zpl", "macro"]) -> "ZPLMacroParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ZPLMacro, "ZPLMacro"]) -> "ZPLMacroParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["marginal ray angle"]) -> "MarginalRayAngleParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.MarginalRayAngle, "MarginalRayAngle"]) -> "MarginalRayAngleParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["chief ray angle"]) -> "ChiefRayAngleParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ChiefRayAngle, "ChiefRayAngle"]) -> "ChiefRayAngleParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["marginal ray normal"]) -> "MarginalRayNormalParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.MarginalRayNormal, "MarginalRayNormal"]) -> "MarginalRayNormalParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["chief ray normal"]) -> "ChiefRayNormalParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ChiefRayNormal, "ChiefRayNormal"]) -> "ChiefRayNormalParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["aplanatic"]) -> "AplanaticParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.Aplanatic, "Aplanatic"]) -> "AplanaticParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["element power"]) -> "ElementPowerParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ElementPower, "ElementPower"]) -> "ElementPowerParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["concentric radius"]) -> "ConcentricRadiusParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ConcentricRadius, "ConcentricRadius"]) -> "ConcentricRadiusParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["concentric surface"]) -> "ConcentricSurfaceParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ConcentricSurface, "ConcentricSurface"]) -> "ConcentricSurfaceParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["f-number", "f/#"]) -> "FNumberParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.FNumber, "F/#", "f/#", "FNumber"]) -> "FNumberParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["marginal ray height"]) -> "MarginalRayHeightParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.MarginalRayHeight, "MarginalRayHeight"]) -> "MarginalRayHeightParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["chief ray height"]) -> "ChiefRayHeightParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.ChiefRayHeight, "ChiefRayHeight"]) -> "ChiefRayHeightParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["edge thickness"]) -> "EdgeThicknessParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.EdgeThickness, "EdgeThickness"]) -> "EdgeThicknessParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["center of curvature"]) -> "CenterOfCurvatureParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.CenterOfCurvature, "CenterOfCurvature"]) -> "CenterOfCurvatureParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["pupil position"]) -> "PupilPositionParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.PupilPosition, "PupilPosition"]) -> "PupilPositionParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["position"]) -> "PositionParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.Position, "Position"]) -> "PositionParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["opd", "optical path difference"]) -> "OPDParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.OpticalPathDifference, "OPD", "OpticalPathDifference"]) -> "OPDParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["compensator"]) -> "CompensatorParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.Compensator, "Compensator"]) -> "CompensatorParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["automatic"]) -> "AutomaticSDIASolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.Automatic, "Automatic"]) -> "AutomaticSDIASolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["maximum"]) -> "MaximumSDIASolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.Maximum, "Maximum"]) -> "MaximumSDIASolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["material model"]) -> "MaterialModelParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.MaterialModel, "MaterialModel"]) -> "MaterialModelParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["material offset"]) -> "MaterialOffsetParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.MaterialOffset, "MaterialOffset"]) -> "MaterialOffsetParameterSolveSettings": ... # noqa: E501
     @overload
-    def infer_as(self, stype: Literal["material substitute"]) -> "MaterialSubstituteParameterSolveSettings": ...
+    def infer_as(self, stype: Literal[ParameterSolveType.MaterialSubstitute, "MaterialSubstitute"]) -> "MaterialSubstituteParameterSolveSettings": ... # noqa: E501
     # fmt: on
 
-    def infer_as(self, stype: str):  # pyright: ignore[reportInconsistentOverload]
+    def infer_as(self, stype: ParameterSolveType | str):  # pyright: ignore[reportInconsistentOverload]
         """Infer these settings as a more specific solve settings class for the given solve type string.
 
         This does not change the underlying solver type or class of this settings object, it only returns
@@ -227,7 +241,7 @@ class BaseParameterSolveSettings(OpticalModelDependentBase[T_SolveSettingsData, 
 class FixedParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a fixed solve."""
 
-    _solve_type = "Fixed"
+    _solve_type = ParameterSolveType.Fixed
 
 
 class FixedParameterSolveSettings(BaseParameterSolveSettings[FixedParameterSolveSettingsData]):
@@ -240,7 +254,7 @@ class FixedParameterSolveSettings(BaseParameterSolveSettings[FixedParameterSolve
 class VariableParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a variable solve."""
 
-    _solve_type = "Variable"
+    _solve_type = ParameterSolveType.Variable
 
 
 class VariableParameterSolveSettings(BaseParameterSolveSettings[VariableParameterSolveSettingsData]):
@@ -253,22 +267,27 @@ class VariableParameterSolveSettings(BaseParameterSolveSettings[VariableParamete
 class SurfacePickupParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a surface pickup solve."""
 
-    _solve_type = "SurfacePickup"
+    _solve_type = ParameterSolveType.SurfacePickup
 
     pickup_param: Parameter
     scale_factor: float | None = None
-    offset: float | None = None
+    offset: RealValueOrQuantityTy | None = None
 
     _name_formatter = {
         **BaseParameterSolveSettingsData._name_formatter,
         "pickup_param": "From Parameter",
     }
 
-    def __init__(self, pickup_param: Parameter, scale_factor: float | None = None, offset: float | None = None):
+    def __init__(
+        self,
+        pickup_param: Parameter,
+        scale_factor: float | None = None,
+        offset: RealValueOrQuantityTy | None = None,
+    ):
         """Construct the frozen solve settings for a surface pickup solve."""
         object.__setattr__(self, "pickup_param", pickup_param)
         object.__setattr__(self, "scale_factor", float(scale_factor) if scale_factor is not None else None)
-        object.__setattr__(self, "offset", float(offset) if offset is not None else None)
+        object.__setattr__(self, "offset", offset)
 
 
 class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePickupParameterSolveSettingsData]):
@@ -292,20 +311,9 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
         opsys = get_owning_opsys(self).infer_as("seq")
         surf_num = int(self.TheSolveData.Surface)
         if surf_num < 0 or surf_num >= len(opsys):
-            return opsys.front_surface.radius
-
+            return opsys.front_surface.get_params()[0]  # default to first parameter of front surface
         surf = opsys[surf_num]
-        col_num = int(self.TheSolveData.Column)
-        if col_num == 1:  # Comment column, not a parameter
-            raise NotImplementedError(
-                "The currently set pickup parameter column corresponds to the Comment "
-                "column, which is not currently a valid parameter in PyZemax."
-            )
-        # TODO (sjr) This may be a bit unstable for certain surface types, probably need some
-        #            more robust way to map SurfaceColumn values to Parameters.
-        if col_num >= 2:
-            col_num -= 1  # adjust for extra curvature parameter in PyZemax, not present in SurfaceColumn enum
-        return surf.get_params()[col_num - 1]
+        return next(p for p in surf.iter_params() if p.editor_column_number == int(self.TheSolveData.Column))
 
     @pickup_param.setter
     def pickup_param(self, value: Parameter):
@@ -320,21 +328,22 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
 
         if vnumber > self_number:
             raise ValueError(f"Parameter '{value.name}' is on a later surface than the current surface.")
-        value_param_idx = value.owner.get_params().index(value)
+        value_col_idx = value.editor_column_number
+        assert value_col_idx is not None
         if vnumber == self_number:
-            if value_param_idx > self.owner.owner.get_params().index(self.owner):
+            self_col_idx = self.owner.editor_column_number
+            assert self_col_idx is not None
+            if value_col_idx > self_col_idx:
                 raise ValueError(
                     f"Parameter '{value.name}' is on a later column of the same surface than the current parameter."
                 )
 
+        if (value.is_numeric and not self.owner.is_numeric) or (not value.is_numeric and self.owner.is_numeric):
+            raise ValueError("Pickup parameters must be of the same data type as the current parameter.")
+
         SolveData = self.TheSolveData
         SolveData.Surface = vnumber
-        if value._name in ("Radius", "Curvature"):
-            col_num = 2
-        else:
-            col_num = value_param_idx + 1  # adjust for extra curvature parameter in PyZemax
-
-        SolveData.Column = get_zosapi_symbol(f"Editors.LDE.SurfaceColumn")(col_num)
+        SolveData.Column = get_zosapi_symbol(f"Editors.LDE.SurfaceColumn")(value_col_idx)
         if not self.is_new:
             if self._set_solve_data(SolveData):
                 logdetail(logger, "Set surface pickup parameter, on '%s', to: %s", self.name, quoted(value.name))
@@ -363,16 +372,20 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
                 )
 
     @property
-    def offset(self) -> float:
+    def offset(self) -> RealQuantityTy:
         """The offset for this surface pickup solve."""
-        return float(self.TheSolveData.Offset)
+        pp = self.pickup_param
+        units = pp._get_units() if isinstance(pp, NumericParameter) else Unit("")
+        return to_quantity(float(self.TheSolveData.Offset), units=units)
 
     @offset.setter
     def offset(self, value: float):
         if not self.supports_offset:
             raise ValueError("This surface pickup solve does not support an offset.")
         SolveData = self.TheSolveData
-        SolveData.Offset = float(value)
+        pp = self.pickup_param
+        units = pp._get_units() if isinstance(pp, NumericParameter) else Unit("")
+        SolveData.Offset = to_quantity(value, units=units).m
         if not self.is_new:
             if self._set_solve_data(SolveData):
                 logdetail(logger, "Set surface pickup offset, on '%s', to: %s", self.name, value)
@@ -382,10 +395,37 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
                 )
 
 
-class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePickupParameterSolveSettingsData]):
+@dataclass(init=False, frozen=True)
+class NscObjectPickupParameterSolveSettingsData(BaseParameterSolveSettingsData):
+    """Frozen solve settings for a NSC object pickup solve."""
+
+    _solve_type = ParameterSolveType.ObjectPickup
+
+    pickup_param: Parameter
+    scale_factor: float | None = None
+    offset: RealValueOrQuantityTy | None = None
+
+    _name_formatter = {
+        **BaseParameterSolveSettingsData._name_formatter,
+        "pickup_param": "From Parameter",
+    }
+
+    def __init__(
+        self,
+        pickup_param: Parameter,
+        scale_factor: float | None = None,
+        offset: RealValueOrQuantityTy | None = None,
+    ):
+        """Construct the frozen solve settings for a surface pickup solve."""
+        object.__setattr__(self, "pickup_param", pickup_param)
+        object.__setattr__(self, "scale_factor", float(scale_factor) if scale_factor is not None else None)
+        object.__setattr__(self, "offset", offset)
+
+
+class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[NscObjectPickupParameterSolveSettingsData]):
     """Solve settings for a NSC object pickup solve."""
 
-    data_class_type = SurfacePickupParameterSolveSettingsData
+    data_class_type = NscObjectPickupParameterSolveSettingsData
 
     @property
     def supports_scale(self) -> bool:
@@ -401,11 +441,11 @@ class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePi
     def pickup_param(self) -> Parameter:
         """The parameter from which to pick up the value for this NSC object pickup solve."""
         opsys = get_owning_opsys(self).infer_as("nsc")
+        obj_num = int(self.TheSolveData.Object)
+        if obj_num < 1 or obj_num > len(opsys):
+            return opsys[1].get_params()[0]  # default to first parameter of first object
         obj = opsys[int(self.TheSolveData.Object)]
-        # TODO (sjr) This may be a bit unstable for certain surface types, probably need some
-        #            more robust way to map SurfaceColumn values to Parameters.
-        offset = -4  # Comment, Ref, InsideOf are not Parameters; and ObjectColumn enum starts at 1, not 0
-        return obj.get_params()[int(self.TheSolveData.Column) + offset]
+        return next(p for p in obj.iter_params() if p.editor_column_number == int(self.TheSolveData.Column))
 
     @pickup_param.setter
     def pickup_param(self, value: Parameter):
@@ -420,17 +460,22 @@ class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePi
 
         if vnumber > self_number:
             raise ValueError(f"Parameter '{value.name}' is on a later object than the current object.")
-        value_param_idx = value.owner.get_params().index(value)
+        value_col_idx = value.editor_column_number
+        assert value_col_idx is not None
         if vnumber == self_number:
-            if value_param_idx > self.owner.owner.get_params().index(self.owner):
+            self_col_idx = self.owner.editor_column_number
+            assert self_col_idx is not None
+            if value_col_idx > self_col_idx:
                 raise ValueError(
                     f"Parameter '{value.name}' is on a later column of the same object than the current parameter."
                 )
 
+        if (value.is_numeric and not self.owner.is_numeric) or (not value.is_numeric and self.owner.is_numeric):
+            raise ValueError("Pickup parameters must be of the same data type as the current parameter.")
+
         SolveData = self.TheSolveData
-        SolveData.Surface = vnumber
-        col_num = value_param_idx + 4
-        SolveData.Column = get_zosapi_symbol(f"Editors.NCE.ObjectColumn")(col_num)
+        SolveData.Object = vnumber
+        SolveData.Column = get_zosapi_symbol(f"Editors.NCE.ObjectColumn")(value_col_idx)
         if not self.is_new:
             if self._set_solve_data(SolveData):
                 logdetail(logger, "Set NSC object pickup parameter, on '%s', to: %s", self.name, quoted(value.name))
@@ -459,16 +504,20 @@ class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePi
                 )
 
     @property
-    def offset(self) -> float:
+    def offset(self) -> RealQuantityTy:
         """The offset for this NSC object pickup solve."""
-        return float(self.TheSolveData.Offset)
+        pp = self.pickup_param
+        units = pp._get_units() if isinstance(pp, NumericParameter) else Unit("")
+        return to_quantity(float(self.TheSolveData.Offset), units=units)
 
     @offset.setter
-    def offset(self, value: float):
+    def offset(self, value: ConvertableToRealScalarQuantityTy):
         if not self.supports_offset:
             raise ValueError("This NSC object pickup solve does not support an offset.")
         SolveData = self.TheSolveData
-        SolveData.Offset = float(value)
+        pp = self.pickup_param
+        units = pp._get_units() if isinstance(pp, NumericParameter) else Unit("")
+        SolveData.Offset = to_quantity(value, units=units).m
         if not self.is_new:
             if self._set_solve_data(SolveData):
                 logdetail(logger, "Set NSC object pickup offset, on '%s', to: %s", self.name, value)
@@ -482,7 +531,7 @@ class NscObjectPickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePi
 class ZPLMacroParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a ZPL macro solve."""
 
-    _solve_type = "ZPLMacro"
+    _solve_type = ParameterSolveType.ZPLMacro
 
     filepath: Path
 

@@ -18,7 +18,7 @@ from pint.facets.plain import PlainQuantity, PlainUnit
 from .. import Quantity, Unit
 from .._typing import TypeVar
 from ..enums.logs import ActionSystemStatusLogVerbosity
-from ..enums.parameters import ParameterCategory
+from ..enums.parameters import ParameterCategory, ParameterSolveType
 from ..env import _DETAIL_LOG_LEVEL, logdetail, logtrace
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
@@ -221,6 +221,13 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
         return self.__data_type
 
     @property
+    def editor_column_number(self) -> Optional[int]:
+        """Get the column number of the parameter in the underlying editor, if applicable."""
+        if TheCell := self.TheCell:
+            return int(TheCell.Col)
+        return None
+
+    @property
     def is_auxiliary(self) -> bool:
         """Whether the parameter is an auxiliary parameter.
 
@@ -273,7 +280,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
     @property
     def can_be_variable(self) -> bool:
         """Whether the parameter can be set as variable in a solver."""
-        return self.__solver is not None and self.__solver.supports("variable")
+        return self.__solver is not None and self.__solver.supports(ParameterSolveType.Variable)
 
     @property
     def has_active_solver(self) -> bool:

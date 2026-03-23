@@ -1,8 +1,8 @@
 import logging
 from typing import TYPE_CHECKING
 
+from ....enums.parameters import ParameterSolveType
 from ....env import are_nyi_warnings_enabled
-from ....utilities.net import get_zosapi_symbol
 from .base import (
     BaseParameterSolveSettings,
     FixedParameterSolveSettings,
@@ -48,64 +48,64 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _get_solve_settings_class(solve_type: str):
+def _get_solve_settings_class(solve_type: ParameterSolveType):
     """Get the parameter solve settings class corresponding to the given solve type string."""
-    match solve_type.casefold().replace(" ", ""):
-        case "none":
+    match solve_type:
+        case ParameterSolveType.NoSolve:
             return BaseParameterSolveSettings
-        case "fixed":
+        case ParameterSolveType.Fixed:
             return FixedParameterSolveSettings
-        case "variable":
+        case ParameterSolveType.Variable:
             return VariableParameterSolveSettings
-        case "surfacepickup":
+        case ParameterSolveType.SurfacePickup:
             return SurfacePickupParameterSolveSettings
-        case "objectpickup":
+        case ParameterSolveType.ObjectPickup:
             return NscObjectPickupParameterSolveSettings
-        case "zplmacro" | "zpl" | "macro":
+        case ParameterSolveType.ZPLMacro:
             return ZPLMacroParameterSolveSettings
-        case "marginalrayangle":
+        case ParameterSolveType.MarginalRayAngle:
             return MarginalRayAngleParameterSolveSettings
-        case "chiefrayangle":
+        case ParameterSolveType.ChiefRayAngle:
             return ChiefRayAngleParameterSolveSettings
-        case "marginalraynormal":
+        case ParameterSolveType.MarginalRayNormal:
             return MarginalRayNormalParameterSolveSettings
-        case "chiefraynormal":
+        case ParameterSolveType.ChiefRayNormal:
             return ChiefRayNormalParameterSolveSettings
-        case "aplanatic":
+        case ParameterSolveType.Aplanatic:
             return AplanaticParameterSolveSettings
-        case "power" | "elementpower":
+        case ParameterSolveType.ElementPower:
             return ElementPowerParameterSolveSettings
-        case "concentricradius":
+        case ParameterSolveType.ConcentricRadius:
             return ConcentricRadiusParameterSolveSettings
-        case "concentricsurface":
+        case ParameterSolveType.ConcentricSurface:
             return ConcentricSurfaceParameterSolveSettings
-        case "f/#" | "fnumber":
+        case ParameterSolveType.FNumber:
             return FNumberParameterSolveSettings
-        case "marginalrayheight":
+        case ParameterSolveType.MarginalRayHeight:
             return MarginalRayHeightParameterSolveSettings
-        case "chiefrayheight":
+        case ParameterSolveType.ChiefRayHeight:
             return ChiefRayHeightParameterSolveSettings
-        case "edgethickness":
+        case ParameterSolveType.EdgeThickness:
             return EdgeThicknessParameterSolveSettings
-        case "centerofcurvature" | "coc":
+        case ParameterSolveType.CenterOfCurvature:
             return CenterOfCurvatureParameterSolveSettings
-        case "pupilposition":
+        case ParameterSolveType.PupilPosition:
             return PupilPositionParameterSolveSettings
-        case "position":
+        case ParameterSolveType.Position:
             return PositionParameterSolveSettings
-        case "opd" | "opticalpathdifference":
+        case ParameterSolveType.OpticalPathDifference:
             return OPDParameterSolveSettings
-        case "compensator":
+        case ParameterSolveType.Compensator:
             return CompensatorParameterSolveSettings
-        case "automatic":
+        case ParameterSolveType.Automatic:
             return AutomaticSDIASolveSettings
-        case "maximum":
+        case ParameterSolveType.Maximum:
             return MaximumSDIASolveSettings
-        case "model" | "materialmodel":
+        case ParameterSolveType.MaterialModel | "model":
             return MaterialModelParameterSolveSettings
-        case "offset" | "materialoffset":
+        case ParameterSolveType.MaterialOffset:
             return MaterialOffsetParameterSolveSettings
-        case "substitute" | "materialsubstitute":
+        case ParameterSolveType.MaterialSubstitute:
             return MaterialSubstituteParameterSolveSettings
         case _:
             raise NotImplementedError(f"Unrecognized parameter solve type '{solve_type}'.")
@@ -113,14 +113,10 @@ def _get_solve_settings_class(solve_type: str):
 
 def _wrap_solve_settings(SolveData, owner: "Parameter", as_new: bool = False):
     try:
-        return _get_solve_settings_class(str(SolveData.Type))(owner=owner, NewSolveData=SolveData if as_new else None)
+        return _get_solve_settings_class(ParameterSolveType(int(SolveData.Type)))(
+            owner=owner, NewSolveData=SolveData if as_new else None
+        )
     except NotImplementedError as ex:
         if are_nyi_warnings_enabled():
             logger.warning(str(ex) + f" Returning a generic fixed parameter solve settings object by default.")
         return FixedParameterSolveSettings(owner=owner, NewSolveData=SolveData if as_new else None)
-
-
-def _map_solve_type(solve_type: str):
-    ZST = get_zosapi_symbol("Editors.SolveType")
-    settings_cls = _get_solve_settings_class(solve_type)
-    return getattr(ZST, settings_cls.data_class_type._solve_type)  # pyright: ignore[reportAttributeAccessIssue]

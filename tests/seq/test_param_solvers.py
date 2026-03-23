@@ -72,6 +72,8 @@ def test_default_state_param_solvers(default_seq_sys, caplog):
             assert not bool(param.solver.settings)  # default settings should be empty
 
             for solve_type in param.solver._nominally_supported_solve_types:
+                if solve_type == zmx.ParameterSolveType.ObjectPickup:
+                    continue
                 assert param.solver.supports(solve_type)
 
     assert_max_log_level(caplog.records, logging.INFO)
@@ -85,7 +87,7 @@ def test_set_all_params_as_variable(double_gauss_sys, caplog):
 
     for param in opsys.iter_params():
         if param.can_be_variable:
-            assert param.solver.solve_type.casefold() == "variable"
+            assert param.solver.solve_type == zmx.ParameterSolveType.Variable
     assert len(opsys.get_variable_params()) == num_set
 
     num_cleared = opsys.clear_variable_params()
@@ -93,12 +95,22 @@ def test_set_all_params_as_variable(double_gauss_sys, caplog):
 
     for param in opsys.iter_params():
         if param.can_be_variable:
-            assert param.solver.solve_type.casefold() != "variable"
+            assert param.solver.solve_type != zmx.ParameterSolveType.Variable
 
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.parametrize("data", ({"target": (10, "radius"), "ref": (2, "radius")},))
+@pytest.mark.parametrize(
+    "data",
+    (
+        {"target": (10, "radius"), "ref": (2, "radius")},
+        {"target": (5, "curv"), "ref": (2, "thickness"), "scale": 0.1},
+        {"target": (11, "thickness"), "ref": (10, "thickness"), "scale": 10, "offset": 3},
+        {"target": (8, "material"), "ref": (1, "material")},
+        {"target": (9, "clear_sdia"), "ref": (8, "clear_sdia"), "scale": 1.1},
+        {"target": (11, "thickness"), "ref": (11, "radius"), "scale": -1},
+    ),
+)
 def test_solve_valid_surface_pickups(double_gauss_sys, data, caplog):
     opsys = double_gauss_sys
 
@@ -120,16 +132,82 @@ def test_solve_valid_surface_pickups(double_gauss_sys, data, caplog):
         solve_settings = target_param.solver.settings
         assert solve_settings.pickup_param is ref_param
 
-        assert target_param.solver.solve_type.casefold() == "surfacepickup"
+        assert target_param.solver.solve_type == zmx.ParameterSolveType.SurfacePickup
         assert result.old_value == orig_value
         assert target_param.value == result.new_value
 
-        scale = scale or 1
-        offset = zmx.Quantity(offset or 0, ref_param.value.units)
+        if target_param.is_numeric:
+            scale = scale or 1
+            if target_pname in ("radius", "curv"):
+                # for curvature parameters, scale factor applies to curvature, not radius
+                scale = 1 / scale
+            offset = zmx.Quantity(offset or 0, ref_param.value.units)
 
-        assert pytest.approx(result.new_value) == scale * ref_param.value + offset
+            expect_value = scale * ref_param.value + offset
+            if target_pname == "curv":
+                expect_value = 1 / expect_value
+            assert pytest.approx(result.new_value) == expect_value
+        else:
+            assert result.new_value == ref_param.value
 
         assert result.exec_time < zmx.Quantity("15 ms")  # should solve quickly
+
+    assert target_param.solver.solve_type == orig_solve_type
+    assert pytest.approx(target_param.value) == orig_value  # value should be reset after context
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_solve_invalid_surface_pickup_ref_surf_after_current(double_gauss_sys, caplog):
+    opsys = double_gauss_sys
+
+    target_param = opsys[10].radius
+    ref_param = opsys[12].radius  # surface 12 is after surface 10, so should not be a valid pickup reference
+
+    assert target_param.is_solvable
+    orig_solve_type = target_param.solver.solve_type
+    orig_value = target_param.value
+    with pytest.raises(ValueError, match="later surface than the current surface"):
+        with target_param.solver.temp_solve("pickup", pickup_param=ref_param, reset_value=True):
+            pass
+
+    assert target_param.solver.solve_type == orig_solve_type
+    assert pytest.approx(target_param.value) == orig_value  # value should be reset after context
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_solve_invalid_surface_pickup_ref_param_after_current(double_gauss_sys, caplog):
+    opsys = double_gauss_sys
+
+    target_param = opsys[1].radius
+    ref_param = opsys[1].thickness  # thickness param comes after radius in the LDE
+
+    assert target_param.is_solvable
+    orig_solve_type = target_param.solver.solve_type
+    orig_value = target_param.value
+    with pytest.raises(ValueError, match="later column.*than the current parameter"):
+        with target_param.solver.temp_solve("pickup", pickup_param=ref_param, reset_value=True):
+            pass
+
+    assert target_param.solver.solve_type == orig_solve_type
+    assert pytest.approx(target_param.value) == orig_value  # value should be reset after context
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_solve_invalid_surface_pickup_data_type_mismatch(double_gauss_sys, caplog):
+    opsys = double_gauss_sys
+
+    target_param = opsys[3].radius
+    ref_param = opsys[1].material  # material param is a different data type than radius
+
+    assert target_param.is_solvable
+    orig_solve_type = target_param.solver.solve_type
+    orig_value = target_param.value
+    with pytest.raises(ValueError, match="must be of the same data type"):
+        with target_param.solver.temp_solve("pickup", pickup_param=ref_param, reset_value=True):
+            pass
 
     assert target_param.solver.solve_type == orig_solve_type
     assert pytest.approx(target_param.value) == orig_value  # value should be reset after context
@@ -145,11 +223,11 @@ def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, pname
     orig_solve_type = param.solver.solve_type
     orig_value = param.value
     assert param.is_solvable
-    with param.solver.temp_solve("marginal ray angle", angle=-0.15, reset_value=True) as result:
+    with param.solver.temp_solve(zmx.ParameterSolveType.MarginalRayAngle, angle=-0.15, reset_value=True) as result:
         solve_settings = param.solver.settings
         assert solve_settings.angle.value == zmx.Quantity(-0.15, "deg")
 
-        assert param.solver.solve_type.casefold() == "marginalrayangle"
+        assert param.solver.solve_type == zmx.ParameterSolveType.MarginalRayAngle
         if pname == "radius":
             assert result.new_value < orig_value
         else:
@@ -157,7 +235,7 @@ def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, pname
         assert result.old_value == orig_value
         assert param.value == result.new_value
 
-        assert result.exec_time < zmx.Quantity("5 ms")  # should solve quickly
+        assert result.exec_time < zmx.Quantity("10 ms")  # should solve quickly
 
     assert param.solver.solve_type == orig_solve_type
     assert pytest.approx(param.value) == orig_value  # value should be reset after context

@@ -7,6 +7,7 @@ import logging
 from typing import TYPE_CHECKING, Union
 
 from .... import Unit
+from ....enums.parameters import ParameterSolveType
 from ....env import logdetail
 from ....utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ....utilities.refs import get_owning_opsys
@@ -28,7 +29,7 @@ logger = logging.getLogger(__name__)
 class MarginalRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for marginal ray angle solve settings."""
 
-    _solve_type = "MarginalRayAngle"
+    _solve_type = ParameterSolveType.MarginalRayAngle
 
     angle: RealQuantityTy
 
@@ -79,7 +80,7 @@ class MarginalRayAngleParameterSolveSettings(BaseParameterSolveSettings[Marginal
 class ChiefRayAngleParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for chief ray angle solve settings."""
 
-    _solve_type = "ChiefRayAngle"
+    _solve_type = ParameterSolveType.ChiefRayAngle
 
     angle: RealQuantityTy
 
@@ -130,7 +131,7 @@ class ChiefRayAngleParameterSolveSettings(BaseParameterSolveSettings[ChiefRayAng
 class MarginalRayNormalParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a marginal ray normal solve."""
 
-    _solve_type = "MarginalRayNormal"
+    _solve_type = ParameterSolveType.MarginalRayNormal
 
 
 class MarginalRayNormalParameterSolveSettings(BaseParameterSolveSettings[MarginalRayNormalParameterSolveSettingsData]):
@@ -143,7 +144,7 @@ class MarginalRayNormalParameterSolveSettings(BaseParameterSolveSettings[Margina
 class ChiefRayNormalParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a chief ray normal solve."""
 
-    _solve_type = "ChiefRayNormal"
+    _solve_type = ParameterSolveType.ChiefRayNormal
 
 
 class ChiefRayNormalParameterSolveSettings(BaseParameterSolveSettings[ChiefRayNormalParameterSolveSettingsData]):
@@ -156,7 +157,7 @@ class ChiefRayNormalParameterSolveSettings(BaseParameterSolveSettings[ChiefRayNo
 class AplanaticParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for an aplanatic solve."""
 
-    _solve_type = "Aplanatic"
+    _solve_type = ParameterSolveType.Aplanatic
 
 
 class AplanaticParameterSolveSettings(BaseParameterSolveSettings[AplanaticParameterSolveSettingsData]):
@@ -169,7 +170,7 @@ class AplanaticParameterSolveSettings(BaseParameterSolveSettings[AplanaticParame
 class ElementPowerParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for element power solve settings."""
 
-    _solve_type = "ElementPower"
+    _solve_type = ParameterSolveType.ElementPower
 
     power: RealQuantityTy
 
@@ -220,7 +221,7 @@ class ElementPowerParameterSolveSettings(BaseParameterSolveSettings[ElementPower
 class ConcentricSurfaceParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a concentric surface solve."""
 
-    _solve_type = "ConcentricSurface"
+    _solve_type = ParameterSolveType.ConcentricSurface
 
     surf: "Surface"
 
@@ -277,7 +278,7 @@ class ConcentricSurfaceParameterSolveSettings(BaseParameterSolveSettings[Concent
 class ConcentricRadiusParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen solve settings for a concentric radius solve."""
 
-    _solve_type = "ConcentricRadius"
+    _solve_type = ParameterSolveType.ConcentricRadius
 
     surf: "Surface"
 
@@ -334,7 +335,7 @@ class ConcentricRadiusParameterSolveSettings(BaseParameterSolveSettings[Concentr
 class FNumberParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Frozen data class for F-number solve settings."""
 
-    _solve_type = "FNumber"
+    _solve_type = ParameterSolveType.FNumber
 
     f_number: float
 

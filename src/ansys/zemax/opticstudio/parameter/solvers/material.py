@@ -2,6 +2,7 @@
 
 from typing import TYPE_CHECKING, Literal, Optional, Union, overload
 
+from ...enums.parameters import ParameterSolveType
 from .base import (
     BaseParameterSolver,
     ParameterSolveResults,
@@ -16,20 +17,21 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
     """A parameter solver for material parameters."""
 
     _nominally_supported_solve_types = BaseParameterSolver._nominally_supported_solve_types + (
-        "fixed",
-        "model",
-        "substitute",
-        "pickup",
-        "offset",
+        ParameterSolveType.Fixed,
+        ParameterSolveType.MaterialModel,
+        ParameterSolveType.MaterialSubstitute,
+        ParameterSolveType.SurfacePickup,
+        ParameterSolveType.ObjectPickup,
+        ParameterSolveType.MaterialOffset,
     )
 
     # fmt: off
     @overload
-    def solve(self, solve_type: Literal["fixed"]) -> ParameterSolveResults[str]: ...
+    def solve(self, solve_type: Literal[ParameterSolveType.Fixed, "Fixed"]) -> ParameterSolveResults[str]: ...
     @overload # noqa: E301
     def solve(
         self,
-        solve_type: Literal["model"],
+        solve_type: Literal[ParameterSolveType.MaterialModel, "MaterialModel"],
         *,
         nd: float | None = ...,
         vd: float | None = ...,
@@ -38,38 +40,47 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
     @overload # noqa: E301
     def solve(
         self,
-        solve_type: Literal["substitute"],
+        solve_type: Literal[ParameterSolveType.MaterialSubstitute, "MaterialSubstitute"],
         *,
         catalog: Optional[Union["MaterialCatalog", str]] = ...,
     ) -> ParameterSolveResults[str]: ...
     @overload # noqa: E301
     def solve(
         self,
-        solve_type: Literal["pickup"],
+        solve_type: Literal[
+            ParameterSolveType.SurfacePickup,
+            ParameterSolveType.ObjectPickup,
+            "Pickup",
+            "pickup",
+            "SurfacePickup",
+            "ObjectPickup",
+        ],
         *,
         pickup_param: "MaterialParameter" = ...,
     ) -> ParameterSolveResults[str]: ...
     @overload # noqa: E301
     def solve(
         self,
-        solve_type: Literal["offset"],
+        solve_type: Literal[ParameterSolveType.MaterialOffset, "MaterialOffset"],
         *,
         nd_offset: float | None = ...,
         vd_offset: float | None = ...,
     ) -> ParameterSolveResults[str]: ...
     # fmt: on
 
-    def solve(self, solve_type: str, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def solve(
+        self, solve_type: ParameterSolveType | str, **kwargs
+    ):  # pyright: ignore[reportIncompatibleMethodOverride]
         """Solve the material parameter."""
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[str]:
         """Make the parameter fixed."""
-        return self.solve("fixed")
+        return self.solve(ParameterSolveType.Fixed)
 
     def pickup_from(self, from_param: "MaterialParameter") -> ParameterSolveResults[str]:
         """Pickup the material parameter value from another material parameter."""
-        return self.solve("pickup", pickup_param=from_param)
+        return self.solve("Pickup", pickup_param=from_param)
 
     def model(
         self,
@@ -78,14 +89,14 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
         dpgf: float | None = None,
     ) -> ParameterSolveResults[str]:
         """Solve the material parameter with a model glass."""
-        return self.solve("model", nd=nd, vd=vd, dpgf=dpgf)
+        return self.solve(ParameterSolveType.MaterialModel, nd=nd, vd=vd, dpgf=dpgf)
 
     def substitute(
         self,
         catalog: Optional[Union["MaterialCatalog", str]] = None,
     ) -> ParameterSolveResults[str]:
         """Solve the material parameter by substituting a different catalog material."""
-        return self.solve("substitute", catalog=catalog)
+        return self.solve(ParameterSolveType.MaterialSubstitute, catalog=catalog)
 
     def offset(
         self,
@@ -93,4 +104,4 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
         vd_offset: float = 0.0,
     ) -> ParameterSolveResults[str]:
         """Solve the material parameter by applying an offset to the current nd and vd."""
-        return self.solve("offset", nd_offset=nd_offset, vd_offset=vd_offset)
+        return self.solve(ParameterSolveType.MaterialOffset, nd_offset=nd_offset, vd_offset=vd_offset)

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import logging
 from typing import TYPE_CHECKING, Optional, Union
 
+from ....enums.parameters import ParameterSolveType
 from ....env import logdetail
 from ....utilities.refs import get_owning_opsys
 from ...base import DimensionlessFloatParameter, _ParameterInfo
@@ -25,7 +26,7 @@ logger = logging.getLogger(__name__)
 class MaterialModelParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Data class for material model parameter solve settings."""
 
-    _solve_type = "MaterialModel"
+    _solve_type = ParameterSolveType.MaterialModel
 
     nd: float | None = None
     vd: float | None = None
@@ -131,7 +132,7 @@ class MaterialModelParameterSolveSettings(BaseParameterSolveSettings[MaterialMod
 class MaterialSubstituteParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Data class for material substitute parameter solve settings."""
 
-    _solve_type = "MaterialSubstitute"
+    _solve_type = ParameterSolveType.MaterialSubstitute
 
     catalog: Optional["MaterialCatalog"] = None
 
@@ -187,7 +188,7 @@ class MaterialSubstituteParameterSolveSettings(
 class MaterialOffsetParameterSolveSettingsData(BaseParameterSolveSettingsData):
     """Data class for material offset parameter solve settings."""
 
-    _solve_type = "MaterialOffset"
+    _solve_type = ParameterSolveType.MaterialOffset
 
     nd_offset: float = 0.0
     vd_offset: float = 0.0

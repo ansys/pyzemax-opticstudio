@@ -11,6 +11,7 @@ import weakref
 from pint.facets.plain import PlainQuantity
 
 from ..._typing import Self, TypeVar
+from ...enums.parameters import ParameterSolveType
 from ...env import logdetail, tighten_log_level
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ...utilities.data import BaseFrozenData
@@ -56,7 +57,7 @@ class ParameterSolveResults(BaseFrozenData, Generic[T_ParValueType]):
 class BaseParameterSolver(Generic[T_ParValueType]):
     """Base parameter solver."""
 
-    _nominally_supported_solve_types: ClassVar[tuple[str, ...]] = ()
+    _nominally_supported_solve_types: ClassVar[tuple[ParameterSolveType, ...]] = ()
 
     def __init__(self, owner: "Parameter[T_ParValueType, Self]"):
         """Construct from the owning parameter."""
@@ -76,9 +77,25 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         return self.__settings
 
     @property
-    def solve_type(self) -> str:
+    def solve_type(self) -> ParameterSolveType:
         """The current solve type on the parameter."""
         return self.settings.solve_type
+
+    def _map_alias_solve_type(self, solve_type: str) -> ParameterSolveType:
+        match solve_type.casefold():
+            case "pickup":
+                if get_owning_opsys(self.owner).is_seq:
+                    return ParameterSolveType.SurfacePickup
+                else:
+                    return ParameterSolveType.ObjectPickup
+            case "f/#":
+                return ParameterSolveType.FNumber
+            case "opd":
+                return ParameterSolveType.OpticalPathDifference
+            case "zpl" | "macro":
+                return ParameterSolveType.ZPLMacro
+            case _:
+                return ParameterSolveType[solve_type]
 
     def clear(self) -> ParameterSolveResults[T_ParValueType]:
         """Clear the solve from the parameter, if any."""
@@ -87,16 +104,16 @@ class BaseParameterSolver(Generic[T_ParValueType]):
     def remove_solve(self) -> ParameterSolveResults[T_ParValueType]:
         """Clear the solve from the parameter, if any."""
         try:
-            return self.solve("none")
+            return self.solve(ParameterSolveType.NoSolve)
         except ValueError:
-            return self.solve("fixed")
+            return self.solve(ParameterSolveType.Fixed)
 
-    def solve(self, solve_type: str, **kwargs) -> ParameterSolveResults[T_ParValueType]:
+    def solve(self, solve_type: ParameterSolveType | str, **kwargs) -> ParameterSolveResults[T_ParValueType]:
         """Apply a solve to the parameter.
 
         Parameters
         ----------
-        solve_type : str
+        solve_type : :class:`.ParameterSolveType` | str
             The type of solve to apply. See the ZOS-API documentation for details on all
             the available solve types.
 
@@ -109,17 +126,16 @@ class BaseParameterSolver(Generic[T_ParValueType]):
             The results of the solve operation, including the old and new parameter values and the time taken
             to execute the solve.
         """
-        from .settings._mapper import _map_solve_type, _wrap_solve_settings
+        from .settings._mapper import _wrap_solve_settings
 
         TheCell = self.owner.TheCell
         assert TheCell is not None
 
-        if solve_type.casefold() == "pickup":
-            if get_owning_opsys(self.owner).is_seq:
-                solve_type = "surfacepickup"
-            else:
-                solve_type = "objectpickup"
-        TheSolveType = _map_solve_type(solve_type)
+        if isinstance(solve_type, str):
+            solve_type = self._map_alias_solve_type(solve_type)
+
+        st_name = solve_type.name if solve_type != ParameterSolveType.NoSolve else "None"
+        TheSolveType = get_zosapi_symbol(f"Editors.SolveType.{st_name}")
         if not TheCell.IsSolveTypeSupported(TheSolveType):
             raise ValueError(f"Solve type '{solve_type}' is not supported for parameter '{self.owner.name}'.")
 
@@ -136,7 +152,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
             else:
                 logger.warning(
                     "Solve type '%s', on parameter '%s', does not have a setting named '%s'. Ignoring this setting.",
-                    solve_type,
+                    solve_type.name,
                     self.owner.name,
                     key,
                 )
@@ -154,7 +170,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         dur, status = timed_op(lambda: TheCell.SetSolveData(self.settings.TheSolveData))
         if status != get_zosapi_symbol("Editors.SolveStatus.Success"):
             raise RuntimeError(_make_solve_error_message(self.owner, solve_type, status))
-        logger.info("Successfully solved parameter '%s' using solve type '%s'.", self.owner.name, solve_type)
+        logger.info("Successfully solved parameter '%s' using solve type '%s'.", self.owner.name, solve_type.name)
 
         new_value = self.owner.value
         results_meta = ParameterSolveResults(old_value=old_value, new_value=new_value, exec_time=dur)
@@ -162,12 +178,12 @@ class BaseParameterSolver(Generic[T_ParValueType]):
             logger,
             "Metadata for parameter '%s' solve (type: '%s'):\n%s",
             self.owner.name,
-            solve_type,
+            solve_type.name,
             indent(results_meta),
         )
         return results_meta
 
-    def solve_once(self, solve_type: str, **kwargs) -> ParameterSolveResults[T_ParValueType]:
+    def solve_once(self, solve_type: ParameterSolveType | str, **kwargs) -> ParameterSolveResults[T_ParValueType]:
         """Apply a solve to the parameter, but do not keep the solve type on the parameter after applying it.
 
         This is a convenience method that uses the :meth:`.temp_solve` context manager to apply the solve only
@@ -201,7 +217,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         with self.temp_solve(solve_type, **kwargs) as results:
             return results
 
-    def supports(self, solve_type: str) -> bool:
+    def supports(self, solve_type: ParameterSolveType | str) -> bool:
         """Whether the given solve type is supported for this parameter.
 
         Parameters
@@ -215,22 +231,14 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         flag : bool
             True if the solve type is supported for this parameter, False otherwise.
         """
-        from .settings._mapper import _map_solve_type
-
-        if solve_type.casefold() == "pickup":
-            if get_owning_opsys(self.owner).is_seq:
-                solve_type = "surfacepickup"
-            else:
-                solve_type = "objectpickup"
-
-        try:
-            TheSolveType = _map_solve_type(solve_type)
-            return self.owner.TheCell.IsSolveTypeSupported(TheSolveType)
-        except NotImplementedError:
-            return False
+        if isinstance(solve_type, str):
+            solve_type = self._map_alias_solve_type(solve_type)
+        st_name = solve_type.name if solve_type != ParameterSolveType.NoSolve else "None"
+        TheSolveType = get_zosapi_symbol(f"Editors.SolveType.{st_name}")
+        return self.owner.TheCell.IsSolveTypeSupported(TheSolveType)
 
     @contextmanager
-    def temp_solve(self, solve_type: str, reset_value: bool = False, **kwargs):
+    def temp_solve(self, solve_type: ParameterSolveType | str, reset_value: bool = False, **kwargs):
         """Context manager to temporarily apply a solve to the parameter.
 
         The given solve will apply only within the context, and the parameter will be reset to its
@@ -264,17 +272,30 @@ class BaseParameterSolver(Generic[T_ParValueType]):
 class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
     """A base class for common parameter solver types."""
 
-    _nominally_supported_solve_types = ("fixed", "variable", "pickup", "macro")
+    _nominally_supported_solve_types = (
+        ParameterSolveType.Fixed,
+        ParameterSolveType.Variable,
+        ParameterSolveType.SurfacePickup,
+        ParameterSolveType.ObjectPickup,
+        ParameterSolveType.ZPLMacro,
+    )
 
     # fmt: off
     @overload
-    def solve(self, solve_type: Literal["fixed"]) -> ParameterSolveResults[T_ParValueType]: ...
+    def solve(self, solve_type: Literal[ParameterSolveType.Fixed, "Fixed"]) -> ParameterSolveResults[T_ParValueType]: ... # noqa: E501
     @overload
-    def solve(self, solve_type: Literal["variable"]) -> ParameterSolveResults[T_ParValueType]: ...
+    def solve(self, solve_type: Literal[ParameterSolveType.Variable, "Variable"]) -> ParameterSolveResults[T_ParValueType]: ... # noqa: E501
     @overload # noqa: E301
     def solve(
         self,
-        solve_type: Literal["pickup"],
+        solve_type: Literal[
+            ParameterSolveType.SurfacePickup,
+            ParameterSolveType.ObjectPickup,
+            "Pickup",
+            "pickup",
+            "SurfacePickup",
+            "ObjectPickup",
+        ],
         *,
         pickup_param: "NumericParameter" = ...,
         scale_factor: float | None = ...,
@@ -283,25 +304,25 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
     @overload # noqa: E301
     def solve(
         self,
-        solve_type: Literal["zplmacro", "zpl", "macro"],
+        solve_type: Literal[ParameterSolveType.ZPLMacro, "ZPLMacro", "ZPL", "Macro", "zpl", "macro"],
         *,
         filename: Path | str = ...,
     ) -> ParameterSolveResults[T_ParValueType]: ...
     @overload
-    def solve(self, solve_type: str, **kwargs) -> ParameterSolveResults[T_ParValueType]: ...
+    def solve(self, solve_type:  ParameterSolveType | str, **kwargs) -> ParameterSolveResults[T_ParValueType]: ...
     # fmt: on
 
-    def solve(self, solve_type: str, **kwargs):
+    def solve(self, solve_type: ParameterSolveType | str, **kwargs):
         """Solve the parameter."""
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[T_ParValueType]:
         """Make the parameter fixed."""
-        return self.solve("fixed")
+        return self.solve(ParameterSolveType.Fixed)
 
     def make_variable(self) -> ParameterSolveResults[T_ParValueType]:
         """Make the parameter variable."""
-        return self.solve("variable")
+        return self.solve(ParameterSolveType.Variable)
 
     def pickup_from(
         self,
@@ -310,13 +331,9 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
         offset: ConvertableToRealScalarQuantityTy | None = 0,
     ) -> ParameterSolveResults[T_ParValueType]:
         """Pickup the parameter value from another parameter."""
-        from .settings._mapper import _map_solve_type, _wrap_solve_settings
+        from .settings._mapper import _wrap_solve_settings
 
-        if get_owning_opsys(self.owner).is_seq:
-            solve_type = "surfacepickup"
-        else:
-            solve_type = "objectpickup"
-        TheSolveType = _map_solve_type(solve_type)
+        TheSolveType = get_zosapi_symbol(f"Editors.SolveType.{self._map_alias_solve_type('pickup').name}")
         SolveData = self.owner.TheCell.CreateSolveType(TheSolveType)
         dummy_settings: Union["SurfacePickupParameterSolveSettings", "NscObjectPickupParameterSolveSettings"] = (
             _wrap_solve_settings(SolveData, owner=self.owner, as_new=True)
@@ -326,15 +343,15 @@ class CommonParameterSolver(BaseParameterSolver[T_ParValueType]):
         if offset == 0 and not dummy_settings.supports_offset:
             offset = None
 
-        return self.solve("pickup", pickup_param=from_param, scale_factor=scale_factor, offset=offset)
+        return self.solve("Pickup", pickup_param=from_param, scale_factor=scale_factor, offset=offset)
 
     def apply_macro(self, macro_file: Path | str) -> ParameterSolveResults[T_ParValueType]:
         """Apply a ZPL macro to the parameter."""
-        return self.solve("zplmacro", filename=macro_file)
+        return self.solve(ParameterSolveType.ZPLMacro, filename=macro_file)
 
 
-def _make_solve_error_message(param: "Parameter", solve_type: str, status) -> str:
-    msg = f"Failed to solve parameter '{param.name}' with solve type '{solve_type}'. "
+def _make_solve_error_message(param: "Parameter", solve_type: ParameterSolveType, status) -> str:
+    msg = f"Failed to solve parameter '{param.name}' with solve type '{solve_type.name}'. "
     ZSS = get_zosapi_symbol("Editors.SolveStatus")
     match status:
         case ZSS.InvalidSolveType:
