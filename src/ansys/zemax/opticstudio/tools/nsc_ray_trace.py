@@ -354,11 +354,11 @@ class NscRayTraceTool(Tool):
                     ),
                 )
             else:
-                show_progress = False
-                logger.error("All source(s) have zero analysis rays. The ray trace operation will do nothing.")
+                msg = f"All source(s) in system '{self.opsys.name}' have zero analysis rays. Cannot perform ray trace."
+                raise RuntimeError(msg)
         else:
-            show_progress = False
-            logger.error("No sources defined in the system. The ray trace operation will do nothing.")
+            msg = f"No sources defined in system '{self.opsys.name}'. Cannot perform ray trace."
+            raise RuntimeError(msg)
 
         base_meta = self._base_run(
             show_progress=show_progress,

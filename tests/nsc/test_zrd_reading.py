@@ -228,14 +228,11 @@ def test_run_nsc_trace_generate_default_zrd_no_rays(nsc_data_sys, remove_default
             with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
                 opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format)).read_all_rays()
         else:
-            with pytest.raises(FileNotFoundError):
+            with pytest.raises(RuntimeError, match="zero analysis rays"):
                 opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format)).read_all_rays()
 
-    assert_count_log_level(caplog.records, "ERROR", expect_count=3)
+    assert_count_log_level(caplog.records, "ERROR", expect_count=1)
     assert "zero analysis rays" in caplog.text
-    assert "ZRD file was not written" in caplog.text
-    if ver_maj >= 2024:
-        assert "Validation of setting 'zrd_file' failed"
 
     for source in opsys.filter_sources():
         assert source.num_analysis_rays.value == _NUM_RAYS_PER_SOURCE
@@ -257,11 +254,8 @@ def test_run_nsc_trace_generate_default_zrd_no_sources(nsc_data_sys, remove_defa
             with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
                 opsys_copy.tools.run_nsc_ray_trace_zrd().read_all_rays()
         else:
-            with pytest.raises(FileNotFoundError):
+            with pytest.raises(RuntimeError, match="No sources defined"):
                 opsys_copy.tools.run_nsc_ray_trace_zrd().read_all_rays()
 
-        assert_count_log_level(caplog.records, "ERROR", expect_count=3)
+        assert_count_log_level(caplog.records, "ERROR", expect_count=1)
         assert "No sources defined" in caplog.text
-        assert "ZRD file was not written" in caplog.text
-        if ver_maj >= 2024:
-            assert "Validation of setting 'zrd_file' failed" in caplog.text
