@@ -157,7 +157,7 @@ def test_launch_version_via_path(zos_version, caplog):
     [
         ("Samples/Sequential/Objectives/Doublet.zmx", "seq"),
         (r"Samples\Sequential\Objectives\Even Asphere.zmx", "seq"),
-        ("Samples/NSC_Data1.zmx", "nsc"),
+        ("Samples/Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx", "nsc"),
     ],
 )
 @pytest.mark.parametrize("no_analyses", [False, True])

@@ -1,10 +1,12 @@
 """Detector rectangle NSC object."""
 
+import abc
 from dataclasses import dataclass
 import logging
 import numbers
 
 from ... import Quantity
+from ..._typing import TypeVar
 from ...enums import NscObjectType
 from ...enums.detectors import (
     _TY_MIRRORING_MODE,
@@ -26,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass(init=False, frozen=True)
-class DetectorRectangleObjectData(DetectorObjectData):
-    """Data associated with a non-sequential detector rectangle object."""
+class BaseDetectorRectangleObjectData(DetectorObjectData):
+    """Data associated with a non-sequential flat detector rectangle."""
 
     x_half_width: RealQuantityTy = Quantity(0.0, "mm")
     y_half_width: RealQuantityTy = Quantity(0.0, "mm")
@@ -41,8 +43,6 @@ class DetectorRectangleObjectData(DetectorObjectData):
     mirroring: MirrMode = MirrMode.OFF
     mirroring_conserve_energy: bool = True
     front_only: bool = False
-
-    _obj_type = NscObjectType.DetectorRectangle
 
     _name_formatter = {
         **DetectorObjectData._name_formatter,
@@ -108,12 +108,15 @@ class DetectorRectangleObjectData(DetectorObjectData):
         object.__setattr__(self, "front_only", front_only)
 
 
-class DetectorRectangleObject(DetectorObject[DetectorRectangleObjectData]):
-    """Non-sequential detector rectangle object."""
+T_DetRectObjData = TypeVar(
+    "T_DetRectObjData", bound=BaseDetectorRectangleObjectData, covariant=True, default=BaseDetectorRectangleObjectData
+)
 
-    data_class_type = DetectorRectangleObjectData
 
-    _api_data_name = "IObjectDetectorRectangle"
+class BaseDetectorRectangleObject(DetectorObject[T_DetRectObjData], abc.ABC):
+    """Base non-sequential detector rectangle object."""
+
+    data_class_type = BaseDetectorRectangleObjectData
 
     _param_metadata = {
         **DetectorObject._param_metadata,
@@ -345,3 +348,33 @@ class DetectorRectangleObject(DetectorObject[DetectorRectangleObjectData]):
     @y_half_width.setter
     def y_half_width(self, value: ConvertableToRealScalarQuantityTy):
         self._y_half_width.value = value
+
+
+@dataclass(init=False, frozen=True)
+class DetectorRectangleObjectData(BaseDetectorRectangleObjectData):
+    """Data associated with a non-sequential detector rectangle object."""
+
+    _obj_type = NscObjectType.DetectorRectangle
+
+
+class DetectorRectangleObject(BaseDetectorRectangleObject[DetectorRectangleObjectData]):
+    """Base non-sequential detector rectangle object."""
+
+    data_class_type = DetectorRectangleObjectData
+
+    _api_data_name = "IObjectDetectorRectangle"
+
+
+@dataclass(init=False, frozen=True)
+class DetectorColorObjectData(BaseDetectorRectangleObjectData):
+    """Data associated with a non-sequential detector color object."""
+
+    _obj_type = NscObjectType.DetectorColor
+
+
+class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
+    """Base non-sequential detector color object."""
+
+    data_class_type = DetectorColorObjectData
+
+    _api_data_name = "IObjectDetectorColor"

@@ -1160,6 +1160,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 continue
 
             detail_data_fields = comp_data.only_class_fields()
+            if not detail_data_fields:
+                continue
+
             table = tables.get(comp_type)
             if table is None:
                 table = _rich_Table(title=f"{comp_type.name} data in '{self.name}'", **kwargs)

@@ -31,7 +31,7 @@ from ..utilities.units import lens_quantity, to_quantity
 
 if TYPE_CHECKING:
     from ..opsys.nsc import NscSystem
-    from .detectors.rectangle import DetectorRectangleObject
+    from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
     from .nullobj import NullObject
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
     from .sources.ellipse import SourceEllipseObject
@@ -344,6 +344,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> "DetectorColorObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> "EllipseObject": ...
@@ -394,6 +396,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> "DetectorColorObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
     @overload

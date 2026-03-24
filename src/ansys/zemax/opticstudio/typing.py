@@ -2,8 +2,8 @@
 
 from .nsc_objects.detectors.base import DetectorObject
 from .nsc_objects.detectors.rectangle import (
+    DetectorColorObject,
     DetectorRectangleObject,
-    DetectorRectangleObjectData,
 )
 from .nsc_objects.nscobj import NscObject
 from .nsc_objects.nullobj import NullObject

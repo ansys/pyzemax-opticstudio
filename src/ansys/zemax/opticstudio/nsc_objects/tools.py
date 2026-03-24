@@ -4,7 +4,7 @@ import logging
 
 from ..enums import NscObjectType
 from ..env import are_nyi_warnings_enabled
-from .detectors.rectangle import DetectorRectangleObject
+from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.ellipse import SourceEllipseObject
@@ -23,6 +23,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return AnnulusObject
         case NscObjectType.DetectorRectangle:
             return DetectorRectangleObject
+        case NscObjectType.DetectorColor:
+            return DetectorColorObject
         case NscObjectType.Ellipse:
             return EllipseObject
         case NscObjectType.NullObject:

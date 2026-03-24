@@ -7,7 +7,7 @@ import ansys.zemax.opticstudio as zmx
 
 @pytest.fixture(scope="module")
 def nsc_data_sys(zos_conn):
-    zos_conn.load_sample("NSC_Data1.zmx", no_analyses=True)
+    zos_conn.load_sample("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx", no_analyses=True)
     opsys_: zmx.typing.NscSystem = zos_conn.primary_system
     yield opsys_
 

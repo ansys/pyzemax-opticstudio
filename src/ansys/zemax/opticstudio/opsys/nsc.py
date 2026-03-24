@@ -9,6 +9,7 @@ from ..enums import NscObjectType
 from ..env import logtrace, temp_action_system_status_log_verbosity
 from ..nsc_objects import NscObject, NscObjectData
 from ..nsc_objects.detectors import DetectorObject
+from ..nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
 from ..nsc_objects.sources import SourceObject, SourceObjectData
 from ..nsc_objects.tools import wrap_nsc_object
 from ..sysdata import NscSystemData
@@ -19,7 +20,12 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod
 
     from ..analyses import NscSystemAnalyses
-    from ..nsc_objects.detectors.rectangle import DetectorRectangleObject, DetectorRectangleObjectData
+    from ..nsc_objects.detectors.rectangle import (
+        DetectorColorObject,
+        DetectorColorObjectData,
+        DetectorRectangleObject,
+        DetectorRectangleObjectData,
+    )
     from ..nsc_objects.nullobj import NullObject, NullObjectData
     from ..nsc_objects.plane_geometries import (
         AnnulusObject,
@@ -169,6 +175,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorColorObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AnnulusObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EllipseObject": ...  # noqa: E501
@@ -197,6 +205,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def append(self, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
     def append(self, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "DetectorColorObjectData", key: str | None = ..., **kwargs) -> "DetectorColorObject": ... # noqa: E501
     @overload
     def append(self, *, data: "AnnulusObjectData", key: str | None = ..., **kwargs) -> "AnnulusObject": ... # noqa: E501
     @overload
@@ -315,6 +325,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> "DetectorColorObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> "EllipseObject": ...
@@ -373,6 +385,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> Generator["DetectorRectangleObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> Generator["DetectorColorObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> Generator["AnnulusObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> Generator["EllipseObject", None, None]: ... # noqa: E501
@@ -425,6 +439,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorColorObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.Annulus, "Annulus"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AnnulusObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EllipseObject": ...  # noqa: E501
@@ -453,6 +469,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "DetectorColorObjectData", key: str | None = ..., **kwargs) -> "DetectorColorObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "AnnulusObjectData", key: str | None = ..., **kwargs) -> "AnnulusObject": ... # noqa: E501
     @overload
@@ -656,7 +674,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 enable_cmaps=enable_cmaps,
                 strip_zero_columns=strip_zero_columns,
                 overflow=overflow,
-                categories={"sources": SourceObjectData},
+                categories={"sources": SourceObjectData, "flat_rect_detectors": BaseDetectorRectangleObjectData},
                 row_styler=row_styler,
                 show=show,
                 double_fmt=double_fmt,

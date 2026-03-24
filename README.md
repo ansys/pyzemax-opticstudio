@@ -463,7 +463,7 @@ informative docstrings without needing to execute the code. As an example, if yo
 this is a non-sequential system then you can use the `infer_as` method to easily inform the type-system of this:
 
 ```python
-zos = zmx.launch_zos(load="Samples/NSC_Data1.zmx")
+zos = zmx.launch_zos(load="Samples/Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx")
 # Using this method does not do anything at run-time, except for returning the object itself
 opsys = zos.primary_system.infer_as("nsc")
 ```
