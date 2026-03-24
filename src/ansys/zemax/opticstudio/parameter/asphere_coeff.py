@@ -2,16 +2,24 @@
 
 from typing import Literal
 
+from pint.facets.plain import PlainQuantity
+
+from ..enums.parameters import ParameterCategory
 from ..utilities.refs import get_owning_opsys
 from ..utilities.strings import power_superscript
 from ..utilities.units import get_lens_units
 from .base import IntegerParameter, LensQuantityParameter, QuantityParameter
+from .solvers.base import CommonParameterSolver
 
 
-class NormalizationRadiusParameter(LensQuantityParameter):
+class NormalizationRadiusParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A normalization radius type parameter."""
 
     _name = "Norm Radius"
+
+    _category = ParameterCategory.SurfaceProfile
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
 class NumPolynomialTermsParameter(IntegerParameter):
@@ -19,16 +27,21 @@ class NumPolynomialTermsParameter(IntegerParameter):
 
     _name = "Number of Terms"
 
+    _category = ParameterCategory.SurfaceProfile
+
     def __init__(self, max_terms: int, min_terms: int = 0, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(vmin=min_terms, vmax=max_terms, *args, **kwargs)
 
 
-# TODO (sjr) Define the available solve types for this class
-class SurfaceRadialPowerCoeffParameter(QuantityParameter):
+class SurfaceRadialPowerCoeffParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """An aspheric surface coefficient type parameter."""
 
     _name = "Alpha"
+
+    _category = ParameterCategory.SurfaceProfile
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     _default_cmap = "viridis"
 
@@ -47,10 +60,14 @@ class SurfaceRadialPowerCoeffParameter(QuantityParameter):
         return self.__order
 
 
-class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter):
+class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A normalized aspheric surface coefficient type parameter."""
 
     _name = "Alpha"
+
+    _category = ParameterCategory.SurfaceProfile
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     _default_cmap = "viridis"
 
@@ -66,10 +83,14 @@ class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter):
         return self.__order
 
 
-class SurfacePolynomialCoeffParameter(QuantityParameter):
+class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A polynomial term coefficient parameter."""
 
     _name = "Gamma"
+
+    _category = ParameterCategory.SurfaceProfile
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     _default_cmap = "viridis"
 

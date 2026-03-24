@@ -8,7 +8,7 @@ from typing import Iterable, Literal
 
 from .._setting_info import _SettingInfo, _SurfaceSettingInfo
 from ..enums.tools import ToolType
-from ..parameter.radius import RadiusOfCurvParameter
+from ..parameter.radius import SeqRadiusOfCurvParameter
 from ..parameter.thickness import ThicknessParameter
 from ..results.outputs.tools.seq_quick_adjust import (
     SeqQuickAdjustExecMetadata,
@@ -63,19 +63,19 @@ def _convert_criterion(value, *_):
 def _validate_parameter(value, opsys, sview: SettingsView):
     if isinstance(value, str):
         for surf in opsys:
-            for param in surf.get_params():
+            for param in surf.iter_params():
                 if param.name == value:
                     value = param
                     break
 
-    if not isinstance(value, (RadiusOfCurvParameter, ThicknessParameter)):
-        raise TypeError(f"Expected parameter to be a RadiusOfCurvParameter or ThicknessParameter, got {type(value)}")
+    if not isinstance(value, (SeqRadiusOfCurvParameter, ThicknessParameter)):
+        raise TypeError(f"Expected parameter to be a SeqRadiusOfCurvParameter or ThicknessParameter, got {type(value)}")
 
     if get_owning_opsys(value) is not opsys:
         raise ValueError("The parameter is associated with a different optical system than the task!")
 
     sview.AdjustSurface = value.owner.number
-    return "Radius" if isinstance(value, RadiusOfCurvParameter) else "Thickness"
+    return "Radius" if isinstance(value, SeqRadiusOfCurvParameter) else "Thickness"
 
 
 def _convert_parameter(value, opsys, sview: SettingsView):
@@ -106,12 +106,12 @@ class SeqQuickAdjustTool(Tool):
         super().__init__(ToolType.QuickAdjust, opsys)
 
     @property
-    def parameter(self) -> RadiusOfCurvParameter | ThicknessParameter:
+    def parameter(self) -> SeqRadiusOfCurvParameter | ThicknessParameter:
         """The parameter to be adjusted."""
         return self.settings_view.parameter
 
     @parameter.setter
-    def parameter(self, value: RadiusOfCurvParameter | ThicknessParameter):
+    def parameter(self, value: SeqRadiusOfCurvParameter | ThicknessParameter):
         self.settings_view.parameter = value
 
     @property
@@ -148,7 +148,7 @@ class SeqQuickAdjustTool(Tool):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter | None = None,
+        parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
         evaluation_surface: Surface | int | str | None = None,
         **_,
@@ -162,7 +162,7 @@ class SeqQuickAdjustTool(Tool):
 
             Default: False
 
-        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+        parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
             Default: None, such that the current value as given by :attr:`.SeqQuickAdjustTool.parameter` is used.
@@ -214,7 +214,7 @@ class SeqQuickAdjustTool(Tool):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter | None = None,
+        parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
         evaluation_surface: Surface | int | str | None = None,
         **_,
@@ -226,7 +226,7 @@ class SeqQuickAdjustTool(Tool):
         lock : bool | str | Iterable[str], optional
             See :meth:`.Task.settings`.
 
-        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+        parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
             Default: None, meaning this setting will not be updated.
@@ -267,7 +267,7 @@ class SeqQuickAdjustTool(Tool):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        parameter: RadiusOfCurvParameter | ThicknessParameter | None = None,
+        parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
         evaluation_surface: Surface | int | str | None = None,
         **_,
@@ -279,7 +279,7 @@ class SeqQuickAdjustTool(Tool):
         lock : bool | str | Iterable[str], optional
             See :meth:`.Task.temp_settings`.
 
-        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+        parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
             Default: None, meaning this setting will not be updated.

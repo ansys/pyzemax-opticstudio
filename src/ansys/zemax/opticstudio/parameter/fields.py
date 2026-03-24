@@ -1,11 +1,14 @@
 """Field of view related parameter classes."""
 
+from ..enums.parameters import ParameterCategory
 from .base import DimensionlessFloatParameter, QuantityParameter
 from .validation import _BoundsValidator
 
 
 class SystemFieldParameterBase(QuantityParameter):
     """Base class for system field of view parameters."""
+
+    _category = ParameterCategory.FieldOfView
 
     _static_cell_proxy_name = "owner.TheField"
 
@@ -36,6 +39,8 @@ class SystemFieldWeightParameter(DimensionlessFloatParameter):
 
     _name = "Field Weight"
 
+    _category = ParameterCategory.FieldOfView
+
     _static_cell_proxy_name = "owner.TheField"
     _static_cell_proxy_attr = "Weight"
 
@@ -48,6 +53,8 @@ class SystemFieldWeightParameter(DimensionlessFloatParameter):
 
 class SystemFieldVignetteParameterBase(DimensionlessFloatParameter):
     """Base class for system field vignetting parameters."""
+
+    _category = ParameterCategory.FieldOfView
 
     _static_cell_proxy_name = "owner.TheField"
 

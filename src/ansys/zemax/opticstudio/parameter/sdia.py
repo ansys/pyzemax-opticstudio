@@ -2,17 +2,25 @@
 
 from typing import Literal
 
-from .base import LensQuantityParameter
+from pint.facets.plain import PlainQuantity
+
+from ..enums.parameters import ParameterCategory
+from .base import LensQuantityParameter, T_SolverType
+from .solvers.base import CommonParameterSolver
+from .solvers.sdia import ChipZoneParameterSolver, ClearSDIAParameterSolver, MechanicalSDIAParameterSolver
 
 
-# TODO (sjr) Define the available solve types for this class
-class ChipZoneParameter(LensQuantityParameter):
+class ChipZoneParameter(LensQuantityParameter[ChipZoneParameterSolver]):
     """A chip zone type parameter."""
 
     _name = "Chip Zone"
 
+    _category = ParameterCategory.SDIA
 
-class TransverseLengthParameter(LensQuantityParameter):
+    _solver_class_type = ChipZoneParameterSolver
+
+
+class TransverseLengthParameter(LensQuantityParameter[T_SolverType]):
     """Base class for half-width, semi-diameter, and aperture type parameters."""
 
     _default_cmap = "Oranges"
@@ -30,42 +38,60 @@ class TransverseLengthParameter(LensQuantityParameter):
         return self.__axis
 
 
-class MinApertureParameter(TransverseLengthParameter):
+class MinApertureParameter(TransverseLengthParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A minimum aperture type parameter."""
 
     _name = "Min. Aperture"
 
+    _category = ParameterCategory.Aperture
 
-class MaxApertureParameter(TransverseLengthParameter):
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class MaxApertureParameter(TransverseLengthParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A maximum aperture type parameter."""
 
     _name = "Max. Aperture"
 
+    _category = ParameterCategory.Aperture
 
-# TODO (sjr) Define the available solve types for this class
-class ClearSDIAParameter(TransverseLengthParameter):
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class ClearSDIAParameter(TransverseLengthParameter[ClearSDIAParameterSolver]):
     """A clear semi-diameter type parameter."""
 
     _name = "Clear SDIA"
 
+    _category = ParameterCategory.SDIA
 
-# TODO (sjr) Define the available solve types for this class
-class MechSDIAParameter(TransverseLengthParameter):
+    _solver_class_type = ClearSDIAParameterSolver
+
+
+class MechSDIAParameter(TransverseLengthParameter[MechanicalSDIAParameterSolver]):
     """A mechanical semi-diameter type parameter."""
 
     _name = "Mech SDIA"
 
+    _category = ParameterCategory.SDIA
 
-class HalfWidthParameter(TransverseLengthParameter):
+    _solver_class_type = MechanicalSDIAParameterSolver
+
+
+class HalfWidthParameter(TransverseLengthParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A half-width type parameter."""
 
     _name = "Half Width"
 
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-class ZHalfWidthParameter(LensQuantityParameter):
+
+class ZHalfWidthParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A Z half-width type parameter."""
 
     _name = "Half Width"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -83,11 +109,15 @@ class ClearHalfWidthParameter(HalfWidthParameter):
 
     _name = "Clear Half Width"
 
+    _category = ParameterCategory.SDIA
+
 
 class MechHalfWidthParameter(HalfWidthParameter):
     """A mechanical half-width type parameter."""
 
     _name = "Mech Half Width"
+
+    _category = ParameterCategory.SDIA
 
 
 class MinHalfWidthParameter(HalfWidthParameter):
@@ -95,8 +125,12 @@ class MinHalfWidthParameter(HalfWidthParameter):
 
     _name = "Min. Half Width"
 
+    _category = ParameterCategory.SDIA
+
 
 class MaxHalfWidthParameter(HalfWidthParameter):
     """A half-width type parameter."""
 
     _name = "Max. Half Width"
+
+    _category = ParameterCategory.SDIA

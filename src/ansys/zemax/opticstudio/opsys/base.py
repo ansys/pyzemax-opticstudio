@@ -10,7 +10,7 @@ import math
 import numbers
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, Iterator, Literal, Optional, Type, cast, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Generator, Generic, Iterator, Literal, Optional, Type, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -25,8 +25,16 @@ from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
+from ..enums.parameters import ParameterSolveType
 from ..enums.surfaces import SurfaceType
-from ..env import _TRACE_LOG_LEVEL, action_system_status_log_verbosity, are_nyi_warnings_enabled, logdetail, logtrace
+from ..env import (
+    _TRACE_LOG_LEVEL,
+    action_system_status_log_verbosity,
+    are_nyi_warnings_enabled,
+    logdetail,
+    logtrace,
+    tighten_log_level,
+)
 from ..nsc_objects.nscobj import NscObjectData
 from ..nsc_objects.tools import get_nsc_object_class
 from ..parameter.base import Parameter
@@ -486,6 +494,22 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         logger.info("System '%s' has no current warning or error status messages.", self.name)
         return None
 
+    def clear_variable_params(self):
+        """Clear all variable parameters in the system, clearing their solvers.
+
+        Returns
+        -------
+        num : int
+            The number of variable parameters cleared.
+        """
+        num_cleared = 0
+        with tighten_log_level("WARNING"):
+            for param in self.iter_variable_params():
+                param.solver.clear()
+                num_cleared += 1
+        logger.info("Cleared %d variable parameters in system '%s'.", num_cleared, self.name)
+        return num_cleared
+
     def close(self):
         """Close the system."""
         from ..launcher import get_zos
@@ -617,6 +641,46 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             analyses = [a for a in analyses if a.analysis_type == analysis_type]
         return analyses
 
+    def iter_params(self) -> Generator[Parameter, None, None]:
+        """Iterate over all parameters associated with this system.
+
+        Yields
+        ------
+        param : :class:`.Parameter`
+            Each parameter associated with this system, including those from all components,
+            wavelengths, and fields (if in sequential mode).
+
+        Examples
+        --------
+        Retrieve all parameters of category curvature in a system:
+        >>> [p for p in opsys.iter_params() if p.category == zmx.ParameterCategory.Curvature]
+
+        Set all thickness parameters in a sequential system as Variable through their solvers:
+        >>> for param in opsys.iter_params():
+        ...     if param.category == zmx.ParameterCategory.Thickness and param.can_be_variable:
+        ...         param.solver.solve("variable")
+        """
+        for comp in self:
+            yield from comp.iter_params()
+        for wave in self.wavelengths:
+            yield from wave.iter_params()
+        if self.is_seq:
+            assert isinstance(self.system_data, SeqSystemData)
+            for field in self.system_data.fields:
+                yield from field.iter_params()
+
+    def iter_variable_params(self) -> Generator[Parameter, None, None]:
+        """Iterate over all parameters which are currently set as variable in their solvers.
+
+        Yields
+        ------
+        param : :class:`.Parameter`
+            Each variable parameter associated with this system.
+        """
+        for param in self.iter_params():
+            if param.is_variable:
+                yield param
+
     def get_params(self) -> tuple[Parameter, ...]:
         """Get all parameters associated with this system.
 
@@ -626,16 +690,17 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             A tuple of all parameters associated with this system, including those from all components,
             wavelengths, and fields (if in sequential mode).
         """
-        params: list[Parameter] = []
-        for comp in self:
-            params.extend(comp.get_params())
-        for wave in self.wavelengths:
-            params.extend(wave.get_params())
-        if self.is_seq:
-            assert isinstance(self.system_data, SeqSystemData)
-            for field in self.system_data.fields:
-                params.extend(field.get_params())
-        return tuple(params)
+        return tuple(self.iter_params())
+
+    def get_variable_params(self) -> tuple[Parameter, ...]:
+        """Get all parameters associated with this system which are currently set as variable in their solvers.
+
+        Returns
+        -------
+        params : tuple[Parameter, ...]
+            A tuple of all variable parameters associated with this system.
+        """
+        return tuple(self.iter_variable_params())
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
@@ -797,6 +862,25 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
 
+    def set_all_params_variable(self):
+        """Set all parameters as variable via their solvers, if they can be set as variable.
+
+        The solve type of any parameters which cannot be set as variable will be left unchanged.
+
+        Returns
+        -------
+        num : int
+            The number of parameters successfully set as variable.
+        """
+        num_set = 0
+        with tighten_log_level("WARNING"):
+            for param in self.iter_params():
+                if param.can_be_variable:
+                    param.solver.solve(ParameterSolveType.Variable)
+                    num_set += 1
+        logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)
+        return num_set
+
     @contextmanager
     def temp_params(self):
         """Use temporary parameter values in a context-managed scope.
@@ -839,7 +923,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 Z2 = lens.sag_map(257, 257)
         """
         self.__temp_params_changed = set()
-        initial_param_values: dict[Parameter, ParameterValueTy] = {p: p.value for p in self.get_params()}
+        initial_param_values: dict[Parameter, ParameterValueTy] = {p: p.value for p in self.iter_params()}
         try:
             yield
         finally:
@@ -903,7 +987,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         var_limits: dict[str, tuple[float, float]] = {}
         if enable_cmaps:
             for comp in self:
-                for pname, param in comp.get_params_dict().items():
+                for pname, param in comp.get_params_dict(shallow=True).items():
                     if not param.is_enabled or not param.is_numeric:
                         continue
 

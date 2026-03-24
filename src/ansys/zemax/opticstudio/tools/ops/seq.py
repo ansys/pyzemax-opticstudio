@@ -4,7 +4,7 @@ from functools import reduce
 from typing import Literal
 
 from ...opsys import SeqSystem
-from ...parameter.radius import RadiusOfCurvParameter
+from ...parameter.radius import SeqRadiusOfCurvParameter
 from ...parameter.thickness import ThicknessParameter
 from ...surfaces import Surface
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
@@ -174,7 +174,7 @@ class SeqTools(Tools):
         *,
         show_progress: bool = False,
         parameter: (
-            RadiusOfCurvParameter | ThicknessParameter
+            SeqRadiusOfCurvParameter | ThicknessParameter
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | int | str = "image",
@@ -195,7 +195,7 @@ class SeqTools(Tools):
 
             Default: False
 
-        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+        parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
             Default: "opsys.front_surface.radius", which evaluates to the radius of curvature
@@ -443,7 +443,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         *,
         show_progress: bool = False,
         parameter: (
-            RadiusOfCurvParameter | ThicknessParameter
+            SeqRadiusOfCurvParameter | ThicknessParameter
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | int | str = "image",
@@ -457,7 +457,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: False
 
-        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+        parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
             Default: "opsys.front_surface.radius", which evaluates to the radius of curvature

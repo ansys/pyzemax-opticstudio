@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, fields
 from enum import Enum
 import logging
-from typing import ClassVar, Generic, Optional, Type, cast
+from typing import TYPE_CHECKING, ClassVar, Generator, Generic, Optional, Type, cast
 import warnings
 import weakref
 
@@ -14,12 +14,14 @@ import numpy as np
 from . import Quantity
 from ._typing import Self, TypeVar
 from .env import logtrace
-from .parameter.base import Parameter, _ParameterInfo
 from .utilities._type_aliases import ParameterValueTy
 from .utilities.data import BaseFrozenData
 from .utilities.misc import PrintableBase, classproperty
 from .utilities.net import raise_if_owner_destroyed
 from .utilities.strings import indent
+
+if TYPE_CHECKING:
+    from .parameter.base import Parameter, _ParameterInfo
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +48,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
 
     _type_name: ClassVar[Optional[str]] = None
 
-    _param_metadata: ClassVar[dict[str, _ParameterInfo]] = {}
+    _param_metadata: ClassVar[dict[str, "_ParameterInfo"]] = {}
 
     @classproperty
     def _disabled_params(cls) -> tuple[str, ...]:
@@ -61,10 +63,10 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         """Initialize the model-dependent object."""
         self.__owner = weakref.ref(owner)
 
-        self._dynamic_param_metadata: dict[str, _ParameterInfo] = {}
+        self._dynamic_param_metadata: dict[str, "_ParameterInfo"] = {}
         self._init_params()
 
-        self.__temp_params_changed: set[Parameter] | None = None
+        self.__temp_params_changed: set["Parameter"] | None = None
 
     def __str__(self):
         return f"{self.type_name} of {self.name}:\n" + indent(self.getdata())
@@ -110,12 +112,12 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
 
     def _reset_param_handles(self):
         for name in self._param_metadata.keys():
-            param: Parameter = getattr(self, name)
+            param: "Parameter" = getattr(self, name)
             param._reset_cell_handle()
             logtrace(logger, "Updated %s '%s' %s parameter cell handle", self.type_name, self.name, name)
 
         for name in self._dynamic_param_metadata.keys():
-            param: Parameter = getattr(self, name)
+            param: "Parameter" = getattr(self, name)
             param._reset_cell_handle()
             logtrace(logger, "Updated %s '%s' %s dynamic parameter cell handle", self.type_name, self.name, name)
 
@@ -130,36 +132,113 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         """The owner of this model-dependent object."""
         return cast(T_Owner, self.__owner())
 
-    def get_params(self) -> tuple[Parameter, ...]:
+    def __iter_params_base(self, shallow: bool = False):
+        for name in self._param_metadata.keys():
+            param: "Parameter" = getattr(self, f"_{name}")
+            yield name, param
+            if not shallow and param.is_solvable:
+                yield from param.solver.settings.iter_named_params()
+
+        for name in self._dynamic_param_metadata.keys():
+            param: "Parameter" = getattr(self, f"_{name}")
+            yield name, param
+            if not shallow and param.is_solvable:
+                yield from param.solver.settings.iter_named_params()
+
+        if not shallow:
+            for attr in self.__dict__.values():
+                if isinstance(attr, OpticalModelDependentBase):
+                    yield from attr.iter_named_params()
+
+    def iter_params(self, shallow: bool = False) -> Generator["Parameter", None, None]:
+        """Iterate over all :class:`.Parameter` objects owned by this component.
+
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
+
+        Yields
+        ------
+        param : :class:`.Parameter`
+            Each :class:`.Parameter` instance associated with this component.
+        """
+        yield from (p for _, p in self.__iter_params_base(shallow=shallow))
+
+    def iter_named_params(self, shallow: bool = False) -> Generator[tuple[str, "Parameter"], None, None]:
+        """Iterate over all :class:`.Parameter` objects owned by this component, along with their names.
+
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
+
+        Yields
+        ------
+        name, param : tuple[str, :class:`.Parameter`]
+            Each :class:`.Parameter` instance associated with this component, along with its attribute name.
+        """
+        yield from self.__iter_params_base(shallow=shallow)
+
+    def get_params(self, shallow: bool = False) -> tuple["Parameter", ...]:
         """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
+
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
 
         Returns
         -------
         params : tuple[:class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component.
         """
-        return tuple(self.get_params_dict().values())
+        return tuple(self.iter_params(shallow=shallow))
 
-    def get_params_dict(self) -> dict[str, Parameter]:
+    def get_params_dict(self, shallow: bool = False) -> dict[str, "Parameter"]:
         """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
+
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
 
         Returns
         -------
         params : dict[str, :class:`.Parameter`]
-            All the :class:`.Parameter` instances associated with this component, keyed by their names.
+            All the :class:`.Parameter` instances associated with this component, keyed by their attribute names.
         """
-        # fmt: off
-        base = {
-            **{name: getattr(self, f"_{name}") for name in self._param_metadata.keys()},
-            **{name: getattr(self, f"_{name}") for name in self._dynamic_param_metadata.keys()},
-        }
-        # fmt: on
-        for attr in self.__dict__.values():
-            if isinstance(attr, OpticalModelDependentBase):
-                base.update(attr.get_params_dict())
-        return base
+        return {name: param for name, param in self.iter_named_params(shallow=shallow)}
 
-    def _mark_param_changed(self, param: Parameter):
+    def _mark_param_changed(self, param: "Parameter"):
         if self.__temp_params_changed is not None:
             self.__temp_params_changed.add(param)
 
@@ -171,9 +250,9 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         context block will be reversed (to their initial values) on exit from the scope.
         """
         self.__temp_params_changed = set()
-        initial_param_values: dict[Parameter, ParameterValueTy] = {}
+        initial_param_values: dict["Parameter", ParameterValueTy] = {}
         try:
-            for p in self.get_params():
+            for p in self.iter_params():
                 initial_param_values[p] = p.value
 
             yield
@@ -219,6 +298,8 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
             if isinstance(member, Enum):
                 kwargs[field.name] = member
             else:
+                from .parameter.base import Parameter
+
                 if isinstance(member, np.ndarray) and member.size > 0:
                     if all(isinstance(v, Parameter) for v in member):
                         if isinstance(member[0].value, Quantity):

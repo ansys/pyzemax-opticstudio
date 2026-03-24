@@ -18,7 +18,7 @@ from ..env import logdetail
 from ..parameter.base import _ParameterInfo
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
-from ..parameter.radius import ConicParameter, CurvatureAuxParameter, RadiusOfCurvParameter
+from ..parameter.radius import ConicParameter, SeqCurvatureAuxParameter, SeqRadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
@@ -163,16 +163,16 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     _param_metadata = {
         **Component._param_metadata,
-        "chip_zone": _ParameterInfo(ChipZoneParameter, "ChipZoneCell"),
-        "clear_sdia": _ParameterInfo(ClearSDIAParameter, "SemiDiameterCell"),
-        "coating": _ParameterInfo(CoatingParameter, "CoatingCell"),
-        "conic": _ParameterInfo(ConicParameter, "ConicCell"),
-        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
-        "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
-        "radius": _ParameterInfo(RadiusOfCurvParameter, "RadiusCell"),
-        "curv": _ParameterInfo(CurvatureAuxParameter, "RadiusCell"),
-        "tce": _ParameterInfo(TCEParameter, "TCECell"),
+        "radius": _ParameterInfo(SeqRadiusOfCurvParameter, "RadiusCell"),
+        "curv": _ParameterInfo(SeqCurvatureAuxParameter, "RadiusCell"),
         "thickness": _ParameterInfo(ThicknessParameter, "ThicknessCell"),
+        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
+        "coating": _ParameterInfo(CoatingParameter, "CoatingCell"),
+        "clear_sdia": _ParameterInfo(ClearSDIAParameter, "SemiDiameterCell"),
+        "chip_zone": _ParameterInfo(ChipZoneParameter, "ChipZoneCell"),
+        "conic": _ParameterInfo(ConicParameter, "ConicCell"),
+        "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
+        "tce": _ParameterInfo(TCEParameter, "TCECell"),
     }
 
     def __init__(self, Row, owner):
@@ -298,7 +298,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         self._conic.value = value
 
     @property
-    def curv(self) -> CurvatureAuxParameter:
+    def curv(self) -> SeqCurvatureAuxParameter:
         """Curvature (reciprocal of radius of curvature) of the surface.
 
         .. note::
@@ -440,7 +440,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         return super().opsys  # pyright: ignore[reportReturnType]
 
     @property
-    def radius(self) -> RadiusOfCurvParameter:
+    def radius(self) -> SeqRadiusOfCurvParameter:
         """Radius of curvature of the surface."""
         return self._radius
 
@@ -835,8 +835,8 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
-        for param in self.get_params():
-            if isinstance(param, RadiusOfCurvParameter):
+        for param in self.iter_params():
+            if isinstance(param, SeqRadiusOfCurvParameter):
                 param.value = math.inf
 
     def ignore(self):

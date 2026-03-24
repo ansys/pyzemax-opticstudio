@@ -1,6 +1,7 @@
 """Wavelength related parameter classes."""
 
 from .. import Unit
+from ..enums.parameters import ParameterCategory
 from .base import DimensionlessFloatParameter, QuantityParameter
 from .validation import _BoundsValidator
 
@@ -9,6 +10,8 @@ class SystemWavelengthParameter(QuantityParameter):
     """A parameter representing a system wavelength."""
 
     _name = "Wavelength"
+
+    _category = ParameterCategory.Wavelength
 
     _static_cell_proxy_name = "owner.TheWavelength"
     _static_cell_proxy_attr = "Wavelength"
@@ -23,6 +26,8 @@ class SystemWavelengthWeightParameter(DimensionlessFloatParameter):
     """A parameter representing a dimensionless relative weight value."""
 
     _name = "Wavelength Weight"
+
+    _category = ParameterCategory.Wavelength
 
     _static_cell_proxy_name = "owner.TheWavelength"
     _static_cell_proxy_attr = "Weight"
