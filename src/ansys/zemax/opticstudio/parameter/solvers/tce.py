@@ -37,10 +37,8 @@ class TCEParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
     ) -> ParameterSolveResults[PlainQuantity[float]]: ...
     # fmt: on
 
-    def solve(
-        self, solve_type: ParameterSolveType | str, **kwargs
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
-        """Solve the chip zone parameter."""
+    def solve(self, solve_type: ParameterSolveType | str, **kwargs):
+        """Solve the TCE parameter."""
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[PlainQuantity[float]]:
@@ -55,5 +53,5 @@ class TCEParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         self,
         from_param: "NumericParameter",
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Pickup the clear semi-diameter parameter value from another numeric parameter."""
+        """Pickup the TCE parameter value from another numeric parameter."""
         return self.solve("pickup", pickup_param=from_param)

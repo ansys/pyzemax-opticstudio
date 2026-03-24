@@ -132,78 +132,111 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         """The owner of this model-dependent object."""
         return cast(T_Owner, self.__owner())
 
-    def __iter_params_base(self):
+    def __iter_params_base(self, shallow: bool = False):
         for name in self._param_metadata.keys():
             param: "Parameter" = getattr(self, f"_{name}")
             yield name, param
-            if param.is_solvable:
+            if not shallow and param.is_solvable:
                 yield from param.solver.settings.iter_named_params()
 
         for name in self._dynamic_param_metadata.keys():
             param: "Parameter" = getattr(self, f"_{name}")
             yield name, param
-            if param.is_solvable:
+            if not shallow and param.is_solvable:
                 yield from param.solver.settings.iter_named_params()
 
-        for attr in self.__dict__.values():
-            if isinstance(attr, OpticalModelDependentBase):
-                yield from attr.iter_named_params()
+        if not shallow:
+            for attr in self.__dict__.values():
+                if isinstance(attr, OpticalModelDependentBase):
+                    yield from attr.iter_named_params()
 
-    def iter_params(self) -> Generator["Parameter", None, None]:
+    def iter_params(self, shallow: bool = False) -> Generator["Parameter", None, None]:
         """Iterate over all :class:`.Parameter` objects owned by this component.
 
-        This includes parameters directly associated with this component, as well as any
-        parameters associated with sub-components (e.g., parameters of a solver settings object
-        associated with a parameter of this component).
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
 
         Yields
         ------
         param : :class:`.Parameter`
             Each :class:`.Parameter` instance associated with this component.
         """
-        yield from (p for _, p in self.__iter_params_base())
+        yield from (p for _, p in self.__iter_params_base(shallow=shallow))
 
-    def iter_named_params(self) -> Generator[tuple[str, "Parameter"], None, None]:
+    def iter_named_params(self, shallow: bool = False) -> Generator[tuple[str, "Parameter"], None, None]:
         """Iterate over all :class:`.Parameter` objects owned by this component, along with their names.
 
-        This includes parameters directly associated with this component, as well as any
-        parameters associated with sub-components (e.g., parameters of a solver settings object
-        associated with a parameter of this component).
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
 
         Yields
         ------
         name, param : tuple[str, :class:`.Parameter`]
             Each :class:`.Parameter` instance associated with this component, along with its attribute name.
         """
-        yield from self.__iter_params_base()
+        yield from self.__iter_params_base(shallow=shallow)
 
-    def get_params(self) -> tuple["Parameter", ...]:
+    def get_params(self, shallow: bool = False) -> tuple["Parameter", ...]:
         """Get a tuple containing all the :class:`.Parameter` objects owned by this component.
 
-        This includes parameters directly associated with this component, as well as any
-        parameters associated with sub-components (e.g., parameters of a solver settings object
-        associated with a parameter of this component).
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
 
         Returns
         -------
         params : tuple[:class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component.
         """
-        return tuple(self.iter_params())
+        return tuple(self.iter_params(shallow=shallow))
 
-    def get_params_dict(self) -> dict[str, "Parameter"]:
+    def get_params_dict(self, shallow: bool = False) -> dict[str, "Parameter"]:
         """Get a dictionary containing all the :class:`.Parameter` objects owned by this component.
 
-        This includes parameters directly associated with this component, as well as any
-        parameters associated with sub-components (e.g., parameters of a solver settings object
-        associated with a parameter of this component).
+        If `shallow` is False (the default), this will include any parameters associated with
+        sub-components (e.g., parameters of a solver settings object associated with a parameter
+        of this component).
+
+        Parameters
+        ----------
+        shallow : bool, optional
+            If True, only yield parameters directly associated with this component, and not any
+            parameters associated with sub-components.
+
+            Default: False
 
         Returns
         -------
         params : dict[str, :class:`.Parameter`]
             All the :class:`.Parameter` instances associated with this component, keyed by their attribute names.
         """
-        return {name: param for name, param in self.iter_named_params()}
+        return {name: param for name, param in self.iter_named_params(shallow=shallow)}
 
     def _mark_param_changed(self, param: "Parameter"):
         if self.__temp_params_changed is not None:

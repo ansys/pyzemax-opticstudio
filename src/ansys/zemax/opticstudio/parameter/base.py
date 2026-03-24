@@ -330,14 +330,13 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
     @value.setter
     def value(self, value: RealValueOrQuantityTy | str):
         if self.has_active_solver:
-            logger.error(
-                "Cannot set value of parameter '%s'%s to %s while it has an active solver. Please clear the "
-                "solver before setting the value.",
-                self.name,
-                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
-                value,
+            aux_info = f" (via auxiliary '{self.linked_name}')" if self.linked_name else ""
+            msg = (
+                f"Cannot set value of parameter '{self.name}'{aux_info} to {value} while it has an "
+                f"active solver. Please clear the solver before setting the value."
             )
-            return
+            logger.error(msg)
+            raise RuntimeError(msg)
 
         curr_value = self.value
         validated_value = self._validate_value(value)

@@ -379,7 +379,7 @@ class SurfacePickupParameterSolveSettings(BaseParameterSolveSettings[SurfacePick
         return to_quantity(float(self.TheSolveData.Offset), units=units)
 
     @offset.setter
-    def offset(self, value: float):
+    def offset(self, value: ConvertableToRealScalarQuantityTy):
         if not self.supports_offset:
             raise ValueError("This surface pickup solve does not support an offset.")
         SolveData = self.TheSolveData

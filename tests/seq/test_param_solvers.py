@@ -17,7 +17,7 @@ from ansys.zemax.opticstudio.parameter.solvers.sdia import (
 from ansys.zemax.opticstudio.parameter.solvers.tce import TCEParameterSolver
 from ansys.zemax.opticstudio.parameter.solvers.thickness import ThicknessParameterSolver
 
-from ..utils import assert_max_log_level
+from ..utils import assert_count_log_level, assert_max_log_level
 
 
 @pytest.fixture(scope="module")
@@ -150,12 +150,16 @@ def test_solve_valid_surface_pickups(double_gauss_sys, data, caplog):
         else:
             assert result.new_value == ref_param.value
 
+        assert_max_log_level(caplog.records, logging.INFO)
+
+        with pytest.raises(RuntimeError, match="Cannot set value.*clear the solver"):
+            target_param.value = orig_value  # should not be able to set value while solver is active
+            assert_count_log_level(caplog.records, logging.ERROR, expect_count=1)
+
         assert result.exec_time < zmx.Quantity("15 ms")  # should solve quickly
 
     assert target_param.solver.solve_type == orig_solve_type
     assert pytest.approx(target_param.value) == orig_value  # value should be reset after context
-
-    assert_max_log_level(caplog.records, logging.INFO)
 
 
 def test_solve_invalid_surface_pickup_ref_surf_after_current(double_gauss_sys, caplog):

@@ -102,9 +102,9 @@ class SeqCurvatureParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
     ) -> ParameterSolveResults[PlainQuantity[float]]: ...
     # fmt: on
 
-    def solve(
+    def solve(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, solve_type: ParameterSolveType | str, **kwargs
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
+    ):
         """Solve the curvature parameter."""
         return super().solve(solve_type, **kwargs)
 

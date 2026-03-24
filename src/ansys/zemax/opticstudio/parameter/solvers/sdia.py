@@ -50,9 +50,7 @@ class ClearSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
     def solve(self, solve_type: Literal[ParameterSolveType.Maximum, "Maximum"]) -> ParameterSolveResults[PlainQuantity[float]]: ... # noqa: E501
     # fmt: on
 
-    def solve(
-        self, solve_type: ParameterSolveType | str, **kwargs
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def solve(self, solve_type: ParameterSolveType | str, **kwargs):
         """Solve the clear semi-diameter parameter."""
         return super().solve(solve_type, **kwargs)
 
@@ -113,9 +111,7 @@ class MechanicalSDIAParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
     def solve(self, solve_type: Literal[ParameterSolveType.Automatic, "Automatic"]) -> ParameterSolveResults[PlainQuantity[float]]: ... # noqa: E501
     # fmt: on
 
-    def solve(
-        self, solve_type: ParameterSolveType | str, **kwargs
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def solve(self, solve_type: ParameterSolveType | str, **kwargs):
         """Solve the clear semi-diameter parameter."""
         return super().solve(solve_type, **kwargs)
 
@@ -169,9 +165,7 @@ class ChipZoneParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
     ) -> ParameterSolveResults[PlainQuantity[float]]: ...
     # fmt: on
 
-    def solve(
-        self, solve_type: ParameterSolveType | str, **kwargs
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def solve(self, solve_type: ParameterSolveType | str, **kwargs):
         """Solve the chip zone parameter."""
         return super().solve(solve_type, **kwargs)
 

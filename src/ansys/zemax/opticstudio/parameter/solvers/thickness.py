@@ -110,9 +110,9 @@ class ThicknessParameterSolver(CommonParameterSolver[PlainQuantity[float]]):
     def solve(self, solve_type: Literal[ParameterSolveType.PupilPosition, "PupilPosition"]) -> ParameterSolveResults[PlainQuantity[float]]: ... # noqa: E501
     # fmt: on
 
-    def solve(
+    def solve(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, solve_type: ParameterSolveType | str, **kwargs
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
+    ):
         """Solve the thickness parameter."""
         return super().solve(solve_type, **kwargs)
 

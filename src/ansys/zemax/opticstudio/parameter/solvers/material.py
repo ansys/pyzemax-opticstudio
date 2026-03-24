@@ -68,9 +68,7 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
     ) -> ParameterSolveResults[str]: ...
     # fmt: on
 
-    def solve(
-        self, solve_type: ParameterSolveType | str, **kwargs
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def solve(self, solve_type: ParameterSolveType | str, **kwargs):
         """Solve the material parameter."""
         return super().solve(solve_type, **kwargs)
 

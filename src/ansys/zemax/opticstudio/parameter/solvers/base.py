@@ -212,7 +212,7 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         ``solve_once`` to apply the solve temporarily, returning to the original Variable solve type after applying
         the solve:
 
-        >>> opsys.last_surface.curvature.solver.solve_once("marginal ray angle", angle=-0.15)
+        >>> opsys.last_surface.curv.solver.solve_once("MarginalRayAngle", angle=-0.15)
         """
         with self.temp_solve(solve_type, **kwargs) as results:
             return results
@@ -242,7 +242,9 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         """Context manager to temporarily apply a solve to the parameter.
 
         The given solve will apply only within the context, and the parameter will be reset to its
-        original solve after exiting the context, even if an error occurs within the context.
+        original solve after exiting the context, even if an error occurs within the context. Or, if
+        `reset_value` is True, the parameter value will be reset to its original value after exiting
+        the context and the solve will be cleared from the parameter.
 
         Parameters
         ----------
@@ -251,7 +253,8 @@ class BaseParameterSolver(Generic[T_ParValueType]):
             the available solve types.
 
         reset_value : bool, optional
-            Whether to reset the parameter value to its original value after exiting the context.
+            Whether to reset the parameter value to its original value after exiting the context. This
+            will also clear the solve from the parameter, rather than restoring the original solve type.
 
             Default: False
 
@@ -266,6 +269,8 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         finally:
             self.solve(curr_solve_data._solve_type, **curr_solve_data.asdict())
             if reset_value:
+                if bool(self.settings):
+                    self.clear()
                 self.owner.value = curr_value
 
 

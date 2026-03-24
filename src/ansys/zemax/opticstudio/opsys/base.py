@@ -987,7 +987,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         var_limits: dict[str, tuple[float, float]] = {}
         if enable_cmaps:
             for comp in self:
-                for pname, param in comp.get_params_dict().items():
+                for pname, param in comp.get_params_dict(shallow=True).items():
                     if not param.is_enabled or not param.is_numeric:
                         continue
 

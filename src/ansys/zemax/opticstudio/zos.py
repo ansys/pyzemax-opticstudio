@@ -128,6 +128,7 @@ class ZOS(PrintableBase):
 
         self._systems = {"Primary": _wrap_system(TheSystem, "Primary")}
         self._open_tasks: defaultdict[str, list[Task]] = defaultdict(list)
+        self.__tasks_garbage_collector: list[Task] = []
 
     @suppress_remoting_exception
     def __del__(self):
@@ -424,10 +425,10 @@ class ZOS(PrintableBase):
             logger.info("Project directory for loaded system: %s", quoted(proj_dir))
 
         if int(opsys.TheSystem.Mode) != prev_mode:
-            opsys = _wrap_system(opsys.TheSystem, opsys.name)
-            self._systems[opsys.name] = opsys
-        else:
-            opsys._refresh_all_containers()
+            opsys._switch_cls_type()
+        opsys._refresh_all_containers()
+        self.__tasks_garbage_collector.extend(self._open_tasks[opsys.name])
+        self._open_tasks[opsys.name].clear()
 
         if no_analyses:
             while opsys.TheSystem.Analyses.NumberOfAnalyses > 0:
