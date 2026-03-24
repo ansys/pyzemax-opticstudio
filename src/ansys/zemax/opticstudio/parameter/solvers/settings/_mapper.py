@@ -101,7 +101,7 @@ def _get_solve_settings_class(solve_type: ParameterSolveType):
             return AutomaticSDIASolveSettings
         case ParameterSolveType.Maximum:
             return MaximumSDIASolveSettings
-        case ParameterSolveType.MaterialModel | "model":
+        case ParameterSolveType.MaterialModel:
             return MaterialModelParameterSolveSettings
         case ParameterSolveType.MaterialOffset:
             return MaterialOffsetParameterSolveSettings

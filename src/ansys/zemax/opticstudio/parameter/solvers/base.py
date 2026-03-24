@@ -82,20 +82,23 @@ class BaseParameterSolver(Generic[T_ParValueType]):
         return self.settings.solve_type
 
     def _map_alias_solve_type(self, solve_type: str) -> ParameterSolveType:
-        match solve_type.casefold():
-            case "pickup":
-                if get_owning_opsys(self.owner).is_seq:
-                    return ParameterSolveType.SurfacePickup
-                else:
-                    return ParameterSolveType.ObjectPickup
-            case "f/#":
-                return ParameterSolveType.FNumber
-            case "opd":
-                return ParameterSolveType.OpticalPathDifference
-            case "zpl" | "macro":
-                return ParameterSolveType.ZPLMacro
-            case _:
-                return ParameterSolveType[solve_type]
+        try:
+            return ParameterSolveType[solve_type]
+        except KeyError as ex:
+            match solve_type.casefold():
+                case "pickup":
+                    if get_owning_opsys(self.owner).is_seq:
+                        return ParameterSolveType.SurfacePickup
+                    else:
+                        return ParameterSolveType.ObjectPickup
+                case "f/#":
+                    return ParameterSolveType.FNumber
+                case "opd":
+                    return ParameterSolveType.OpticalPathDifference
+                case "zpl" | "macro":
+                    return ParameterSolveType.ZPLMacro
+                case _:
+                    raise ValueError(f"Unrecognized solve type alias '{solve_type}'.") from ex
 
     def clear(self) -> ParameterSolveResults[T_ParValueType]:
         """Clear the solve from the parameter, if any."""
