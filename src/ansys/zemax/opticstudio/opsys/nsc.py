@@ -121,6 +121,16 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         return len(self)
 
     @property
+    def num_sources(self) -> int:
+        """Number of source objects in the system."""
+        return sum(1 for obj in self if obj.is_source)
+
+    @property
+    def num_detectors(self) -> int:
+        """Number of detector objects in the system."""
+        return sum(1 for obj in self if obj.is_detector)
+
+    @property
     def system_data(self) -> NscSystemData:
         """Get the wrapped system explorer data."""
         return super().system_data

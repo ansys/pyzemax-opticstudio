@@ -1,0 +1,56 @@
+"""Test tabulation of object data in non-sequential systems."""
+
+from collections import defaultdict
+import logging
+
+import pytest
+
+import ansys.zemax.opticstudio as zmx
+
+from ..utils import assert_max_log_level
+
+
+@pytest.fixture(scope="module")
+def double_gauss_sys(zos_conn):
+    zos_conn.load_sample("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx")
+    opsys_: zmx.typing.NscSystem = zos_conn.primary_system
+    yield opsys_
+
+
+def test_tabulate_objects(double_gauss_sys, caplog):
+    opsys = double_gauss_sys
+
+    tables = opsys.tabulate()
+    assert len(tables) > 1  # multiple object types in this system
+
+    base_table = tables.get("*")
+    assert base_table is not None
+    assert base_table.row_count == opsys.num_objects
+
+    sources_table = tables.get("sources")
+    assert sources_table is not None
+    assert sources_table.row_count == opsys.num_sources
+
+    flat_rect_dets = tables.get("flat_rect_detectors")
+    assert flat_rect_dets is not None
+    assert flat_rect_dets.row_count == opsys.num_detectors
+
+    obj_types: defaultdict[zmx.NscObjectType, int] = defaultdict(int)
+    for obj in opsys:
+        obj_data = obj.getdata()
+        if not obj_data.only_class_fields():
+            obj_types[obj.obj_type] = 0
+        else:
+            obj_types[obj.obj_type] += 1
+
+    for obj_type, count in obj_types.items():
+        table = tables.get(obj_type)
+        if count == 0:
+            # Objects that do not have any fields (beyond common ones shared by a base class)
+            # should not have a table generated for them.
+            assert table is None
+        else:
+            assert table is not None
+            assert table.row_count == count
+
+    assert_max_log_level(caplog.records, logging.INFO)
