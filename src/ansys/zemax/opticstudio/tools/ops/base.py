@@ -25,7 +25,8 @@ class Tools:
         ToolType.NSCRayTrace: ("nsc_ray_trace.NscRayTraceTool", "nsc_ray_trace"),
         ToolType.RayDatabaseReader: ("zrd_reader.RayDatabaseReaderTool", "zrd_reader"),
         ToolType.QuickFocus: ("seq_quick_focus.SeqQuickFocusTool", "quick_focus"),
-        ToolType.CreateZAR: ("zar_creator.CreateZARTool", "zar_creator"),
+        ToolType.CreateZAR: ("zar.CreateZARTool", "zar_creator"),
+        ToolType.RestoreZAR: ("zar.RestoreZARTool", "zar_restorer"),
     }
 
     @classmethod
@@ -213,7 +214,7 @@ class Tools:
         zar_file: str | Path | None = None,
         output_folder: str | Path | None = None,
         to_project_directory: bool | None = False,
-        overwrite: bool = False,
+        overwrite_all: bool = False,
     ):
         """Execute a new Zemax Archive Restorer tool with the specified settings.
 
@@ -251,7 +252,7 @@ class Tools:
 
             Default: False
 
-        overwrite : bool
+        overwrite_all : bool
             Whether to overwrite existing files during restore.
 
             Default: False
@@ -268,7 +269,7 @@ class Tools:
                 zar_file=zar_file,
                 output_folder=output_folder,
                 to_project_directory=to_project_directory,
-                overwrite=overwrite,
+                overwrite_all=overwrite_all,
             )
 
 
@@ -412,7 +413,7 @@ class SystemTools(Generic[T_SystemType]):
         zar_file: str | Path | None = None,
         output_folder: str | Path | None = None,
         to_project_directory: bool | None = False,
-        overwrite: bool = False,
+        overwrite_all: bool = False,
     ):
         """Execute a new Zemax Archive Restorer tool with the specified settings.
 
@@ -443,7 +444,7 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: False
 
-        overwrite : bool
+        overwrite_all : bool
             Whether to overwrite existing files during restore.
 
             Default: False
@@ -460,5 +461,5 @@ class SystemTools(Generic[T_SystemType]):
             zar_file=zar_file,
             output_folder=output_folder,
             to_project_directory=to_project_directory,
-            overwrite=overwrite,
+            overwrite_all=overwrite_all,
         )
