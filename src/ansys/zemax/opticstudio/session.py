@@ -77,7 +77,6 @@ class _ZOSSession:
         self.__is_being_deleted = False
         self.__ZOSAPI: ModuleType | None = None
         self.__zos = None  # The ZOS object
-        self.__defined_types = tuple()
 
         self.__cache = {}
 
@@ -120,11 +119,6 @@ class _ZOSSession:
         return self.__conn_type
 
     @property
-    def COM_defined_types(self):
-        """Type info for all the types exposed by the ZOSAPI_Interfaces assembly."""
-        return self.__defined_types
-
-    @property
     def metadata(self) -> SessionMetadata:
         return self.__meta
 
@@ -153,13 +147,6 @@ class _ZOSSession:
         Type: ``ZOSAPI``
         """
         return self.__ZOSAPI  # pyright: ignore[reportReturnType]
-
-    def __load_defined_types(self, interfaces_path: Path):
-        clr.AddReference("System.Reflection")  # pyright: ignore[reportAttributeAccessIssue]
-        Reflection = importlib.import_module("System.Reflection")
-
-        interfaces_ref = Reflection.Assembly.LoadFile(str(interfaces_path))
-        self.__defined_types = tuple(interfaces_ref.DefinedTypes)
 
     def open(
         self,
@@ -203,8 +190,6 @@ class _ZOSSession:
             dur = Quantity(time.time() - start, "s")
             logger.info(f"Successfully connected to ZOS-API in {dur:.3f~#P}")
 
-            self.__load_defined_types(zosapi_interfaces_path)
-
             # Make the ZOS instance
             self.__zos = ZOS(rversion, instance_id=instance_id)
             if self.connection_type == ZOSConnectionType.Interactive:
@@ -234,7 +219,6 @@ class _ZOSSession:
             if zos:
                 zos._shutdown()
             self.__zos = None
-            self.__defined_types = tuple()
             self.__TheConnection = None
             if not self.__is_being_deleted:
                 logger.info("Successfully closed connection to ZOS-API.")

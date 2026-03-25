@@ -58,34 +58,108 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
     IAS_Object : Any
         The ZOS-API settings interface type for the analysis.
     """
-    from .. import _SESSION
-
     AT = AnalysisType
 
+    namespace_name = "Analysis.Settings"
+    interface_name = analysis_type.name
     match analysis_type:
-        case AT.StandardSpot | AT.FullFieldSpot | AT.ThroughFocusSpot | AT.MatrixSpot:
-            # All these analyses use the same IAS_Spot interface in the ZOS-API
-            name = "Spot"
         case AT.OpticalPathFan | AT.RayFan | AT.PupilAberrationFan:
+            namespace_name += ".Fans"
             # All these analyses use the same IAS_Fan interface in the ZOS-API
-            name = "Fan"
-        case _:
-            name = analysis_type.name
+            interface_name = "Fan"
+        case AT.StandardSpot | AT.FullFieldSpot | AT.ThroughFocusSpot | AT.MatrixSpot:
+            namespace_name += ".Spot"
+            # All these analyses use the same IAS_Spot interface in the ZOS-API
+            interface_name = "Spot"
+        case (
+            AT.FieldCurvatureAndDistortion
+            | AT.FocalShiftDiagram
+            | AT.FullFieldAberration
+            | AT.GridDistortion
+            | AT.LateralColor
+            | AT.LongitudinalAberration
+            | AT.RayTrace
+            | AT.SeidelCoefficients
+            | AT.SeidelDiagram
+            | AT.ZernikeAnnularCoefficients
+            | AT.ZernikeCoefficientsVsField
+            | AT.ZernikeFringeCoefficients
+            | AT.ZernikeStandardCoefficients
+        ):
+            namespace_name += ".Aberrations"
+        case (
+            AT.FftMtf
+            | AT.FftMtfMap
+            | AT.FftMtfvsField
+            | AT.FftSurfaceMtf
+            | AT.FftThroughFocusMtf
+            | AT.GeometricMtf
+            | AT.GeometricMtfMap
+            | AT.GeometricMtfvsField
+            | AT.GeometricThroughFocusMtf
+            | AT.HuygensMtf
+            | AT.HuygensMtfvsField
+            | AT.HuygensSurfaceMtf
+            | AT.HuygensThroughFocusMtf
+            | AT.NSCGeometricMtf
+            | AT.ContrastLoss
+        ):
+            namespace_name += ".Mtf"
+            if analysis_type == AT.ContrastLoss:
+                interface_name = "ContrastLossMap"
+        case AT.FftPsf | AT.FftPsfCrossSection | AT.FftPsfLineEdgeSpread | AT.HuygensPsf | AT.HuygensPsfCrossSection:
+            namespace_name += ".Psf"
+        case AT.RMSField | AT.RMSFieldMap | AT.RMSFocus | AT.RMSLambdaDiagram:
+            namespace_name += ".RMS"
+        case AT.Foucault:
+            namespace_name += ".Wavefront"
+        case (
+            AT.SurfaceCurvature
+            | AT.SurfaceCurvatureCross
+            | AT.SurfacePhase
+            | AT.SurfacePhaseCross
+            | AT.SurfacePhaseSlope
+            | AT.SurfacePhaseSlopeCross
+            | AT.SurfaceSag
+            | AT.SurfaceSagCross
+            | AT.SurfaceSlope
+            | AT.SurfaceSlopeCross
+        ):
+            namespace_name += ".Surface"
+        case AT.DiffEfficiency2D | AT.DiffEfficiencyAngular | AT.DiffEfficiencyChromatic:
+            namespace_name += ".DiffractionEfficiency"
+        case (
+            AT.DiffractionEncircledEnergy
+            | AT.ExtendedSourceEncircledEnergy
+            | AT.GeometricEncircledEnergy
+            | AT.GeometricLineEdgeSpread
+        ):
+            namespace_name += ".EncircledEnergy"
+        case AT.GeometricImageAnalysis | AT.ImageSimulation | AT.RelativeIllumination:
+            namespace_name += ".ExtendedScene"
+        case AT.GrinProfile | AT.InternalTransmissionvsWavelength:
+            namespace_name += ".Material"
+        case (
+            AT.ReflectionvsAngle
+            | AT.TransmissionvsAngle
+            | AT.AbsorptionvsAngle
+            | AT.ReflectionvsWavelength
+            | AT.TransmissionvsWavelength
+            | AT.AbsorptionvsWavelength
+        ):
+            namespace_name += ".Coatings"
+            if "Angle" in analysis_type.name:
+                interface_name = "RTA_Angle"
+            else:
+                interface_name = "RTA_Wavelength"
+        case AT.NSCSurfaceSag:
+            namespace_name += ".NSCSurface"
+        case AT.DetectorViewer | AT.NSCSingleRayTrace:
+            namespace_name += ".RayTracing"
+        case AT.PhysicalOpticsPropagation:
+            namespace_name = "Analysis.PhysicalOptics"
 
-    try:
-        NET_TypeInfo = next(filter(lambda t: t.Name == f"IAS_{name}", _SESSION.COM_defined_types))
-    except StopIteration:
-        raise RuntimeError(
-            f"Could not find the settings interface symbol: IAS_{name} " "- are you using the correct ZOS-API version?"
-        )
-
-    try:
-        return reduce(getattr, NET_TypeInfo.FullName.split("."), _SESSION.zos)
-    except AttributeError:  # this should never happen, but check anyway
-        raise RuntimeError(
-            f"Found settings interface symbol 'IAS_{name}', but could "
-            "not access the type from the determined namespace."
-        )
+    return get_zosapi_symbol(f"{namespace_name}.IAS_{interface_name}")
 
 
 def getsettingstypecodeprefix(analysis_type: AnalysisType) -> str:
