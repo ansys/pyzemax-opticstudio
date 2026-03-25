@@ -62,8 +62,8 @@ class RayDatabaseReaderTool(Tool):
 
     @zrd_file.setter
     def zrd_file(self, value: str | Path):
-        self.settings_view.zrd_file = value
         self.__zrd_file = _validate_zrd_file(value, self.opsys)
+        self.TheTool.ZRDFile = str(self.__zrd_file)
 
     @property
     def ray_filter(self) -> str:

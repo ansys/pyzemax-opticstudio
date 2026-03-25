@@ -2,6 +2,7 @@
 
 import importlib
 import logging
+from pathlib import Path
 from typing import Generic, cast
 import weakref
 
@@ -10,8 +11,11 @@ from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
 from ..tool import Tool
+from ..zar import CreateZARTool, RestoreZARTool
 
 logger = logging.getLogger(__name__)
+
+T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
 
 
 class Tools:
@@ -21,10 +25,12 @@ class Tools:
         ToolType.NSCRayTrace: ("nsc_ray_trace.NscRayTraceTool", "nsc_ray_trace"),
         ToolType.RayDatabaseReader: ("zrd_reader.RayDatabaseReaderTool", "zrd_reader"),
         ToolType.QuickFocus: ("seq_quick_focus.SeqQuickFocusTool", "quick_focus"),
+        ToolType.CreateZAR: ("zar.CreateZARTool", "zar_creator"),
+        ToolType.RestoreZAR: ("zar.RestoreZARTool", "zar_restorer"),
     }
 
     @classmethod
-    def open(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str | None = None):
+    def open(cls, tool_type: ToolType | str, opsys: T_SystemType | str | None = None):
         """Open a new tool of the specified type.
 
         Use :meth:`.Tool.close` to close the returned tool object once you
@@ -88,7 +94,7 @@ class Tools:
         return Tool(tool_type, opsys=opsys)
 
     @classmethod
-    def run(cls, tool_type: ToolType | str, opsys: SeqSystem | NscSystem | str | None = None, **kwargs):
+    def run(cls, tool_type: ToolType | str, opsys: T_SystemType | str | None = None, **kwargs):
         """Execute a new tool of the specified type, with settings given via keyword arguments.
 
         .. note::
@@ -117,8 +123,154 @@ class Tools:
         with cls.open(tool_type, opsys=opsys) as tool:
             return tool.run(**kwargs)
 
+    @staticmethod
+    def open_zar_creator(opsys: T_SystemType | str | None = None):
+        """Open a new Zemax Archive Creator tool.
 
-T_SystemType = TypeVar("T_SystemType", SeqSystem, NscSystem)
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.CreateZARTool`
+            The newly instantiated tool object.
+        """
+        return CreateZARTool(opsys)
+
+    @classmethod
+    def run_zar_creator(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zar_file: str | Path | None = None,
+        use_data_compression: bool = True,
+        overwrite: bool = False,
+    ):
+        """Execute a new Zemax Archive Creator tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str | None
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to create, by default None
+
+        use_data_compression : bool, optional
+            Whether to use data compression in the Zemax Archive file, by default True
+
+        overwrite : bool, optional
+            Whether to overwrite the existing Zemax Archive file, by default False
+
+        Returns
+        -------
+        out : :class:`.CreateArchiveOutput`
+            The output object containing information about the creation.
+        """
+        with cls.open_zar_creator(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                zar_file=zar_file,
+                use_data_compression=use_data_compression,
+                overwrite=overwrite,
+            )
+
+    @staticmethod
+    def open_zar_restorer(opsys: T_SystemType | str | None = None):
+        """Open a new Zemax Archive Restorer tool.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZARTool`
+            The newly instantiated tool object.
+        """
+        return RestoreZARTool(opsys)
+
+    @classmethod
+    def run_zar_restorer(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zar_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        to_project_directory: bool | None = False,
+        overwrite_all: bool = False,
+    ):
+        """Execute a new Zemax Archive Restorer tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the restore progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder to restore files to.
+
+            Default: None
+
+        to_project_directory : bool, optional
+            Whether to extract all files to the project directory.
+
+            Default: False
+
+        overwrite_all : bool
+            Whether to overwrite existing files during restore.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RestoreArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        with cls.open_zar_restorer(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                zar_file=zar_file,
+                output_folder=output_folder,
+                to_project_directory=to_project_directory,
+                overwrite_all=overwrite_all,
+            )
 
 
 class SystemTools(Generic[T_SystemType]):
@@ -191,3 +343,123 @@ class SystemTools(Generic[T_SystemType]):
             Settings to pass to the tool before execution.
         """
         return Tools.run(tool_type, opsys=self.opsys, **kwargs)
+
+    def open_zar_creator(self):
+        """Open a new Zemax Archive Creator tool.
+
+        Returns
+        -------
+        tool : :class:`.CreateZARTool`
+            The newly instantiated tool object.
+        """
+        return Tools.open_zar_creator(self.opsys)
+
+    def run_zar_creator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zar_file: str | Path | None = None,
+        use_data_compression: bool = True,
+        overwrite: bool = False,
+    ):
+        """Execute a new Zemax Archive Creator tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to create, by default None
+
+        use_data_compression : bool, optional
+            Whether to use data compression in the Zemax Archive file, by default True
+
+        overwrite : bool, optional
+            Whether to overwrite the existing Zemax Archive file, by default False
+
+        Returns
+        -------
+        out : :class:`.CreateArchiveOutput`
+            The output object containing information about the creation.
+        """
+        return Tools.run_zar_creator(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            zar_file=zar_file,
+            use_data_compression=use_data_compression,
+            overwrite=overwrite,
+        )
+
+    def open_zar_restorer(self):
+        """Open a new Zemax Archive Restorer tool.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZARTool`
+            The newly instantiated tool object.
+        """
+        return Tools.open_zar_restorer(self.opsys)
+
+    def run_zar_restorer(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zar_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        to_project_directory: bool | None = False,
+        overwrite_all: bool = False,
+    ):
+        """Execute a new Zemax Archive Restorer tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the restore progress.
+
+            Default: False
+
+        zar_file : str | Path, optional
+            Path to the Zemax Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder to restore files to.
+
+            Default: None
+
+        to_project_directory : bool, optional
+            Whether to extract all files to the project directory.
+
+            Default: False
+
+        overwrite_all : bool
+            Whether to overwrite existing files during restore.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.RestoreArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        return Tools.run_zar_restorer(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            zar_file=zar_file,
+            output_folder=output_folder,
+            to_project_directory=to_project_directory,
+            overwrite_all=overwrite_all,
+        )
