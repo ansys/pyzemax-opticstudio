@@ -161,9 +161,9 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         return Quantity(self.__z.copy(), self.units_z)
 
     @property
-    def z_masked(self) -> np.ma.MaskedArray:
+    def z_masked(self) -> DoubleArrayQuantityTy:
         """The surface data, with NaNs masked, as a :class:`numpy.ma.MaskedArray`."""
-        return np.ma.masked_invalid(self.__z.copy())
+        return Quantity(np.ma.masked_invalid(self.__z.copy()), self.units_z)
 
     @property
     def xlabel(self) -> str:

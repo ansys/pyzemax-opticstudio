@@ -11,6 +11,7 @@ Running Analyses
     zmx.auto_configure()
 
     import matplotlib.pyplot as plt
+    import numpy as np
 
     zos = zmx.launch_zos()
 
@@ -27,38 +28,48 @@ For the examples on this page, we will load a Double Gauss sample system:
 
     opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
 
-FFT-MTF
--------
+One-Liner Execution and Plotting
+--------------------------------
 
-Simply execute an FFT-MTF analysis with a specified sampling, leaving all other settings at their
-defaults, and get the results back in a convenient object:
+Once an analysis has been executed, with its corresponding run method, a results object (deriving from the
+base :class:`.AnalysisOutput` class) is returned. Where applicable, these objects have a built-in plotting
+method, which can be called to quickly visualize the results.
+
+FFT-MTF
+~~~~~~~
 
 .. jupyter-execute::
 
-    out = opsys.analyses.run_fft_mtf(sampling="256x256")
-    # Automatically plot the results
-    out.plot();
+    opsys.analyses.run_fft_mtf(sampling="256x256").plot();
 
 Lateral Color
--------------
+~~~~~~~~~~~~~
 
 .. jupyter-execute::
 
-    out = opsys.analyses.run_lateral_color(all_waves=True)
-    # Automatically plot the results
-    out.plot();
+    opsys.analyses.run_lateral_color(all_waves=True).plot();
 
 Field Curvature and Distortion
-------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. jupyter-execute::
 
-    out = opsys.analyses.run_field_curvature_and_distortion()
-    # Automatically plot the results
-    out.plot();
+    opsys.analyses.run_field_curvature_and_distortion().plot();
+
+Single Ray Trace
+~~~~~~~~~~~~~~~~
+
+The plot methods of some analyses have extra, optional configuration via arguments which allow you to customize
+the type of plot generated. For example, the single ray trace analysis has a `plot_type` argument which allows
+you to specify which ray trace attributes to plot on the x and y axes; here we specify the z and y coordinates
+of the ray trace, resulting in a plot of the ray height over the optical axis.
+
+.. jupyter-execute::
+
+    opsys.analyses.run_single_ray_trace(hx=0.4, hy=0.7, use_global=True).plot(plot_type=("z", "y"));
 
 Wavefront Map
--------------
+~~~~~~~~~~~~~
 
 Where appropriate, PyZemax objects can be used as arguments to some analysis settings. For example,
 here we use a :class:`.Field` object to specify the field for a wavefront map analysis; in this case
@@ -68,6 +79,229 @@ maximum magnitude in the system.
 .. jupyter-execute::
 
     # The default wavelength is automatically set to the primary wavelength for this analysis
-    out = opsys.analyses.run_wavefront_map(field=opsys.fields.maximum_mag)
-    # Automatically plot the results
-    out.plot();
+    opsys.analyses.run_wavefront_map(field=opsys.fields.maximum_mag).plot();
+
+Huygens PSF
+~~~~~~~~~~~
+
+The automated plot methods accept an optional `fig` argument which represents an existing matplotlib Figure onto
+which the results will be plotted. This allows you to easily plot multiple analyses onto the same figure; add any
+other arbitrary data; customize the figure layout and formatting as needed. For example, here we loop over all
+fields in the system and plot the results of a Huygens PSF analysis for each field onto a shared figure with multiple
+subplots.
+
+.. jupyter-execute::
+
+    # Create a figure with a subplot for each field in the system. Note that we can use len(opsys.fields) here
+    # as the underlying SystemFields class supports __len__ and __getitem__ for native iteration and indexing
+    fig, axes = plt.subplots(nrows=1, ncols=len(opsys.fields), figsize=(18, 8))
+
+    with zmx.temp_log_level("INFO"):  # avoid DETAIL level noise from multiple analysis executions
+        for ax, field in zip(axes, opsys.fields):
+            # Run the analysis for each field. Again, note that the field object is directly
+            # accepted as an argument to this method.
+            out = opsys.analyses.run_huygens_psf(field=field)
+
+            fig.sca(ax)  # set the current axis to the subplot we want to plot on
+            out.plot(fig=fig, cmap="cet_fire", show=False)
+    fig.tight_layout()
+
+Accessing Results Data
+----------------------
+
+In addition to the built-in plotting methods, the results objects returned by the analysis run methods also provide direct
+access to the underlying data through their attributes. The specific attributes available will depend on the type of analysis
+and the settings used when running it, however all numeric results will typically be stored as :class:`numpy.ndarray` objects
+for easy access and fast manipulation. For many analyses outputs, in particular those which store multiple distinct data series,
+the exact form of the results will be a `Structured NumPy Array <https://numpy.org/doc/stable/user/basics.rec.html>`_, which allows
+for more intuitive access to the different data series via named fields.
+
+For detailed information on the nature of the results data for a specific analysis, including the available attributes and their
+structure, please refer to the corresponding page in the API reference (:mod:`ansys.zemax.opticstudio.results.outputs.analyses`).
+
+.. note::
+
+    In accordance with a key tenet of PyZemax design philosophy, all results data are stored with appropriate units using the
+    `Pint <https://pint.readthedocs.io/en/stable/index.html>`_ library, and thus all numeric data which represent physical quantities
+    are returned as `pint.Quantity <https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity>`_ objects. These objects have a
+    magnitude attribute (accessible via the ``.m``, or ``.magnitude``, property) which returns the raw numeric data as a NumPy array,
+    and a units attribute which specifies the physical units of the data.
+
+FFT-MTF
+~~~~~~~
+
+.. jupyter-execute::
+
+    # Create an alias for the on-axis field for demonstration
+    opsys.fields[1].name = "on-axis"
+
+    out = opsys.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
+
+    # Any output class which stores structured array data will expose
+    # a keys method for accessing the different data series by name
+    print("Available entries in structured results data:", out.keys())
+
+    # We can use the Field alias assigned earlier as a key to the output
+    # class, such that the tangential and sagittal data arrays for this
+    # field are returned, respectively
+    onax_mtf_tan, onax_mtf_sag = out["on-axis"]
+
+    # Or we can just as easily use Field objects themselves as keys,
+    # resulting in the same data as above in this case
+    onax_mtf_tan, onax_mtf_sag = out[opsys.fields[1]]
+    onax_mtf_tan, onax_mtf_sag = out[opsys.fields.minimum_mag]
+
+    # Now we can easily create our own plots with the retrieved data if desired. Here
+    # we plot the on-axis MTF averaged over tangential and sagittal against the spatial
+    # frequency on a log-log scale. Note the use of .m on the data here, as these data are
+    # stored as Pint Quantity array with units, and we just need the magnitude for plotting.
+
+    plt.loglog(out.x.m, 0.5 * (onax_mtf_tan.m + onax_mtf_sag.m))
+    plt.xlabel(out.xlabel)
+    plt.ylabel(out.ylabel)
+    plt.title("On-axis MTF averaged over tangential and sagittal")
+    plt.autoscale(tight=True)
+
+.. jupyter-execute::
+
+    # The full structured array data is also available as a single attribute here:
+    out.y
+
+Surface Sag
+~~~~~~~~~~~
+
+For many analyses which return 2D data, there will typically only be a single distinct data grid and so
+results will not be stored in a structured NumPy array, but rather a single NumPy array with appropriate units.
+For example, the surface sag analysis returns a single 2D grid of sag values over the surface, which is stored
+as a single attribute on the results object. Such analysis output classes will also typically have ``grid``, or
+``mesh`` properties, allowing access to the underlying x, y coordinates / points over which the 2D Z data was calculated.
+
+.. jupyter-execute::
+
+    out = opsys.analyses.run_surface_sag(surf=opsys.front_surface)
+
+    # Access the sag data as a pint.Quantity around the 2D NumPy array. Note that .z gives us the
+    # array (wrapped as a Quantity as usual), while .z_masked gives us the same data but with any
+    # NaN values masked as a NumPy MaskedArray, which can be more convenient for some operations.
+    Z = out.z_masked
+
+    # We can do any usual NumPy operations on these data
+    print(f"Average sag of {out.metadata.surf_info.name}:", Z.mean())
+
+    # Access the mesh-grid of x, y coordinates over which the sag was calculated
+    X, Y = out.grid
+
+    # Use fast NumPy operations to easily find the minimum sag value and its location on the surface
+    max_sag_index = np.unravel_index(np.argmin(Z.m), Z.shape)
+    max_sag_value = Z[max_sag_index]
+    print("Minimum sag value:", max_sag_value)
+    print("Location of minimum sag (X, Y):", (X[max_sag_index], Y[max_sag_index]))
+
+Single Ray Trace
+~~~~~~~~~~~~~~~~
+
+Sometimes the structured array data stored by an output class will not be a plain :class:`numpy.ndarray` but
+instead a custom PyZemax class deriving from the structured NumPy array. This enables more functionality for
+accessing and operating on the results data, while still retaining the intuitive access to the different data
+series via named fields. For example, the single ray trace analysis returns a structured array of ray trace data,
+but this is stored as a :class:`.StructuredSingleRayTraceRayData` object, which has extra methods for accessing
+the ray trace data in different ways, and tabulating these data.
+
+.. jupyter-execute::
+
+    # Run a single ray trace on the maximum Y angle field
+    out = opsys.analyses.run_single_ray_trace(field=opsys.fields.maximum_y)
+
+    # The ray trace data is stored as a structured array, with each row representing a surface intersection
+    # along the ray path and columns representing different attributes of the ray at each intersection. We
+    # can produce a richly formatted table of these data with a simple tabulate method call.
+    out.real_ray_data.tabulate();
+
+Analysis Results Over Parameter Scans
+-------------------------------------
+
+A particularly useful feature of PyZemax is the ability to scan any arbitrary parameter of the system whilst
+executing a given analysis. This will result in an :class:`.AnalysisParamScanSolution` object which stores the
+results of the analysis for each value of the scanned parameter, and provides convenient methods for visualizing
+the evolution of the results over the scan. On exit from the scan functions, the parameter being scanned will always
+be reset back to its original value.
+
+Several examples of this in action are shown below.
+
+.. jupyter-execute::
+
+    with opsys.analyses.open_rms_field() as an:
+        an.settings(wave=opsys.primary_wavelength, data_type="spot")
+
+        # Find the surface with largest curvature magnitude
+        largest_curv_surf = max(opsys, key=lambda s: abs(s.curv.value))
+
+        # Scan the thickness of this surface, deviated from its current value by
+        # +/- 100 microns, and analyze the resulting changes in the RMS spot size
+        out = zmx.parameter.actions.scan_param_delta_analysis(
+            an,
+            largest_curv_surf.thickness,
+            "100 um",
+            num=51,
+        )
+        out.plot();
+
+.. jupyter-execute::
+
+    with opsys.analyses.open_fft_tfm() as an:
+        an.field = opsys.fields.maximum_y  # analyze the field with largest Y value
+
+        asph = opsys.front_surface.change_type("EvenAspheric")
+        # Here we scan the r^4 aspheric coefficient of the front surface over a range of values,
+        # and analyze the resulting changes in the Through Focus MTF for the maximum Y field
+        out = zmx.parameter.actions.scan_param_analysis(
+            an,
+            asph.a2,  # could also use asph.radial_power(4) here equivalently
+            5e-9, 6e-8,
+            num=21,
+        )
+        out.plot();
+
+.. jupyter-execute::
+
+    with opsys.analyses.open_field_curvature_and_distortion() as an:
+        an.wave = opsys.primary_wavelength
+
+        # Scan the wavelength from 400 nm to 700 nm
+        out = zmx.parameter.actions.scan_param_analysis(
+            an,
+            opsys.primary_wavelength.wavelength,
+            "400 nm", "700 nm",
+            num=50,
+        )
+        fig, _ = out.plot()
+        width, height = fig.get_size_inches()
+        fig.set_size_inches(width * 1.2, height)
+
+.. jupyter-execute::
+
+    with opsys.analyses.open_chromatic_focal_shift() as an:
+        # Run the analysis whilst scanning over...
+        out = zmx.parameter.actions.scan_param_delta_analysis(
+            an,
+            # ... the radius of curvature of the front surface...
+            opsys.front_surface.radius,
+            # ... deviated +/- 800 microns from its initial value...
+            "800 um",
+            num=199,
+        )
+        out.plot();
+
+Non-numeric parameters can also be scanned via the cycle param action functions, which will cycle through an
+iterable of discrete values for a given parameter. For example, here we cycle through different glass materials
+for the front surface and analyze the resulting changes in the OPD fan.
+
+.. jupyter-execute::
+
+    with opsys.analyses.open_opd_fan() as an:
+        out = zmx.parameter.actions.cycle_param_analysis(
+            an,
+            opsys.front_surface.material,
+            ["SK2", "F3", "F5", "FN11"],
+        )
+        out.plot();
