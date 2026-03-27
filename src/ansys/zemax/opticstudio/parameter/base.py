@@ -122,7 +122,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
 
     _solver_class_type: ClassVar[Optional[Type[BaseParameterSolver]]] = None
 
-    _default_cmap: ClassVar[str] = "Reds"
+    _default_cmap: ClassVar[str] = "cet_CET_CBD2"
 
     def __init__(
         self,

@@ -23,8 +23,6 @@ class ChipZoneParameter(LensQuantityParameter[ChipZoneParameterSolver]):
 class TransverseLengthParameter(LensQuantityParameter[T_SolverType]):
     """Base class for half-width, semi-diameter, and aperture type parameters."""
 
-    _default_cmap = "Oranges"
-
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)

@@ -972,6 +972,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         double_fmt: str = ".5g",
         **kwargs,
     ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
+        from matplotlib.colors import LinearSegmentedColormap
         import matplotlib.pyplot as plt
 
         def _format_rich_table_header(header: str, value: Any) -> str:
@@ -980,7 +981,6 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             return header
 
         kwargs.setdefault("box", _rich_Box.SIMPLE)
-        kwargs.setdefault("leading", 1)
 
         tables: dict[SurfaceType | NscObjectType | str, _rich_Table] = {}
 
@@ -1053,9 +1053,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                         norm_v = (val - min_v) / (max_v - min_v)
 
                         full_cmap = plt.get_cmap(param.default_cmap)
-                        # Normalize value to range [0.1, 0.9] for better color variation and
-                        # to avoid extreme colors at the ends of the colormap
-                        cmap = lambda v, bytes=False: full_cmap(0.1 + 0.8 * v, bytes=bytes)
+                        # Truncate the colormap to avoid very light or dark colors
+                        # which may be hard to read on the table
+                        cmap = LinearSegmentedColormap.from_list(
+                            f"norm_{param.default_cmap}",
+                            full_cmap(np.linspace(0.1, 0.9, full_cmap.N)),
+                        )
+
                         r, g, b = cmap(norm_v, bytes=True)[:3]
                         style = f"rgb({r},{g},{b})"
                 return _rich_Text(f"{val:{double_fmt}}", style=style)

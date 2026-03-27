@@ -43,7 +43,7 @@ class SurfaceRadialPowerCoeffParameter(QuantityParameter[CommonParameterSolver[P
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "viridis"
+    _default_cmap = "cet_CET_CBD1"
 
     def __init__(self, radial_order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -69,7 +69,7 @@ class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter[CommonPar
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "viridis"
+    _default_cmap = "cet_CET_CBD1"
 
     def __init__(self, radial_order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -92,7 +92,7 @@ class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[Pl
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "viridis"
+    _default_cmap = "cet_CET_CBD1"
 
     def __init__(self, axis: Literal["x", "y"], order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
