@@ -2,25 +2,23 @@
 
 from dataclasses import dataclass
 import datetime
-import importlib
 import logging
 import os
 from pathlib import Path
 import platform
-import time
 from types import ModuleType
 from typing import Any, Literal, cast
 import warnings
 
-import clr
 from packaging.version import Version
 
-from . import Quantity, __version__
-from .enums.conn import ZOSConnectionType
+from . import __version__
+from ._backend import PythonNetBackend, ZOSConnectionBackend
+from .enums.conn import LicenseType, ZOSConnectionType
 from .enums.logs import ActionSystemStatusLogVerbosity
-from .env import logtrace
+from .utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from .utilities.data import BaseFrozenData
-from .utilities.misc import is_path_like
+from .utilities.misc import is_path_like, timed_op
 from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
 from .versioning import AZOSVersion
@@ -70,12 +68,12 @@ class _ZOSSession:
         return cls._instance
 
     def __init__(self):
-        self.__dll_path = None
-        self.__TheConnection: Any = None  # ZOS-API connection object
+        self.__backend: ZOSConnectionBackend | None = None
+
+        self.__api_path = None
         self.__conn_type = ZOSConnectionType.NotConnected
         self.__attempting_connection = False
         self.__is_being_deleted = False
-        self.__ZOSAPI: ModuleType | None = None
         self.__zos = None  # The ZOS object
 
         self.__cache = {}
@@ -124,12 +122,12 @@ class _ZOSSession:
 
     @property
     @raise_if_disconnected
-    def TheConnection(self):
+    def TheConnection(self) -> Any:
         """A reference to the underlying connection object.
 
         Type: ``ZOSAPI.IZOSAPI_Connection``
         """
-        return self.__TheConnection
+        return self.__backend.connection if self.__backend else None
 
     @property
     def zos(self) -> ZOS | None:
@@ -146,60 +144,69 @@ class _ZOSSession:
 
         Type: ``ZOSAPI``
         """
-        return self.__ZOSAPI  # pyright: ignore[reportReturnType]
+        return cast(ModuleType, self.__backend.zosapi if self.__backend else None)
+
+    def _select_backend(self, version: AZOSVersion | datetime.date) -> ZOSConnectionBackend:
+        """Select the backend to use for the session."""
+        # For now we only have one backend, but this method allows for future expansion and scope
+        # for selecting an appropriate backend based on the OpticStudio version specified
+        if self.__backend is None:
+            self.__backend = PythonNetBackend()
+
+        logger.debug("Selected ZOS-API connection backend: %s", type(self.__backend).__name__)
+        return self.__backend
 
     def open(
         self,
         version: str | Path | AZOSVersion,
         is_standalone: bool,
+        timeout: ConvertableToRealScalarQuantityTy | None = None,
         instance_id: int | None = None,
     ) -> ZOS:
         """Open a connection to the ZOS-API."""
-        rversion, dll_path = self.determine_dll_path(version)
+        rversion, api_path = self.determine_api_path(version)
 
         try:
             self.__attempting_connection = True
-            start = time.time()
             logger.info("Opening connection to ZOS-API.")
 
-            if self.__dll_path is not None and dll_path != self.__dll_path:
+            backend = self._select_backend(rversion)
+
+            if (
+                not backend.supports_changed_version_in_session
+                and self.__api_path is not None
+                and api_path != self.__api_path
+            ):
                 raise RuntimeError(
-                    "Cannot launch a new session using a different version of AZOS to the one "
-                    "already launched during this Python kernel run-time."
+                    f"Cannot change ZOS-API version within the same session. Current API path: '{self.__api_path}'; "
+                    f"requested API path: '{api_path}'. To connect to a different version, you must start a new "
+                    "session (e.g. by restarting the Python interpreter / kernel or creating a new process)."
                 )
-            self.__dll_path = dll_path
+            self.__api_path = api_path
 
-            zosapi_path = dll_path / "ZOSAPI.dll"
-            if not zosapi_path.is_file():
-                raise FileNotFoundError(f"Could not locate '{zosapi_path}'!")
-
-            zosapi_interfaces_path = dll_path / "ZOSAPI_Interfaces.dll"
-            if not zosapi_interfaces_path.is_file():
-                raise FileNotFoundError(f"Could not locate '{zosapi_interfaces_path}'!")
-
-            logger.debug("Using ZOS-API DLL path: '%s'", zosapi_path)
-            clr.AddReference(str(zosapi_path))  # pyright: ignore[reportAttributeAccessIssue]
-            clr.AddReference(str(zosapi_interfaces_path))  # pyright: ignore[reportAttributeAccessIssue]
-            self.__ZOSAPI = importlib.import_module("ZOSAPI")
-            logtrace(logger, "Successfully imported ZOSAPI module.")
-
-            self.__TheConnection = self.ZOSAPI.ZOSAPI_Connection()
-            if self.TheConnection is None:
-                raise RuntimeError("Unable to initialize .NET connection to ZOSAPI")
-            self.__conn_type = ZOSConnectionType.Standalone if is_standalone else ZOSConnectionType.Interactive
-            dur = Quantity(time.time() - start, "s")
+            dur, _ = timed_op(lambda: backend.initialize(api_path))
             logger.info(f"Successfully connected to ZOS-API in {dur:.3f~#P}")
 
-            # Make the ZOS instance
-            self.__zos = ZOS(rversion, instance_id=instance_id)
-            if self.connection_type == ZOSConnectionType.Interactive:
-                from .analyses import Analysis
+            if is_standalone:
+                app = backend.create_standalone_application(timeout=timeout)
+                self.__conn_type = ZOSConnectionType.Standalone
+            else:
+                app = backend.connect_as_extension(instance_id=instance_id)
+                self.__conn_type = ZOSConnectionType.Interactive
 
-                opsys = self.__zos.primary_system
-                for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
-                    if TheAnalysis := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
-                        an = Analysis._from_existing(TheAnalysis, opsys)
-                        logger.debug("Loaded existing analysis %s into system '%s'", an.name, opsys.name)
+            if not app.IsValidLicenseForAPI:
+                license_type = LicenseType(int(app.LicenseStatus))
+                msg = f"License '{license_type.name}' is not valid for ZOS-API use!"
+                if self.__conn_type == ZOSConnectionType.Interactive:
+                    msg += (
+                        "\n\nHint: Remember to launch OpticStudio and put it in Interactive Mode "
+                        "via Programming -> Interactive Extension, before calling link_zos."
+                    )
+                raise RuntimeError(msg)
+
+            # Make the ZOS instance
+            self.__zos = ZOS(app, rversion)
+            self.__zos._post_init()
         finally:
             self.__attempting_connection = False
 
@@ -219,13 +226,14 @@ class _ZOSSession:
             if zos:
                 zos._shutdown()
             self.__zos = None
-            self.__TheConnection = None
+            if self.__backend:
+                self.__backend.close()
             if not self.__is_being_deleted:
                 logger.info("Successfully closed connection to ZOS-API.")
         self.__conn_type = ZOSConnectionType.NotConnected
 
     @classmethod
-    def determine_dll_path(cls, version: str | Path | AZOSVersion) -> tuple[AZOSVersion | datetime.date, Path]:
+    def determine_api_path(cls, version: str | Path | AZOSVersion) -> tuple[AZOSVersion | datetime.date, Path]:
         if is_path_like(version):  # pyright: ignore[reportArgumentType]
             dll_path = Path(version).expanduser().resolve()  # pyright: ignore[reportArgumentType]
             if not dll_path.exists():

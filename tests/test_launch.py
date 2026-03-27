@@ -8,7 +8,7 @@ import pytest
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.zos import ZOS
 
-from .utils import assert_entries_in_data_str, assert_max_log_level
+from .utils import assert_count_log_level, assert_entries_in_data_str, assert_max_log_level
 
 ## NOTE: Do not use the zos_conn fixture in any test in this file! These tests are for directly
 ##       checking the functionality of launching and closing ZOS.
@@ -238,6 +238,17 @@ def test_launch_not_installed_version_raises(version):
         zmx.launch_zos(version=version)
 
 
+def test_launch_short_timeout_raises(zos_version, caplog):
+    with pytest.raises(
+        RuntimeError,
+        match="Failed to connect to new OpticStudio application instance within the specified timeout",
+    ):
+        zmx.launch_zos(version=zos_version, timeout="1 s")
+
+    assert_count_log_level(caplog.records, logging.WARNING, expect_count=1)
+    assert_count_log_level(caplog.records, logging.CRITICAL, expect_count=1)
+
+
 def test_launch_different_version_raises(zos_version):
     versions = zmx.where_zos_versions()
     if len(versions) == 1:
@@ -249,5 +260,5 @@ def test_launch_different_version_raises(zos_version):
         )
     else:
         diff_version = next(v for v in versions if v != zos_version)
-        with pytest.raises(RuntimeError, match=f"Cannot launch.*different version"):
+        with pytest.raises(RuntimeError, match=f"Cannot change ZOS-API version.*same session"):
             zmx.launch_zos(version=diff_version)

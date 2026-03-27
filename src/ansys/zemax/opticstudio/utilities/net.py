@@ -245,14 +245,16 @@ def raise_if_owner_destroyed(owner_type_name: str, self_type_name: str):
 
 def suppress_remoting_exception(func):
     """Suppress `System.Runtime.Remoting.RemotingException` exceptions via decorator."""
-    System = importlib.import_module("System")
 
     @wraps(func)
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
-        except System.Runtime.Remoting.RemotingException:
-            pass
+        except Exception as ex:
+            if "RemotingException" in type(ex).__name__:
+                pass
+            else:
+                raise
 
     return wrapper
 

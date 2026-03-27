@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Literal, cast
 import warnings
 
 from . import _SESSION
+from .utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from .versioning import AZOSVersion
 
 if TYPE_CHECKING:
@@ -50,6 +51,7 @@ def get_zos():
 def launch_zos(
     version: Literal["stable", "latest"] | str | Path | AZOSVersion = "stable",
     *,
+    timeout: ConvertableToRealScalarQuantityTy | None = None,
     load: str | Path | None = None,
     **kwargs,
 ) -> "ZOS":
@@ -99,6 +101,11 @@ def launch_zos(
 
         Default: "stable", such that the most recent release version of OpticStudio is used.
 
+    timeout : ConvertableToRealScalarQuantityTy | None
+        An optional timeout for establishing the connection to the application instance.
+
+        Default: None, such that the default timeout specified in the ZOS-API connection settings will be used.
+
     load : str | Path | None
         An optional path to a lens file (``.zmx``) to load immediately after opening the
         application. If the root directory of this path is "Samples", then the corresponding
@@ -130,7 +137,7 @@ def launch_zos(
         )
 
     try:
-        zos = _SESSION.open(version=version, is_standalone=True)
+        zos = _SESSION.open(version=version, is_standalone=True, timeout=timeout)
     except Exception as ex:
         logger.fatal(str(ex))
         raise

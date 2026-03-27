@@ -65,44 +65,9 @@ class ZOS(PrintableBase):
     instantiation of classes of this type should never be required nor desired.
     """
 
-    def __init__(self, version: AZOSVersion | date, instance_id=None):
+    def __init__(self, TheApplication: Any, version: AZOSVersion | date):
         """Construct the ZOS instance."""
-        from . import _SESSION
-
-        self.__TheApplication: Any = None
-        if _SESSION.connection_type == ZOSConnectionType.Standalone:
-            logger.info("Launching a new OpticStudio application instance.")
-            dur, self.__TheApplication = timed_op(lambda: _SESSION.TheConnection.CreateNewApplication())
-            if self.__TheApplication is not None:
-                logger.info(f"Successfully launched new OpticStudio application instance in {dur:.3f~#P}")
-        elif _SESSION.connection_type == ZOSConnectionType.Interactive:
-            zemax_id = 0 if not instance_id else int(instance_id)
-            if zemax_id:
-                logger.info("Connecting to running OpticStudio application instance %d", zemax_id)
-            else:
-                logger.info("Connecting to first available OpticStudio application instance")
-            self.__TheApplication = _SESSION.TheConnection.ConnectAsExtension(zemax_id)
-            if self.__TheApplication is not None:
-                logger.info("Successfully established connection to OpticStudio instance.")
-        else:  # shouldn't happen but check anyway
-            raise RuntimeError(
-                "Connection to API is not open! Make sure you create a connection with "
-                "the recommended launch_zos and / or link_zos functions, rather than "
-                "trying to instantiate a ZOS object manually."
-            )
-
-        if self.TheApplication is None:
-            raise RuntimeError("Unable to acquire ZOS-API application!")
-
-        if not self.TheApplication.IsValidLicenseForAPI:
-            msg = f"License '{self.license_type.name}' is not valid for ZOS-API use!"
-            if _SESSION.connection_type == ZOSConnectionType.Interactive:
-                msg += (
-                    "\n\nHint: Remember to launch OpticStudio and put it in Interactive Mode "
-                    "via Programming -> Interactive Extension, before calling link_zos."
-                )
-            raise RuntimeError(msg)
-
+        self.__TheApplication: Any = TheApplication
         App = self.TheApplication
         version_str = f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
         if isinstance(version, date):
@@ -129,6 +94,17 @@ class ZOS(PrintableBase):
         self._systems = {"Primary": _wrap_system(TheSystem, "Primary")}
         self._open_tasks: defaultdict[str, list[Task]] = defaultdict(list)
         self.__tasks_garbage_collector: list[Task] = []
+
+    def _post_init(self):
+        """Post-initialization method to perform any necessary setup after the main constructor."""
+        if self.connection_type == ZOSConnectionType.Interactive:
+            # We may be connecting to a non-empty file with analyses already open,
+            # so need to load those analyses into our tracking framework here
+            opsys = self.primary_system
+            for i in range(opsys.TheSystem.Analyses.NumberOfAnalyses):
+                if TheAnalysis := opsys.TheSystem.Analyses.Get_AnalysisAtIndex(i + 1):
+                    an = Analysis._from_existing(TheAnalysis, opsys)
+                    logger.debug("Loaded existing analysis %s into system '%s'", an.name, opsys.name)
 
     @suppress_remoting_exception
     def __del__(self):
