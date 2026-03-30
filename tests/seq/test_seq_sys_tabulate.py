@@ -16,13 +16,132 @@ def double_gauss_sys(zos_conn):
     yield opsys_
 
 
-def test_tabulate_surfaces(double_gauss_sys, caplog):
+@pytest.mark.parametrize(
+    "front_surface_type_info",
+    (
+        (zmx.SurfaceType.Standard, {}),
+        (
+            zmx.SurfaceType.Biconic,
+            {
+                "radius_x": 54.0,
+                "curv_y": 0.0176,
+                "conic_x": -0.1,
+                "conic_y": 0.2,
+            },
+        ),
+        (
+            zmx.SurfaceType.EvenAspheric,
+            {
+                "a2": 1e-7,
+                "a3": -3e-9,
+                "a4": 5e-10,
+            },
+        ),
+        (
+            zmx.SurfaceType.ExtendedAsphere,
+            {
+                "norm_radius": 119.0,
+                "coeffs": {4: -6e-6, 10: 2e-8, 18: -1e-11},
+            },
+        ),
+        (
+            zmx.SurfaceType.OddAsphere,
+            {
+                "a1": 2e-6,
+                "a3": -7e-9,
+                "a5": 5e-10,
+            },
+        ),
+        (
+            zmx.SurfaceType.ExtendedOddAsphere,
+            {
+                "norm_radius": 117.0,
+                "coeffs": {3: 9e-7, 11: -3e-9, 23: 2e-12},
+            },
+        ),
+        (
+            zmx.SurfaceType.Fresnel,
+            {
+                "a2": 1e-7,
+                "a3": -3e-9,
+                "a4": 5e-10,
+            },
+        ),
+        (
+            zmx.SurfaceType.QTypeAsphere,
+            {
+                "norm_radius": 101.0,
+                "qtype": "Qcon",
+                "coeffs": {6: -6e-6, 8: 2e-8, 14: -1e-11},
+            },
+        ),
+        (
+            zmx.SurfaceType.Polynomial,
+            {
+                "cx1": 1e-8,
+                "cx3": -3e-10,
+                "cy2": 5e-9,
+                "cy4": -2e-10,
+            },
+        ),
+        (
+            zmx.SurfaceType.ExtendedPolynomial,
+            {
+                "norm_radius": 101.0,
+                "coeffs": {(1, 0): 1e-8, (3, 0): -3e-10, (1, 2): 5e-9, (4, 3): -2e-12},
+            },
+        ),
+        (
+            zmx.SurfaceType.DiffractionGrating,
+            {
+                "spacing": "10 um",
+                "diffraction_order": 2,
+            },
+        ),
+        (
+            zmx.SurfaceType.Tilted,
+            {
+                "x_tangent": 0.1,
+                "y_tangent": -0.2,
+            },
+        ),
+        (
+            zmx.SurfaceType.Paraxial,
+            {
+                "focal_length": "50 mm",
+            },
+        ),
+        (
+            zmx.SurfaceType.ParaxialXY,
+            {
+                "power_x": "20 1/m",
+                "power_y": "30 1/m",
+            },
+        ),
+    ),
+)
+@pytest.mark.parametrize("strip_zero_columns", (True, False))
+def test_tabulate_surfaces(double_gauss_sys, front_surface_type_info, strip_zero_columns, caplog):
     opsys = double_gauss_sys
 
-    tables = opsys.tabulate()
-    base_table = tables.get("*")
-    assert base_table is not None
-    assert base_table.row_count == opsys.num_surfaces
-    assert len(tables) == 1  # only Standard surfaces in this system
+    surf_type, data = front_surface_type_info
+    with opsys.front_surface.temp_change_type(surf_type) as surf:
+        surf.setdata(**data)
+
+        tables = opsys.tabulate(strip_zero_columns=strip_zero_columns)
+        base_table = tables.get("*")
+        assert base_table is not None
+        assert base_table.row_count == opsys.num_surfaces
+        if surf_type == zmx.SurfaceType.Standard:
+            assert len(tables) == 1  # only Standard surfaces in this system
+        else:
+            assert len(tables) == 2
+
+            extra_table = tables.get(surf_type)
+            assert extra_table is not None
+            assert extra_table.row_count == 1
+
+    assert opsys.front_surface.surf_type == zmx.SurfaceType.Standard
+    assert len(opsys.tabulate(strip_zero_columns=strip_zero_columns)) == 1
 
     assert_max_log_level(caplog.records, logging.INFO)

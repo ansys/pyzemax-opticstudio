@@ -3,10 +3,11 @@
 """Base NSC object type and associated logic."""
 
 import abc
+from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Literal, Union, overload
+from typing import TYPE_CHECKING, ClassVar, Generator, Literal, Union, overload
 import warnings
 
 import numpy as np
@@ -406,6 +407,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> "RectangleObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
+    @overload
+    def change_type(self, new_type: NscObjectType | str) -> "NscObject": ...
     # fmt: on
 
     def change_type(self, new_type: NscObjectType | str):  # pyright: ignore[reportInconsistentOverload]
@@ -422,6 +425,16 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         ----------
         new_type : :class:`.SurfaceType` | str
             The surface type to change to.
+
+        Returns
+        -------
+        object : :class:`.NscObject`
+            This NSC object, with the type changed to the new object type.
+
+        See Also
+        --------
+        :meth:`.temp_change_type`
+            For changing the object type temporarily within a context managed block.
         """
         from .tools import get_nsc_object_class
 
@@ -434,14 +447,91 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         else:
             Row = self.TheNCERow
             if Row.ChangeType(Row.GetObjectTypeSettings(type(Row.Type)(new_type.value))):
+                old_param_names = set(self._param_metadata.keys())
                 self.__class__ = get_nsc_object_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
-                self._init_params()
+                self._init_params(old_param_names=old_param_names)
                 logdetail(logger, "Changed type of object '%s' from %s -> %s", self.name, old_type.name, new_type.name)
                 self._on_type_change()
             else:
                 raise RuntimeError(f"Failed to change object '{self.name}' to type {new_type.name}!")
 
         return self
+
+    # fmt: off
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.NullObject, "NullObject"]) -> Generator["NullObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.StandardLens, "StandardLens"]) -> Generator["StandardLensObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.StandardSurface, "StandardSurface"]) -> Generator["StandardSurfaceObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.StopElliptical, "StopElliptical"]) -> Generator["StopEllipticalObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.StopRectangular, "StopRectangular"]) -> Generator["StopRectangularObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> Generator["SourceEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> Generator["DetectorRectangleObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> Generator["DetectorColorObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.Annulus, "Annulus"]) -> Generator["AnnulusObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> Generator["EllipseObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> Generator["RectangleObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.Triangle, "Triangle"]) -> Generator["TriangleObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: NscObjectType | str) -> Generator["NscObject", None, None]: ... # noqa: E501
+    # fmt: on
+
+    @contextmanager
+    def temp_change_type(self, new_type: NscObjectType | str):
+        """Temporarily change the NSC object type of this object within a context manager.
+
+        Parameters
+        ----------
+        new_type : :class:`.NscObjectType` | str
+            The new type to temporarily change to.
+
+        Yields
+        ------
+        object : :class:`.NscObject`
+            This NSC object, with the type temporarily changed to the new object type.
+
+        See Also
+        --------
+        :meth:`.change_type`
+            For changing the object type.
+        """
+        orig_type = self.obj_type
+        orig_data = self.getdata()
+        try:
+            yield self.change_type(new_type)
+        finally:
+            self.change_type(orig_type)
+            with warnings.catch_warnings(category=UserWarning, action="ignore"):
+                self.setdata(orig_data)
 
     def colocate_to(self, other: Union["NscObject", str, int]):
         """Colocate this object to another NSC object.

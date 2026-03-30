@@ -71,7 +71,12 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
     def __str__(self):
         return f"{self.type_name} of {self.name}:\n" + indent(self.getdata())
 
-    def _init_params(self):
+    def _init_params(self, old_param_names: Optional[set[str]] = None):
+        if old_param_names:
+            for name in old_param_names:
+                if hasattr(self, f"_{name}"):
+                    delattr(self, f"_{name}")
+
         for name, info in self._param_metadata.items():
             setattr(
                 self,

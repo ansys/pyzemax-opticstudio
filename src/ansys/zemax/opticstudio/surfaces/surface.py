@@ -1,10 +1,11 @@
 """Base surface type and associated logic."""
 
 import abc
+from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, cast, overload
+from typing import TYPE_CHECKING, ClassVar, Generator, Literal, Optional, Union, cast, overload
 import warnings
 
 import numpy as np
@@ -675,7 +676,12 @@ class Surface(Component[T_SurfData], abc.ABC):
         Returns
         -------
         surface : :class:`.Surface`
-            This surface object (`self`).
+            This surface object, with the type changed to the new surface type.
+
+        See Also
+        --------
+        :meth:`.Surface.temp_change_type`
+             For changing the surface type temporarily within a context managed block.
         """
         from .tools import get_surface_class
 
@@ -688,14 +694,97 @@ class Surface(Component[T_SurfData], abc.ABC):
         else:
             Row = self.TheLDERow
             if Row.ChangeType(Row.GetSurfaceTypeSettings(type(Row.Type)(new_type.value))):
+                old_param_names = set(self._param_metadata.keys())
                 self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
-                self._init_params()
+                self._init_params(old_param_names=old_param_names)
                 logdetail(logger, "Changed type of surface '%s' from %s -> %s", self.name, old_type.name, new_type.name)
                 self._on_type_change()
             else:
                 raise RuntimeError(f"Failed to change surface '{self.name}' to type {new_type.name}!")
 
         return self
+
+    # fmt: off
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Biconic, "Biconic"]) -> Generator["BiconicSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> Generator["BlackBoxSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> Generator["ExtendedEvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> Generator["OddAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> Generator["ExtendedOddAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> Generator["FresnelSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> Generator["PolynomialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> Generator["ExtendedPolynomialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: SurfaceType | str) -> Generator["Surface", None, None]: ... # noqa: E501
+    # fmt: on
+
+    @contextmanager
+    def temp_change_type(self, new_type: SurfaceType | str):
+        """Temporarily change the surface type of this surface within a context manager.
+
+        Parameters
+        ----------
+        new_type : :class:`.SurfaceType` | str
+            The surface type to temporarily change to.
+
+        Yields
+        ------
+        surface : :class:`.Surface`
+            This surface object, with the type temporarily changed to the new surface type.
+
+        See Also
+        --------
+        :meth:`.Surface.change_type`
+             For changing the surface type.
+        """
+        orig_type = self.surf_type
+        orig_data = self.getdata()
+        try:
+            yield self.change_type(new_type)
+        finally:
+            self.change_type(orig_type)
+            with warnings.catch_warnings(category=UserWarning, action="ignore"):
+                self.setdata(orig_data)
 
     # fmt: off
     @overload
