@@ -55,6 +55,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.ParaxialXYData, zmx.typing.ParaxialXYSurface),
         (zmx.SurfaceType.Polynomial, zmx.typing.PolynomialSurface),
         (zmx.surfaces.PolynomialSurfaceData, zmx.typing.PolynomialSurface),
+        (zmx.SurfaceType.ExtendedPolynomial, zmx.typing.ExtendedPolynomialSurface),
+        (zmx.surfaces.ExtendedPolynomialSurfaceData, zmx.typing.ExtendedPolynomialSurface),
         (zmx.SurfaceType.Tilted, zmx.typing.TiltedSurface),
         (zmx.surfaces.TiltedSurfaceData, zmx.typing.TiltedSurface),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
@@ -434,3 +436,156 @@ def test_asphere_invalid_inputs(default_seq_sys):
     assert int(qtype.num_terms) >= 3
     vals_q = qtype.get_coeff_values()
     assert np.isclose(vals_q[:3], np.array([0.1, 0.2, 0.3])).all()
+
+
+def test_polynomial_coeffs_setter_array(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Polynomial)
+
+    arr = np.array(
+        [
+            [1.0, 2.0, 0.0, 4.0],
+            [0.5, 0.0, 3.0, 0.0],
+        ],
+        dtype=np.float64,
+    )
+    surf.coeffs = arr
+
+    vals = surf.get_coeff_values()
+    assert vals.shape == (2, 4)
+    assert np.isclose(vals, arr).all()
+    assert surf.has_nonzero_terms
+
+    surf.zero_coeffs()
+    vals2 = surf.get_coeff_values()
+    assert np.all(vals2 == 0.0)
+    assert not surf.has_nonzero_terms
+
+
+def test_polynomial_coeffs_x_y_setters(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Polynomial)
+
+    xvals = np.array([1.1, 2.2, 3.3, 4.4], dtype=np.float64)
+    yvals = np.array([5.5, 6.6, 7.7, 8.8], dtype=np.float64)
+    surf.coeffs_x = xvals
+    surf.coeffs_y = yvals
+
+    vals = surf.get_coeff_values()
+    assert np.isclose(vals[0], xvals).all()
+    assert np.isclose(vals[1], yvals).all()
+    assert surf.has_nonzero_terms
+
+
+@pytest.mark.parametrize(
+    "powers, value",
+    (
+        ((2, 0), 1.25),
+        ((4, 0), 2.5),
+        ((6, 0), 3.75),
+        ((8, 0), 5.0),
+        ((0, 2), 0.5),
+        ((0, 4), 1.0),
+        ((0, 6), 1.5),
+        ((0, 8), 2.0),
+    ),
+)
+def test_polynomial_power_set_get(default_seq_sys, powers, value):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Polynomial)
+
+    nx, ny = powers
+    p = surf.power(nx, ny)
+    p.value = value
+
+    vals = surf.get_coeff_values()
+    if nx > 0:
+        idx = nx // 2 - 1
+        assert np.isclose(vals[0, idx], value)
+    else:
+        idx = ny // 2 - 1
+        assert np.isclose(vals[1, idx], value)
+    assert surf.has_nonzero_terms
+
+
+def test_polynomial_invalid_inputs(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.Polynomial)
+
+    with pytest.raises(ValueError, match=r"shape \(2, 4\)"):
+        surf.coeffs = np.array([1.0, 2.0, 3.0, 4.0])
+
+    with pytest.raises(ValueError, match=r"shape \(4,\)"):
+        surf.coeffs_x = np.array([1.0, 2.0, 3.0])
+
+    with pytest.raises(ValueError, match=r"shape \(4,\)"):
+        surf.coeffs_y = np.array([1.0, 2.0, 3.0])
+
+    with pytest.raises(ValueError, match="Invalid powers"):
+        surf.power(2, 2)
+
+
+def test_extended_polynomial_coeffs_setter_array(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.ExtendedPolynomial)
+
+    surf.num_terms.value = 3
+    arr = np.array([0.1, 0.2, 0.3, 0.4, 0.5], dtype=np.float64)
+    surf.coeffs = arr
+
+    assert int(surf.num_terms) >= arr.size
+    vals = surf.get_coeff_values()
+    assert vals.shape[0] >= arr.size
+    assert np.isclose(vals[: arr.size], arr).all()
+    assert surf.has_nonzero_terms
+
+
+def test_extended_polynomial_coeffs_setter_dict(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.ExtendedPolynomial)
+
+    dict_vals = {
+        (1, 0): 1.1,
+        (2, 0): 2.2,
+        (3, 0): 3.3,
+        (4, 0): 4.4,
+    }
+    surf.coeffs = dict_vals
+
+    assert surf.has_nonzero_terms
+    vals = surf.get_coeff_values()
+    assert np.isclose(vals[0], 1.1)
+    assert np.isclose(vals[1], 2.2)
+    assert np.isclose(vals[2], 3.3)
+    assert np.isclose(vals[3], 4.4)
+
+
+def test_extended_polynomial_power_set_get(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.ExtendedPolynomial)
+
+    surf.max_order = 3
+    p = surf.power(1, 1)
+    p.value = 0.75
+
+    vals = surf.get_coeff_values()
+    term_index = (1 + 1) * (1 + 1 + 1) // 2 + 1
+    assert np.isclose(vals[term_index - 1], 0.75)
+    assert surf.has_nonzero_terms
+
+
+def test_extended_polynomial_invalid_inputs(default_seq_sys):
+    opsys = default_seq_sys
+    surf = opsys.insert(1, surf_type=zmx.SurfaceType.ExtendedPolynomial)
+
+    with pytest.raises(ValueError, match="Maximum order must be at least 1"):
+        surf.max_order = 0
+
+    with pytest.raises(ValueError, match="Powers must be non-negative"):
+        surf.power(-1, 0)
+
+    with pytest.raises(ValueError, match="At least one of nx or ny must be greater than zero"):
+        surf.power(0, 0)
+
+    with pytest.raises(ValueError, match="Invalid term index"):
+        surf.coeffs = {(0, 0): 1.0}

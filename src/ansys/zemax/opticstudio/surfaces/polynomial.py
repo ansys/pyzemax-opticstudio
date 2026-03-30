@@ -1,19 +1,34 @@
 """Polynomial surface types and associated logic."""
 
 from dataclasses import dataclass
+import math
 from typing import cast
+
+import numpy as np
 
 from .. import Quantity
 from ..enums import SurfaceType
-from ..parameter.asphere_coeff import SurfacePolynomialCoeffParameter
+from ..parameter.asphere_coeff import (
+    NormalizationRadiusParameter,
+    NormalizedExtendedSurfacePolynomialCoeffParameter,
+    NumPolynomialTermsParameter,
+    SurfacePolynomialCoeffParameter,
+)
 from ..parameter.base import _ParameterInfo
 from ..utilities._type_aliases import (
+    AnyArrayTy,
     BooleanArrayTy,
     ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    RealArrayQuantityTy,
+    RealArrayTy,
     RealFlexTy,
     RealQuantityMaybeArrayTy,
     RealQuantityTy,
+    RealValueOrQuantityTy,
 )
+from ..utilities.strings import power_superscript
 from ..utilities.units import get_lens_units, lens_quantity, to_quantity
 from .surface import Surface, SurfaceData
 
@@ -69,7 +84,7 @@ class PolynomialSurfaceData(SurfaceData):
         cy3: ConvertableToRealScalarQuantityTy = 0.0,
         cy4: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the even aspheric surface data."""
+        """Construct the polynomial surface data."""
         super().__init__(
             clear_sdia=clear_sdia,
             coating=coating,
@@ -120,6 +135,68 @@ class PolynomialSurface(Surface[PolynomialSurfaceData]):
             SurfacePolynomialCoeffParameter, "TheData.Coeff_Y_NthEvenPowerCell", 8, axis="y", order=8
         ),
     }
+
+    @property
+    def coeffs(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of the polynomial coefficients.
+
+        The first row contains the :math:`x` coefficients, and the second row contains the :math:`y` coefficients. The
+        columns are ordered by increasing polynomial order, starting with the :math:`x^2` and :math:`y^2` terms and
+        ending with the :math:`x^8` and :math:`y^8` terms.
+        """
+        return np.array(
+            [
+                [self.cx1, self.cx2, self.cx3, self.cx4],
+                [self.cy1, self.cy2, self.cy3, self.cy4],
+            ]
+        )
+
+    @coeffs.setter
+    def coeffs(self, value: RealArrayTy):
+        gammas = np.asarray(value)
+        if gammas.shape != (2, 4):
+            raise ValueError("Input array must have shape (2, 4).")
+
+        for nx, coeff in enumerate(gammas[0], start=1):
+            if not math.isnan(coeff):
+                setattr(self, f"cx{nx}", coeff)
+
+        for ny, coeff in enumerate(gammas[1], start=1):
+            if not math.isnan(coeff):
+                setattr(self, f"cy{ny}", coeff)
+
+    @property
+    def coeffs_x(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of the :math:`x` polynomial coefficients, ordered by increasing polynomial order."""
+        return np.array([self.cx1, self.cx2, self.cx3, self.cx4])
+
+    @coeffs_x.setter
+    def coeffs_x(self, value: RealArrayTy):
+        coeffs = np.asarray(value)
+        if coeffs.shape != (4,):
+            raise ValueError("Input array must have shape (4,).")
+        for nx, coeff in enumerate(coeffs, start=1):
+            if not math.isnan(coeff):
+                setattr(self, f"cx{nx}", coeff)
+
+    @property
+    def coeffs_y(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of the :math:`y` polynomial coefficients, ordered by increasing polynomial order."""
+        return np.array([self.cy1, self.cy2, self.cy3, self.cy4])
+
+    @coeffs_y.setter
+    def coeffs_y(self, value: RealArrayTy):
+        coeffs = np.asarray(value)
+        if coeffs.shape != (4,):
+            raise ValueError("Input array must have shape (4,).")
+        for ny, coeff in enumerate(coeffs, start=1):
+            if not math.isnan(coeff):
+                setattr(self, f"cy{ny}", coeff)
+
+    @property
+    def has_nonzero_terms(self) -> np.bool_:
+        """Whether any of the aspheric terms are non-zero."""
+        return np.any(self.get_coeff_values() != 0)
 
     @property
     def cx1(self) -> SurfacePolynomialCoeffParameter:
@@ -193,6 +270,56 @@ class PolynomialSurface(Surface[PolynomialSurfaceData]):
     def cy4(self, value: ConvertableToRealScalarQuantityTy):
         self._cy4.value = value
 
+    def get_coeff_values(self) -> DoubleArrayTy:
+        """Make a :class:`numpy.ndarray` of the current coefficient values, ordered by increasing polynomial order.
+
+        The first row contains the :math:`x` coefficients, and the second row contains the :math:`y` coefficients. The
+        columns are ordered by increasing polynomial order, starting with the :math:`x^2` and :math:`y^2` terms and
+        ending with the :math:`x^8` and :math:`y^8` terms.
+        """
+        return np.array(
+            [
+                [self.cx1.value.m, self.cx2.value.m, self.cx3.value.m, self.cx4.value.m],
+                [self.cy1.value.m, self.cy2.value.m, self.cy3.value.m, self.cy4.value.m],
+            ]
+        )
+
+    def power(self, nx: int, ny: int) -> SurfacePolynomialCoeffParameter:
+        """Get the coefficient parameter for the specified powers in x and y.
+
+        Parameters
+        ----------
+        nx : int
+            The power of x (must be 2, 4, 6, or 8).
+        ny : int
+            The power of y (must be 2, 4, 6, or 8).
+
+        Returns
+        -------
+        param : :class:`.SurfacePolynomialCoeffParameter`
+            The coefficient parameter corresponding to the specified powers of x and y.
+        """
+        if (nx, ny) == (2, 0):
+            return self.cx1
+        elif (nx, ny) == (4, 0):
+            return self.cx2
+        elif (nx, ny) == (6, 0):
+            return self.cx3
+        elif (nx, ny) == (8, 0):
+            return self.cx4
+        elif (nx, ny) == (0, 2):
+            return self.cy1
+        elif (nx, ny) == (0, 4):
+            return self.cy2
+        elif (nx, ny) == (0, 6):
+            return self.cy3
+        elif (nx, ny) == (0, 8):
+            return self.cy4
+        else:
+            raise ValueError(
+                "Invalid powers. Valid combinations are: (2,0), (4,0), (6,0), (8,0), " "(0,2), (0,4), (0,6), and (0,8)."
+            )
+
     def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
         """Boolean mask indicating valid sag points within the polynomial surface aperture.
 
@@ -219,4 +346,324 @@ class PolynomialSurface(Surface[PolynomialSurfaceData]):
             + self.cy3.value.m * y**6
             + self.cy4.value.m * y**8
         )
+        return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))
+
+    def zero_coeffs(self):
+        """Set all polynomial coefficients to zero."""
+        for coeff_param in self.coeffs.flatten():
+            coeff_param.value = 0.0
+
+
+def _format_ext_poly_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
+    s = ""
+    num_terms = coeffs.m.size
+    term_index = 1
+    for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
+        for order_x in range(power, -1, -1):
+            order_y = power - order_x
+            if term_index > num_terms:
+                break
+
+            coeff = coeffs[term_index - 1]  # pyright: ignore[reportIndexIssue]
+            if coeff.m != 0:
+                if order_y == 0:
+                    if order_x == 1:
+                        s += f"A(x) = {coeff:~P}, "
+                    else:
+                        s += f"A(x{power_superscript(order_x)}) = {coeff:~P}, "
+                elif order_x == 0:
+                    if order_y == 1:
+                        s += f"A(y) = {coeff:~P}, "
+                    else:
+                        s += f"A(y{power_superscript(order_y)}) = {coeff:~P}, "
+                else:
+                    x_part = f"x{power_superscript(order_x)}" if order_x > 1 else "x"
+                    y_part = f"y{power_superscript(order_y)}" if order_y > 1 else "y"
+                    s += f"A({x_part}{y_part}) = {coeff:~P}, "
+            term_index += 1
+
+            if term_index > num_terms:
+                break
+    return s.strip(", ") if s else "All coefficients are zero."
+
+
+def _split_ext_poly_coeff_columns(coeffs: DoubleArrayQuantityTy) -> tuple[tuple[str, str], ...]:
+    columns: list[tuple[str, str]] = []
+    num_terms = coeffs.m.size
+    term_index = 1
+    for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
+        for order_x in range(power, -1, -1):
+            order_y = power - order_x
+            if term_index > num_terms:
+                break
+
+            pname = f"a{term_index}"
+            if order_y == 0:
+                if order_x == 1:
+                    header = "A(x)"
+                else:
+                    header = f"A(x{power_superscript(order_x)})"
+            elif order_x == 0:
+                if order_y == 1:
+                    header = "A(y)"
+                else:
+                    header = f"A(y{power_superscript(order_y)})"
+            else:
+                x_part = "x" if order_x == 1 else f"x{power_superscript(order_x)}"
+                y_part = "y" if order_y == 1 else f"y{power_superscript(order_y)}"
+                header = f"A({x_part}{y_part})"
+            columns.append((pname, header))
+            term_index += 1
+
+            if term_index > num_terms:
+                break
+    return tuple(columns)
+
+
+Ty_Coeffs = RealArrayTy | RealArrayQuantityTy | dict[tuple[int, int], ConvertableToRealScalarQuantityTy]
+
+
+def _parse_ext_poly_coeffs(coeffs: Ty_Coeffs, miss_key_fill_value: float = 0.0, opsys=None) -> RealArrayQuantityTy:
+    if isinstance(coeffs, dict):
+        if not coeffs:
+            return lens_quantity(np.array([]), opsys=opsys)
+
+        max_power = max(sum(key) for key in coeffs.keys())
+        num_terms = max_power * (max_power + 1) // 2
+        coeff_array = np.zeros(num_terms, dtype=float)
+        coeff_array.fill(miss_key_fill_value)
+        for (order_x, order_y), coeff_value in coeffs.items():
+            term_index = order_x + order_y * (order_y + 1) // 2
+            if term_index < 1 or term_index > num_terms:
+                raise ValueError("Invalid term index.")
+            coeff_array[term_index - 1] = float(lens_quantity(coeff_value, opsys=opsys).m)
+        return lens_quantity(coeff_array, opsys=opsys)
+    return lens_quantity(coeffs, opsys=opsys)
+
+
+@dataclass(init=False, frozen=True)
+class ExtendedPolynomialSurfaceData(SurfaceData):
+    """Data associated with an Extended Polynomial lens surface."""
+
+    norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+
+    _surf_type = SurfaceType.ExtendedPolynomial
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "norm_radius": "Normalization Radius",
+        "coeffs": "Coefficients",
+    }
+
+    _value_formatter = {
+        **SurfaceData._value_formatter,
+        "coeffs": _format_ext_poly_coeffs,
+    }
+
+    _split_field_table_columns = {
+        **SurfaceData._split_field_table_columns,
+        "coeffs": _split_ext_poly_coeff_columns,
+    }
+
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "mech_sdia",
+    )
+
+    def __init__(
+        self,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        coeffs: Ty_Coeffs | None = None,
+    ):
+        """Construct the extended even aspheric surface data."""
+        super().__init__(
+            chip_zone=chip_zone,
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            mech_sdia=mech_sdia,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+        )
+        object.__setattr__(self, "norm_radius", lens_quantity(norm_radius))
+        if coeffs is None:
+            coeffs = lens_quantity(np.array([]))
+        object.__setattr__(self, "coeffs", _parse_ext_poly_coeffs(coeffs))
+
+
+class ExtendedPolynomialSurface(Surface[ExtendedPolynomialSurfaceData]):
+    """A sequential extended polynomial surface."""
+
+    data_class_type = ExtendedPolynomialSurfaceData
+
+    _api_data_name = "ISurfaceExtendedPolynomial"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "norm_radius": _ParameterInfo(NormalizationRadiusParameter, "TheData.NormRadiusCell"),
+        "num_terms": _ParameterInfo(NumPolynomialTermsParameter, "TheData.NumberOfTermsCell", max_terms=230),
+    }
+
+    def _reset_dynamic_param_metadata(self):
+        super()._reset_dynamic_param_metadata()
+        num_terms = self.num_terms.value
+        term_index = 1
+        for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
+            for order_x in range(power, -1, -1):
+                order_y = power - order_x
+                if term_index > num_terms:
+                    break
+
+                self._dynamic_param_metadata[f"a{term_index}"] = _ParameterInfo(
+                    NormalizedExtendedSurfacePolynomialCoeffParameter,
+                    f"TheData.X{order_x}Y{order_y}Cell",
+                    order_x=order_x,
+                    order_y=order_y,
+                )
+
+                term_index += 1
+                if term_index > num_terms:
+                    break
+
+    @property
+    def coeffs(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of the polynomial coefficients, ordered by increasing polynomial order.
+
+        The elements are ordered first by increasing :math:`x` order and then by increasing :math:`y` order, starting
+        with the :math:`x^1` and :math:`y^0` terms and ending with the term of order specified by the
+        :attr:`num_terms` parameter.
+        """
+        return np.array([getattr(self, f"_a{i}") for i in range(1, self.num_terms.value + 1)])
+
+    @coeffs.setter
+    def coeffs(self, value: Ty_Coeffs):
+        qv = _parse_ext_poly_coeffs(value, miss_key_fill_value=math.nan, opsys=self.opsys)
+
+        if int(self.num_terms) < qv.m.size:
+            self.num_terms = qv.m.size
+
+        for i in range(1, self.num_terms.value + 1):
+            if not math.isnan(qv.m[i - 1]):
+                getattr(self, f"_a{i}").value = qv.m[i - 1]
+
+    @property
+    def has_nonzero_terms(self) -> np.bool_:
+        """Whether any of the aspheric terms are non-zero."""
+        return np.any(self.get_coeff_values() != 0)
+
+    @property
+    def norm_radius(self) -> NormalizationRadiusParameter:
+        """Normalization radius parameter."""
+        return self._norm_radius
+
+    @norm_radius.setter
+    def norm_radius(self, value: ConvertableToRealScalarQuantityTy):
+        self._norm_radius.value = value
+
+    @property
+    def num_terms(self) -> NumPolynomialTermsParameter:
+        """Number of polynomial terms parameter."""
+        return self._num_terms
+
+    @num_terms.setter
+    def num_terms(self, value: int):
+        old_value = self.num_terms.value
+        self._num_terms.value = value
+        if old_value != value:
+            # TODO (sjr) This refreshes all parameters, which renders any existing references
+            #            invalid. Add argumnent to _init_params to only add new parameters and
+            #            delete removed ones, whilst leaving existing ones intact?
+            self._init_params()
+
+    @property
+    def max_order(self) -> int:
+        """Maximum polynomial order currently supported by the surface."""
+        return int(math.ceil(math.sqrt(2 * self.num_terms.value + 1)) - 1)
+
+    @max_order.setter
+    def max_order(self, value: int):
+        if value < 1:
+            raise ValueError("Maximum order must be at least 1.")
+        self.num_terms = value * (value + 1) // 2
+
+    def get_coeff_values(self) -> DoubleArrayTy:
+        """Make a :class:`numpy.ndarray` of the current coefficient values, ordered by increasing polynomial order.
+
+        The elements are ordered first by increasing :math:`x` order and then by increasing :math:`y` order, starting
+        with the :math:`x^1` and :math:`y^0` terms and ending with the term of order specified by the
+        :attr:`num_terms` parameter.
+        """
+        return np.array([float(getattr(self, f"_a{i}")) for i in range(1, self.num_terms.value + 1)])
+
+    def power(self, nx: int, ny: int) -> NormalizedExtendedSurfacePolynomialCoeffParameter:
+        """Get the coefficient parameter for the specified powers in x and y.
+
+        Parameters
+        ----------
+        nx : int
+            The power of x.
+        ny : int
+            The power of y.
+
+        Returns
+        -------
+        param : :class:`.NormalizedExtendedSurfacePolynomialCoeffParameter`
+            The coefficient parameter corresponding to the specified powers of x and y.
+        """
+        if nx < 0 or ny < 0:
+            raise ValueError("Powers must be non-negative.")
+        power = nx + ny
+        if power == 0:
+            raise ValueError("At least one of nx or ny must be greater than zero.")
+        term_index = power * (power + 1) // 2 + ny  # Derived from triangular number formula
+        if term_index > self.num_terms.value:
+            raise ValueError(
+                f"Requested powers correspond to term index {term_index}, which exceeds "
+                f"the number of terms ({self.num_terms.value})."
+            )
+        return getattr(self, f"_a{term_index}")
+
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        """Boolean mask indicating valid sag points within the extended polynomial surface aperture.
+
+        See :meth:`.Surface.sag_mask` for parameter and return object details.
+        """
+        return self._std_sag_mask(nx, ny)
+
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
+        """Sag of the extended polynomial surface, as measured from the vertex along the local z-axis.
+
+        See :meth:`.Surface.sag` for parameter and return object details.
+        """
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
+
+        z = super()._std_sag(x, y).m
+        term_index = 1
+        for power in range(1, int(math.ceil(math.sqrt(2 * self.num_terms.value + 1))) + 1):
+            for order_x in range(power, -1, -1):
+                order_y = power - order_x
+                if term_index > self.num_terms.value:
+                    break
+
+                coeff = getattr(self, f"_a{term_index}").value.m
+                z += coeff * x**order_x * y**order_y
+
+                term_index += 1
+                if term_index > self.num_terms.value:
+                    break
+
         return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))

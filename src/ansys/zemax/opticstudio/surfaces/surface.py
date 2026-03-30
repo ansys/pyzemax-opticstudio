@@ -64,7 +64,7 @@ if TYPE_CHECKING:
     from .geometries import TiltedSurface
     from .grating import DiffractionGratingSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
-    from .polynomial import PolynomialSurface
+    from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
     from .standard import BiconicSurface, Standard
 
 logger = logging.getLogger(__name__)
@@ -581,6 +581,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     # fmt: on
 
@@ -635,6 +637,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload

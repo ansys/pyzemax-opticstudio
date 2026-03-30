@@ -1,7 +1,7 @@
 """Utilities relating to units."""
 
 import numbers
-from typing import overload
+from typing import TYPE_CHECKING, Optional, overload
 
 from pint.facets.plain import PlainUnit
 
@@ -15,6 +15,9 @@ from ._type_aliases import (
     RealQuantityTy,
     RealValueOrQuantityTy,
 )
+
+if TYPE_CHECKING:
+    from ..opsys import OpticalSystem
 
 
 @overload
@@ -81,7 +84,7 @@ def dimensionless_quantity(value):
     return q
 
 
-def get_lens_units(opsys=None) -> PlainUnit:
+def get_lens_units(opsys: Optional["OpticalSystem"] = None) -> PlainUnit:
     """Get the system lens units associated with the optical system.
 
     Parameters
@@ -103,13 +106,15 @@ def get_lens_units(opsys=None) -> PlainUnit:
     return opsys.lens_units
 
 
+# fmt: off
 @overload
-def lens_quantity(value: ConvertableToRealScalarQuantityTy, opsys=None) -> RealQuantityTy: ...
+def lens_quantity(value: ConvertableToRealScalarQuantityTy, opsys: Optional["OpticalSystem"] = None) -> RealQuantityTy: ... # noqa: E501
 @overload
-def lens_quantity(value: DoubleArrayTy | DoubleArrayQuantityTy, opsys=None) -> DoubleArrayQuantityTy: ...
+def lens_quantity(value: DoubleArrayTy | DoubleArrayQuantityTy, opsys: Optional["OpticalSystem"] = None) -> DoubleArrayQuantityTy: ... # noqa: E501
 @overload
-def lens_quantity(value: RealArrayTy | RealArrayQuantityTy, opsys=None) -> RealArrayQuantityTy: ...
-def lens_quantity(value, opsys=None):
+def lens_quantity(value: RealArrayTy | RealArrayQuantityTy, opsys: Optional["OpticalSystem"] = None) -> RealArrayQuantityTy: ... # noqa: E501
+# fmt: on
+def lens_quantity(value, opsys: Optional["OpticalSystem"] = None):
     """Make a :class:`pint.Quantity` instance with units equal to the system lens units.
 
     Parameters

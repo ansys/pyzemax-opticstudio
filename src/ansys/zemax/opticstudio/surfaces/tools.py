@@ -10,7 +10,7 @@ from .coordbrk import CoordinateBreak
 from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
-from .polynomial import PolynomialSurface
+from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .standard import BiconicSurface, Standard
 
 logger = logging.getLogger(__name__)
@@ -45,6 +45,8 @@ def get_surface_class(surf_type: SurfaceType):
             return ParaxialXYSurface
         case SurfaceType.Polynomial:
             return PolynomialSurface
+        case SurfaceType.ExtendedPolynomial:
+            return ExtendedPolynomialSurface
         case SurfaceType.Tilted:
             return TiltedSurface
         case SurfaceType.CoordinateBreak:
