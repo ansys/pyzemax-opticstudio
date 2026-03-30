@@ -34,7 +34,7 @@ from ..utilities._type_aliases import (
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.misc import classproperty
 from ..utilities.net import get_zosapi_symbol
-from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
+from ..utilities.plotting import auto_plot_pv_mesh_data, auto_process_plotter
 from ..utilities.strings import indent, quoted
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .apertures import (
@@ -53,9 +53,7 @@ from .apertures import (
 )
 
 if TYPE_CHECKING:
-    from matplotlib.axes import Axes
-    from matplotlib.figure import Figure
-    from mpl_toolkits.mplot3d import Axes3D
+    from pyvista import Plotter
 
     from ..opsys.seq import SeqSystem
     from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, FresnelSurface, OddAsphere, QTypeAsphere
@@ -503,41 +501,55 @@ class Surface(Component[T_SurfData], abc.ABC):
                     aper = aperture.infer_as(SurfaceApertureType.CircularAperture)
                     rmin = float(aper.min_radius)
                     rmax = float(aper.max_radius)
-                    R2 = X**2 + Y**2
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    R2 = (X - dx) ** 2 + (Y - dy) ** 2
                     aper_mask = (R2 >= rmin**2) & (R2 <= rmax**2)
                 case SurfaceApertureType.CircularObscuration:
                     aper = aperture.infer_as(SurfaceApertureType.CircularObscuration)
                     rmin = float(aper.min_radius)
                     rmax = float(aper.max_radius)
-                    R2 = X**2 + Y**2
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    R2 = (X - dx) ** 2 + (Y - dy) ** 2
                     aper_mask = (R2 <= rmin**2) | (R2 >= rmax**2)
                 case SurfaceApertureType.EllipticalAperture:
                     aper = aperture.infer_as(SurfaceApertureType.EllipticalAperture)
                     hx = float(aper.half_width_x)
                     hy = float(aper.half_width_y)
-                    aper_mask = (X / hx) ** 2 + (Y / hy) ** 2 <= 1
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (X - dx) ** 2 / hx**2 + (Y - dy) ** 2 / hy**2 <= 1
                 case SurfaceApertureType.EllipticalObscuration:
                     aper = aperture.infer_as(SurfaceApertureType.EllipticalObscuration)
                     hx = float(aper.half_width_x)
                     hy = float(aper.half_width_y)
-                    aper_mask = (X / hx) ** 2 + (Y / hy) ** 2 >= 1
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (X - dx) ** 2 / hx**2 + (Y - dy) ** 2 / hy**2 >= 1
                 case SurfaceApertureType.RectangularAperture:
                     aper = aperture.infer_as(SurfaceApertureType.RectangularAperture)
                     hwx = float(aper.half_width_x)
                     hwy = float(aper.half_width_y)
-                    aper_mask = (np.abs(X) <= hwx) & (np.abs(Y) <= hwy)
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (np.abs(X - dx) <= hwx) & (np.abs(Y - dy) <= hwy)
                 case SurfaceApertureType.RectangularObscuration:
                     aper = aperture.infer_as(SurfaceApertureType.RectangularObscuration)
                     hwx = float(aper.half_width_x)
                     hwy = float(aper.half_width_y)
-                    aper_mask = (np.abs(X) >= hwx) | (np.abs(Y) >= hwy)
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (np.abs(X - dx) >= hwx) | (np.abs(Y - dy) >= hwy)
                 case SurfaceApertureType.Spider:
                     aper = aperture.infer_as(SurfaceApertureType.Spider)
                     w_arm = float(aper.arm_width)
                     num_arms = int(aper.num_arms)
-                    theta = np.arctan2(Y, X)
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    theta = np.arctan2(Y - dy, X - dx)
                     phi = np.pi / num_arms
-                    aper_mask = np.abs(np.mod(theta, 2 * phi) - phi) >= np.arctan2(w_arm, 2 * np.hypot(X, Y))
+                    aper_mask = np.abs(np.mod(theta, 2 * phi) - phi) >= np.arctan2(w_arm, 2 * np.hypot(X - dx, Y - dy))
                 case _:
                     logger.warning(
                         "Aperture type '%s', on surface '%s', is not currently supported for sag mask generation. "
@@ -904,127 +916,116 @@ class Surface(Component[T_SurfData], abc.ABC):
         else:
             self.TheLDERow.IsStop = False
 
-    @overload
-    def plot_sag(  # pyright: ignore[reportOverlappingOverload]
-        self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
-        title: str | bool = True,
-        nx: int = 257,
-        ny: int = 257,
-        offset: ConvertableToRealScalarQuantityTy = 0.0,
-        plot_type: Literal["image", "contour", "contourf"] = "image",
-        cmap: str | None = None,
-        show: bool = True,
-        **surface_kwargs,
-    ) -> tuple["Figure", "Axes"]: ...
-
-    @overload
+    @auto_process_plotter()
     def plot_sag(
         self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
-        title: str | bool = True,
+        plotter: Optional["Plotter"] = None,
         nx: int = 257,
         ny: int = 257,
         offset: ConvertableToRealScalarQuantityTy = 0.0,
-        plot_type: Literal["surface"] = "surface",
-        cmap: str | None = None,
-        show: bool = True,
-        **surface_kwargs,
-    ) -> tuple["Figure", "Axes3D"]: ...
-
-    @auto_process_figure()
-    def plot_sag(
-        self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
         title: str | bool = True,
-        nx: int = 257,
-        ny: int = 257,
-        offset: ConvertableToRealScalarQuantityTy = 0.0,
-        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         cmap: str | None = None,
+        show_edges: bool = False,
+        show_scalar_bar: bool = True,
+        lighting: bool = True,
+        off_screen: bool = False,
         show: bool = True,
-        **surface_kwargs,
+        **kwargs,
     ):
-        """Plot the sag profile of the surface.
+        """Plot the sag profile of the surface using PyVista.
 
         Parameters
         ----------
-        fig : :class:`matplotlib.figure.Figure` | None, optional
-            Figure to plot on. If ``None``, a new figure will be created.
+        plotter : :class:`pyvista.Plotter` | None, optional
+            An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
+            will be created.
 
-        header : str | bool, optional
-            Header to set on the figure. If ``True``, a default header will be used.
-
-        title : str | bool, optional
-            Title to set on the figure. If ``True``, a default title will be used.
+            Default: None
 
         nx : int, optional
-            Number of points in the x-direction for the sag profile.
+            Resolution of the sag grid in the x-direction.
 
             Default: 257
 
         ny : int, optional
-            Number of points in the y-direction for the sag profile.
+            Resolution of the sag grid in the y-direction.
 
             Default: 257
 
         offset : :class:`pint.Quantity` | float, optional
-            Offset to add to the sag values, useful for visualizing thickness between surfaces.
-
-            This will be automatically converted to the lens units of the associated optical system.
+            An offset to apply to the sag values, in lens units. This can be used to
+            shift the sag values such that the vertex of the surface is at a non-zero sag value.
 
             Default: 0.0
 
-        plot_type : Literal["image", "surface", "contour", "contourf"], optional
-            Type of plot to create.
+        cmap : str | None, optional
+            Name of a Matplotlib or PyVista colormap to use.
 
-        cmap : str, optional
-            Colormap to use for the plot.
+            Default: None, such that PyVista's default colormap is used.
+
+        show_edges : bool, optional
+            Whether to show the mesh edges.
+
+            Default: False
+
+        show_scalar_bar : bool, optional
+            Whether to display the scalar bar (colorbar).
+
+            Default: True
+
+        lighting : bool, optional
+            Whether to enable lighting on the surface.
+
+            Default: True
 
         show : bool, optional
-            Whether to show the plot.
+            Whether to display the plotter window. Set to ``False`` if you want to
+            further customise the plotter before displaying.
 
-        **surface_kwargs
-            Additional keyword arguments to pass to ``plot_surface`` function.
+            Default: True
+
+        **kwargs
+            Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+        Returns
+        -------
+        plotter : :class:`pyvista.Plotter`
+            The PyVista plotter object.
         """
-        from matplotlib.axes import Axes
+        import pyvista as pv
 
-        fig, ax = get_fig_ax(fig)
-        assert isinstance(ax, Axes)
+        if plotter is None:
+            plotter = pv.Plotter(off_screen=off_screen)
 
         X, Y, Z = self.sag_map(nx, ny, return_xy_grid=True)
         if offset != 0.0:
             Z += lens_quantity(offset, opsys=self.opsys)
-        extent = [X.m.min(), X.m.max(), Y.m.min(), Y.m.max()]
-        ax, _ = auto_plot_output_2D_data(
+
+        plotter = auto_plot_pv_mesh_data(
             {
-                "z": Z.m.T,
-                "extent": extent,
+                "z": Z.m,
                 "mesh": (X.m, Y.m),
-                "xmin": extent[0],
-                "xmax": extent[1],
-                "ymin": extent[2],
-                "ymax": extent[3],
                 "zlabel": f"Sag [{Z.u}]",
             },
-            ax,
-            plot_type=plot_type,
+            plotter,
             cmap=cmap,
-            **surface_kwargs,
+            show_edges=show_edges,
+            show_scalar_bar=show_scalar_bar,
+            lighting=lighting,
+            **kwargs,
         )
-
-        ax.set_xlabel(f"X [{X.u}]")
-        ax.set_ylabel(f"Y [{Y.u}]")
+        plotter.show_grid(
+            xtitle=f"X [{X.u}]",
+            ytitle=f"Y [{Y.u}]",
+            ztitle=f"Sag [{Z.u}]",
+        )  # pyright: ignore[reportCallIssue]
 
         if title == True:
             title = f"Sag Profile of Surface '{self.name}' ({self.data_type.name})"
         if title:
-            ax.set_title(title)
+            plotter.add_title(title, font_size=10)
 
-        return fig, ax
+        return plotter
 
     def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
         """Sag of the surface, as measured from the vertex along the local z-axis.

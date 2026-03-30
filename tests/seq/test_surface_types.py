@@ -63,7 +63,7 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.CoordinateBreakData, zmx.typing.CoordinateBreak),
     ),
 )
-def test_surface_type_objects(default_seq_sys, type_info):
+def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
     opsys = default_seq_sys
 
     surf_type_or_data, expect_cls = type_info
@@ -139,6 +139,29 @@ def test_surface_type_objects(default_seq_sys, type_info):
     assert not surf.is_composite
 
     assert_entries_in_data_str(str(surf), expect_cls.data_class_type)
+
+    # For surface types that have a clear extent, test that plotting the sag profile
+    # via PyVista works. We only do this for the SurfaceType cases since the data class
+    # cases are just testing the same underlying data but with a different wrapper.
+    if isinstance(surf_type_or_data, zmx.SurfaceType):
+        extra_exclude = (zmx.SurfaceType.BlackBoxLens, zmx.SurfaceType.DiffractionGrating)
+        if surf.clear_sdia.is_enabled and surf_type not in extra_exclude:
+            surf.clear_sdia = 10.0  # Set some non-default SDIA to verify it is used for plotting
+
+            # If possible, give the surface some curvature to ensure sag is not flat
+            if surf.radius.is_enabled:
+                if math.isinf(surf.radius.value.m):
+                    surf.radius = 100
+            else:
+                if surf_type == zmx.SurfaceType.Biconic:
+                    surf.radius_x = 99
+                    surf.radius_y = 101
+
+            pl = surf.plot_sag(nx=17, ny=17, show=False, off_screen=True)
+            assert pl is not None
+            expected_path = tmp_path / f"{surf_type.name}_sag.png"
+            pl.show(screenshot=expected_path)
+            assert expected_path.is_file()
 
 
 @pytest.mark.parametrize(
