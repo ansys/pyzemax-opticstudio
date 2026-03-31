@@ -566,7 +566,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         return fig, axes
 
-    def pvgif(self, filename: str | Path, show: bool = False, **kwargs):
+    def pvgif(self, filename: str | Path | None = None, show: bool = False, **kwargs):
         """Save a parameter scan solution as a PyVista plotter GIF.
 
         This method produces a GIF where each frame corresponds to a step in the parameter
@@ -575,8 +575,11 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | Path | None
             The file path to save the resulting GIF to.
+
+            Default: None, such that the GIF will be saved to the current working directory
+            with a default name based on the solution name.
 
         kwargs : dict
             Additional keyword arguments forwarded to :meth:`pyvista.Plotter.add_mesh`.
@@ -599,6 +602,9 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         plotter = pv.Plotter(off_screen=True)
         plotter.add_axes()  # pyright: ignore[reportCallIssue]
 
+        if filename is None:
+            safe_name = "".join(c if c.isalnum() or c in " _-" else "_" for c in self.name).rstrip()
+            filename = f"{safe_name}.gif"
         filepath = Path(filename).resolve()
         plotter.open_gif(filepath)
 

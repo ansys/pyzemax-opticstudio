@@ -551,6 +551,8 @@ class Surface(Component[T_SurfData], abc.ABC):
                     theta = np.arctan2(Y - dy, X - dx)
                     phi = np.pi / num_arms
                     aper_mask = np.abs(np.mod(theta, 2 * phi) - phi) >= np.arctan2(w_arm, 2 * np.hypot(X - dx, Y - dy))
+                case SurfaceApertureType.FloatingAperture:
+                    pass
                 case _:
                     logger.warning(
                         "Aperture type '%s', on surface '%s', is not currently supported for sag mask generation. "

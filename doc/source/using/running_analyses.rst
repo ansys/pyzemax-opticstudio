@@ -81,6 +81,28 @@ maximum magnitude in the system.
     # The default wavelength is automatically set to the primary wavelength for this analysis
     opsys.analyses.run_wavefront_map(field=opsys.fields.maximum_mag).plot();
 
+Analysis output classes which store 2D data, such as the wavefront map, also typically have a
+built-in method for visualizing these data as an interactive 3D surface plot using PyVista. These
+methods will return the underlying PyVista plotter object, allowing you to further customize the
+plot as needed with the full functionality of PyVista.
+
+.. jupyter-execute::
+    :hide-output:
+
+    pl = opsys.analyses.run_wavefront_map().pvplot(show=False)
+
+.. jupyter-execute::
+    :hide-code:
+
+    from IPython.display import display, IFrame
+    from pathlib import Path
+
+    out_html = Path("source/_static/pyvista/wavefront_map_scene.html")
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    pl.export_html(str(out_html))
+
+    display(IFrame(src="../_static/pyvista/wavefront_map_scene.html", width="100%", height=600))
+
 Huygens PSF
 ~~~~~~~~~~~
 
@@ -192,10 +214,10 @@ as a single attribute on the results object. Such analysis output classes will a
     X, Y = out.grid
 
     # Use fast NumPy operations to easily find the minimum sag value and its location on the surface
-    max_sag_index = np.unravel_index(np.argmin(Z.m), Z.shape)
-    max_sag_value = Z[max_sag_index]
-    print("Minimum sag value:", max_sag_value)
-    print("Location of minimum sag (X, Y):", (X[max_sag_index], Y[max_sag_index]))
+    min_sag_index = np.unravel_index(np.argmin(Z.m), Z.shape)
+    min_sag_value = Z[min_sag_index]
+    print("Minimum sag value:", min_sag_value)
+    print("Location of minimum sag (X, Y):", (X[min_sag_index], Y[min_sag_index]))
 
 Single Ray Trace
 ~~~~~~~~~~~~~~~~
@@ -216,6 +238,51 @@ the ray trace data in different ways, and tabulating these data.
     # along the ray path and columns representing different attributes of the ray at each intersection. We
     # can produce a richly formatted table of these data with a simple tabulate method call.
     out.real_ray_data.tabulate();
+
+Managing Analysis Lifetimes with Context Managers
+-------------------------------------------------
+
+The one-shot run methods described above are ideal for quickly running an analysis and visualizing the results in a single step,
+however they do not provide the user with access to the underlying analysis object itself, which may be desirable for more advanced
+use cases. For example, you may want to have deeper access to the settings of the analysis, or you may want to run the same analysis
+multiple times without having to repeatedly open and close the analysis.
+
+Analysis classes in PyZemax are designed to be used as context managers, which means that you can open an analysis with a ``with``
+statement, and the analysis will automatically be closed when you exit the block of code under the ``with`` statement. This allows you to
+keep the analysis open and run it multiple times with different settings, without having to worry about manually closing the analysis or
+accidentally leaving it open.
+
+An example of this in action is shown below, where we open an FFT-MTF analysis, set some settings on the analysis object, run it, and then
+change some settings and run it again, all without having to manually manage the analysis lifetime.
+
+.. jupyter-execute::
+
+    with opsys.analyses.open_fft_mtf() as an:
+        # The analysis is now open, and we have access to the analysis object via the variable `an`
+
+        # We can set any settings we want on the analysis object before running it; here we set
+        # the wavelength to be the primary wavelength, and the sampling to be 256x256. These settings
+        # will be used when we run the analysis below, and will remain set until we change them (either
+        # by setting them again, or by passing different settings as arguments to the run method, which will
+        # temporarily override the settings on the analysis object for that run).
+        an.settings(wave=opsys.primary_wavelength, sampling="256x256")
+
+        # (Aside: we can also set the settings directly via the analysis object itself, as these are implemented
+        #         as properties which proxy to the underlying settings, so the following lines would have the same
+        #         effect as the an.settings call above)
+        # an.wave = opsys.primary_wavelength
+        # an.sampling = "256x256"
+
+        # Now we can run the analysis with these settings, and extract the results as usual
+        out = an.run()
+        out.plot()
+
+        # We can also change some settings and run it again without having to reopen the
+        # analysis; here we change response type to be "square" and run it again
+        out2 = an.run(mtf_type="square")
+        out2.plot()
+
+    # After exiting the with block, the analysis is automatically closed
 
 Analysis Results Over Parameter Scans
 -------------------------------------
@@ -291,6 +358,41 @@ Several examples of this in action are shown below.
             num=199,
         )
         out.plot();
+
+.. code:: python
+
+    with opsys.analyses.open_wavefront_map() as an:
+
+        # Scan the wavefront map across the field of view from 0 to 10 degrees in Y
+        out = zmx.parameter.actions.scan_param_analysis(
+            an,
+            opsys.fields[1].y,
+            0, 10,
+            num=25,
+        )
+        # We can use pvgif to automatically generate an animated gif of the evolving
+        # wavefront map over the scan
+        out.pvgif(show=True)
+
+.. jupyter-execute::
+    :hide-code:
+
+    from IPython.display import display, IFrame
+    from pathlib import Path
+
+    out_gif = Path("source/_static/pyvista/wavefront_map_anim.gif")
+    out_gif.parent.mkdir(parents=True, exist_ok=True)
+
+    with opsys.analyses.open_wavefront_map() as an:
+        out = zmx.parameter.actions.scan_param_analysis(
+            an,
+            opsys.fields[1].y,
+            0, 10,
+            num=25,
+        )
+        out.pvgif(out_gif)
+
+    display(IFrame(src="../_static/pyvista/wavefront_map_anim.gif", width="100%", height=800))
 
 Non-numeric parameters can also be scanned via the cycle param action functions, which will cycle through an
 iterable of discrete values for a given parameter. For example, here we cycle through different glass materials

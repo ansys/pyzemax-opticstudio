@@ -41,6 +41,20 @@ import aliases are used:
 
         How to run analyses and extract results with PyZemax.
 
+    .. grid-item-card:: Working with Sequential Optical Systems
+        :padding: 2 2 2 2
+        :link: working_with_seq_sys
+        :link-type: doc
+
+        Tips and tricks for working effectively with sequential optical systems in PyZemax.
+
+    .. grid-item-card:: Working with Non-Sequential Optical Systems
+        :padding: 2 2 2 2
+        :link: working_with_nonseq_sys
+        :link-type: doc
+
+        Tips and tricks for working effectively with non-sequential optical systems in PyZemax.
+
 .. toctree::
     :maxdepth: 1
     :hidden:
@@ -48,3 +62,5 @@ import aliases are used:
     installation
     launching
     running_analyses
+    working_with_seq_sys
+    working_with_nonseq_sys
