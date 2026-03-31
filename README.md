@@ -510,9 +510,10 @@ out = opsys.tools.run_nsc_ray_trace(use_pol=True, split_rays=True, ray_filter="H
 ### Read all rays from ZRD file
 
 ```python
-# Can use convenience method run_nsc_ray_trace_zrd to run a ray trace producing
-# a ZRD file with default name, and returning a specialized output...
-out = opsys.tools.run_nsc_ray_trace_zrd()
+# Passing rayfile=True automatically generates a ZRD with same name as lens file,
+# and gives us a NscRayTraceZRDOutput object back with convenience methods for
+# reading the data from this ZRD file.
+out = opsys.tools.run_nsc_ray_trace(rayfile=True)
 
 # ... on which we can then call read_all_rays to read all the rays from the
 # generated ZRD file into a StructuredZRDRayData object.

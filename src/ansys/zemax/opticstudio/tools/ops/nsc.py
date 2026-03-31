@@ -1,10 +1,10 @@
 """Non-sequential tool launchers and executors."""
 
-from typing import Literal, cast
+from typing import Literal, overload
 
 from ...opsys import NscSystem
 from ..arghelpers import SourceFileOption, ZRDFileOption
-from ..nsc_ray_trace import NscRayTraceTool, NscRayTraceZRDOutput
+from ..nsc_ray_trace import NscRayTraceOutput, NscRayTraceSourceOutput, NscRayTraceTool, NscRayTraceZRDOutput
 from ..zrd_reader import RayDatabaseReaderTool
 from .base import SystemTools, Tools
 
@@ -32,6 +32,84 @@ class NscTools(Tools):
         """
         return NscRayTraceTool(opsys)
 
+    # fmt: off
+    @overload
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput: ...
+
+    @overload
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: ZRDFileOption | Literal[True],
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput: ...
+
+    @overload
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: SourceFileOption,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceSourceOutput: ...
+
+    @overload
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+
+    @overload
     @classmethod
     def run_nsc_ray_trace(
         cls,
@@ -48,7 +126,26 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ):
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    # fmt: on
+
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -140,55 +237,6 @@ class NscTools(Tools):
                 ray_filter=ray_filter,
             )
 
-    @classmethod
-    def run_nsc_ray_trace_zrd(
-        cls,
-        opsys: NscSystem | str | None = None,
-        name: str | None = None,
-        *,
-        show_progress: bool | Literal["auto"] = "auto",
-        clear_detectors: bool = True,
-        num_cores: int | Literal["auto"] = "auto",
-        use_pol: bool = False,
-        ignore_err: bool = True,
-        split_rays: bool = False,
-        scatter_rays: bool = False,
-        rayfile: ZRDFileOption | str = ZRDFileOption(),
-        pathfile: str | bool = False,
-        ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput:
-        """Execute a NSC Ray Trace with the specified settings, generating a ZRD file of the rays.
-
-        This is a convenience method for running a NSC Ray Trace and producing a ZRD file, returning
-        a :class:`.NscRayTraceZRDOutput` object which can improve type deductions. See the underlying
-        :meth:`.NscTools.run_nsc_ray_trace_zrd` for parameter details.
-        """
-        if isinstance(rayfile, str):
-            rayfile = ZRDFileOption(filename=rayfile)
-        if not isinstance(rayfile, ZRDFileOption):
-            raise TypeError(
-                "rayfile argument must be a ZRDFileOption, or a pathless string, when "
-                "running NSC Ray Trace for ZRD output"
-            )
-
-        return cast(
-            NscRayTraceZRDOutput,
-            cls.run_nsc_ray_trace(
-                opsys,
-                name=name,
-                show_progress=show_progress,
-                clear_detectors=clear_detectors,
-                num_cores=num_cores,
-                use_pol=use_pol,
-                ignore_err=ignore_err,
-                split_rays=split_rays,
-                scatter_rays=scatter_rays,
-                rayfile=rayfile,
-                pathfile=pathfile,
-                ray_filter=ray_filter,
-            ),
-        )
-
     @staticmethod
     def open_zrd_reader(opsys: NscSystem | str | None = None):
         """Open a new ray database reader tool.
@@ -227,6 +275,76 @@ class NscSystemTools(SystemTools[NscSystem]):
         """
         return NscTools.open_nsc_ray_trace(self.opsys)
 
+    # fmt: off
+    @overload
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput: ...
+
+    @overload
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: ZRDFileOption | Literal[True],
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput: ...
+
+    @overload
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: SourceFileOption,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceSourceOutput: ...
+
+    @overload
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+
+    @overload
     def run_nsc_ray_trace(
         self,
         name: str | None = None,
@@ -241,7 +359,24 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ):
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    # fmt: on
+
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -312,42 +447,6 @@ class NscSystemTools(SystemTools[NscSystem]):
             Output object containing information about the ray trace.
         """
         return NscTools.run_nsc_ray_trace(
-            self.opsys,
-            name=name,
-            show_progress=show_progress,
-            clear_detectors=clear_detectors,
-            num_cores=num_cores,
-            use_pol=use_pol,
-            ignore_err=ignore_err,
-            split_rays=split_rays,
-            scatter_rays=scatter_rays,
-            rayfile=rayfile,
-            pathfile=pathfile,
-            ray_filter=ray_filter,
-        )
-
-    def run_nsc_ray_trace_zrd(
-        self,
-        name: str | None = None,
-        *,
-        show_progress: bool | Literal["auto"] = "auto",
-        clear_detectors: bool = True,
-        num_cores: int | Literal["auto"] = "auto",
-        use_pol: bool = False,
-        ignore_err: bool = True,
-        split_rays: bool = False,
-        scatter_rays: bool = False,
-        rayfile: ZRDFileOption = ZRDFileOption(),
-        pathfile: str | bool = False,
-        ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput:
-        """Execute a NSC Ray Trace with the specified settings, generating a ZRD file of the rays.
-
-        This is a convenience method for running a NSC Ray Trace and producing a ZRD file, returning
-        a :class:`.NscRayTraceZRDOutput` object which can improve type deductions. See the underlying
-        :meth:`.NscTools.run_nsc_ray_trace_zrd` for parameter details.
-        """
-        return NscTools.run_nsc_ray_trace_zrd(
             self.opsys,
             name=name,
             show_progress=show_progress,

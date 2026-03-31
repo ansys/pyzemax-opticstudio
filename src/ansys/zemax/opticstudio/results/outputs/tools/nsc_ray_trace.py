@@ -119,7 +119,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
 
             # Run a NSC Ray Trace, producing a ZRD file with default name, then
             # read rays from this file using the open_zrd method of this class
-            with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_handler:
+            with opsys.tools.run_nsc_ray_trace(rayfile=True).open_zrd() as zrd_handler:
                 rays_at_det = [] # we may want to collect all the rays which hit a detector
 
                 # Read the ZRD file in blocks, e.g. 1E4 rays at a time in this case
@@ -180,7 +180,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
             det = opsys.find(lambda obj: obj.is_detector)
 
             # Execute a NSC Ray Trace, auto-generating a ZRD file with the default name
-            rays = opsys.tools.run_nsc_ray_trace_zrd().read_all_rays()
+            rays = opsys.tools.run_nsc_ray_trace(rayfile=True).read_all_rays()
 
             # Retrieve a block of the full segment data for each ray which satisfies the
             # condition (applied to all segments) given to rays_where...
@@ -205,7 +205,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
             det = opsys.find(lambda obj: obj.is_detector)
 
             # Execute a NSC Ray Trace, generating a ZRD file named "my_zrd_file.ZRD"
-            rays = opsys.tools.run_nsc_ray_trace_zrd(
+            rays = opsys.tools.run_nsc_ray_trace(
                 # and specify format_type as "UFD" for Uncompressed Full Data ZRD format
                 rayfile=zmx.ZRDFileOption("my_zrd_file", format_type="UFD"))
             )

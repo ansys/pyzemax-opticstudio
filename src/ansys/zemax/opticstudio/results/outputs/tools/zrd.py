@@ -1123,7 +1123,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
             .. code:: python
 
                 # Run a NSC Ray Trace, producing a ZRD file with default name
-                with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd_handler:
+                with opsys.tools.run_nsc_ray_trace(rayfile=True).open_zrd() as zrd_handler:
                     # Read the ZRD file 1E4 rays at a time
                     while ray_block := zrd_handler.read(block_size=10000):
                         segs = ray_block.data # get segment data for all 1E4 rays as one block
@@ -1145,7 +1145,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
             .. code:: python
 
-                segs = opsys.tools.run_nsc_ray_trace_zrd().read_all_rays().data
+                segs = opsys.tools.run_nsc_ray_trace(rayfile=True).read_all_rays().data
 
                 data = segs[
                     (segs["intensity"] > 1e-8) &
@@ -1186,7 +1186,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
         .. code:: python
 
-            with opsys.tools.run_nsc_ray_trace_zrd().open_zrd() as zrd:
+            with opsys.tools.run_nsc_ray_trace(rayfile=True).open_zrd() as zrd:
                 while ray_data := zrd.read(block_size="10 MB"):
                     # process ray_data
         """

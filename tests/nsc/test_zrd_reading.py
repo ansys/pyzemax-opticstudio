@@ -56,7 +56,7 @@ def remove_default_generated_zrd(nsc_data_sys):
 def test_run_nsc_trace_generate_default_zrd_read_all(nsc_data_sys, remove_default_generated_zrd, zrd_format):
     opsys = nsc_data_sys
 
-    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
+    out = opsys.tools.run_nsc_ray_trace(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
 
     assert out.metadata.zrd_file.is_file()
     assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
@@ -89,7 +89,7 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
     opsys = nsc_data_sys
 
     name = "pyzos_testing_nscdata"
-    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(name, format_type=zrd_format))
+    out = opsys.tools.run_nsc_ray_trace(rayfile=zmx.ZRDFileOption(name, format_type=zrd_format))
 
     assert out.metadata.zrd_file.is_file()
     assert out.metadata.zrd_file == opsys.filepath.with_name(name).with_suffix(".ZRD")
@@ -123,7 +123,7 @@ def test_run_nsc_trace_generate_named_zrd_read_all(nsc_data_sys, zrd_format):
 def test_run_nsc_trace_generate_default_zrd_read_in_ray_blocks(nsc_data_sys, remove_default_generated_zrd, zrd_format):
     opsys = nsc_data_sys
 
-    out = opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
+    out = opsys.tools.run_nsc_ray_trace(rayfile=zmx.ZRDFileOption(format_type=zrd_format))
 
     assert out.metadata.zrd_file.is_file()
     assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
@@ -169,9 +169,7 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
 
     det = opsys.find(lambda obj: obj.is_detector)
 
-    out = opsys.tools.run_nsc_ray_trace_zrd(
-        ray_filter=f"H{det.number}", rayfile=zmx.ZRDFileOption(format_type=zrd_format)
-    )
+    out = opsys.tools.run_nsc_ray_trace(ray_filter=f"H{det.number}", rayfile=zmx.ZRDFileOption(format_type=zrd_format))
 
     assert out.metadata.zrd_file.is_file()
     assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
@@ -226,10 +224,10 @@ def test_run_nsc_trace_generate_default_zrd_no_rays(nsc_data_sys, remove_default
 
         if ver_maj < 2024:
             with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
-                opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format)).read_all_rays()
+                opsys.tools.run_nsc_ray_trace(rayfile=zmx.ZRDFileOption(format_type=zrd_format)).read_all_rays()
         else:
             with pytest.raises(RuntimeError, match="zero analysis rays"):
-                opsys.tools.run_nsc_ray_trace_zrd(rayfile=zmx.ZRDFileOption(format_type=zrd_format)).read_all_rays()
+                opsys.tools.run_nsc_ray_trace(rayfile=zmx.ZRDFileOption(format_type=zrd_format)).read_all_rays()
 
     assert_count_log_level(caplog.records, "ERROR", expect_count=1)
     assert "zero analysis rays" in caplog.text
@@ -252,10 +250,10 @@ def test_run_nsc_trace_generate_default_zrd_no_sources(nsc_data_sys, remove_defa
 
         if ver_maj < 2024:
             with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
-                opsys_copy.tools.run_nsc_ray_trace_zrd().read_all_rays()
+                opsys_copy.tools.run_nsc_ray_trace(rayfile=True).read_all_rays()
         else:
             with pytest.raises(RuntimeError, match="No sources defined"):
-                opsys_copy.tools.run_nsc_ray_trace_zrd().read_all_rays()
+                opsys_copy.tools.run_nsc_ray_trace(rayfile=True).read_all_rays()
 
         assert_count_log_level(caplog.records, "ERROR", expect_count=1)
         assert "No sources defined" in caplog.text

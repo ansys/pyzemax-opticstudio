@@ -34,7 +34,7 @@ with zmx.launch_zos() as zos:
 
     # Execute a NSC Ray Trace, with a filter for rays hitting any detector, generating
     # a default ZRD file...
-    out = opsys.tools.run_nsc_ray_trace_zrd(ray_filter=f"|".join(f"H{d.number}" for d in detectors))
+    out = opsys.tools.run_nsc_ray_trace(rayfile=True, ray_filter=f"|".join(f"H{d.number}" for d in detectors))
     # ... then read all the rays from this file into structured data.
     rays = out.read_all_rays()
 
