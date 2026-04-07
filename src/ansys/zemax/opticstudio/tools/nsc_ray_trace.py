@@ -347,9 +347,9 @@ class NscRayTraceTool(Tool):
                     show_progress = total_rays >= int(1e6)
 
                 logger.info(
-                    "%d total rays will be traced from the following sources:\n\t- %s",
+                    "%d total rays will be traced from the following sources:  - %s",
                     total_rays,
-                    "\n\t- ".join(
+                    "  - ".join(
                         f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays" for src in sources
                     ),
                 )
@@ -407,9 +407,9 @@ class NscRayTraceTool(Tool):
             return NscRayTraceZRDOutput(meta, self.opsys, name=name)
 
         if proj_dir := self.opsys.project_directory:
-            source_files_path = proj_dir / "Objects/Sources/Source Files"
+            source_files_path = proj_dir / "Objects" / "Sources" / "Source Files"
         else:
-            source_files_path = Path(get_zos().TheApplication.ObjectsDir) / "Sources/Source Files"
+            source_files_path = Path(get_zos().TheApplication.ObjectsDir) / "Sources" / "Source Files"
         filename = stg_rayfile.filename
         filename = filename.removeprefix(f"{SourceFileOption.extract_object_num(filename)}-")
         source_file = source_files_path / filename

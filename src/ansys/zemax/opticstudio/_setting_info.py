@@ -129,7 +129,7 @@ class _WavelengthSettingInfo(_SettingInfo):
             if isinstance(wave, str) and wave.casefold() == "all":
                 if not self.__allow_all:
                     raise ValueError("Only a single wavelength can be specified, 'all' is not allowed here.")
-                return wave
+                return "all"
             return opsys.system_data.wavelengths[wave]  # pyright: ignore[reportArgumentType]
         if isinstance(wave, Wavelength):
             if get_owning_opsys(wave) is not opsys:

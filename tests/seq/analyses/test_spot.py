@@ -4,6 +4,8 @@ import logging
 
 import pytest
 
+import ansys.zemax.opticstudio as zmx
+
 from ...utils import (
     assert_max_log_level,
     assert_no_nan_or_inf,
@@ -53,7 +55,8 @@ def test_exec_standard_spot(seq_sys_for_analyses, settings, caplog):
 
     out = opsys.analyses.run_standard_spot(**settings)
 
-    assert out.metadata.spatial_units == opsys.lens_units
+    assert out.metadata.spatial_units == zmx.Unit("um")
+    assert out.metadata.lens_units == opsys.lens_units
 
     expect_fields = get_expected_fields(settings, opsys=opsys)
     expect_waves = get_expected_waves(settings, opsys=opsys)

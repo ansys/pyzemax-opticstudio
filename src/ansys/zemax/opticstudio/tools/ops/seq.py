@@ -1,13 +1,15 @@
 """Sequential tool launchers and executors."""
 
 from functools import reduce
-from typing import Literal
+from typing import Literal, overload
 
 from ...opsys import SeqSystem
 from ...parameter.radius import SeqRadiusOfCurvParameter
 from ...parameter.thickness import ThicknessParameter
 from ...surfaces import Surface
-from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ...sysdata.field import Field
+from ...sysdata.wavelength import Wavelength
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealFlexTy, RealMaybeArrayTy
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
 from ..seq_quick_adjust import (
     SeqQuickAdjustOutput,
@@ -19,6 +21,11 @@ from ..seq_quick_focus import (
     SeqQuickFocusTool,
 )
 from ..seq_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
+from ..seq_ray_trace import (
+    BatchRayTraceDirectUnpolarized,
+    BatchRayTracePupilUnpolarized,
+    BatchRayTraceResults,
+)
 from .base import SystemTools, Tools
 
 
@@ -312,6 +319,183 @@ class SeqTools(Tools):
                 use_centroid=use_centroid,
             )
 
+    # fmt: off
+    @overload
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: Literal[True],
+        polarization: Literal[False],
+    ) -> BatchRayTracePupilUnpolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: Literal[False],
+        polarization: Literal[False],
+    ) -> BatchRayTraceDirectUnpolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: bool,
+        polarization: bool,
+    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized: ...
+    # fmt: on
+
+    @staticmethod
+    def open_batch_ray_trace(opsys: SeqSystem | str | None = None, *, pupil: bool = True, polarization: bool = False):
+        """Open a new sequential batch ray trace tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.BatchRayTrace`
+            The newly instantiated sequential batch ray trace tool object.
+        """
+        if pupil:
+            if polarization:
+                raise NotImplementedError("Polarized ray tracing is not yet implemented!")
+            else:
+                return BatchRayTracePupilUnpolarized(opsys)
+        else:
+            if polarization:
+                raise NotImplementedError("Polarized ray tracing is not yet implemented!")
+            else:
+                return BatchRayTraceDirectUnpolarized(opsys)
+
+    # fmt: off
+    @overload
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+    ) -> BatchRayTraceResults: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+    ) -> BatchRayTraceResults: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool,
+        polarization: bool,
+        **kwargs,
+    ) -> BatchRayTraceResults: ...
+    # fmt: on
+
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ):
+        """Execute a new sequential batch ray trace with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        pupil : bool
+            Whether to perform a pupil ray trace (True) or a direct ray trace (False).
+
+            Default: True
+
+        polarization : bool
+            Whether to perform a polarized ray trace.
+
+            Default: False
+
+        **kwargs
+            Additional keyword arguments to be passed to the underlying tool's run method.
+
+        Returns
+        -------
+        out : :class:`.BatchRayTraceResults`
+            The results from the execution of the batch ray trace tool.
+        """
+        kwargs.setdefault("ray_trace_type", "real")
+        kwargs.setdefault("wave", "all")
+        kwargs.setdefault("end_surf", "image")
+        if pupil:
+            kwargs.setdefault("field", 1)
+            kwargs.setdefault("hx", None)
+            kwargs.setdefault("hy", None)
+            kwargs.setdefault("px", 0.0)
+            kwargs.setdefault("py", 0.0)
+        else:
+            kwargs.setdefault("start_surf", "object")
+            kwargs.setdefault("x", 0.0)
+            kwargs.setdefault("y", 0.0)
+            kwargs.setdefault("z", 0.0)
+            kwargs.setdefault("l", 0.0)
+            kwargs.setdefault("m", 0.0)
+            kwargs.setdefault("n", 1.0)
+
+        with cls.open_batch_ray_trace(opsys, pupil=pupil, polarization=polarization) as tool:
+            return tool.run(name=name, show_progress=show_progress, **kwargs)
+
 
 class SeqSystemTools(SystemTools[SeqSystem]):
     """An interface through which to open and run sequential mode tools on a specific system."""
@@ -550,4 +734,139 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             show_progress=show_progress,
             criterion=criterion,
             use_centroid=use_centroid,
+        )
+
+    # fmt: off
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: Literal[True],
+        polarization: Literal[False],
+    ) -> BatchRayTraceDirectUnpolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: Literal[False],
+        polarization: Literal[False],
+    ) -> BatchRayTraceDirectUnpolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: bool,
+        polarization: bool,
+    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized: ...
+    # fmt: on
+
+    def open_batch_ray_trace(self, *, pupil: bool = True, polarization: bool = False):
+        """Open a new sequential batch ray trace tool.
+
+        Returns
+        -------
+        tool : :class:`.BatchRayTrace`
+            The newly instantiated sequential batch ray trace tool object.
+        """
+        return SeqTools.open_batch_ray_trace(self.opsys, pupil=pupil, polarization=polarization)
+
+    # fmt: off
+    @overload
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+    ) -> BatchRayTraceResults: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+    ) -> BatchRayTraceResults: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool,
+        polarization: bool,
+        **kwargs,
+    ) -> BatchRayTraceResults: ...
+    # fmt: on
+
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ):
+        """Execute a new sequential batch ray trace with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        pupil : bool
+            Whether to perform a pupil ray trace (True) or a direct ray trace (False).
+
+            Default: True
+
+        polarization : bool
+            Whether to perform a polarized ray trace.
+
+            Default: False
+
+        **kwargs
+            Additional keyword arguments to be passed to the underlying tool's run method.
+
+        Returns
+        -------
+        out : :class:`.BatchRayTraceResults`
+            The results from the execution of the batch ray trace tool.
+        """
+        return SeqTools.run_batch_ray_trace(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            pupil=pupil,
+            polarization=polarization,
+            **kwargs,
         )

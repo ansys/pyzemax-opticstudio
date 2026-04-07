@@ -128,6 +128,19 @@ subplots.
             out.plot(fig=fig, cmap="cet_fire", show=False)
     fig.tight_layout()
 
+Spot Diagram
+~~~~~~~~~~~~
+
+Some analyses, in the underlying ZOS-API, do not serialize the results data and so these data cannot be directly accessed. However, where possible,
+PyZemax will supplement these analyses with additional tool executions to extract the relevant data and make it available in the results objects. For
+example, the spot diagram analysis does not serialize the ray data in the ZOS-API, but PyZemax will automatically run batch ray trace(s) to extract
+these data and make them available as attributes on the results object. This allows you to easily plot the spot diagram data with the built-in plot method,
+or to access the underlying ray data directly for custom plotting or analysis; just like any other PyZemax analysis which does serialize its results data.
+
+.. jupyter-execute::
+
+    opsys.analyses.run_standard_spot(pattern="hexapolar", ray_density=32).plot(cmap="cet_glasbey", markersize=3);
+
 Accessing Results Data
 ----------------------
 

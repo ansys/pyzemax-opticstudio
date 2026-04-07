@@ -70,12 +70,12 @@ class AnalysisOutput(Output[T_ExecMetaData]):
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
-        return "x"
+        return "x" + (f" [{self.units_x:~P}]" if self.units_x != Unit("") else "")
 
     @property
     def ylabel(self) -> str:
         """Label for the y-axis."""
-        return "y"
+        return "y" + (f" [{self.units_y:~P}]" if self.units_y != Unit("") else "")
 
     @property
     @raise_if_disconnected
