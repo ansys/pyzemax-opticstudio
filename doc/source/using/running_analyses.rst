@@ -42,6 +42,16 @@ FFT-MTF
 
     opsys.analyses.run_fft_mtf(sampling="256x256").plot();
 
+.. hint::
+
+    To see the exact settings which are being used for an analysis execution, you can set the log level to "DEBUG" - this
+    will automatically log the settings used for each analysis execution. For example:
+
+    .. jupyter-execute::
+
+        with zmx.temp_log_level("DEBUG"):  # set log level to DEBUG just for this block
+            opsys.analyses.run_fft_mtf(sampling="128x128", field=opsys.fields.maximum_y, max_freq=300)
+
 Lateral Color
 ~~~~~~~~~~~~~
 
@@ -52,9 +62,14 @@ Lateral Color
 Field Curvature and Distortion
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+The colors of traces in automated plots will typically be sampled from the colormap applied to the plot (via the optional
+`cmap` argument, which defaults to the configured matplotlib ``mpl.rcParams["image.cmap"]`` if not specified), and will be
+assigned according to the order of the data series in the results. We can specify a different colormap easily via this argument,
+for example here we use the "isolum" colormap from the `Colorcet colormap collection <https://colorcet.holoviz.org/user_guide/Continuous.html>`_:
+
 .. jupyter-execute::
 
-    opsys.analyses.run_field_curvature_and_distortion().plot();
+    opsys.analyses.run_field_curvature_and_distortion().plot(cmap="cet_isolum");
 
 Single Ray Trace
 ~~~~~~~~~~~~~~~~
@@ -139,7 +154,18 @@ or to access the underlying ray data directly for custom plotting or analysis; j
 
 .. jupyter-execute::
 
-    opsys.analyses.run_standard_spot(pattern="hexapolar", ray_density=32).plot(cmap="cet_glasbey", markersize=3);
+    out = opsys.analyses.run_standard_spot(pattern="hexapolar", ray_density=32)
+    out.plot(cmap="cet_CET_R2", markersize=3);
+
+One can also easily obtain a "matrix" spot diagram, for each field and wavelength combination, by setting the `split` argument of the :meth:`.StandardSpotOutput.plot`
+method to "field + wave" or "wave + field". This will automatically create a subplot for each field/wavelength combination and plot the corresponding spot diagram in
+each subplot. The default value for `split` is "field", which will create a subplot for each field and plot the spot diagrams for all wavelengths for that field in the
+same subplot (with different colors for each wavelength). The "wave + field" option will create the same subplots as "field + wave", but with the order of the subplots
+swapped such that wavelength varies along rows and fields vary along columns, rather than vice versa.
+
+.. jupyter-execute::
+
+    out.plot(cmap="cet_CET_R2", markersize=3, split="field + wave");
 
 Accessing Results Data
 ----------------------
@@ -288,12 +314,12 @@ change some settings and run it again, all without having to manually manage the
 
         # Now we can run the analysis with these settings, and extract the results as usual
         out = an.run()
-        out.plot()
+        out.plot(cmap="cet_bwy");
 
         # We can also change some settings and run it again without having to reopen the
         # analysis; here we change response type to be "square" and run it again
         out2 = an.run(mtf_type="square")
-        out2.plot()
+        out2.plot(cmap="cet_bwy");
 
     # After exiting the with block, the analysis is automatically closed
 

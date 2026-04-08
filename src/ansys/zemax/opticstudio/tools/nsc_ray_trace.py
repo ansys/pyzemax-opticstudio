@@ -347,9 +347,9 @@ class NscRayTraceTool(Tool):
                     show_progress = total_rays >= int(1e6)
 
                 logger.info(
-                    "%d total rays will be traced from the following sources:  - %s",
+                    "%d total rays will be traced from the following sources:\n  - %s",
                     total_rays,
-                    "  - ".join(
+                    "\n  - ".join(
                         f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays" for src in sources
                     ),
                 )

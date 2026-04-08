@@ -15,9 +15,11 @@ def get_zosapi_module(sub_pkg: str | None = None) -> ModuleType:
 
     Parameters
     ----------
-    sub_pkg : str
+    sub_pkg : str | None
         Sub-module of ZOS-API namespace, qualified with dots between
         each child name.
+
+        Default: None, such that the root ZOS-API module is returned.
 
     Returns
     -------
@@ -38,7 +40,12 @@ def get_zosapi_symbol(name: str) -> Any:
     Parameters
     ----------
     name : str
-        Name of the symbol to retrieve.
+        Name of the symbol to retrieve, excluding the leading ``"ZOSAPI."``
+
+    Returns
+    -------
+    symbol : Any
+        The ZOS-API symbol corresponding to the given name.
     """
     from .. import _SESSION
 

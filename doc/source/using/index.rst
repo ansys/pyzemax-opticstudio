@@ -55,6 +55,13 @@ import aliases are used:
 
         Tips and tricks for working effectively with non-sequential optical systems in PyZemax.
 
+    .. grid-item-card:: Accessing the Underlying ZOS-API
+        :padding: 2 2 2 2
+        :link: accessing_zos_api
+        :link-type: doc
+
+        How to access the underlying ZOS-API when you need to use something that isn't yet wrapped by PyZemax.
+
 .. toctree::
     :maxdepth: 1
     :hidden:
@@ -64,3 +71,4 @@ import aliases are used:
     running_analyses
     working_with_seq_sys
     working_with_nonseq_sys
+    accessing_zos_api

@@ -30,7 +30,7 @@ Key features:
 * **... then add complexity**: Expand scripts and user-programs as far as you need. Reliable features provided to facilitate greater workflow complexity, with minimal code changes.
 * **Contribute via open-source model**: Share useful workflows and scripts with the community. Identify, report, and fix issues freely.
 
-.. grid:: 3
+.. grid:: 2
 
    .. grid-item-card:: Getting Started
       :padding: 2 2 2 2
@@ -41,6 +41,15 @@ Key features:
       for beginners, and examples of more complex workflows.
 
       :bdg-primary-line:`Install` :bdg-primary-line:`Tutorials` :bdg-primary-line:`Examples`
+
+   .. grid-item-card:: Example Workflows
+      :padding: 2 2 2 2
+      :link: examples/index
+      :link-type: doc
+
+      A collection of example workflows and scripts which demonstrate how to use PyZemax to accomplish a variety of tasks.
+
+      :bdg-primary-line:`Workflows` :bdg-primary-line:`Example Gallery`
 
    .. grid-item-card:: API Reference
       :padding: 2 2 2 2
@@ -67,5 +76,6 @@ Key features:
    :hidden:
 
    using/index
+   examples/index
    api/index
    contributing/index
