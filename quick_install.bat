@@ -30,12 +30,19 @@ python "%PIPX_PATH%" install poetry || (
     exit /b 1
 )
 
-rem Step 4: Run Poetry install with specified extras
+rem Step 4: Enable virtual env within project
+echo Configuring Poetry to create virtual environments within the project...
+poetry config virtualenvs.in-project true || (
+    echo Failed to configure Poetry.
+    exit /b 1
+)
+
+rem Step 5: Run Poetry install with specified extras
 echo Running poetry install with tests, doc, and dev extras...
-poetry install --with tests,doc,dev --all-extras || (
+poetry install --all-groups --all-extras || (
     echo Failed to run poetry install.
     exit /b 1
 )
 
-echo PyZemax installation completed successfully!
+echo PyZemax installation completed successfully! Activate the virtual environment with '.venv\Scripts\activate' to start using PyZemax.
 endlocal
