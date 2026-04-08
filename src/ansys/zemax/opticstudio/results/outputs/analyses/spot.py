@@ -315,8 +315,8 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         title: str | bool = True,
         show: bool = True,
         cmap: str | None = None,
-        split: Literal["field"] | None = "field",
-        show_reference: bool = True,
+        split: Literal["field", "field + wave", "wave + field"] | None = "field",
+        show_reference: bool = False,
         marker: str | dict[str, str] = ".",
         markersize: float | dict[str, float] = 1.0,
         tight_autoscale: bool = True,
@@ -331,10 +331,11 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         Parameters
         ----------
-        split : {'field'} | None
+        split : {'field', 'field + wave', 'wave + field'} | None
             Whether to split the results into multiple subplots. If 'field', will create a subplot for each field,
-            with rays for all wavelengths overlaid on each field's subplot. If None, will plot all rays for all
-            fields and wavelengths on a single plot.
+            with rays for all wavelengths overlaid on each field's subplot. If 'field + wave', will create a subplot
+            for each field and wavelength combination. If 'wave + field', will create a subplot for each wavelength
+            and field combination. If None, will plot all rays for all fields and wavelengths on a single plot.
 
             Default: 'field'
 
@@ -342,7 +343,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
             Whether to show reference coordinate point for each wavelength in the plot. Not applicable
             if the analysis was run using direction cosines.
 
-            Default: True
+            Default: False
 
         marker : str | dict[str, str]
             The marker style to use for the rays corresponding to each wavelength. Can be a single
@@ -368,20 +369,6 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         field_names = tuple(self.metadata.fields.keys())
         wave_names = tuple(self.metadata.waves.keys())
 
-        N = len(field_names)
-        if split == "field":
-            cols = math.ceil(math.sqrt(N))
-            rows = math.ceil(N / cols)
-        else:
-            cols = 1
-            rows = 1
-
-        fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
-        assert isinstance(axes, np.ndarray)
-
-        for ax in axes.flatten()[N:]:
-            fig.delaxes(ax)
-
         cmap_ = plt.get_cmap(cmap, len(wave_names))
         colors = [cmap_(i) for i in range(cmap_.N)]
 
@@ -390,80 +377,184 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         if isinstance(markersize, (int, float)):
             markersize = {wave_name: markersize for wave_name in wave_names}
 
-        for idx in range(N):
-            if split == "field":
-                ax = cast(Axes, axes[divmod(idx, cols)])
-            else:
-                ax = cast(Axes, axes[0, 0])
-
-            ax.set_xlabel(self.xlabel)
-            ax.set_ylabel(self.ylabel)
-
-            field_name = field_names[idx]
-            weights = 0.0
-            geo_spot: RealQuantityTy = Quantity(0.0, self.metadata.spatial_units)
-            rms_spot: RealQuantityTy = Quantity(0.0, self.metadata.spatial_units)
-            for wave_name, color in zip(wave_names, colors):
-                info = self.__spot_info[(field_name, wave_name)]
-
-                trace_data = info.trace_data
-                x = trace_data.x.m
-                y = trace_data.y.m
-                wave_label = self.metadata.waves[wave_name].description
-                if split is None and idx == 0:
-                    wave_label = None  # only label waves on the first subplot if not splitting by field
-                m = marker.get(wave_name, marker.get("*", "."))
-                s = markersize.get(wave_name, markersize.get("*", 1.0))
-
-                if not self.metadata.used_dir_cosines:
-                    ax.scatter(x, y, color=color, label=wave_label, marker=m, s=s)
-
-                    wave_data = self.metadata.waves[wave_name]
-                    weights += wave_data.weight
-                    geo_spot += cast(RealQuantityTy, info.geo_spot_size * wave_data.weight)
-                    rms_spot += cast(RealQuantityTy, info.rms_spot_size * wave_data.weight)
-
-                    if show_reference:
-                        xr = info.x_reference.m
-                        yr = info.y_reference.m
-                        ref_label = f"Reference for {wave_label}" if wave_label else None
-                        ax.scatter(xr, yr, color=color, label=ref_label, marker="D", s=10, alpha=0.5)
+        match split:
+            case "field":
+                N = len(field_names)
+                if N > 1:
+                    cols = math.ceil(math.sqrt(N))
+                    rows = math.ceil(N / cols)
                 else:
-                    ld = trace_data.l
-                    md = trace_data.m
-                    ax.quiver(x, y, ld, md, color=color, label=wave_label, angles="xy", scale_units="xy", scale=s)
+                    rows = 1
+                    cols = N
 
-            if split == "field":
-                ax.legend()
+                fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
+                assert isinstance(axes, np.ndarray)
 
-                ax_title = self.metadata.fields[field_name].description
-                if weights != 0.0:
-                    geo_spot /= weights
-                    rms_spot /= weights
-                    if len(wave_names) > 1:
-                        ax_title += f"\nWeighted GEO Spot: {geo_spot:.3f~P}\nWeighted RMS Spot: {rms_spot:.3f~P}"
+                for ax in axes.flatten()[N:]:
+                    fig.delaxes(ax)
+
+                for idx in range(N):
+                    ax = cast(Axes, axes[divmod(idx, cols)])
+
+                    ax.set_xlabel(self.xlabel)
+                    ax.set_ylabel(self.ylabel)
+
+                    field_name = field_names[idx]
+                    weights = 0.0
+                    geo_spot: RealQuantityTy = Quantity(0.0, self.metadata.spatial_units)
+                    rms_spot: RealQuantityTy = Quantity(0.0, self.metadata.spatial_units)
+                    for wave_name, color in zip(wave_names, colors):
+                        info = self.__spot_info[(field_name, wave_name)]
+
+                        trace_data = info.trace_data
+                        x = trace_data.x.m
+                        y = trace_data.y.m
+                        wave_label = self.metadata.waves[wave_name].description
+                        m = marker.get(wave_name, marker.get("*", "."))
+                        s = markersize.get(wave_name, markersize.get("*", 1.0))
+
+                        if not self.metadata.used_dir_cosines:
+                            ax.scatter(x, y, color=color, label=wave_label, marker=m, s=s)
+
+                            wave_data = self.metadata.waves[wave_name]
+                            weights += wave_data.weight
+                            geo_spot += cast(RealQuantityTy, info.geo_spot_size * wave_data.weight)
+                            rms_spot += cast(RealQuantityTy, info.rms_spot_size * wave_data.weight)
+
+                            if show_reference:
+                                xr = info.x_reference.m
+                                yr = info.y_reference.m
+                                ref_label = f"Reference for {wave_label}" if wave_label else None
+                                ax.scatter(xr, yr, color=color, label=ref_label, marker="D", s=10, alpha=0.5)
+                        else:
+                            ld = trace_data.l
+                            md = trace_data.m
+                            ax.quiver(
+                                x, y, ld, md, color=color, label=wave_label, angles="xy", scale_units="xy", scale=s
+                            )
+
+                    ax.legend()
+
+                    ax_title = self.metadata.fields[field_name].description
+                    if weights != 0.0:
+                        geo_spot /= weights
+                        rms_spot /= weights
+                        if len(wave_names) > 1:
+                            ax_title += f"\nWeighted GEO Spot: {geo_spot:.3f~P}\nWeighted RMS Spot: {rms_spot:.3f~P}"
+                        else:
+                            ax_title += f"\nGEO Spot: {geo_spot:.3f~P}\nRMS Spot: {rms_spot:.3f~P}"
+                    ax.set_title(ax_title)
+
+                    ax.autoscale(enable=True, tight=tight_autoscale)
+                    ax.set_aspect("equal", adjustable="datalim")
+            case "field + wave" | "wave + field":
+                if split == "field + wave":
+                    rows = len(field_names)
+                    cols = len(wave_names)
+                else:
+                    rows = len(wave_names)
+                    cols = len(field_names)
+                N = rows * cols
+
+                fig, axes = get_fig_ax(fig, nrows=rows, ncols=cols, squeeze=False)
+                assert isinstance(axes, np.ndarray)
+
+                if split == "field + wave":
+                    enumer = enumerate(((f, w) for f in field_names for w in wave_names))
+                else:
+                    enumer = enumerate(((f, w) for w in wave_names for f in field_names))
+
+                for idx, (field_name, wave_name) in enumer:
+                    ax = cast(Axes, axes[divmod(idx, cols)])
+
+                    ax.set_xlabel(self.xlabel)
+                    ax.set_ylabel(self.ylabel)
+
+                    info = self.__spot_info[(field_name, wave_name)]
+                    trace_data = info.trace_data
+                    x = trace_data.x.m
+                    y = trace_data.y.m
+
+                    m = marker.get(wave_name, marker.get("*", "."))
+                    s = markersize.get(wave_name, markersize.get("*", 1.0))
+
+                    color = colors[idx % len(colors)]
+                    if not self.metadata.used_dir_cosines:
+                        ax.scatter(x, y, color=color, marker=m, s=s)
+
+                        if show_reference:
+                            xr = info.x_reference.m
+                            yr = info.y_reference.m
+                            ax.scatter(xr, yr, color=color, marker="D", s=10, alpha=0.5)
                     else:
-                        ax_title += f"\nGEO Spot: {geo_spot:.3f~P}\nRMS Spot: {rms_spot:.3f~P}"
-                ax.set_title(ax_title)
+                        ld = trace_data.l
+                        md = trace_data.m
+                        ax.quiver(x, y, ld, md, color=color, angles="xy", scale_units="xy", scale=s)
 
-            ax.autoscale(enable=True, tight=tight_autoscale)
-            ax.set_aspect("equal", adjustable="datalim")
+                    wave_label = self.metadata.waves[wave_name].description
+                    field_label = self.metadata.fields[field_name].description
+                    ax_title = (
+                        f"{field_label}; {wave_label}"
+                        f"\nGEO Spot: {info.geo_spot_size:.3f~P}"
+                        f"\nRMS Spot: {info.rms_spot_size:.3f~P}"
+                    )
+                    ax.set_title(ax_title)
 
-        if split is None:
-            ax = fig.gca()
-            ax.legend()
-            if title == True:
-                title = self.title + (
-                    f"\nWeighted GEO Spot: {self.weighted_geo_spot_size:.3f~P}"
-                    f"\nWeighted RMS Spot: {self.weighted_rms_spot_size:.3f~P}"
+                    ax.autoscale(enable=True, tight=tight_autoscale)
+                    ax.set_aspect("equal", adjustable="datalim")
+
+                for idx in range(N, rows * cols):
+                    fig.delaxes(cast(Axes, axes.flatten()[idx]))
+
+            case None:
+                N = rows = cols = 1
+                fig, axes = get_fig_ax(fig, nrows=1, ncols=1, squeeze=False)
+                assert isinstance(axes, np.ndarray)
+
+                ax = cast(Axes, axes[0, 0])
+                ax.set_xlabel(self.xlabel)
+                ax.set_ylabel(self.ylabel)
+
+                for idx, (field_name, wave_name) in enumerate(((f, w) for f in field_names for w in wave_names)):
+                    info = self.__spot_info[(field_name, wave_name)]
+                    trace_data = info.trace_data
+                    x = trace_data.x.m
+                    y = trace_data.y.m
+                    wave_label = self.metadata.waves[wave_name].description if idx < len(field_names) else None
+
+                    m = marker.get(wave_name, marker.get("*", "."))
+                    s = markersize.get(wave_name, markersize.get("*", 1.0))
+
+                    color = colors[idx % len(colors)]
+                    if not self.metadata.used_dir_cosines:
+                        ax.scatter(x, y, color=color, label=wave_label, marker=m, s=s)
+
+                        if show_reference:
+                            xr = info.x_reference.m
+                            yr = info.y_reference.m
+                            ref_label = f"Reference for {wave_label}" if wave_label else None
+                            ax.scatter(xr, yr, color=color, label=ref_label, marker="D", s=10, alpha=0.5)
+                    else:
+                        ld = trace_data.l
+                        md = trace_data.m
+                        ax.quiver(x, y, ld, md, color=color, angles="xy", scale_units="xy", scale=s)
+
+                    ax.legend()
+
+                if title == True:
+                    title = self.title + (
+                        f"\nWeighted GEO Spot: {self.weighted_geo_spot_size:.3f~P}"
+                        f"\nWeighted RMS Spot: {self.weighted_rms_spot_size:.3f~P}"
+                    )
+                if title:
+                    ax.set_title(title)
+            case _:
+                raise ValueError(
+                    f"Invalid value for 'split': {split}. Expected 'field', 'field + wave', 'wave + field', or None."
                 )
-            if title:
-                ax.set_title(title)
 
-            ax.autoscale(enable=True, tight=tight_autoscale)
-        else:
-            w, h = fig.get_size_inches()
-            fig.set_size_inches(rows * w, cols * h)
+        w, h = fig.get_size_inches()
+        fig.set_size_inches(rows * w, cols * h)
 
         if N == 1:
             return fig, axes[0, 0]
