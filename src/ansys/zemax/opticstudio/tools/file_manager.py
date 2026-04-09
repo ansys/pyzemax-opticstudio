@@ -199,11 +199,11 @@ class FileManager(Tool):
             raise ValueError(f"Invalid value for all_to: {value}")
 
     @overload
-    def set_project(self, target: File): ...
+    def set_file_to_project(self, target: File): ...
     @overload
-    def set_project(self, target: int): ...
+    def set_file_to_project(self, target: int): ...
 
-    def set_project(self, target):
+    def set_file_to_project(self, target):
         """Make the in use file's source to project.
 
         The file can be specified either by providing a :class:`.File` object,
@@ -231,11 +231,11 @@ class FileManager(Tool):
             raise TypeError("target must be of type File or int")
 
     @overload
-    def set_root(self, target: File): ...
+    def set_file_to_root(self, target: File): ...
     @overload
-    def set_root(self, target: int): ...
+    def set_file_to_root(self, target: int): ...
 
-    def set_root(self, target):
+    def set_file_to_root(self, target):
         """Make the in use file's source to root.
 
         The file can be specified either by providing a :class:`.File` object,
@@ -263,7 +263,7 @@ class FileManager(Tool):
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
 
-    def set_group_project(self, target: _TY_KNOWN_FOLDERS):
+    def set_group_to_project(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to project.
 
         Parameters
@@ -283,7 +283,7 @@ class FileManager(Tool):
                 i.source = FileSource.Project
             continue
 
-    def set_group_root(self, target: _TY_KNOWN_FOLDERS):
+    def set_group_to_root(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to root.
 
         Parameters
