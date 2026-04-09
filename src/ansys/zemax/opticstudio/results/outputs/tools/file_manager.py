@@ -1,5 +1,6 @@
-"""Result classes for Zemax Archive tool executions."""
+"""Result classes for File Manager tool executions."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 import logging
 from pathlib import Path
@@ -16,28 +17,28 @@ logger = logging.getLogger(__name__)
 class File:
     """A file in the context of the File Manager tool."""
 
-    id: int
     name: str
     known_folder: KnownFolder
     relative_path: str
     source: FileSource
 
 
-def _format_files(files: dict[str, list[File]]) -> str:
+def _format_files(files: list[File]) -> str:
     """Format the list of files for display."""
-    formatted = []
-    for k, v in files.items():
-        formatted.append(
-            f" - {k}:\n"
-            + "\n".join(
-                f"   {i.id}: {Path(KnownFolder.to_path(i.known_folder)) / i.relative_path / i.name}: {i.source.name}"
-                for i in v
-            )
+    formatted = defaultdict(list)
+    for i, file in enumerate(files):
+        formatted[file.known_folder].append(
+            f"  - {i} {Path(KnownFolder.to_path(file.known_folder)) / file.relative_path / file.name}:"
+            f" {file.source.name}"
         )
-    return "\n".join(formatted)
+    result = []
+    for folder, entries in formatted.items():
+        result.append(f"  {folder.name}:")
+        result.extend(entries)
+    return "\n".join(result)
 
 
-def _format_files_meta(files: dict[str, list[File]]) -> str:
+def _format_files_meta(files: list[File]) -> str:
     """Format the list of files for metadata display."""
     return f"\n{_format_files(files)}"
 
@@ -46,8 +47,9 @@ def _format_files_meta(files: dict[str, list[File]]) -> str:
 class FileManagerExecMetadata(BaseExecMetadata):
     """Metadata for the execution of the File Manager tool."""
 
-    files_in_use: dict[str, list[File]]
-    additional_files: dict[str, list[File]]
+    files_in_use: list[File]
+    additional_files: list[File]
+    all_to: str
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,

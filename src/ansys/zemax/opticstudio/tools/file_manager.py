@@ -2,7 +2,6 @@
 
 """File Manager tool related classes."""
 
-from collections import defaultdict
 from contextlib import contextmanager
 import logging
 from typing import Iterable, Literal, overload
@@ -45,38 +44,32 @@ class FileManager(Tool):
         """Update the list of files in use."""
         self.TheTool.Operation = get_zosapi_symbol("Tools.FileManager.Operation.GetFilesInUse")
         self.TheTool.RunAndWaitForCompletion()
-        self.__files_in_use = defaultdict(list)
-        self.__files_in_use_id = {}
+        self.__files_in_use = []
         for i in range(1, self.TheTool.NumberOfFiles + 1):
             net_file = self.TheTool.GetFile(i)
             file = File(
-                id=i,
                 name=net_file.Name,
                 known_folder=KnownFolder[net_file.KnownFolder.ToString()],
                 relative_path=net_file.RelativePath,
                 source=FileSource[net_file.Source.ToString()],
             )
-            self.__files_in_use[net_file.KnownFolder.ToString()].append(file)
-            self.__files_in_use_id[i] = file
+            self.__files_in_use.append(file)
         self.TheTool.Operation = get_zosapi_symbol("Tools.FileManager.Operation.None")
 
     def _update_additional_files_info(self):
         """Update the list of additional files."""
         self.TheTool.Operation = get_zosapi_symbol("Tools.FileManager.Operation.GetAdditionalFiles")
         self.TheTool.RunAndWaitForCompletion()
-        self.__additional_files = defaultdict(list)
-        self.__additional_files_id = {}
+        self.__additional_files = []
         for i in range(1, self.TheTool.NumberOfFiles + 1):
             net_file = self.TheTool.GetFile(i)
             file = File(
-                id=i,
                 name=net_file.Name,
                 known_folder=KnownFolder[net_file.KnownFolder.ToString()],
                 relative_path=net_file.RelativePath,
                 source=FileSource[net_file.Source.ToString()],
             )
-            self.__additional_files[net_file.KnownFolder.ToString()].append(file)
-            self.__additional_files_id[i] = file
+            self.__additional_files.append(file)
         self.TheTool.Operation = get_zosapi_symbol("Tools.FileManager.Operation.None")
 
     def _update_file_infos(self):
@@ -92,55 +85,33 @@ class FileManager(Tool):
     @property
     def num_of_files(self) -> int:
         """Number of files returned by the last operation."""
-        return sum(len(files) for files in self.files_in_use.values()) + sum(
-            len(files) for files in self.additional_files.values()
-        )
+        return len(self.files_in_use) + len(self.additional_files)
 
     @property
-    def files_in_use(self) -> dict[str, list[File]]:
-        """Get the list of files in use."""
+    def files_in_use(self) -> list[File]:
+        """The list of files in use."""
         return self.__files_in_use
 
     @files_in_use.setter
-    def files_in_use(self, value):
+    def files_in_use(self, value: list[File]):
         """Set the source of each file in use based on the provided mapping.
 
         Parameters
         ----------
-        value : dict[str, list[:class:`.File`]]
-            A mapping from known folder name to list of files. Files present in the
-            mapping will be set to use the project source; files absent from the
-            mapping will be set to use the root source.
+        value : list[:class:`.File`]
+            The list of files in use.
         """
-        for files in self.__files_in_use.values():
-            for file in files:
-                if file.known_folder == KnownFolder.Project:
-                    logger.warning(
-                        f"File '{file.name}' can only be used in the project folder. No action taken for this file."
-                    )
-                    continue
-                if value.get(file.known_folder.name, []) and file in value[file.known_folder.name]:
-                    self.TheTool.UseProjectFile(
-                        getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name),
-                        file.relative_path,
-                        file.name,
-                    )
-                else:
-                    self.TheTool.UseRootFile(
-                        getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name),
-                        file.relative_path,
-                        file.name,
-                    )
+        self.__files_in_use = value
 
     @property
-    def additional_files(self) -> dict[str, list[File]]:
-        """Get the list of additional files."""
+    def additional_files(self) -> list[File]:
+        """The list of additional files."""
         return self.__additional_files
 
     @additional_files.setter
-    def additional_files(self, value):
-        """Set additional files is not supported."""
-        logger.warning("Additional files cannot be set. No action taken.")
+    def additional_files(self, value: list[File]):
+        """Set the list of additional files."""
+        self.__additional_files = value
 
     def get_file(self, file_id: int) -> File:
         """Get a file by its id from the files in use.
@@ -155,7 +126,7 @@ class FileManager(Tool):
         file : :class:`.File`
             The file with the given id, or ``None`` if not found.
         """
-        return self.__files_in_use_id.get(file_id)
+        return self.__files_in_use[file_id] if 0 <= file_id < len(self.__files_in_use) else None
 
     def get_additional_file(self, file_id: int) -> File:
         """Get a file by its id from the additional files.
@@ -170,7 +141,7 @@ class FileManager(Tool):
         file : :class:`.File`
             The additional file with the given id, or ``None`` if not found.
         """
-        return self.__additional_files_id.get(file_id)
+        return self.__additional_files[file_id] if 0 <= file_id < len(self.__additional_files) else None
 
     def get_files_in_group(self, known_folder: _TY_KNOWN_FOLDERS) -> list[File]:
         """Get the list of files in use for a given known folder.
@@ -185,26 +156,28 @@ class FileManager(Tool):
         files : list[:class:`.File`]
             The list of files in use for the given known folder.
         """
-        return self.files_in_use.get(known_folder, [])
+        return [file for file in self.files_in_use if file.known_folder == known_folder]
 
     @property
     def all_to(self) -> str:
-        """Get the current setting for all_to."""
+        """The current file source setting across all files in use.
+
+        Returns ``'project'`` if every file uses the project source,
+        ``'root'`` if every file uses the root source, or ``'mixed'`` otherwise.
+        """
         res_project = []
-        for files in self.files_in_use.values():
-            for file in files:
-                if file.known_folder != KnownFolder.Project:
-                    res_project.append(file.source == FileSource.Project)
-                else:
-                    res_project.append(True)
+        for file in self.files_in_use:
+            if file.known_folder != KnownFolder.Project:
+                res_project.append(file.source == FileSource.Project)
+            else:
+                res_project.append(True)
 
         res_root = []
-        for files in self.files_in_use.values():
-            for file in files:
-                if file.known_folder != KnownFolder.Project:
-                    res_root.append(file.source == FileSource.Root)
-                else:
-                    res_root.append(True)
+        for file in self.files_in_use:
+            if file.known_folder != KnownFolder.Project:
+                res_root.append(file.source == FileSource.Root)
+            else:
+                res_root.append(True)
 
         if all(res_project):
             return "project"
@@ -243,16 +216,19 @@ class FileManager(Tool):
             The file or file id to set to the project source.
         """
         if isinstance(target, int):
-            target = self.get_file(target)
-            if target is None:
+            file = self.get_file(target)
+            if file is None:
                 raise ValueError(f"No file found with id {target}")
+            file.source = FileSource.Project
+            self.__files_in_use[target] = file
+        elif isinstance(target, File):
+            for i, file in enumerate(self.__files_in_use):
+                if file == target:
+                    file.source = FileSource.Project
+                    self.__files_in_use[i] = file
+                    break
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
-
-        known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), target.known_folder.name)
-
-        self.TheTool.UseProjectFile(known_folder, target.relative_path, target.name)
-        self._update_files_in_use_info()
 
     @overload
     def set_root(self, target: File): ...
@@ -273,18 +249,19 @@ class FileManager(Tool):
             The file or file id to set to the root source.
         """
         if isinstance(target, int):
-            target = self.get_file(target)
-            if target is None:
+            file = self.get_file(target)
+            if file is None:
                 raise ValueError(f"No file found with id {target}")
+            file.source = FileSource.Root
+            self.__files_in_use[target] = file
+        elif isinstance(target, File):
+            for i, file in enumerate(self.__files_in_use):
+                if file == target:
+                    file.source = FileSource.Root
+                    self.__files_in_use[i] = file
+                    break
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
-
-        known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), target.known_folder.name)
-        if target.known_folder == KnownFolder.Project:
-            logger.warning(f"File '{target.name}' can only be used in the project folder. No action taken.")
-            return
-        self.TheTool.UseRootFile(known_folder, target.relative_path, target.name)
-        self._update_files_in_use_info()
 
     def set_group_project(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to project.
@@ -294,19 +271,17 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        files = self.get_files_in_group(target)
-        for i in files:
-            if i.known_folder == KnownFolder.Project:
-                logger.warning(
-                    f"File '{i.name}' can only be used in the project folder. No action taken for this file."
-                )
-                continue
-            self.TheTool.UseProjectFile(
-                getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name),
-                i.relative_path,
-                i.name,
+        if target == KnownFolder.Project:
+            logger.warning(
+                "The file in project folder can only be used in the project folder. "
+                "No action taken for this group of files."
             )
-        self._update_files_in_use_info()
+            return
+
+        for i in self.__files_in_use:
+            if i.known_folder.name == target:
+                i.source = FileSource.Project
+            continue
 
     def set_group_root(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to root.
@@ -316,53 +291,35 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        files = self.get_files_in_group(target)
+        if target == KnownFolder.Project:
+            logger.warning(
+                "The file in project folder can only be used in the project folder. "
+                "No action taken for this group of files."
+            )
+            return
+
+        for i in self.__files_in_use:
+            if i.known_folder.name == target:
+                i.source = FileSource.Root
+            continue
+
+    def set_all_to_project(self):
+        """Set all files in use to use the project source."""
+        files = self.__files_in_use
+
+        for i in files:
+            i.source = FileSource.Project
+
+    def set_all_to_root(self):
+        """Set all files in use to use the root source."""
+        files = self.__files_in_use
         for i in files:
             if i.known_folder == KnownFolder.Project:
                 logger.warning(
                     f"File '{i.name}' can only be used in the project folder. No action taken for this file."
                 )
                 continue
-            self.TheTool.UseRootFile(
-                getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name),
-                i.relative_path,
-                i.name,
-            )
-        self._update_files_in_use_info()
-
-    def set_all_to_project(self):
-        """Set all files in use to use the project source."""
-        files = self.__files_in_use
-        for i in files.values():
-            for j in i:
-                if j.known_folder == KnownFolder.Project:
-                    logger.warning(
-                        f"File '{j.name}' can only be used in the project folder. No action taken for this file."
-                    )
-                    continue
-                self.TheTool.UseProjectFile(
-                    getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), j.known_folder.name),
-                    j.relative_path,
-                    j.name,
-                )
-        self._update_files_in_use_info()
-
-    def set_all_to_root(self):
-        """Set all files in use to use the root source."""
-        files = self.__files_in_use
-        for i in files.values():
-            for j in i:
-                if j.known_folder == KnownFolder.Project:
-                    logger.warning(
-                        f"File '{j.name}' can only be used in the project folder. No action taken for this file."
-                    )
-                    continue
-                self.TheTool.UseRootFile(
-                    getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), j.known_folder.name),
-                    j.relative_path,
-                    j.name,
-                )
-        self._update_files_in_use_info()
+            i.source = FileSource.Root
 
     @Task._wraps_run
     def run(
@@ -377,11 +334,6 @@ class FileManager(Tool):
 
         Parameters
         ----------
-        name : str, optional
-            Name for the output.
-
-            Default: None
-
         show_progress : bool
             Whether to display a progress bar of the progress.
 
@@ -398,16 +350,33 @@ class FileManager(Tool):
             The output object containing information about the file management operation.
         """
         if all_to is not None:
-            if all_to.casefold() == "project":
-                self.set_all_to_project()
-            elif all_to.casefold() == "root":
-                self.set_all_to_root()
-            elif all_to.casefold() == "mixed":
-                pass
-            else:
-                raise ValueError(f"Invalid value for all_to: {all_to}")
+            self.all_to = all_to
 
+        # Run for the files in use
         self.TheTool.Operation = get_zosapi_symbol("Tools.FileManager.Operation.GetFilesInUse")
+        self.TheTool.RunAndWaitForCompletion()
+
+        for i in self.__files_in_use:
+            known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name)
+            if i.source == FileSource.Project:
+                self.TheTool.UseProjectFile(known_folder, i.relative_path, i.name)
+            elif i.source == FileSource.Root:
+                self.TheTool.UseRootFile(known_folder, i.relative_path, i.name)
+
+        # Run for the additional files
+        self.TheTool.Operation = get_zosapi_symbol("Tools.FileManager.Operation.GetAdditionalFiles")
+        self.TheTool.RunAndWaitForCompletion()
+
+        num_of_additional_files = self.TheTool.NumberOfFiles
+        for i in range(1, num_of_additional_files + 1):
+            file = self.TheTool.GetFile(i)
+            self.TheTool.RemoveAdditionalFile(file.KnownFolder, file.RelativePath, file.Name)
+
+        for i in self.__additional_files:
+            known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name)
+            self.TheTool.AddAdditionalFile(known_folder, i.relative_path, i.name)
+
+        # Run for the base metadata and output construction
         base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -422,6 +391,7 @@ class FileManager(Tool):
             **base_meta.asdict(),
             files_in_use=self.files_in_use,
             additional_files=self.additional_files,
+            all_to=self.all_to,
         )
 
         return FileManagerOutput(meta, name=name)
@@ -451,7 +421,7 @@ class FileManager(Tool):
         """
         res = super().settings(
             lock,
-            all_to=all_to,
+            **filter_none_to_dict(all_to=all_to),
         )
         return res
 
