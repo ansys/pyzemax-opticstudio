@@ -38,7 +38,7 @@ Key features:
       :link-type: doc
 
       Here is where you can learn how to use PyZemax. It contains an installation guide, tutorials
-      for beginners, and examples of more complex workflows.
+      for beginners, and an overview of the core features and design patterns used in PyZemax.
 
       :bdg-primary-line:`Install` :bdg-primary-line:`Tutorials` :bdg-primary-line:`Examples`
 

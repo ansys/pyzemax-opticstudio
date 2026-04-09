@@ -11,23 +11,79 @@ A prototype Python package wrapping the existing (.NET based) ZOS-API.
 
 ### Quick install
 
-If you're not interested in the installation process details, then (after cloning the
-repository) you can simply run:
+If you just want to start trying out the package, and have no intention of contributing to the development
+at this stage, then you can simply run the `quick_install.bat` script from the command line to automatically install
+PyZemax locally in editable mode. This script automates the steps outlined below, and should result in the same
+installation state as if you had followed these steps manually.
+
+
+#### In-brief
+
+Simply run the following command using the terminal application of your choice (e.g., PowerShell, Command Prompt, etc.):
 
 ```bash
 .\quick_install.bat
 ```
 
-from the command line to automatically install PyZemax locally in editable mode. The result
-should be exactly the same as following the below steps. If you run into issues with this
-script, try repeating it with a command prompt launched as Administrator. If that still
-does not work, then report an issue here and try following the manual steps below in the
-meantime.
+Then activate the installed virtual environment with, e.g.:
 
-Once the installation is complete, go to Step 5 of the list below to verify that the package
-install is working correctly.
+```bash
+.\.venv\Scripts\activate
+```
 
-### Steps
+Check that the installation was successful by running one of the example scripts:
+
+```bash
+python examples\cooke_mtf.py
+```
+
+*Note that the first-time use (i.e., package import) of PyZemax may be a bit slow, as the package needs to do some initial setup work on first launch. However, subsequent imports should be much faster.*
+
+#### Steps
+
+These steps are intended for users who do not have much familiarity with Git and / or Python:
+
+0. Open the terminal application of your choice (e.g., PowerShell, Command Prompt, etc.). You can do this by searching for "terminal" in the Windows Start menu.
+
+1. Ensure that you have Python installed, and that it is added to your system PATH. You can check this by running `python --version` in the terminal, which should print the version of Python that is installed. If you do not have Python installed, you can download it from the [official Python website](https://www.python.org/downloads/). Also ensure that you have a Python version which is compatible with the package, i.e. `>= 3.10` and `< 3.14`.
+
+2. Ensure that you have Git installed, and that it is added to your system PATH. You can check this by running `git --version` in the terminal, which should print the version of Git that is installed. If you do not have Git installed, you can download it from the [Git for Windows website](https://gitforwindows.org/).
+
+3. Clone this repository in the directory where you want your local copy to live. E.g., via HTTPS:
+
+   ```bash
+   git clone https://github.com/ansys-internal/pyzemax-opticstudio.git
+   ```
+
+   Then change directory to this:
+
+   ```bash
+   cd pyzemax-opticstudio
+   ```
+
+4. Run the `quick_install.bat` script:
+
+   ```bash
+   .\quick_install.bat
+   ```
+
+5. After this script has finished running, you should have a new virtual environment with PyZemax installed in editable mode. You can activate this virtual environment with, e.g.:
+
+   ```bash
+   .\.venv\Scripts\activate
+   ```
+
+   Then you can quickly check that this was successful by running one of the example scripts:
+
+   ```bash
+   python examples\cooke_mtf.py
+   ```
+
+   *Note that the first-time use (i.e., package import) of PyZemax may be a bit slow, as the package needs to do some initial setup work on first launch. However, subsequent imports should be much faster.*
+
+### Detailed manual install instructions
+
+These instructions are intended for users who are familiar with Git and Python, and / or who want to have more control over the installation process. If you just want to quickly get started with using the package, then you can simply run the `quick_install.bat` script as described in the previous section.
 
 1. Install the dependency-management package [Poetry](https://python-poetry.org/). Instructions for the
    recommended ways of installing this can be found in the [official documentation here](https://python-poetry.org/docs/#installation).
