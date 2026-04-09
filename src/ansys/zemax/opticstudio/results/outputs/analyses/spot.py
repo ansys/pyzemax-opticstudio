@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
-    from ..tools.seq_ray_trace import BatchRayInterceptDataBasic, BatchRayTraceResults, StructuredBatchRayTraceData
+    from ..tools.seq_ray_trace import BatchRayTraceResults, StructuredBatchRayTraceData
 
 
 @dataclass(frozen=True, eq=False)
@@ -64,7 +64,7 @@ class SpotResultInfo(PrintableBase):
     def __init__(
         self,
         output: "StandardSpotOutput",
-        trace_data: "StructuredBatchRayTraceData[BatchRayInterceptDataBasic]",
+        trace_data: "StructuredBatchRayTraceData",
         field_number: int,
         field_name: str,
         field: FieldData,
@@ -108,7 +108,7 @@ class SpotResultInfo(PrintableBase):
     Reference Y     : {self.__y_ref:~P}"""
 
     @property
-    def trace_data(self) -> "StructuredBatchRayTraceData[BatchRayInterceptDataBasic]":
+    def trace_data(self) -> "StructuredBatchRayTraceData":
         """The trace data corresponding to these results."""
         return self.__trace_data
 

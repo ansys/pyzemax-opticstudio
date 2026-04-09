@@ -333,7 +333,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
                 return {
                     field_name: opsys.tools.run_batch_ray_trace(
                         pupil=True,
-                        polarization=False,
+                        polarization=meta.used_pol,
                         wave=stg_wave,
                         field=field_name,
                         end_surf=stg_surf,

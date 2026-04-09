@@ -50,6 +50,11 @@ class BatchRayTraceMode(Enum):
     NormalizedPupilPolarized = auto()
     DirectPolarized = auto()
 
+    @property
+    def is_polarized(self) -> bool:
+        """Whether this ray trace mode is polarized."""
+        return self == BatchRayTraceMode.NormalizedPupilPolarized or self == BatchRayTraceMode.DirectPolarized
+
 
 _Ty_BatchRayTraceMode = Literal[
     "NormalizedPupilUnpolarized",

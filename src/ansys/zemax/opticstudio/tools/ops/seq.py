@@ -9,7 +9,12 @@ from ...parameter.thickness import ThicknessParameter
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
-from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealFlexTy, RealMaybeArrayTy
+from ...utilities._type_aliases import (
+    ComplexMaybeArrayTy,
+    ConvertableToRealScalarQuantityTy,
+    RealFlexTy,
+    RealMaybeArrayTy,
+)
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
 from ..seq_quick_adjust import (
     SeqQuickAdjustOutput,
@@ -22,7 +27,11 @@ from ..seq_quick_focus import (
 )
 from ..seq_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
 from ..seq_ray_trace import (
+    BatchRayInterceptDataBasic,
+    BatchRayInterceptDataPolarized,
+    BatchRayTraceDirectPolarized,
     BatchRayTraceDirectUnpolarized,
+    BatchRayTracePupilPolarized,
     BatchRayTracePupilUnpolarized,
     BatchRayTraceResults,
 )
@@ -333,6 +342,14 @@ class SeqTools(Tools):
     def open_batch_ray_trace(
         opsys: SeqSystem | str | None = None,
         *,
+        pupil: Literal[True],
+        polarization: Literal[True],
+    ) -> BatchRayTracePupilPolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
         pupil: Literal[False],
         polarization: Literal[False],
     ) -> BatchRayTraceDirectUnpolarized: ...
@@ -341,9 +358,17 @@ class SeqTools(Tools):
     def open_batch_ray_trace(
         opsys: SeqSystem | str | None = None,
         *,
+        pupil: Literal[False],
+        polarization: Literal[True],
+    ) -> BatchRayTraceDirectPolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
         pupil: bool,
         polarization: bool,
-    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized: ...
+    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized | BatchRayTracePupilPolarized | BatchRayTraceDirectPolarized: ... # noqa: E501
     # fmt: on
 
     @staticmethod
@@ -366,12 +391,12 @@ class SeqTools(Tools):
         """
         if pupil:
             if polarization:
-                raise NotImplementedError("Polarized ray tracing is not yet implemented!")
+                return BatchRayTracePupilPolarized(opsys)
             else:
                 return BatchRayTracePupilUnpolarized(opsys)
         else:
             if polarization:
-                raise NotImplementedError("Polarized ray tracing is not yet implemented!")
+                return BatchRayTraceDirectPolarized(opsys)
             else:
                 return BatchRayTraceDirectUnpolarized(opsys)
 
@@ -394,7 +419,31 @@ class SeqTools(Tools):
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy = 0.0,
         py: RealMaybeArrayTy = 0.0,
-    ) -> BatchRayTraceResults: ...
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+        ex: ComplexMaybeArrayTy | None = None,
+        ey: ComplexMaybeArrayTy | None = None,
+        ez: ComplexMaybeArrayTy | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
     @overload # noqa: E301
     @classmethod
     def run_batch_ray_trace(
@@ -415,7 +464,30 @@ class SeqTools(Tools):
         l: RealMaybeArrayTy = 0.0,
         m: RealMaybeArrayTy = 0.0,
         n: RealMaybeArrayTy = 1.0,
-    ) -> BatchRayTraceResults: ...
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
     @overload # noqa: E301
     @classmethod
     def run_batch_ray_trace(
@@ -478,6 +550,7 @@ class SeqTools(Tools):
         kwargs.setdefault("ray_trace_type", "real")
         kwargs.setdefault("wave", "all")
         kwargs.setdefault("end_surf", "image")
+
         if pupil:
             kwargs.setdefault("field", 1)
             kwargs.setdefault("hx", None)
@@ -492,6 +565,13 @@ class SeqTools(Tools):
             kwargs.setdefault("l", 0.0)
             kwargs.setdefault("m", 0.0)
             kwargs.setdefault("n", 1.0)
+
+        if polarization:
+            kwargs.setdefault("jx", None)
+            kwargs.setdefault("jy", None)
+            kwargs.setdefault("ex", None)
+            kwargs.setdefault("ey", None)
+            kwargs.setdefault("ez", None)
 
         with cls.open_batch_ray_trace(opsys, pupil=pupil, polarization=polarization) as tool:
             return tool.run(name=name, show_progress=show_progress, **kwargs)
@@ -743,7 +823,14 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         *,
         pupil: Literal[True],
         polarization: Literal[False],
-    ) -> BatchRayTraceDirectUnpolarized: ...
+    ) -> BatchRayTracePupilUnpolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: Literal[True],
+        polarization: Literal[True],
+    ) -> BatchRayTracePupilPolarized: ...
     @overload # noqa: E301
     def open_batch_ray_trace(
         self,
@@ -755,9 +842,16 @@ class SeqSystemTools(SystemTools[SeqSystem]):
     def open_batch_ray_trace(
         self,
         *,
+        pupil: Literal[False],
+        polarization: Literal[True],
+    ) -> BatchRayTraceDirectPolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
         pupil: bool,
         polarization: bool,
-    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized: ...
+    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized | BatchRayTracePupilPolarized | BatchRayTraceDirectPolarized: ... # noqa: E501
     # fmt: on
 
     def open_batch_ray_trace(self, *, pupil: bool = True, polarization: bool = False):
@@ -787,7 +881,29 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy = 0.0,
         py: RealMaybeArrayTy = 0.0,
-    ) -> BatchRayTraceResults: ...
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+        ex: ComplexMaybeArrayTy | None = None,
+        ey: ComplexMaybeArrayTy | None = None,
+        ez: ComplexMaybeArrayTy | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
     @overload # noqa: E301
     def run_batch_ray_trace(
         self,
@@ -806,7 +922,28 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         l: RealMaybeArrayTy = 0.0,
         m: RealMaybeArrayTy = 0.0,
         n: RealMaybeArrayTy = 1.0,
-    ) -> BatchRayTraceResults: ...
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
     @overload # noqa: E301
     def run_batch_ray_trace(
         self,

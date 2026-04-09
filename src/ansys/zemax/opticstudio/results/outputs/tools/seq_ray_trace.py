@@ -13,6 +13,7 @@ from ....enums.tools import ToolType
 from ....enums.tracing import BatchRayTraceMode
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import (
+    ComplexArrayTy,
     DoubleArrayQuantityTy,
     DoubleArrayTy,
     DoubleQuantityTy,
@@ -72,7 +73,16 @@ class BatchRayInterceptDataBasic(BaseFrozenData):
         )
 
 
-T_Intercept = TypeVar("T_Intercept", bound=BatchRayInterceptDataBasic)
+@dataclass(frozen=True, eq=False)
+class BatchRayInterceptDataPolarized(BatchRayInterceptDataBasic):
+    """Data for a single ray intercept from a polarized batch ray trace."""
+
+    ex: np.complex128
+    ey: np.complex128
+    ez: np.complex128
+
+
+T_Intercept = TypeVar("T_Intercept", BatchRayInterceptDataBasic, BatchRayInterceptDataPolarized)
 
 
 class StructuredBatchRayTraceData(  # pyright: ignore[reportGeneralTypeIssues]
@@ -107,6 +117,8 @@ class StructuredBatchRayTraceData(  # pyright: ignore[reportGeneralTypeIssues]
     def __getitem__(self, key: Literal["x", "y", "z", "intensity"]) -> DoubleArrayQuantityTy: ...
     @overload
     def __getitem__(self, key: Literal["l", "m", "n", "l2", "m2", "n2"]) -> DoubleArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["ex", "ey", "ez"]) -> ComplexArrayTy: ...
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
@@ -180,6 +192,27 @@ class StructuredBatchRayTraceData(  # pyright: ignore[reportGeneralTypeIssues]
         return self["intensity"]
 
     @property
+    def ex(self) -> ComplexArrayTy:
+        """The ex component of the electric field for each ray (only available for polarized ray trace results)."""
+        if not self.has_polarization_data:
+            raise AttributeError("Electric field components are only available for polarized ray trace results!")
+        return self["ex"]
+
+    @property
+    def ey(self) -> ComplexArrayTy:
+        """The ey component of the electric field for each ray (only available for polarized ray trace results)."""
+        if not self.has_polarization_data:
+            raise AttributeError("Electric field components are only available for polarized ray trace results!")
+        return self["ey"]
+
+    @property
+    def ez(self) -> ComplexArrayTy:
+        """The ez component of the electric field for each ray (only available for polarized ray trace results)."""
+        if not self.has_polarization_data:
+            raise AttributeError("Electric field components are only available for polarized ray trace results!")
+        return self["ez"]
+
+    @property
     def num_rays(self) -> int:
         """The number of rays in the data."""
         return self.size
@@ -188,6 +221,11 @@ class StructuredBatchRayTraceData(  # pyright: ignore[reportGeneralTypeIssues]
     def intercept_type(self) -> type[T_Intercept]:
         """The type of ray intercept data held in the array."""
         return self.__intercept_dataclass
+
+    @property
+    def has_polarization_data(self) -> bool:
+        """Whether the data includes polarization information."""
+        return issubclass(self.intercept_type, BatchRayInterceptDataPolarized)
 
     def get_ray(self, index: int) -> T_Intercept:
         """Get the ray intercept data for a given ray as a dataclass instance."""
@@ -217,7 +255,7 @@ class BatchRayTraceExecMetadata(BaseExecMetadata):
     }
 
 
-class BatchRayTraceResults(ToolOutput[BatchRayTraceExecMetadata]):
+class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMetadata]):
     """Results from a sequential batch ray trace tool run."""
 
     def __init__(self, TheData, metadata: BatchRayTraceExecMetadata, *args, **kwargs):
@@ -241,83 +279,179 @@ class BatchRayTraceResults(ToolOutput[BatchRayTraceExecMetadata]):
         dclass = self.__get_ray_dataclass()
         dtype = dclass.get_dtype(quantity_as_float=True)
 
-        self.__data: dict[str, StructuredBatchRayTraceData] = {}
+        self.__data: dict[str, StructuredBatchRayTraceData[T_Intercept]] = {}
         num_rays_per_wave = self.metadata.num_rays // len(self.metadata.waves)
         for wave_name in self.metadata.waves:
             arr = np.zeros(num_rays_per_wave, dtype=dtype)
             for i in range(num_rays_per_wave):
-                ray_data = TheData.ReadNextResult()
+                if self.metadata.mode.is_polarized:
+                    ray_data = TheData.ReadNextResultFull()
+                else:
+                    ray_data = TheData.ReadNextResult()
                 if ray_data is None or not ray_data[0]:  # ray_data[0] is the 'success' flag
                     raise RuntimeError(
                         f"Expected {num_rays_per_wave} rays for wave '{wave_name}', "
                         f"but got {i} rays before running out of data!"
                     )
 
-                if self.metadata.mode == BatchRayTraceMode.NormalizedPupilUnpolarized:
-                    (
-                        success,
-                        ray_num,
-                        error_code,
-                        vignette_code,
-                        x,
-                        y,
-                        z,
-                        l,
-                        m,
-                        n,
-                        l2,
-                        m2,
-                        n2,
-                        opd,
-                        intensity,
-                        *_,
-                    ) = ray_data
-                else:
-                    (
-                        success,
-                        ray_num,
-                        error_code,
-                        vignette_code,
-                        x,
-                        y,
-                        z,
-                        l,
-                        m,
-                        n,
-                        l2,
-                        m2,
-                        n2,
-                        intensity,
-                        *_,
-                    ) = ray_data
+                match self.metadata.mode:
+                    case BatchRayTraceMode.NormalizedPupilUnpolarized:
+                        (
+                            success,
+                            ray_num,
+                            error_code,
+                            vignette_code,
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            l2,
+                            m2,
+                            n2,
+                            opd,
+                            intensity,
+                            *_,
+                        ) = ray_data
 
-                arr[i] = (
-                    error_code,
-                    vignette_code,
-                    x,
-                    y,
-                    z,
-                    l,
-                    m,
-                    n,
-                    l2,
-                    m2,
-                    n2,
-                    intensity,
-                )
+                        arr[i] = (
+                            error_code,
+                            vignette_code,
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            l2,
+                            m2,
+                            n2,
+                            intensity,
+                        )
+                    case BatchRayTraceMode.NormalizedPupilPolarized:
+                        (
+                            success,
+                            ray_num,
+                            error_code,
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            exr,
+                            exi,
+                            eyr,
+                            eyi,
+                            ezr,
+                            ezi,
+                            intensity,
+                            *_,
+                        ) = ray_data
 
-            self.__data[wave_name] = StructuredBatchRayTraceData(arr, dclass, self.__units_map)
+                        arr[i] = (
+                            error_code,
+                            0,  # vignette code is not returned for polarized ray trace results
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            # For polarized ray trace results the l2, m2, n2 fields are not returned and are set to 0
+                            0.0,
+                            0.0,
+                            0.0,
+                            intensity,
+                            exr + 1j * exi,
+                            eyr + 1j * eyi,
+                            ezr + 1j * ezi,
+                        )
+                    case BatchRayTraceMode.DirectUnpolarized:
+                        (
+                            success,
+                            ray_num,
+                            error_code,
+                            vignette_code,
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            l2,
+                            m2,
+                            n2,
+                            intensity,
+                            *_,
+                        ) = ray_data
+
+                        arr[i] = (
+                            error_code,
+                            vignette_code,
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            l2,
+                            m2,
+                            n2,
+                            intensity,
+                        )
+                    case BatchRayTraceMode.DirectPolarized:
+                        (
+                            success,
+                            ray_num,
+                            error_code,
+                            vignette_code,
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            exr,
+                            exi,
+                            eyr,
+                            eyi,
+                            ezr,
+                            ezi,
+                            intensity,
+                            *_,
+                        ) = ray_data
+
+                        arr[i] = (
+                            error_code,
+                            vignette_code,
+                            x,
+                            y,
+                            z,
+                            l,
+                            m,
+                            n,
+                            # For polarized ray trace results the l2, m2, n2 fields are not returned and are set to 0
+                            0.0,
+                            0.0,
+                            0.0,
+                            intensity,
+                            exr + 1j * exi,
+                            eyr + 1j * eyi,
+                            ezr + 1j * ezi,
+                        )
+
+            self.__data[wave_name] = StructuredBatchRayTraceData[T_Intercept](arr, dclass, self.__units_map)
 
         TheData.ClearData()  # clear the data from the tool to free up memory in Zemax
 
-    def __get_ray_dataclass(self):
-        match self.metadata.mode:
-            case BatchRayTraceMode.NormalizedPupilUnpolarized:
-                return BatchRayInterceptDataBasic
-            case _:
-                return BatchRayInterceptDataBasic
+    def __get_ray_dataclass(self) -> type[T_Intercept]:
+        if self.metadata.mode.is_polarized:
+            return BatchRayInterceptDataPolarized  # pyright: ignore[reportReturnType]
+        return BatchRayInterceptDataBasic  # pyright: ignore[reportReturnType]
 
-    def __getitem__(self, key: Wavelength | str) -> StructuredBatchRayTraceData[BatchRayInterceptDataBasic]:
+    def __getitem__(self, key: Wavelength | str) -> StructuredBatchRayTraceData[T_Intercept]:
         """Get the ray intercept data for a given wavelength."""
         if isinstance(key, Wavelength):
             key = key.name
@@ -333,6 +467,6 @@ class BatchRayTraceResults(ToolOutput[BatchRayTraceExecMetadata]):
         return self.__data[key]
 
     @property
-    def data(self) -> dict[str, StructuredBatchRayTraceData[BatchRayInterceptDataBasic]]:
+    def data(self) -> dict[str, StructuredBatchRayTraceData[T_Intercept]]:
         """The ray intercept data for each wave, organized in a dictionary keyed by wavelength names."""
         return self.__data
