@@ -11,8 +11,8 @@ on:
       - release/*
 
 env:
-  PACKAGE_NAME: ansys-mechanical-core
-  DOCUMENTATION_CNAME: mechanical.docs.pyansys.com
+  PACKAGE_NAME: ansys-zemax-opticstudio
+  DOCUMENTATION_CNAME: opticstudio.zemax.docs.pyansys.com
   MAIN_PYTHON_VERSION: '3.12'
 
 concurrency:
