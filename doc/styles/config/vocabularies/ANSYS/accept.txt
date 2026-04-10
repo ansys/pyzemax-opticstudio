@@ -1,3 +1,23 @@
 ANSYS
 Ansys
 ansys
+Colorcet
+colormap
+cmap
+Enum
+Enums
+FFT-MTF
+Huygens PSF
+IPython
+iterable
+lookups
+Matplotlib
+matplotlib
+namespace
+param
+plot_type
+Pythonic
+PyZemax
+Zemax
+ZOS
+ZOS-API

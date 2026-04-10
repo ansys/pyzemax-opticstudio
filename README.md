@@ -19,13 +19,13 @@ installation state as if you had followed these steps manually.
 
 #### In-brief
 
-Simply run the following command using the terminal application of your choice (e.g., PowerShell, Command Prompt, etc.):
+Simply run the following command using the terminal application of your choice (for example, PowerShell, Command Prompt, etc.):
 
 ```bash
 .\quick_install.bat
 ```
 
-Then activate the installed virtual environment with, e.g.:
+Then activate the installed virtual environment with, for example:
 
 ```bash
 .\.venv\Scripts\activate
@@ -43,13 +43,13 @@ python examples\cooke_mtf.py
 
 These steps are intended for users who do not have much familiarity with Git and / or Python:
 
-0. Open the terminal application of your choice (e.g., PowerShell, Command Prompt, etc.). You can do this by searching for "terminal" in the Windows Start menu.
+0. Open the terminal application of your choice (for example, PowerShell, Command Prompt, etc.). You can do this by searching for "terminal" in the Windows Start menu.
 
 1. Ensure that you have Python installed, and that it is added to your system PATH. You can check this by running `python --version` in the terminal, which should print the version of Python that is installed. If you do not have Python installed, you can download it from the [official Python website](https://www.python.org/downloads/). Also ensure that you have a Python version which is compatible with the package, i.e. `>= 3.10` and `< 3.14`.
 
 2. Ensure that you have Git installed, and that it is added to your system PATH. You can check this by running `git --version` in the terminal, which should print the version of Git that is installed. If you do not have Git installed, you can download it from the [Git for Windows website](https://gitforwindows.org/).
 
-3. Clone this repository in the directory where you want your local copy to live. E.g., via HTTPS:
+3. Clone this repository in the directory where you want your local copy to live. for example, via HTTPS:
 
    ```bash
    git clone https://github.com/ansys-internal/pyzemax-opticstudio.git
@@ -67,7 +67,7 @@ These steps are intended for users who do not have much familiarity with Git and
    .\quick_install.bat
    ```
 
-5. After this script has finished running, you should have a new virtual environment with PyZemax installed in editable mode. You can activate this virtual environment with, e.g.:
+5. After this script has finished running, you should have a new virtual environment with PyZemax installed in editable mode. You can activate this virtual environment with, for example:
 
    ```bash
    .\.venv\Scripts\activate
@@ -93,7 +93,7 @@ These instructions are intended for users who are familiar with Git and Python, 
    pipx install poetry
    ```
 
-2. Clone this repository in the directory where you want your local copy to live. E.g., via SSH:
+2. Clone this repository in the directory where you want your local copy to live. for example, via SSH:
 
    ```bash
    git clone git@github.com:ansys-internal/pyzemax-opticstudio.git
@@ -293,7 +293,7 @@ style programming patterns when working with optical systems.
 
 ```python
 for surf in opsys: # Iterate over each surface in the system
-    # and do something with the surface, e.g. flatten all Standard surfaces:
+    # and do something with the surface, for example flatten all Standard surfaces:
     if surf.surf_type == zmx.SurfaceType.Standard:
         surf.flatten()
 
@@ -353,7 +353,7 @@ methods and properties for performing common operations and accessing data.
 Any data which has an underlying cell in the row of the LDE will be represented as a `Parameter` object. More on
 this later, as these are powerful types with lots of utility. For now, the most important point is that these
 have a `value` property which can be used to get / set the underlying cell value. If the parameter represents a
-physical quantity, e.g. a radius or thickness, then its `value` will return a [`pint.Quantity`](https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity)
+physical quantity, for example a radius or thickness, then its `value` will return a [`pint.Quantity`](https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity)
 object which stores the magnitude and the units - you can also set `value` to a `Quantity` object, with conversion
 to the correct units which the underlying code expects taking place automatically. Here are some examples:
 
@@ -410,7 +410,7 @@ One can easily change the type of a surface with the `Surface.change_type` metho
 front_lens.change_type(zmx.SurfaceType.EvenAspheric)
 
 # The first_lens object will now be of type EvenAsphere, so we can
-# use it as expected - e.g., get all the aspheric coefficients:
+# use it as expected - for example, get all the aspheric coefficients:
 front_lens_terms = front_lens.coeffs # np.array of the parameters
 ```
 </details>
@@ -424,7 +424,7 @@ using the PyZemax analyses framework.
 ### Using the tailored, analysis-specific APIs
 
 If the analysis type has a specialized wrapper class implemented (WIP), then you should use the
-relevant method to get a more tailored API for that analysis, e.g. execute analyses with
+relevant method to get a more tailored API for that analysis, for example execute analyses with
 specified settings:
 
 ```python
@@ -447,7 +447,7 @@ out_mtf.save("mtf_results.pkl") # save FFT-MTF results to a pickle file
 out_rms_field.save("rms_field_results.json") # save RMS vs Field results to a JSON file
 ```
 
-or, e.g., open analyses and execute multiple times:
+or, for example, open analyses and execute multiple times:
 
 ```python
 import matplotlib.pyplot as plt
@@ -482,7 +482,7 @@ plt.show()
 ### Using generic analysis open and run methods
 
 Otherwise, if an analysis doesn't yet have a specialized method, you can still use `.analyses.open`
-and `.analyses.run` as a generic method, e.g.:
+and `.analyses.run` as a generic method, for example:
 
 ```python
 # Open a relative illumination analysis
@@ -579,7 +579,7 @@ rays = out.read_all_rays()
 # of all rays...
 segments = rays.data
 
-# ... which then lets us use, e.g., boolean masking. For example, we could
+# ... which then lets us use, for example, boolean masking. For example, we could
 # retrieve all the segments which hit a detector object via:
 segments_at_detector = segments[segments.hit_obj == detector.number]
 
@@ -679,7 +679,7 @@ tox -e coverage
 resulting in coverage reports being generated in terminal, in XML format (in `.cov/xml`), and in HTML format (in `.cov/html`).
 
 Note, as mentioned above, `tox` will generate a virtual environment and install the package in this each time it runs. This
-can be relatively slow, so if you are doing some quick testing runs (e.g., when changing some small behavior in the code) then
+can be relatively slow, so if you are doing some quick testing runs (for example, when changing some small behavior in the code) then
 you can just directly run:
 
 ```bash

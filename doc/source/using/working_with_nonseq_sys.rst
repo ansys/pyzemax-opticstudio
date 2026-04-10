@@ -1,4 +1,4 @@
 .. _working_with_nonseq_sys:
 
-Working with Non-Sequential Optical Systems
+Working with non-sequential optical systems
 ===========================================

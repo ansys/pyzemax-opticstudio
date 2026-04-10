@@ -1,6 +1,6 @@
 .. _working_with_seq_sys:
 
-Working with Sequential Optical Systems
+Working with sequential optical systems
 =======================================
 
 This page introduces the most useful day-to-day patterns for working with a
