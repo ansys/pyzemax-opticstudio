@@ -56,7 +56,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
 
     @classproperty
     def type_name(cls) -> str:
-        """The type name of this model-dependent object, used for logging."""
+        """Type name of this model-dependent object, used for logging."""
         return cls._type_name or cls.__name__
 
     def __init__(self, owner: T_Owner):
@@ -69,6 +69,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         self.__temp_params_changed: set["Parameter"] | None = None
 
     def __str__(self):
+        """Return a string representation of the model-dependent object."""
         return f"{self.type_name} of {self.name}:\n" + indent(self.getdata())
 
     def _init_params(self, old_param_names: Optional[set[str]] = None):

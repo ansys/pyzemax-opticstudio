@@ -62,9 +62,7 @@ def test_exec_convert_to_nsc(double_gauss_sys, caplog):
 
     assert_max_log_level(caplog.records, logging.INFO)
 
-    opsys = zmx.get_zos().load_sample(
-        opsys.filepath, opsys=opsys
-    )  # Reload original file to reset system type
+    opsys = zmx.get_zos().load_sample(opsys.filepath, opsys=opsys)  # Reload original file to reset system type
     assert zmx.get_zos().primary_system is opsys
     assert isinstance(opsys, zmx.typing.SeqSystem)
     assert isinstance(zmx.get_zos().primary_system, zmx.typing.SeqSystem)

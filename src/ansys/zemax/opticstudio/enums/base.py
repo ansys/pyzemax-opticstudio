@@ -31,8 +31,7 @@ class VersionedEnum(Enum):
                 act_ver = zos.version
                 if act_ver < req_ver:
                     raise RuntimeError(
-                        f"{self.name} requires {req_ver} or higher, but the "
-                        f"current version is {act_ver}"
+                        f"{self.name} requires {req_ver} or higher, but the " f"current version is {act_ver}"
                     )
             if req_license is not None:
                 act_license = zos.license_type

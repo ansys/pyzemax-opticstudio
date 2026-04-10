@@ -53,14 +53,7 @@ def _validate_mode(value, *_):
 
 def _convert_mode(value, *_):
     match value:
-        case (
-            "Surface"
-            | "Contour"
-            | "GreyScale"
-            | "InverseGreyScale"
-            | "FalseColor"
-            | "InverseFalseColor"
-        ):
+        case "Surface" | "Contour" | "GreyScale" | "InverseGreyScale" | "FalseColor" | "InverseFalseColor":
             return "surface"
         case "X_CrossSection":
             return "x"
@@ -137,32 +130,16 @@ class NscSurfaceSagAnalysis(Analysis):
     _setting_metadata = {
         "obj": _SettingInfo("ObjectNumber"),
         "face": _SettingInfo("FaceNumber"),
-        "sampling": _SettingInfo(
-            "Sampling", validator=_validate_sampling, converter=_convert_sampling
-        ),
+        "sampling": _SettingInfo("Sampling", validator=_validate_sampling, converter=_convert_sampling),
         "mode": _SettingInfo("ShowAs", validator=_validate_mode, converter=_convert_mode),
-        "offset": _SettingInfo(
-            "Offset", validator=_validate_lensquantity, converter=_convert_lensquantity
-        ),
-        "width": _SettingInfo(
-            "Width", validator=_validate_lensquantity, converter=_convert_lensquantity
-        ),
-        "rotation": _SettingInfo(
-            "Rotation", validator=_validate_rotation, converter=_convert_rotation
-        ),
-        "xdec": _SettingInfo(
-            "Decenter_X", validator=_validate_lensquantity, converter=_convert_lensquantity
-        ),
-        "ydec": _SettingInfo(
-            "Decenter_Y", validator=_validate_lensquantity, converter=_convert_lensquantity
-        ),
+        "offset": _SettingInfo("Offset", validator=_validate_lensquantity, converter=_convert_lensquantity),
+        "width": _SettingInfo("Width", validator=_validate_lensquantity, converter=_convert_lensquantity),
+        "rotation": _SettingInfo("Rotation", validator=_validate_rotation, converter=_convert_rotation),
+        "xdec": _SettingInfo("Decenter_X", validator=_validate_lensquantity, converter=_convert_lensquantity),
+        "ydec": _SettingInfo("Decenter_Y", validator=_validate_lensquantity, converter=_convert_lensquantity),
         "keep_tilt": _SettingInfo("KeepObjectTilts"),
-        "remove": _SettingInfo(
-            "RemoveOption", validator=_validate_remove, converter=_convert_remove
-        ),
-        "bfs_option": _SettingInfo(
-            "BestFitSphereOption", validator=_validate_bfsoption, converter=_convert_bfs_option
-        ),
+        "remove": _SettingInfo("RemoveOption", validator=_validate_remove, converter=_convert_remove),
+        "bfs_option": _SettingInfo("BestFitSphereOption", validator=_validate_bfsoption, converter=_convert_bfs_option),
         "bfs_reverse": _SettingInfo("BFSReverseDirection"),
         "probe_offset": _SettingInfo(
             "ProbeRayOffset", validator=_validate_lensquantity, converter=_convert_lensquantity
