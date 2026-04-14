@@ -48,6 +48,7 @@ class _SurfaceSettingInfo(_SettingInfo):
     def __init__(self, name: str, linked_flag: str | None = None):
         super().__init__(
             name=name,
+            needs_special_setter="Surface",
             validator=self._validate_surf,
             converter=self._convert_surf,
             linked_flag=linked_flag,
@@ -82,6 +83,7 @@ class _FieldSettingInfo(_SettingInfo):
     def __init__(self, name: str, linked_flag: str | None = None, allow_all: bool = True):
         super().__init__(
             name=name,
+            needs_special_setter="Field",
             validator=self._validate_field,
             converter=self._convert_field,
             linked_flag=linked_flag,
@@ -117,6 +119,7 @@ class _WavelengthSettingInfo(_SettingInfo):
     def __init__(self, name: str, linked_flag: str | None = None, allow_all: bool = True):
         super().__init__(
             name=name,
+            needs_special_setter="Wavelength",
             validator=self._validate_wave,
             converter=self._convert_wave,
             linked_flag=linked_flag,

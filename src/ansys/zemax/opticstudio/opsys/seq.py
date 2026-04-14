@@ -4,6 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import pairwise
 import logging
+from pathlib import Path
+import tempfile
 from typing import TYPE_CHECKING, Generator, Literal, Optional, cast, overload
 
 import numpy as np
@@ -12,11 +14,12 @@ from rich.table import Table as _rich_Table
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
-from ..env import logtrace, temp_action_system_status_log_verbosity
+from ..env import logtrace, temp_action_system_status_log_verbosity, tighten_log_level
 from ..surfaces import Surface, SurfaceData
 from ..surfaces._mapper import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field, SystemFields
+from ..sysdata.wavelength import Wavelength
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     DoubleArrayTy,
@@ -1417,6 +1420,133 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             "tool, resulting in a required refresh of the internal Surface list.",
             self.name,
         )
+
+    def static_draw(
+        self,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1920, 1080),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        only_marginal_chief: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]:
+        """Generate a cross-section image plot of the system using :class:`.SeqCrossSectionExportTool`.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.figure.Figure`, optional
+            The figure in which to plot the cross section. If ``None``, a new figure will be created.
+
+            Default: None
+
+        resolution : tuple[int, int]
+            The resolution of the exported cross section image, in pixels, as a tuple of (x_pixels, y_pixels).
+
+            Default: (1920, 1080)
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the cross section export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "all"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        fletch_rays : bool
+            Whether to fletch rays in the cross section export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the cross section export.
+
+            Default: False
+
+        only_marginal_chief : bool
+            Whether to include only marginal and chief rays in the cross section export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the cross section export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the cross section export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the cross section export.
+
+            Default: "fields"
+
+        invert : bool | Literal["auto"]
+            Whether to automatically invert the cross section image colors. If "auto", the image will
+            be inverted if the plotting mode is set to "dark" in matplotlib.
+
+            Default: "auto"
+
+        save_path : Path | str, optional
+            Optional path at which to save the generated cross section image. If ``None``, the
+            image will not be saved to disk.
+
+            Default: None
+
+        show : bool
+            Whether to display the generated plot immediately.
+
+            Default: True
+
+        Returns
+        -------
+        fig, ax : tuple[:class:`matplotlib.figure.Figure`, :class:`matplotlib.axes.Axes`]
+            The figure and axes containing the generated cross section plot.
+        """
+        with tempfile.NamedTemporaryFile(suffix=".png") as tmp_f:
+            out_file = tmp_f.name
+
+        xpixels, ypixels = resolution
+        with tighten_log_level("WARNING"):
+            out = self.tools.run_cross_section_export(
+                output_file=out_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                num_rays=num_rays,
+                field=field,
+                wave=wave,
+                fletch_rays=fletch_rays,
+                delete_vignetted=delete_vignetted,
+                only_marginal_chief=only_marginal_chief,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+            )
+            fig, ax = out.plot(fig=fig, invert=invert, show=show)
+            out.delete_image_file()
+
+        if save_path is not None:
+            fig.savefig(save_path)
+            logger.info("Saved cross-section figure to: '%s'", Path(save_path).resolve())
+        return fig, ax
 
     def tabulate(
         self,

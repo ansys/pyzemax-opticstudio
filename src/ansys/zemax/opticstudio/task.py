@@ -393,7 +393,7 @@ class SettingsView(PrintableBase):
                     raise ValueError(str(ex))
 
     def __set_surface(self, TheName, TheSettings, opsys, value):
-        SurfaceSettings = TheSettings.Surface
+        SurfaceSettings = getattr(TheSettings, TheName)
         is_special_type = isinstance(SurfaceSettings, get_zosapi_symbol("Analysis.Settings.IAS_Surface"))
         if isinstance(value, str):
             value = opsys[value]
@@ -414,7 +414,7 @@ class SettingsView(PrintableBase):
 
     def __set_detector(self, TheName, TheSettings, opsys, value):
         # TODO (sjr) Complete once Detector class implemented
-        DetectorSettings = TheSettings.Detector
+        DetectorSettings = getattr(TheSettings, TheName)
         is_special_type = isinstance(DetectorSettings, get_zosapi_symbol("Analysis.Settings.IAS_Detector"))
         if hasattr(value, "GetDetectorNumber"):  # this is a temporary workaround
             if is_special_type:
@@ -435,7 +435,10 @@ class SettingsView(PrintableBase):
                 if is_special_type:
                     FieldSettings.UseAllFields()
                 else:
-                    FieldSettings = 0
+                    if hasattr(TheSettings, "SetFieldsAll") and callable(getattr(TheSettings, "SetFieldsAll")):
+                        TheSettings.SetFieldsAll()
+                    else:
+                        FieldSettings = 0
                 return
             else:
                 value = opsys.system_data.fields[value]
@@ -455,14 +458,19 @@ class SettingsView(PrintableBase):
                 FieldSettings = int(value)
 
     def __set_wavelength(self, TheName, TheSettings, opsys, value):
-        WaveSettings = TheSettings.Wavelength
+        WaveSettings = getattr(TheSettings, TheName)
         is_special_type = isinstance(WaveSettings, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength"))
         if isinstance(value, str):
             if value.casefold() == "all":
                 if is_special_type:
                     WaveSettings.UseAllWavelengths()
                 else:
-                    WaveSettings = 0
+                    if hasattr(TheSettings, "SetWavelengthsAll") and callable(
+                        getattr(TheSettings, "SetWavelengthsAll")
+                    ):
+                        TheSettings.SetWavelengthsAll()
+                    else:
+                        WaveSettings = 0
                 return
             else:
                 value = opsys.system_data.wavelengths[value]

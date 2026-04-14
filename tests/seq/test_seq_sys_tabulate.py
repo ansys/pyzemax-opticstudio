@@ -17,6 +17,37 @@ def double_gauss_sys(zos_conn):
 
 
 @pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"ray_line_thickness": "thin", "color_rays_by": "wavelength", "invert": True},
+        {"surf_line_thickness": "thick", "fletch_rays": True, "invert": False},
+        {"field": 1, "wave": 2, "resolution": (800, 600)},
+    ),
+)
+def test_static_draw_system(double_gauss_sys, settings, tmp_path, caplog):
+    import matplotlib.pyplot as plt
+
+    opsys = double_gauss_sys
+    out_file = tmp_path / "double_gauss_static_draw.png"
+
+    backend = plt.get_backend()
+    if "tk" in backend.lower():
+        import tkinter
+
+        try:
+            opsys.static_draw(show=False, save_path=out_file, **settings)
+            assert out_file.is_file()
+        except tkinter.TclError:
+            pass
+    else:
+        opsys.static_draw(show=False, save_path=out_file, **settings)
+        assert out_file.is_file()
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
     "front_surface_type_info",
     (
         (zmx.SurfaceType.Standard, {}),

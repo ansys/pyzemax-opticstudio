@@ -1,6 +1,7 @@
 """Sequential tool launchers and executors."""
 
 from functools import reduce
+from pathlib import Path
 from typing import Literal, overload
 
 from ...opsys import SeqSystem
@@ -35,11 +36,165 @@ from ..seq_ray_trace import (
     BatchRayTracePupilUnpolarized,
     BatchRayTraceResults,
 )
+from ..seq_xsection_export import SeqCrossSectionExportOutput, SeqCrossSectionExportTool
 from .base import SystemTools, Tools
 
 
 class SeqTools(Tools):
     """An interface through which to open and run sequential mode tools on any open system."""
+
+    @staticmethod
+    def open_cross_section_export(opsys: SeqSystem | str | None = None) -> SeqCrossSectionExportTool:
+        """Open a new sequential cross-section export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.SeqCrossSectionExportTool`
+            The newly instantiated sequential cross-section export tool object.
+        """
+        return SeqCrossSectionExportTool(opsys)
+
+    @classmethod
+    def run_cross_section_export(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "all",
+        field: Field | int | str | Literal["all"] = "all",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        only_marginal_chief: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+    ) -> SeqCrossSectionExportOutput:
+        """Execute a new sequential cross-section export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the cross section export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "all"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        fletch_rays : bool
+            Whether to fletch rays in the cross section export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the cross section export.
+
+            Default: False
+
+        only_marginal_chief : bool
+            Whether to include only marginal and chief rays in the cross section export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the cross section export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the cross section export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the cross section export.
+
+            Default: "fields"
+
+        Returns
+        -------
+        out : :class:`.SeqCrossSectionExportOutput`
+            The output of the cross section export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        with cls.open_cross_section_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                start_surf=start_surf,
+                end_surf=end_surf,
+                num_rays=num_rays,
+                wave=wave,
+                field=field,
+                fletch_rays=fletch_rays,
+                delete_vignetted=delete_vignetted,
+                only_marginal_chief=only_marginal_chief,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+            )
 
     @staticmethod
     def open_convert_to_nsc(opsys: SeqSystem | str | None = None) -> ConvertToNSCTool:
@@ -583,6 +738,156 @@ class SeqSystemTools(SystemTools[SeqSystem]):
     def __init__(self, opsys: SeqSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    def open_cross_section_export(self) -> SeqCrossSectionExportTool:
+        """Open a new sequential cross-section export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.SeqCrossSectionExportTool`
+            The newly instantiated sequential cross-section export tool object.
+        """
+        return SeqCrossSectionExportTool(self.opsys)
+
+    def run_cross_section_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "all",
+        field: Field | int | str | Literal["all"] = "all",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        only_marginal_chief: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+    ) -> SeqCrossSectionExportOutput:
+        """Execute a new sequential cross-section export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the cross section export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "all"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        fletch_rays : bool
+            Whether to fletch rays in the cross section export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the cross section export.
+
+            Default: False
+
+        only_marginal_chief : bool
+            Whether to include only marginal and chief rays in the cross section export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the cross section export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the cross section export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the cross section export.
+
+            Default: "fields"
+
+        Returns
+        -------
+        out : :class:`.SeqCrossSectionExportOutput`
+            The output of the cross section export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        return SeqTools.run_cross_section_export(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            start_surf=start_surf,
+            end_surf=end_surf,
+            num_rays=num_rays,
+            wave=wave,
+            field=field,
+            fletch_rays=fletch_rays,
+            delete_vignetted=delete_vignetted,
+            only_marginal_chief=only_marginal_chief,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+        )
 
     def open_convert_to_nsc(self) -> ConvertToNSCTool:
         """Open a new sequential convert to NSC tool.
