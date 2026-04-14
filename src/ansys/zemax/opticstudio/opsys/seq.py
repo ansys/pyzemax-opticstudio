@@ -14,7 +14,7 @@ from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemA
 from ..enums.fields import FieldType
 from ..env import logtrace, temp_action_system_status_log_verbosity
 from ..surfaces import Surface, SurfaceData
-from ..surfaces.tools import wrap_surface
+from ..surfaces._mapper import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field, SystemFields
 from ..utilities._type_aliases import (
@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod
 
     from ..analyses import SeqSystemAnalyses
+    from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..surfaces.asphere import (
         EvenAsphere,
         EvenAsphereData,
@@ -64,6 +65,7 @@ if TYPE_CHECKING:
         PolynomialSurfaceData,
     )
     from ..surfaces.standard import BiconicData, BiconicSurface, Standard, StandardData
+    from ..surfaces.surface import ProxySurface
     from ..tools import SeqSystemTools
 
 logger = logging.getLogger(__name__)
@@ -442,6 +444,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: "_Ty_ProxySurfaceTypes", *, data: None = ..., key: str | None = ..., **kwargs) -> "ProxySurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
     @overload
@@ -684,6 +688,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
+    def find_type(self, surf_type: "_Ty_ProxySurfaceTypes") -> "ProxySurface": ...
+    @overload
     def find_type(self, surf_type: SurfaceType | str) -> Surface: ...
     # fmt: on
 
@@ -747,6 +753,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def filter_type(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> Generator["ExtendedPolynomialSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: "_Ty_ProxySurfaceTypes") -> Generator["ProxySurface", None, None]: ...
     @overload
     def filter_type(self, surf_type: SurfaceType | str) -> Generator[Surface, None, None]: ...
     # fmt: on
@@ -838,6 +846,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: "_Ty_ProxySurfaceTypes", *, data: None = ..., key: str | None = ..., **kwargs) -> "ProxySurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses

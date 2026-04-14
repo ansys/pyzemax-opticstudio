@@ -35,11 +35,11 @@ from ..env import (
     logtrace,
     tighten_log_level,
 )
+from ..nsc_objects._mapper import get_nsc_object_class
 from ..nsc_objects.nscobj import NscObjectData
-from ..nsc_objects.tools import get_nsc_object_class
 from ..parameter.base import Parameter
+from ..surfaces._mapper import get_surface_class
 from ..surfaces.surface import SurfaceData
-from ..surfaces.tools import get_surface_class
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import SystemWavelengths, Wavelength
 from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy

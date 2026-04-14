@@ -71,8 +71,9 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         obj = opsys.append(obj_type=obj_type)
     else:
         assert issubclass(obj_type_or_data, zmx.nsc_objects.NscObjectData)
-        obj_type = obj_type_or_data.obj_type
-        obj = opsys.append(data=obj_type_or_data())
+        data = obj_type_or_data()
+        obj_type = data.obj_type
+        obj = opsys.append(data=data)
 
     assert isinstance(obj, expect_cls)
     assert obj.data_type == obj_type

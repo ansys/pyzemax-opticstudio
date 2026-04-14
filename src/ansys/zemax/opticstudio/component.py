@@ -4,7 +4,7 @@ import abc
 from dataclasses import dataclass
 import importlib
 import logging
-from typing import TYPE_CHECKING, Any, Callable, ClassVar, Union
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Optional, Union
 
 import numpy as np
 
@@ -45,7 +45,7 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
 
     data_class_type = ComponentData
 
-    _api_data_name: ClassVar[str]
+    _api_data_name: ClassVar[Optional[str]] = None
 
     def __str__(self):
         """Make a string representation of the component, containing associated component data."""
@@ -104,7 +104,10 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
     @raise_if_disconnected
     def TheData(self):
         """The underlying component data object."""
-        DataSym = get_zosapi_symbol(f"Editors.{self._api_editor_name}.{self._api_data_name}")
+        api_data_name = self._api_data_name
+        if not api_data_name:
+            api_data_name = f"I{self._attr_name}{self.data_type.name}"
+        DataSym = get_zosapi_symbol(f"Editors.{self._api_editor_name}.{api_data_name}")
         return DataSym(getattr(self.TheRow, f"{self._attr_name}Data"))
 
     def get_refractive_index(self) -> dict[str, float]:

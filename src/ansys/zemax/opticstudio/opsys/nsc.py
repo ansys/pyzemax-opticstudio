@@ -8,10 +8,10 @@ from rich.table import Table as _rich_Table
 from ..enums import NscObjectType
 from ..env import logtrace, temp_action_system_status_log_verbosity
 from ..nsc_objects import NscObject, NscObjectData
+from ..nsc_objects._mapper import wrap_nsc_object
 from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
 from ..nsc_objects.sources import SourceObject, SourceObjectData
-from ..nsc_objects.tools import wrap_nsc_object
 from ..sysdata import NscSystemData
 from ..utilities.net import raise_if_disconnected
 from .base import OpticalSystem
@@ -20,12 +20,14 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod
 
     from ..analyses import NscSystemAnalyses
+    from ..enums.nscobjects import _Ty_ProxyNscObjectTypes
     from ..nsc_objects.detectors.rectangle import (
         DetectorColorObject,
         DetectorColorObjectData,
         DetectorRectangleObject,
         DetectorRectangleObjectData,
     )
+    from ..nsc_objects.nscobj import ProxyNscObject
     from ..nsc_objects.nullobj import NullObject, NullObjectData
     from ..nsc_objects.plane_geometries import (
         AnnulusObject,
@@ -195,6 +197,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TriangleObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: "_Ty_ProxyNscObjectTypes", *, data: None = ..., key: str | None = ..., **kwargs) -> "ProxyNscObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: NscObjectType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> NscObject: ... # noqa: E501
     # Overloads keyed on specific NscObjectData subclasses
     @overload
@@ -345,6 +349,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
     @overload
+    def find_type(self, obj_type: "_Ty_ProxyNscObjectTypes") -> "ProxyNscObject": ...  # noqa: E501
+    @overload
     def find_type(self, obj_type: NscObjectType | str) -> NscObject: ...
     # fmt: on
 
@@ -405,6 +411,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"]) -> Generator["TriangleObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: "_Ty_ProxyNscObjectTypes") -> Generator["ProxyNscObject", None, None]: ...  # noqa: E501
+    @overload
     def filter_type(self, obj_type: NscObjectType | str) -> Generator[NscObject, None, None]: ... # noqa: E501
     # fmt: on
 
@@ -458,6 +466,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, obj_type: Literal[NscObjectType.Rectangle, "Rectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "RectangleObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.Triangle, "Triangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TriangleObject": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, obj_type: "_Ty_ProxyNscObjectTypes", *, data: None = ..., key: str | None = ..., **kwargs) -> "ProxyNscObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: NscObjectType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> NscObject: ... # noqa: E501
     # Overloads keyed on specific NscObjectData subclasses

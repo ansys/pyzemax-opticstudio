@@ -73,8 +73,9 @@ def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
         surf = opsys.insert(1, surf_type=surf_type)
     else:
         assert issubclass(surf_type_or_data, zmx.surfaces.SurfaceData)
-        surf_type = surf_type_or_data.surf_type
-        surf = opsys.insert(1, data=surf_type_or_data())
+        data = surf_type_or_data()
+        surf_type = data.surf_type
+        surf = opsys.insert(1, data=data)
 
     assert isinstance(surf, expect_cls)
     assert surf.data_type == surf_type

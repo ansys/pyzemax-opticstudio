@@ -1,17 +1,22 @@
 """Miscellaneous utility functions and classes."""
 
+from abc import ABCMeta
 from collections.abc import Callable
 import logging
 import os
 from pathlib import Path
+import sys
 import time
-from typing import IO, Any, Literal, Optional
+from typing import IO, TYPE_CHECKING, Any, Literal, Optional
 
 import rich
 
 from .. import Quantity
 from .._typing import TypeVar
 from ._type_aliases import RealQuantityTy
+
+if TYPE_CHECKING:
+    _T = TypeVar("_T")
 
 logger = logging.getLogger(__name__)
 
@@ -22,6 +27,52 @@ class classproperty(property):
     def __get__(self, _, owner_cls=None):
         """Return instance attribute."""
         return self.fget(owner_cls)  # pyright: ignore[reportOptionalCall]
+
+
+class _AutoFreezeMeta(type):
+    """Metaclass to automatically freeze a class when called."""
+
+    def __call__(cls: type["_T"], *args, **kwargs) -> "_T":
+        obj = super().__call__(*args, **kwargs)  # type: ignore[misc]
+        obj._no_new_attributes(cls)
+        return obj
+
+
+class _AutoFreezeABCMeta(_AutoFreezeMeta, ABCMeta):
+    """Metaclass to combine automatic attribute freezing with ABC support."""
+
+
+class _NoNewAttributesMixin(metaclass=_AutoFreezeABCMeta):
+    """Mixin to prevent adding new attributes.
+
+    This class is mainly used to prevent users from setting the wrong attributes on an
+    object. It freezes the attributes when called and prevents setting new ones via
+    "normal" methods like ``obj.foo = 42``.
+    """
+
+    def _no_new_attributes(self, this_class: type) -> None:
+        """Prevent setting additional attributes."""
+        object.__setattr__(self, "__frozen", True)
+        object.__setattr__(self, "__frozen_by_class", this_class)
+
+    def _check_new_attribute(self, key: str) -> None:
+        # Check sys.meta_path to avoid dynamic imports when Python is shutting down
+        if sys.meta_path is not None:
+            if not key.startswith("_"):
+                # Check if this class froze itself. Any frozen state already set by parent classes,
+                # e.g. by calling super().__init__(), will be ignored. This allows subclasses to
+                # set attributes during init without being affected by a parent class init.
+                frozen = self.__dict__.get("__frozen", False)
+                frozen_by = self.__dict__.get("__frozen_by_class", None)
+                if frozen and frozen_by is type(self) and not (key in type(self).__dict__ or hasattr(self, key)):
+                    msg = f"Attribute {key!r} does not exist and cannot be added to class {self.__class__.__name__!r}"
+                    logger.error(msg, stacklevel=2)
+                    raise AttributeError(msg)
+
+    def __setattr__(self, key: str, value: Any) -> None:
+        """Prevent adding new attributes to classes using "normal" methods."""
+        self._check_new_attribute(key)
+        object.__setattr__(self, key, value)
 
 
 class PrintableBase:

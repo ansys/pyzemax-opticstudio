@@ -16,7 +16,7 @@ from ._typing import Self, TypeVar
 from .env import logtrace
 from .utilities._type_aliases import ParameterValueTy
 from .utilities.data import BaseFrozenData
-from .utilities.misc import PrintableBase, classproperty
+from .utilities.misc import PrintableBase, _NoNewAttributesMixin, classproperty
 from .utilities.net import raise_if_owner_destroyed
 from .utilities.strings import indent
 
@@ -41,7 +41,7 @@ T_ModelDependentData = TypeVar("T_ModelDependentData", bound=OpticalModelDepende
 T_Owner = TypeVar("T_Owner")
 
 
-class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], PrintableBase, abc.ABC):
+class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAttributesMixin, PrintableBase):
     """Base class for optical model dependent objects."""
 
     data_class_type: ClassVar[Type[OpticalModelDependentData]] = OpticalModelDependentData
