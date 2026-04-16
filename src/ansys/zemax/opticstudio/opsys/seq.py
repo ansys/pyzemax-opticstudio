@@ -1421,13 +1421,17 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             self.name,
         )
 
+    # fmt: off
+    @overload
     def static_draw(
         self,
+        mode: Literal["cross-section"],
+        *,
         fig: Optional["Figure"] = None,
-        resolution: tuple[int, int] = (1920, 1080),
+        resolution: tuple[int, int] = (1280, 720),
         num_rays: int = 7,
         field: Field | str | int = "all",
-        wave: Wavelength | str | int = "all",
+        wave: Wavelength | str | int = "primary",
         fletch_rays: bool = False,
         delete_vignetted: bool = False,
         only_marginal_chief: bool = False,
@@ -1437,76 +1441,153 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
         show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    @overload # noqa: E301
+    def static_draw(
+        self,
+        mode: Literal["3d layout"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "primary",
+        ray_pattern: Literal["xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"] = "xy-fan",
+        hide_faces: bool = False,
+        hide_edges: bool = False,
+        hide_xbars: bool = False,
+        draw_paraxial_pupils: bool = False,
+        draw_real_entrance_pupils: bool | Literal[4, 8, 16, 32] = False,
+        draw_real_exit_pupils: bool | Literal[4, 8, 16, 32] = False,
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    @overload # noqa: E301
+    def static_draw(
+        self,
+        mode: Literal["shaded model"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "primary",
+        ray_pattern: Literal["xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"] = "xy-fan",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        angular_segments: Literal[8, 16, 32, 64, 128] = 32,
+        radial_segments: Literal[8, 16, 32, 64, 128] = 16,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: Literal["ignore", "consider", "50%"] = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "100%",
+        draw_section: ConvertableToRealScalarQuantityTy = "100%",
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    # fmt: on
+
+    def static_draw(
+        self,
+        mode: Literal["cross-section", "3d layout", "shaded model"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "primary",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+        **kwargs,
     ) -> tuple["Figure", "Axes"]:
-        """Generate a cross-section image plot of the system using :class:`.SeqCrossSectionExportTool`.
+        """Generate a layout image of the system in the specified mode (cross-section, 3D layout or shaded model).
 
         Parameters
         ----------
         fig : :class:`matplotlib.figure.Figure`, optional
-            The figure in which to plot the cross section. If ``None``, a new figure will be created.
+            The figure in which to plot the layout. If ``None``, a new figure will be created.
 
             Default: None
 
         resolution : tuple[int, int]
-            The resolution of the exported cross section image, in pixels, as a tuple of (x_pixels, y_pixels).
+            The resolution of the exported layout image, in pixels, as a tuple of (x_pixels, y_pixels).
 
-            Default: (1920, 1080)
+            Default: (1280, 720)
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the layout export.
 
             Default: 7
 
         wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            The wavelength to use for the layout export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "all"
 
         field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            The field to use for the layout export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
             Default: "all"
 
         fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+            Whether to fletch rays in the layout export.
 
             Default: False
 
         delete_vignetted : bool
-            Whether to delete vignetted rays in the cross section export.
-
-            Default: False
-
-        only_marginal_chief : bool
-            Whether to include only marginal and chief rays in the cross section export.
+            Whether to delete vignetted rays in the layout export.
 
             Default: False
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the layout export.
 
             Default: "standard"
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the layout export.
 
             Default: "standard"
 
         color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+            The setting for coloring rays by fields or wavelength in the layout export.
 
             Default: "fields"
 
         invert : bool | Literal["auto"]
-            Whether to automatically invert the cross section image colors. If "auto", the image will
+            Whether to automatically invert the layout image colors. If "auto", the image will
             be inverted if the plotting mode is set to "dark" in matplotlib.
 
             Default: "auto"
 
         save_path : Path | str, optional
-            Optional path at which to save the generated cross section image. If ``None``, the
+            Optional path at which to save the generated layout image. If ``None``, the
             image will not be saved to disk.
 
             Default: None
@@ -1519,33 +1600,86 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         Returns
         -------
         fig, ax : tuple[:class:`matplotlib.figure.Figure`, :class:`matplotlib.axes.Axes`]
-            The figure and axes containing the generated cross section plot.
+            The figure and axes containing the generated layout plot.
         """
         with tempfile.NamedTemporaryFile(suffix=".png") as tmp_f:
             out_file = tmp_f.name
 
         xpixels, ypixels = resolution
         with tighten_log_level("WARNING"):
-            out = self.tools.run_cross_section_export(
-                output_file=out_file,
-                xpixels=xpixels,
-                ypixels=ypixels,
-                num_rays=num_rays,
-                field=field,
-                wave=wave,
-                fletch_rays=fletch_rays,
-                delete_vignetted=delete_vignetted,
-                only_marginal_chief=only_marginal_chief,
-                surf_line_thickness=surf_line_thickness,
-                ray_line_thickness=ray_line_thickness,
-                color_rays_by=color_rays_by,
-            )
+            match mode:
+                case "cross-section":
+                    out = self.tools.run_cross_section_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        num_rays=num_rays,
+                        field=field,
+                        wave=wave,
+                        fletch_rays=fletch_rays,
+                        delete_vignetted=delete_vignetted,
+                        only_marginal_chief=kwargs.get("only_marginal_chief", False),
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                    )
+                case "3d layout":
+                    out = self.tools.run_3d_layout_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        num_rays=num_rays,
+                        field=field,
+                        wave=wave,
+                        ray_pattern=kwargs.get("ray_pattern", "xy-fan"),
+                        hide_faces=kwargs.get("hide_faces", False),
+                        hide_edges=kwargs.get("hide_edges", False),
+                        hide_xbars=kwargs.get("hide_xbars", False),
+                        draw_paraxial_pupils=kwargs.get("draw_paraxial_pupils", False),
+                        draw_real_entrance_pupils=kwargs.get("draw_real_entrance_pupils", False),
+                        draw_real_exit_pupils=kwargs.get("draw_real_exit_pupils", False),
+                        fletch_rays=fletch_rays,
+                        delete_vignetted=delete_vignetted,
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                        split_nsc_rays=kwargs.get("split_nsc_rays", False),
+                        scatter_nsc_rays=kwargs.get("scatter_nsc_rays", False),
+                        camera_elev=kwargs.get("camera_elev", 45),
+                        camera_azim=kwargs.get("camera_azim", 35),
+                        camera_roll=kwargs.get("camera_roll", -30),
+                    )
+                case "shaded model":
+                    out = self.tools.run_shaded_model_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        num_rays=num_rays,
+                        field=field,
+                        wave=wave,
+                        ray_pattern=kwargs.get("ray_pattern", "xy-fan"),
+                        fletch_rays=fletch_rays,
+                        delete_vignetted=delete_vignetted,
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                        split_nsc_rays=kwargs.get("split_nsc_rays", False),
+                        scatter_nsc_rays=kwargs.get("scatter_nsc_rays", False),
+                        angular_segments=kwargs.get("angular_segments", 32),
+                        radial_segments=kwargs.get("radial_segments", 16),
+                        camera_elev=kwargs.get("camera_elev", 45),
+                        camera_azim=kwargs.get("camera_azim", 35),
+                        camera_roll=kwargs.get("camera_roll", -30),
+                        opacity=kwargs.get("opacity", "50%"),
+                        brightness=kwargs.get("brightness", "100%"),
+                        draw_section=kwargs.get("draw_section", "100%"),
+                    )
             fig, ax = out.plot(fig=fig, invert=invert, show=show)
             out.delete_image_file()
 
         if save_path is not None:
             fig.savefig(save_path)
-            logger.info("Saved cross-section figure to: '%s'", Path(save_path).resolve())
+            logger.info("Saved layout figure to: '%s'", Path(save_path).resolve())
         return fig, ax
 
     def tabulate(

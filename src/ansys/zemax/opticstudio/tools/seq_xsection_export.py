@@ -8,9 +8,9 @@ from pathlib import Path
 import shutil
 from typing import Iterable, Literal
 
-from .._setting_info import _FIELD_SETTING_INFO, _WAVE_SETTING_INFO, _SettingInfo, _SurfaceSettingInfo
+from .._setting_info import _SettingInfo
 from ..enums.tools import ToolType
-from ..results.outputs.tools.seq_xsection_export import (
+from ..results.outputs.tools.seq_layout_export import (
     SeqCrossSectionExportExecMetadata,
     SeqCrossSectionExportOutput,
 )
@@ -19,182 +19,22 @@ from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict
-from .tool import Tool
+from .seq_layout_export_common import _TY_LINE_THICK_TYPE, _TY_RAYS_COLOR_BY, SeqLayoutExportToolBase
 
 logger = logging.getLogger(__name__)
 
-_TY_LINE_THICK_TYPE = Literal["thinnest", "thin", "standard", "thick", "thickest"]
-_TY_RAYS_COLOR_BY = Literal["fields", "wavelength"]
 
-
-def _validate_line_thickness(value, *_):
-    if isinstance(value, str):
-        match value.casefold():
-            case "thinnest" | "thin" | "standard" | "thick" | "thickest":
-                return value.title()
-
-    raise ValueError(f"Expected line thickness to be one of: {_TY_LINE_THICK_TYPE.__args__}")
-
-
-def _convert_line_thickness(value, *_):
-    return value.lower()
-
-
-def _validate_rays_color_by(value, *_):
-    if isinstance(value, str):
-        match value.casefold():
-            case "fields" | "wavelength":
-                return value.title()
-
-    raise ValueError(f"Expected rays color by to be one of: {_TY_RAYS_COLOR_BY.__args__}")
-
-
-def _convert_rays_color_by(value, *_):
-    return value.lower()
-
-
-def _validate_output_file(value, opsys, sview):
-    if isinstance(value, str) and value.casefold() == "default":
-        value = opsys.filepath.with_suffix(".png")
-
-    filepath = Path(value).with_suffix(".png").resolve()
-    sview._outfile_parent_dir = filepath.parent
-
-    return filepath.name
-
-
-def _convert_output_file(value, opsys, sview):
-    if not value:
-        value = opsys.filepath.with_suffix(".png").name
-    try:
-        return sview._outfile_parent_dir / value
-    except AttributeError:
-        return opsys.filepath.parent / value
-
-
-class SeqCrossSectionExportTool(Tool):
-    """A sequential cross-section export tool."""
+class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
+    """Tool for exporting sequential cross section layouts."""
 
     _setting_metadata = {
-        "output_file": _SettingInfo("OutputFileName", validator=_validate_output_file, converter=_convert_output_file),
-        "xpixels": _SettingInfo("OutputPixelWidth"),
-        "ypixels": _SettingInfo("OutputPixelHeight"),
-        "start_surf": _SurfaceSettingInfo("StartSurface"),
-        "end_surf": _SurfaceSettingInfo("EndSurface"),
-        "num_rays": _SettingInfo("NumberOfRays"),
-        "wave": _WAVE_SETTING_INFO,
-        "field": _FIELD_SETTING_INFO,
-        "fletch_rays": _SettingInfo("FletchRays"),
-        "delete_vignetted": _SettingInfo("DeleteVignetted"),
+        **SeqLayoutExportToolBase._setting_metadata,
         "only_marginal_chief": _SettingInfo("MarginalAndChiefRayOnly"),
-        "surf_line_thickness": _SettingInfo(
-            "SurfaceLineThickness", validator=_validate_line_thickness, converter=_convert_line_thickness
-        ),
-        "ray_line_thickness": _SettingInfo(
-            "RaysLineThickness", validator=_validate_line_thickness, converter=_convert_line_thickness
-        ),
-        "color_rays_by": _SettingInfo(
-            "ColorRaysBy", validator=_validate_rays_color_by, converter=_convert_rays_color_by
-        ),
     }
 
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.CrossSectionExport, opsys=opsys)
-
-        self.settings_view._outfile_parent_dir = self.opsys.filepath.parent
-        self.TheTool.SaveImageAsFile = True  # always save as file
-        self.TheTool.OutputFileName = self.opsys.filepath.with_suffix(".png").name  # set default output file name
-
-    @property
-    def output_file(self) -> Path:
-        """The output file path."""
-        return self.settings_view.output_file
-
-    @output_file.setter
-    def output_file(self, value: Path | str):
-        self.settings_view.output_file = value
-
-    @property
-    def xpixels(self) -> int:
-        """The number of pixels in the x-direction."""
-        return self.settings_view.xpixels
-
-    @xpixels.setter
-    def xpixels(self, value: int):
-        self.settings_view.xpixels = value
-
-    @property
-    def ypixels(self) -> int:
-        """The number of pixels in the y-direction."""
-        return self.settings_view.ypixels
-
-    @ypixels.setter
-    def ypixels(self, value: int):
-        self.settings_view.ypixels = value
-
-    @property
-    def start_surf(self) -> Surface:
-        """The starting surface for the cross section export."""
-        return self.settings_view.start_surf
-
-    @start_surf.setter
-    def start_surf(self, value: Surface | int | str):
-        self.settings_view.start_surf = value
-
-    @property
-    def end_surf(self) -> Surface:
-        """The ending surface for the cross section export."""
-        return self.settings_view.end_surf
-
-    @end_surf.setter
-    def end_surf(self, value: Surface | int | str):
-        self.settings_view.end_surf = value
-
-    @property
-    def num_rays(self) -> int:
-        """The number of rays to use for the cross section export."""
-        return self.settings_view.num_rays
-
-    @num_rays.setter
-    def num_rays(self, value: int):
-        self.settings_view.num_rays = value
-
-    @property
-    def wave(self) -> Wavelength | Literal["all"]:
-        """The wavelength for the cross section export."""
-        return self.settings_view.wave
-
-    @wave.setter
-    def wave(self, value: Wavelength | int | str):
-        self.settings_view.wave = value
-
-    @property
-    def field(self) -> Field | Literal["all"]:
-        """The field for the cross section export."""
-        return self.settings_view.field
-
-    @field.setter
-    def field(self, value: Field | int | str):
-        self.settings_view.field = value
-
-    @property
-    def fletch_rays(self) -> bool:
-        """Whether to fletch rays in the cross section export."""
-        return self.settings_view.fletch_rays
-
-    @fletch_rays.setter
-    def fletch_rays(self, value: bool):
-        self.settings_view.fletch_rays = value
-
-    @property
-    def delete_vignetted(self) -> bool:
-        """Whether to delete vignetted rays in the cross section export."""
-        return self.settings_view.delete_vignetted
-
-    @delete_vignetted.setter
-    def delete_vignetted(self, value: bool):
-        self.settings_view.delete_vignetted = value
 
     @property
     def only_marginal_chief(self) -> bool:
@@ -204,33 +44,6 @@ class SeqCrossSectionExportTool(Tool):
     @only_marginal_chief.setter
     def only_marginal_chief(self, value: bool):
         self.settings_view.only_marginal_chief = value
-
-    @property
-    def surf_line_thickness(self) -> _TY_LINE_THICK_TYPE:
-        """The surface line thickness for the cross section export."""
-        return self.settings_view.surf_line_thickness
-
-    @surf_line_thickness.setter
-    def surf_line_thickness(self, value: _TY_LINE_THICK_TYPE):
-        self.settings_view.surf_line_thickness = value
-
-    @property
-    def ray_line_thickness(self) -> _TY_LINE_THICK_TYPE:
-        """The ray line thickness for the cross section export."""
-        return self.settings_view.ray_line_thickness
-
-    @ray_line_thickness.setter
-    def ray_line_thickness(self, value: _TY_LINE_THICK_TYPE):
-        self.settings_view.ray_line_thickness = value
-
-    @property
-    def color_rays_by(self) -> _TY_RAYS_COLOR_BY:
-        """The setting for coloring rays by fields or wavelength in the cross section export."""
-        return self.settings_view.color_rays_by
-
-    @color_rays_by.setter
-    def color_rays_by(self, value: _TY_RAYS_COLOR_BY):
-        self.settings_view.color_rays_by = value
 
     @Task._wraps_run
     def run(
@@ -391,13 +204,26 @@ class SeqCrossSectionExportTool(Tool):
         # Move the file to the requested location if it's not already there
         if actual_out_file != requested_out_file:
             shutil.move(actual_out_file, requested_out_file)
-
         logger.info("Cross section export file saved to '%s'", requested_out_file)
 
+        stg_field: Field | Literal["all"] = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        opsys = self.opsys.infer_as("seq")
         meta = SeqCrossSectionExportExecMetadata(
             **base_meta.asdict(),
             image_file=requested_out_file,
             resolution=(settings_cache["xpixels"], settings_cache["ypixels"]),
+            fields=(
+                {fld.name: fld.getdata() for fld in opsys.system_data.fields}
+                if stg_field == "all"
+                else {stg_field.name: stg_field.getdata()}
+            ),
+            waves=(
+                {wav.name: wav.getdata() for wav in opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
+            ),
         )
         return SeqCrossSectionExportOutput(meta, name=name)
 

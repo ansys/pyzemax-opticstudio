@@ -17,7 +17,7 @@ zmx.auto_configure()
 if __name__ == "__main__":
     zos = zmx.launch_zos()
     opsys = zos.load_seq_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
-    opsys.static_draw(fletch_rays=True)
+    opsys.static_draw(mode="cross-section", fletch_rays=True)
 
     out_mtf = opsys.analyses.run_fft_mtf(max_freq=50, sampling="256x256")
     out_mtf.plot()

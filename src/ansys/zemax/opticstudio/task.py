@@ -438,7 +438,11 @@ class SettingsView(PrintableBase):
                     if hasattr(TheSettings, "SetFieldsAll") and callable(getattr(TheSettings, "SetFieldsAll")):
                         TheSettings.SetFieldsAll()
                     else:
-                        FieldSettings = 0
+                        # Note: I3DViewerExport unfortunately doesn't define a SetFieldsAll method, but it treats
+                        #       a field number of -1 as "all fields", so we will do that here for compatibility
+                        from .tools.seq_3dview_export import Seq3DViewExportTool
+
+                        FieldSettings = -1 if isinstance(self.owner, Seq3DViewExportTool) else 0
                 return
             else:
                 value = opsys.system_data.fields[value]
@@ -470,7 +474,11 @@ class SettingsView(PrintableBase):
                     ):
                         TheSettings.SetWavelengthsAll()
                     else:
-                        WaveSettings = 0
+                        # Note: I3DViewerExport unfortunately doesn't define a SetWavelengthsAll method, but it treats
+                        #       a wavelength number of -1 as "all waves", so we will do that here for compatibility
+                        from .tools.seq_3dview_export import Seq3DViewExportTool
+
+                        WaveSettings = -1 if isinstance(self.owner, Seq3DViewExportTool) else 0
                 return
             else:
                 value = opsys.system_data.wavelengths[value]
