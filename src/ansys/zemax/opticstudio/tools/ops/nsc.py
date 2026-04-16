@@ -1,16 +1,154 @@
 """Non-sequential tool launchers and executors."""
 
+from pathlib import Path
 from typing import Literal, overload
 
 from ...opsys import NscSystem
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..arghelpers import SourceFileOption, ZRDFileOption
+from ..layout_export_common import _TY_LINE_THICK_TYPE
+from ..nsc_3dview_export import Nsc3DViewExportOutput, Nsc3DViewExportTool
+from ..nsc_layout_export_common import _TY_NSC_RAYS_COLOR_BY
 from ..nsc_ray_trace import NscRayTraceOutput, NscRayTraceSourceOutput, NscRayTraceTool, NscRayTraceZRDOutput
+from ..nsc_shaded_model_export import _TY_OPACITY_TYPE, NscShadedModelExportOutput, NscShadedModelExportTool
 from ..zrd_reader import RayDatabaseReaderTool
 from .base import SystemTools, Tools
 
 
 class NscTools(Tools):
     """An interface through which to open and run non-sequential mode tools on any open system."""
+
+    @staticmethod
+    def open_3d_layout_export(opsys: NscSystem | str | None = None) -> Nsc3DViewExportTool:
+        """Open a new NSC 3D Layout Export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.Nsc3DViewExportTool`
+            The newly instantiated tool object.
+        """
+        return Nsc3DViewExportTool(opsys)
+
+    @classmethod
+    def run_3d_layout_export(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+    ) -> Nsc3DViewExportOutput:
+        with cls.open_3d_layout_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                use_polarization=use_polarization,
+                fletch_rays=fletch_rays,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+                split_nsc_rays=split_nsc_rays,
+                scatter_nsc_rays=scatter_nsc_rays,
+                camera_elev=camera_elev,
+                camera_azim=camera_azim,
+                camera_roll=camera_roll,
+            )
+
+    @staticmethod
+    def open_shaded_model_export(opsys: NscSystem | str | None = None) -> NscShadedModelExportTool:
+        """Open a new NSC Shaded Model Export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.Nsc3DViewExportTool`
+            The newly instantiated tool object.
+        """
+        return NscShadedModelExportTool(opsys)
+
+    @classmethod
+    def run_shaded_model_export(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: _TY_OPACITY_TYPE = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+    ) -> NscShadedModelExportOutput:
+        with cls.open_shaded_model_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                use_polarization=use_polarization,
+                fletch_rays=fletch_rays,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+                split_nsc_rays=split_nsc_rays,
+                scatter_nsc_rays=scatter_nsc_rays,
+                camera_elev=camera_elev,
+                camera_azim=camera_azim,
+                camera_roll=camera_roll,
+                opacity=opacity,
+                brightness=brightness,
+            )
 
     @staticmethod
     def open_nsc_ray_trace(opsys: NscSystem | str | None = None):
@@ -51,8 +189,7 @@ class NscTools(Tools):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceOutput: ...
-
-    @overload
+    @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
         cls,
@@ -70,8 +207,7 @@ class NscTools(Tools):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceZRDOutput: ...
-
-    @overload
+    @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
         cls,
@@ -89,8 +225,7 @@ class NscTools(Tools):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceSourceOutput: ...
-
-    @overload
+    @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
         cls,
@@ -108,8 +243,7 @@ class NscTools(Tools):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
-
-    @overload
+    @overload # noqa: E301
     @classmethod
     def run_nsc_ray_trace(
         cls,
@@ -265,6 +399,112 @@ class NscSystemTools(SystemTools[NscSystem]):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
 
+    def open_3d_layout_export(self) -> Nsc3DViewExportTool:
+        """Open a new NSC 3D Layout Export tool.
+
+        Returns
+        -------
+        tool : :class:`.Nsc3DViewExportTool`
+            The newly instantiated tool object.
+        """
+        return Nsc3DViewExportTool(self.opsys)
+
+    def run_3d_layout_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+    ) -> Nsc3DViewExportOutput:
+        return NscTools.run_3d_layout_export(
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            use_polarization=use_polarization,
+            fletch_rays=fletch_rays,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+            split_nsc_rays=split_nsc_rays,
+            scatter_nsc_rays=scatter_nsc_rays,
+            camera_elev=camera_elev,
+            camera_azim=camera_azim,
+            camera_roll=camera_roll,
+        )
+
+    def open_shaded_model_export(self) -> NscShadedModelExportTool:
+        """Open a new NSC Shaded Model Export tool.
+
+        Returns
+        -------
+        tool : :class:`.Nsc3DViewExportTool`
+            The newly instantiated tool object.
+        """
+        return NscShadedModelExportTool(self.opsys)
+
+    def run_shaded_model_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: _TY_OPACITY_TYPE = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+    ) -> NscShadedModelExportOutput:
+        return NscTools.run_shaded_model_export(
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            use_polarization=use_polarization,
+            fletch_rays=fletch_rays,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+            split_nsc_rays=split_nsc_rays,
+            scatter_nsc_rays=scatter_nsc_rays,
+            camera_elev=camera_elev,
+            camera_azim=camera_azim,
+            camera_roll=camera_roll,
+            opacity=opacity,
+            brightness=brightness,
+        )
+
     def open_nsc_ray_trace(self):
         """Open a new NSC Ray Trace tool.
 
@@ -292,8 +532,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceOutput: ...
-
-    @overload
+    @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
         name: str | None = None,
@@ -309,8 +548,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceZRDOutput: ...
-
-    @overload
+    @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
         name: str | None = None,
@@ -326,8 +564,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceSourceOutput: ...
-
-    @overload
+    @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
         name: str | None = None,
@@ -343,8 +580,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         pathfile: str | bool = False,
         ray_filter: str | None = None,
     ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
-
-    @overload
+    @overload # noqa: E301
     def run_nsc_ray_trace(
         self,
         name: str | None = None,

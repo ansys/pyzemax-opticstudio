@@ -17,6 +17,44 @@ def double_gauss_sys(zos_conn):
     yield opsys_
 
 
+@pytest.mark.parametrize(
+    "mode_settings",
+    (
+        ("3d layout", {}),
+        ("3d layout", {"ray_line_thickness": "thin", "invert": True}),
+        ("3d layout", {"surf_line_thickness": "thick", "fletch_rays": True, "invert": False}),
+        ("3d layout", {"color_rays_by": "source"}),
+        ("3d layout", {"resolution": (1024, 576), "camera_azim": 45, "camera_elev": 30}),
+        ("shaded model", {}),
+        ("shaded model", {"ray_line_thickness": "thinnest", "opacity": "consider", "brightness": "70%"}),
+        ("shaded model", {"surf_line_thickness": "thick", "fletch_rays": True, "invert": False}),
+        ("shaded model", {"resolution": (1600, 900), "camera_azim": -45, "camera_elev": 30, "camera_roll": 15}),
+    ),
+)
+def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
+    import matplotlib.pyplot as plt
+
+    opsys = double_gauss_sys
+    out_file = tmp_path / "double_gauss_static_draw.png"
+
+    mode, settings = mode_settings
+
+    backend = plt.get_backend()
+    if "tk" in backend.lower():
+        import tkinter
+
+        try:
+            opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
+            assert out_file.is_file()
+        except tkinter.TclError:
+            pass
+    else:
+        opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
+        assert out_file.is_file()
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
 def test_tabulate_objects(double_gauss_sys, caplog):
     opsys = double_gauss_sys
 

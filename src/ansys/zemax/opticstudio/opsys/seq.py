@@ -1497,7 +1497,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         camera_azim: ConvertableToRealScalarQuantityTy = 35,
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
         opacity: Literal["ignore", "consider", "50%"] = "50%",
-        brightness: ConvertableToRealScalarQuantityTy = "100%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
         draw_section: ConvertableToRealScalarQuantityTy = "100%",
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
@@ -1671,7 +1671,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                         camera_azim=kwargs.get("camera_azim", 35),
                         camera_roll=kwargs.get("camera_roll", -30),
                         opacity=kwargs.get("opacity", "50%"),
-                        brightness=kwargs.get("brightness", "100%"),
+                        brightness=kwargs.get("brightness", "50%"),
                         draw_section=kwargs.get("draw_section", "100%"),
                     )
             fig, ax = out.plot(fig=fig, invert=invert, show=show)

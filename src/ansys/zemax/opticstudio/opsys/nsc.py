@@ -1,22 +1,27 @@
 """Non-sequential optical system wrapper class and associated logic."""
 
 import logging
+from pathlib import Path
+import tempfile
 from typing import TYPE_CHECKING, Callable, Generator, Literal, Optional, cast, overload
 
 from rich.table import Table as _rich_Table
 
 from ..enums import NscObjectType
-from ..env import logtrace, temp_action_system_status_log_verbosity
+from ..env import logtrace, temp_action_system_status_log_verbosity, tighten_log_level
 from ..nsc_objects import NscObject, NscObjectData
 from ..nsc_objects._mapper import wrap_nsc_object
 from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
 from ..nsc_objects.sources import SourceObject, SourceObjectData
 from ..sysdata import NscSystemData
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..utilities.net import raise_if_disconnected
 from .base import OpticalSystem
 
 if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
     from rich.console import OverflowMethod
 
     from ..analyses import NscSystemAnalyses
@@ -633,6 +638,132 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         logger.info("Removed object number %d (%s) from system '%s'", obj, data.description, self.name)
         return self._remove_component(obj, data)
+
+    # fmt: off
+    @overload
+    def static_draw(
+        self,
+        mode: Literal["3d layout"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["source", "wave number", "wavelength", "segment"] = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    @overload # noqa: E301
+    def static_draw(
+        self,
+        mode: Literal["shaded model"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["source", "wave number", "wavelength", "segment"] = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: Literal["ignore", "consider", "50%"] = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    # fmt: on
+
+    def static_draw(
+        self,
+        mode: Literal["3d layout", "shaded model"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["source", "wave number", "wavelength", "segment"] = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+        **kwargs,
+    ) -> tuple["Figure", "Axes"]:
+        with tempfile.NamedTemporaryFile(suffix=".png") as tmp_f:
+            out_file = tmp_f.name
+
+        xpixels, ypixels = resolution
+        with tighten_log_level("WARNING"):
+            match mode:
+                case "3d layout":
+                    out = self.tools.run_3d_layout_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        zrd_file=zrd_file,
+                        ray_filter=ray_filter,
+                        use_polarization=use_polarization,
+                        fletch_rays=fletch_rays,
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                        split_nsc_rays=split_nsc_rays,
+                        scatter_nsc_rays=scatter_nsc_rays,
+                        camera_elev=camera_elev,
+                        camera_azim=camera_azim,
+                        camera_roll=camera_roll,
+                    )
+                case "shaded model":
+                    out = self.tools.run_shaded_model_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        zrd_file=zrd_file,
+                        ray_filter=ray_filter,
+                        use_polarization=use_polarization,
+                        fletch_rays=fletch_rays,
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                        split_nsc_rays=split_nsc_rays,
+                        scatter_nsc_rays=scatter_nsc_rays,
+                        camera_elev=camera_elev,
+                        camera_azim=camera_azim,
+                        camera_roll=camera_roll,
+                        opacity=kwargs.pop("opacity", "50%"),
+                        brightness=kwargs.pop("brightness", "50%"),
+                    )
+            fig, ax = out.plot(fig=fig, invert=invert, show=show)
+            out.delete_image_file()
+
+        if save_path is not None:
+            fig.savefig(save_path)
+            logger.info("Saved layout figure to: '%s'", Path(save_path).resolve())
+        return fig, ax
 
     def tabulate(
         self,

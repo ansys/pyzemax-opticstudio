@@ -17,8 +17,9 @@ from ...utilities._type_aliases import (
     RealMaybeArrayTy,
 )
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
+from ..layout_export_common import _TY_LINE_THICK_TYPE
 from ..seq_3dview_export import Seq3DViewExportOutput, Seq3DViewExportTool
-from ..seq_layout_export_common import _TY_LINE_THICK_TYPE, _TY_RAY_PATTERN_TYPE
+from ..seq_layout_export_common import _TY_RAY_PATTERN_TYPE
 from ..seq_quick_adjust import (
     SeqQuickAdjustOutput,
     SeqQuickAdjustTool,

@@ -19,7 +19,8 @@ from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict
-from .seq_layout_export_common import _TY_LINE_THICK_TYPE, _TY_RAYS_COLOR_BY, SeqLayoutExportToolBase
+from .layout_export_common import _TY_LINE_THICK_TYPE
+from .seq_layout_export_common import _TY_RAYS_COLOR_BY, SeqLayoutExportToolBase
 
 logger = logging.getLogger(__name__)
 

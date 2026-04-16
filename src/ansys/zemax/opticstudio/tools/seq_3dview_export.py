@@ -20,8 +20,8 @@ from ..sysdata.wavelength import Wavelength
 from ..task import SettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..utilities.misc import filter_none_to_dict
+from .layout_export_common import _TY_LINE_THICK_TYPE
 from .seq_layout_export_common import (
-    _TY_LINE_THICK_TYPE,
     _TY_RAY_PATTERN_TYPE,
     _TY_RAYS_COLOR_BY,
     Seq3DModelExportToolBase,

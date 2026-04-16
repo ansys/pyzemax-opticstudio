@@ -1,4 +1,4 @@
-"""Test sequential cross-section layout export tool."""
+"""Test sequential layout export tools."""
 
 import logging
 from pathlib import Path
