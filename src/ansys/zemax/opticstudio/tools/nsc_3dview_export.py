@@ -51,8 +51,8 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
         camera_azim: ConvertableToRealScalarQuantityTy | None = None,
         camera_roll: ConvertableToRealScalarQuantityTy | None = None,
         **_,
-    ):
-        """Execute the sequential 3D view export tool with the specified settings.
+    ) -> Nsc3DViewExportOutput:
+        """Execute the non-sequential 3D view export tool with the specified settings.
 
         Parameters
         ----------
@@ -62,50 +62,96 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
             Default: False
 
         output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.output_file`
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.output_file`
             is used.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.xpixels` is used.
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.xpixels` is used.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.ypixels` is used.
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.ypixels` is used.
+
+        zrd_file : Path | str
+            The ZRD file to use for the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.zrd_file` is used.
+
+        ray_filter : str
+            The setting for the ray filter in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.ray_filter` is used.
+
+        use_polarization : bool
+            Whether to use polarization in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.use_polarization`
+            is used.
 
         fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+            Whether to fletch rays in the 3D view export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.fletch_rays`
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.fletch_rays`
             is used.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the 3D view export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.surf_line_thickness` is used.
+            :attr:`.Nsc3DViewExportTool.surf_line_thickness` is used.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the 3D view export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.ray_line_thickness` is used.
+            :attr:`.Nsc3DViewExportTool.ray_line_thickness` is used.
 
-        color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the 3D view export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.color_rays_by` is used.
+            :attr:`.Nsc3DViewExportTool.color_rays_by` is used.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.split_nsc_rays`
+            is used.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.scatter_nsc_rays`
+            is used.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.camera_elev`
+            is used.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.camera_azim`
+            is used.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Nsc3DViewExportTool.camera_roll`
+            is used.
 
         Returns
         -------
-        out : :class:`.Seq3DViewExportOutput`
+        out : :class:`.Nsc3DViewExportOutput`
             The output of the 3D layout export execution, including metadata and utility methods for handling the
             exported image file.
         """
@@ -199,32 +245,18 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        start_surf : :class:`.Surface` | int | str
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+        zrd_file : Path | str
+            The ZRD file to use for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
-        end_surf : :class:`.Surface` | int | str
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
-            or surface name.
+        ray_filter : str
+            The setting for the ray filter in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
-        num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
-
-            Default: None, meaning this setting will not be updated.
-
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
-            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
-
-            Default: None, meaning this setting will not be updated.
-
-        field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
-            If "all" (case-insensitive) is given, rays for all fields will be included.
+        use_polarization : bool
+            Whether to use polarization in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
@@ -250,6 +282,31 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
 
         color_rays_by : {"fields", "wavelength"}
             The setting for coloring rays by fields or wavelength in the cross section export.
+
+            Default: None, meaning this setting will not be updated.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
@@ -324,8 +381,28 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
+        zrd_file : Path | str
+            The ZRD file to use for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_filter : str
+            The setting for the ray filter in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_polarization : bool
+            Whether to use polarization in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
         fletch_rays : bool
             Whether to fletch rays in the cross section export.
+
+            Default: None, meaning this setting will not be updated.
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the cross section export.
 
             Default: None, meaning this setting will not be updated.
 
@@ -344,10 +421,30 @@ class Nsc3DViewExportTool(NscLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        Returns
-        -------
-        settings : :class:`.SettingsView`
-            A view object of the underlying settings.
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
         """
         with super().temp_settings(
             lock=lock,

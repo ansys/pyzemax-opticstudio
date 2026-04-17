@@ -185,7 +185,52 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
         py: float | None = None,
         **_,
     ) -> SingleRayTraceOutput:
-        """Execute the single ray trace analysis with the specified settings."""
+        """Execute the Single Ray Trace analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str | "arbitrary"
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, a string corresponding
+            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
+            field point via hx and hy.
+
+            Default: None, such that the current field setting is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current wavelength setting is used.
+
+        use_global : bool
+            Whether ray coordinates will be given in global (vs local) coordinates.
+
+            Default: None, such that the current setting is used.
+
+        ray_trace_type : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+            The type of single ray trace calculation to perform.
+
+            Default: None, such that the current setting is used.
+
+        hx, hy : float
+            The normalized field point coordinates for an arbitrary field point specification. These are only
+            considered if `field` is set to "arbitrary" or None.
+
+            Default: None, such that the current settings are used.
+
+        px, py : float
+            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            set to "DirectionCosines" or "TangentAngle".
+
+            Default: None, such that the current settings are used.
+
+        Returns
+        -------
+        out : :class:`.SingleRayTraceOutput`
+            An object containing the results from the analysis execution.
+        """
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -231,7 +276,52 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
         py: float | None = None,
         **_,
     ) -> ConfigSettingsView:
-        """Specify / retrieve values for the Single Ray Trace analysis settings."""
+        """Specify / retrieve values for the Single Ray Trace analysis settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str | "arbitrary"
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, a string corresponding
+            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
+            field point via hx and hy.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_global : bool
+            Whether ray coordinates will be given in global (vs local) coordinates.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_trace_type : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+            The type of single ray trace calculation to perform.
+
+            Default: None, meaning this setting will not be updated.
+
+        hx, hy : float
+            The normalized field point coordinates for an arbitrary field point specification. These are only
+            considered if `field` is set to "arbitrary" or None.
+
+            Default: None, meaning this setting will not be updated.
+
+        px, py : float
+            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            set to "DirectionCosines" or "TangentAngle".
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        out : :class:`.ConfigSettingsView`
+            A view of the analysis settings.
+        """
         return super().settings(
             lock=lock,
             **filter_none_to_dict(
@@ -260,7 +350,47 @@ class SingleRayTraceAnalysis(Analysis[SingleRayTraceOutput]):
         py: float | None = None,
         **_,
     ):
-        """Use temporary settings in a context-managed scope."""
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str | "arbitrary"
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, a string corresponding
+            to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
+            field point via hx and hy.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_global : bool
+            Whether ray coordinates will be given in global (vs local) coordinates.
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_trace_type : {"DirectionCosines", "TangentAngle", "YmUmYcUc"}
+            The type of single ray trace calculation to perform.
+
+            Default: None, meaning this setting will not be updated.
+
+        hx, hy : float
+            The normalized field point coordinates for an arbitrary field point specification. These are only
+            considered if `field` is set to "arbitrary" or None.
+
+            Default: None, meaning this setting will not be updated.
+
+        px, py : float
+            The normalized pupil point coordinates. These are only considered if `ray_trace_type` is
+            set to "DirectionCosines" or "TangentAngle".
+
+            Default: None, meaning this setting will not be updated.
+        """
         with super().temp_settings(
             lock=lock,
             **filter_none_to_dict(

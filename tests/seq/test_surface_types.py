@@ -241,7 +241,20 @@ def test_surface_aperture_settings(default_seq_sys, type_info):
         assert aper.filename == init_kwargs["filename"]
         expect_path = zmx.get_zos().metadata.data_dir / "Objects" / "Apertures" / init_kwargs["filename"]
         assert aper.filepath == expect_path
-        assert aper.read_file().strip() == expect_path.read_text().strip()
+
+        # Read the file content from both methods and compare
+        # Try UTF-16-LE first, then fall back to UTF-8/ASCII
+        aper_content = aper.read_file().strip()
+
+        try:
+            expected_content = expect_path.read_text(encoding="utf-16-le").strip()
+        except UnicodeDecodeError:
+            try:
+                expected_content = expect_path.read_text(encoding="utf-8").strip()
+            except UnicodeDecodeError:
+                expected_content = expect_path.read_text(encoding="ascii").strip()
+
+        assert aper_content == expected_content
 
 
 def test_invalid_aperture_uda_filename(default_seq_sys):

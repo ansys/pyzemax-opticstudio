@@ -4,7 +4,7 @@ import logging
 import math
 from pathlib import Path
 import tempfile
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, Sequence, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -16,6 +16,10 @@ from ....utilities.net import raise_if_disconnected
 from ....utilities.plotting import auto_process_figure, get_fig_ax
 from ..base import T_ExecMetaData
 from .containers import DataGrid, DataSeries
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
 
@@ -189,20 +193,47 @@ class MultiSeriesOutput(AnalysisOutput):
         title: str | bool = True,
         show: bool = True,
         **kwargs,
-    ):
+    ) -> tuple["Figure", "Axes"]:
         """Automated plotting for all data-series, i.e. all entries in :attr:`.MultiSeriesOutput.series`.
-
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
 
         Parameters
         ----------
-        kwargs : Keyword Arguments
-            See :meth:`.DataSeries.plot` for the available arguments to pass on.
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
+
         for series in self.all_series:
             series.plot(
                 fig,
@@ -258,17 +289,41 @@ class MultiGridOutput(AnalysisOutput):
         title: str | bool = True,
         show: bool = True,
         **kwargs,
-    ):
+    ) -> tuple["Figure", Union["Axes", Sequence["Axes"]]]:
         """Automated plotting for all data-grids, i.e. all entries in :attr:`.MultiGridOutput.grids`.
-
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the argument `show`; and on the return values.
 
         Parameters
         ----------
-        kwargs : Keyword Arguments
-            See :meth:`.DataGrid.plot` for the available arguments to pass on.
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        axes : :class:`matplotlib.axes.Axes` | Sequence[:class:`matplotlib.axes.Axes`]
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         from matplotlib.figure import Figure
@@ -299,7 +354,7 @@ class MultiGridOutput(AnalysisOutput):
 
         if N == 1:
             axes = axes[0, 0]
-        return fig, axes
+        return fig, axes  # pyright: ignore[reportReturnType]
 
 
 class SingleGridOutput(MultiGridOutput):

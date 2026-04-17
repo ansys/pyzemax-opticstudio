@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from itertools import batched
 import logging
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -27,6 +27,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
@@ -96,7 +97,39 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
-        """Get MTF data array(s) by field object or identifying name."""
+        """Get MTF data array(s) by field object or identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Field` | str
+            This can be: a field object, the name of a field, "tan" for tangential
+            data for each field, "sag" for sagittal data for each field.
+
+            If a field or field name is given then this will return a tuple consisting
+            of two arrays: the first being the tangential data and the second the sagittal
+            data. If the name is suffixed with "_tan" then a single array is returned, and
+            similarly for "_sag".
+
+            If "tan" or "sag" is given, and this output holds results for multiple fields,
+            then a structured array is returned, consisting of the MTF data for each field
+            as named entries. Otherwise a single array is returned for outputs holding one
+            field.
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array(s) containing the relevant data, as outlined above.
+
+        Raises
+        ------
+        KeyError
+            If `key` is a string that does not match any of the expected formats, or if it
+            is a field object whose name does not match any of the fields in this output.
+        TypeError
+            If `key` is not a string or a field object.
+        ValueError
+            If `key` is None. This likely indicates that the 'get_field' method was used with an invalid input.
+        """
         if key is None:
             raise ValueError(
                 "Key cannot be None. This likely indicates that you used "
@@ -272,9 +305,9 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | None
-            The array(s) containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array(s) containing the relevant data, as outlined above. If no data is found for
+            the given key, then None is returned.
         """
         try:
             return self[key]
@@ -351,19 +384,37 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         show: bool = True,
         logx: bool = False,
         logy: bool = False,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", "Axes"]:
         """Plot the MTF versus spatial frequency output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
         logx : bool
             Whether to use a log-scale on the x-axis.
 
@@ -374,9 +425,9 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
 
             Default: False
 
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual field data traces.
+            to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
@@ -384,6 +435,14 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         from matplotlib.lines import Line2D
@@ -508,7 +567,37 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: Field | str) -> DoubleOrStructArrayQuantityTy:
-        """Get MTF data array(s) by field object or identifying name."""
+        """Get Through-Focus MTF data array(s) by field object or identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Field` | str
+            This can be: a field object, the name of a field, "tan" for tangential
+            data for each field, "sag" for sagittal data for each field.
+
+            If a field or field name is given then this will return a tuple consisting
+            of two arrays: the first being the tangential data and the second the sagittal
+            data. If the name is suffixed with "_tan" then a single array is returned, and
+            similarly for "_sag".
+
+            If "tan" or "sag" is given, and this output holds results for multiple fields,
+            then a structured array is returned, consisting of the MTF data for each field
+            as named entries. Otherwise a single array is returned for outputs holding one
+            field.
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array(s) containing the relevant data, as outlined above.
+
+        Raises
+        ------
+        KeyError
+            If `key` is a string that does not match any of the expected formats, or if it
+            is a field object whose name does not match any of the fields in this output.
+        TypeError
+            If `key` is not a string or a field object.
+        """
         if not isinstance(key, (Field, str)):
             raise TypeError("Expected key to be a Field object or a string.")
 
@@ -652,7 +741,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         self.__cycle_or_scan_plot_hook_base(fig, color)
 
     def get(self, key: Field | str) -> DoubleOrStructArrayQuantityTy | None:
-        """Retrieve the MTF data for a given field, or other identifying name.
+        """Get Through-Focus MTF data array(s) by field object or identifying name.
 
         Parameters
         ----------
@@ -672,9 +761,9 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | None
-            The array(s) containing the relevant data, as outlined above. If the output does
-            not hold data corresponding to `key`, then `None` will be returned instead.
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array(s) containing the relevant data, as outlined above. If no data is found for
+            the given key, then None is returned.
         """
         try:
             return self[key]
@@ -749,19 +838,37 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         show: bool = True,
         logx: bool = False,
         logy: bool = False,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", "Axes"]:
-        """Plot the MTF versus spatial frequency output results on a single figure.
-
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
+        """Plot the Through Focus MTF output results on a single figure.
 
         Parameters
         ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
         logx : bool
             Whether to use a log-scale on the x-axis.
 
@@ -772,9 +879,9 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
 
             Default: False
 
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual field data traces.
+            to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
@@ -782,6 +889,14 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         from matplotlib.lines import Line2D

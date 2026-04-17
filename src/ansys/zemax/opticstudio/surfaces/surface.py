@@ -53,6 +53,7 @@ from .apertures import (
 )
 
 if TYPE_CHECKING:
+    from matplotlib.colors import Colormap
     from pyvista import Plotter
 
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
@@ -684,6 +685,11 @@ class Surface(Component[T_SurfData], abc.ABC):
         surface : :class:`.Surface`
             This surface object, with the type changed to the new surface type.
 
+        Raises
+        ------
+        RuntimeError
+            If the underlying LDE row fails to change to the new surface type for any reason.
+
         See Also
         --------
         :meth:`.Surface.temp_change_type`
@@ -874,7 +880,7 @@ class Surface(Component[T_SurfData], abc.ABC):
             The new aperture type to apply to this surface. If ``None`` or ``"None"``, any existing aperture on the
             surface will be removed.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to set on the aperture settings after changing the aperture type. The
             available keyword arguments will depend on the aperture type being applied. For example, if applying a
             circular aperture type, the available keyword arguments will be ``min_radius``, ``max_radius``,
@@ -886,6 +892,13 @@ class Surface(Component[T_SurfData], abc.ABC):
         aperture_settings : :class:`.BaseApertureSettings` | None
             The aperture settings object for this surface after changing the aperture type, or ``None`` if no aperture
             is present on the surface.
+
+        Raises
+        ------
+        RuntimeError
+            If the aperture type fails to change for any reason, or if the aperture type cannot be changed due to an
+            existing aperture pickup dependency. In the latter case, clear the aperture pickup first, via
+            ``surf.aperture_pickup_from = None``, before changing the aperture type.
         """
         if isinstance(new_type, str):
             if new_type.casefold() == "none":
@@ -1022,67 +1035,72 @@ class Surface(Component[T_SurfData], abc.ABC):
         ny: int = 257,
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         title: str | bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         show_edges: bool = False,
         show_scalar_bar: bool = True,
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
         **kwargs,
-    ):
+    ) -> "Plotter":
         """Plot the sag profile of the surface using PyVista.
 
         Parameters
         ----------
-        plotter : :class:`pyvista.Plotter` | None, optional
+        plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
             will be created.
 
             Default: None
 
-        nx : int, optional
-            Resolution of the sag grid in the x-direction.
+        nx, ny : int
+            Resolution of the sag map grid in x and y directions, respectively.
 
-            Default: 257
+            Default: (257, 257)
 
-        ny : int, optional
-            Resolution of the sag grid in the y-direction.
-
-            Default: 257
-
-        offset : :class:`pint.Quantity` | float, optional
-            An offset to apply to the sag values, in lens units. This can be used to
-            shift the sag values such that the vertex of the surface is at a non-zero sag value.
+        offset : :class:`pint.Quantity` | float | str
+            An offset to apply to the sag values, as a quantity in lens units or a value that can be converted to
+            such a quantity.
 
             Default: 0.0
 
-        cmap : str | None, optional
-            Name of a Matplotlib or PyVista colormap to use.
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
 
-            Default: None, such that PyVista's default colormap is used.
+            Default: True, such that the default title is used.
 
-        show_edges : bool, optional
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        show_edges : bool
             Whether to show the mesh edges.
 
             Default: False
 
-        show_scalar_bar : bool, optional
+        show_scalar_bar : bool
             Whether to display the scalar bar (colorbar).
 
             Default: True
 
-        lighting : bool, optional
+        lighting : bool
             Whether to enable lighting on the surface.
 
             Default: True
 
-        show : bool, optional
+        off_screen : bool
+            Whether to create the plotter in off-screen mode.
+
+            Default: False
+
+        show : bool
             Whether to display the plotter window. Set to ``False`` if you want to
             further customise the plotter before displaying.
 
             Default: True
 
-        **kwargs
+        kwargs : Keyword Arguments
             Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
 
         Returns
@@ -1177,7 +1195,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Returns
         -------
-        Z : :class:`pint.Quantity`
+        Z : :class:`pint.Quantity`[:class:`numpy.ndarray`]
             A quantity with a :class:`numpy.ndarray` magnitude of shape ``(nx, ny)``, in lens units.
         """
         if nx <= 0 or ny <= 0:
@@ -1242,6 +1260,7 @@ class ProxySurfaceData(SurfaceData):
     proxy_data: dict[str, Any] = field(default_factory=dict)
 
     def __init__(self, data_type: SurfaceType, proxy_data: dict[str, Any], **kwargs):
+        """Initialize the proxy surface data."""
         super().__init__(**kwargs)
         object.__setattr__(self, "data_type", data_type)
         object.__setattr__(self, "proxy_data", proxy_data)

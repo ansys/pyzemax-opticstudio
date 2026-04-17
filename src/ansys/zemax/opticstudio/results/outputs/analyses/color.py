@@ -1,7 +1,7 @@
 """Color aberration output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -20,6 +20,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 
@@ -87,7 +88,26 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
         self._y: DoubleOrStructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: Wavelength | str) -> DoubleArrayQuantityTy:
-        """Get Lateral Color, or Airy disk, data by wavelength object or name."""
+        """Get Lateral Color, or Airy disk, data by wavelength object or name.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            This can be: a wavelength object or the name of a wavelength, or "airy+" / "airy-" for
+            the Airy disk data (if included in the output).
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array containing the relevant data, as outlined above.
+
+        Raises
+        ------
+        TypeError
+            If the key is not a Wavelength object or a string.
+        KeyError
+            If the key does not correspond to any data in the output.
+        """
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
 
@@ -156,11 +176,12 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
         Parameters
         ----------
         key : :class:`.Wavelength` | str
-            This can be: a wavelength object or the name of a wavelength.
+            This can be: a wavelength object or the name of a wavelength, or "airy+" / "airy-" for
+            the Airy disk data (if included in the output).
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | None
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
             The array containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
@@ -227,20 +248,38 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", "Axes"]:
         """Plot the Lateral Color output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
             to plot the individual wavelength data traces.
 
@@ -250,6 +289,14 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         import matplotlib.pyplot as plt
@@ -419,10 +466,43 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
     ) -> tuple["Figure", "Axes"]:
         """Plot the Chromatic Focal Shift output results on a single figure.
 
-        .. note ::
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
 
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
 

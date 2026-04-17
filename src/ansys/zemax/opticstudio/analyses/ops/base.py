@@ -146,17 +146,8 @@ class Analyses:
         """Open a new analysis of the specified type.
 
         Use :meth:`.Analysis.close` to close the returned analysis object once you
-        are finished with it. Alternatively, and the recommended way, call this
-        method in a context-managed scope to do this automatically, e.g.:
-
-        .. code:: python
-
-            with zos.analyses.open("OpticalPathFan") as ray_fan:
-                out_x = ray_fan.run(sagittal="Aberration_X")
-                out_y = ray_fan.run(sagittal="Aberration_Y")
-
-            # On exit from the with block, the ray_fan analysis will
-            # automatically be closed and resources cleaned up
+        are finished with it. Alternatively, and the recommended way, call this method
+        in a context-managed scope (via a ``with`` block) to do this automatically.
 
         .. note::
 
@@ -236,18 +227,6 @@ class Analyses:
         -------
         out : :class:`.BaseOutput`
             An object containing the results from the analysis execution.
-
-        Examples
-        --------
-        Run a FFT-MTF analysis, using only the primary wavelength and on-axis field:
-
-        .. code:: python
-
-            opsys = zos.primary_system
-            on_ax_fld = opsys.get_field(lambda f: f.x == 0 and f.y == 0)
-            assert on_ax_fld is not None
-
-            fft_out = zos.analyses.run("FftMtf", wave=opsys.primary_wavelength, field=on_ax_fld)
         """
         with cls.open(analysis_type, opsys=opsys) as an:
             return an.run(**kwargs)
@@ -288,17 +267,8 @@ class SystemAnalyses(Generic[T_SystemType]):
         """Open a new analysis of the specified type.
 
         Use :meth:`.Analysis.close` to close the returned analysis object once you
-        are finished with it. Alternatively, and the recommended way, call this
-        method in a context-managed scope to do this automatically, e.g.:
-
-        .. code:: python
-
-            with opsys.analyses.open("OpticalPathFan") as ray_fan:
-                out_x = ray_fan.run(sagittal="Aberration_X")
-                out_y = ray_fan.run(sagittal="Aberration_Y")
-
-            # On exit from the with block, the ray_fan analysis will
-            # automatically be closed and resources cleaned up
+        are finished with it. Alternatively, and the recommended way, call this method
+        in a context-managed scope (via a ``with`` block) to do this automatically.
 
         .. note::
 

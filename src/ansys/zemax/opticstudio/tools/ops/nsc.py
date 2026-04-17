@@ -61,6 +61,105 @@ class NscTools(Tools):
         camera_azim: ConvertableToRealScalarQuantityTy = 35,
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
     ) -> Nsc3DViewExportOutput:
+        """Execute a new non-sequential 3D view export tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str | None
+            The ZRD file to use for the 3D view export.
+
+            Default: None
+
+        ray_filter : str | None
+            The setting for the ray filter in the 3D view export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the 3D view export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the 3D view export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the 3D view export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the 3D view export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the 3D view export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: -30
+
+        Returns
+        -------
+        out : :class:`.Nsc3DViewExportOutput`
+            The output of the 3D layout export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
         with cls.open_3d_layout_export(opsys) as tool:
             return tool.run(
                 name=name,
@@ -97,7 +196,7 @@ class NscTools(Tools):
 
         Returns
         -------
-        tool : :class:`.Nsc3DViewExportTool`
+        tool : :class:`.NscShadedModelExportTool`
             The newly instantiated tool object.
         """
         return NscShadedModelExportTool(opsys)
@@ -127,6 +226,115 @@ class NscTools(Tools):
         opacity: _TY_OPACITY_TYPE = "50%",
         brightness: ConvertableToRealScalarQuantityTy = "50%",
     ) -> NscShadedModelExportOutput:
+        """Execute a new non-sequential shaded model export tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str
+            The ZRD file to use for the shaded model export.
+
+            Default: None
+
+        ray_filter : str
+            The setting for the ray filter in the shaded model export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the shaded model export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the shaded model export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the shaded model export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the shaded model export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the shaded model export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: -30
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: "50%"
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: "50%"
+
+        Returns
+        -------
+        out : :class:`.NscShadedModelExportOutput`
+            The output of the shaded model export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
         with cls.open_shaded_model_export(opsys) as tool:
             return tool.run(
                 name=name,
@@ -430,6 +638,98 @@ class NscSystemTools(SystemTools[NscSystem]):
         camera_azim: ConvertableToRealScalarQuantityTy = 35,
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
     ) -> Nsc3DViewExportOutput:
+        """Execute a new non-sequential 3D view export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str
+            The ZRD file to use for the 3D view export.
+
+            Default: None
+
+        ray_filter : str
+            The setting for the ray filter in the 3D view export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the 3D view export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the 3D view export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the 3D view export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the 3D view export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the 3D view export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: -30
+
+        Returns
+        -------
+        out : :class:`.Nsc3DViewExportOutput`
+            The output of the 3D layout export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
         return NscTools.run_3d_layout_export(
             name=name,
             show_progress=show_progress,
@@ -455,7 +755,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         Returns
         -------
-        tool : :class:`.Nsc3DViewExportTool`
+        tool : :class:`.NscShadedModelExportTool`
             The newly instantiated tool object.
         """
         return NscShadedModelExportTool(self.opsys)
@@ -483,6 +783,108 @@ class NscSystemTools(SystemTools[NscSystem]):
         opacity: _TY_OPACITY_TYPE = "50%",
         brightness: ConvertableToRealScalarQuantityTy = "50%",
     ) -> NscShadedModelExportOutput:
+        """Execute a new non-sequential shaded model export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str
+            The ZRD file to use for the shaded model export.
+
+            Default: None
+
+        ray_filter : str
+            The setting for the ray filter in the shaded model export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the shaded model export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the shaded model export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the shaded model export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the shaded model export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the shaded model export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: -30
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: "50%"
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: "50%"
+
+        Returns
+        -------
+        out : :class:`.NscShadedModelExportOutput`
+            The output of the shaded model export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
         return NscTools.run_shaded_model_export(
             name=name,
             show_progress=show_progress,

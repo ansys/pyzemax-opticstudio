@@ -266,7 +266,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def x(self) -> PositionParameter:
-        """Position along the x-axis."""
+        """Position along the x-axis, in the local coordinate system."""
         return self._x
 
     @x.setter
@@ -275,7 +275,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def y(self) -> PositionParameter:
-        """Position along the y-axis."""
+        """Position along the y-axis, in the local coordinate system."""
         return self._y
 
     @y.setter
@@ -284,7 +284,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def z(self) -> PositionParameter:
-        """Position along the z-axis."""
+        """Position along the z-axis, in the local coordinate system."""
         return self._z
 
     @z.setter
@@ -293,7 +293,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def tx(self) -> TiltParameter:
-        """Tilt angle about the x-axis."""
+        """Tilt angle about the x-axis, in the local coordinate system."""
         return self._tx
 
     @tx.setter
@@ -302,7 +302,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def ty(self) -> TiltParameter:
-        """Tilt angle about the y-axis."""
+        """Tilt angle about the y-axis, in the local coordinate system."""
         return self._ty
 
     @ty.setter
@@ -311,7 +311,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def tz(self) -> TiltParameter:
-        """Tilt angle about the z-axis."""
+        """Tilt angle about the z-axis, in the local coordinate system."""
         return self._tz
 
     @tz.setter
@@ -428,8 +428,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         Parameters
         ----------
-        new_type : :class:`.SurfaceType` | str
-            The surface type to change to.
+        new_type : :class:`.NscObjectType` | str
+            The object type to change to.
 
         Returns
         -------
@@ -610,7 +610,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         Returns
         -------
-        tilts : :class:`~numpy.ndarray` of :class:`.Quantity`
+        tilts : :class:`pint.Quantity`[:class:`~numpy.ndarray`]
             The set of tilt angles (tx, ty, tz) in degrees.
         """
         if not isinstance(R, np.ndarray):
@@ -637,6 +637,7 @@ class ProxyNscObjectData(NscObjectData):
     proxy_data: dict[str, Any] = field(default_factory=dict)
 
     def __init__(self, data_type: NscObjectType, proxy_data: dict[str, Any], **kwargs):
+        """Construct the proxy NSC object data."""
         super().__init__(**kwargs)
         object.__setattr__(self, "data_type", data_type)
         object.__setattr__(self, "proxy_data", proxy_data)

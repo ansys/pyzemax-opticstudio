@@ -227,12 +227,12 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
             Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.ray_density` is used.
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.pattern` is used.
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.refer_to` is used.
@@ -396,12 +396,12 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: None, meaning this setting will not updated.
@@ -489,12 +489,12 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: None, meaning this setting will not updated.

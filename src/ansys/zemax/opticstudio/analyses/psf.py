@@ -265,14 +265,13 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
 
             Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.wave` is used.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.psf_type` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.sampling` is used.
 
@@ -376,14 +375,13 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -468,14 +466,13 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -604,20 +601,18 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
 
             Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.wave` is used.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.psf_type` is used.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.image_sampling` is used.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.pupil_sampling` is used.
 
@@ -719,20 +714,18 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: None, meaning this setting will not updated.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, meaning this setting will not updated.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -817,20 +810,18 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: None, meaning this setting will not updated.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, meaning this setting will not updated.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 

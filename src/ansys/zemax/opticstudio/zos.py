@@ -266,7 +266,7 @@ class ZOS(PrintableBase):
 
         Returns
         -------
-        open_analyses : defaultdict[str, list[Analysis]]
+        open_analyses : defaultdict[str, list[:class:`.Analysis`]]
             A dictionary mapping optical system names to a list of all open analysis
             instances for that system.
         """
@@ -283,7 +283,7 @@ class ZOS(PrintableBase):
 
         Returns
         -------
-        open_tools : defaultdict[str, list[Tool]]
+        open_tools : defaultdict[str, list[:class:`.Tool`]]
             A dictionary mapping optical system names to a list of all open tool
             instances for that system.
         """
@@ -432,7 +432,7 @@ class ZOS(PrintableBase):
 
     def load_sample(
         self,
-        filename: str,
+        filename: str | Path,
         opsys: str | int | SeqSystem | NscSystem | None = None,
         **kwargs,
     ) -> SeqSystem | NscSystem:
@@ -440,7 +440,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
@@ -478,7 +478,7 @@ class ZOS(PrintableBase):
 
     def load_seq_sample(
         self,
-        filename: str,
+        filename: str | Path,
         opsys: str | int | SeqSystem | None = None,
         **kwargs,
     ) -> SeqSystem:
@@ -486,7 +486,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem`
@@ -520,7 +520,7 @@ class ZOS(PrintableBase):
 
     def load_nsc_sample(
         self,
-        filename: str,
+        filename: str | Path,
         opsys: str | int | NscSystem | None = None,
         **kwargs,
     ) -> NscSystem:
@@ -528,7 +528,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.NscSystem`
@@ -570,7 +570,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
@@ -622,7 +622,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         name : str

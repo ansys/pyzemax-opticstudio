@@ -140,6 +140,8 @@ def test_run_batch_ray_trace_wave_all_has_data_per_wave(seq_sys_for_tools):
         wave_data = out[wave]
         assert wave_data.num_rays == rays_per_wave
 
+        assert out.get(wave) is wave_data
+
 
 @pytest.mark.parametrize(
     "kwargs, err_msg",

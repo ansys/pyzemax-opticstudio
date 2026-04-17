@@ -1,7 +1,7 @@
 """Classes wrapping data containers of the underlying ZOS-API."""
 
 import logging
-from typing import Any, Literal, Sequence
+from typing import TYPE_CHECKING, Any, Literal, Sequence
 
 import numpy as np
 
@@ -10,12 +10,11 @@ from ....utilities.misc import is_iterable
 from ....utilities.net import raise_if_disconnected
 from ....utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 
-logger = logging.getLogger(__name__)
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
-# NOTE (sjr) It is important, in the classes below, for us to copy as much info as possible from
-#            the COM object to this Python object, such that the latter can still be used (as part
-#            of Output and Solution instances) after the connection to the ZOS-API is closed (which
-#            renders the COM object invalid / unusable).
+logger = logging.getLogger(__name__)
 
 
 class DataSeries:
@@ -133,21 +132,59 @@ class DataSeries:
         only_columns: Sequence[int] | None = None,
         append_label: str | None = None,
         tight_autoscale: bool = True,
-        **kwargs,
-    ):
+        **_,
+    ) -> tuple["Figure", "Axes"]:
         """Automated plotting for the data-series.
-
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
 
         Parameters
         ----------
-        tight_autoscale : bool
-            Passed to the ``tight`` argument of :meth:`matplotlib.axes.Axes.autoscale`.
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
 
             Default: True
+
+        only_columns : Sequence[int] | None
+            A list of column indices to plot. By default, all columns are plotted.
+
+            Default: None, such that all columns are plotted.
+
+        append_label : str | None
+            An optional string to append to the end of each data series label in the legend. This
+            can be useful to differentiate data series when plotting only a subset of the columns, or
+            when plotting multiple :class:`.DataSeries` objects on the same axes.
+
+            Default: None, such that the original labels are not modified.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         from matplotlib.figure import Figure
@@ -335,33 +372,63 @@ class DataGrid:
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
         cmap: str | None = None,
-        **kwargs,
-    ):
+        **_,
+    ) -> tuple["Figure", "Axes"]:
         """Automated plotting of the data grid.
-
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
 
         Parameters
         ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
         plot_type : Literal["image", "surface", "contour", "contourf"]
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
 
         log : bool
-            Whether to use a log-scale on the z-axis.
+            Whether to apply a logarithmic normalization to the data values before plotting.
 
             Default: False
 
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
+
         """
+        from matplotlib.axes import Axes
+
         fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
 
         ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
 

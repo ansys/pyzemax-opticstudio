@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def get_zos():
+def get_zos() -> "ZOS":
     """Retrieve the :class:`.ZOS` instance of the current session.
 
     .. hint::
@@ -101,7 +101,7 @@ def launch_zos(
 
         Default: "stable", such that the most recent release version of OpticStudio is used.
 
-    timeout : ConvertableToRealScalarQuantityTy | None
+    timeout : :class:`pint.Quantity` | float | int | str | None
         An optional timeout for establishing the connection to the application instance.
 
         Default: None, such that the default timeout specified in the ZOS-API connection settings will be used.
@@ -113,7 +113,7 @@ def launch_zos(
 
         Default: None
 
-    kwargs : dict
+    kwargs : Keyword Arguments
         Additional keyword arguments to pass to the :meth:`.ZOS.load` or
         :meth:`.ZOS.load_sample` methods when loading the specified file.
 
@@ -217,7 +217,7 @@ def link_zos(
 
         Default: None, such that a connection will attempt to be established with any available instance.
 
-    kwargs : dict
+    kwargs : Keyword Arguments
         Additional keyword arguments to pass to the :meth:`.ZOS.load` or
         :meth:`.ZOS.load_sample` methods when loading the specified file.
 
@@ -274,7 +274,7 @@ def where_zos_versions(only: Literal["stable", "pre-release"] | None = None) -> 
 
     Parameters
     ----------
-    only : Literal["stable", "pre-release"]
+    only : {"stable", "pre-release"} | None
         Optionally match to only "stable" or only "pre-release" versions.
 
         Default: None

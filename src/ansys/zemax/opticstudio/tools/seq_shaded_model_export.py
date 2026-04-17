@@ -184,7 +184,7 @@ class SeqShadedModelExportTool(Seq3DModelExportToolBase):
         brightness: ConvertableToRealScalarQuantityTy | None = None,
         draw_section: ConvertableToRealScalarQuantityTy | None = None,
         **_,
-    ):
+    ) -> SeqShadedModelExportOutput:
         """Execute the sequential shaded model export tool with the specified settings.
 
         Parameters
@@ -195,86 +195,152 @@ class SeqShadedModelExportTool(Seq3DModelExportToolBase):
             Default: False
 
         output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.output_file`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.output_file`
             is used.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.xpixels` is used.
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.xpixels` is used.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.ypixels` is used.
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.ypixels` is used.
 
         start_surf : :class:`.Surface` | int | str
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            The starting surface for the shaded model export. Can be given as a surface object, surface number,
             or surface name.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.start_surf`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.start_surf`
             is used.
 
         end_surf : :class:`.Surface` | int | str
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            The ending surface for the shaded model export. Can be given as a surface object, surface number,
             or surface name.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.end_surf`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.end_surf`
             is used.
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.num_rays`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.num_rays`
             is used.
 
         wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            The wavelength to use for the shaded model export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.wave`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.wave`
             is used.
 
         field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            The field to use for the shaded model export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.field`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.field`
+            is used.
+
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.ray_pattern`
             is used.
 
         fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+            Whether to fletch rays in the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.fletch_rays`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.fletch_rays`
             is used.
 
         delete_vignetted : bool
-            Whether to delete vignetted rays in the cross section export.
+            Whether to delete vignetted rays in the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.delete_vignetted`
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.delete_vignetted`
             is used.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the shaded model export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.surf_line_thickness` is used.
+            :attr:`.SeqShadedModelExportTool.surf_line_thickness` is used.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the shaded model export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.ray_line_thickness` is used.
+            :attr:`.SeqShadedModelExportTool.ray_line_thickness` is used.
 
         color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+            The setting for coloring rays by fields or wavelength in the shaded model export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.color_rays_by` is used.
+            :attr:`.SeqShadedModelExportTool.color_rays_by` is used.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.split_nsc_rays`
+            is used.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.scatter_nsc_rays`
+            is used.
+
+        angular_segments : Literal[8, 16, 32, 64, 128]
+            The number of angular segments for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.angular_segments`
+            is used.
+
+        radial_segments : Literal[8, 16, 32, 64, 128]
+            The number of radial segments for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.radial_segments`
+            is used.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.camera_elev`
+            is used.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.camera_azim`
+            is used.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.camera_roll`
+            is used.
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.opacity`
+            is used.
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.brightness`
+            is used.
+
+        draw_section : float | int | :class:`pint.Quantity`
+            The draw section setting for the shaded model export.
+
+            Default: None, such that the current value as given by :attr:`.SeqShadedModelExportTool.draw_section`
+            is used.
 
         Returns
         -------
@@ -386,7 +452,7 @@ class SeqShadedModelExportTool(Seq3DModelExportToolBase):
             See :meth:`.Task.temp_settings`.
 
         output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
@@ -403,56 +469,111 @@ class SeqShadedModelExportTool(Seq3DModelExportToolBase):
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | int | str
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            The starting surface for the shaded model export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | int | str
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            The ending surface for the shaded model export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            The wavelength to use for the shaded model export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: None, meaning this setting will not be updated.
 
         field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            The field to use for the shaded model export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
             Default: None, meaning this setting will not be updated.
 
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
         fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+            Whether to fletch rays in the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         delete_vignetted : bool
-            Whether to delete vignetted rays in the cross section export.
+            Whether to delete vignetted rays in the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+            The setting for coloring rays by fields or wavelength in the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        angular_segments : Literal[8, 16, 32, 64, 128]
+            The number of angular segments for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        radial_segments : Literal[8, 16, 32, 64, 128]
+            The number of radial segments for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_section : float | int | :class:`pint.Quantity`
+            The draw section setting for the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
@@ -529,85 +650,130 @@ class SeqShadedModelExportTool(Seq3DModelExportToolBase):
             See :meth:`.Task.temp_settings`.
 
         output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: None, meaning this setting will not be updated.
 
         xpixels : int
-            The number of pixels in the x-direction for the exported image.
+            The number of pixels in the x-direction for the exported shaded model image.
 
             Default: None, meaning this setting will not be updated.
 
         ypixels : int
-            The number of pixels in the y-direction for the exported image.
+            The number of pixels in the y-direction for the exported shaded model image.
 
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | int | str
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            The starting surface for the shaded model export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | int | str
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            The ending surface for the shaded model export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            The wavelength to use for the shaded model export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: None, meaning this setting will not be updated.
 
         field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            The field to use for the shaded model export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
             Default: None, meaning this setting will not be updated.
 
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
         fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+            Whether to fletch rays in the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         delete_vignetted : bool
-            Whether to delete vignetted rays in the cross section export.
-
-            Default: None, meaning this setting will not be updated.
-
-        only_marginal_chief : bool
-            Whether to include only marginal and chief rays in the cross section export.
+            Whether to delete vignetted rays in the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
         color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+            The setting for coloring rays by fields or wavelength in the shaded model export.
 
             Default: None, meaning this setting will not be updated.
 
-        Returns
-        -------
-        settings : :class:`.SettingsView`
-            A view object of the underlying settings.
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        angular_segments : Literal[8, 16, 32, 64, 128]
+            The number of angular segments for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        radial_segments : Literal[8, 16, 32, 64, 128]
+            The number of radial segments for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_section : float | int | :class:`pint.Quantity`
+            The draw section setting for the shaded model export.
+
+            Default: None, meaning this setting will not be updated.
         """
         with super().temp_settings(
             lock=lock,

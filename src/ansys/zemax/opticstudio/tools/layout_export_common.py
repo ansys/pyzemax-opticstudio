@@ -112,7 +112,7 @@ class LayoutExportToolBase(Tool):
 
     @property
     def fletch_rays(self) -> bool:
-        """Whether to fletch rays in the cross section export."""
+        """Whether to fletch rays in the layout export."""
         return self.settings_view.fletch_rays
 
     @fletch_rays.setter
@@ -121,7 +121,7 @@ class LayoutExportToolBase(Tool):
 
     @property
     def surf_line_thickness(self) -> _TY_LINE_THICK_TYPE:
-        """The surface line thickness for the cross section export."""
+        """The surface line thickness for the layout export."""
         return self.settings_view.surf_line_thickness
 
     @surf_line_thickness.setter
@@ -130,7 +130,7 @@ class LayoutExportToolBase(Tool):
 
     @property
     def ray_line_thickness(self) -> _TY_LINE_THICK_TYPE:
-        """The ray line thickness for the cross section export."""
+        """The ray line thickness for the layout export."""
         return self.settings_view.ray_line_thickness
 
     @ray_line_thickness.setter

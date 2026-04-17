@@ -67,24 +67,7 @@ logger = logging.getLogger(__name__)
 class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     """A non-sequential optical system.
 
-    NSC objects can be accessed via dict-like lookup, specifying either an integer (for NSC object
-    number) or a string (for an alias to the NSC object). The alias string for an object can be set
-    via the :attr:`.Component.name` of any held NSC object.
-
-    This class supports iteration via generator expressions, such that looping over an instance of this
-    class will yield each NSC object in-turn (in the order in which they are defined in the underlying
-    NCE). This then allows complex filtering and other related Pythonic patterns. For example, you could
-    use comprehensions to, e.g., get all the sources of the system:
-
-    .. code:: python
-
-        opsys: zmx.typing.NscSystem = zos.primary_system
-
-        # Get a list of all the sources defined in the system
-        sources = [obj for obj in opsys if obj.is_source]
-
-        # If you wanted a list of the sources sorted in order of descending number of analysis rays:
-        sources = sorted((obj for obj in opsys if obj.is_source), key=lambda obj: -obj.num_analysis_rays)
+    See :ref:`working_with_nonseq_sys` for details and examples on using this class.
     """
 
     def _init_data(self):
@@ -273,11 +256,32 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If both `obj_type` and `data` are given as not-None arguments.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the object could not be added via the underlying ZOS-API.
+
+        Examples
+        --------
+        Add a :class:`.NullObject` with default values:
+        >>> opsys.append()
+
+        Add a :class:`.DetectorRectangle` object by specifying the object type and relevant parameters:
+        >>> opsys.append("DetectorRectangle", x_half_width=5, y_half_width=8)
+        or
+        >>> opsys.append(data=zmx.nsc_objects.DetectorRectangleObjectData(x_half_width=5, y_half_width=8))
+
+        Add an object with units explicitly given in the parameters:
+        >>> opsys.append("StopElliptical", clear_sdia_x="3 cm", clear_sdia_y=zmx.Quantity(1.2, "inch"))
+
+        Add an object with the same data (a copy) of an existing object:
+        >>> opsys.append(data=opsys[1].getdata())
+
+        Modify an object after appending it:
+        >>> obj = opsys.append("StandardLens")
+        >>> obj.front_curv = 0.1
+        >>> obj.back_curv = -0.2
         """
         if obj_type and data:
             raise ValueError("Cannot specify both 'obj_type' and 'data'!")
@@ -291,7 +295,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         NCERow = self.NCE.AddObject()
         if NCERow is None:
-            raise RuntimeError(f"Failed to add {obj_type.name} surface to system '{self.name}'")
+            raise RuntimeError(f"Failed to add {obj_type.name} object to system '{self.name}'")
 
         logtrace(logger, "Added NCERow object to system '%s'", self.name)
         self._change_NCERow_type(NCERow, obj_type)
@@ -303,10 +307,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def filter_detectors(self) -> Generator[DetectorObject, None, None]:
         """Retrieve an iterator yielding all NSC objects in the system which are detectors.
 
-        Returns
-        -------
-        detectors : Iterator[:class:`.DetectorObject`]
-            An iterator yielding detector objects.
+        Yields
+        ------
+        detector : :class:`.DetectorObject`
+            Each detector object in the system is yielded one at a time.
         """
         for obj in self:
             if obj.is_detector:
@@ -315,10 +319,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def filter_sources(self) -> Generator[SourceObject, None, None]:
         """Retrieve an iterator yielding all NSC objects in the system which are sources.
 
-        Returns
-        -------
-        sources : Iterator[:class:`.SourceObject`]
-            An iterator yielding source objects.
+        Yields
+        ------
+        source : :class:`.SourceObject`
+            Each source object in the system is yielded one at a time.
         """
         for obj in self:
             if obj.is_source:
@@ -376,6 +380,14 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         ------
         StopIteration
             If no object of the specified type is found.
+
+        Examples
+        --------
+        Find the first :class:`.AnnulusObject` in the system:
+        >>> opsys.find_type(zmx.NscObjectType.Annulus)
+
+        Find the first :class:`.StandardSurfaceObject` in the system by specifying the type as a string:
+        >>> opsys.find_type("StandardSurface")
         """
         if isinstance(obj_type, str):
             obj_type = NscObjectType[obj_type]
@@ -429,10 +441,18 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         obj_type : :class:`.NscObjectType` | str
             The type of object to filter by.
 
-        Returns
-        -------
-        objects : Iterator[:class:`.NscObject`]
-            An iterator yielding objects of the specified type.
+        Yields
+        ------
+        obj : :class:`.NscObject`
+            Each object of the specified type in the system is yielded one at a time.
+
+        Examples
+        --------
+        Filter all :class:`.SourceEllipseObject` objects in the system:
+        >>> source_ellipses = list(opsys.filter_type(zmx.NscObjectType.SourceEllipse))
+
+        Filter all objects of type :class:`.SourcePointObject` using a string:
+        >>> source_points = list(opsys.filter_type("SourcePoint"))
         """
         if isinstance(obj_type, str):
             obj_type = NscObjectType[obj_type]
@@ -546,12 +566,12 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If `obj` is a number which is not in the expected range.
 
             If both `obj_type` and `data` are given as not-None arguments.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the object could not be inserted via the underlying ZOS-API.
         """
         self._check_index(index)
@@ -608,7 +628,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         Parameters
         ----------
-        obj : :class:`.NscObject` | int
+        obj : :class:`.NscObject` | str | int
             The object, object name, or number of the object, to remove.
 
         Returns
@@ -618,10 +638,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If `obj` is a number which is not in the expected range.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the object could not be removed via the underlying ZOS-API.
         """
         obj = comp
@@ -713,6 +733,107 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         show: bool = True,
         **kwargs,
     ) -> tuple["Figure", "Axes"]:
+        """Generate a layout image of the system in the specified mode (3D layout or shaded model).
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.figure.Figure`, optional
+            The figure in which to plot the layout. If ``None``, a new figure will be created.
+
+            Default: None
+
+        resolution : tuple[int, int]
+            The resolution of the exported layout image, in pixels, as a tuple of (x_pixels, y_pixels).
+
+            Default: (1280, 720)
+
+        zrd_file : Path | str | None
+            The ZRD file to use for the export.
+
+            Default: None
+
+        ray_filter : str | None
+            The setting for the ray filter in the export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the export.
+
+            Default: -30
+
+        invert : bool | Literal["auto"]
+            Whether to automatically invert the layout image colors. If "auto", the image will
+            be inverted if the plotting mode is set to "dark" in matplotlib.
+
+            Default: "auto"
+
+        save_path : Path | str, optional
+            Optional path at which to save the generated layout image. If ``None``, the
+            image will not be saved to disk.
+
+            Default: None
+
+        show : bool
+            Whether to display the generated plot immediately.
+
+            Default: True
+
+        Returns
+        -------
+        fig, ax : tuple[:class:`matplotlib.figure.Figure`, :class:`matplotlib.axes.Axes`]
+            The figure and axes containing the generated layout plot.
+        """
         with tempfile.NamedTemporaryFile(suffix=".png") as tmp_f:
             out_file = tmp_f.name
 

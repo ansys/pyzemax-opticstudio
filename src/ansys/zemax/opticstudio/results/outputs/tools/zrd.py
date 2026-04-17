@@ -7,7 +7,7 @@ import logging
 import math
 import numbers
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Optional, overload
+from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Optional, Union, overload
 import weakref
 
 import numpy as np
@@ -48,6 +48,7 @@ from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 if TYPE_CHECKING:
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
 
@@ -436,7 +437,7 @@ class StructuredZRDSegmentData(  # pyright: ignore[reportGeneralTypeIssues]
         fig: Optional["Figure"] = None,
         header: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         **kwargs,
     ) -> tuple["Figure", "Axes3D"]:
         """Plot the line segments on a 3D axis.
@@ -738,7 +739,7 @@ class StructuredZRDRayData:
         header: str | bool = True,
         show: bool = True,
         num: int | None = None,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
     ) -> tuple["Figure", "Axes3D"]:
         """Plot the line segments of all the rays in this block on a 3D axis.
 

@@ -125,44 +125,7 @@ class SeqPupilData(BaseFrozenData):
 class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     """A sequential optical system.
 
-    Surfaces can be accessed via dict-like lookup, specifying either an integer (for surface number) or
-    a string (for an alias to the surface). The alias string for a surface can be set via the property
-    :attr:`.Component.name` of any held surface. Some example patterns for getting surfaces follow:
-
-    .. code:: python
-
-        opsys: zmx.typing.SeqSystem = zos.primary_system
-
-        opsys[3] # gets the 4th surface (index = 3)
-        opsys["second lens back surf"] # gets a surface by possible Comment Cell string
-
-        # Set an alias name for a surface, in this case the second surface in the system
-        opsys[1].name = "first_lens"
-        opsys["first_lens"] # now you can access this with the alias
-
-        # Convenience properties also exist for accessing the key surfaces:
-        opsys.object_surface # gets the OBJECT surface
-        opsys.stop_surface   # gets the STOP surface
-        opsys.image_surface  # gets the IMAGE surface
-
-    This class supports iteration via generator expressions, such that looping over an instance of this
-    class will yield each surface object in-turn (in the order in which they are defined in the underlying
-    LDE). This then allows complex filtering and other related Pythonic patterns. For example, if you wanted
-    a list of all non-flat surfaces which have positive radius of curvature you could simply do:
-
-    .. code:: python
-
-        conc_lenses = [surf for surf in zos.primary_system if surf.radius > 0 and not surf.is_flat]
-
-    You can also combine with other functions such as sort, e.g. here we can easily get a list of
-    all the surfaces representing gaps between lenses, sorted in order of ascending thickness:
-
-    .. code:: python
-
-        asc_gaps = sorted(
-            filter(lambda surf: not surf.has_material, zos.primary_system),
-            key=lambda surf: surf.thickness.value
-        )
+    See :ref:`working_with_seq_sys` for details and examples on using this class.
     """
 
     _reserved_comp_names = {
@@ -522,52 +485,31 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If both `surf_type` and `data` are given as not-None arguments.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the surface could not be added via the underlying ZOS-API.
 
         Examples
         --------
-        Add a Standard surface with default values:
+        Add a :class:`.Standard` surface with default values:
+        >>> opsys.append()
 
-        .. code:: python
+        Add a :class:`.Biconic` surface by specifying the surface type and relevant parameters:
+        >>> opsys.append("Biconic", radius_x=10, radius_y=11, thickness=2.5)
+        or
+        >>> opsys.append(data=zmx.surfaces.BiconicData(radius_x=10, radius_y=11, thickness=2.5))
 
-            surf = opsys.append()
-
-            # giving a key will also automatically alias the new surface:
-            opsys.append(key="S")
-            surf = opsys["S"]
-
-        Add a Standard surface with radius and thickness overridden:
-
-        .. code:: python
-
-            # 1. via kwargs:
-            surf = opsys.append(radius=10, thickness=2.5)
-            # 2. via Data object (can be more convenient as the <Type>Data classes
-            #    implicitly "know" what fields the surface has, so will auto-complete):
-            surf = opsys.append(data=zmx.surfaces.StandardData(radius=10, thickness=2.5))
-
-            # can also specify appropriate units for any parameter:
-            surf = opsys.append(radius="5.5 cm", thickness="1 in")
+        Add a surface with units explicitly given in the parameters:
+        >>> opsys.append(radius="5.5 cm", thickness=zmx.Quantity(1, "inch"))
 
         Add a surface with the same data (a copy) of an existing surface:
+        >>> opsys.append(data=opsys.front_surface.getdata())
 
-        .. code:: python
-
-            # here "S_front" is an alias to an existing surface in the system
-            surf = opsys.append(data=opsys["S_front"].getdata())
-
-        For all of the above, one can also easily modify the added surface after
-        it has been appended to the system:
-
-        .. code:: python
-
-            surf = opsys.append()
-            surf.radius = -33
-            surf.conic = 0.1
+        Modify a surface after appending it:
+        >>> surf = opsys.append("EvenAspheric", curv=0.1, conic=-0.5)
+        >>> surf.coeffs = {4: 1e-5, 6: -2e-6}  # sets r^4 and r^6 even aspheric coefficients
         """
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
@@ -713,6 +655,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         ------
         StopIteration
             If no surface of the specified type is found.
+
+        Examples
+        --------
+        Find the first :class:`.FresnelSurface` in the system:
+        >>> opsys.find_type(zmx.SurfaceType.Fresnel)
+
+        Find the first surface of type :class:`.EvenAsphere` using a string:
+        >>> opsys.find_type("EvenAspheric")
         """
         if isinstance(surf_type, str):
             surf_type = SurfaceType[surf_type]
@@ -770,10 +720,18 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         surf_type : :class:`.SurfaceType` | str
             The type of surface to filter.
 
-        Returns
-        -------
-        surfaces : Iterator[:class:`.Surface`]
-            An iterator yielding surfaces of the specified type.
+        Yields
+        ------
+        surface : :class:`.Surface`
+            Each surface of the specified type in the system is yielded one at a time.
+
+        Examples
+        --------
+        Filter all :class:`.QTypeAsphere` surfaces in the system:
+        >>> qtype_aspheres = list(opsys.filter_type(zmx.SurfaceType.QTypeAsphere))
+
+        Filter all surfaces of type :class:`.CoordinateBreak` using a string:
+        >>> coord_breaks = list(opsys.filter_type("CoordinateBreak"))
         """
         if isinstance(surf_type, str):
             surf_type = SurfaceType[surf_type]
@@ -803,7 +761,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        key : str | int | Callable[[Field], bool]
+        key : str | int | Callable[[:class:`.Field`], bool]
             The alias name, field number, or a unary predicate. If the latter is used, this
             function must take a single :class:`.Field` instance and return a bool - the
             result is such that the first field for which this predicate is true is returned.
@@ -928,12 +886,12 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If `index` is a number which is not in the expected range.
 
             If both `surf_type` and `data` are given as not-None arguments.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the surface could not be inserted via the underlying ZOS-API.
         """
         self._check_index(index)
@@ -976,7 +934,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_r : RuntimeError
+        RuntimeError
             If the execution of the Make Focal tool failed.
         """
         fl_quantity = lens_quantity(focal_length, opsys=self)
@@ -1032,7 +990,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        fig : matplotlib.figure.Figure, optional
+        fig : :class:`matplotlib.figure.Figure`, optional
             Figure in which to plot the apodization map. If ``None``, a new figure will be created.
 
         header : str | bool, optional
@@ -1057,7 +1015,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: 129
 
-        plot_type : Literal["image", "surface", "contour", "contourf"], optional
+        plot_type : {"image", "surface", "contour", "contourf"}, optional
             Type of plot to create.
 
             Default: "image"
@@ -1077,10 +1035,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Returns
         -------
-        fig : matplotlib.figure.Figure
+        fig : :class:`matplotlib.figure.Figure`
             The figure object containing the plot.
 
-        ax : matplotlib.axes.Axes
+        ax : :class:`matplotlib.axes.Axes`
             The axes object containing the plot.
         """
         from matplotlib.axes import Axes
@@ -1148,10 +1106,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If `surface` is a number which is not in the expected range.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the surface could not be removed via the underlying ZOS-API.
         """
         surface = comp
@@ -1196,6 +1154,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         -------
         surfs : list[:class:`.Surface`]
             A list of surfaces that were converted to the specified aperture type.
+
+        Raises
+        ------
+        ValueError
+            If an invalid aperture type is specified for conversion.
         """
         no_prev_aper_surfs = [
             surf for surf in self if not surf.has_aperture and not surf.is_object and not surf.is_image
@@ -1297,7 +1260,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         last : :class:`.Surface` | str | int
             Last surface in range to transform.
 
-        order : Literal["decenter -> tilt", "tilt -> decenter"]
+        order : {"decenter -> tilt", "tilt -> decenter"}
             Order of coordinate transformation operations.
 
             Default: "decenter -> tilt", such that decenter is applied first then tilt.
@@ -1346,6 +1309,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Point of rotation z-coordinate (either local or global depending on `global_coords`).
 
             Default: 0
+
+        Raises
+        ------
+        ValueError
+            If `order` is not one of the expected options.
+
+        RuntimeError
+            If the execution of the Tilt/Decenter Element tool failed.
         """
         if isinstance(first, Surface):
             first = first.number
@@ -1711,14 +1682,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: "fold"
 
-        row_styler : Callable[[Surface], str], optional
+        row_styler : Callable[[:class:`.Surface`], str], optional
             A function which takes a :class:`.Surface` instance and returns a string
             representing the style to apply to the corresponding row in each table.
 
             If ``None``, a default styling scheme will be used, where the Object,
             Image, and Stop surfaces are highlighted.
 
-            Default: ``None``
+            Default: None
 
         show : bool
             Whether to display the generated table(s) via a :func:`rich.print` call.

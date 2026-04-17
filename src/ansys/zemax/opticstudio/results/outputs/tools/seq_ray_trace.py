@@ -452,7 +452,25 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
         return BatchRayInterceptDataBasic  # pyright: ignore[reportReturnType]
 
     def __getitem__(self, key: Wavelength | str) -> StructuredBatchRayTraceData[T_Intercept]:
-        """Get the ray intercept data for a given wavelength."""
+        """Get the ray intercept data for a given wavelength.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            The wavelength to get the ray trace data for. Can be specified as a :class:`.Wavelength` object
+            or as a string matching one of the wavelength names. If the key is "*", then the data for the
+            first wavelength in the results will be returned.
+
+        Returns
+        -------
+        data : :class:`StructuredBatchRayTraceData`
+            The ray intercept data for the specified wavelength.
+
+        Raises
+        ------
+        KeyError
+            If the specified wavelength is not found in the results.
+        """
         if isinstance(key, Wavelength):
             key = key.name
         else:
@@ -470,3 +488,24 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
     def data(self) -> dict[str, StructuredBatchRayTraceData[T_Intercept]]:
         """The ray intercept data for each wave, organized in a dictionary keyed by wavelength names."""
         return self.__data
+
+    def get(self, key: Wavelength | str) -> StructuredBatchRayTraceData[T_Intercept] | None:
+        """Get the ray intercept data for a given wavelength, returning None if the wavelength is not found.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            The wavelength to get the ray trace data for. Can be specified as a :class:`.Wavelength` object
+            or as a string matching one of the wavelength names. If the key is "*", then the data for the
+            first wavelength in the results will be returned.
+
+        Returns
+        -------
+        data : :class:`StructuredBatchRayTraceData`
+            The ray intercept data for the specified wavelength. If the specified wavelength is not found in
+            the results then None is returned.
+        """
+        try:
+            return self[key]
+        except KeyError:
+            return None

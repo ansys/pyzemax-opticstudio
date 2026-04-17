@@ -34,17 +34,9 @@ class Tools:
         """Open a new tool of the specified type.
 
         Use :meth:`.Tool.close` to close the returned tool object once you
-        are finished with it. Alternatively, and the recommended way, call this
-        method in a context-managed scope to do this automatically, e.g.:
-
-        .. code:: python
-
-            with zos.tools.open("NSCRayTrace", nsq_sys) as tracer:
-                out_no_pol = tracer.run(rayfile=f"{nsq_sys.name}_no_pol", use_pol=False)
-                out_pol = tracer.run(rayfile=f"{nsq_sys.name}_pol", use_pol=True)
-
-            # On exit from the with block, the NSC Ray Trace tool will
-            # automatically be closed and resources cleaned up
+        are finished with it. Alternatively, and the recommended way, call this method
+        using a context manager (i.e. the ``with`` statement), which will ensure that the tool is
+        properly closed after use, even if exceptions are raised while using the tool.
 
         .. note::
 
@@ -290,17 +282,9 @@ class SystemTools(Generic[T_SystemType]):
         """Open a new tool of the specified type.
 
         Use :meth:`.Tool.close` to close the returned tool object once you
-        are finished with it. Alternatively, and the recommended way, call this
-        method in a context-managed scope to do this automatically, e.g.:
-
-        .. code:: python
-
-            with opsys.tools.open("NSCRayTrace") as tracer:
-                out_no_pol = tracer.run(rayfile=f"{opsys.name}_no_pol", use_pol=False)
-                out_pol = tracer.run(rayfile=f"{opsys.name}_pol", use_pol=True)
-
-            # On exit from the with block, the NSC Ray Trace tool will
-            # automatically be closed and resources cleaned up
+        are finished with it. Alternatively, and the recommended way, call this method
+        using a context manager (i.e. the ``with`` statement), which will ensure that the tool is
+        properly closed after use, even if exceptions are raised while using the tool.
 
         .. note::
 

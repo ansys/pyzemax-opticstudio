@@ -394,14 +394,13 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.wave` is used.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.mtf_type` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.FftMtfAnalysis.sampling` is used.
 
@@ -510,14 +509,13 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
 
             Default: None, meaning this setting will not updated.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -599,14 +597,13 @@ class FftMtfAnalysis(BaseFftAnalysis[FftMtfOutput], BaseMtfAnalysis[FftMtfOutput
 
             Default: None, meaning this setting will not updated.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -691,14 +688,13 @@ class FftThroughFocusMtfAnalysis(
 
             Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.wave` is used.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.mtf_type` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.sampling` is used.
 
@@ -708,7 +704,6 @@ class FftThroughFocusMtfAnalysis(
             Default: None, such that the current value as given by :attr:`.FftThroughFocusMtfAnalysis.use_pol` is used.
 
         delta_focus: :class:`pint.Quantity` | float | str
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
@@ -814,14 +809,13 @@ class FftThroughFocusMtfAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -907,14 +901,13 @@ class FftThroughFocusMtfAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -1064,15 +1057,13 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
 
             Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.wave` is used.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.image_sampling` is used.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.HuygensMtfAnalysis.pupil_sampling` is used.
 
@@ -1171,15 +1162,13 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
 
             Default: None, meaning this setting will not updated.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, meaning this setting will not updated.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -1255,15 +1244,13 @@ class HuygensMtfAnalysis(BaseHuygensAnalysis[HuygensMtfOutput], BaseMtfAnalysis[
 
             Default: None, meaning this setting will not updated.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, meaning this setting will not updated.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -1361,16 +1348,14 @@ class HuygensThroughFocusAnalysis(
 
             Default: None, such that the current value as given by :attr:`.HuygensThroughFocusAnalysis.wave` is used.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, such that the current value as given by
             :attr:`.HuygensThroughFocusAnalysis.image_sampling` is used.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by
             :attr:`.HuygensThroughFocusAnalysis.pupil_sampling` is used.
@@ -1413,7 +1398,6 @@ class HuygensThroughFocusAnalysis(
 
             Default: None, such that the current value as given by :attr:`.HuygensThroughFocusAnalysis.num_of_steps`
             is used.
-
 
         Returns
         -------
@@ -1498,15 +1482,13 @@ class HuygensThroughFocusAnalysis(
 
             Default: None, meaning this setting will be not updated.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, meaning this setting will be not updated.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will be not updated.
 
@@ -1601,15 +1583,13 @@ class HuygensThroughFocusAnalysis(
 
             Default: None, meaning this setting will be not updated.
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: None, meaning this setting will be not updated.
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will be not updated.
 
@@ -1750,9 +1730,8 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
 
             Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.wave` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.GeometricMtfAnalysis.sampling` is used.
 
@@ -1856,9 +1835,8 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -1936,9 +1914,8 @@ class GeometricMtfAnalysis(BaseGeometricAnalysis[GeometricMtfOutput], BaseMtfAna
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -2030,9 +2007,8 @@ class GeometricThroughFocusMtfAnalysis(
             Default: None, such that the current value as given by
             :attr:`.GeometricThroughFocusMtfAnalysis.wave` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by
             :attr:`.GeometricThroughFocusMtfAnalysis.sampling` is used.
@@ -2166,9 +2142,8 @@ class GeometricThroughFocusMtfAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -2265,9 +2240,8 @@ class GeometricThroughFocusMtfAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 

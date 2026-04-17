@@ -159,7 +159,7 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
         camera_azim: ConvertableToRealScalarQuantityTy | None = None,
         camera_roll: ConvertableToRealScalarQuantityTy | None = None,
         **_,
-    ):
+    ) -> Seq3DViewExportOutput:
         """Execute the sequential 3D view export tool with the specified settings.
 
         Parameters
@@ -170,86 +170,158 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
             Default: False
 
         output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            The output file path for the exported 3D layout image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.output_file`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.output_file`
             is used.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.xpixels` is used.
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.xpixels` is used.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.ypixels` is used.
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.ypixels` is used.
 
         start_surf : :class:`.Surface` | int | str
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            The starting surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.start_surf`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.start_surf`
             is used.
 
         end_surf : :class:`.Surface` | int | str
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            The ending surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.end_surf`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.end_surf`
             is used.
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the 3D view export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.num_rays`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.num_rays`
             is used.
 
         wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.wave`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.wave`
             is used.
 
         field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.field`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.field`
             is used.
 
-        fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the 3D view export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.fletch_rays`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.ray_pattern`
+            is used.
+
+        hide_faces : bool
+            Whether lens faces are hidden in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.hide_faces`
+            is used.
+
+        hide_edges : bool
+            Whether lens edges are hidden in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.hide_edges`
+            is used.
+
+        hide_xbars : bool
+            Whether x-bars are hidden in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.hide_xbars`
+            is used.
+
+        draw_paraxial_pupils : bool
+            Whether paraxial pupils are drawn in the 3D view export.
+
+            Default: None, such that the current value as given by
+            :attr:`.Seq3DViewExportTool.draw_paraxial_pupils` is used.
+
+        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: None, such that the current value as given by
+            :attr:`.Seq3DViewExportTool.draw_real_entrance_pupils` is used.
+
+        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: None, such that the current value as given by
+            :attr:`.Seq3DViewExportTool.draw_real_exit_pupils` is used.
+
+        fletch_rays : bool
+            Whether to fletch rays in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.fletch_rays`
             is used.
 
         delete_vignetted : bool
-            Whether to delete vignetted rays in the cross section export.
+            Whether to delete vignetted rays in the 3D view export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.delete_vignetted`
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.delete_vignetted`
             is used.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the 3D view export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.surf_line_thickness` is used.
+            :attr:`.Seq3DViewExportTool.surf_line_thickness` is used.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the 3D view export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.ray_line_thickness` is used.
+            :attr:`.Seq3DViewExportTool.ray_line_thickness` is used.
 
         color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+            The setting for coloring rays by fields or wavelength in the 3D view export.
 
             Default: None, such that the current value as given by
-            :attr:`.SeqCrossSectionExportTool.color_rays_by` is used.
+            :attr:`.Seq3DViewExportTool.color_rays_by` is used.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.split_nsc_rays`
+            is used.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.scatter_nsc_rays`
+            is used.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.camera_elev`
+            is used.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.camera_azim`
+            is used.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: None, such that the current value as given by :attr:`.Seq3DViewExportTool.camera_roll`
+            is used.
 
         Returns
         -------
@@ -363,7 +435,7 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
             See :meth:`.Task.temp_settings`.
 
         output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
@@ -380,56 +452,116 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | int | str
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            The starting surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | int | str
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            The ending surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: None, meaning this setting will not be updated.
 
         field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
             Default: None, meaning this setting will not be updated.
 
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        hide_faces : bool
+            Whether lens faces are hidden in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        hide_edges : bool
+            Whether lens edges are hidden in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        hide_xbars : bool
+            Whether x-bars are hidden in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_paraxial_pupils : bool
+            Whether paraxial pupils are drawn in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: None, meaning this setting will not be updated.
+
         fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+            Whether to fletch rays in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         delete_vignetted : bool
-            Whether to delete vignetted rays in the cross section export.
+            Whether to delete vignetted rays in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+            The setting for coloring rays by fields or wavelength in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
@@ -508,85 +640,140 @@ class Seq3DViewExportTool(Seq3DModelExportToolBase):
             See :meth:`.Task.temp_settings`.
 
         output_file : Path | str
-            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
             Default: None, meaning this setting will not be updated.
 
         xpixels : int
-            The number of pixels in the x-direction for the exported image.
+            The number of pixels in the x-direction for the exported 3D view image.
 
             Default: None, meaning this setting will not be updated.
 
         ypixels : int
-            The number of pixels in the y-direction for the exported image.
+            The number of pixels in the y-direction for the exported 3D view image.
 
             Default: None, meaning this setting will not be updated.
 
         start_surf : :class:`.Surface` | int | str
-            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            The starting surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         end_surf : :class:`.Surface` | int | str
-            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            The ending surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
         num_rays : int
-            The number of rays, per field and wavelength, to use for the cross section export.
+            The number of rays, per field and wavelength, to use for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str | Literal["all"]
-            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: None, meaning this setting will not be updated.
 
         field : :class:`.Field` | int | str | Literal["all"]
-            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
             Default: None, meaning this setting will not be updated.
 
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        hide_faces : bool
+            Whether lens faces are hidden in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        hide_edges : bool
+            Whether lens edges are hidden in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        hide_xbars : bool
+            Whether x-bars are hidden in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_paraxial_pupils : bool
+            Whether paraxial pupils are drawn in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: None, meaning this setting will not be updated.
+
+        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: None, meaning this setting will not be updated.
+
         fletch_rays : bool
-            Whether to fletch rays in the cross section export.
+            Whether to fletch rays in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         delete_vignetted : bool
-            Whether to delete vignetted rays in the cross section export.
+            Whether to delete vignetted rays in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         only_marginal_chief : bool
-            Whether to include only marginal and chief rays in the cross section export.
+            Whether to include only marginal and chief rays in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The surface line thickness for the cross section export.
+            The surface line thickness for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
-            The ray line thickness for the cross section export.
+            The ray line thickness for the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
         color_rays_by : {"fields", "wavelength"}
-            The setting for coloring rays by fields or wavelength in the cross section export.
+            The setting for coloring rays by fields or wavelength in the 3D view export.
 
             Default: None, meaning this setting will not be updated.
 
-        Returns
-        -------
-        settings : :class:`.SettingsView`
-            A view object of the underlying settings.
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: None, meaning this setting will not be updated.
         """
         with super().temp_settings(
             lock=lock,

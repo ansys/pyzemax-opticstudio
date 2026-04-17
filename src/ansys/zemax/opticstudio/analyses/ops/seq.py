@@ -7,23 +7,37 @@ from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
-from ..color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
-from ..fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
+from ..color import ChromaticFocalShiftAnalysis, ChromaticFocalShiftOutput, LateralColorAnalysis, LateralColorOutput
+from ..fans import (
+    OpticalPathFanAnalysis,
+    OpticalPathFanOutput,
+    PupilAberrationFanAnalysis,
+    PupilAberrationFanOutput,
+    RayFanAnalysis,
+    RayFanOutput,
+)
 from ..fieldcur import (
     _TY_DISTORTION_TYPE,
     FieldCurvatureAndDistortionAnalysis,
+    FieldCurvatureAndDistortionOutput,
 )
-from ..longitudinal import LongitudinalAberrationAnalysis
+from ..longitudinal import LongitudinalAberrationAnalysis, LongitudinalAberrationOutput
 from ..mtf import (
     FftMtfAnalysis,
+    FftMtfOutput,
     FftThroughFocusMtfAnalysis,
+    FftThroughFocusMtfOutput,
     GeometricMtfAnalysis,
+    GeometricMtfOutput,
     GeometricThroughFocusMtfAnalysis,
+    GeometricThroughFocusMtfOutput,
     HuygensMtfAnalysis,
+    HuygensMtfOutput,
     HuygensThroughFocusAnalysis,
+    HuygensThroughFocusMtfOutput,
 )
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
-from ..psf import FftPsfAnalysis, HuygensPsfAnalysis
+from ..psf import FftPsfAnalysis, FftPsfOutput, HuygensPsfAnalysis, HuygensPsfOutput
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
 from ..rms import (
     _TY_FLD_DENS,
@@ -32,32 +46,45 @@ from ..rms import (
     _TY_RAY_DENS_RA,
     _TY_WAVE_DENS,
     RmsFieldAnalysis,
+    RmsFieldOutput,
     RmsFocusAnalysis,
+    RmsFocusOutput,
     RmsWavelengthAnalysis,
+    RmsWavelengthOutput,
 )
-from ..seqsrt import SingleRayTraceAnalysis
+from ..seqsrt import SingleRayTraceAnalysis, SingleRayTraceOutput
 from ..seqsrt import _TY_RAY_TRACE_TYPE as _TY_SINGLE_RAY_TRACE_TYPE
-from ..spot import StandardSpotAnalysis
+from ..spot import StandardSpotAnalysis, StandardSpotOutput
 from ..spot import _TY_PATTERN as _TY_SPOT_PATTERN
 from ..spot import _TY_REFER_TO as _TY_SPOT_REFER_TO
 from ..surface import (
     SurfaceCurvatureAnalysis,
     SurfaceCurvatureCrossAnalysis,
+    SurfaceCurvatureCrossOutput,
+    SurfaceCurvatureOutput,
     SurfacePhaseAnalysis,
     SurfacePhaseCrossAnalysis,
+    SurfacePhaseCrossOutput,
+    SurfacePhaseOutput,
     SurfacePhaseSlopeAnalysis,
     SurfacePhaseSlopeCrossAnalysis,
+    SurfacePhaseSlopeCrossOutput,
+    SurfacePhaseSlopeOutput,
     SurfaceSagAnalysis,
     SurfaceSagCrossAnalysis,
+    SurfaceSagCrossOutput,
+    SurfaceSagOutput,
     SurfaceSlopeAnalysis,
     SurfaceSlopeCrossAnalysis,
+    SurfaceSlopeCrossOutput,
+    SurfaceSlopeOutput,
 )
 from ..surface import (
     _TY_CROSS_SAMPLING,
     _TY_DATA,
 )
 from ..surface import _TY_SAMPLING as _TY_SF_SAMPLING
-from ..wavefront import WavefrontMapAnalysis
+from ..wavefront import WavefrontMapAnalysis, WavefrontMapOutput
 from ..wavefront import _TY_POLARIZATION as _TY_WM_POLARIZATION
 from ..wavefront import _TY_SAMPLING as _TY_WM_SAMPLING
 from .base import Analyses, SystemAnalyses
@@ -102,7 +129,7 @@ class SeqAnalyses(Analyses):
         hy: float | None = 0.0,
         px: float | None = 0.0,
         py: float | None = 1.0,
-    ):
+    ) -> SingleRayTraceOutput:
         """Execute a new Single Ray Trace analysis with the specified settings.
 
         Parameters
@@ -208,7 +235,7 @@ class SeqAnalyses(Analyses):
         use_direction_cosines: bool = False,
         use_pol: bool = False,
         scatter_rays: bool = False,
-    ):
+    ) -> StandardSpotOutput:
         """Execute a new Standard Spot analysis with the specified settings.
 
         Parameters
@@ -246,12 +273,12 @@ class SeqAnalyses(Analyses):
 
             Default: 6
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: "hexapolar"
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: "chief"
@@ -324,7 +351,7 @@ class SeqAnalyses(Analyses):
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ):
+    ) -> OpticalPathFanOutput:
         """Execute a new OPD Fan analysis with the specified settings.
 
         Parameters
@@ -419,7 +446,7 @@ class SeqAnalyses(Analyses):
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ):
+    ) -> PupilAberrationFanOutput:
         """Execute a new Pupil Aberration Fan analysis with the specified settings.
 
         Parameters
@@ -509,7 +536,7 @@ class SeqAnalyses(Analyses):
         check_aper: bool = True,
         tangential: Literal["x", "y"] = "y",
         sagittal: Literal["x", "y"] = "x",
-    ):
+    ) -> RayFanOutput:
         """Execute a new Ray Aberration Fan analysis with the specified settings.
 
         Parameters
@@ -557,12 +584,12 @@ class SeqAnalyses(Analyses):
 
             Default: True
 
-        tangential : Literal["x", "y"]
+        tangential : {"x", "y"}
             Tangential fan aberration component.
 
             Default: "y"
 
-        sagittal : Literal["x", "y"]
+        sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
             Default: "x"
@@ -622,7 +649,7 @@ class SeqAnalyses(Analyses):
         ignore_vignetting: bool = True,
         reference_field: Field | int | str | None = None,
         field_aspect_ratio: RealValueOrQuantityTy = 1.0,
-    ):
+    ) -> FieldCurvatureAndDistortionOutput:
         """Execute a new field curvature and distortion analysis with the specified settings.
 
         Parameters
@@ -709,7 +736,9 @@ class SeqAnalyses(Analyses):
         return LongitudinalAberrationAnalysis(opsys)
 
     @classmethod
-    def run_longitudinal_aberration(cls, opsys: SeqSystem | str | None = None, name: str | None = None):
+    def run_longitudinal_aberration(
+        cls, opsys: SeqSystem | str | None = None, name: str | None = None
+    ) -> LongitudinalAberrationOutput:
         """Execute a new Longitudinal Aberration analysis with the specified settings.
 
         Parameters
@@ -758,7 +787,7 @@ class SeqAnalyses(Analyses):
         all_waves: bool = False,
         use_real_rays: bool = True,
         include_airy_disk: bool = True,
-    ):
+    ) -> LateralColorOutput:
         """Execute a new Lateral Color analysis with the specified settings.
 
         Parameters
@@ -828,7 +857,7 @@ class SeqAnalyses(Analyses):
         *,
         ref_wave: Wavelength | ConvertableToRealScalarQuantityTy | None = None,
         pupil_zone: float = 0.0,
-    ):
+    ) -> ChromaticFocalShiftOutput:
         """Execute a new Chromatic Focal Shift analysis with the specified settings.
 
         Parameters
@@ -916,7 +945,7 @@ class SeqAnalyses(Analyses):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ):
+    ) -> FftMtfOutput:
         """Execute a new FFT-MTF analysis with the specified settings.
 
         Parameters
@@ -949,14 +978,13 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: "modulation"
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1045,7 +1073,7 @@ class SeqAnalyses(Analyses):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ):
+    ) -> FftThroughFocusMtfOutput:
         """Execute a new FFT Through Focus MTF analysis with the specified settings.
 
         Parameters
@@ -1071,14 +1099,13 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: "modulation"
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1088,7 +1115,6 @@ class SeqAnalyses(Analyses):
             Default: False
 
         delta_focus: :class:`pint.Quantity` | float | str
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
@@ -1160,7 +1186,7 @@ class SeqAnalyses(Analyses):
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ):
+    ) -> HuygensMtfOutput:
         """Execute a new Huygens MTF analysis with the specified settings.
 
         Parameters
@@ -1186,15 +1212,13 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        image_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1270,7 +1294,7 @@ class SeqAnalyses(Analyses):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ):
+    ) -> HuygensThroughFocusMtfOutput:
         """Execute a new Huygens Through Focus MTF analysis with the specified settings.
 
         Parameters
@@ -1296,15 +1320,13 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        image_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1322,7 +1344,6 @@ class SeqAnalyses(Analyses):
             Default: False
 
         delta_focus: :class:`pint.Quantity` | float | str
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
@@ -1395,7 +1416,7 @@ class SeqAnalyses(Analyses):
         use_pol: bool = False,
         scatter_rays: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ):
+    ) -> GeometricMtfOutput:
         """Execute a new Geometric MTF analysis with the specified settings.
 
         Parameters
@@ -1421,9 +1442,8 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1501,7 +1521,7 @@ class SeqAnalyses(Analyses):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ):
+    ) -> GeometricThroughFocusMtfOutput:
         """Execute a new Geometric Through Focus MTF analysis with the specified settings.
 
         Parameters
@@ -1527,9 +1547,8 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1549,7 +1568,6 @@ class SeqAnalyses(Analyses):
             Default: False
 
         delta_focus: :class:`pint.Quantity` | float | str
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
@@ -1626,7 +1644,7 @@ class SeqAnalyses(Analyses):
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
-    ):
+    ) -> FftPsfOutput:
         """Execute a new FFT-PSF analysis with the specified settings.
 
         Parameters
@@ -1659,14 +1677,13 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: "intensity"
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1743,7 +1760,7 @@ class SeqAnalyses(Analyses):
         use_pol: bool = False,
         normalize: bool = False,
         use_centroid: bool = False,
-    ):
+    ) -> HuygensPsfOutput:
         """Execute a new Huygens PSF analysis with the specified settings.
 
         Parameters
@@ -1769,20 +1786,18 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: "intensity"
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: "128x128"
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -1867,7 +1882,7 @@ class SeqAnalyses(Analyses):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         remove_vign: bool = True,
-    ):
+    ) -> RmsFieldOutput:
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
@@ -1886,7 +1901,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that polychromatic calculations are performed.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -1900,7 +1915,7 @@ class SeqAnalyses(Analyses):
 
             Default: 75
 
-        ray_density : str
+        ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
@@ -1910,7 +1925,7 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -1918,12 +1933,12 @@ class SeqAnalyses(Analyses):
 
             Default: "centroid"
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: "gauss_quad"
 
-        orientation : Literal["-x", "+x", "-y", "+y"]
+        orientation : {"-x", "+x", "-y", "+y"}
             Field direction. Note the data will only be computed to the limits of the defined system fields
             in the selected direction.
 
@@ -2000,7 +2015,7 @@ class SeqAnalyses(Analyses):
         max_defocus: ConvertableToRealScalarQuantityTy = 0.01,
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ):
+    ) -> RmsFocusOutput:
         """Execute a new RMS vs Focus analysis with the specified settings.
 
         Parameters
@@ -2019,7 +2034,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that polychromatic calculations are performed.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -2043,7 +2058,7 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -2051,7 +2066,7 @@ class SeqAnalyses(Analyses):
 
             Default: "centroid"
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: "gauss_quad"
@@ -2130,7 +2145,7 @@ class SeqAnalyses(Analyses):
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ):
+    ) -> RmsWavelengthOutput:
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
@@ -2149,7 +2164,7 @@ class SeqAnalyses(Analyses):
 
             Default: "all", such that all fields in the system are considered.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -2174,7 +2189,7 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -2182,7 +2197,7 @@ class SeqAnalyses(Analyses):
 
             Default: "centroid"
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: "gauss_quad"
@@ -2247,14 +2262,14 @@ class SeqAnalyses(Analyses):
         field: Field | int | str = 1,
         wave: Wavelength | int | str = "primary",
         sampling: _TY_WM_SAMPLING = "128x128",
-        polarization: _TY_WM_POLARIZATION | None | None = None,
+        polarization: _TY_WM_POLARIZATION | None = None,
         ref_to_primary: bool = False,
         use_exit_pupil: bool = True,
         remove_tilt: bool = False,
         subaper_x: float = 0,
         subaper_y: float = 0,
         subaper_r: float = 1,
-    ):
+    ) -> WavefrontMapOutput:
         """Execute a new Wavefront Map analysis with the specified settings.
 
         Parameters
@@ -2287,13 +2302,12 @@ class SeqAnalyses(Analyses):
 
             Default: "primary", such that the primary wavelength (:attr:`.OpticalSystem.primary_wavelength`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        polarization : Literal["ex", "ey", "ez"]
+        polarization : {"ex", "ey", "ez"} | None
             Type of polarization to consider in the calculations.
 
             Default: None
@@ -2383,7 +2397,7 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSagOutput:
         """Execute the Surface Sag analysis with the specified settings.
 
         Parameters
@@ -2402,13 +2416,12 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.sampling` is used.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2432,7 +2445,7 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2454,7 +2467,6 @@ class SeqAnalyses(Analyses):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -2505,7 +2517,7 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSagCrossOutput:
         """Execute the Surface Sag Cross analysis with the specified settings.
 
         Parameters
@@ -2524,9 +2536,8 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
@@ -2535,7 +2546,7 @@ class SeqAnalyses(Analyses):
 
             Default: 0.0
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2559,7 +2570,7 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2581,7 +2592,6 @@ class SeqAnalyses(Analyses):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -2633,7 +2643,7 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSlopeOutput:
         """Execute the Surface Slope analysis with the specified settings.
 
         Parameters
@@ -2652,19 +2662,18 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
             Default: "tangential"
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2688,7 +2697,7 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2710,7 +2719,6 @@ class SeqAnalyses(Analyses):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -2763,7 +2771,7 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSlopeCrossOutput:
         """Execute the Surface Slope Cross analysis with the specified settings.
 
         Parameters
@@ -2782,13 +2790,12 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
@@ -2799,7 +2806,7 @@ class SeqAnalyses(Analyses):
 
             Default: 0.0
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2823,7 +2830,7 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2897,7 +2904,7 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceCurvatureOutput:
         """Execute the Surface Curvature analysis with the specified settings.
 
         Parameters
@@ -2916,19 +2923,18 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
             Default: "tangential"
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2953,7 +2959,7 @@ class SeqAnalyses(Analyses):
             Default: None, such that the current value as given by
             :attr:`.SurfaceCurvatureAnalysis.remove_option` is used.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2975,7 +2981,6 @@ class SeqAnalyses(Analyses):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -3028,7 +3033,7 @@ class SeqAnalyses(Analyses):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceCurvatureCrossOutput:
         """Execute the Surface Curvature Cross analysis with the specified settings.
 
         Parameters
@@ -3047,13 +3052,12 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
@@ -3064,7 +3068,7 @@ class SeqAnalyses(Analyses):
 
             Default: 0.0
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -3088,7 +3092,7 @@ class SeqAnalyses(Analyses):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -3111,10 +3115,9 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-
         Returns
         -------
-        out : :class:`.SurfaceCuravtureOutput`
+        out : :class:`.SurfaceCurvatureCrossOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_surface_curvature_cross(opsys) as an:
@@ -3162,7 +3165,7 @@ class SeqAnalyses(Analyses):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
+    ) -> SurfacePhaseOutput:
         """Execute a new Surface Phase analysis with the specified settings.
 
         Parameters
@@ -3181,9 +3184,8 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
@@ -3206,7 +3208,6 @@ class SeqAnalyses(Analyses):
             Whether to remove power term from the data.
 
             Default: False
-
 
         Returns
         -------
@@ -3257,7 +3258,7 @@ class SeqAnalyses(Analyses):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
+    ) -> SurfacePhaseCrossOutput:
         """Execute a new Surface Phase analysis with the specified settings.
 
         Parameters
@@ -3276,9 +3277,8 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
@@ -3306,7 +3306,6 @@ class SeqAnalyses(Analyses):
             Whether to remove power term from the data.
 
             Default: False
-
 
         Returns
         -------
@@ -3358,7 +3357,7 @@ class SeqAnalyses(Analyses):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
+    ) -> SurfacePhaseSlopeOutput:
         """Execute a new Surface Phase analysis with the specified settings.
 
         Parameters
@@ -3377,14 +3376,13 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
-        data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface slope.
 
             Default: "tangential"
 
@@ -3407,7 +3405,6 @@ class SeqAnalyses(Analyses):
             Whether to remove power term from the data.
 
             Default: False
-
 
         Returns
         -------
@@ -3460,7 +3457,7 @@ class SeqAnalyses(Analyses):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
+    ) -> SurfacePhaseSlopeCrossOutput:
         """Execute a new Surface Phase analysis with the specified settings.
 
         Parameters
@@ -3479,9 +3476,8 @@ class SeqAnalyses(Analyses):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x256", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
@@ -3490,8 +3486,8 @@ class SeqAnalyses(Analyses):
 
             Default: 0.0
 
-        data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface slope.
 
             Default: "tangential"
 
@@ -3514,7 +3510,6 @@ class SeqAnalyses(Analyses):
             Whether to remove power term from the data.
 
             Default: False
-
 
         Returns
         -------
@@ -3566,7 +3561,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         hy: float | None = 0.0,
         px: float | None = 0.0,
         py: float | None = 1.0,
-    ):
+    ) -> SingleRayTraceOutput:
         """Execute a new Single Ray Trace analysis with the specified settings.
 
         Parameters
@@ -3651,7 +3646,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_direction_cosines: bool = False,
         use_pol: bool = False,
         scatter_rays: bool = False,
-    ):
+    ) -> StandardSpotOutput:
         """Execute a new Standard Spot analysis with the specified settings.
 
         Parameters
@@ -3682,12 +3677,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 6
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: "hexapolar"
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: "chief"
@@ -3748,7 +3743,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ):
+    ) -> OpticalPathFanOutput:
         """Execute a new OPD Fan analysis with the specified settings.
 
         Parameters
@@ -3824,7 +3819,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
-    ):
+    ) -> PupilAberrationFanOutput:
         """Execute the Pupil Aberration Fan analysis with the specified settings.
 
         Parameters
@@ -3895,7 +3890,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         check_aper: bool = True,
         tangential: Literal["x", "y"] = "y",
         sagittal: Literal["x", "y"] = "x",
-    ):
+    ) -> RayFanOutput:
         """Execute a new Ray Aberration Fan analysis with the specified settings.
 
         Parameters
@@ -3936,12 +3931,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: True
 
-        tangential : Literal["x", "y"]
+        tangential : {"x", "y"}
             Tangential fan aberration component.
 
             Default: "y"
 
-        sagittal : Literal["x", "y"]
+        sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
             Default: "x"
@@ -3987,7 +3982,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         ignore_vignetting: bool = True,
         reference_field: Field | int | str | None = None,
         field_aspect_ratio: RealValueOrQuantityTy = 1.0,
-    ):
+    ) -> FieldCurvatureAndDistortionOutput:
         """Execute a new field curvature and distortion analysis with the specified settings.
 
         Parameters
@@ -4063,7 +4058,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         """
         return SeqAnalyses.open_longitudinal_aberration(self.opsys)
 
-    def run_longitudinal_aberration(self, name: str | None = None):
+    def run_longitudinal_aberration(self, name: str | None = None) -> LongitudinalAberrationOutput:
         """Execute a new Longitudinal Aberration analysis with the specified settings.
 
         Returns
@@ -4090,7 +4085,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         all_waves: bool = False,
         use_real_rays: bool = True,
         include_airy_disk: bool = True,
-    ):
+    ) -> LateralColorOutput:
         """Execute a new Lateral Color analysis with the specified settings.
 
         Parameters
@@ -4141,7 +4136,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         *,
         ref_wave: Wavelength | ConvertableToRealScalarQuantityTy | None = None,
         pupil_zone: float = 0.0,
-    ):
+    ) -> ChromaticFocalShiftOutput:
         """Execute a new Chromatic Focal Shift analysis with the specified settings.
 
         Parameters
@@ -4194,7 +4189,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ):
+    ) -> FftMtfOutput:
         """Execute a new FFT-MTF analysis with the specified settings.
 
         Parameters
@@ -4220,14 +4215,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: "modulation"
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4288,7 +4282,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ):
+    ) -> FftThroughFocusMtfOutput:
         """Execute a new FFT Through Focus MTF analysis with the specified settings.
 
         Parameters
@@ -4307,14 +4301,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        mtf_type : Literal["modulation", "real", "imag", "phase", "square"]
+        mtf_type : {"modulation", "real", "imag", "phase", "square"}
             Type of response.
 
             Default: "modulation"
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4324,7 +4317,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         delta_focus: :class:`pint.Quantity` | float
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
@@ -4384,7 +4376,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ):
+    ) -> HuygensMtfOutput:
         """Execute a new Huygens MTF analysis with the specified settings.
 
         Parameters
@@ -4403,15 +4395,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        image_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4475,7 +4465,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ):
+    ) -> HuygensThroughFocusMtfOutput:
         """Execute a new Huygens Through Focus MTF analysis with the specified settings.
 
         Parameters
@@ -4494,15 +4484,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        image_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4520,7 +4508,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         delta_focus: :class:`pint.Quantity` | float | str
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
@@ -4581,7 +4568,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_pol: bool = False,
         scatter_rays: bool = False,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ):
+    ) -> GeometricMtfOutput:
         """Execute a new Geometric MTF analysis with the specified settings.
 
         Parameters
@@ -4600,9 +4587,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4668,7 +4654,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         delta_focus: ConvertableToRealScalarQuantityTy = 0.1,
         freq: ConvertableToRealScalarQuantityTy = 20.0,
         num_of_steps: int | str = 5,
-    ):
+    ) -> GeometricThroughFocusMtfOutput:
         """Execute a new Geometric Through Focus MTF analysis with the specified settings.
 
         Parameters
@@ -4687,9 +4673,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4709,7 +4694,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Default: False
 
         delta_focus: :class:`pint.Quantity` | float | str
-
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
@@ -4774,7 +4758,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         use_pol: bool = False,
         normalize: bool = False,
-    ):
+    ) -> FftPsfOutput:
         """Execute a new FFT-PSF analysis with the specified settings.
 
         Parameters
@@ -4800,14 +4784,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: "intensity"
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4872,7 +4855,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         use_pol: bool = False,
         normalize: bool = False,
         use_centroid: bool = False,
-    ):
+    ) -> HuygensPsfOutput:
         """Execute a new Huygens PSF analysis with the specified settings.
 
         Parameters
@@ -4891,20 +4874,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all wavelengths in the system are considered.
 
-        psf_type : Literal["intensity", "phase", "real", "imag"]
+        psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
             Default: "intensity"
 
-        image_sampling : str
-            Size of the grid on which diffraction image intensity is computed. Can be any of: "32x32", "64x64",
-            "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the grid on which diffraction image intensity is computed.
 
             Default: "128x128"
 
-        pupil_sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
@@ -4977,7 +4958,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         show_diff_lim: bool = False,
         use_pol: bool = False,
         remove_vign: bool = True,
-    ):
+    ) -> RmsFieldOutput:
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
@@ -4989,7 +4970,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that polychromatic calculations are performed.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -5003,7 +4984,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 75
 
-        ray_density : str
+        ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
             to be traced. Can be any integer value in [1, 20].
 
@@ -5013,7 +4994,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -5021,12 +5002,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "centroid"
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: "gauss_quad"
 
-        orientation : Literal["-x", "+x", "-y", "+y"]
+        orientation : {"-x", "+x", "-y", "+y"}
             Field direction. Note the data will only be computed to the limits of the defined system fields
             in the selected direction.
 
@@ -5091,7 +5072,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         max_defocus: ConvertableToRealScalarQuantityTy = 0.01,
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ):
+    ) -> RmsFocusOutput:
         """Execute a new RMS vs Focus analysis with the specified settings.
 
         Parameters
@@ -5103,7 +5084,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that polychromatic calculations are performed.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -5127,7 +5108,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -5135,7 +5116,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "centroid"
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: "gauss_quad"
@@ -5202,7 +5183,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
         show_diff_lim: bool = False,
         use_pol: bool = False,
-    ):
+    ) -> RmsWavelengthOutput:
         """Execute a new RMS vs Field analysis with the specified settings.
 
         Parameters
@@ -5214,7 +5195,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "all", such that all fields in the system are considered.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -5239,7 +5220,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -5247,7 +5228,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "centroid"
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: "gauss_quad"
@@ -5307,7 +5288,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         subaper_x: float = 0,
         subaper_y: float = 0,
         subaper_r: float = 1,
-    ):
+    ) -> WavefrontMapOutput:
         """Execute a new Wavefront Map analysis with the specified settings.
 
         Parameters
@@ -5333,13 +5314,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "primary", such that the primary wavelength (:attr:`.OpticalSystem.primary_wavelength`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "128x128"
 
-        polarization : Literal["ex", "ey", "ez"]
+        polarization : {"ex", "ey", "ez"} | None
             Type of polarization to consider in the calculations.
 
             Default: None
@@ -5417,7 +5397,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSagOutput:
         """Execute the Surface Sag analysis with the specified settings.
 
         Parameters
@@ -5429,13 +5409,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -5459,7 +5438,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -5481,7 +5460,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -5520,7 +5498,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSagCrossOutput:
         """Execute the Surface Sag Cross analysis with the specified settings.
 
         Parameters
@@ -5532,9 +5510,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
@@ -5543,7 +5520,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 0.0
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -5567,7 +5544,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -5628,7 +5605,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSlopeOutput:
         """Execute the Surface Slope analysis with the specified settings.
 
         Parameters
@@ -5640,19 +5617,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
             Default: "tangential"
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -5676,7 +5652,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -5698,7 +5674,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -5739,7 +5714,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceSlopeCrossOutput:
         """Execute the Surface Slope Cross analysis with the specified settings.
 
         Parameters
@@ -5751,13 +5726,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
@@ -5768,7 +5742,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 0.0
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -5792,7 +5766,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -5814,7 +5788,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -5855,7 +5828,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceCurvatureOutput:
         """Execute the Surface Curvature analysis with the specified settings.
 
         Parameters
@@ -5867,19 +5840,18 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
             Default: "tangential"
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -5903,7 +5875,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -5925,7 +5897,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -5966,7 +5937,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
         consider_off_axis_aperture: bool = False,
         reversed: bool = False,
-    ):
+    ) -> SurfaceCurvatureCrossOutput:
         """Execute the Surface Curvature Cross analysis with the specified settings.
 
         Parameters
@@ -5978,13 +5949,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
@@ -5995,7 +5965,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 0.0
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -6019,7 +5989,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "none", which means not to remove any sag values.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -6041,7 +6011,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             This will only be used when the criterion is "minimum_volume".
 
             Default: False
-
 
         Returns
         -------
@@ -6081,7 +6050,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
+    ) -> SurfacePhaseOutput:
         """Execute a new Surface Phase analysis with the specified settings.
 
         Parameters
@@ -6093,9 +6062,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
@@ -6119,7 +6087,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-
         Returns
         -------
         out : :class:`.SurfacePhaseOutput`
@@ -6137,11 +6104,11 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         )
 
     def open_surface_phase_cross(self) -> SurfacePhaseCrossAnalysis:
-        """Open a new Surface Phase analysis.
+        """Open a new Surface Phase Cross analysis.
 
         Returns
         -------
-        analysis : :class:`.SurfacePhaseAnalysis`
+        analysis : :class:`.SurfacePhaseCrossAnalysis`
             The newly instantiated analysis object.
         """
         return SeqAnalyses.open_surface_phase_cross(self.opsys)
@@ -6157,21 +6124,20 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
-        """Execute a new Surface Phase analysis with the specified settings.
+    ) -> SurfacePhaseCrossOutput:
+        """Execute a new Surface Phase Cross analysis with the specified settings.
 
         Parameters
         ----------
         surf : :class:`.Surface` | int | str
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
+            Surface at which the Surface Phase Cross is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
@@ -6199,7 +6165,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Whether to remove power term from the data.
 
             Default: False
-
 
         Returns
         -------
@@ -6239,8 +6204,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
-        """Execute a new Surface Phase analysis with the specified settings.
+    ) -> SurfacePhaseSlopeOutput:
+        """Execute a new Surface Phase Slope analysis with the specified settings.
 
         Parameters
         ----------
@@ -6251,14 +6216,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129x129"
 
-        data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface slope.
 
             Default: "tangential"
 
@@ -6281,7 +6245,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Whether to remove power term from the data.
 
             Default: False
-
 
         Returns
         -------
@@ -6322,7 +6285,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         remove_tilt_x: bool = False,
         remove_tilt_y: bool = False,
         remove_power: bool = False,
-    ):
+    ) -> SurfacePhaseSlopeCrossOutput:
         """Execute a new Surface Phase Slope Cross analysis with the specified settings.
 
         Parameters
@@ -6341,9 +6304,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: "129"
 
@@ -6352,8 +6314,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 0.0
 
-        data : str
-            The data of the surface slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface slope.
 
             Default: "tangential"
 
@@ -6376,7 +6338,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Whether to remove power term from the data.
 
             Default: False
-
 
         Returns
         -------

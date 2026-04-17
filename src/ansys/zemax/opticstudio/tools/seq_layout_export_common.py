@@ -49,7 +49,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
 
     @property
     def start_surf(self) -> Surface:
-        """The starting surface for the cross section export."""
+        """The starting surface for the layout export."""
         return self.settings_view.start_surf
 
     @start_surf.setter
@@ -58,7 +58,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
 
     @property
     def end_surf(self) -> Surface:
-        """The ending surface for the cross section export."""
+        """The ending surface for the layout export."""
         return self.settings_view.end_surf
 
     @end_surf.setter
@@ -67,7 +67,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
 
     @property
     def num_rays(self) -> int:
-        """The number of rays to use for the cross section export."""
+        """The number of rays to use for the layout export."""
         return self.settings_view.num_rays
 
     @num_rays.setter
@@ -76,7 +76,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
 
     @property
     def wave(self) -> Wavelength | Literal["all"]:
-        """The wavelength for the cross section export."""
+        """The wavelength for the layout export."""
         return self.settings_view.wave
 
     @wave.setter
@@ -85,7 +85,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
 
     @property
     def field(self) -> Field | Literal["all"]:
-        """The field for the cross section export."""
+        """The field for the layout export."""
         return self.settings_view.field
 
     @field.setter
@@ -94,7 +94,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
 
     @property
     def delete_vignetted(self) -> bool:
-        """Whether to delete vignetted rays in the cross section export."""
+        """Whether to delete vignetted rays in the layout export."""
         return self.settings_view.delete_vignetted
 
     @delete_vignetted.setter
@@ -103,7 +103,7 @@ class SeqLayoutExportToolBase(LayoutExportToolBase):
 
     @property
     def color_rays_by(self) -> _TY_RAYS_COLOR_BY:
-        """The setting for coloring rays by fields or wavelength in the cross section export."""
+        """The setting for coloring rays by fields or wavelength in the layout export."""
         return self.settings_view.color_rays_by
 
     @color_rays_by.setter

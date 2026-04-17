@@ -690,12 +690,12 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
 
             Default: None, such that the current value as given by :attr:`.RayFanAnalysis.check_aper` is used.
 
-        tangential : Literal["x", "y"]
+        tangential : {"x", "y"}
             Tangential fan aberration component.
 
             Default: None, such that the current value as given by :attr:`.RayFanAnalysis.tangential` is used.
 
-        sagittal : Literal["x", "y"]
+        sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
             Default: None, such that the current value as given by :attr:`.RayFanAnalysis.sagittal` is used.
@@ -801,12 +801,12 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        tangential : Literal["x", "y"]
+        tangential : {"x", "y"}
             Tangential fan aberration component.
 
             Default: None, meaning this setting will not updated.
 
-        sagittal : Literal["x", "y"]
+        sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
             Default: None, meaning this setting will not updated.
@@ -887,12 +887,12 @@ class RayFanAnalysis(BaseFanAnalysis[RayFanOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        tangential : Literal["x", "y"]
+        tangential : {"x", "y"}
             Tangential fan aberration component.
 
             Default: None, meaning this setting will not updated.
 
-        sagittal : Literal["x", "y"]
+        sagittal : {"x", "y"}
             Sagittal fan aberration component.
 
             Default: None, meaning this setting will not updated.

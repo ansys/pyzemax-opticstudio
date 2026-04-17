@@ -67,7 +67,7 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
         ray_line_thickness: _TY_LINE_THICK_TYPE | None = None,
         color_rays_by: _TY_RAYS_COLOR_BY | None = None,
         **_,
-    ):
+    ) -> SeqCrossSectionExportOutput:
         """Execute the sequential cross-section export tool with the specified settings.
 
         Parameters
@@ -457,11 +457,6 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             The setting for coloring rays by fields or wavelength in the cross section export.
 
             Default: None, meaning this setting will not be updated.
-
-        Returns
-        -------
-        settings : :class:`.SettingsView`
-            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
