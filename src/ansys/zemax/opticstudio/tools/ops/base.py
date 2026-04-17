@@ -10,7 +10,7 @@ from ..._typing import TypeVar
 from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
-from ..file_manager import FileManager
+from ..file_manager import ConvertProjectToFileTool, FileManager
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
@@ -190,6 +190,80 @@ class Tools:
                 name=name,
                 show_progress=show_progress,
                 all_to=all_to,
+            )
+
+    @staticmethod
+    def open_convert_project_to_file(opsys: T_SystemType | str | None = None):
+        """Open a new Convert Project to File tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.ConvertProjectToFileTool`
+            The newly instantiated tool object.
+        """
+        return ConvertProjectToFileTool(opsys)
+
+    @classmethod
+    def run_convert_project_to_file(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] | None = None,
+    ):
+        """Execute a new Convert Project to File tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : T_SystemType | str | None, optional
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str | None, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool, optional
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        output_folder : str | Path | None, optional
+            The folder to save the output files.
+
+            Default: None
+
+        overwrite : Literal["all", "none"] | None, optional
+            Whether to overwrite existing files.
+
+            Default: None
+
+        Returns
+        -------
+        out : :class:`.ConvertProjectToFileOutput`
+            The output object containing information about the conversion.
+        """
+        with cls.open_convert_project_to_file(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_folder=output_folder,
+                overwrite=overwrite,
             )
 
     @staticmethod
@@ -561,48 +635,6 @@ class SystemTools(Generic[T_SystemType]):
         """
         return Tools.open_zar_restorer(self.opsys)
 
-    def open_file_manager(self):
-        """Open a new File Manager tool.
-
-        Returns
-        -------
-        tool : :class:`.FileManager`
-            The newly instantiated tool object.
-        """
-        return Tools.open_file_manager(self.opsys)
-
-    def run_file_manager(
-        self, name: str | None = None, *, show_progress: bool = False, all_to: Literal["project", "root"] = "project"
-    ):
-        """Execute a new File Manager tool with the specified settings.
-
-        Parameters
-        ----------
-        name : str, optional
-            Name for the output.
-
-            Default: None
-
-        show_progress : bool
-            Whether to display a progress bar of the progress.
-
-            Default: False
-
-        all_to : {"project", "root"}, optional
-            Whether to set all files to the project root or the file manager root, by default "project"
-
-        Returns
-        -------
-        out : :class:`.FileManagerOutput`
-            The output object containing information about the file management operation.
-        """
-        return Tools.run_file_manager(
-            opsys=self.opsys,
-            name=name,
-            show_progress=show_progress,
-            all_to=all_to,
-        )
-
     def run_zar_restorer(
         self,
         name: str | None = None,
@@ -660,6 +692,105 @@ class SystemTools(Generic[T_SystemType]):
             output_folder=output_folder,
             to_project_directory=to_project_directory,
             overwrite_all=overwrite_all,
+        )
+
+    def open_file_manager(self):
+        """Open a new File Manager tool.
+
+        Returns
+        -------
+        tool : :class:`.FileManager`
+            The newly instantiated tool object.
+        """
+        return Tools.open_file_manager(self.opsys)
+
+    def run_file_manager(
+        self, name: str | None = None, *, show_progress: bool = False, all_to: Literal["project", "root"] = "project"
+    ):
+        """Execute a new File Manager tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        all_to : {"project", "root"}, optional
+            Whether to set all files to the project root or the file manager root, by default "project"
+
+        Returns
+        -------
+        out : :class:`.FileManagerOutput`
+            The output object containing information about the file management operation.
+        """
+        return Tools.run_file_manager(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            all_to=all_to,
+        )
+
+    def open_convert_project_to_file(self):
+        """Open a new Convert Project to File tool.
+
+        Returns
+        -------
+        tool : :class:`.ConvertProjectToFileTool`
+            The newly instantiated tool object.
+        """
+        return Tools.open_convert_project_to_file(self.opsys)
+
+    def run_convert_project_to_file(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] = "none",
+    ):
+        """Execute a new Convert Project to File tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        output_folder : str | Path, optional
+            The output folder to save files to.
+
+            Default: None
+
+        overwrite : {"all", "none", "mixed"}, optional
+            Whether to overwrite existing files during conversion. If "mixed" is
+            given, then files with mixed overwrite status will be set to "project"
+            and those without will be set to "root".
+
+            Default: None
+
+        Returns
+        -------
+        out : :class:`.ConvertProjectToFileOutput`
+            The output object containing information about the conversion.
+        """
+        return Tools.run_convert_project_to_file(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_folder=output_folder,
+            overwrite=overwrite,
         )
 
     def open_shaded_model_visualization_export(self) -> ShadedModelVisualizationExportTool:

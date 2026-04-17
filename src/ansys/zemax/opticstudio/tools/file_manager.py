@@ -4,6 +4,7 @@
 
 from contextlib import contextmanager
 import logging
+from pathlib import Path
 from typing import Iterable, Literal, overload
 
 from ansys.zemax.opticstudio.utilities.misc import filter_none_to_dict
@@ -11,7 +12,15 @@ from ansys.zemax.opticstudio.utilities.misc import filter_none_to_dict
 from .._setting_info import _SettingInfo
 from ..enums.file_manger import _TY_KNOWN_FOLDERS, FileSource, KnownFolder
 from ..enums.tools import ToolType
-from ..results.outputs.tools.file_manager import File, FileManagerExecMetadata, FileManagerOutput, _format_files
+from ..results.outputs.tools.file_manager import (
+    ConvertProjectToFileExecMetadata,
+    ConvertProjectToFileOutput,
+    File,
+    FileManagerExecMetadata,
+    FileManagerOutput,
+    FileWithOverwrite,
+    _format_files,
+)
 from ..task import SettingsView, Task
 from ..utilities.net import get_zosapi_symbol
 from .tool import Tool
@@ -187,7 +196,7 @@ class FileManager(Tool):
             return "mixed"
 
     @all_to.setter
-    def all_to(self, value: Literal["project", "root", "mixed"]):
+    def all_to(self, value: Literal["project", "root"]):
         """Set all files to have the same source."""
         if value.casefold() == "project":
             self.set_all_to_project()
@@ -444,5 +453,208 @@ class FileManager(Tool):
         with super().temp_settings(
             lock,
             **filter_none_to_dict(all_to=all_to),
+        ) as settings_view:
+            yield settings_view
+
+
+class ConvertProjectToFileTool(Tool):
+    """Tool for converting project files to root files."""
+
+    _setting_metadata = {
+        "output_folder": _SettingInfo("OutputFolder"),
+        "files_in_use": _SettingInfo("FilesInUse"),
+        "overwrite": _SettingInfo("Overwrite"),
+    }
+
+    _unreadable_settings = (
+        "output_folder",
+        "files_in_use",
+        "overwrite",
+    )
+
+    def __init__(self, opsys=None):
+        """Construct the tool."""
+        super().__init__(ToolType.ProjectToFileConverter, opsys)
+        self._initialize(self.TheTool, has_interface=True)
+        self._update_file_infos()
+
+    def _update_file_infos(self):
+        """Update the file information from the tool."""
+        self.__files_in_use: list[FileWithOverwrite] = []
+        for i in range(self.TheTool.NumberOfFilesInUse):
+            net_file = self.TheTool.GetFileInUse(i)
+            file = FileWithOverwrite(
+                name=net_file.Name,
+                known_folder=KnownFolder[net_file.KnownFolder.ToString()],
+                relative_path=net_file.RelativePath,
+                source=FileSource[net_file.Source.ToString()],
+                overwrite=False,
+            )
+            self.__files_in_use.append(file)
+
+    @property
+    def files_in_use(self) -> list[FileWithOverwrite]:
+        """The list of files in use for the conversion, along with their overwrite status."""
+        return self.__files_in_use
+
+    @files_in_use.setter
+    def files_in_use(self, value: list[FileWithOverwrite]):
+        self.__files_in_use = value
+
+    @property
+    def output_folder(self) -> Path:
+        """The output folder for the converted files."""
+        res = self.TheTool.GetOutputDirectoryName()
+        if res is None:
+            res = str(self.opsys.filepath.parent)
+            self.TheTool.SetOutputDirectoryName(res)
+        return Path(res)
+
+    @output_folder.setter
+    def output_folder(self, value: str | Path):
+        """Set the output folder for the converted files."""
+        self.TheTool.SetOutputDirectoryName(str(value))
+
+    @property
+    def overwrite(self) -> str:
+        """Whether to overwrite existing files during conversion."""
+        if all(file.overwrite for file in self.__files_in_use):
+            return "all"
+        elif not any(file.overwrite for file in self.__files_in_use):
+            return "none"
+        else:
+            return "mixed"
+
+    @overwrite.setter
+    def overwrite(self, value: Literal["all", "none"]):
+        """Set whether to overwrite existing files during conversion."""
+        if value.casefold() == "all":
+            self.TheTool.SetFilesAllOverwrite()
+            for file_status in self.__files_in_use:
+                file_status.overwrite = True
+        elif value.casefold() == "none":
+            self.TheTool.SetFilesNoOverwrite()
+            for file_status in self.__files_in_use:
+                file_status.overwrite = False
+        elif value.casefold() == "mixed":
+            logger.warning("Mixed overwrite status cannot be set. No action taken.")
+        else:
+            raise ValueError(f"Invalid value for overwrite: {value}")
+
+    def set_file_overwrite(self, target: int, overwrite: bool):
+        """Set whether to overwrite an individual file during conversion.
+
+        Parameters
+        ----------
+        target : int
+            The id of the file to update the overwrite setting for. The file id can be
+            found in the :attr:`.files_in_use` property.
+
+        overwrite : bool
+            Whether to overwrite the file during conversion.
+        """
+        if 0 <= target < len(self.__files_in_use):
+            self.__files_in_use[target].overwrite = overwrite
+            self.TheTool.SetFileOverwrite(target, overwrite)
+        else:
+            raise ValueError(f"No file found with id {target}")
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] | None = None,
+        **kwargs,
+    ) -> ConvertProjectToFileOutput:
+        """Execute the Convert Project to File tool with the specified settings.
+
+        Returns
+        -------
+        out : :class:`.ConvertProjectToFileOutput`
+            The output object containing information about the conversion operation.
+        """
+        # Run for the base metadata and output construction
+        base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(output_folder=output_folder, overwrite=overwrite),
+            **kwargs,
+        )
+
+        meta = ConvertProjectToFileExecMetadata(
+            **base_meta.asdict(),
+            output_folder=self.output_folder,
+            files_in_use=self.__files_in_use,
+        )
+
+        return ConvertProjectToFileOutput(meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] | None = None,
+        **_,
+    ) -> SettingsView:
+        """Specify / retrieve values for the Convert Project to File tool settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str], optional
+            See :meth:`.Task.settings`.
+
+        output_folder : str or Path, optional
+            The output folder for the converted files. If not provided, the current
+            setting will be preserved.
+
+        overwrite : {'all', 'none'}, optional
+            Whether to overwrite existing files during conversion. If not provided,
+            the current setting will be preserved.
+
+        Returns
+        -------
+        settings : :class:`.SettingsView`
+            A view object of the underlying settings.
+        """
+        res = super().settings(
+            lock,
+            **filter_none_to_dict(
+                output_folder=output_folder,
+                overwrite=overwrite,
+            ),
+        )
+        return res
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] | None = None,
+        **_,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str], optional
+            See :meth:`.Task.temp_settings`.
+
+        output_folder : str or Path, optional
+            The output folder for the converted files. If not provided, the current
+            setting will be preserved.
+
+        overwrite : {'all', 'none', 'mixed'}, optional
+            Whether to overwrite existing files during conversion. If not provided,
+            the current setting will be preserved.
+        """
+        with super().temp_settings(
+            lock,
+            **filter_none_to_dict(
+                output_folder=output_folder,
+                overwrite=overwrite,
+            ),
         ) as settings_view:
             yield settings_view
