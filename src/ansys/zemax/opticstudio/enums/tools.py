@@ -48,6 +48,7 @@ class ToolType(VersionedEnum):
     SeqShadedModelExport = auto()
     Nsc3DViewerExport = auto()
     NscShadedModelExport = auto()
+    FileManager = auto()
 
     @property
     def nested_tools_interface(self) -> str | None:
