@@ -62,49 +62,42 @@ Sequential systems support native container protocols directly:
 * ``for surf in opsys`` iterates in LDE order
 * ``reversed(opsys)`` iterates from IMAGE backwards
 * ``max(opsys, key=func)`` finds surface with max value of ``func(surf)``
+* ``sorted(opsys, key=func)`` sorts surfaces by value of ``func(surf)``
+
+Some simple examples of these patterns are shown below. Note that the surfaces returned by indexing and iteration are full-featured :class:`.Surface` objects, with
+all their properties and methods available.
 
 .. jupyter-execute::
 
     print("Number of surfaces:", len(opsys))
 
-    opsys.front_surface.print()  # first surface after OBJECT
-    opsys.stop_surface.print()
-    opsys.last_surface.print()  # last surface before IMAGE
-
-.. jupyter-execute::
-
-    # Assign a user alias and access by that alias
-    opsys[1].name = "front"
-    print("Surface via alias:", opsys["front"].description)
-
     # Simple Pythonic iteration patterns
+
     with_material = [surf for surf in opsys if surf.has_material]
     print("Number of material surfaces:", len(with_material))
-    print("Material data:")
-    for surf in with_material:
-        surf.material.get_data().print()
 
-    print("First 3 surfaces in reverse order:")
+    print("Last 3 surfaces:")
     for surf in list(reversed(opsys))[:3]:
         print("  ", surf.description)
 
-.. jupyter-execute::
+    # Assign a user alias ...
+    opsys[1].name = "front"
+    # ... and access by that alias
+    opsys["front"].print()
 
-    # Find surface with max thickness
-    thickest = max(opsys, key=lambda s: s.thickness.value)
-    print("Thickest surface:")
-    thickest.print()
+    # Find surface with max thickness (excluding infinite thickness surfaces)
+    thickest = max((s for s in opsys if not s.is_inf_thick), key=lambda s: s.thickness.value)
+    print("\nThickest surface:", thickest.description)
 
     # Find surface with max abs curvature
     most_curved = max(opsys, key=lambda s: abs(s.curv.value))
-    print("Most curved surface:")
-    most_curved.print()
+    print("\nMost curved surface:", most_curved.description)
 
     # Sort the surfaces by clear semi-diameter
     sorted_by_diameter = sorted(opsys, key=lambda s: s.clear_sdia.value)
     print(
-        "Surface numbers in order of increasing clear semi-diameter:",
-        [s.number for s in sorted_by_diameter],
+        "\nSurfaces in order of increasing clear semi-diameter:\n  - ",
+        "\n  - ".join(s.description for s in sorted_by_diameter),
     )
 
 Finding and filtering surfaces
@@ -128,9 +121,6 @@ Alongside native Python filtering, :class:`.SeqSystem` provides convenience help
     first_standard = opsys.find_type("Standard")
     print("\nFirst Standard surface:", first_standard.description)
 
-    # Air-glass boundaries are often useful for coatings, etc.
-    print("\nBoundary surface numbers:", [s.number for s in opsys.get_boundary_surfaces()])
-
 Temporary parameter edits with automatic rollback
 -------------------------------------------------
 
@@ -139,13 +129,20 @@ tools for exploratory work. Any changed parameter values are restored on scope e
 
 .. jupyter-execute::
 
-    opsys.analyses.run_standard_spot()
+    # Use temp_log_level to temporarily change the log level within a scope. Here we change it
+    # to INFO (from the default DETAIL) to suppress some noise in the output.
+    with zmx.temp_log_level("INFO"):
+        opsys.analyses.run_standard_spot(field=1).plot();
 
+    # Enter a scope for performing temporary parameter edits...
     with opsys.temp_params():
-        opsys.front_surface.radius = "80 mm"
-        opsys.last_surface.thickness.value *= 1.2
+        opsys.front_surface.radius.value *= 0.99
+        opsys.last_surface.thickness.value *= 1.005
 
-        opsys.analyses.run_standard_spot()
+        with zmx.temp_log_level("INFO"):
+            opsys.analyses.run_standard_spot(field=1).plot();
+
+    # ... which have been automatically rolled back on scope exit
 
 Working with surface types
 --------------------------
@@ -156,8 +153,13 @@ also be changed temporarily with :meth:`.Surface.temp_change_type`.
 .. jupyter-execute::
 
     pv_plotter = opsys.front_surface.plot_sag(cmap="Blues_r",show=False)
+
+    # Enter a temporary scope in which the front surface is changed to an Even Aspheric. The original
+    # surface type and parameters will be automatically restored on scope exit.
     with opsys.front_surface.temp_change_type("EvenAspheric") as asph:
-        # Aspheric-specific coefficients become available in this scope
+        # Aspheric-specific coefficients become available in this scope (i.e., when using an
+        # editor / IDE which supports type inference, you will get autocompletion for these
+        # properties within this block)
         asph.a2 = 2e-4
         asph.a3 = 1e-6
         asph.a4 = -4e-9
@@ -178,27 +180,29 @@ also be changed temporarily with :meth:`.Surface.temp_change_type`.
 
     display(IFrame(src="../_static/pyvista/surf_sag_compare.html", width="100%", height=600))
 
-Editing surface data and system structure
------------------------------------------
+Editing system structure
+------------------------
 
 For structural edits (append/insert/remove), using a temporary system copy keeps your
 original system unchanged while you prototype changes.
 
 .. jupyter-execute::
 
-    with opsys.make_copy("Seq edit sandbox") as sandbox:
-        n0 = len(sandbox)
+    with opsys.make_copy("sandbox") as sandbox:
+        # Insert a new surface modelling an offset obscuration placed
+        # halfway between the STOP and last surface.
+        sandbox.stop_surface.thickness.value *= 0.5
+        sandbox.insert(
+            sandbox.stop_surface.number + 1,
+            key="obscuration",
+            thickness=sandbox.stop_surface.thickness.value,
+            clear_sdia=sandbox.stop_surface.clear_sdia.value,
+        ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
 
-        # Append a surface using kwargs
-        new_surf = sandbox.append(radius="50 mm", thickness="2 mm", key="new_std")
-
-        # Insert a surface at a specific index
-        sandbox.insert(2, "CoordinateBreak", key="cb")
-
-        # Remove by alias
-        sandbox.remove("cb")
-
-        print("Surface count before:", n0)
-        print("Surface count after:", len(sandbox))
-        print("New surface alias lookup:")
-        sandbox["new_std"].print()
+        sandbox.print()
+        sandbox.static_draw(
+            "3d layout",
+            num_rays=65,
+            camera_azim=0, camera_elev=0, camera_roll=0,
+            title="Sandbox system with obscuration defect",
+        )

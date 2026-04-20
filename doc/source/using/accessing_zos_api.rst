@@ -144,3 +144,58 @@ in a variable number of arguments, and will return a .NET List containing those 
     # If not specified, like above, the inner type of the list will be inferred from the
     # types of the items passed in. However, dtype can be given explicitly if needed:
     zmx.utilities.net.make_dotnet_list(1, 2, 3, dtype=float)  # now a System.Collections.Generic.List[System.Double]
+
+Example: Sequential Tolerancing
+-------------------------------
+
+As a more concrete example of how to use the underlying ZOS-API interfaces directly, whilst still working within a PyZemax workflow, here is a translation of
+(an improved version of) the Example 14 ZOS-API script shipped with OpticStudio:
+
+.. jupyter-execute::
+
+    opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
+
+    # Set up Tolerance Wizard and run it
+    tWiz = opsys.TheSystem.TDE.SEQToleranceWizard
+
+    # Specify surface tolerances
+    tWiz.SurfaceRadius = 0.1
+    tWiz.SurfaceThickness = 0.1
+    tWiz.SurfaceDecenterX = 0.1
+    tWiz.SurfaceDecenterY = 0.1
+    tWiz.SurfaceTiltX = 0.2
+    tWiz.SurfaceTiltY = 0.2
+    # Specify element tolerances
+    tWiz.ElementDecenterX = 0.1
+    tWiz.ElementDecenterY = 0.1
+    tWiz.ElementTiltXDegrees = 0.2
+    tWiz.ElementTiltYDegrees = 0.2
+    # Specify tolerances not to be used
+    tWiz.IsSurfaceSandAIrregularityUsed = False
+    tWiz.IsIndexUsed = False
+    tWiz.IsIndexAbbePercentageUsed = False
+    tWiz.OK()
+
+    tolerance_dir = zos.samples_dir / "API" / "Python" / "e14_seq_tolerance"
+    opsys.save(tolerance_dir / "Double Gauss.zmx")
+
+    # Set up Tolerancing analysis and run it
+    tol = opsys.tools.run(
+        zmx.ToolType.Tolerancing,
+        # Select Sensitivity mode
+        SetupMode=zmx.get_zosapi_symbol("Tools.Tolerancing.SetupModes.Sensitivity"),
+        # Select Criterion and related settings
+        Criterion=zmx.get_zosapi_symbol("Tools.Tolerancing.Criterions.RMSSpotRadius"),
+        CriterionSampling=3,
+        CriterionComp=zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionComps.OptimizeAll_DLS"),
+        CriterionCycle=2,
+        CriterionField=zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionFields.UserDefined"),
+        # Select number of MC runs and files to save
+        NumberOfRuns=20,
+        NumberToSave=20,
+    )
+
+    # Load one of the generated Monte Carlo files as a new system, then tabulate and draw it
+    with zos.load_new_system(tolerance_dir / "MC_T0001.zmx", name="MC1") as opsys_tol:
+        opsys_tol.tabulate()
+        opsys_tol.static_draw("3d layout", ray_pattern="grid", num_rays=20)

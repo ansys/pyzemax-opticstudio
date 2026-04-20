@@ -213,7 +213,7 @@ class BaseFrozenData(PrintableBase):
 
             return ", ".join(_format_single(x, sp=spec) for x in value)
 
-        return _format_single(value)
+        return _format_single(value, sp=spec)
 
 
 def _default_name_format(name: str):

@@ -884,6 +884,10 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             filename = Path(filename).with_suffix(".zmx").resolve()
             if filename.is_file():
                 logger.warning("File '%s' already exists, this will be overwritten.", filename)
+            else:
+                if not filename.parent.is_dir():
+                    logger.warning("Directory '%s' does not exist, it will be created.", filename.parent)
+                    filename.parent.mkdir(parents=True, exist_ok=True)
             func = lambda: self.TheSystem.SaveAs(str(filename))
             mtime = 0.0
         else:

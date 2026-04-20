@@ -731,6 +731,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             exported image file.
         """
         return NscTools.run_3d_layout_export(
+            self.opsys,
             name=name,
             show_progress=show_progress,
             output_file=output_file,
@@ -886,6 +887,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             exported image file.
         """
         return NscTools.run_shaded_model_export(
+            self.opsys,
             name=name,
             show_progress=show_progress,
             output_file=output_file,

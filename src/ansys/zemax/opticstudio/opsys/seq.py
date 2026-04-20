@@ -1442,6 +1442,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
     ) -> tuple["Figure", "Axes"]: ...
     @overload # noqa: E301
@@ -1472,6 +1473,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         draw_section: ConvertableToRealScalarQuantityTy = "100%",
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
     ) -> tuple["Figure", "Axes"]: ...
     # fmt: on
@@ -1492,6 +1494,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         color_rays_by: Literal["fields", "wavelength"] = "fields",
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
         **kwargs,
     ) -> tuple["Figure", "Axes"]:
@@ -1562,6 +1565,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             image will not be saved to disk.
 
             Default: None
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
 
         show : bool
             Whether to display the generated plot immediately.
@@ -1645,7 +1653,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                         brightness=kwargs.get("brightness", "50%"),
                         draw_section=kwargs.get("draw_section", "100%"),
                     )
-            fig, ax = out.plot(fig=fig, invert=invert, show=show)
+            fig, ax = out.plot(fig=fig, invert=invert, show=show, title=title)
             out.delete_image_file()
 
         if save_path is not None:

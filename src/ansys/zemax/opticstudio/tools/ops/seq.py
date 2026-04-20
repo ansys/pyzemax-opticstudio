@@ -1505,6 +1505,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             exported image file.
         """
         return SeqTools.run_3d_layout_export(
+            self.opsys,
             name=name,
             show_progress=show_progress,
             output_file=output_file,
@@ -1716,6 +1717,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             exported image file.
         """
         return SeqTools.run_shaded_model_export(
+            self.opsys,
             name=name,
             show_progress=show_progress,
             output_file=output_file,
