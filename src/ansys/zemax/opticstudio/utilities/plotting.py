@@ -294,6 +294,521 @@ def auto_plot_pv_mesh_data(out, plotter: "Plotter", **kwargs) -> "Plotter":
     return plotter
 
 
+def auto_plot_pv_triangle_data(
+    out,
+    plotter: "Plotter",
+    color_by: Literal["surface", "object", "none"] = "surface",
+    surface_opacity: float | dict[int, float] | None = None,
+    **kwargs,
+) -> "Plotter":
+    """Automatically plot triangle mesh data from a shaded-model-like output onto a PyVista plotter.
+
+    The object ``out`` is expected to expose these attributes:
+
+    - ``coords`` with shape ``(N, 3, 3)``
+    - ``normals`` with shape ``(N, 3, 3)`` (optional but recommended)
+    - ``surface_index`` with shape ``(N, 3)``
+    - ``object_index`` with shape ``(N, 3)``
+
+    Parameters
+    ----------
+    surface_opacity : float | dict[int, float] | None
+        Mesh opacity in percent.
+
+        - If a float, this is applied to all surfaces.
+        - If a dict, keys are surface numbers and values are percent opacity for that surface.
+          The special key ``-1`` acts as the default for surfaces not explicitly listed.
+
+        Default: None, such that standard PyVista opacity behavior applies.
+    """
+    import pyvista as pv
+
+    def _to_alpha_fraction(value: float, label: str) -> float:
+        try:
+            p = float(value)
+        except Exception as ex:
+            raise TypeError(f"Expected {label} to be a numeric percentage, got {value!r}.") from ex
+
+        if not np.isfinite(p):
+            raise ValueError(f"Expected {label} to be finite, got {p!r}.")
+        if p < 0.0 or p > 100.0:
+            raise ValueError(f"Expected {label} in [0, 100], got {p}.")
+        return p / 100.0
+
+    getattr_out = lambda attr, default=None: (
+        out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
+    )
+    get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
+
+    try:
+        coords = np.asarray(get_q_mag(getattr_out("coords")), dtype=np.float64)
+    except Exception as ex:
+        raise RuntimeError(f"Object {repr(out)} has no usable 'coords' attribute.") from ex
+
+    if coords.ndim != 3 or coords.shape[1:] != (3, 3):
+        raise RuntimeError(f"Expected 'coords' to have shape (N, 3, 3), got {coords.shape}.")
+
+    if coords.shape[0] == 0:
+        raise RuntimeError("Cannot render triangle mesh as there are no triangles in the output.")
+
+    normals = np.asarray(get_q_mag(getattr_out("normals", np.zeros_like(coords))), dtype=np.float64)
+    if normals.shape != coords.shape:
+        raise RuntimeError(f"Expected 'normals' to have shape {coords.shape}, got {normals.shape}.")
+
+    surface_index = np.asarray(get_q_mag(getattr_out("surface_index")), dtype=np.int32)
+    object_index = np.asarray(get_q_mag(getattr_out("object_index")), dtype=np.int32)
+    if surface_index.shape != coords.shape[:2]:
+        raise RuntimeError(f"Expected 'surface_index' to have shape {coords.shape[:2]}, got {surface_index.shape}.")
+    if object_index.shape != coords.shape[:2]:
+        raise RuntimeError(f"Expected 'object_index' to have shape {coords.shape[:2]}, got {object_index.shape}.")
+
+    num_triangles = coords.shape[0]
+    points = coords.reshape(-1, 3)
+    faces = np.hstack(
+        (
+            np.full((num_triangles, 1), 3, dtype=np.int64),
+            np.arange(num_triangles * 3, dtype=np.int64).reshape(num_triangles, 3),
+        )
+    ).ravel()
+
+    mesh = pv.PolyData(points, faces)
+
+    normals_flat = normals.reshape(-1, 3)
+    if np.all(np.isfinite(normals_flat)):
+        mesh.point_data["Normals"] = normals_flat
+
+    mesh.point_data["vertex_surface_index"] = surface_index.reshape(-1)
+    mesh.point_data["vertex_object_index"] = object_index.reshape(-1)
+
+    # Surface and object indices are expected to be constant per-triangle in typical usage.
+    mesh.cell_data["surface_index"] = surface_index[:, 0]
+    mesh.cell_data["object_index"] = object_index[:, 0]
+
+    scalars_name = None
+    if color_by == "surface":
+        scalars_name = "surface_index"
+    elif color_by == "object":
+        scalars_name = "object_index"
+
+    mesh_kwargs: dict[str, Any] = dict(
+        show_edges=False,
+        smooth_shading=True,
+        show_scalar_bar=(scalars_name is not None),
+        lighting=True,
+    )
+    mesh_kwargs.update(kwargs)
+
+    if scalars_name is not None:
+        mesh_kwargs.setdefault("scalars", scalars_name)
+        mesh_kwargs.setdefault("preference", "cell")
+        mesh_kwargs.setdefault("scalar_bar_args", {"title": scalars_name.replace("_", " ").title()})
+
+    if surface_opacity is not None:
+        if isinstance(surface_opacity, dict):
+            opacity_map = {int(k): _to_alpha_fraction(v, f"surface_opacity[{k}]") for k, v in surface_opacity.items()}
+            default_alpha = opacity_map.get(-1, 1.0)
+            cell_surface = np.asarray(mesh.cell_data["surface_index"], dtype=np.int32)
+            cell_alpha = np.array([opacity_map.get(int(s), default_alpha) for s in cell_surface], dtype=np.float64)
+
+            if color_by == "none":
+                from matplotlib.colors import to_rgba
+
+                base_color = mesh_kwargs.pop("color", "lightgray")
+                rgb = np.array(to_rgba(base_color)[:3], dtype=np.float64)
+                cell_rgb = np.tile(rgb, (cell_surface.size, 1))
+            else:
+                import matplotlib.pyplot as plt
+
+                assert scalars_name is not None
+
+                color_values = np.asarray(mesh.cell_data[scalars_name], dtype=np.float64)
+                unique_values = np.unique(color_values)
+                cmap_obj = plt.get_cmap(mesh_kwargs.get("cmap", None))
+
+                if unique_values.size == 1:
+                    color_positions = np.array([0.5], dtype=np.float64)
+                else:
+                    color_positions = np.linspace(0.0, 1.0, unique_values.size, dtype=np.float64)
+
+                lut = {
+                    float(v): np.asarray(cmap_obj(float(pos))[:3], dtype=np.float64)
+                    for v, pos in zip(unique_values, color_positions)
+                }
+                cell_rgb = np.vstack([lut[float(v)] for v in color_values])
+
+            cell_rgba = np.empty((cell_surface.size, 4), dtype=np.uint8)
+            cell_rgba[:, :3] = np.clip(np.rint(cell_rgb * 255.0), 0, 255).astype(np.uint8)
+            cell_rgba[:, 3] = np.clip(np.rint(cell_alpha * 255.0), 0, 255).astype(np.uint8)
+
+            mesh.cell_data["surface_rgba"] = cell_rgba
+            mesh_kwargs["scalars"] = "surface_rgba"
+            mesh_kwargs["rgba"] = True
+            mesh_kwargs["preference"] = "cell"
+            mesh_kwargs["show_scalar_bar"] = False
+            mesh_kwargs.pop("opacity", None)
+        else:
+            mesh_kwargs["opacity"] = _to_alpha_fraction(surface_opacity, "surface_opacity")
+
+    plotter.add_mesh(mesh, **mesh_kwargs)  # type: ignore
+    plotter.add_axes()  # pyright: ignore[reportCallIssue]
+    plotter.show_grid(xtitle="X", ytitle="Y", ztitle="Z")  # pyright: ignore[reportCallIssue]
+    if hasattr(plotter, "view_isometric"):
+        plotter.view_isometric()  # pyright: ignore[reportCallIssue]
+
+    return plotter
+
+
+def auto_plot_pv_ray_data(
+    rays,
+    plotter: "Plotter",
+    color: str = "gold",
+    color_by: Literal["none", "segment", "wavelength", "source_object"] = "none",
+    cmap: Optional[Union[str, "Colormap"]] = None,
+    opacity: float = 0.85,
+    line_width: float = 1.5,
+    render_lines_as_tubes: bool = True,
+    tube_radius: float | None = None,
+    split_on_level_reset: bool = True,
+    max_rays: int | None = None,
+    **kwargs,
+) -> "Plotter":
+    """Automatically overlay ray segment data onto a PyVista plotter.
+
+    Parameters
+    ----------
+    rays
+        Ray data provided as one of:
+
+        - :class:`.StructuredZRDSegmentData`
+        - :class:`.StructuredZRDRayData`
+        - sequence of :class:`.StructuredZRDSegmentData`
+
+        In each case, segment data must provide ``x``, ``y``, and ``z`` entries.
+
+    plotter : :class:`pyvista.Plotter`
+        Plotter on which to overlay line segments.
+
+    color : str
+        Color of overlaid rays.
+
+        Default: "gold"
+
+    color_by : {"none", "segment", "wavelength", "source_object"}
+        Coloring mode for overlaid rays.
+
+        - ``"none"``: use a single color for all rays.
+                - ``"segment"``: color each consecutive interaction segment along a ray. Ray
+                    spans are determined from start until ``RayStatus.Terminated``.
+        - ``"wavelength"``: color rays by wavelength (requires ``StructuredZRDRayData`` input).
+        - ``"source_object"``: color rays by the starting object number of each ray.
+
+        Default: "none"
+
+    cmap : str | :class:`matplotlib.colors.Colormap` | None
+        Colormap used when ``color_by`` is not ``"none"``.
+
+        Default: None, such that matplotlib defaults are used.
+
+    opacity : float
+        Opacity of overlaid rays.
+
+        Default: 0.85
+
+    line_width : float
+        Width of rendered ray lines when not using explicit tube geometry.
+
+        Default: 1.5
+
+    render_lines_as_tubes : bool
+        Whether to render lines as tubes via PyVista line rendering.
+
+        Default: True
+
+    tube_radius : float | None
+        Optional explicit tube radius. If set, each ray polyline is converted to tube geometry.
+
+        Default: None
+
+    split_on_level_reset : bool
+        Whether to split a single segment block into separate rays when ``level == 0`` appears
+        after index 0.
+
+        Default: True
+
+    max_rays : int | None
+        Optional cap on number of rays drawn.
+
+        Default: None
+
+    kwargs : Keyword Arguments
+        Additional keyword arguments forwarded to :meth:`pyvista.Plotter.add_mesh`.
+    """
+    import pyvista as pv
+
+    from ..enums.tracing import RayStatus
+
+    if color_by not in {"none", "segment", "wavelength", "source_object"}:
+        raise ValueError(
+            "Expected color_by to be one of 'none', 'segment', 'wavelength', or 'source_object', " f"got '{color_by}'."
+        )
+
+    get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
+    to_float_array = lambda q: np.asarray(get_q_mag(q), dtype=np.float64).reshape(-1)
+
+    def _is_segment_block(obj) -> bool:
+        names = getattr(getattr(obj, "dtype", None), "names", None)
+        return bool(names) and {"x", "y", "z"}.issubset(names)
+
+    def _iter_blocks(ray_obj):
+        # StructuredZRDRayData-like container
+        if (
+            hasattr(ray_obj, "num_rays")
+            and hasattr(ray_obj, "__getitem__")
+            and hasattr(ray_obj, "data")
+            and hasattr(ray_obj, "wavelengths")
+        ):
+            wavelengths = to_float_array(ray_obj.wavelengths)
+            for i in range(int(ray_obj.num_rays)):
+                block = ray_obj[i]
+                source_object = None
+                if hasattr(block, "hit_obj"):
+                    hit_obj = np.asarray(block.hit_obj).reshape(-1)
+                    if hit_obj.size:
+                        source_object = float(hit_obj[0])
+
+                yield block, float(wavelengths[i]), source_object
+            return
+
+        # StructuredZRDSegmentData-like block
+        if _is_segment_block(ray_obj):
+            source_object = None
+            if hasattr(ray_obj, "hit_obj"):
+                hit_obj = np.asarray(ray_obj.hit_obj).reshape(-1)
+                if hit_obj.size:
+                    source_object = float(hit_obj[0])
+
+            yield ray_obj, None, source_object
+            return
+
+        # Sequence of segment blocks
+        if isinstance(ray_obj, Sequence) and not isinstance(ray_obj, (str, bytes)):
+            for block in ray_obj:
+                if not _is_segment_block(block):
+                    raise TypeError(
+                        "Expected each item in rays sequence to be StructuredZRDSegmentData-like with x/y/z fields."
+                    )
+
+                source_object = None
+                if hasattr(block, "hit_obj"):
+                    hit_obj = np.asarray(block.hit_obj).reshape(-1)
+                    if hit_obj.size:
+                        source_object = float(hit_obj[0])
+
+                wavelength = None
+                if hasattr(block, "wavelength"):
+                    w = to_float_array(block.wavelength)
+                    if w.size:
+                        wavelength = float(w[0])
+
+                yield block, wavelength, source_object
+            return
+
+        raise TypeError(
+            "Expected rays to be StructuredZRDSegmentData, StructuredZRDRayData, or a sequence of "
+            "StructuredZRDSegmentData objects."
+        )
+
+    def _iter_polyline_points(block):
+        x = np.asarray(get_q_mag(block.x), dtype=np.float64).reshape(-1)
+        y = np.asarray(get_q_mag(block.y), dtype=np.float64).reshape(-1)
+        z = np.asarray(get_q_mag(block.z), dtype=np.float64).reshape(-1)
+
+        if not (x.size == y.size == z.size):
+            raise ValueError("Ray segment arrays have inconsistent lengths. " f"x={x.size}, y={y.size}, z={z.size}.")
+
+        n = x.size
+        if n < 2:
+            return
+
+        def _is_terminated_status(v: Any) -> bool:
+            try:
+                iv = int(v.value) if hasattr(v, "value") else int(v)
+            except Exception:
+                return False
+
+            return (iv & int(RayStatus.Terminated)) != 0
+
+        if hasattr(block, "status"):
+            status = np.asarray(block.status).reshape(-1)
+            if status.size == n:
+                start = 0
+                saw_terminated = False
+                for i, s in enumerate(status):
+                    if _is_terminated_status(s):
+                        saw_terminated = True
+                        if i - start >= 1:
+                            yield np.column_stack((x[start : i + 1], y[start : i + 1], z[start : i + 1]))
+                        start = i + 1
+
+                if saw_terminated:
+                    # If the final ray in the block is not terminated, still render its partial path.
+                    if n - start >= 2:
+                        yield np.column_stack((x[start:n], y[start:n], z[start:n]))
+                    return
+
+        if split_on_level_reset and hasattr(block, "level"):
+            levels = np.asarray(block.level).reshape(-1)
+            starts = np.flatnonzero(levels == 0)
+            if starts.size == 0:
+                starts = np.array([0], dtype=np.int64)
+            elif starts[0] != 0:
+                starts = np.insert(starts, 0, 0)
+
+            ends = np.r_[starts[1:], n]
+            for s, e in zip(starts, ends):
+                if e - s >= 2:
+                    yield np.column_stack((x[s:e], y[s:e], z[s:e]))
+        else:
+            yield np.column_stack((x, y, z))
+
+    polylines = []
+    for block, wavelength, source_object in _iter_blocks(rays):
+        for points in _iter_polyline_points(block):
+            polylines.append(
+                {
+                    "points": points,
+                    "wavelength": wavelength,
+                    "source_object": source_object,
+                }
+            )
+
+    if max_rays is not None:
+        polylines = polylines[: max(0, int(max_rays))]
+
+    if not polylines:
+        return plotter
+
+    def _sample_cmap(values: np.ndarray) -> list[Any]:
+        import matplotlib.pyplot as plt
+
+        cmap_obj = plt.get_cmap(cmap)
+        if values.size == 1:
+            return [tuple(cmap_obj(0.5)[:3])]
+
+        vmin = float(np.nanmin(values))
+        vmax = float(np.nanmax(values))
+        if not np.isfinite(vmin) or not np.isfinite(vmax):
+            raise ValueError("Cannot determine ray colors because color values are not finite.")
+
+        if np.isclose(vmin, vmax):
+            norm = np.full(values.shape, 0.5, dtype=np.float64)
+        else:
+            norm = (values - vmin) / (vmax - vmin)
+        return [tuple(cmap_obj(float(v))[:3]) for v in norm]
+
+    if color_by == "segment":
+        # Build one line-mesh containing all consecutive 2-point segments. This
+        # is significantly faster than one add_mesh call per segment.
+        segment_points: list[AnyArrayTy] = []
+        segment_lines: list[int] = []
+        segment_scalars: list[float] = []
+
+        point_idx = 0
+        for p in polylines:
+            pts = np.asarray(p["points"], dtype=np.float64)
+            num_segments = pts.shape[0] - 1
+            if num_segments <= 0:
+                continue
+
+            if num_segments == 1:
+                seg_progress = np.array([0.5], dtype=np.float64)
+            else:
+                seg_progress = np.linspace(0.0, 1.0, num_segments, dtype=np.float64)
+
+            for i in range(num_segments):
+                segment_points.append(pts[i])
+                segment_points.append(pts[i + 1])
+                segment_lines.extend((2, point_idx, point_idx + 1))
+                segment_scalars.append(float(seg_progress[i]))
+                point_idx += 2
+
+        if not segment_scalars:
+            return plotter
+
+        line_mesh = pv.PolyData(
+            np.asarray(segment_points, dtype=np.float64),
+            lines=np.asarray(segment_lines, dtype=np.int64),
+        )
+        line_mesh.cell_data["segment_color"] = np.asarray(segment_scalars, dtype=np.float64)
+
+        mesh = line_mesh
+        mesh_kwargs: dict[str, Any] = dict(
+            opacity=opacity,
+            line_width=line_width,
+            render_lines_as_tubes=render_lines_as_tubes,
+            scalars="segment_color",
+            cmap=cmap,
+            preference="cell",
+            show_scalar_bar=False,
+        )
+
+        if tube_radius is not None:
+            if tube_radius <= 0:
+                raise ValueError(f"Expected tube_radius to be positive, got {tube_radius}.")
+            mesh = line_mesh.tube(radius=float(tube_radius))
+
+        mesh_kwargs.update(kwargs)
+        mesh_kwargs.pop("color", None)
+        plotter.add_mesh(mesh, **mesh_kwargs)  # type: ignore
+        return plotter
+
+    draw_items = polylines
+
+    if color_by == "none":
+        colors = [color] * len(draw_items)
+    elif color_by == "wavelength":
+        values = np.array([p["wavelength"] for p in polylines], dtype=np.float64)
+        if np.any(np.isnan(values)):
+            raise ValueError(
+                "Ray color mode 'wavelength' requires wavelength metadata. "
+                "Pass StructuredZRDRayData (or blocks with wavelength metadata)."
+            )
+        colors = _sample_cmap(values)
+    else:  # color_by == "source_object"
+        values = np.array([p["source_object"] for p in polylines], dtype=np.float64)
+        if np.any(np.isnan(values)):
+            raise ValueError(
+                "Ray color mode 'source_object' requires hit_obj data to infer each ray's starting object."
+            )
+        colors = _sample_cmap(values)
+
+    if color_by in {"wavelength", "source_object"}:
+        draw_items = polylines
+
+    for points, poly_color in zip((p["points"] for p in draw_items), colors):
+        if tube_radius is not None:
+            if tube_radius <= 0:
+                raise ValueError(f"Expected tube_radius to be positive, got {tube_radius}.")
+
+            polyline = pv.lines_from_points(points, close=False)
+            tube = polyline.tube(radius=float(tube_radius))
+            mesh_kwargs: dict[str, Any] = dict(opacity=opacity)
+        else:
+            polyline = pv.lines_from_points(points, close=False)
+            tube = polyline
+            mesh_kwargs: dict[str, Any] = dict(
+                opacity=opacity,
+                line_width=line_width,
+                render_lines_as_tubes=render_lines_as_tubes,
+            )
+
+        mesh_kwargs.update(kwargs)
+        mesh_kwargs["color"] = poly_color
+        plotter.add_mesh(tube, **mesh_kwargs)  # type: ignore
+
+    return plotter
+
+
 def get_fig_ax(
     fig: Optional["Figure"] = None, **kwargs
 ) -> tuple["Figure", Union["Axes", Sequence["Axes"], AnyArrayTy]]:

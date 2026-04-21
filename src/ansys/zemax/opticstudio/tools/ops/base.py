@@ -3,13 +3,14 @@
 import importlib
 import logging
 from pathlib import Path
-from typing import Generic, cast
+from typing import Generic, Literal, cast
 import weakref
 
 from ..._typing import TypeVar
 from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
+from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
 
@@ -27,6 +28,10 @@ class Tools:
         ToolType.QuickFocus: ("seq_quick_focus.SeqQuickFocusTool", "quick_focus"),
         ToolType.CreateZAR: ("zar.CreateZARTool", "zar_creator"),
         ToolType.RestoreZAR: ("zar.RestoreZARTool", "zar_restorer"),
+        ToolType.ShadedModelVisualizationExport: (
+            "shaded_model_visualization_export.ShadedModelVisualizationExportTool",
+            "shaded_model_visualization_export",
+        ),
     }
 
     @classmethod
@@ -264,6 +269,89 @@ class Tools:
                 overwrite_all=overwrite_all,
             )
 
+    @staticmethod
+    def open_shaded_model_visualization_export(
+        opsys: T_SystemType | str | None = None,
+    ) -> ShadedModelVisualizationExportTool:
+        """Open a new Shaded Model Visualization Export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.ShadedModelVisualizationExportTool`
+            The newly instantiated tool object.
+        """
+        return ShadedModelVisualizationExportTool(opsys)
+
+    @classmethod
+    def run_shaded_model_visualization_export(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        start_surface: int | str | Literal["all"] | None = None,
+        end_surface: int | str | Literal["all"] | None = None,
+        object_number: int | str | Literal["all"] | None = None,
+    ) -> ShadedModelVisualizationExportOutput:
+        """Execute a new shaded model visualization export tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        start_surface : int | str | "all" | None
+            First surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+
+            Default: None
+
+        end_surface : int | str | "all" | None
+            Last surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+
+            Default: None
+
+        object_number : int | str | "all" | None
+            NSC object index to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+
+            Default: None
+
+        Returns
+        -------
+        out : :class:`.ShadedModelVisualizationExportOutput`
+            The output of the shaded model visualization export execution.
+        """
+        with cls.open_shaded_model_visualization_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                start_surface=start_surface,
+                end_surface=end_surface,
+                object_number=object_number,
+            )
+
 
 class SystemTools(Generic[T_SystemType]):
     """An interface through which to open and run tools on a specific optical system."""
@@ -446,4 +534,66 @@ class SystemTools(Generic[T_SystemType]):
             output_folder=output_folder,
             to_project_directory=to_project_directory,
             overwrite_all=overwrite_all,
+        )
+
+    def open_shaded_model_visualization_export(self) -> ShadedModelVisualizationExportTool:
+        """Open a new Shaded Model Visualization Export tool.
+
+        Returns
+        -------
+        tool : :class:`.ShadedModelVisualizationExportTool`
+            The newly instantiated tool object.
+        """
+        return Tools.open_shaded_model_visualization_export(self.opsys)
+
+    def run_shaded_model_visualization_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        start_surface: int | str | Literal["all"] | None = None,
+        end_surface: int | str | Literal["all"] | None = None,
+        object_number: int | str | Literal["all"] | None = None,
+    ) -> ShadedModelVisualizationExportOutput:
+        """Execute a new shaded model visualization export tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        start_surface : int | str | "all" | None
+            First surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+
+            Default: None
+
+        end_surface : int | str | "all" | None
+            Last surface to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+
+            Default: None
+
+        object_number : int | str | "all" | None
+            NSC object index to include in the triangle output. Use ``"all"`` for sentinel ``-1``.
+
+            Default: None
+
+        Returns
+        -------
+        out : :class:`.ShadedModelVisualizationExportOutput`
+            The output of the shaded model visualization export execution.
+        """
+        return Tools.run_shaded_model_visualization_export(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            start_surface=start_surface,
+            end_surface=end_surface,
+            object_number=object_number,
         )
