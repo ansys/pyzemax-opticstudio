@@ -1,9 +1,10 @@
 """Non-sequential optical system wrapper class and associated logic."""
 
+from dataclasses import dataclass
 import logging
 from pathlib import Path
 import tempfile
-from typing import TYPE_CHECKING, Callable, Generator, Literal, Optional, cast, overload
+from typing import TYPE_CHECKING, Callable, Generator, Literal, Optional, Sequence, Union, cast, overload
 
 from rich.table import Table as _rich_Table
 
@@ -16,12 +17,15 @@ from ..nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
 from ..nsc_objects.sources import SourceObject, SourceObjectData
 from ..sysdata import NscSystemData
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..utilities.data import BaseFrozenData
 from ..utilities.net import raise_if_disconnected
 from .base import OpticalSystem
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
+    from pyvista import Plotter
     from rich.console import OverflowMethod
 
     from ..analyses import NscSystemAnalyses
@@ -59,9 +63,21 @@ if TYPE_CHECKING:
         StopRectangularObject,
         StopRectangularObjectData,
     )
+    from ..results.outputs.tools.zrd import StructuredZRDRayData, StructuredZRDSegmentData
     from ..tools import NscSystemTools
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class NscDrawRayTraceOptions(BaseFrozenData):
+    """Options for the automatic ray trace visualization in :meth:`.NscSystem.draw`."""
+
+    num_rays_per_source: int | dict[str, int] | None = None
+    use_polarization: bool = False
+    enable_splitting: bool = False
+    enable_scattering: bool = False
+    ray_filter: str | None = None
 
 
 class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
@@ -658,6 +674,107 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         logger.info("Removed object number %d (%s) from system '%s'", obj, data.description, self.name)
         return self._remove_component(obj, data)
+
+    def draw(
+        self,
+        plotter: Optional["Plotter"] = None,
+        title: str | bool = True,
+        color_by: Literal["surface", "object", "none"] = "object",
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        rays: Optional[
+            Union[
+                "StructuredZRDSegmentData",
+                "StructuredZRDRayData",
+                Sequence[Union["StructuredZRDSegmentData", "StructuredZRDRayData"]],
+                bool,
+                NscDrawRayTraceOptions,
+            ]
+        ] = True,
+        ray_color: str = "gold",
+        ray_color_by: Literal["none", "segment", "wavelength", "source_object"] = "segment",
+        ray_cmap: Optional[Union[str, "Colormap"]] = None,
+        ray_opacity: float = 1.0,
+        ray_line_width: float = 1.0,
+        ray_render_lines_as_tubes: bool = True,
+        ray_tube_radius: float | None = None,
+        ray_split_on_level_reset: bool = True,
+        ray_max: int | None = None,
+        show_edges: bool = False,
+        smooth_shading: bool = True,
+        show_scalar_bar: bool = False,
+        lighting: bool = True,
+        surface_opacity: float | dict[int, float] | None = 0.85,
+        off_screen: bool = False,
+        show: bool = True,
+        **kwargs,
+    ) -> "Plotter":
+        """Visualize the optical system using a mesh export of the shaded model triangles."""
+        if title == True:
+            title = self.title or f"Visualization of '{self.filepath.name}'"
+        with tighten_log_level("WARNING"):
+            if rays is True or isinstance(rays, NscDrawRayTraceOptions):
+                if rays is True:
+                    rays = NscDrawRayTraceOptions()
+
+                # If rays are not given, perform an automatic ray trace (using the number of layout rays
+                # for each source) to obtain rays for visualization.
+                with self.temp_params():
+                    from ..tools.arghelpers import ZRDFileOption
+
+                    for source in self.filter_sources():
+                        if rays.num_rays_per_source is not None:
+                            if isinstance(rays.num_rays_per_source, dict):
+                                source.num_analysis_rays = rays.num_rays_per_source.get(
+                                    source.name, rays.num_rays_per_source.get("*", source.num_layout_rays.value)
+                                )
+                            else:
+                                source.num_analysis_rays = rays.num_rays_per_source
+                        else:
+                            source.num_analysis_rays = source.num_layout_rays.value
+
+                    if sum(source.num_analysis_rays.value for source in self.filter_sources()) > 0:
+                        with tempfile.NamedTemporaryFile(suffix=".zrd") as tmp_f:
+                            rayfile_name = Path(tmp_f.name).name
+
+                        trace_out = self.tools.run_nsc_ray_trace(
+                            rayfile=ZRDFileOption(rayfile_name),
+                            use_pol=rays.use_polarization,
+                            split_rays=rays.enable_splitting,
+                            scatter_rays=rays.enable_scattering,
+                            ray_filter=rays.ray_filter,
+                        )
+                        rays = trace_out.read_all_rays()
+                        trace_out.delete_zrd()
+                    else:
+                        rays = None
+
+            if not rays:
+                rays = None
+
+            return self.tools.run_shaded_model_visualization_export().pvplot(
+                plotter=plotter,
+                title=title,
+                color_by=color_by,
+                cmap=cmap,
+                rays=rays,
+                ray_color=ray_color,
+                ray_color_by=ray_color_by,
+                ray_cmap=ray_cmap,
+                ray_opacity=ray_opacity,
+                ray_line_width=ray_line_width,
+                ray_render_lines_as_tubes=ray_render_lines_as_tubes,
+                ray_tube_radius=ray_tube_radius,
+                ray_split_on_level_reset=ray_split_on_level_reset,
+                ray_max=ray_max,
+                show_edges=show_edges,
+                smooth_shading=smooth_shading,
+                show_scalar_bar=show_scalar_bar,
+                lighting=lighting,
+                surface_opacity=surface_opacity,
+                off_screen=off_screen,
+                show=show,
+                **kwargs,
+            )
 
     # fmt: off
     @overload

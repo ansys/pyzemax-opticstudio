@@ -7,8 +7,10 @@ import logging
 from typing import Iterable, Literal, cast
 
 import numpy as np
+from numpy.typing import NDArray
 
 from .._setting_info import _SettingInfo
+from .._typing import TypeVar
 from ..enums.tools import ToolType
 from ..results.outputs.tools.shaded_model_visualization_export import (
     ShadedModelVisualizationExportExecMetadata,
@@ -19,6 +21,7 @@ from ..task import SettingsView, Task
 from ..utilities._type_aliases import DoubleArrayTy, Int32ArrayTy
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.refs import get_owning_opsys
+from ..utilities.units import lens_quantity
 from .tool import Tool
 
 logger = logging.getLogger(__name__)
@@ -87,6 +90,9 @@ def _convert_object_filter(value, *_):
     return int(value)
 
 
+T_TriArrData = TypeVar("T_TriArrData", np.float64, np.int32, np.int64)
+
+
 class ShadedModelVisualizationExportTool(Tool):
     """A shaded model visualization export tool."""
 
@@ -141,7 +147,7 @@ class ShadedModelVisualizationExportTool(Tool):
         self.object_number = value
 
     @staticmethod
-    def _vector_to_triangle_array(TheVector, name: str, dtype: type[np.float64] | type[np.int32]):
+    def _vector_to_triangle_array(TheVector, name: str, dtype: type[T_TriArrData]) -> NDArray[T_TriArrData]:
         if TheVector is None:
             raise RuntimeError(f"Expected vector data for '{name}', got None.")
 
@@ -170,12 +176,11 @@ class ShadedModelVisualizationExportTool(Tool):
                 f"Expected {num_triangles}, but found {x.shape[0]}."
             )
 
-        coords = cast(DoubleArrayTy, np.stack((x, y, z), axis=-1))
+        coords = lens_quantity(cast(DoubleArrayTy, np.stack((x, y, z), axis=-1)), opsys=self.opsys)
         normals = cast(DoubleArrayTy, np.stack((x_norm, y_norm, z_norm), axis=-1))
         return coords, normals, surface_index, object_index
 
-    @staticmethod
-    def _extract_triangle_data_from_get_vertex(triangle_list):
+    def _extract_triangle_data_from_get_vertex(self, triangle_list):
         num_triangles = int(triangle_list.NumberOfTriangles)
 
         coords: DoubleArrayTy = np.zeros((num_triangles, 3, 3), dtype=np.float64)
@@ -201,7 +206,7 @@ class ShadedModelVisualizationExportTool(Tool):
                 surface_index[tri_idx, vert_idx] = surf_idx
                 object_index[tri_idx, vert_idx] = obj_idx
 
-        return coords, normals, surface_index, object_index
+        return lens_quantity(coords, opsys=self.opsys), normals, surface_index, object_index
 
     @Task._wraps_run
     def run(

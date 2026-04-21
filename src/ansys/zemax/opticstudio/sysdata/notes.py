@@ -28,7 +28,10 @@ class SystemNotes(PrintableBase):
     @property
     def title(self) -> str:
         """Get or set the title."""
-        return str(self.TheNotes.Title).strip()
+        s = str(self.TheNotes.Title).strip()
+        if s.casefold() == "lens has no title.":
+            return ""
+        return s
 
     @title.setter
     def title(self, value: str):

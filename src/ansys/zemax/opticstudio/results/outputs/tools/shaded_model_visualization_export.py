@@ -4,10 +4,8 @@ from dataclasses import dataclass
 import logging
 from typing import TYPE_CHECKING, Literal, Optional, Sequence, Union
 
-import numpy as np
-
 from ....enums.tools import ToolType
-from ....utilities._type_aliases import DoubleArrayTy, Int32ArrayTy
+from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, Int32ArrayTy
 from ....utilities.plotting import auto_plot_pv_ray_data, auto_plot_pv_triangle_data, auto_process_plotter
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
@@ -65,7 +63,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
     def __init__(
         self,
         metadata: ShadedModelVisualizationExportExecMetadata,
-        coords: DoubleArrayTy,
+        coords: DoubleArrayQuantityTy,
         normals: DoubleArrayTy,
         surface_index: Int32ArrayTy,
         object_index: Int32ArrayTy,
@@ -75,17 +73,12 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         """Construct the output from triangle coordinate and normal arrays."""
         super().__init__(ToolType.ShadedModelVisualizationExport, metadata, *args, **kwargs)
 
-        coords = np.asarray(coords, dtype=np.float64)
-        normals = np.asarray(normals, dtype=np.float64)
-        surface_index = np.asarray(surface_index, dtype=np.int32)
-        object_index = np.asarray(object_index, dtype=np.int32)
+        self._validate_arrays(coords.m, normals, surface_index, object_index, metadata)
 
-        self._validate_arrays(coords, normals, surface_index, object_index, metadata)
-
-        self.__coords: DoubleArrayTy = coords.copy()
-        self.__normals: DoubleArrayTy = normals.copy()
-        self.__surface_index: Int32ArrayTy = surface_index.copy()
-        self.__object_index: Int32ArrayTy = object_index.copy()
+        self.__coords: DoubleArrayQuantityTy = coords
+        self.__normals: DoubleArrayTy = normals
+        self.__surface_index: Int32ArrayTy = surface_index
+        self.__object_index: Int32ArrayTy = object_index
 
     @staticmethod
     def _validate_arrays(
@@ -140,12 +133,12 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
     @property
     def num_triangles(self) -> int:
         """Number of triangles in this output."""
-        return self.__coords.shape[0]
+        return self.__coords.m.shape[0]
 
     @property
-    def coords(self) -> DoubleArrayTy:
+    def coords(self) -> DoubleArrayQuantityTy:
         """Triangle coordinates as a ``(N, 3, 3)`` array ordered by ``[triangle, vertex, xyz]``."""
-        return self.__coords.copy()
+        return self.__coords.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def normals(self) -> DoubleArrayTy:
@@ -173,9 +166,9 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         return self.__object_index[:, 0].copy()
 
     @property
-    def vertex_coords(self) -> DoubleArrayTy:
+    def vertex_coords(self) -> DoubleArrayQuantityTy:
         """Flattened vertex coordinates as a ``(3N, 3)`` array."""
-        return self.__coords.reshape(-1, 3).copy()
+        return self.__coords.reshape(-1, 3).copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def vertex_normals(self) -> DoubleArrayTy:
@@ -188,6 +181,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         plotter: Optional["Plotter"] = None,
         title: str | bool = True,
         color_by: Literal["surface", "object", "none"] = "surface",
+        cmap: Optional[Union[str, "Colormap"]] = None,
         rays: Optional[
             Union[
                 "StructuredZRDSegmentData",
@@ -195,12 +189,6 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
                 Sequence[Union["StructuredZRDSegmentData", "StructuredZRDRayData"]],
             ]
         ] = None,
-        cmap: Optional[Union[str, "Colormap"]] = None,
-        show_edges: bool = False,
-        smooth_shading: bool = True,
-        show_scalar_bar: bool = True,
-        lighting: bool = True,
-        surface_opacity: float | dict[int, float] | None = None,
         ray_color: str = "gold",
         ray_color_by: Literal["none", "segment", "wavelength", "source_object"] = "none",
         ray_cmap: Optional[Union[str, "Colormap"]] = None,
@@ -210,6 +198,11 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         ray_tube_radius: float | None = None,
         ray_split_on_level_reset: bool = True,
         ray_max: int | None = None,
+        show_edges: bool = False,
+        smooth_shading: bool = True,
+        show_scalar_bar: bool = True,
+        lighting: bool = True,
+        surface_opacity: float | dict[int, float] | None = None,
         off_screen: bool = False,
         show: bool = True,
         **kwargs,
@@ -266,10 +259,10 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             Default: True
 
         surface_opacity : float | dict[int, float] | None
-                Surface mesh opacity in percent.
+                Surface mesh opacity as a fraction in [0, 1].
 
                 - If a float, this opacity is applied to all surfaces.
-                - If a dict, keys are surface numbers and values are per-surface opacity percentages.
+                - If a dict, keys are surface numbers and values are per-surface opacity fractions.
                     The key ``-1`` acts as a default for surfaces not explicitly listed.
 
                 Default: None

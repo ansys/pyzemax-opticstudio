@@ -43,3 +43,55 @@ The :meth:`.NscSystem.static_draw` method provides a quick way to generate a fix
 .. jupyter-execute::
 
     opsys.static_draw(mode="shaded model", fletch_rays=True);
+
+Interactive 3D Visualization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The :meth:`.NscSystem.draw` method provides a more flexible and interactive way to visualize the system, by exporting the shaded model triangles
+as PyVista meshes. This allows for interactive 3D visualization of the system layout, with options for ray tracing and coloring.
+
+.. jupyter-execute::
+    :hide-output:
+
+    pl = opsys.draw(show=False)
+
+.. jupyter-execute::
+    :hide-code:
+
+    from IPython.display import display, IFrame
+    from pathlib import Path
+
+    out_html = Path("source/_static/pyvista/nsc_sys_draw1.html")
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    pl.export_html(str(out_html))
+
+    display(IFrame(src="../_static/pyvista/nsc_sys_draw1.html", width="100%", height=600))
+
+By default this will run a ray trace automatically, using the number of layout rays defined for each source, and render these rays onto the
+visualization. However, you can also specify custom ray trace options by creating an instance of :class:`.NscDrawRayTraceOptions` and passing
+this to the ``rays`` argument of :meth:`.NscSystem.draw`. This allows you to specify a custom number of rays per source, as well as other ray
+trace options such as polarization, splitting, scattering, and ray filters. One may also pass in a custom set of rays, via the ``rays`` argument,
+by reading in data from a ZRD file using, for example, :meth:`.NscSystemTools.open_zrd_reader`. Finally, if you do not want to include any rays in
+the visualization, simply set ``rays=False`` when calling :meth:`.NscSystem.draw`, and no ray trace will be performed or rendered.
+
+.. jupyter-execute::
+    :hide-output:
+
+    pl = opsys.draw(
+        rays=zmx.NscDrawRayTraceOptions(num_rays_per_source=5, enable_splitting=True),
+        show_edges=True, # show the edges of the mesh triangles
+        color_by="surface",
+        cmap="Greys", # change the color map used for surface coloring
+    )
+
+.. jupyter-execute::
+    :hide-code:
+
+    from IPython.display import display, IFrame
+    from pathlib import Path
+
+    out_html = Path("source/_static/pyvista/nsc_sys_draw2.html")
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    pl.export_html(str(out_html))
+
+    display(IFrame(src="../_static/pyvista/nsc_sys_draw2.html", width="100%", height=600))

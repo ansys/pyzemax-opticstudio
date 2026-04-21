@@ -327,13 +327,13 @@ def auto_plot_pv_triangle_data(
         try:
             p = float(value)
         except Exception as ex:
-            raise TypeError(f"Expected {label} to be a numeric percentage, got {value!r}.") from ex
+            raise TypeError(f"Expected {label} to be a numeric fraction, got {value!r}.") from ex
 
         if not np.isfinite(p):
             raise ValueError(f"Expected {label} to be finite, got {p!r}.")
-        if p < 0.0 or p > 100.0:
-            raise ValueError(f"Expected {label} in [0, 100], got {p}.")
-        return p / 100.0
+        if p < 0.0 or p > 1.0:
+            raise ValueError(f"Expected {label} in [0, 1], got {p}.")
+        return p
 
     getattr_out = lambda attr, default=None: (
         out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
@@ -341,7 +341,13 @@ def auto_plot_pv_triangle_data(
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
 
     try:
-        coords = np.asarray(get_q_mag(getattr_out("coords")), dtype=np.float64)
+        qcoords = getattr_out("coords")
+        if not isinstance(qcoords, Quantity):
+            raise RuntimeError(
+                f"Expected 'coords' attribute of object {repr(out)} to be a Quantity, got {type(qcoords).__name__}."
+            )
+        length_units = qcoords.units
+        coords = np.asarray(get_q_mag(qcoords), dtype=np.float64)
     except Exception as ex:
         raise RuntimeError(f"Object {repr(out)} has no usable 'coords' attribute.") from ex
 
@@ -451,9 +457,13 @@ def auto_plot_pv_triangle_data(
 
     plotter.add_mesh(mesh, **mesh_kwargs)  # type: ignore
     plotter.add_axes()  # pyright: ignore[reportCallIssue]
-    plotter.show_grid(xtitle="X", ytitle="Y", ztitle="Z")  # pyright: ignore[reportCallIssue]
-    if hasattr(plotter, "view_isometric"):
-        plotter.view_isometric()  # pyright: ignore[reportCallIssue]
+    plotter.show_grid(
+        xtitle=f"X [{length_units:~P}]",
+        ytitle=f"Y [{length_units:~P}]",
+        ztitle=f"Z [{length_units:~P}]",
+    )  # pyright: ignore[reportCallIssue]
+    if hasattr(plotter, "view_zy"):
+        plotter.view_zy()  # pyright: ignore[reportCallIssue]
 
     return plotter
 

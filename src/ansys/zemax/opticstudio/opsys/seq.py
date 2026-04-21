@@ -6,7 +6,7 @@ from itertools import pairwise
 import logging
 from pathlib import Path
 import tempfile
-from typing import TYPE_CHECKING, Generator, Literal, Optional, cast, overload
+from typing import TYPE_CHECKING, Generator, Literal, Optional, Union, cast, overload
 
 import numpy as np
 from rich.table import Table as _rich_Table
@@ -36,8 +36,10 @@ from .base import OpticalSystem
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
+    from pyvista import Plotter
     from rich.console import OverflowMethod
 
     from ..analyses import SeqSystemAnalyses
@@ -1391,6 +1393,40 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             "tool, resulting in a required refresh of the internal Surface list.",
             self.name,
         )
+
+    def draw(
+        self,
+        plotter: Optional["Plotter"] = None,
+        title: str | bool = True,
+        color_by: Literal["surface", "object", "none"] = "surface",
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        show_edges: bool = False,
+        smooth_shading: bool = True,
+        show_scalar_bar: bool = False,
+        lighting: bool = True,
+        surface_opacity: float | dict[int, float] | None = 0.85,
+        off_screen: bool = False,
+        show: bool = True,
+        **kwargs,
+    ) -> "Plotter":
+        """Visualize the optical system using a mesh export of the shaded model triangles."""
+        if title == True:
+            title = self.title or f"Visualization of '{self.filepath.name}'"
+        with tighten_log_level("WARNING"):
+            return self.tools.run_shaded_model_visualization_export().pvplot(
+                plotter=plotter,
+                title=title,
+                color_by=color_by,
+                cmap=cmap,
+                show_edges=show_edges,
+                smooth_shading=smooth_shading,
+                show_scalar_bar=show_scalar_bar,
+                lighting=lighting,
+                surface_opacity=surface_opacity,
+                off_screen=off_screen,
+                show=show,
+                **kwargs,
+            )
 
     # fmt: off
     @overload
