@@ -248,6 +248,12 @@ class ShadedModelVisualizationExportTool(Tool):
         out : :class:`.ShadedModelVisualizationExportOutput`
             The output of the shaded model visualization export execution.
         """
+        logger.info(
+            "Note: It is recommended to use the optical system draw methods as a more direct visualization approach. "
+            "Those methods utilize this tool under the hood, but provide a cleaner interface with only a single call "
+            "required to generate a visualization of the optical system."
+        )
+
         base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(

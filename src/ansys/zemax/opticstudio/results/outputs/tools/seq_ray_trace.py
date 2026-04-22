@@ -2,15 +2,16 @@
 
 from dataclasses import dataclass, fields
 import logging
-from typing import Generic, Literal, overload
+from typing import TYPE_CHECKING, Generic, Literal, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
 from ...._typing import TypeVar
+from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
-from ....enums.tracing import BatchRayTraceMode
+from ....enums.tracing import BatchRayTraceMode, RayStatus
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import (
     ComplexArrayTy,
@@ -24,8 +25,12 @@ from ....utilities.data import BaseFrozenData
 from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
+from .zrd import StructuredZRDRayData, ZRDRaySegmentFull
 
 logger = logging.getLogger(__name__)
+
+if TYPE_CHECKING:
+    from ....opsys.seq import SeqSystem
 
 
 @dataclass(frozen=True, eq=False)
@@ -509,3 +514,265 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
             return self[key]
         except KeyError:
             return None
+
+
+@dataclass(frozen=True, eq=False)
+class FullSequentialRayPathExecMetadata(BaseExecMetadata):
+    """Execution metadata for stitched full sequential ray path construction."""
+
+    mode: BatchRayTraceMode
+    num_rays: int
+    num_segments: int
+    surfaces: tuple[int, ...]
+    waves: dict[str, WavelengthData]
+    lens_units: PlainUnit
+
+    _exclude_from_auto_str = ("lens_units",)
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "num_rays": "Number of Rays",
+        "num_segments": "Number of Segments",
+        "surfaces": "Surface Path",
+    }
+
+
+class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequentialRayPathExecMetadata]):
+    """Stitched full sequential ray paths assembled from per-surface batch traces.
+
+    This object exposes the same core interface as :class:`.StructuredZRDRayData`
+    (``num_rays``, ``wavelengths``, ``data``, and ``__getitem__``), so it can be
+    passed directly to plotting helpers that operate on ZRD-like ray containers.
+    """
+
+    def __init__(
+        self,
+        ray_data: StructuredZRDRayData,
+        per_surface_results: dict[int, BatchRayTraceResults[T_Intercept]],
+        metadata: FullSequentialRayPathExecMetadata,
+        *args,
+        **kwargs,
+    ):
+        """Initialize stitched path results from pre-assembled ZRD-like ray data."""
+        super().__init__(ToolType.BatchRayTrace, metadata, *args, **kwargs)
+
+        self.__ray_data = ray_data
+        self.__per_surface_results = dict(per_surface_results)
+
+    @classmethod
+    def from_batch_results(
+        cls,
+        *,
+        surfaces: tuple[int, ...],
+        per_surface_results: dict[int, BatchRayTraceResults[T_Intercept]],
+        opsys: "SeqSystem",
+        name: str | None = None,
+    ) -> "FullSequentialRayPathResults[T_Intercept]":
+        """Construct stitched ray paths from per-surface batch ray trace results."""
+        if len(surfaces) < 2:
+            raise ValueError("Expected at least two surfaces to build a full sequential path.")
+
+        target_surfaces = surfaces[1:]
+        if not target_surfaces:
+            raise ValueError("Expected at least one target surface to stitch ray paths.")
+
+        missing = [s for s in target_surfaces if s not in per_surface_results]
+        if missing:
+            raise ValueError(f"Missing per-surface batch results for surfaces: {missing}.")
+
+        first_result = per_surface_results[target_surfaces[0]]
+        mode = first_result.metadata.mode
+
+        for surf in target_surfaces[1:]:
+            m = per_surface_results[surf].metadata
+            if m.mode != mode:
+                raise ValueError(
+                    "All per-surface batch ray trace results must use the same tracing mode "
+                    f"for stitching, but got {mode} and {m.mode}."
+                )
+
+        wave_names = tuple(first_result.data.keys())
+        if not wave_names:
+            raise RuntimeError("No wavelength data found while stitching full sequential ray paths.")
+
+        lens_units = first_result.metadata.lens_units
+        seg_dtype = ZRDRaySegmentFull.get_dtype(quantity_as_float=True)
+
+        source_surface = int(surfaces[0])
+        wave_units = first_result.metadata.waves[wave_names[0]].wavelength.units
+
+        transforms = [opsys[surf].global_transform for surf in target_surfaces]
+
+        wave_ray_counts: dict[str, int] = {}
+        total_rays = 0
+        for wave_name in wave_names:
+            num_rays_per_wave = first_result[wave_name].num_rays
+            for surf in target_surfaces[1:]:
+                other = per_surface_results[surf][wave_name]
+                if other.num_rays != num_rays_per_wave:
+                    raise ValueError(
+                        "All per-surface batch results must contain the same number of rays per wavelength "
+                        f"for stitching. Got {num_rays_per_wave} and {other.num_rays} for wave '{wave_name}'."
+                    )
+
+            wave_ray_counts[wave_name] = num_rays_per_wave
+            total_rays += num_rays_per_wave
+
+        # Two-pass construction: count segments first, then allocate once and fill in place.
+        segs_per_ray_arr = np.zeros(total_rays, dtype=np.int32)
+        wavelengths_arr = np.empty(total_rays, dtype=np.float32)
+
+        ray_global_idx = 0
+        total_segments = 0
+        for wave_name in wave_names:
+            wave_value = first_result.metadata.waves[wave_name].wavelength
+            wave_blocks = [np.asarray(per_surface_results[surf][wave_name]) for surf in target_surfaces]
+
+            for ray_idx in range(wave_ray_counts[wave_name]):
+                seg_count = 0
+                for level in range(len(target_surfaces)):
+                    hit = wave_blocks[level][ray_idx]
+                    if int(hit["error_code"]) != 0:
+                        break
+                    seg_count += 1
+
+                segs_per_ray_arr[ray_global_idx] = seg_count
+                wavelengths_arr[ray_global_idx] = float(wave_value.m)
+                total_segments += seg_count
+                ray_global_idx += 1
+
+        segments_arr = np.empty(total_segments, dtype=seg_dtype)
+
+        seg_global_idx = 0
+        ray_global_idx = 0
+        for wave_name in wave_names:
+            wave_blocks = [np.asarray(per_surface_results[surf][wave_name]) for surf in target_surfaces]
+
+            for ray_idx in range(wave_ray_counts[wave_name]):
+                seg_count = int(segs_per_ray_arr[ray_global_idx])
+                for level in range(seg_count):
+                    hit = wave_blocks[level][ray_idx]
+                    hit_obj = source_surface if level == 0 else int(target_surfaces[level])
+                    status_val = RayStatus.Terminated if level == (seg_count - 1) else RayStatus.Parent
+
+                    R_mat, offset = transforms[level]
+                    global_pos = R_mat @ np.array([hit["x"], hit["y"], hit["z"]]) + offset.m
+                    gx = global_pos[0]
+                    gy = global_pos[1]
+                    gz = global_pos[2]
+                    global_dir = R_mat @ np.array([hit["l"], hit["m"], hit["n"]])
+                    gl = global_dir[0]
+                    gm = global_dir[1]
+                    gn = global_dir[2]
+
+                    intensity = float(hit["intensity"])
+
+                    if mode.is_polarized:
+                        ex = hit["ex"]
+                        ey = hit["ey"]
+                        ez = hit["ez"]
+                    else:
+                        ex = ey = ez = np.complex128(np.nan, np.nan)
+
+                    segments_arr[seg_global_idx] = (
+                        np.int32(level),
+                        np.int32(0),  # parent
+                        np.int32(hit_obj),
+                        status_val,
+                        gx,
+                        gy,
+                        gz,
+                        intensity,
+                        np.int32(0),  # xy_bin
+                        np.int32(0),  # lm_bin
+                        np.int32(0),  # face
+                        np.int32(0),  # inside of
+                        gl,
+                        gm,
+                        gn,
+                        ex,
+                        ey,
+                        ez,
+                        np.nan,  # path length
+                        np.nan,  # xnorm
+                        np.nan,  # ynorm
+                        np.nan,  # znorm
+                        np.nan,  # nr
+                        np.nan,  # start phase
+                        np.nan,  # phase of
+                        np.nan,  # phase at
+                    )
+                    seg_global_idx += 1
+
+                ray_global_idx += 1
+
+        wavelengths_q = Quantity(wavelengths_arr, wave_units)
+
+        units_map: dict[str, PlainUnit] = {
+            "x": lens_units,
+            "y": lens_units,
+            "z": lens_units,
+            "intensity": Unit("W"),
+            "path_length": lens_units,
+            "phase_init": Unit("deg"),
+            "phase_of": Unit("deg"),
+            "phase_at": Unit("deg"),
+        }
+
+        ray_data = StructuredZRDRayData(
+            ZRDFormatType.CompressedFullData,
+            segments_arr,
+            segs_per_ray_arr,
+            wavelengths_q,
+            units_map,
+        )
+
+        base_meta = first_result.metadata.asdict()
+        for key in ("mode", "num_rays", "waves", "lens_units"):
+            base_meta.pop(key, None)
+
+        meta = FullSequentialRayPathExecMetadata(
+            **base_meta,
+            mode=mode,
+            num_rays=int(segs_per_ray_arr.size),
+            num_segments=int(segments_arr.size),
+            surfaces=tuple(int(s) for s in surfaces),
+            waves=first_result.metadata.waves,
+            lens_units=lens_units,
+        )
+
+        return cls(ray_data, per_surface_results, meta, name=name)
+
+    def __getitem__(self, ray_index: int | slice):
+        """Get stitched segment data for a single ray or a slice of rays."""
+        return self.__ray_data[ray_index]
+
+    @property
+    def ray_data(self) -> StructuredZRDRayData:
+        """Underlying stitched ray container with ZRD-like behavior."""
+        return self.__ray_data
+
+    @property
+    def data(self):
+        """All stitched segment data for all rays."""
+        return self.__ray_data.data
+
+    @property
+    def num_rays(self) -> int:
+        """Number of stitched rays in this result."""
+        return self.__ray_data.num_rays
+
+    @property
+    def num_segs_per_ray(self) -> Int32ArrayTy:
+        """Number of stitched points per ray."""
+        return self.__ray_data.num_segs_per_ray
+
+    @property
+    def wavelengths(self):
+        """Wavelength value for each stitched ray."""
+        return self.__ray_data.wavelengths
+
+    @property
+    def per_surface_results(self) -> dict[int, BatchRayTraceResults[T_Intercept]]:
+        """Intermediate per-surface batch results used to build stitched ray paths."""
+        return self.__per_surface_results.copy()

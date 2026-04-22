@@ -1,6 +1,9 @@
 """Helpful tools for ownership references."""
 
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, Optional, Union, cast
+
+if TYPE_CHECKING:
+    from ..opsys import NscSystem, SeqSystem
 
 
 def _describe_obj(obj: Any) -> str:
@@ -51,3 +54,24 @@ def get_owning_opsys(obj: Any):
     raise AttributeError(
         "Could not find an 'opsys' attribute on " f"{_describe_obj(obj)} or any of its nested 'owner' attributes."
     )
+
+
+def resolve_opsys(opsys: Optional[Union[str, "SeqSystem", "NscSystem"]] = None) -> Union["SeqSystem", "NscSystem"]:
+    """Resolve an optical system from a string name or return the provided optical system."""
+    from ..launcher import get_zos
+    from ..opsys import OpticalSystem
+
+    zos = get_zos()
+    if opsys:  # Use a specified optical system
+        if isinstance(opsys, str):
+            opsys_name = opsys
+            opsys = zos.get_system(opsys_name)
+            if opsys is None:
+                raise ValueError(f"No optical system of name '{opsys_name}' exists!")
+
+        if not isinstance(opsys, OpticalSystem):
+            raise TypeError("Expected opsys argument to be of type OpticalSystem or a string.")
+    else:  # Default to the primary system
+        opsys = zos.primary_system
+
+    return opsys

@@ -1,12 +1,15 @@
 """Sequential tool launchers and executors."""
 
 from functools import reduce
+import logging
 from pathlib import Path
 from typing import Literal, overload
 
+from ...env import temp_log_level
 from ...opsys import SeqSystem
 from ...parameter.radius import SeqRadiusOfCurvParameter
 from ...parameter.thickness import ThicknessParameter
+from ...results.outputs.tools.seq_ray_trace import FullSequentialRayPathResults
 from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
@@ -16,6 +19,8 @@ from ...utilities._type_aliases import (
     RealFlexTy,
     RealMaybeArrayTy,
 )
+from ...utilities.misc import timed_op
+from ...utilities.refs import resolve_opsys
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
 from ..layout_export_common import _TY_LINE_THICK_TYPE
 from ..seq_3dview_export import Seq3DViewExportOutput, Seq3DViewExportTool
@@ -42,6 +47,8 @@ from ..seq_ray_trace import (
 from ..seq_shaded_model_export import _TY_OPACITY_TYPE, SeqShadedModelExportOutput, SeqShadedModelExportTool
 from ..seq_xsection_export import SeqCrossSectionExportOutput, SeqCrossSectionExportTool
 from .base import SystemTools, Tools
+
+logger = logging.getLogger(__name__)
 
 
 class SeqTools(Tools):
@@ -1178,6 +1185,115 @@ class SeqTools(Tools):
         with cls.open_batch_ray_trace(opsys, pupil=pupil, polarization=polarization) as tool:
             return tool.run(name=name, show_progress=show_progress, **kwargs)
 
+    @classmethod
+    def run_full_sequential_ray_path(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        end_surf: Surface | int | str = "image",
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ) -> FullSequentialRayPathResults:
+        """Build stitched full ray paths by tracing from the start surface through ``end_surf``.
+
+        This convenience method runs the batch ray trace tool repeatedly, once per
+        requested destination surface, then stitches the resulting intercept points
+        into a single ZRD-like ray container that is compatible with PyVista ray
+        overlay helpers.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str | None
+            Optical system on which to run. If None, uses the current primary system.
+
+        show_progress : bool
+            Whether to show progress for each underlying batch run.
+
+        end_surf : :class:`.Surface` | int | str
+            Final surface in the stitched path (inclusive). Tracing starts at
+            the object surface for pupil traces, or at ``start_surf`` (from
+            ``kwargs``) for direct traces.
+
+        pupil : bool
+            Whether to use normalized pupil batch tracing settings.
+
+        polarization : bool
+            Whether to use polarized batch tracing.
+
+        **kwargs
+            Additional keyword arguments forwarded to :meth:`run_batch_ray_trace`.
+
+        Returns
+        -------
+        out : :class:`.FullSequentialRayPathResults`
+            Stitched full-ray-path results.
+        """
+        seq_opsys = resolve_opsys(opsys).infer_as("seq")
+
+        resolved_end_surf = seq_opsys[end_surf] if isinstance(end_surf, (int, str)) else end_surf
+        end_num = int(resolved_end_surf.number)
+
+        run_kwargs = dict(kwargs)
+        if not pupil:
+            start_surf = run_kwargs.get("start_surf", "object")
+            start_surf = seq_opsys[start_surf] if isinstance(start_surf, (int, str)) else start_surf
+            start_num = int(start_surf.number)
+            if start_num >= end_num:
+                raise ValueError(
+                    f"For direct ray stitching, start_surf ({start_surf.number}) must be before "
+                    f"end_surf ({resolved_end_surf.number})."
+                )
+            run_kwargs["start_surf"] = start_surf
+        else:
+            start_num = int(seq_opsys.object_surface.number)
+            if start_num >= end_num:
+                raise ValueError(
+                    f"For pupil ray stitching, end_surf ({resolved_end_surf.number}) must be after "
+                    f"the object surface ({start_num})."
+                )
+
+        resolved_surfaces = tuple(seq_opsys[i] for i in range(start_num, end_num + 1))
+        surface_nums = tuple(int(s.number) for s in resolved_surfaces)
+
+        logger.info(
+            "Running %d batch ray traces up to surface %s...",
+            len(resolved_surfaces) - 1,
+            resolved_end_surf.description,
+        )
+
+        def _delegate_batch_ray_traces():
+            per_surface_results: dict[int, BatchRayTraceResults] = {}
+            with temp_log_level("WARNING"):
+                for trace_end_surf in resolved_surfaces[1:]:
+                    out = cls.run_batch_ray_trace(
+                        opsys=seq_opsys,
+                        name=None,
+                        show_progress=show_progress,
+                        pupil=pupil,
+                        polarization=polarization,
+                        end_surf=trace_end_surf,
+                        **run_kwargs,
+                    )
+                    per_surface_results[int(trace_end_surf.number)] = out
+            return per_surface_results
+
+        dur, results = timed_op(_delegate_batch_ray_traces)
+        logger.info(f"Finished executing batch ray traces in {dur:.3f~#P}.")
+
+        logger.info("Stitching batch ray trace results into full ray paths...")
+        dur, full_results = timed_op(
+            FullSequentialRayPathResults.from_batch_results,
+            surfaces=surface_nums,
+            per_surface_results=results,
+            opsys=seq_opsys,
+            name=name,
+        )
+        logger.info(f"Finished processing full ray path results in {dur:.3f~#P}.")
+        return full_results
+
 
 class SeqSystemTools(SystemTools[SeqSystem]):
     """An interface through which to open and run sequential mode tools on a specific system."""
@@ -2165,6 +2281,27 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             self.opsys,
             name=name,
             show_progress=show_progress,
+            pupil=pupil,
+            polarization=polarization,
+            **kwargs,
+        )
+
+    def run_full_sequential_ray_path(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        end_surf: Surface | int | str = "image",
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ) -> FullSequentialRayPathResults:
+        """Build stitched full ray paths by tracing from the start surface through ``end_surf``."""
+        return SeqTools.run_full_sequential_ray_path(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            end_surf=end_surf,
             pupil=pupil,
             polarization=polarization,
             **kwargs,
