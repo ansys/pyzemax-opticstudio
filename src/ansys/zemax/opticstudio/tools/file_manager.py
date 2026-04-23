@@ -122,6 +122,58 @@ class FileManager(Tool):
         """Set the list of additional files."""
         self.__additional_files = value
 
+    def add_additional_file(self, file: File | Path):
+        """Add a file to the list of additional files.
+
+        Parameters
+        ----------
+        file : :class:`.File` | :class:`pathlib.Path`
+            The file to add. If a Path is provided,
+            it will be converted to a File with the project source.
+        """
+        if isinstance(file, Path):
+            try:
+                relative_path = str(file.relative_to(self.opsys.filepath.parent))
+                file = File(
+                    name=file.name,
+                    known_folder=KnownFolder.Project,
+                    relative_path=relative_path,
+                    source=FileSource.Project,
+                )
+            except ValueError:
+                logger.warning(
+                    f"File {file} should be under the project directory "
+                    f"to be added as an additional file. No action taken "
+                    f"for this file."
+                )
+                return
+        elif not isinstance(file, (File, Path)):
+            raise TypeError("file must be of type File or Path")
+
+        self.__additional_files.append(file)
+
+    def remove_additional_file(self, file: File | int):
+        """Remove a file from the list of additional files.
+
+        Parameters
+        ----------
+        file : :class:`.File` | int
+            The file or file id to remove. If an integer is provided, it will be treated
+            as the file id. The file id can be found in the :attr:`.additional_files` property.
+        """
+        if isinstance(file, int):
+            if 0 <= file < len(self.__additional_files):
+                del self.__additional_files[file]
+            else:
+                raise ValueError(f"No additional file found with id {file}")
+        elif isinstance(file, File):
+            for i, f in enumerate(self.__additional_files):
+                if f == file:
+                    del self.__additional_files[i]
+                    break
+        elif not isinstance(file, (File, int)):
+            raise TypeError("file must be of type File or int")
+
     def get_file(self, file_id: int) -> File:
         """Get a file by its id from the files in use.
 
@@ -455,7 +507,7 @@ class FileManager(Tool):
             yield settings_view
 
 
-class ConvertProjectToFileTool(Tool):
+class ProjectToFileConverter(Tool):
     """Tool for converting project files to root files."""
 
     _setting_metadata = {

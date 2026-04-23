@@ -10,8 +10,8 @@ from ..._typing import TypeVar
 from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
-from ..file_manager import ConvertProjectToFileTool, FileManager
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
+from ..file_manager import FileManager, ProjectToFileConverter
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
 from ..zprj import CreateZPRJTool
@@ -39,6 +39,9 @@ class Tools:
             "sequence_generator",
         ),
         ToolType.CreateProject: ("zprj.CreateZPRJTool", "zprj_creator"),
+        ToolType.RestoreProject: ("zprj.RestoreZPRJTool", "zprj_restorer"),
+        ToolType.FileManager: ("file_manager.FileManager", "file_manager"),
+        ToolType.ProjectToFileConverter: ("file_manager.ProjectToFileConverter", "project_to_file_converter"),
     }
 
     @classmethod
@@ -195,8 +198,8 @@ class Tools:
             )
 
     @staticmethod
-    def open_convert_project_to_file(opsys: T_SystemType | str | None = None):
-        """Open a new Convert Project to File tool.
+    def open_project_to_file_converter(opsys: T_SystemType | str | None = None):
+        """Open a new Project to File Converter tool.
 
         Parameters
         ----------
@@ -209,13 +212,13 @@ class Tools:
 
         Returns
         -------
-        tool : :class:`.ConvertProjectToFileTool`
-            The newly instantiated Convert Project to File tool object.
+        tool : :class:`.ProjectToFileConverter`
+            The newly instantiated Project to File Converter tool object.
         """
-        return ConvertProjectToFileTool(opsys)
+        return ProjectToFileConverter(opsys)
 
     @classmethod
-    def run_convert_project_to_file(
+    def run_project_to_file_converter(
         cls,
         opsys: T_SystemType | str | None = None,
         name: str | None = None,
@@ -224,7 +227,7 @@ class Tools:
         output_folder: str | Path | None = None,
         overwrite: Literal["all", "none"] | None = None,
     ):
-        """Execute a new Convert Project to File tool with the specified settings.
+        """Execute a new Project to File Converter tool with the specified settings.
 
         Parameters
         ----------
@@ -260,7 +263,7 @@ class Tools:
         out : :class:`.ConvertProjectToFileOutput`
             The output object containing information about the conversion.
         """
-        with cls.open_convert_project_to_file(opsys) as tool:
+        with cls.open_project_to_file_converter(opsys) as tool:
             return tool.run(
                 name=name,
                 show_progress=show_progress,
@@ -810,17 +813,17 @@ class SystemTools(Generic[T_SystemType]):
             all_to=all_to,
         )
 
-    def open_convert_project_to_file(self):
-        """Open a new Convert Project to File tool.
+    def open_project_to_file_converter(self):
+        """Open a new Project to File Converter tool.
 
         Returns
         -------
-        tool : :class:`.ConvertProjectToFileTool`
-            The newly instantiated Convert Project to File tool object.
+        tool : :class:`.ProjectToFileConverter`
+            The newly instantiated Project to File Converter tool object.
         """
-        return Tools.open_convert_project_to_file(self.opsys)
+        return Tools.open_project_to_file_converter(self.opsys)
 
-    def run_convert_project_to_file(
+    def run_project_to_file_converter(
         self,
         name: str | None = None,
         *,
@@ -828,7 +831,7 @@ class SystemTools(Generic[T_SystemType]):
         output_folder: str | Path | None = None,
         overwrite: Literal["all", "none"] = "none",
     ):
-        """Execute a new Convert Project to File tool with the specified settings.
+        """Execute a new Project to File Converter tool with the specified settings.
 
         Parameters
         ----------
@@ -859,7 +862,7 @@ class SystemTools(Generic[T_SystemType]):
         out : :class:`.ConvertProjectToFileOutput`
             The output object containing information about the conversion.
         """
-        return Tools.run_convert_project_to_file(
+        return Tools.run_project_to_file_converter(
             opsys=self.opsys,
             name=name,
             show_progress=show_progress,
