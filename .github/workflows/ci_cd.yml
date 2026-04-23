@@ -58,28 +58,29 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-  check-vulnerabilities:
-    name: Check Vulnerabilities
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: PyAnsys Vulnerability check (on main)
-        if: github.ref == 'refs/heads/main'
-        uses: ansys/actions/check-vulnerabilities@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
-        with:
-          python-version: ${{ env.MAIN_PYTHON_VERSION }}
-          python-package-name: ${{ env.PACKAGE_NAME }}
-          token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
+  # Uncomment this once the repo is public
+  # check-vulnerabilities:
+  #   name: Check Vulnerabilities
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     contents: read
+  #   steps:
+  #     - name: PyAnsys Vulnerability check (on main)
+  #       if: github.ref == 'refs/heads/main'
+  #       uses: ansys/actions/check-vulnerabilities@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
+  #       with:
+  #         python-version: ${{ env.MAIN_PYTHON_VERSION }}
+  #         python-package-name: ${{ env.PACKAGE_NAME }}
+  #         token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
 
-      - name: PyAnsys Vulnerability check (on dev mode)
-        if: github.ref != 'refs/heads/main'
-        uses: ansys/actions/check-vulnerabilities@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
-        with:
-          python-version: ${{ env.MAIN_PYTHON_VERSION }}
-          python-package-name: ${{ env.PACKAGE_NAME }}
-          token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
-          dev-mode: true
+  #     - name: PyAnsys Vulnerability check (on dev mode)
+  #       if: github.ref != 'refs/heads/main'
+  #       uses: ansys/actions/check-vulnerabilities@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
+  #       with:
+  #         python-version: ${{ env.MAIN_PYTHON_VERSION }}
+  #         python-package-name: ${{ env.PACKAGE_NAME }}
+  #         token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
+  #         dev-mode: true
 
   check-actions-security:
     name: "Check Actions Security"
