@@ -206,6 +206,7 @@ def getsettingnames(TheSettings, unreadable=None) -> tuple[str, ...]:
         "Progress",
         "Status",
         "Succeeded",
+        "ImageExportData",
     )
 
     if not unreadable:

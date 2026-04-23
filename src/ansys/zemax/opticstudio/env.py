@@ -205,7 +205,7 @@ def auto_configure(
 
         Default: "DETAIL"
 
-    log_to_stream : Literal["stdout", "stderr"] | bool
+    log_to_stream : {"stdout", "stderr"} | bool
         Whether to log to a stream, with optional specification of which standard stream to use.
 
         Setting this to ``True`` has the same effect as "stdout"; both translating to using
@@ -225,7 +225,7 @@ def auto_configure(
 
         Default: False, such that no file-based logging is set up.
 
-    log_file_open_mode : Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"]
+    log_file_open_mode : {"w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"}
         The mode for opening the log file if `log_to_file` evaluates to a true value. See
         the standard Python :func:`open` function docs for details on this argument.
 
@@ -259,7 +259,7 @@ def auto_configure(
 
         Default: False
 
-    plot_style : dict[str] | Path | Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
+    plot_style : dict[str] | Path | {"pyzemax-auto", "pyzemax-default", "pyzemax-dark"} | None
         Matplotlib style specification to use when plotting.
 
         Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
@@ -270,7 +270,7 @@ def auto_configure(
 
         Default: "pyzemax-auto"
 
-    pyvista_theme : Literal["auto", "default", "dark"] | None
+    pyvista_theme : {"auto", "default", "dark"} | None
         The PyVista theme to use for PyVista-based plotting.
 
         Default: "auto", which selects the dark theme if the Windows theme is dark, and the default
@@ -331,7 +331,7 @@ def configure(
 
         Default: None, such that the log-level of the package logger is not changed.
 
-    log_to_stream : Literal["stdout", "stderr"] | bool
+    log_to_stream : {"stdout", "stderr"} | bool
         Whether to log to a stream, with optional specification of which standard stream to use.
 
         Setting this to ``True`` has the same effect as "stdout"; both translating to using
@@ -351,7 +351,7 @@ def configure(
 
         Default: False, such that no file-based logging is set up.
 
-    log_file_open_mode : Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"]
+    log_file_open_mode : {"w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"}
         The mode for opening the log file if `log_to_file` evaluates to a true value. See
         the standard Python :func:`open` function docs for details on this argument.
 
@@ -385,7 +385,7 @@ def configure(
 
         Default: False
 
-    plot_style : dict[str] | Path | Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
+    plot_style : dict[str] | Path | {"pyzemax-auto", "pyzemax-default", "pyzemax-dark"} | None
         Matplotlib style specification to use when plotting.
 
         Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
@@ -396,7 +396,7 @@ def configure(
 
         Default: None
 
-    pyvista_theme : Literal["auto", "default", "dark"] | None
+    pyvista_theme : {"auto", "default", "dark"} | None
         The PyVista theme to use for PyVista-based plotting.
 
         Default: None

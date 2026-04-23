@@ -118,7 +118,7 @@ class BaseApertureSettings(OpticalModelDependentBase[T_AperData, "Surface"]):
 
         Parameters
         ----------
-        aper_type : SurfaceApertureType | str
+        aper_type : :class:`.SurfaceApertureType` | str
             The aperture type to infer as.
 
         Returns
@@ -764,7 +764,17 @@ class BaseUserDefinedApertureSettings(DecenterableApertureSettings[T_UDAData]):
             raise FileNotFoundError("No UDA file is currently set for '%s'", self.name)
         if not filepath.is_file():
             raise FileNotFoundError(f"The UDA file '{filepath}' does not exist.")
-        return filepath.read_text()
+
+        # Try reading with UTF-16-LE first (standard Zemax encoding)
+        try:
+            return filepath.read_text(encoding="utf-16-le")
+        except UnicodeDecodeError:
+            # Fall back to UTF-8 if UTF-16-LE fails
+            try:
+                return filepath.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                # Last resort: try ASCII
+                return filepath.read_text(encoding="ascii")
 
 
 @dataclass(frozen=True)

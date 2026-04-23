@@ -23,7 +23,7 @@ repos:
   rev: 7.3.0
   hooks:
   - id: flake8
-    args: ["--per-file-ignores", "src/ansys/zemax/opticstudio/typing.py:F401"]
+    args: ["--per-file-ignores", "src/ansys/zemax/opticstudio/typing.py:F401 src/ansys/zemax/opticstudio/analyses/*:E501"]
 
 - repo: https://github.com/codespell-project/codespell
   rev: v2.4.1

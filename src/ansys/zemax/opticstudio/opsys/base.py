@@ -35,11 +35,11 @@ from ..env import (
     logtrace,
     tighten_log_level,
 )
+from ..nsc_objects._mapper import get_nsc_object_class
 from ..nsc_objects.nscobj import NscObjectData
-from ..nsc_objects.tools import get_nsc_object_class
 from ..parameter.base import Parameter
+from ..surfaces._mapper import get_surface_class
 from ..surfaces.surface import SurfaceData
-from ..surfaces.tools import get_surface_class
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import SystemWavelengths, Wavelength
 from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy
@@ -51,6 +51,7 @@ from ..utilities.units import lens_quantity, value_magnitude
 if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
 
+    from ..analyses.analysis import Analysis
     from .nsc import NscSystem
     from .seq import SeqSystem
 
@@ -99,7 +100,26 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         self._init_data()
 
     def __getitem__(self, key: str | int) -> T_Component:
-        """Access a component by its name or comment string."""
+        """Access a component by its name or comment string.
+
+        Parameters
+        ----------
+        key : str | int
+            The name, comment, or index of the component to access.
+
+        Returns
+        -------
+        comp : :class:`.Component`
+            The component object.
+
+        Raises
+        ------
+        KeyError
+            If no component with the given name or comment exists, or if an integer key is out of range.
+
+        TypeError
+            If the key is not a string or integer.
+        """
         if isinstance(key, str):
             if special := self._reserved_comp_names.get(key.casefold()):
                 return getattr(self, special)
@@ -107,7 +127,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             try:
                 return next(c for c in self if c.name == key or c.comment == key)
             except StopIteration:
-                raise KeyError()
+                raise KeyError(f"No component with name or comment '{key}' found in system '{self.name}'")
 
         try:
             key = int(key)
@@ -457,7 +477,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        mode : Literal["seq", "nsc"]
+        mode : {"seq", "nsc"}
             The mode to infer this system as.
 
         Returns
@@ -511,7 +531,14 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         return num_cleared
 
     def close(self):
-        """Close the system."""
+        """Close the system.
+
+        Raises
+        ------
+        RuntimeError
+            If an attempt is made to close the primary system, or if the call to the
+            underlying ZOS-API method signals a failure.
+        """
         from ..launcher import get_zos
 
         if self.is_primary:
@@ -540,12 +567,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         rot : :class:`numpy.ndarray`
             The 3x3 rotation matrix.
 
-        off : :class:`pint.Quantity`
+        off : :class:`pint.Quantity`[:class:`~numpy.ndarray`]
             The 3x1 offset vector as a Quantity.
 
         Raises
         ------
-        ex_r : RuntimeError
+        RuntimeError
             If the call to the underlying global matrix ZOS-API method signals a failure.
         """
         comp = self[key]
@@ -571,12 +598,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         .. code:: python
 
-            opsys = zos.primary_system
             comp = next((comp for comp in opsys if predicate(comp)), None)
 
         Parameters
         ----------
-        predicate : Callable[[Component], bool]
+        predicate : Callable[[:class:`.Component`], bool]
             A unary predicate, taking a single :class:`.Component` instance and returning
             a bool value.
 
@@ -587,8 +613,19 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Raises
         ------
-        ex_t : TypeError
+        TypeError
             If the given `predicate` is not a callable object.
+
+        Examples
+        --------
+        Find the first component which has a material applied to it:
+        >>> opsys.find(lambda comp: comp.has_material)
+
+        Find the first surface in a sequential system which is non-flat and not the OBJECT surface:
+        >>> opsys.find(lambda surf: not surf.is_flat and not surf.is_object)
+
+        Find the first object in a non-sequential system which has a reference object:
+        >>> opsys.find(lambda obj: obj.ref_object is not None)
         """
         if not callable(predicate):
             raise TypeError("The predicate must be a unary function taking Component and returning bool")
@@ -603,7 +640,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        key : str | int | Callable[[Component], bool]
+        key : str | int | Callable[[:class:`.Component`], bool]
             The alias name, component number, component comment, or a unary predicate. If the latter
             is used, the function call will be equivalent to :meth:`.SeqSystem.find`.
 
@@ -619,12 +656,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         except:
             return None
 
-    def get_open_analyses(self, analysis_type: AnalysisType | None = None):
+    def get_open_analyses(self, analysis_type: AnalysisType | None = None) -> list["Analysis"]:
         """Get a list of all open analyses for this optical system.
 
         Parameters
         ----------
-        analysis_type : AnalysisType | None
+        analysis_type : :class:`.AnalysisType` | None
             If given, only open analyses of this type will be returned.
 
             Default: None
@@ -686,7 +723,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Returns
         -------
-        params : tuple[Parameter, ...]
+        params : tuple[:class:`.Parameter`, ...]
             A tuple of all parameters associated with this system, including those from all components,
             wavelengths, and fields (if in sequential mode).
         """
@@ -697,7 +734,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Returns
         -------
-        params : tuple[Parameter, ...]
+        params : tuple[:class:`.Parameter`, ...]
             A tuple of all variable parameters associated with this system.
         """
         return tuple(self.iter_variable_params())
@@ -709,7 +746,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        key : str | int | Callable[[Wavelength], bool]
+        key : str | int | Callable[[:class:`.Wavelength`], bool]
             The alias name, wave number, or a unary predicate. If the latter is used, this
             function must take a single :class:`.Wavelength` instance and return a bool - the
             result is such that the first wavelength for which this predicate is true is returned.
@@ -796,7 +833,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        mode : Literal["nsc", "seq"] | None
+        mode : {"nsc", "seq"} | None
             If given, the mode to reset the system to. If ``"nsc"``, the system
             will be reset to non-sequential mode, if ``"seq"``, it will be reset
             to sequential mode. If ``None``, the system will be reset to its
@@ -847,6 +884,10 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             filename = Path(filename).with_suffix(".zmx").resolve()
             if filename.is_file():
                 logger.warning("File '%s' already exists, this will be overwritten.", filename)
+            else:
+                if not filename.parent.is_dir():
+                    logger.warning("Directory '%s' does not exist, it will be created.", filename.parent)
+                    filename.parent.mkdir(parents=True, exist_ok=True)
             func = lambda: self.TheSystem.SaveAs(str(filename))
             mtime = 0.0
         else:

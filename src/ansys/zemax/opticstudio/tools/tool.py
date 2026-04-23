@@ -1,5 +1,6 @@
 """Base tool object and associated logic."""
 
+from functools import reduce
 import logging
 import time
 from typing import ClassVar
@@ -30,7 +31,10 @@ class Tool(Task):
         super().__init__(opsys=opsys)
 
         self.__tool_type = tool_type
-        self.__TheTool = getattr(self.opsys.TheSystem.Tools, f"Open{self.tool_type.name}")()
+        interface = self.opsys.TheSystem.Tools
+        if nested_interface := tool_type.nested_tools_interface:
+            interface = reduce(getattr, nested_interface.split("."), interface)
+        self.__TheTool = getattr(interface, tool_type.opener_method)()
         if not self.TheTool:
             raise RuntimeError(
                 f"Unable to open a new '{self.tool_type.name}' instance. Ensure you have closed "

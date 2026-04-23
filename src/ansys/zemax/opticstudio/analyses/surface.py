@@ -462,13 +462,12 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.sampling` is used.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -492,7 +491,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.remove_option` is used.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -514,7 +513,6 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.reversed` is used.
-
 
         Returns
         -------
@@ -573,13 +571,12 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -603,7 +600,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -668,13 +665,12 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -698,7 +694,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -777,9 +773,8 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.sampling` is used.
 
@@ -788,7 +783,7 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.angle` is used.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -813,7 +808,7 @@ class SurfaceSagCrossAnalysis(
             Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.remove_option`
             is used.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -835,7 +830,6 @@ class SurfaceSagCrossAnalysis(
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, such that the current value as given by :attr:`.SurfaceSagCrossAnalysis.reversed` is used.
-
 
         Returns
         -------
@@ -897,9 +891,8 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -908,7 +901,7 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -932,7 +925,7 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -999,9 +992,8 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -1010,7 +1002,7 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1034,7 +1026,7 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1122,19 +1114,18 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.sampling` is used.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.data` is used.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1158,7 +1149,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.remove_option` is used.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1180,7 +1171,6 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeAnalysis.reversed` is used.
-
 
         Returns
         -------
@@ -1242,19 +1232,18 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1278,7 +1267,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1345,19 +1334,18 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1381,7 +1369,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1470,13 +1458,12 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.sampling` is used.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
@@ -1487,7 +1474,7 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.angle` is used.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1512,7 +1499,7 @@ class SurfaceSlopeCrossAnalysis(
             Default: None, such that the current value as given by :attr:`.SurfaceSlopeCrossAnalysis.remove_option`
             is used.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1601,13 +1588,12 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
@@ -1618,7 +1604,7 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1642,7 +1628,7 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1711,13 +1697,12 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the slope vector.
 
@@ -1728,7 +1713,7 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1752,7 +1737,7 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1843,19 +1828,18 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.sampling` is used.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.data` is used.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -1880,7 +1864,7 @@ class SurfaceCurvatureAnalysis(
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.remove_option`
             is used.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -1904,7 +1888,6 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.reversed`
             is used.
-
 
         Returns
         -------
@@ -1966,19 +1949,18 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2002,7 +1984,7 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2069,19 +2051,18 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2105,7 +2086,7 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2197,14 +2178,13 @@ class SurfaceCurvatureCrossAnalysis(
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.surf`
             is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.sampling`
             is used.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
@@ -2217,7 +2197,7 @@ class SurfaceCurvatureCrossAnalysis(
             Default: None, such that the current value as given by :attr:`.SurfaceCurvatureCrossAnalysis.angle`
             is used.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2242,7 +2222,7 @@ class SurfaceCurvatureCrossAnalysis(
             Default: None, such that the current value as given by
             :attr:`.SurfaceCurvatureCrossAnalysis.remove_option` is used.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2331,13 +2311,12 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
@@ -2348,7 +2327,7 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2372,7 +2351,7 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2441,13 +2420,12 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129","257", "513",
-            "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
@@ -2458,7 +2436,7 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        remove_option : Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+        remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
@@ -2482,7 +2460,7 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        criterion : Literal["minimum_volume","minimum_rms","minimum_rms_with_offset"]
+        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
@@ -2560,9 +2538,8 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.sampling` is used.
 
@@ -2585,7 +2562,6 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
             Remove the Power, which is calculated using a Zernike decomposition.
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseAnalysis.remove_power` is used.
-
 
         Returns
         -------
@@ -2644,9 +2620,8 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -2713,9 +2688,8 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -2796,9 +2770,8 @@ class SurfacePhaseCrossAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.sampling` is used.
 
@@ -2830,7 +2803,6 @@ class SurfacePhaseCrossAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseCrossAnalysis.remove_power` is
             used.
-
 
         Returns
         -------
@@ -2892,9 +2864,8 @@ class SurfacePhaseCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -2968,9 +2939,8 @@ class SurfacePhaseCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -3067,14 +3037,13 @@ class SurfacePhaseSlopeAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.sampling` is used.
 
-        data : str
-            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface phase slope.
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeAnalysis.data` is used.
 
@@ -3162,14 +3131,13 @@ class SurfacePhaseSlopeAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
-            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface phase slope.
 
             Default: None, meaning this setting will not updated.
 
@@ -3238,14 +3206,13 @@ class SurfacePhaseSlopeAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385".
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        data : str
-            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface phase slope.
 
             Default: None, meaning this setting will not updated.
 
@@ -3338,9 +3305,8 @@ class SurfacePhaseSlopeCrossAnalysis(
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeCrossAnalysis.surf` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by
             :attr:`.SurfacePhaseSlopeCrossAnalysis.sampling` is used.
@@ -3350,8 +3316,8 @@ class SurfacePhaseSlopeCrossAnalysis(
 
             Default: None
 
-        data : str
-            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface phase slope.
 
             Default: None, such that the current value as given by :attr:`.SurfacePhaseSlopeCrossAnalysis.data` is used.
 
@@ -3378,7 +3344,6 @@ class SurfacePhaseSlopeCrossAnalysis(
 
             Default: None, such that the current value as given by
             :attr:`.SurfacePhaseSlopeCrossAnalysis.remove_power` is used.
-
 
         Returns
         -------
@@ -3443,9 +3408,8 @@ class SurfacePhaseSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -3454,8 +3418,8 @@ class SurfacePhaseSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        data : str
-            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface phase slope.
 
             Default: None, meaning this setting will not updated.
 
@@ -3526,9 +3490,8 @@ class SurfacePhaseSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "33", "65", "129",
-            "257", "513", "1025", "2049", "4097", "8193", "16385".
+        sampling : {"33", "65", "129", "257", "513", "1025", "2049", "4097", "8193", "16385"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
@@ -3537,8 +3500,8 @@ class SurfacePhaseSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not updated.
 
-        data : str
-            The data of the surface phase slope. Can be any of: "tangential", "sagittal", "x", "y", "modulus",
+        data : {"tangential", "sagittal", "x", "y", "modulus"}
+            The data of the surface phase slope.
 
             Default: None, meaning this setting will not updated.
 

@@ -4,10 +4,10 @@
 
 import abc
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Generator, Literal, Union, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Generator, Literal, Optional, Union, overload
 import warnings
 
 import numpy as np
@@ -28,9 +28,10 @@ from ..utilities._type_aliases import (
 )
 from ..utilities.misc import classproperty
 from ..utilities.strings import indent
-from ..utilities.units import lens_quantity, to_quantity
+from ..utilities.units import lens_quantity, to_quantity, value_magnitude
 
 if TYPE_CHECKING:
+    from ..enums.nscobjects import _Ty_ProxyNscObjectTypes
     from ..opsys.nsc import NscSystem
     from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
     from .nullobj import NullObject
@@ -56,7 +57,7 @@ class NscObjectData(ComponentData, abc.ABC):
     tz: RealQuantityTy = Quantity(0.0, "deg")
     material: str = ""
 
-    _obj_type = NscObjectType.NullObject
+    _obj_type: ClassVar[Optional[NscObjectType]] = None
 
     _name_formatter = {
         **ComponentData._name_formatter,
@@ -86,10 +87,10 @@ class NscObjectData(ComponentData, abc.ABC):
         object.__setattr__(self, "tz", to_quantity(tz, "deg"))
         object.__setattr__(self, "material", material)
 
-    @classproperty
-    def obj_type(cls) -> NscObjectType:
+    @property
+    def obj_type(self) -> NscObjectType:
         """Retrieve the :class:`.NscObjectType` literal."""
-        return cls._obj_type
+        return self._obj_type or getattr(self, "data_type")
 
     @property
     def description(self) -> str:
@@ -265,7 +266,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def x(self) -> PositionParameter:
-        """Position along the x-axis."""
+        """Position along the x-axis, in the local coordinate system."""
         return self._x
 
     @x.setter
@@ -274,7 +275,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def y(self) -> PositionParameter:
-        """Position along the y-axis."""
+        """Position along the y-axis, in the local coordinate system."""
         return self._y
 
     @y.setter
@@ -283,7 +284,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def z(self) -> PositionParameter:
-        """Position along the z-axis."""
+        """Position along the z-axis, in the local coordinate system."""
         return self._z
 
     @z.setter
@@ -292,7 +293,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def tx(self) -> TiltParameter:
-        """Tilt angle about the x-axis."""
+        """Tilt angle about the x-axis, in the local coordinate system."""
         return self._tx
 
     @tx.setter
@@ -301,7 +302,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def ty(self) -> TiltParameter:
-        """Tilt angle about the y-axis."""
+        """Tilt angle about the y-axis, in the local coordinate system."""
         return self._ty
 
     @ty.setter
@@ -310,7 +311,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def tz(self) -> TiltParameter:
-        """Tilt angle about the z-axis."""
+        """Tilt angle about the z-axis, in the local coordinate system."""
         return self._tz
 
     @tz.setter
@@ -354,6 +355,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def infer_as(self, obj_type: Literal[NscObjectType.Rectangle, "Rectangle"]) -> "RectangleObject": ...
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
+    @overload
+    def infer_as(self, obj_type: "_Ty_ProxyNscObjectTypes") -> "ProxyNscObject": ...
     # fmt: on
 
     def infer_as(self, obj_type: NscObjectType | str):  # pyright: ignore[reportInconsistentOverload]
@@ -408,6 +411,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[NscObjectType.Triangle, "Triangle"]) -> "TriangleObject": ...
     @overload
+    def change_type(self, new_type: "_Ty_ProxyNscObjectTypes") -> "ProxyNscObject": ...
+    @overload
     def change_type(self, new_type: NscObjectType | str) -> "NscObject": ...
     # fmt: on
 
@@ -423,8 +428,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         Parameters
         ----------
-        new_type : :class:`.SurfaceType` | str
-            The surface type to change to.
+        new_type : :class:`.NscObjectType` | str
+            The object type to change to.
 
         Returns
         -------
@@ -436,7 +441,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         :meth:`.temp_change_type`
             For changing the object type temporarily within a context managed block.
         """
-        from .tools import get_nsc_object_class
+        from ._mapper import get_nsc_object_class
 
         if isinstance(new_type, str):
             new_type = NscObjectType[new_type]
@@ -500,6 +505,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.Triangle, "Triangle"]) -> Generator["TriangleObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: "_Ty_ProxyNscObjectTypes") -> Generator["ProxyNscObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: NscObjectType | str) -> Generator["NscObject", None, None]: ... # noqa: E501
@@ -602,7 +610,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         Returns
         -------
-        tilts : :class:`~numpy.ndarray` of :class:`.Quantity`
+        tilts : :class:`pint.Quantity`[:class:`~numpy.ndarray`]
             The set of tilt angles (tx, ty, tz) in degrees.
         """
         if not isinstance(R, np.ndarray):
@@ -619,3 +627,71 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             f"({self.tx.value:~P}, {self.ty.value:~P}, {self.tz.value:~P})"
         )
         return Quantity([self.tx.value.m, self.ty.value.m, self.tz.value.m], "deg")
+
+
+@dataclass(init=False, frozen=True)
+class ProxyNscObjectData(NscObjectData):
+    """Data associated with a not-yet-implemented NSC object class."""
+
+    data_type: NscObjectType
+    proxy_data: dict[str, Any] = field(default_factory=dict)
+
+    def __init__(self, data_type: NscObjectType, proxy_data: dict[str, Any], **kwargs):
+        """Construct the proxy NSC object data."""
+        super().__init__(**kwargs)
+        object.__setattr__(self, "data_type", data_type)
+        object.__setattr__(self, "proxy_data", proxy_data)
+
+
+class ProxyNscObject(NscObject[ProxyNscObjectData]):
+    """A proxy NSC object class for objects that are not yet implemented.
+
+    This allows for the creation of NSC objects for all object types, even if a specific object class has not
+    yet been implemented for a given NSC object type. The proxy NSC object will have limited functionality, but
+    can be used for basic operations such as changing object types and accessing common properties.
+    """
+
+    data_class_type = ProxyNscObjectData
+
+    def __getattr__(self, name: str):
+        """Redirect attribute access to the underlying data."""
+        if name == "TheData":
+            return super().__getattribute__(name)
+        TheData = self.TheData
+        if hasattr(TheData, name):
+            return getattr(TheData, name)
+        raise AttributeError(f"'{self.__class__.__name__}' object data has no attribute '{name}'")
+
+    def __setattr__(self, key, value):
+        """Redirect attribute setting to the underlying data."""
+        if not key.startswith("_") and hasattr(self.TheData, key):
+            setattr(self.TheData, key, value_magnitude(value))
+            logdetail(logger, "Set attribute '%s' on data of proxy NSC object '%s' to: %s", key, self.name, value)
+        else:
+            return super().__setattr__(key, value)
+
+    def _skip_setdata_member(self, name: str) -> bool:
+        return super()._skip_setdata_member(name) or name == "data_type"
+
+    @property
+    def proxy_data(self) -> dict[str, Any]:
+        """Dictionary of proxy data specific to this NSC object type."""
+        exclude = ("Type", "Row", "IsValid", "Id")
+        TheData = self.TheData
+        return {
+            key: getattr(TheData, key)
+            for key in dir(TheData)
+            if key[0].isupper() and "Cell" not in key and not callable(getattr(TheData, key)) and key not in exclude
+        }
+
+    @proxy_data.setter
+    def proxy_data(self, new_proxy_data: dict[str, Any]):
+        TheData = self.TheData
+        for key, value in new_proxy_data.items():
+            if hasattr(TheData, key):
+                setattr(TheData, key, value_magnitude(value))
+                logdetail(logger, "Set proxy data attribute '%s' on NSC object '%s' to: %s", key, self.name, value)
+            else:
+                warnings.warn(
+                    f"Proxy data for NSC object type {self.data_type} has no attribute '{key}', ignoring this item."
+                )

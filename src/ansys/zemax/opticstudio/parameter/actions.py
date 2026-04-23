@@ -63,14 +63,14 @@ def cycle_param(
 
     Parameters
     ----------
-    func : Callable[[T_CycleParamValueType], Any]
+    func : Callable[[float | int | :class:`pint.Quantity` | str], Any]
         A unary function to call at each step. The type of the argument must correspond to
         the type of the :attr:`.Parameter.value` of `param`.
 
     param : :class:`.Parameter`
         A parameter of the system to vary.
 
-    values : Sequence[T_CycleParamValueType]
+    values : Sequence[float | int | :class:`pint.Quantity` | str]
         The values to cycle through.
 
     show_progress : bool
@@ -171,7 +171,7 @@ def cycle_param_analysis(
     param : :class:`.Parameter`
         A parameter of the system to vary.
 
-    values : Sequence[T_ValueType]
+    values : Iterable[float | int | :class:`pint.Quantity` | str]
         The values to cycle through.
 
     show_progress : bool
@@ -334,7 +334,7 @@ def scan_param(
 
     Parameters
     ----------
-    func : Callable[[Quantity], Any]
+    func : Callable[[:class:`pint.Quantity`], Any]
         A unary function to call at each step, taking the value of the parameter as its sole argument.
 
     param : :class:`.NumericParameter`
@@ -518,7 +518,7 @@ def scan_param_analysis(
 
         Default: False
 
-    kwargs : Any
+    kwargs : Keyword Arguments
         Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
     Returns
@@ -565,7 +565,7 @@ def scan_param_delta(
 
     Parameters
     ----------
-    func : Callable[[Quantity], Any]
+    func : Callable[[:class:`pint.Quantity`], Any]
         A unary function to call at each step, taking the value of the parameter as its sole argument.
 
     param : :class:`.NumericParameter`
@@ -699,7 +699,7 @@ def scan_param_delta_analysis(
 
         Default: False
 
-    kwargs : Any
+    kwargs : Keyword Arguments
         Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
     Returns

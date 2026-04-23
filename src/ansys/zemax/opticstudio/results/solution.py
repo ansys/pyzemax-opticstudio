@@ -4,7 +4,7 @@ from collections import defaultdict
 from itertools import chain
 import logging
 from pathlib import Path
-from typing import Any, Generic, Iterable, overload
+from typing import TYPE_CHECKING, Any, Generic, Iterable, overload
 
 from .._typing import TypeVar
 from ..env import is_jupyter
@@ -15,6 +15,10 @@ from ..utilities.strings import quoted
 from ..utilities.units import value_magnitude
 from .outputs import Output
 from .outputs.analyses.generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +69,23 @@ class OutputSolution(Solution):
     def __getitem__(self, key: type[Output]) -> list[Output]: ...
 
     def __getitem__(self, key):
-        """Retrieve a :class:`.Output` object by name, or a list of outputs by type."""
+        """Retrieve a :class:`.Output` object by name, or a list of outputs by type.
+
+        Parameters
+        ----------
+        key : str | type[:class:`.Output`]
+            The name of an output, or an output class type.
+
+        Returns
+        -------
+        out : :class:`.Output` | list[:class:`.Output`]
+            An output object (by name), or list of these (by type).
+
+        Raises
+        ------
+        KeyError
+            If no output matches the specified name or type.
+        """
         if isinstance(key, str):
             for outs in self.__outputs.values():
                 if out := next((obj for obj in outs if obj.name == key)):
@@ -82,7 +102,13 @@ class OutputSolution(Solution):
         return tuple(out.name for out in chain.from_iterable(self.__outputs.values()) if out.name)
 
     def append(self, output: Output):
-        """Add the specified `output` object to this solution."""
+        """Add the specified `output` object to this solution.
+
+        Parameters
+        ----------
+        output : :class:`.Output`
+            The output object to add to the solution.
+        """
         typ = type(output)
         self.__outputs[typ].append(output)
 
@@ -114,7 +140,7 @@ class OutputSolution(Solution):
         except KeyError:
             return None
 
-    def plot(self, show: bool = True, **kwargs):
+    def plot(self, show: bool = True, **kwargs) -> list["Figure"]:
         """Plot all output objects which have the same type on the same figure.
 
         Parameters
@@ -316,7 +342,7 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
         plt.close(fig)
 
     @auto_process_figure()
-    def plot(self, show: bool = True, **kwargs):
+    def plot(self, show: bool = True, **kwargs) -> tuple["Figure", list["Axes"]]:
         """Plot results from an analysis parameter cycle.
 
         This mirrors the scan solution plotting, but produces a discrete colorbar whose
@@ -329,6 +355,18 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
             Whether to show the figure after plotting (ignored in notebooks if inline).
         kwargs : dict
             Additional keyword arguments forwarded to output-specific plot hooks.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.figure.Figure`
+            The figure object containing the plot.
+        axes : list[:class:`matplotlib.axes.Axes`]
+            The list of axes objects in the figure.
+
+        Raises
+        ------
+        RuntimeError
+            If the output class does not support the required plot hook methods.
         """
         from matplotlib.colors import BoundaryNorm, ListedColormap
         from matplotlib.figure import Figure
@@ -469,7 +507,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         plt.close(fig)
 
     @auto_process_figure()
-    def plot(self, show: bool = True, **kwargs):
+    def plot(self, show: bool = True, **kwargs) -> tuple["Figure", list["Axes"]]:
         """Plot the results for each output produced by the parameter scan.
 
         Parameters
@@ -491,6 +529,11 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         axes : list[:class:`matplotlib.Axes`]
             The corresponding axes object(s).
+
+        Raises
+        ------
+        RuntimeError
+             If the output class does not support the required plot hook methods.
         """
         import matplotlib.cm as cm
         from matplotlib.colors import Normalize
@@ -566,7 +609,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         return fig, axes
 
-    def pvgif(self, filename: str | Path | None = None, show: bool = False, **kwargs):
+    def pvgif(self, filename: str | Path | None = None, show: bool = False, **kwargs) -> Path:
         """Save a parameter scan solution as a PyVista plotter GIF.
 
         This method produces a GIF where each frame corresponds to a step in the parameter
@@ -588,6 +631,12 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         -------
         filepath : Path
             The path to the saved GIF file.
+
+        Raises
+        ------
+        RuntimeError
+             If the output class does not support the required properties for generating
+             mesh-based GIFs from scan solutions.
         """
         import pyvista as pv
 

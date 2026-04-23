@@ -139,6 +139,11 @@ class ZOS(PrintableBase):
         return _SESSION.connection_type
 
     @property
+    def data_dir(self) -> Path:
+        """The path to the Zemax Data directory of the OpticStudio installation."""
+        return self.metadata.data_dir
+
+    @property
     def is_subscription_license(self) -> bool:
         """Whether the license is of subscription type."""
         return bool(self.TheApplication.IsSubscriptionLicense)
@@ -171,6 +176,11 @@ class ZOS(PrintableBase):
         sequential, otherwise it will be a :class:`.NscSystem` object.
         """
         return self._systems.get("Primary")  # pyright: ignore[reportReturnType]
+
+    @property
+    def samples_dir(self) -> Path:
+        """The path to the Samples directory of the OpticStudio installation."""
+        return Path(self.TheApplication.SamplesDir)
 
     @property
     def tools(self):
@@ -266,7 +276,7 @@ class ZOS(PrintableBase):
 
         Returns
         -------
-        open_analyses : defaultdict[str, list[Analysis]]
+        open_analyses : defaultdict[str, list[:class:`.Analysis`]]
             A dictionary mapping optical system names to a list of all open analysis
             instances for that system.
         """
@@ -283,7 +293,7 @@ class ZOS(PrintableBase):
 
         Returns
         -------
-        open_tools : defaultdict[str, list[Tool]]
+        open_tools : defaultdict[str, list[:class:`.Tool`]]
             A dictionary mapping optical system names to a list of all open tool
             instances for that system.
         """
@@ -432,7 +442,7 @@ class ZOS(PrintableBase):
 
     def load_sample(
         self,
-        filename: str,
+        filename: str | Path,
         opsys: str | int | SeqSystem | NscSystem | None = None,
         **kwargs,
     ) -> SeqSystem | NscSystem:
@@ -440,7 +450,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem` | :class:`.NscSystem`
@@ -474,11 +484,11 @@ class ZOS(PrintableBase):
             zos = zmx.launch_zos()
             zos.load_sample("Sequential/Objectives/Doublet.zmx")
         """
-        return self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys, **kwargs)
+        return self.load(self.samples_dir / filename, opsys=opsys, **kwargs)
 
     def load_seq_sample(
         self,
-        filename: str,
+        filename: str | Path,
         opsys: str | int | SeqSystem | None = None,
         **kwargs,
     ) -> SeqSystem:
@@ -486,7 +496,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.SeqSystem`
@@ -509,7 +519,7 @@ class ZOS(PrintableBase):
         ex_r : RuntimeError
             If the specified file could not be loaded.
         """
-        opsys_ = self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys, **kwargs)
+        opsys_ = self.load(self.samples_dir / filename, opsys=opsys, **kwargs)
         if not isinstance(opsys_, SeqSystem):
             logger.warning(
                 "The loaded sample file '%s' is not in sequential mode as expected, this may cause "
@@ -520,7 +530,7 @@ class ZOS(PrintableBase):
 
     def load_nsc_sample(
         self,
-        filename: str,
+        filename: str | Path,
         opsys: str | int | NscSystem | None = None,
         **kwargs,
     ) -> NscSystem:
@@ -528,7 +538,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         opsys : str | int | :class:`.NscSystem`
@@ -551,7 +561,7 @@ class ZOS(PrintableBase):
         ex_r : RuntimeError
             If the specified file could not be loaded.
         """
-        opsys_ = self.load(Path(self.TheApplication.SamplesDir) / filename, opsys=opsys, **kwargs)
+        opsys_ = self.load(self.samples_dir / filename, opsys=opsys, **kwargs)
         if not isinstance(opsys_, NscSystem):
             logger.warning(
                 "The loaded sample file '%s' is not in non-sequential mode as expected, this may cause "
@@ -570,7 +580,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name of the lens file (if in current working directory), or path to it. This
             path can include directories in either Windows or *nix form.
 
@@ -622,7 +632,7 @@ class ZOS(PrintableBase):
 
         Parameters
         ----------
-        filename : str
+        filename : str | Path
             The name (including relative path) to the sample file to load.
 
         name : str
@@ -638,7 +648,7 @@ class ZOS(PrintableBase):
             The newly loaded optical system. You can also access this system using
             its name via :meth:`.ZOS.get_system`.
         """
-        return self.load_new_system(Path(self.TheApplication.SamplesDir) / filename, name=name, **kwargs)
+        return self.load_new_system(self.samples_dir / filename, name=name, **kwargs)
 
     # fmt: off
     @overload

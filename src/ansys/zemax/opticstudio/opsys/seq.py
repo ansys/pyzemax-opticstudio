@@ -4,6 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import pairwise
 import logging
+from pathlib import Path
+import tempfile
 from typing import TYPE_CHECKING, Generator, Literal, Optional, cast, overload
 
 import numpy as np
@@ -12,11 +14,12 @@ from rich.table import Table as _rich_Table
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
-from ..env import logtrace, temp_action_system_status_log_verbosity
+from ..env import logtrace, temp_action_system_status_log_verbosity, tighten_log_level
 from ..surfaces import Surface, SurfaceData
-from ..surfaces.tools import wrap_surface
+from ..surfaces._mapper import wrap_surface
 from ..sysdata import SeqSystemData
 from ..sysdata.field import Field, SystemFields
+from ..sysdata.wavelength import Wavelength
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     DoubleArrayTy,
@@ -38,6 +41,7 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod
 
     from ..analyses import SeqSystemAnalyses
+    from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..surfaces.asphere import (
         EvenAsphere,
         EvenAsphereData,
@@ -64,6 +68,7 @@ if TYPE_CHECKING:
         PolynomialSurfaceData,
     )
     from ..surfaces.standard import BiconicData, BiconicSurface, Standard, StandardData
+    from ..surfaces.surface import ProxySurface
     from ..tools import SeqSystemTools
 
 logger = logging.getLogger(__name__)
@@ -120,44 +125,7 @@ class SeqPupilData(BaseFrozenData):
 class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     """A sequential optical system.
 
-    Surfaces can be accessed via dict-like lookup, specifying either an integer (for surface number) or
-    a string (for an alias to the surface). The alias string for a surface can be set via the property
-    :attr:`.Component.name` of any held surface. Some example patterns for getting surfaces follow:
-
-    .. code:: python
-
-        opsys: zmx.typing.SeqSystem = zos.primary_system
-
-        opsys[3] # gets the 4th surface (index = 3)
-        opsys["second lens back surf"] # gets a surface by possible Comment Cell string
-
-        # Set an alias name for a surface, in this case the second surface in the system
-        opsys[1].name = "first_lens"
-        opsys["first_lens"] # now you can access this with the alias
-
-        # Convenience properties also exist for accessing the key surfaces:
-        opsys.object_surface # gets the OBJECT surface
-        opsys.stop_surface   # gets the STOP surface
-        opsys.image_surface  # gets the IMAGE surface
-
-    This class supports iteration via generator expressions, such that looping over an instance of this
-    class will yield each surface object in-turn (in the order in which they are defined in the underlying
-    LDE). This then allows complex filtering and other related Pythonic patterns. For example, if you wanted
-    a list of all non-flat surfaces which have positive radius of curvature you could simply do:
-
-    .. code:: python
-
-        conc_lenses = [surf for surf in zos.primary_system if surf.radius > 0 and not surf.is_flat]
-
-    You can also combine with other functions such as sort, e.g. here we can easily get a list of
-    all the surfaces representing gaps between lenses, sorted in order of ascending thickness:
-
-    .. code:: python
-
-        asc_gaps = sorted(
-            filter(lambda surf: not surf.has_material, zos.primary_system),
-            key=lambda surf: surf.thickness.value
-        )
+    See :ref:`working_with_seq_sys` for details and examples on using this class.
     """
 
     _reserved_comp_names = {
@@ -442,6 +410,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: "_Ty_ProxySurfaceTypes", *, data: None = ..., key: str | None = ..., **kwargs) -> "ProxySurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
     @overload
@@ -515,52 +485,31 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If both `surf_type` and `data` are given as not-None arguments.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the surface could not be added via the underlying ZOS-API.
 
         Examples
         --------
-        Add a Standard surface with default values:
+        Add a :class:`.Standard` surface with default values:
+        >>> opsys.append()
 
-        .. code:: python
+        Add a :class:`.Biconic` surface by specifying the surface type and relevant parameters:
+        >>> opsys.append("Biconic", radius_x=10, radius_y=11, thickness=2.5)
+        or
+        >>> opsys.append(data=zmx.surfaces.BiconicData(radius_x=10, radius_y=11, thickness=2.5))
 
-            surf = opsys.append()
-
-            # giving a key will also automatically alias the new surface:
-            opsys.append(key="S")
-            surf = opsys["S"]
-
-        Add a Standard surface with radius and thickness overridden:
-
-        .. code:: python
-
-            # 1. via kwargs:
-            surf = opsys.append(radius=10, thickness=2.5)
-            # 2. via Data object (can be more convenient as the <Type>Data classes
-            #    implicitly "know" what fields the surface has, so will auto-complete):
-            surf = opsys.append(data=zmx.surfaces.StandardData(radius=10, thickness=2.5))
-
-            # can also specify appropriate units for any parameter:
-            surf = opsys.append(radius="5.5 cm", thickness="1 in")
+        Add a surface with units explicitly given in the parameters:
+        >>> opsys.append(radius="5.5 cm", thickness=zmx.Quantity(1, "inch"))
 
         Add a surface with the same data (a copy) of an existing surface:
+        >>> opsys.append(data=opsys.front_surface.getdata())
 
-        .. code:: python
-
-            # here "S_front" is an alias to an existing surface in the system
-            surf = opsys.append(data=opsys["S_front"].getdata())
-
-        For all of the above, one can also easily modify the added surface after
-        it has been appended to the system:
-
-        .. code:: python
-
-            surf = opsys.append()
-            surf.radius = -33
-            surf.conic = 0.1
+        Modify a surface after appending it:
+        >>> surf = opsys.append("EvenAspheric", curv=0.1, conic=-0.5)
+        >>> surf.coeffs = {4: 1e-5, 6: -2e-6}  # sets r^4 and r^6 even aspheric coefficients
         """
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
@@ -684,6 +633,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
+    def find_type(self, surf_type: "_Ty_ProxySurfaceTypes") -> "ProxySurface": ...
+    @overload
     def find_type(self, surf_type: SurfaceType | str) -> Surface: ...
     # fmt: on
 
@@ -704,6 +655,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         ------
         StopIteration
             If no surface of the specified type is found.
+
+        Examples
+        --------
+        Find the first :class:`.FresnelSurface` in the system:
+        >>> opsys.find_type(zmx.SurfaceType.Fresnel)
+
+        Find the first surface of type :class:`.EvenAsphere` using a string:
+        >>> opsys.find_type("EvenAspheric")
         """
         if isinstance(surf_type, str):
             surf_type = SurfaceType[surf_type]
@@ -748,6 +707,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, surf_type: "_Ty_ProxySurfaceTypes") -> Generator["ProxySurface", None, None]: ...
+    @overload
     def filter_type(self, surf_type: SurfaceType | str) -> Generator[Surface, None, None]: ...
     # fmt: on
 
@@ -759,10 +720,18 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         surf_type : :class:`.SurfaceType` | str
             The type of surface to filter.
 
-        Returns
-        -------
-        surfaces : Iterator[:class:`.Surface`]
-            An iterator yielding surfaces of the specified type.
+        Yields
+        ------
+        surface : :class:`.Surface`
+            Each surface of the specified type in the system is yielded one at a time.
+
+        Examples
+        --------
+        Filter all :class:`.QTypeAsphere` surfaces in the system:
+        >>> qtype_aspheres = list(opsys.filter_type(zmx.SurfaceType.QTypeAsphere))
+
+        Filter all surfaces of type :class:`.CoordinateBreak` using a string:
+        >>> coord_breaks = list(opsys.filter_type("CoordinateBreak"))
         """
         if isinstance(surf_type, str):
             surf_type = SurfaceType[surf_type]
@@ -792,7 +761,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        key : str | int | Callable[[Field], bool]
+        key : str | int | Callable[[:class:`.Field`], bool]
             The alias name, field number, or a unary predicate. If the latter is used, this
             function must take a single :class:`.Field` instance and return a bool - the
             result is such that the first field for which this predicate is true is returned.
@@ -838,6 +807,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: "_Ty_ProxySurfaceTypes", *, data: None = ..., key: str | None = ..., **kwargs) -> "ProxySurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
@@ -915,12 +886,12 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If `index` is a number which is not in the expected range.
 
             If both `surf_type` and `data` are given as not-None arguments.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the surface could not be inserted via the underlying ZOS-API.
         """
         self._check_index(index)
@@ -963,7 +934,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_r : RuntimeError
+        RuntimeError
             If the execution of the Make Focal tool failed.
         """
         fl_quantity = lens_quantity(focal_length, opsys=self)
@@ -1019,7 +990,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        fig : matplotlib.figure.Figure, optional
+        fig : :class:`matplotlib.figure.Figure`, optional
             Figure in which to plot the apodization map. If ``None``, a new figure will be created.
 
         header : str | bool, optional
@@ -1044,7 +1015,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: 129
 
-        plot_type : Literal["image", "surface", "contour", "contourf"], optional
+        plot_type : {"image", "surface", "contour", "contourf"}, optional
             Type of plot to create.
 
             Default: "image"
@@ -1064,10 +1035,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Returns
         -------
-        fig : matplotlib.figure.Figure
+        fig : :class:`matplotlib.figure.Figure`
             The figure object containing the plot.
 
-        ax : matplotlib.axes.Axes
+        ax : :class:`matplotlib.axes.Axes`
             The axes object containing the plot.
         """
         from matplotlib.axes import Axes
@@ -1135,10 +1106,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Raises
         ------
-        ex_v : ValueError
+        ValueError
             If `surface` is a number which is not in the expected range.
 
-        ex_r : RuntimeError
+        RuntimeError
             If the surface could not be removed via the underlying ZOS-API.
         """
         surface = comp
@@ -1183,6 +1154,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         -------
         surfs : list[:class:`.Surface`]
             A list of surfaces that were converted to the specified aperture type.
+
+        Raises
+        ------
+        ValueError
+            If an invalid aperture type is specified for conversion.
         """
         no_prev_aper_surfs = [
             surf for surf in self if not surf.has_aperture and not surf.is_object and not surf.is_image
@@ -1284,7 +1260,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         last : :class:`.Surface` | str | int
             Last surface in range to transform.
 
-        order : Literal["decenter -> tilt", "tilt -> decenter"]
+        order : {"decenter -> tilt", "tilt -> decenter"}
             Order of coordinate transformation operations.
 
             Default: "decenter -> tilt", such that decenter is applied first then tilt.
@@ -1333,6 +1309,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Point of rotation z-coordinate (either local or global depending on `global_coords`).
 
             Default: 0
+
+        Raises
+        ------
+        ValueError
+            If `order` is not one of the expected options.
+
+        RuntimeError
+            If the execution of the Tilt/Decenter Element tool failed.
         """
         if isinstance(first, Surface):
             first = first.number
@@ -1408,6 +1392,275 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             self.name,
         )
 
+    # fmt: off
+    @overload
+    def static_draw(
+        self,
+        mode: Literal["cross-section"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "primary",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        only_marginal_chief: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    @overload # noqa: E301
+    def static_draw(
+        self,
+        mode: Literal["3d layout"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "primary",
+        ray_pattern: Literal["xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"] = "xy-fan",
+        hide_faces: bool = False,
+        hide_edges: bool = False,
+        hide_xbars: bool = False,
+        draw_paraxial_pupils: bool = False,
+        draw_real_entrance_pupils: bool | Literal[4, 8, 16, 32] = False,
+        draw_real_exit_pupils: bool | Literal[4, 8, 16, 32] = False,
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        title: str | bool = True,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    @overload # noqa: E301
+    def static_draw(
+        self,
+        mode: Literal["shaded model"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "primary",
+        ray_pattern: Literal["xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"] = "xy-fan",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        angular_segments: Literal[8, 16, 32, 64, 128] = 32,
+        radial_segments: Literal[8, 16, 32, 64, 128] = 16,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: Literal["ignore", "consider", "50%"] = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+        draw_section: ConvertableToRealScalarQuantityTy = "100%",
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        title: str | bool = True,
+        show: bool = True,
+    ) -> tuple["Figure", "Axes"]: ...
+    # fmt: on
+
+    def static_draw(
+        self,
+        mode: Literal["cross-section", "3d layout", "shaded model"],
+        *,
+        fig: Optional["Figure"] = None,
+        resolution: tuple[int, int] = (1280, 720),
+        num_rays: int = 7,
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "primary",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        ray_line_thickness: Literal["thinnest", "thin", "standard", "thick", "thickest"] = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        invert: bool | Literal["auto"] = "auto",
+        save_path: Optional[Path | str] = None,
+        title: str | bool = True,
+        show: bool = True,
+        **kwargs,
+    ) -> tuple["Figure", "Axes"]:
+        """Generate a layout image of the system in the specified mode (cross-section, 3D layout or shaded model).
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.figure.Figure`, optional
+            The figure in which to plot the layout. If ``None``, a new figure will be created.
+
+            Default: None
+
+        resolution : tuple[int, int]
+            The resolution of the exported layout image, in pixels, as a tuple of (x_pixels, y_pixels).
+
+            Default: (1280, 720)
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the layout export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the layout export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "all"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the layout export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        fletch_rays : bool
+            Whether to fletch rays in the layout export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the layout export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the layout export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the layout export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the layout export.
+
+            Default: "fields"
+
+        invert : bool | Literal["auto"]
+            Whether to automatically invert the layout image colors. If "auto", the image will
+            be inverted if the plotting mode is set to "dark" in matplotlib.
+
+            Default: "auto"
+
+        save_path : Path | str, optional
+            Optional path at which to save the generated layout image. If ``None``, the
+            image will not be saved to disk.
+
+            Default: None
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the generated plot immediately.
+
+            Default: True
+
+        Returns
+        -------
+        fig, ax : tuple[:class:`matplotlib.figure.Figure`, :class:`matplotlib.axes.Axes`]
+            The figure and axes containing the generated layout plot.
+        """
+        with tempfile.NamedTemporaryFile(suffix=".png") as tmp_f:
+            out_file = tmp_f.name
+
+        xpixels, ypixels = resolution
+        with tighten_log_level("WARNING"):
+            match mode:
+                case "cross-section":
+                    out = self.tools.run_cross_section_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        num_rays=num_rays,
+                        field=field,
+                        wave=wave,
+                        fletch_rays=fletch_rays,
+                        delete_vignetted=delete_vignetted,
+                        only_marginal_chief=kwargs.get("only_marginal_chief", False),
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                    )
+                case "3d layout":
+                    out = self.tools.run_3d_layout_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        num_rays=num_rays,
+                        field=field,
+                        wave=wave,
+                        ray_pattern=kwargs.get("ray_pattern", "xy-fan"),
+                        hide_faces=kwargs.get("hide_faces", False),
+                        hide_edges=kwargs.get("hide_edges", False),
+                        hide_xbars=kwargs.get("hide_xbars", False),
+                        draw_paraxial_pupils=kwargs.get("draw_paraxial_pupils", False),
+                        draw_real_entrance_pupils=kwargs.get("draw_real_entrance_pupils", False),
+                        draw_real_exit_pupils=kwargs.get("draw_real_exit_pupils", False),
+                        fletch_rays=fletch_rays,
+                        delete_vignetted=delete_vignetted,
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                        split_nsc_rays=kwargs.get("split_nsc_rays", False),
+                        scatter_nsc_rays=kwargs.get("scatter_nsc_rays", False),
+                        camera_elev=kwargs.get("camera_elev", 45),
+                        camera_azim=kwargs.get("camera_azim", 35),
+                        camera_roll=kwargs.get("camera_roll", -30),
+                    )
+                case "shaded model":
+                    out = self.tools.run_shaded_model_export(
+                        output_file=out_file,
+                        xpixels=xpixels,
+                        ypixels=ypixels,
+                        num_rays=num_rays,
+                        field=field,
+                        wave=wave,
+                        ray_pattern=kwargs.get("ray_pattern", "xy-fan"),
+                        fletch_rays=fletch_rays,
+                        delete_vignetted=delete_vignetted,
+                        surf_line_thickness=surf_line_thickness,
+                        ray_line_thickness=ray_line_thickness,
+                        color_rays_by=color_rays_by,
+                        split_nsc_rays=kwargs.get("split_nsc_rays", False),
+                        scatter_nsc_rays=kwargs.get("scatter_nsc_rays", False),
+                        angular_segments=kwargs.get("angular_segments", 32),
+                        radial_segments=kwargs.get("radial_segments", 16),
+                        camera_elev=kwargs.get("camera_elev", 45),
+                        camera_azim=kwargs.get("camera_azim", 35),
+                        camera_roll=kwargs.get("camera_roll", -30),
+                        opacity=kwargs.get("opacity", "50%"),
+                        brightness=kwargs.get("brightness", "50%"),
+                        draw_section=kwargs.get("draw_section", "100%"),
+                    )
+            fig, ax = out.plot(fig=fig, invert=invert, show=show, title=title)
+            out.delete_image_file()
+
+        if save_path is not None:
+            fig.savefig(save_path)
+            logger.info("Saved layout figure to: '%s'", Path(save_path).resolve())
+        return fig, ax
+
     def tabulate(
         self,
         enable_cmaps: bool = True,
@@ -1437,14 +1690,14 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: "fold"
 
-        row_styler : Callable[[Surface], str], optional
+        row_styler : Callable[[:class:`.Surface`], str], optional
             A function which takes a :class:`.Surface` instance and returns a string
             representing the style to apply to the corresponding row in each table.
 
             If ``None``, a default styling scheme will be used, where the Object,
             Image, and Stop surfaces are highlighted.
 
-            Default: ``None``
+            Default: None
 
         show : bool
             Whether to display the generated table(s) via a :func:`rich.print` call.

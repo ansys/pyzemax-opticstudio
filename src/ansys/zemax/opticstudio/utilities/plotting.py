@@ -15,6 +15,7 @@ from .misc import is_path_like
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from matplotlib.image import FigureImage
     from mpl_toolkits.mplot3d import Axes3D
@@ -165,7 +166,7 @@ def auto_plot_output_2D_data(
     ax: "Axes",
     plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
     log: bool = False,
-    cmap: str | None = None,
+    cmap: Optional[Union[str, "Colormap"]] = None,
     **surface_kwargs,
 ):
     """Automatically plot 2D data from the `z` attribute of the object `out`."""

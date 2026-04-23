@@ -12,6 +12,7 @@ from .grating import DiffractionGratingSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .standard import BiconicSurface, Standard
+from .surface import ProxySurface
 
 logger = logging.getLogger(__name__)
 
@@ -52,16 +53,19 @@ def get_surface_class(surf_type: SurfaceType):
         case SurfaceType.CoordinateBreak:
             return CoordinateBreak
         case _:
-            raise NotImplementedError(f"Wrapper class for {surf_type} not yet implemented")
+            return ProxySurface
 
 
-# TODO (sjr) This is really only for internal use, so maybe better to have this as some
-#            hidden function in opsys.py or something.
 def wrap_surface(LDERow, opsys):
     """Construct the appropriate :class:`.Surface`-derived wrapper from an ``ILDERow`` object."""
-    try:
-        return get_surface_class(SurfaceType(int(LDERow.Type)))(LDERow, opsys)
-    except NotImplementedError as ex:
+    surf_type = SurfaceType(int(LDERow.Type))
+    cls = get_surface_class(surf_type)
+    if cls is ProxySurface:
         if are_nyi_warnings_enabled():
-            logger.warning(str(ex) + ", returning a Standard surface by default. Some things may not work as expected.")
-        return Standard(LDERow, opsys)
+            logger.warning(
+                "Wrapper class for '%s' not yet implemented, returning a ProxySurface object instead. See "
+                "the documentation (Getting Started -> Accessing the Underlying ZOS-API -> Working with Proxy "
+                "Surfaces and Objects) for details on working with these objects.",
+                surf_type.name,
+            )
+    return cls(LDERow, opsys)

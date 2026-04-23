@@ -3,12 +3,19 @@
 from typing import Any, cast
 
 
+def _describe_obj(obj: Any) -> str:
+    """Return a safe object descriptor without calling user-defined __str__/__repr__."""
+    return f"object of type '{type(obj).__name__}' at 0x{id(obj):x}"
+
+
 def _get_owning_opsys_base(obj: Any):
     from ..opsys import OpticalSystem
 
     if opsys := getattr(obj, "opsys", None):
         if not isinstance(opsys, OpticalSystem):
-            raise RuntimeError(f"Found an 'opsys' attribute on {obj} but this is not an OpticalSystem")
+            raise RuntimeError(
+                "Found an 'opsys' attribute on " f"{_describe_obj(obj)} but this is not an OpticalSystem"
+            )
 
         return opsys
 
@@ -41,4 +48,6 @@ def get_owning_opsys(obj: Any):
     if opsys := _get_owning_opsys_base(obj):
         return cast(SeqSystem | NscSystem, opsys)
 
-    raise AttributeError(f"Could not find an 'opsys' attribute on {obj} or " "any of its nested 'owner' attributes.")
+    raise AttributeError(
+        "Could not find an 'opsys' attribute on " f"{_describe_obj(obj)} or any of its nested 'owner' attributes."
+    )

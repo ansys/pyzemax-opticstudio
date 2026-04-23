@@ -275,13 +275,12 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
 
             Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.wave` is used.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.sampling` is used.
 
-        polarization : Literal["ex", "ey", "ez"]
+        polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
             Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.polarization` is used.
@@ -406,13 +405,12 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        polarization : Literal["ex", "ey", "ez"]
+        polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
             Default: None, meaning this setting will not updated.
@@ -514,13 +512,12 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        sampling : str
-            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
-            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
 
             Default: None, meaning this setting will not updated.
 
-        polarization : Literal["ex", "ey", "ez"]
+        polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
             Default: None, meaning this setting will not updated.

@@ -50,7 +50,7 @@ class ParameterDataType(Enum):
     String = 2
 
 
-class CheckEnabledParamDecorator(abc.ABCMeta):
+class _CheckEnabledParamDecorator(abc.ABCMeta):
     """Decorator specific to :class:`.Parameter` for handling get / set of disabled parameters."""
 
     def __init__(cls, name, bases, dct):
@@ -107,7 +107,7 @@ T_ValueType = TypeVar("T_ValueType", float, int, PlainQuantity[float], PlainQuan
 T_SolverType = TypeVar("T_SolverType", bound=BaseParameterSolver, default=BaseParameterSolver, covariant=True)
 
 
-class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=CheckEnabledParamDecorator):
+class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_CheckEnabledParamDecorator):
     """Abstract base class for a parameter of an optical system."""
 
     _name: ClassVar[str] = "Null"
@@ -472,7 +472,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
         """Use temporary values for the parameter in a context-managed scope.
 
         Any changes to the parameter inside the context block will be reversed (to its initial
-        value) on exit from the scope. Use :meth:`.SeqSystem.temp_params` for temporarily
+        value) on exit from the scope. Use :meth:`.OpticalSystem.temp_params` for temporarily
         modifying multiple parameters of a system in a context-managed block.
 
         Parameters
@@ -488,6 +488,16 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=Che
             Whether to interpret the `value` as a fractional change to the current value.
 
             Default: False, meaning the `value` is an absolute value to set the parameter to.
+
+        Yields
+        ------
+        self : :class:`Parameter`
+            The parameter with the temporary value applied.
+
+        Raises
+        ------
+        TypeError
+            If `fractional` is True and the parameter is not numeric.
 
         Examples
         --------
@@ -648,7 +658,7 @@ class QuantityParameter(NumericParameter[PlainQuantity[float], T_SolverType]):
 
 
 class DimensionlessFloatParameter(QuantityParameter[T_SolverType]):
-    """Specialization of :class:`.NumericParameter` for a dimensionless floating-point parameter."""
+    """Specialization of :class:`.QuantityParameter` for a dimensionless floating-point parameter."""
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -656,7 +666,7 @@ class DimensionlessFloatParameter(QuantityParameter[T_SolverType]):
 
 
 class LensQuantityParameter(QuantityParameter[T_SolverType]):
-    """Specialization of :class:`.NumericParameter` for a parameter with lens units."""
+    """Specialization of :class:`.QuantityParameter` for a parameter with lens units."""
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""

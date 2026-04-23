@@ -73,8 +73,9 @@ def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
         surf = opsys.insert(1, surf_type=surf_type)
     else:
         assert issubclass(surf_type_or_data, zmx.surfaces.SurfaceData)
-        surf_type = surf_type_or_data.surf_type
-        surf = opsys.insert(1, data=surf_type_or_data())
+        data = surf_type_or_data()
+        surf_type = data.surf_type
+        surf = opsys.insert(1, data=data)
 
     assert isinstance(surf, expect_cls)
     assert surf.data_type == surf_type
@@ -240,7 +241,20 @@ def test_surface_aperture_settings(default_seq_sys, type_info):
         assert aper.filename == init_kwargs["filename"]
         expect_path = zmx.get_zos().metadata.data_dir / "Objects" / "Apertures" / init_kwargs["filename"]
         assert aper.filepath == expect_path
-        assert aper.read_file().strip() == expect_path.read_text().strip()
+
+        # Read the file content from both methods and compare
+        # Try UTF-16-LE first, then fall back to UTF-8/ASCII
+        aper_content = aper.read_file().strip()
+
+        try:
+            expected_content = expect_path.read_text(encoding="utf-16-le").strip()
+        except UnicodeDecodeError:
+            try:
+                expected_content = expect_path.read_text(encoding="utf-8").strip()
+            except UnicodeDecodeError:
+                expected_content = expect_path.read_text(encoding="ascii").strip()
+
+        assert aper_content == expected_content
 
 
 def test_invalid_aperture_uda_filename(default_seq_sys):

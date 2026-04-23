@@ -16,7 +16,7 @@ from ._typing import Self, TypeVar
 from .env import logtrace
 from .utilities._type_aliases import ParameterValueTy
 from .utilities.data import BaseFrozenData
-from .utilities.misc import PrintableBase, classproperty
+from .utilities.misc import PrintableBase, _NoNewAttributesMixin, classproperty
 from .utilities.net import raise_if_owner_destroyed
 from .utilities.strings import indent
 
@@ -41,7 +41,7 @@ T_ModelDependentData = TypeVar("T_ModelDependentData", bound=OpticalModelDepende
 T_Owner = TypeVar("T_Owner")
 
 
-class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], PrintableBase, abc.ABC):
+class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], _NoNewAttributesMixin, PrintableBase):
     """Base class for optical model dependent objects."""
 
     data_class_type: ClassVar[Type[OpticalModelDependentData]] = OpticalModelDependentData
@@ -56,7 +56,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
 
     @classproperty
     def type_name(cls) -> str:
-        """Type name of this model-dependent object, used for logging."""
+        """Get the type name of this model-dependent object, used for logging."""
         return cls._type_name or cls.__name__
 
     def __init__(self, owner: T_Owner):
@@ -69,7 +69,7 @@ class OpticalModelDependentBase(Generic[T_ModelDependentData, T_Owner], Printabl
         self.__temp_params_changed: set["Parameter"] | None = None
 
     def __str__(self):
-        """Return a string representation of the model-dependent object."""
+        """Make a string representation of this model-dependent object, including its type name, name, and data."""
         return f"{self.type_name} of {self.name}:\n" + indent(self.getdata())
 
     def _init_params(self, old_param_names: Optional[set[str]] = None):

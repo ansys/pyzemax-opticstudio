@@ -27,6 +27,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
@@ -99,14 +100,40 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
     @overload
-    def __getitem__(self, key: tuple[Field | str | None, Wavelength | str | None]) -> DoubleArrayQuantityTy: ...
+    def __getitem__(self, key: tuple[Field | str, Wavelength | str]) -> DoubleArrayQuantityTy: ...
     @overload
     def __getitem__(self, key: Field | Wavelength) -> StructArrayQuantityTy: ...
     @overload
     def __getitem__(self, key: str) -> DoubleArrayQuantityTy: ...
 
     def __getitem__(self, key):
-        """Get fan data array(s) by field, wavelength, or name."""
+        """Get fan data array(s) by field, wavelength, or name.
+
+        Parameters
+        ----------
+        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength` | str
+            The key to access the fan data array(s). This can be a tuple of (field, wavelength),
+            a single field, a single wavelength, or an identifying name.
+
+        Returns
+        -------
+        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
+            object then then returned array will be a structured array containing all data columns for the given field
+            or wavelength, respectively.
+
+        Raises
+        ------
+        KeyError
+            If the specified key does not correspond to any existing data array(s) in the output.
+
+        TypeError
+            If the key is not of an expected type or format.
+
+        ValueError
+            If the key is a tuple but contains None for either the field or wavelength, which likely indicates that
+            one of the 'get_field' or 'get_wavelength' methods was used with no valid input.
+        """
         y = self.y
 
         if is_iterable(key):
@@ -211,15 +238,18 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
 
         Parameters
         ----------
-        key : tuple[:class:`.Field` | str, :class:`.Wavelength` | str] | :class:`.Field` | :class:`.Wavelength` | str
-            This can be: a tuple of the field (or field name) and wavelength (or wavelength
-            name), a single field (or field name), a single wavelength (or wavelength name),
-            or an identifying name.
+        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength` | str
+            The key to access the fan data array(s). This can be a tuple of (field, wavelength),
+            a single field, a single wavelength, or an identifying name.
 
         Returns
         -------
-        data : :class:`numpy.ndarray` | None
-            The requested data array, or None if the specified key does not exist.
+        data : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
+            The requested data array(s) with appropriate units. If the key is a :class:`.Field` or :class:`.Wavelength`
+            object then then returned array will be a structured array containing all data columns for the given field
+            or wavelength, respectively.
+
+            If the specified key does not correspond to any existing data in the output, then None is returned.
         """
         try:
             return self[key]
@@ -372,22 +402,40 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", Union["Axes", Sequence["Axes"]]]:
         """Plot the OPD fan output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual field data traces.
+            to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
@@ -395,6 +443,14 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        axes : :class:`matplotlib.axes.Axes` | Sequence[:class:`matplotlib.axes.Axes`]
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         from matplotlib.lines import Line2D

@@ -352,7 +352,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.wave` is used.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -376,7 +376,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.ray_density` is used.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -384,12 +384,12 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.refer_to` is used.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.method` is used.
 
-        orientation : Literal["-x", "+x", "-y", "+y"]
+        orientation : {"-x", "+x", "-y", "+y"}
             Field direction. Note the data will only be computed to the limits of the defined system fields
             in the selected direction.
 
@@ -478,7 +478,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -502,7 +502,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -510,12 +510,12 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, meaning this setting will not updated.
 
-        orientation : Literal["-x", "+x", "-y", "+y"]
+        orientation : {"-x", "+x", "-y", "+y"}
             Field direction. Note the data will only be computed to the limits of the defined system fields
             in the selected direction.
 
@@ -587,7 +587,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -611,7 +611,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -619,12 +619,12 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, meaning this setting will not updated.
 
-        orientation : Literal["-x", "+x", "-y", "+y"]
+        orientation : {"-x", "+x", "-y", "+y"}
             Field direction. Note the data will only be computed to the limits of the defined system fields
             in the selected direction.
 
@@ -736,7 +736,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.field` is used.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -761,7 +761,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.ray_density` is used.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -769,7 +769,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.refer_to` is used.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.method` is used.
@@ -850,7 +850,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -875,7 +875,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -883,7 +883,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, meaning this setting will not updated.
@@ -945,7 +945,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -970,7 +970,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -978,7 +978,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, meaning this setting will not updated.
@@ -1120,7 +1120,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.wave` is used.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -1144,7 +1144,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.ray_density` is used.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -1152,7 +1152,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.refer_to` is used.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.method` is used.
@@ -1249,7 +1249,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -1273,7 +1273,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -1281,7 +1281,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, meaning this setting will not updated.
@@ -1357,7 +1357,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        data_type : Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
 
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
@@ -1381,7 +1381,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid"]
+        refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
             is used for reference. For polychromatic calculations, the primary wavelength of the system is
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
@@ -1389,7 +1389,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        method : Literal["gauss_quad", "rect_array"]
+        method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
             Default: None, meaning this setting will not updated.

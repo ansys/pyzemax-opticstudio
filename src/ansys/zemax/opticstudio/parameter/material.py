@@ -99,7 +99,7 @@ class MaterialParameter(StringParameter[MaterialParameterSolver]):
 
         Returns
         -------
-        materials : tuple[str]
+        materials : tuple[str, ...]
             The names of all available materials.
         """
         return tuple(get_owning_opsys(self).system_data.material_catalogs.get_available_materials())
@@ -109,9 +109,14 @@ class MaterialParameter(StringParameter[MaterialParameterSolver]):
 
         Returns
         -------
-        data : :class:`.GlassData`
+        data : :class:`.GlassData` | None
             An object holding data associated with the material, or None if there
             is no material applied to this parameter.
+
+        Raises
+        ------
+        RuntimeError
+            If there was an issue retrieving the material data from the Zemax API.
         """
         catalog = self.catalog
         if catalog is None:

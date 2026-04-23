@@ -10,6 +10,8 @@ Accessing the underlying ZOS-API
     import ansys.zemax.opticstudio as zmx
     zmx.auto_configure()
 
+    from rich import print
+
     zos = zmx.launch_zos()
 
 In most cases, accessing the raw .NET objects and interfaces exposed by the ZOS-API should not be necessary when using PyZemax - indeed, one
@@ -81,7 +83,50 @@ Get a reference to the underlying ``IOpticalSystem`` object for primary system:
 With access to those attributes, you can then access any other raw ZOS-API interface as normal. Please refer to the `ZOS-API documentation <https://developer.ansys.com/docs/zemax>`_ for
 more details and examples of how to use the ZOS-API directly. See the :doc:`PyZemax API Reference <../api/index>` for full documentation of exposed ZOS-API attributes and interfaces.
 
-.NET helper functions
+Working with Proxy Surfaces and Objects
+---------------------------------------
+
+OpticStudio provides a large number of sequential surfaces and non-sequential objects for a variety of different use cases. Wrapping all of these in a Pythonic way is a large task,
+and so not all of these will be implemented in the first versions of PyZemax. However, when loading a file containing such surfaces / objects (or when adding them to the system via
+a :meth:`.OpticalSystem.append` or :meth:`.OpticalSystem.insert` method), PyZemax will create "proxy" objects for these surfaces / objects which are designed to make it easier to
+work with these types. For surfaces the relevant class is :class:`.ProxySurface`, and for non-sequential objects the relevant class is :class:`.ProxyNscObject`.
+
+These classes have special methods defined which allow you to access the values of the underlying ZOS-API properties for these surfaces / objects, even if those properties have not
+yet been wrapped by PyZemax. For example, the Q-Type Freeform surface is one such surface which has not yet been wrapped by PyZemax, so will be represented by a :class:`.ProxySurface`
+object when loaded from a file / adding to a system / changing an existing surface type:
+
+.. jupyter-execute::
+
+    opsys = zos.primary_system
+
+    qtff = opsys.insert(1, zmx.SurfaceType.QTypeFreeform)  # qtff will be a ProxySurface
+
+    # The base Surface properties can be accessed as normal, as ProxySurface inherits from Surface:
+    qtff.radius.print()
+    qtff.thickness.print()
+
+    # However, the Q-Type Freeform specific properties are not wrapped by PyZemax, so are
+    # not accessible as Parameter objects like normal. Instead, these can be accessed using
+    # the underlying ZOS-API property names...
+    print(f"{qtff.name} Decenter X :", qtff.DecenterX)
+    print(f"{qtff.name} Norm Radius :", qtff.NormRadius)
+
+    # ... and can be set in the same way:
+    qtff.MaxPolynomialPower = 4
+    print(f"{qtff.name} Max Polynomial Power :", qtff.MaxPolynomialPower)
+    print(f"{qtff.name} A10 :", qtff.GetAmn(1, 0))
+
+    # All of the additional properties can be accessed too as a dictionary of property names and values via:
+    print(f"{qtff.name} Proxy Data :", qtff.getdata().proxy_data)
+
+    # The ProxySurface object can be printed too as usual for Surface objects, with any additional
+    # properties of the underlying surface included in the string in a Proxy Data entry:
+    qtff.print()
+
+The example above applies equally to :class:`.ProxyNscObject` instances too, which have the same methods for accessing
+the underlying ZOS-API properties of the non-sequential objects they represent.
+
+.NET Helper Functions
 ---------------------
 
 For parts of the ZOS-API which have not yet been wrapped by PyZemax, there may occasionally be methods which require passing in .NET objects or interfaces
@@ -99,3 +144,58 @@ in a variable number of arguments, and return a .NET List containing those items
     # If not specified, like above, the inner type of the list is inferred from the
     # types of the items passed in. However, dtype can be given explicitly if needed:
     zmx.utilities.net.make_dotnet_list(1, 2, 3, dtype=float)  # now a System.Collections.Generic.List[System.Double]
+
+Example: Sequential Tolerancing
+-------------------------------
+
+As a more concrete example of how to use the underlying ZOS-API interfaces directly, whilst still working within a PyZemax workflow, here is a translation of
+(an improved version of) the Example 14 ZOS-API script shipped with OpticStudio:
+
+.. jupyter-execute::
+
+    opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
+
+    # Set up Tolerance Wizard and run it
+    tWiz = opsys.TheSystem.TDE.SEQToleranceWizard
+
+    # Specify surface tolerances
+    tWiz.SurfaceRadius = 0.1
+    tWiz.SurfaceThickness = 0.1
+    tWiz.SurfaceDecenterX = 0.1
+    tWiz.SurfaceDecenterY = 0.1
+    tWiz.SurfaceTiltX = 0.2
+    tWiz.SurfaceTiltY = 0.2
+    # Specify element tolerances
+    tWiz.ElementDecenterX = 0.1
+    tWiz.ElementDecenterY = 0.1
+    tWiz.ElementTiltXDegrees = 0.2
+    tWiz.ElementTiltYDegrees = 0.2
+    # Specify tolerances not to be used
+    tWiz.IsSurfaceSandAIrregularityUsed = False
+    tWiz.IsIndexUsed = False
+    tWiz.IsIndexAbbePercentageUsed = False
+    tWiz.OK()
+
+    tolerance_dir = zos.samples_dir / "API" / "Python" / "e14_seq_tolerance"
+    opsys.save(tolerance_dir / "Double Gauss.zmx")
+
+    # Set up Tolerancing analysis and run it
+    tol = opsys.tools.run(
+        zmx.ToolType.Tolerancing,
+        # Select Sensitivity mode
+        SetupMode=zmx.get_zosapi_symbol("Tools.Tolerancing.SetupModes.Sensitivity"),
+        # Select Criterion and related settings
+        Criterion=zmx.get_zosapi_symbol("Tools.Tolerancing.Criterions.RMSSpotRadius"),
+        CriterionSampling=3,
+        CriterionComp=zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionComps.OptimizeAll_DLS"),
+        CriterionCycle=2,
+        CriterionField=zmx.get_zosapi_symbol("Tools.Tolerancing.CriterionFields.UserDefined"),
+        # Select number of MC runs and files to save
+        NumberOfRuns=20,
+        NumberToSave=20,
+    )
+
+    # Load one of the generated Monte Carlo files as a new system, then tabulate and draw it
+    with zos.load_new_system(tolerance_dir / "MC_T0001.zmx", name="MC1") as opsys_tol:
+        opsys_tol.tabulate()
+        opsys_tol.static_draw("3d layout", ray_pattern="grid", num_rays=20)

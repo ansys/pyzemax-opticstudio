@@ -408,7 +408,7 @@ class TriangleObject(NscObject[TriangleObjectData]):
 
         Returns
         -------
-        Quantity
+        length : :class:`pint.Quantity`
             The length between the two vertices.
         """
         if vertex_a not in (1, 2, 3) or vertex_b not in (1, 2, 3):

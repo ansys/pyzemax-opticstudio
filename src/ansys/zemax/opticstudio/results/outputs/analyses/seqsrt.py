@@ -1,7 +1,7 @@
 """Sequential single ray trace results."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Optional, overload
+from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Optional, Union, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -31,6 +31,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
 
@@ -249,7 +250,18 @@ class StructuredSingleRayTraceRayData(Generic[T_Segment], np.ndarray):  # pyrigh
         return self._segment_type
 
     def get_units(self, key: Literal["x", "y", "z", "angle", "path_length", "Ym", "Yc"]) -> PlainUnit | None:
-        """Get the units for a given field, if it is a physical quantity."""
+        """Get the units for a given field, if it is a physical quantity.
+
+        Parameters
+        ----------
+        key : str
+            The name of the field to retrieve units for.
+
+        Returns
+        -------
+        out : :class:`PlainUnit` | None
+            The units of the specified field, or `None` if the field is not a physical quantity.
+        """
         return self._units_map.get(key)
 
     def tabulate(self, title: str | None = None, show: bool = True, double_fmt: str = ".5g", **kwargs) -> _rich_Table:
@@ -518,7 +530,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
         header: str | bool = ...,
         title: str | bool = ...,
         show: bool = ...,
-        cmap: str | None = ...,
+        cmap: Optional[Union[str, "Colormap"]] = ...,
         plot_type: Literal["ray"] = "ray",
         **_,
     ) -> tuple["Figure", "Axes3D"]: ...
@@ -529,7 +541,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
         header: str | bool = ...,
         title: str | bool = ...,
         show: bool = ...,
-        cmap: str | None = ...,
+        cmap: Optional[Union[str, "Colormap"]] = ...,
         plot_type: tuple[str, str] = ...,
         **_,
     ) -> tuple["Figure", "Axes"]: ...
@@ -542,7 +554,7 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         plot_type: Literal["ray"] | tuple[str, str] = "ray",
         **_,
     ):
@@ -550,6 +562,35 @@ class SingleRayTraceOutput(AnalysisOutput[SingleRayTraceExecMetadata]):
 
         Parameters
         ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
         plot_type : "ray" | tuple[str, str]
             The type of plot to generate. If "ray", a 3D plot of both the real (solid) and paraxial (dashed)
             ray paths will be generated. Otherwise, if a tuple of field names, a 2D plot of the specified fields

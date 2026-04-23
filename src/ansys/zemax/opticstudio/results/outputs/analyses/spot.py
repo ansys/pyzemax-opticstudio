@@ -20,6 +20,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
     from ..tools.seq_ray_trace import BatchRayTraceResults, StructuredBatchRayTraceData
@@ -176,12 +177,38 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         )
 
     @overload
-    def __getitem__(self, key: tuple[Field | str | None, Wavelength | str | None]) -> SpotResultInfo: ...
+    def __getitem__(self, key: tuple[Field | str, Wavelength | str]) -> SpotResultInfo: ...
     @overload
-    def __getitem__(self, key: Field | Wavelength | None) -> tuple[SpotResultInfo, ...]: ...
+    def __getitem__(self, key: Field | Wavelength) -> tuple[SpotResultInfo, ...]: ...
 
     def __getitem__(self, key):
-        """Get spot result info by field and / or wavelength."""
+        """Get spot result info by field and / or wavelength.
+
+        Parameters
+        ----------
+        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength`
+            The key to retrieve the spot result info. Can be either a tuple of (field, wave)
+            or a single field or wavelength. If a single field is provided, will return results
+            for all wavelengths corresponding to that field. If a single wavelength is provided,
+            will return results for all fields corresponding to that wavelength.
+
+        Returns
+        -------
+        out : :class:`SpotResultInfo` | tuple[:class:`SpotResultInfo`, ...]
+            The spot result info for the given key. If a single field and wavelength are provided,
+            a single SpotResultInfo object will be returned. If only a field or wavelength is provided,
+            a tuple of SpotResultInfo objects will be returned corresponding to all results for that
+            field or wavelength.
+
+        Raises
+        ------
+        KeyError
+            If the key is not found in the spot result info.
+        TypeError
+            If the key is not of the expected type.
+        ValueError
+            If the key is a tuple but does not contain exactly two elements, or if either element of the tuple is None.
+        """
         _make_type_error = lambda: TypeError(
             "Expected key to be a tuple of the (field, wavelength), or the names "
             "of the field, wavelength; or a single field, or single wavelength."
@@ -293,14 +320,22 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
 
         Parameters
         ----------
-        key : tuple[Field | str | None, Wavelength | str | None] | Field | Wavelength | None
+        key : tuple[:class:`Field` | str, :class:`Wavelength` | str] | :class:`Field` | :class:`Wavelength`
             The key to retrieve the spot result info. Can be either a tuple of (field, wave)
-            or a single field or wavelength.
+            or a single field or wavelength. If a single field is provided, will return results
+            for all wavelengths corresponding to that field. If a single wavelength is provided,
+            will return results for all fields corresponding to that wavelength.
 
         Returns
         -------
-        SpotResultInfo | tuple[SpotResultInfo, ...] | None
-            The spot result info for the given key, or None if not found.
+        out : :class:`SpotResultInfo` | tuple[:class:`SpotResultInfo`, ...]
+            The spot result info for the given key. If a single field and wavelength are provided,
+            a single SpotResultInfo object will be returned. If only a field or wavelength is provided,
+            a tuple of SpotResultInfo objects will be returned corresponding to all results for that
+            field or wavelength.
+
+            If the key is not found in the spot result info, or if the key is not of the expected type,
+            None will be returned.
         """
         try:
             return self[key]
@@ -314,7 +349,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         split: Literal["field", "field + wave", "wave + field"] | None = "field",
         show_reference: bool = False,
         marker: str | dict[str, str] = ".",
@@ -324,13 +359,37 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
     ) -> tuple["Figure", Union["Axes", Sequence["Axes"]]]:
         """Plot the spot diagram results on a single figure.
 
-        .. note::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
         split : {'field', 'field + wave', 'wave + field'} | None
             Whether to split the results into multiple subplots. If 'field', will create a subplot for each field,
             with rays for all wavelengths overlaid on each field's subplot. If 'field + wave', will create a subplot
@@ -362,6 +421,14 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
             size will be used.
 
             Default: ``1.0`` (point marker size)
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        axes : :class:`matplotlib.axes.Axes` | Sequence[:class:`matplotlib.axes.Axes`]
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         import matplotlib.pyplot as plt

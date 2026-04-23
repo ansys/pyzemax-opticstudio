@@ -5,6 +5,7 @@ import logging
 from ..enums import NscObjectType
 from ..env import are_nyi_warnings_enabled
 from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
+from .nscobj import ProxyNscObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.ellipse import SourceEllipseObject
@@ -48,14 +49,19 @@ def get_nsc_object_class(obj_type: NscObjectType):
         case NscObjectType.Triangle:
             return TriangleObject
         case _:
-            raise NotImplementedError(f"Wrapper class for {obj_type} not yet implemented")
+            return ProxyNscObject
 
 
 def wrap_nsc_object(NCERow, opsys):
     """Construct the appropriate :class:`.NscObject`-derived wrapper from an ``INCERow`` object."""
-    try:
-        return get_nsc_object_class(NscObjectType(int(NCERow.Type)))(NCERow, opsys)
-    except NotImplementedError as ex:
+    obj_type = NscObjectType(int(NCERow.Type))
+    cls = get_nsc_object_class(obj_type)
+    if cls is ProxyNscObject:
         if are_nyi_warnings_enabled():
-            logger.warning(str(ex) + ", returning a NullObject by default. Some things may not work as expected.")
-        return NullObject(NCERow, opsys)
+            logger.warning(
+                "Wrapper class for '%s' not yet implemented, returning a ProxyNscObject object instead. See "
+                "the documentation (Getting Started -> Accessing the Underlying ZOS-API -> Working with Proxy "
+                "Surfaces and Objects) for details on working with these objects.",
+                obj_type.name,
+            )
+    return cls(NCERow, opsys)

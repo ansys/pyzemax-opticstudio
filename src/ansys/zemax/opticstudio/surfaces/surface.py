@@ -2,10 +2,10 @@
 
 import abc
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Generator, Literal, Optional, Union, cast, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Generator, Literal, Optional, Union, cast, overload
 import warnings
 
 import numpy as np
@@ -33,11 +33,10 @@ from ..utilities._type_aliases import (
     RealValueOrQuantityTy,
 )
 from ..utilities.math import curv_from_radius, radius_from_curv
-from ..utilities.misc import classproperty
 from ..utilities.net import get_zosapi_symbol
 from ..utilities.plotting import auto_plot_pv_mesh_data, auto_process_plotter
 from ..utilities.strings import indent, quoted
-from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
+from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity, value_magnitude
 from .apertures import (
     BaseApertureSettings,
     CircularApertureSettings,
@@ -54,8 +53,10 @@ from .apertures import (
 )
 
 if TYPE_CHECKING:
+    from matplotlib.colors import Colormap
     from pyvista import Plotter
 
+    from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..opsys.seq import SeqSystem
     from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, FresnelSurface, OddAsphere, QTypeAsphere
     from .blackbox import BlackBoxSurface
@@ -84,7 +85,7 @@ class SurfaceData(ComponentData, abc.ABC):
     chip_zone: RealQuantityTy = Quantity(0.0, "mm")
     tce: RealQuantityTy = Quantity(0.0, "1/MK")
 
-    _surf_type: ClassVar[SurfaceType] = SurfaceType.Standard
+    _surf_type: ClassVar[Optional[SurfaceType]] = None
 
     _name_formatter = {
         **ComponentData._name_formatter,
@@ -133,10 +134,10 @@ class SurfaceData(ComponentData, abc.ABC):
         object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
         object.__setattr__(self, "tce", to_quantity(tce, "1/MK"))
 
-    @classproperty
-    def surf_type(cls) -> SurfaceType:
+    @property
+    def surf_type(self) -> SurfaceType:
         """Retrieve the :class:`.SurfaceType` literal."""
-        return cls._surf_type
+        return self._surf_type or getattr(self, "data_type")
 
     @property
     def description(self) -> str:
@@ -599,6 +600,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
+    @overload
+    def infer_as(self, surf_type: "_Ty_ProxySurfaceTypes") -> "ProxySurface": ...
     # fmt: on
 
     def infer_as(self, surf_type: SurfaceType | str):  # pyright: ignore[reportInconsistentOverload]
@@ -657,6 +660,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
+    def change_type(self, new_type: "_Ty_ProxySurfaceTypes") -> "ProxySurface": ...
+    @overload
     def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
     # fmt: on
 
@@ -680,12 +685,17 @@ class Surface(Component[T_SurfData], abc.ABC):
         surface : :class:`.Surface`
             This surface object, with the type changed to the new surface type.
 
+        Raises
+        ------
+        RuntimeError
+            If the underlying LDE row fails to change to the new surface type for any reason.
+
         See Also
         --------
         :meth:`.Surface.temp_change_type`
              For changing the surface type temporarily within a context managed block.
         """
-        from .tools import get_surface_class
+        from ._mapper import get_surface_class
 
         if isinstance(new_type, str):
             new_type = SurfaceType[new_type]
@@ -755,6 +765,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal["_Ty_ProxySurfaceTypes"]) -> Generator["ProxySurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: SurfaceType | str) -> Generator["Surface", None, None]: ... # noqa: E501
@@ -867,7 +880,7 @@ class Surface(Component[T_SurfData], abc.ABC):
             The new aperture type to apply to this surface. If ``None`` or ``"None"``, any existing aperture on the
             surface will be removed.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to set on the aperture settings after changing the aperture type. The
             available keyword arguments will depend on the aperture type being applied. For example, if applying a
             circular aperture type, the available keyword arguments will be ``min_radius``, ``max_radius``,
@@ -879,6 +892,13 @@ class Surface(Component[T_SurfData], abc.ABC):
         aperture_settings : :class:`.BaseApertureSettings` | None
             The aperture settings object for this surface after changing the aperture type, or ``None`` if no aperture
             is present on the surface.
+
+        Raises
+        ------
+        RuntimeError
+            If the aperture type fails to change for any reason, or if the aperture type cannot be changed due to an
+            existing aperture pickup dependency. In the latter case, clear the aperture pickup first, via
+            ``surf.aperture_pickup_from = None``, before changing the aperture type.
         """
         if isinstance(new_type, str):
             if new_type.casefold() == "none":
@@ -1015,67 +1035,72 @@ class Surface(Component[T_SurfData], abc.ABC):
         ny: int = 257,
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         title: str | bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         show_edges: bool = False,
         show_scalar_bar: bool = True,
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
         **kwargs,
-    ):
+    ) -> "Plotter":
         """Plot the sag profile of the surface using PyVista.
 
         Parameters
         ----------
-        plotter : :class:`pyvista.Plotter` | None, optional
+        plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
             will be created.
 
             Default: None
 
-        nx : int, optional
-            Resolution of the sag grid in the x-direction.
+        nx, ny : int
+            Resolution of the sag map grid in x and y directions, respectively.
 
-            Default: 257
+            Default: (257, 257)
 
-        ny : int, optional
-            Resolution of the sag grid in the y-direction.
-
-            Default: 257
-
-        offset : :class:`pint.Quantity` | float, optional
-            An offset to apply to the sag values, in lens units. This can be used to
-            shift the sag values such that the vertex of the surface is at a non-zero sag value.
+        offset : :class:`pint.Quantity` | float | str
+            An offset to apply to the sag values, as a quantity in lens units or a value that can be converted to
+            such a quantity.
 
             Default: 0.0
 
-        cmap : str | None, optional
-            Name of a Matplotlib or PyVista colormap to use.
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
 
-            Default: None, such that PyVista's default colormap is used.
+            Default: True, such that the default title is used.
 
-        show_edges : bool, optional
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        show_edges : bool
             Whether to show the mesh edges.
 
             Default: False
 
-        show_scalar_bar : bool, optional
+        show_scalar_bar : bool
             Whether to display the scalar bar (colorbar).
 
             Default: True
 
-        lighting : bool, optional
+        lighting : bool
             Whether to enable lighting on the surface.
 
             Default: True
 
-        show : bool, optional
+        off_screen : bool
+            Whether to create the plotter in off-screen mode.
+
+            Default: False
+
+        show : bool
             Whether to display the plotter window. Set to ``False`` if you want to
             further customise the plotter before displaying.
 
             Default: True
 
-        **kwargs
+        kwargs : Keyword Arguments
             Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
 
         Returns
@@ -1170,7 +1195,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Returns
         -------
-        Z : :class:`pint.Quantity`
+        Z : :class:`pint.Quantity`[:class:`numpy.ndarray`]
             A quantity with a :class:`numpy.ndarray` magnitude of shape ``(nx, ny)``, in lens units.
         """
         if nx <= 0 or ny <= 0:
@@ -1225,3 +1250,71 @@ class Surface(Component[T_SurfData], abc.ABC):
                 self.opsys._auto_check_status("StructuralChanges")
             else:
                 raise RuntimeError(f"Failed to set surface '{self.name}' as the stop surface!")
+
+
+@dataclass(init=False, frozen=True)
+class ProxySurfaceData(SurfaceData):
+    """Data associated with a not-yet-implemented surface class."""
+
+    data_type: SurfaceType
+    proxy_data: dict[str, Any] = field(default_factory=dict)
+
+    def __init__(self, data_type: SurfaceType, proxy_data: dict[str, Any], **kwargs):
+        """Initialize the proxy surface data."""
+        super().__init__(**kwargs)
+        object.__setattr__(self, "data_type", data_type)
+        object.__setattr__(self, "proxy_data", proxy_data)
+
+
+class ProxySurface(Surface[ProxySurfaceData]):
+    """A proxy surface class for surfaces that are not yet implemented.
+
+    This allows for the creation of surface objects for all surface types, even if a specific surface class has not
+    yet been implemented for a given surface type. The proxy surface will have limited functionality, but can be
+    used for basic operations such as changing surface types and accessing common properties.
+    """
+
+    data_class_type = ProxySurfaceData
+
+    def __getattr__(self, name: str):
+        """Redirect attribute access to the underlying data."""
+        if name == "TheData":
+            return super().__getattribute__(name)
+        TheData = self.TheData
+        if hasattr(TheData, name):
+            return getattr(TheData, name)
+        raise AttributeError(f"'{self.__class__.__name__}' object data has no attribute '{name}'")
+
+    def __setattr__(self, key, value):
+        """Redirect attribute access to the underlying data."""
+        if not key.startswith("_") and hasattr(self.TheData, key):
+            setattr(self.TheData, key, value_magnitude(value))
+            logdetail(logger, "Set attribute '%s' on data of proxy surface '%s' to: %s", key, self.name, value)
+        else:
+            return super().__setattr__(key, value)
+
+    def _skip_setdata_member(self, name: str) -> bool:
+        return super()._skip_setdata_member(name) or name == "data_type"
+
+    @property
+    def proxy_data(self) -> dict[str, Any]:
+        """Dictionary of proxy data specific to this surface type."""
+        exclude = ("Type", "Row", "IsValid", "Id")
+        TheData = self.TheData
+        return {
+            key: getattr(TheData, key)
+            for key in dir(TheData)
+            if key[0].isupper() and "Cell" not in key and not callable(getattr(TheData, key)) and key not in exclude
+        }
+
+    @proxy_data.setter
+    def proxy_data(self, new_proxy_data: dict[str, Any]):
+        TheData = self.TheData
+        for key, value in new_proxy_data.items():
+            if hasattr(TheData, key):
+                setattr(TheData, key, value_magnitude(value))
+                logdetail(logger, "Set proxy data attribute '%s' on surface '%s' to: %s", key, self.name, value)
+            else:
+                warnings.warn(
+                    f"Proxy data for surface type {self.data_type} has no attribute '{key}', ignoring this item."
+                )

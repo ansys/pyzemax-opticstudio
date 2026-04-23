@@ -137,8 +137,10 @@ class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
     def get_available_filenames(self) -> Generator[str, None, None]:
         """Get the available black box lens files in the current OpticStudio installation.
 
-        Yields:
-            Generator[str, None, None]: Names of available black box lens files.
+        Yields
+        ------
+        filename : str
+             The name of an available black box lens file.
         """
         num = int(self.TheData.NumberOfAvailableBlackBoxLensFilenames)
         if num != 0:
@@ -157,8 +159,10 @@ class BlackBoxSurface(Surface[BlackBoxSurfaceData]):
     def get_available_filepaths(self) -> Generator[Path, None, None]:
         """Get the available black box lens file paths in the current OpticStudio installation.
 
-        Yields:
-            Generator[Path, None, None]: Paths of available black box lens files.
+        Yields
+        ------
+        filepath : Path
+             The path to an available black box lens file.
         """
         for d in self.__get_blackbox_directories():
             for filepath in d.iterdir():
