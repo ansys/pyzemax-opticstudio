@@ -83,3 +83,4 @@ Key features:
    examples/index
    api/index
    contributing/index
+   changelog
