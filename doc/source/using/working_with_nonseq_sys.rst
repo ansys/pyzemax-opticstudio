@@ -28,7 +28,7 @@ helper methods for safely editing and exploring model data.
 Drawing the system layout
 -------------------------
 
-Static Layout Diagrams
+Static layout diagrams
 ~~~~~~~~~~~~~~~~~~~~~~
 
 The :meth:`.NscSystem.static_draw` method provides a quick way to generate a fixed layout diagram of the system. It accepts one of two modes:

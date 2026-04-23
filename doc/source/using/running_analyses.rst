@@ -178,8 +178,12 @@ for easy access and fast manipulation. For many analyses outputs, in particular 
 the exact form of the results is a `Structured NumPy Array <https://numpy.org/doc/stable/user/basics.rec.html>`_, which allows
 for more intuitive access to the different data series via named fields.
 
+.. vale off
+
 For detailed information on the nature of the results data for a specific analysis, including the available attributes and their
 structure, please refer to the corresponding page in the API reference (:mod:`ansys.zemax.opticstudio.results.outputs.analyses`).
+
+.. vale on
 
 .. note::
 

@@ -83,16 +83,16 @@ Get a reference to the underlying ``IOpticalSystem`` object for primary system:
 With access to those attributes, you can then access any other raw ZOS-API interface as normal. Please refer to the `ZOS-API documentation <https://developer.ansys.com/docs/zemax>`_ for
 more details and examples of how to use the ZOS-API directly. See the :doc:`PyZemax API Reference <../api/index>` for full documentation of exposed ZOS-API attributes and interfaces.
 
-Working with Proxy Surfaces and Objects
+Working with proxy surfaces and objects
 ---------------------------------------
 
 OpticStudio provides a large number of sequential surfaces and non-sequential objects for a variety of different use cases. Wrapping all of these in a Pythonic way is a large task,
-and so not all of these will be implemented in the first versions of PyZemax. However, when loading a file containing such surfaces / objects (or when adding them to the system via
-a :meth:`.OpticalSystem.append` or :meth:`.OpticalSystem.insert` method), PyZemax will create "proxy" objects for these surfaces / objects which are designed to make it easier to
+and so not all of these are implemented in the first versions of PyZemax. However, when loading a file containing such surfaces / objects (or when adding them to the system via
+a :meth:`.OpticalSystem.append` or :meth:`.OpticalSystem.insert` method), PyZemax creates "proxy" objects for these surfaces / objects which are designed to make it easier to
 work with these types. For surfaces the relevant class is :class:`.ProxySurface`, and for non-sequential objects the relevant class is :class:`.ProxyNscObject`.
 
 These classes have special methods defined which allow you to access the values of the underlying ZOS-API properties for these surfaces / objects, even if those properties have not
-yet been wrapped by PyZemax. For example, the Q-Type Freeform surface is one such surface which has not yet been wrapped by PyZemax, so will be represented by a :class:`.ProxySurface`
+yet been wrapped by PyZemax. For example, the Q-Type Freeform surface is one such surface which has not yet been wrapped by PyZemax, so is represented by a :class:`.ProxySurface`
 object when loaded from a file / adding to a system / changing an existing surface type:
 
 .. jupyter-execute::
@@ -123,11 +123,15 @@ object when loaded from a file / adding to a system / changing an existing surfa
     # properties of the underlying surface included in the string in a Proxy Data entry:
     qtff.print()
 
-The example above applies equally to :class:`.ProxyNscObject` instances too, which have the same methods for accessing
+The preceding example applies equally to :class:`.ProxyNscObject` instances too, which have the same methods for accessing
 the underlying ZOS-API properties of the non-sequential objects they represent.
 
-.NET Helper Functions
+.. vale off
+
+.NET helper functions
 ---------------------
+
+.. vale on
 
 For parts of the ZOS-API which have not yet been wrapped by PyZemax, there may occasionally be methods which require passing in .NET objects or interfaces
 as arguments. These are typically ``IEnumerable`` collections of some kind, which can be a bit tricky to construct from Python. The :mod:`zmx.utilities.net`
@@ -145,8 +149,12 @@ in a variable number of arguments, and return a .NET List containing those items
     # types of the items passed in. However, dtype can be given explicitly if needed:
     zmx.utilities.net.make_dotnet_list(1, 2, 3, dtype=float)  # now a System.Collections.Generic.List[System.Double]
 
-Example: Sequential Tolerancing
+.. vale off
+
+Example: sequential tolerancing
 -------------------------------
+
+.. vale on
 
 As a more concrete example of how to use the underlying ZOS-API interfaces directly, whilst still working within a PyZemax workflow, here is a translation of
 (an improved version of) the Example 14 ZOS-API script shipped with OpticStudio:

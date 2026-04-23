@@ -88,15 +88,15 @@ with multiple system instances.
 
     opsys = zos.primary_system
 
-When using the :meth:`.ZOS.load` method, if an absolute path is not given, the path will be treated as
-relative to the current working directory (i.e., where the Python kernel was launched from). If you are
-interfacing with PyZemax using Jupyter Notebooks, the current working directory will be the folder in which
+When using the :meth:`.ZOS.load` method, if an absolute path is not given, the path is treated as
+relative to the current working directory (that is, where the Python kernel was launched from). If you are
+interfacing with PyZemax using Jupyter Notebooks, the current working directory is the folder in which
 the notebook file itself is located. This makes it easy to work with lens files which are stored in the same
 folder as the notebook, or in sub-folders of that directory, as you can simply give a relative path to the file
 when loading without needing to worry about the absolute paths.
 
-By default, and if the logging level is set to DETAIL or lower, you will see table(s) of the surface
-data logged to the console when loading a file. In the above example, the Cooke Triplet system only
+By default, and if the logging level is set to DETAIL or lower, you see tables of the surface
+data logged to the console when loading a file. In the preceding example, the Cooke Triplet system only
 contains :class:`.Standard` surfaces, so only a single table is shown. If the system contained a mix
 of surface types, then a separate table would be shown for each surface type. Tabulation of surface
 data can also be performed manually by calling :meth:`.SeqSystem.tabulate` (or :meth:`.NscSystem.tabulate`
@@ -126,11 +126,11 @@ for non-sequential systems) on the system instance.
 
     opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
 
-We can get a simple text representation of all the surface data by simply printing the system. One can use the built-in
-:func:`print` function to do this, but the print method of the system itself should generally be preferred as it uses rich
+A simple text representation of all the surface data is available by printing the system. The built-in
+:func:`print` function works for this purpose, but the print method of the system itself should generally be preferred as it uses rich
 text formatting for easier readability. Most PyZemax objects, including optical systems, derive from a common base class,
 :class:`.PrintableBase`, which provides a default implementation of the :meth:`.PrintableBase.print` method that is used for
-this purpose. That method has an optional ``style`` argument, defaulting to "rich", which can be used to specify the print
+this purpose. That method has an optional ``style`` argument, defaulting to ``rich``, which can be used to specify the print
 style.
 
 .. jupyter-execute::
