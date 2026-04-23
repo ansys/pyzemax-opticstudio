@@ -5,13 +5,18 @@
 from contextlib import contextmanager
 import logging
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Literal
 
 from .._setting_info import _SettingInfo
+from ..enums.file_manger import _TY_KNOWN_FOLDERS, FileSource, KnownFolder
 from ..enums.tools import ToolType
 from ..results.outputs.tools.zprj import (
     CreateProjectArchiveExecMetadata,
     CreateProjectArchiveOutput,
+    FileWithOverwrite,
+    RestoreProjectArchiveExecMetadata,
+    RestoreProjectArchiveOutput,
+    _format_files_meta_overwrite,
 )
 from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict
@@ -235,5 +240,402 @@ class CreateZPRJTool(Tool):
         with super().temp_settings(
             lock,
             **filter_none_to_dict(zprj_file=zprj_file, use_data_compression=use_data_compression, overwrite=overwrite),
+        ) as settings_view:
+            yield settings_view
+
+
+class RestoreZPRJTool(Tool):
+    """Tool to restore an OpticStudio system from a Zemax Project Archive."""
+
+    _setting_metadata = {
+        "zprj_file": _SettingInfo("ZPRJFile"),
+        "output_folder": _SettingInfo("OutputFolder"),
+        "files_in_use": _SettingInfo("FilesInUse"),
+        "additional_files": _SettingInfo("AdditionalFiles"),
+        "all_to": _SettingInfo("AllTo"),
+        "overwrite": _SettingInfo("OverwriteExistingFiles"),
+    }
+
+    _unreadable_settings = ("zprj_file", "output_folder", "files_in_use", "additional_files", "all_to", "overwrite")
+
+    def __init__(self, opsys=None):
+        """Construct the tool."""
+        super().__init__(ToolType.RestoreProject, opsys, defer_sview_init=True)
+        self._initialize(self.TheTool, has_interface=True)
+
+        self.__zprj_file = None
+        self.__output_folder = None
+
+        self._update_file_infos()
+
+    def _update_files_in_use_info(self):
+        """Update the list of files in use."""
+        self.__files_in_use = []
+        for i in range(1, self.TheTool.NumberOfFilesInArchive + 1):
+            net_file = self.TheTool.GetFile(i)
+            file = FileWithOverwrite(
+                name=net_file.Name,
+                known_folder=KnownFolder[net_file.KnownFolder.ToString()],
+                relative_path=net_file.RelativePath,
+                source=FileSource[net_file.Source.ToString()],
+                overwrite=False,
+            )
+            self.__files_in_use.append(file)
+
+    def _update_additional_files_info(self):
+        """Update the list of additional files."""
+        self.__additional_files = []
+        for i in range(1, self.TheTool.NumberOfAdditionalFiles + 1):
+            net_file = self.TheTool.GetAdditionalFile(i)
+            file = FileWithOverwrite(
+                name=net_file.Name,
+                known_folder=KnownFolder[net_file.KnownFolder.ToString()],
+                relative_path=net_file.RelativePath,
+                source=FileSource[net_file.Source.ToString()],
+                overwrite=False,
+            )
+            self.__additional_files.append(file)
+
+    def _update_file_infos(self):
+        """Update the file information from the tool."""
+        self._update_files_in_use_info()
+        self._update_additional_files_info()
+
+    def show_current_status(self):
+        """Log the current file information."""
+        logger.info(f"Current files in use:\n{_format_files_meta_overwrite(self.files_in_use)}")
+        logger.info(f"Current additional files:\n{_format_files_meta_overwrite(self.additional_files)}")
+
+    @property
+    def zprj_file(self) -> Path:
+        """The Zemax Project Archive file to restore."""
+        return self.__zprj_file
+
+    @zprj_file.setter
+    def zprj_file(self, value: str | Path):
+        self.__zprj_file = Path(value).with_suffix(".zprj")
+        self.TheTool.SetFileName(str(self.__zprj_file))
+        result = Path(self.TheTool.ArchiveFile)
+        try:
+            result_norm = result.resolve()
+        except:
+            result_norm = result
+
+        try:
+            expect_norm = self.__zprj_file.resolve()
+        except:
+            expect_norm = self.__zprj_file
+
+        if result_norm != expect_norm:
+            raise ValueError(
+                f"Failed to set the zprj file to '{self.__zprj_file}'. Please make sure the path is valid."
+            )
+
+    @property
+    def output_folder(self) -> Path:
+        """The output folder where the files will be restored."""
+        return self.__output_folder
+
+    @output_folder.setter
+    def output_folder(self, value: str | Path):
+        self.__output_folder = Path(value)
+        self.TheTool.SetOutputFolder(str(self.__output_folder))
+        result = Path(self.TheTool.GetOutputFolder())
+        try:
+            result_norm = result.resolve()
+        except:
+            result_norm = result
+
+        try:
+            expect_norm = self.__output_folder.resolve()
+        except:
+            expect_norm = self.__output_folder
+
+        if result_norm != expect_norm:
+            raise ValueError(
+                f"Failed to set the output folder to '{self.__output_folder}'. Please make sure the path is valid."
+            )
+
+    @property
+    def files_in_use(self) -> list[FileWithOverwrite]:
+        """The list of files in use."""
+        return self.__files_in_use
+
+    @files_in_use.setter
+    def files_in_use(self, value: list[FileWithOverwrite]):
+        """Set the source of each file in use based on the provided mapping.
+
+        Parameters
+        ----------
+        value : list[:class:`.FileWithOverwrite`]
+            The list of files in use.
+        """
+        self.__files_in_use = value
+
+    @property
+    def additional_files(self) -> list[FileWithOverwrite]:
+        """The list of additional files."""
+        return self.__additional_files
+
+    @additional_files.setter
+    def additional_files(self, value: list[FileWithOverwrite]):
+        """Set the list of additional files."""
+        self.__additional_files = value
+
+    @property
+    def all_to(self) -> str:
+        """The current file source setting across all files in use.
+
+        Returns ``'project'`` if every file uses the project source,
+        ``'root'`` if every file uses the root source, or ``'mixed'`` otherwise.
+        """
+        res_project = []
+        for file in self.files_in_use:
+            if file.known_folder != KnownFolder.Project:
+                res_project.append(file.source == FileSource.Project)
+            else:
+                res_project.append(True)
+
+        res_root = []
+        for file in self.files_in_use:
+            if file.known_folder != KnownFolder.Project:
+                res_root.append(file.source == FileSource.Root)
+            else:
+                res_root.append(True)
+
+        if all(res_project):
+            return "project"
+        elif all(res_root):
+            return "root"
+        else:
+            return "mixed"
+
+    @all_to.setter
+    def all_to(self, value: Literal["project", "root"]):
+        """Set all files to have the same source."""
+        if value.casefold() == "project":
+            self.TheTool.SetAllToProject()
+        elif value.casefold() == "root":
+            self.TheTool.SetAllToRoot()
+        elif value.casefold() == "mixed":
+            logger.warning("Mixed source cannot be set. No action taken.")
+        else:
+            raise ValueError(f"Invalid value for all_to: {value}")
+
+    @property
+    def overwrite(self) -> str:
+        """Whether to overwrite existing files during extraction."""
+        if all(file.overwrite for file in self.__files_in_use):
+            return "all"
+        elif not any(file.overwrite for file in self.__files_in_use):
+            return "none"
+        else:
+            return "mixed"
+
+    @overwrite.setter
+    def overwrite(self, value: Literal["all", "none"]):
+        """Set whether to overwrite existing files during extraction."""
+        if value.casefold() == "all":
+            self.TheTool.SetFilesAllOverwrite()
+            for file_status in self.__files_in_use:
+                file_status.overwrite = True
+        elif value.casefold() == "none":
+            self.TheTool.SetFilesNoOverwrite()
+            for file_status in self.__files_in_use:
+                file_status.overwrite = False
+        elif value.casefold() == "mixed":
+            logger.warning("Mixed overwrite status cannot be set. No action taken.")
+        else:
+            raise ValueError(f"Invalid value for overwrite: {value}")
+
+    def set_group_to_project(self, target: _TY_KNOWN_FOLDERS):
+        """Make all files in the known folder to have their source to project.
+
+        Parameters
+        ----------
+        target : str
+            The known folder name identifying the group of files to update.
+        """
+        if target == KnownFolder.Project:
+            logger.warning(
+                "The file in project folder can only be used in the project folder. "
+                "No action taken for this group of files."
+            )
+            return
+
+        for i in self.__files_in_use:
+            if i.known_folder.name == target:
+                i.source = FileSource.Project
+
+    def set_group_to_root(self, target: _TY_KNOWN_FOLDERS):
+        """Make all files in the known folder to have their source to root.
+
+        Parameters
+        ----------
+        target : str
+            The known folder name identifying the group of files to update.
+        """
+        if target == KnownFolder.Project:
+            logger.warning(
+                "The file in project folder can only be used in the project folder. "
+                "No action taken for this group of files."
+            )
+            return
+
+        for i in self.__files_in_use:
+            if i.known_folder.name == target:
+                i.source = FileSource.Root
+
+    def set_file_overwrite(self, target: int, overwrite: bool):
+        """Set whether to overwrite an individual file during extraction.
+
+        Parameters
+        ----------
+        target : int
+            The id of the file to update the overwrite setting for. The file id can be
+            found in the :attr:`.files_in_use` property.
+
+        overwrite : bool
+            Whether to overwrite the file during extraction.
+        """
+        if 0 <= target < len(self.__files_in_use):
+            self.__files_in_use[target].overwrite = overwrite
+            self.TheTool.SetFileOverwrite(target, overwrite)
+        else:
+            raise ValueError(f"No file found with id {target}")
+
+    def set_group_overwrite(self, known_folder: _TY_KNOWN_FOLDERS, overwrite: bool):
+        """Set whether to overwrite all files in a known folder during extraction.
+
+        Parameters
+        ----------
+        known_folder : str
+            The known folder name identifying the group of files to update.
+
+        overwrite : bool
+            Whether to overwrite the files during extraction.
+        """
+        for i, file in enumerate(self.__files_in_use):
+            if file.known_folder.name == known_folder:
+                file.overwrite = overwrite
+                self.TheTool.SetFileOverwrite(i, overwrite)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zprj_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] | None = None,
+        **kwargs,
+    ) -> RestoreProjectArchiveOutput:
+        """Execute the Restore Project Archive tool with the specified settings.
+
+        Returns
+        -------
+        out : :class:`.RestoreProjectArchiveOutput`
+            The output object containing information about the extraction operation.
+        """
+        # Run for the base metadata and output construction
+        base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(zprj_file=zprj_file, output_folder=output_folder, overwrite=overwrite),
+            **kwargs,
+        )
+
+        meta = RestoreProjectArchiveExecMetadata(
+            **base_meta.asdict(),
+            zprj_file=self.zprj_file,
+            output_folder=self.output_folder,
+            files_in_use=self.files_in_use,
+            additional_files=self.additional_files,
+            all_to=self.all_to,
+        )
+
+        return RestoreProjectArchiveOutput(meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        zprj_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] | None = None,
+        **_,
+    ) -> SettingsView:
+        """Specify / retrieve values for the Restore Project Archive settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        zprj_file : str | Path, optional
+            The Zemax Project Archive file path.
+
+            Default: None, meaning this setting will not be updated.
+
+        output_folder : str | Path, optional
+            The output folder where the files will be restored.
+
+            Default: None, meaning this setting will not be updated.
+
+        overwrite : ``'all'`` | ``'none'``, optional
+            Whether to overwrite existing files during extraction.
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.SettingsView`
+            A view object of the underlying settings.
+        """
+        res = super().settings(
+            lock,
+            **filter_none_to_dict(zprj_file=zprj_file, output_folder=output_folder, overwrite=overwrite),
+        )
+        return res
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        zprj_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] | None = None,
+        **_,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        zprj_file : str | Path, optional
+            The Zemax Project Archive file path.
+
+            Default: None, meaning this setting will not be updated.
+
+        output_folder : str | Path, optional
+            The output folder where the files will be restored.
+
+            Default: None, meaning this setting will not be updated.
+
+        overwrite : ``'all'`` | ``'none'``, optional
+            Whether to overwrite existing files during extraction.
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        values : dict[str, Any]
+            A dict of all the setting names and their corresponding values. Includes aliases
+            as keys.
+        """
+        with super().temp_settings(
+            lock,
+            **filter_none_to_dict(zprj_file=zprj_file, output_folder=output_folder, overwrite=overwrite),
         ) as settings_view:
             yield settings_view

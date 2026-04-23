@@ -45,7 +45,7 @@ class FileManager(Tool):
 
     def __init__(self, opsys=None):
         """Construct the tool."""
-        super().__init__(ToolType.FileManager, opsys)
+        super().__init__(ToolType.FileManager, opsys, defer_sview_init=True)
         self._update_file_infos()
         self._initialize(self.TheTool, has_interface=True)
 
@@ -290,7 +290,6 @@ class FileManager(Tool):
         for i in self.__files_in_use:
             if i.known_folder.name == target:
                 i.source = FileSource.Project
-            continue
 
     def set_group_to_root(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to root.
@@ -310,7 +309,6 @@ class FileManager(Tool):
         for i in self.__files_in_use:
             if i.known_folder.name == target:
                 i.source = FileSource.Root
-            continue
 
     def set_all_to_project(self):
         """Set all files in use to use the project source."""
@@ -558,6 +556,22 @@ class ConvertProjectToFileTool(Tool):
             self.TheTool.SetFileOverwrite(target, overwrite)
         else:
             raise ValueError(f"No file found with id {target}")
+
+    def set_group_overwrite(self, known_folder: _TY_KNOWN_FOLDERS, overwrite: bool):
+        """Set whether to overwrite all files in a known folder during conversion.
+
+        Parameters
+        ----------
+        known_folder : str
+            The known folder name identifying the group of files to update.
+
+        overwrite : bool
+            Whether to overwrite the files during conversion.
+        """
+        for i, file in enumerate(self.__files_in_use):
+            if file.known_folder.name == known_folder:
+                file.overwrite = overwrite
+                self.TheTool.SetFileOverwrite(i, overwrite)
 
     @Task._wraps_run
     def run(
