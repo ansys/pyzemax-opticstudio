@@ -293,7 +293,8 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         to_surf: Surface | int | str = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
@@ -541,7 +542,8 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         to_surf: Surface | int | str = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
@@ -803,7 +805,8 @@ class BatchRayTraceDirectUnpolarized(BatchRayTraceDirectBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         from_surf: Surface = _get_setting("start_surf")
         if isinstance(from_surf, (str, int)):
             from_surf = opsys[from_surf]
@@ -993,7 +996,8 @@ class BatchRayTraceDirectPolarized(BatchRayTraceDirectBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         from_surf: Surface = _get_setting("start_surf")
         if isinstance(from_surf, (str, int)):
             from_surf = opsys[from_surf]
