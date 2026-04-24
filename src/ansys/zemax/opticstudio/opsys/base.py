@@ -1067,6 +1067,10 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         import matplotlib.pyplot as plt
 
         try:
+            # Need to import colorcet to register the cet_* colormaps with matplotlib,
+            # which are used as default colormaps for numeric parameters.
+            # This is an optional dependency, so if it's not installed we can just skip
+            # it and the default colormaps will not be available.
             import colorcet  # noqa: F401 — registers cet_* colormaps with matplotlib
         except ImportError:
             pass
