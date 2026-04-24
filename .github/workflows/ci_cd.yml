@@ -118,7 +118,7 @@ jobs:
           library-name: ${{ env.PACKAGE_NAME }}
           operating-system: ${{ matrix.os }}
           python-version: ${{ matrix.python-version }}
-          whitelist-license-check: 'cmocean colorcet'
+          whitelist-license-check: 'cmocean colorcet pywinpty'
 
   tests:
     name: "Tests"
@@ -156,10 +156,13 @@ jobs:
     name: "Build documentation"
     runs-on: ubuntu-latest
     needs: [doc-style]
+    permissions:
+      contents: read
     steps:
       - uses: ansys/actions/doc-build@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
+
 
   build-library:
     name: Package library
