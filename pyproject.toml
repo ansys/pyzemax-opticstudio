@@ -1,87 +1,85 @@
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["flit_core>=3.9.0"]
+build-backend = "flit_core.buildapi"
 
-[tool.poetry]
-# Check https://python-poetry.org/docs/pyproject/ for all available sections
+[project]
 name = "ansys-zemax-opticstudio"
 version = "0.1.dev0"
 description = "A Python wrapper for the .NET based Ansys Zemax OpticStudio API"
 license = "MIT"
+license-files = [ "LICENSE" ]
 # TODO (sjr) change this to "ANSYS, Inc. <pyansys.core@ansys.com>" if / when folding
 #            the project into PyAnsys scope
-authors = ["Samuel Rowlinson <samuel.rowlinson@ansys.com>"]
-# TODO (sjr) change this to "PyAnsys developers <pyansys.maintainers@ansys.com>" if / when folding
+authors = [
+    {name = "Samuel Rowlinson", email = "samuel.rowlinson@ansys.com"},
+]
+# TODO (sjr) change this to "ANSYS, Inc. <pyansys.core@ansys.com>" if / when folding
 #            the project into PyAnsys scope
-maintainers = ["Samuel Rowlinson <samuel.rowlinson@ansys.com>"]
+maintainers = [
+    {name = "Samuel Rowlinson", email = "samuel.rowlinson@ansys.com"},
+]
 readme = "README.md"
-repository = "https://github.com/ansys-internal/pyzemax-opticstudio"
+requires-python = ">=3.10,<3.14"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
-packages = [
-    { include = "ansys", from = "src" },
+dependencies = [
+    "numpy>=2.0.0,<3.0.0",
+    "matplotlib>=3.7.1,<4.0.0",
+    "pythonnet>=3.0.5,<4.0.0",
+    "pint>=0.24.4,<1.0.0",
+    "rich>=13.8.0,<14.0.0",
+    "pyvista[all]>=0.47.1,<1.0.0",
+    "typing_extensions>=4.9,<5.0; python_version < '3.12'",
 ]
-include = ["src/ansys/zemax/opticstudio/_assets/*"]
 
-[tool.poetry.dependencies]
-python = ">=3.10,<3.14"
-numpy = "^2.0.0"
-matplotlib = "^3.7.1"
-pythonnet = "^3.0.5"
-pint = "^0.24.4"
-rich = "^13.8.0"
-scipy = {version = "^1.14.1", optional = true}
-typing_extensions = { version = "^4.9", python = "<3.12" }
-pyvista = {extras = ["all"], version = "^0.47.1"}
-
-[tool.poetry.extras]
-sci-extra = ["scipy"]
-
+[project.optional-dependencies]
+sci-extra = ["scipy>=1.14.1,<2.0.0"]
 
 # Optional documentation dependencies
-[tool.poetry.group.doc]
-optional = true
-
-[tool.poetry.group.doc.dependencies]
-sphinx = "^8.0.2"
-numpydoc = "^1.8.0"
-sphinx-copybutton = "^0.5.1"
-jupyter-sphinx = "^0.5.3"
-ansys-sphinx-theme = {extras = ["autoapi"], version = "^1.7.2"}
-
+doc = [
+    "sphinx>=8.0.2,<9.0.0",
+    "numpydoc>=1.8.0,<2.0.0",
+    "sphinx-copybutton>=0.5.1,<1.0.0",
+    "jupyter-sphinx>=0.5.3,<1.0.0",
+    "ansys-sphinx-theme[autoapi]>=1.7.2,<2.0.0",
+]
 
 # Optional testing dependencies
-[tool.poetry.group.tests]
-optional = true
-
-[tool.poetry.group.tests.dependencies]
-pytest = "^8.3.4"
-pytest-cov = "^4.0.0"
-tox = "^4.18.0"
-
+tests = [
+    "pytest>=8.3.4,<9.0.0",
+    "pytest-cov>=4.0.0,<5.0.0",
+    "tox>=4.18.0,<5.0.0",
+]
 
 # Optional build requirements
-[tool.poetry.group.build]
-optional = true
-
-[tool.poetry.group.build.dependencies]
-build = "^0.10.0"
-twine = "^4.0.2"
-
+build = [
+    "build>=0.10.0,<1.0.0",
+    "twine>=4.0.2,<5.0.0",
+]
 
 # Optional dev requirements
-[tool.poetry.group.dev]
-optional = true
+dev = [
+    "jupyter>=1.0.0,<2.0.0",
+    "ipykernel>=6.23.2,<7.0.0",
+    "pre-commit>=3.3.3,<4.0.0",
+    "ipympl>=0.9.8,<1.0.0",
+]
 
-[tool.poetry.group.dev.dependencies]
-jupyter = "^1.0.0"
-ipykernel = "^6.23.2"
-pre-commit = "^3.3.3"
-ipympl = "^0.9.8"
+[project.urls]
+Homepage = "https://github.com/ansys-internal/pyzemax-opticstudio"
+Documentation = "https://opticstudio.zemax.docs.pyansys.com"
+Repository = "https://github.com/ansys-internal/pyzemax-opticstudio"
+Issues = "https://github.com/ansys-internal/pyzemax-opticstudio/issues"
+Changelog = "https://opticstudio.zemax.docs.pyansys.com/version/stable/changelog.html"
+
+[tool.flit.module]
+name = "ansys.zemax.opticstudio"
+
+[tool.flit.sdist]
+include = ["src/ansys/zemax/opticstudio/_assets/*"]
 
 
 [tool.black]
@@ -123,43 +121,12 @@ start_string = ".. towncrier release notes start\n"
 template = "doc/changelog.d/changelog_template.jinja"
 title_format = "`{version} <https://github.com/ansys-internal/pyzemax-opticstudio/releases/tag/v{version}>`_ - {project_date}"
 issue_format = "`#{issue} <https://github.com/ansys-internal/pyzemax-opticstudio/pull/{issue}>`_"
-
-[[tool.towncrier.type]]
-directory = "added"
-name = "Added"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "changed"
-name = "Changed"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "fixed"
-name = "Fixed"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "dependencies"
-name = "Dependencies"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "miscellaneous"
-name = "Miscellaneous"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "documentation"
-name = "Documentation"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "maintenance"
-name = "Maintenance"
-showcontent = true
-
-[[tool.towncrier.type]]
-directory = "test"
-name = "Test"
-showcontent = true
+type = [
+  { directory = "added", name = "Added", showcontent = true },
+  { directory = "dependencies", name = "Dependencies", showcontent = true },
+  { directory = "documentation", name = "Documentation", showcontent = true },
+  { directory = "fixed", name = "Fixed", showcontent = true },
+  { directory = "maintenance", name = "Maintenance", showcontent = true },
+  { directory = "miscellaneous", name = "Miscellaneous", showcontent = true },
+  { directory = "test", name = "Test", showcontent = true },
+]
