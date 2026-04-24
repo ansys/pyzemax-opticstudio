@@ -132,7 +132,7 @@ for non-sequential systems):
 .. jupyter-execute::
     :hide-output:
 
-    pl = opsys.draw(show=False)
+    pl = opsys.draw()
 
 .. jupyter-execute::
     :hide-code:

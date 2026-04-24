@@ -297,7 +297,7 @@ def auto_plot_pv_mesh_data(out, plotter: "Plotter", **kwargs) -> "Plotter":
 def auto_plot_pv_triangle_data(
     out,
     plotter: "Plotter",
-    color_by: Literal["surface", "object", "none"] = "surface",
+    color_by: Optional[Literal["surface", "object", "none"]] = "surface",
     surface_opacity: float | dict[int, float] | None = None,
     **kwargs,
 ) -> "Plotter":
@@ -312,11 +312,20 @@ def auto_plot_pv_triangle_data(
 
     Parameters
     ----------
+    color_by : {"surface", "object", "none"} | None
+        Categorical index to use for mesh coloring.
+
+        - ``"surface"``: color by triangle surface index.
+        - ``"object"``: color by triangle object index.
+        - ``"none"`` or ``None``: use a uniform mesh color.
+
+        Default: "surface"
+
     surface_opacity : float | dict[int, float] | None
-        Mesh opacity in percent.
+        Mesh opacity as a fraction in [0, 1].
 
         - If a float, this is applied to all surfaces.
-        - If a dict, keys are surface numbers and values are percent opacity for that surface.
+        - If a dict, keys are surface numbers and values are per-surface opacity fractions.
           The special key ``-1`` acts as the default for surfaces not explicitly listed.
 
         Default: None, such that standard PyVista opacity behavior applies.
@@ -334,6 +343,10 @@ def auto_plot_pv_triangle_data(
         if p < 0.0 or p > 1.0:
             raise ValueError(f"Expected {label} in [0, 1], got {p}.")
         return p
+
+    color_mode = "none" if color_by is None else color_by
+    if color_mode not in {"surface", "object", "none"}:
+        raise ValueError("Expected color_by to be one of 'surface', 'object', or 'none', " f"got '{color_by}'.")
 
     getattr_out = lambda attr, default=None: (
         out.get(attr, default) if isinstance(out, dict) else getattr(out, attr, default)
@@ -391,9 +404,9 @@ def auto_plot_pv_triangle_data(
     mesh.cell_data["object_index"] = object_index[:, 0]
 
     scalars_name = None
-    if color_by == "surface":
+    if color_mode == "surface":
         scalars_name = "surface_index"
-    elif color_by == "object":
+    elif color_mode == "object":
         scalars_name = "object_index"
 
     mesh_kwargs: dict[str, Any] = dict(
@@ -416,7 +429,7 @@ def auto_plot_pv_triangle_data(
             cell_surface = np.asarray(mesh.cell_data["surface_index"], dtype=np.int32)
             cell_alpha = np.array([opacity_map.get(int(s), default_alpha) for s in cell_surface], dtype=np.float64)
 
-            if color_by == "none":
+            if color_mode == "none":
                 from matplotlib.colors import to_rgba
 
                 base_color = mesh_kwargs.pop("color", "lightgray")
@@ -472,7 +485,7 @@ def auto_plot_pv_ray_data(
     rays,
     plotter: "Plotter",
     color: str = "gold",
-    color_by: Literal["none", "segment", "wavelength", "source_object"] = "none",
+    color_by: Optional[Literal["none", "segment", "wavelength", "source"]] = "none",
     cmap: Optional[Union[str, "Colormap"]] = None,
     opacity: float = 0.85,
     line_width: float = 1.5,
@@ -489,9 +502,9 @@ def auto_plot_pv_ray_data(
     rays
         Ray data provided as one of:
 
-        - :class:`.StructuredZRDSegmentData`
-        - :class:`.StructuredZRDRayData`
-        - sequence of :class:`.StructuredZRDSegmentData`
+        - :class:`.StructuredRaySegmentArray`
+        - :class:`.StructuredMultiRayCollection`
+        - sequence of :class:`.StructuredRaySegmentArray` or :class:`.StructuredMultiRayCollection`
 
         In each case, segment data must provide ``x``, ``y``, and ``z`` entries.
 
@@ -503,14 +516,14 @@ def auto_plot_pv_ray_data(
 
         Default: "gold"
 
-    color_by : {"none", "segment", "wavelength", "source_object"}
+    color_by : {"none", "segment", "wavelength", "source"} | None
         Coloring mode for overlaid rays.
 
-        - ``"none"``: use a single color for all rays.
-                - ``"segment"``: color each consecutive interaction segment along a ray. Ray
-                    spans are determined from start until ``RayStatus.Terminated``.
+        - ``"none"`` or ``None``: use a single color for all rays.
+        - ``"segment"``: color each consecutive interaction segment along a ray. Ray spans
+          are determined from start until ``RayStatus.Terminated``.
         - ``"wavelength"``: color rays by wavelength (requires ``StructuredZRDRayData`` input).
-        - ``"source_object"``: color rays by the starting object number of each ray.
+        - ``"source"``: color rays by the starting object number of each ray.
 
         Default: "none"
 
@@ -557,9 +570,11 @@ def auto_plot_pv_ray_data(
 
     from ..enums.tracing import RayStatus
 
-    if color_by not in {"none", "segment", "wavelength", "source_object"}:
+    color_mode = "none" if color_by is None else color_by
+
+    if color_mode not in {"none", "segment", "wavelength", "source"}:
         raise ValueError(
-            "Expected color_by to be one of 'none', 'segment', 'wavelength', or 'source_object', " f"got '{color_by}'."
+            "Expected color_by to be one of 'none', 'segment', 'wavelength', or 'source', " f"got '{color_by}'."
         )
 
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
@@ -570,7 +585,7 @@ def auto_plot_pv_ray_data(
         return bool(names) and {"x", "y", "z"}.issubset(names)
 
     def _iter_blocks(ray_obj):
-        # StructuredZRDRayData-like container
+        # StructuredMultiRayCollection-like container
         if (
             hasattr(ray_obj, "num_rays")
             and hasattr(ray_obj, "__getitem__")
@@ -589,7 +604,7 @@ def auto_plot_pv_ray_data(
                 yield block, float(wavelengths[i]), source_object
             return
 
-        # StructuredZRDSegmentData-like block
+        # StructuredRaySegmentArray-like block
         if _is_segment_block(ray_obj):
             source_object = None
             if hasattr(ray_obj, "hit_obj"):
@@ -603,29 +618,37 @@ def auto_plot_pv_ray_data(
         # Sequence of segment blocks
         if isinstance(ray_obj, Sequence) and not isinstance(ray_obj, (str, bytes)):
             for block in ray_obj:
-                if not _is_segment_block(block):
-                    raise TypeError(
-                        "Expected each item in rays sequence to be StructuredZRDSegmentData-like with x/y/z fields."
-                    )
+                if (
+                    hasattr(block, "num_rays")
+                    and hasattr(block, "__getitem__")
+                    and hasattr(block, "data")
+                    and hasattr(block, "wavelengths")
+                ):
+                    yield from _iter_blocks(block)
+                else:
+                    if not _is_segment_block(block):
+                        raise TypeError(
+                            "Expected each item in rays to be StructuredRaySegmentArray-like with x/y/z fields."
+                        )
 
-                source_object = None
-                if hasattr(block, "hit_obj"):
-                    hit_obj = np.asarray(block.hit_obj).reshape(-1)
-                    if hit_obj.size:
-                        source_object = float(hit_obj[0])
+                    source_object = None
+                    if hasattr(block, "hit_obj"):
+                        hit_obj = np.asarray(block.hit_obj).reshape(-1)
+                        if hit_obj.size:
+                            source_object = float(hit_obj[0])
 
-                wavelength = None
-                if hasattr(block, "wavelength"):
-                    w = to_float_array(block.wavelength)
-                    if w.size:
-                        wavelength = float(w[0])
+                    wavelength = None
+                    if hasattr(block, "wavelength"):
+                        w = to_float_array(block.wavelength)
+                        if w.size:
+                            wavelength = float(w[0])
 
-                yield block, wavelength, source_object
+                    yield block, wavelength, source_object
             return
 
         raise TypeError(
-            "Expected rays to be StructuredZRDSegmentData, StructuredZRDRayData, or a sequence of "
-            "StructuredZRDSegmentData objects."
+            "Expected rays to be StructuredRaySegmentArray, StructuredMultiRayCollection, or a sequence of "
+            "StructuredRaySegmentArray or StructuredMultiRayCollection objects."
         )
 
     def _iter_polyline_points(block):
@@ -716,7 +739,7 @@ def auto_plot_pv_ray_data(
             norm = (values - vmin) / (vmax - vmin)
         return [tuple(cmap_obj(float(v))[:3]) for v in norm]
 
-    if color_by == "segment":
+    if color_mode == "segment":
         # Build one line-mesh containing all consecutive 2-point segments. This
         # is significantly faster than one add_mesh call per segment.
         segment_points: list[AnyArrayTy] = []
@@ -774,25 +797,23 @@ def auto_plot_pv_ray_data(
 
     draw_items = polylines
 
-    if color_by == "none":
+    if color_mode == "none":
         colors = [color] * len(draw_items)
-    elif color_by == "wavelength":
+    elif color_mode == "wavelength":
         values = np.array([p["wavelength"] for p in polylines], dtype=np.float64)
         if np.any(np.isnan(values)):
             raise ValueError(
                 "Ray color mode 'wavelength' requires wavelength metadata. "
-                "Pass StructuredZRDRayData (or blocks with wavelength metadata)."
+                "Pass StructuredMultiRayCollection (or blocks with wavelength metadata)."
             )
         colors = _sample_cmap(values)
-    else:  # color_by == "source_object"
+    else:  # color_mode == "source"
         values = np.array([p["source_object"] for p in polylines], dtype=np.float64)
         if np.any(np.isnan(values)):
-            raise ValueError(
-                "Ray color mode 'source_object' requires hit_obj data to infer each ray's starting object."
-            )
+            raise ValueError("Ray color mode 'source' requires hit_obj data to infer each ray's starting object.")
         colors = _sample_cmap(values)
 
-    if color_by in {"wavelength", "source_object"}:
+    if color_mode in {"wavelength", "source"}:
         draw_items = polylines
 
     for points, poly_color in zip((p["points"] for p in draw_items), colors):

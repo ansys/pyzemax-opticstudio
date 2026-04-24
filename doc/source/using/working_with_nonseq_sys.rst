@@ -53,7 +53,7 @@ as PyVista meshes. This allows for interactive 3D visualization of the system la
 .. jupyter-execute::
     :hide-output:
 
-    pl = opsys.draw(show=False)
+    pl = opsys.draw()
 
 .. jupyter-execute::
     :hide-code:

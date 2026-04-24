@@ -63,7 +63,7 @@ if TYPE_CHECKING:
         StopRectangularObject,
         StopRectangularObjectData,
     )
-    from ..results.outputs.tools.zrd import StructuredZRDRayData, StructuredZRDSegmentData
+    from ..results.outputs.tools.zrd import StructuredZRDSegmentData, _Ty_StructuredZRDRayData
     from ..tools import NscSystemTools
 
 logger = logging.getLogger(__name__)
@@ -684,14 +684,14 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         rays: Optional[
             Union[
                 "StructuredZRDSegmentData",
-                "StructuredZRDRayData",
-                Sequence[Union["StructuredZRDSegmentData", "StructuredZRDRayData"]],
+                "_Ty_StructuredZRDRayData",
+                Sequence[Union["StructuredZRDSegmentData", "_Ty_StructuredZRDRayData"]],
                 bool,
                 NscDrawRayTraceOptions,
             ]
         ] = True,
         ray_color: str = "gold",
-        ray_color_by: Literal["none", "segment", "wavelength", "source_object"] = "segment",
+        ray_color_by: Literal["none", "segment", "wavelength", "source"] = "segment",
         ray_cmap: Optional[Union[str, "Colormap"]] = None,
         ray_opacity: float = 1.0,
         ray_line_width: float = 1.0,
@@ -737,6 +737,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                             rayfile_name = Path(tmp_f.name).name
 
                         trace_out = self.tools.run_nsc_ray_trace(
+                            show_progress=False,
                             rayfile=ZRDFileOption(rayfile_name),
                             use_pol=rays.use_polarization,
                             split_rays=rays.enable_splitting,

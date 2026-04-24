@@ -3,6 +3,7 @@
 import numbers
 from typing import TYPE_CHECKING, Optional, overload
 
+import numpy as np
 from pint.facets.plain import PlainUnit
 
 from .. import Quantity, Unit
@@ -12,6 +13,7 @@ from ._type_aliases import (
     DoubleArrayTy,
     RealArrayQuantityTy,
     RealArrayTy,
+    RealFlexTy,
     RealQuantityTy,
     RealValueOrQuantityTy,
 )
@@ -49,6 +51,25 @@ def to_quantity(value, units: str | PlainUnit):
     if q.units == Unit(""):
         return Quantity(q.m, units)
     return q.to(units)
+
+
+def to_array_quantity(value: RealFlexTy, units: str | PlainUnit) -> RealArrayQuantityTy:
+    """Make a :class:`pint.Quantity` instance with specified `units`, ensuring the magnitude is an array.
+
+    Parameters
+    ----------
+    value : :class:`pint.Quantity` | float | int | str | list | :class:`numpy.ndarray`
+        The value to convert to a quantity with the specified units.
+
+    Returns
+    -------
+    q : :class:`pint.Quantity`
+        Quantity converted from `value`, in specified units, with a magnitude that is a :class:`numpy.ndarray`.
+    """
+    q = to_quantity(value, units)
+    if not isinstance(q.m, np.ndarray):
+        q = Quantity(np.array([q.m]), q.units)
+    return q  # pyright: ignore[reportReturnType]
 
 
 @overload
@@ -132,6 +153,26 @@ def lens_quantity(value, opsys: Optional["OpticalSystem"] = None):
         Quantity converted from `value`, in lens units.
     """
     return to_quantity(value, get_lens_units(opsys))
+
+
+def array_lens_quantity(value: RealFlexTy, opsys: Optional["OpticalSystem"] = None) -> RealArrayQuantityTy:
+    """Make an array :class:`pint.Quantity` instance with units equal to the system lens units.
+
+    Parameters
+    ----------
+    value : :class:`pint.Quantity` | float | int | str | list | :class:`numpy.ndarray`
+        The value to convert to a quantity with lens units.
+
+    opsys : :class:`.SeqSystem` | :class:`.NscSystem`
+        The optical system to open the analysis on. If not given then this will default
+        to the primary system as given by :attr:`.ZOS.primary_system`.
+
+    Returns
+    -------
+    q : :class:`pint.Quantity`
+        Quantity converted from `value`, in lens units, with a magnitude that is a :class:`numpy.ndarray`.
+    """
+    return to_array_quantity(value, get_lens_units(opsys))
 
 
 @overload

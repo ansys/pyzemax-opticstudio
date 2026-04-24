@@ -38,14 +38,10 @@ with zmx.launch_zos() as zos:
     # ... then read all the rays from this file into structured data.
     rays = out.read_all_rays()
 
-    fig_rays = plt.figure(constrained_layout=True)
-    num_to_plot = 50  # the number of randomly selected rays to plot per detector
-    for detector, cmap in zip(detectors, ("viridis", "plasma", "cividis")):
-        # Select only the rays which hit this detector...
-        sub_rays = rays.rays_where(lambda d: d.hit_obj == detector.number)
-        # ... then plot a random subset of these rays as line segments
-        _, ax_rays = sub_rays.plot(fig=fig_rays, num=num_to_plot, cmap=cmap, show=False)
-    ax_rays.set_title(f"{num_to_plot} random traced rays from each source")
+    # Draw the rays on top of the system layout, color coded by source number. This uses ray filtering to
+    # only select the first 50 rays hitting each detector.
+    sub_rays = [rays.rays_where(lambda d: d.hit_obj == detector.number)[:50] for detector in detectors]
+    opsys.draw(rays=sub_rays, ray_color_by="source")
 
     # Now plot the intercepts of all rays at each detector as spot diagrams
     fig_spot, spot_axes = plt.subplots(ncols=len(detectors), constrained_layout=True)

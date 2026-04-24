@@ -14,9 +14,9 @@ if TYPE_CHECKING:
     from matplotlib.colors import Colormap
     from pyvista import Plotter
 
-    from .zrd import (
-        StructuredZRDRayData,
-        StructuredZRDSegmentData,
+    from .tracing import (
+        StructuredMultiRayCollection,
+        StructuredRaySegmentArray,
     )
 
 logger = logging.getLogger(__name__)
@@ -180,17 +180,19 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         self,
         plotter: Optional["Plotter"] = None,
         title: str | bool = True,
-        color_by: Literal["surface", "object", "none"] = "surface",
+        color: Optional[str] = "grey",
+        color_by: Optional[Literal["surface", "object"]] = None,
         cmap: Optional[Union[str, "Colormap"]] = None,
+        surface_opacity: float | dict[int, float] | None = None,
         rays: Optional[
             Union[
-                "StructuredZRDSegmentData",
-                "StructuredZRDRayData",
-                Sequence[Union["StructuredZRDSegmentData", "StructuredZRDRayData"]],
+                "StructuredMultiRayCollection",
+                "StructuredRaySegmentArray",
+                Sequence[Union["StructuredRaySegmentArray", "StructuredMultiRayCollection"]],
             ]
         ] = None,
         ray_color: str = "gold",
-        ray_color_by: Literal["none", "segment", "wavelength", "source_object"] = "none",
+        ray_color_by: Optional[Literal["segment", "wavelength", "source"]] = None,
         ray_cmap: Optional[Union[str, "Colormap"]] = None,
         ray_opacity: float = 0.85,
         ray_line_width: float = 1.5,
@@ -202,7 +204,6 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         smooth_shading: bool = True,
         show_scalar_bar: bool = True,
         lighting: bool = True,
-        surface_opacity: float | dict[int, float] | None = None,
         off_screen: bool = False,
         show: bool = True,
         **kwargs,
@@ -222,70 +223,46 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
 
             Default: True, such that the default title is used.
 
-        color_by : {"surface", "object", "none"}
-            Which categorical index to use for mesh coloring.
+        color : str | None
+            Color used for the mesh when ``color_by`` is ``None``. Ignored if ``color_by`` is not ``None``.
 
-            Default: "surface"
+            Default: "grey"
 
-        rays : :class:`.StructuredZRDSegmentData` | :class:`.StructuredZRDRayData` |
-               Sequence[:class:`.StructuredZRDSegmentData`] | None
-            Optional ray segment data to overlay as line segments on top of the shaded model mesh.
+        color_by : {"surface", "object"} | None
+            Which categorical index to use for mesh coloring. If ``None``, the mesh is colored uniformly by ``color``.
 
             Default: None
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself.
+            Colormap used when ``color_by`` is not ``None``.
 
             Default: None, such that PyVista defaults are used.
 
-        show_edges : bool
-            Whether to show triangle edges.
+        rays : :class:`.StructuredMultiRayCollection` | :class:`.StructuredRaySegmentArray` |
+                Sequence[Union[:class:`.StructuredRaySegmentArray`, :class:`.StructuredMultiRayCollection`]] | None
+            Optional ray segment data to overlay as line segments on top of the shaded model mesh.
 
-            Default: False
-
-        smooth_shading : bool
-            Whether to enable smooth shading.
-
-            Default: True
-
-        show_scalar_bar : bool
-            Whether to display the scalar bar.
-
-            Default: True
-
-        lighting : bool
-            Whether to enable lighting on the mesh.
-
-            Default: True
-
-        surface_opacity : float | dict[int, float] | None
-                Surface mesh opacity as a fraction in [0, 1].
-
-                - If a float, this opacity is applied to all surfaces.
-                - If a dict, keys are surface numbers and values are per-surface opacity fractions.
-                    The key ``-1`` acts as a default for surfaces not explicitly listed.
-
-                Default: None
+            Default: None
 
         ray_color : str
-            Color used for overlaid rays.
+            Color used for overlaid rays. Ignored if ``ray_color_by`` is not ``None``.
 
             Default: "gold"
 
-        ray_color_by : {"none", "segment", "wavelength", "source_object"}
+        ray_color_by : {"none", "segment", "wavelength", "source"} | None
             Coloring mode for overlaid rays.
 
-            - ``"none"``: use ``ray_color`` for all overlaid rays.
+            - ``None``: use ``ray_color`` for all overlaid rays.
             - ``"segment"``: assign different colors to each rendered segment/polyline.
             - ``"wavelength"``: color by ray wavelength metadata.
-            - ``"source_object"``: color by each ray's starting object number.
-
-            Default: "none"
-
-        ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Colormap used when ``ray_color_by`` is not ``"none"``.
+            - ``"source"``: color by each ray's starting object number.
 
             Default: None
+
+        ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Colormap used when ``ray_color_by`` is not ``None``.
+
+            Default: None, such that PyVista defaults are used.
 
         ray_opacity : float
             Opacity of overlaid rays.
@@ -318,6 +295,35 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
 
             Default: None
 
+        show_edges : bool
+            Whether to show triangle edges.
+
+            Default: False
+
+        smooth_shading : bool
+            Whether to enable smooth shading.
+
+            Default: True
+
+        show_scalar_bar : bool
+            Whether to display the scalar bar.
+
+            Default: True
+
+        lighting : bool
+            Whether to enable lighting on the mesh.
+
+            Default: True
+
+        surface_opacity : float | dict[int, float] | None
+            Surface mesh opacity as a fraction in [0, 1].
+
+            - If a float, this opacity is applied to all surfaces.
+            - If a dict, keys are surface numbers and values are per-surface opacity fractions.
+                The key ``-1`` acts as a default for surfaces not explicitly listed.
+
+            Default: None
+
         off_screen : bool
             Whether to create the plotter in off-screen mode.
 
@@ -341,6 +347,9 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
 
         if plotter is None:
             plotter = pv.Plotter(off_screen=off_screen)
+
+        if color_by is None and color is not None:
+            kwargs.setdefault("color", color)
 
         plotter = auto_plot_pv_triangle_data(
             self,

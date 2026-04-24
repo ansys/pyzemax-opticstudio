@@ -4,16 +4,19 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 import weakref
 
 from ...._typing import TypeVar
 from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
-from ....results.outputs.tools.zrd import StructuredZRDRayData
 from ....utilities._type_aliases import RealQuantityTy
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
+
+if TYPE_CHECKING:
+    from ....results.outputs.tools.zrd import _Ty_StructuredZRDRayData
 
 logger = logging.getLogger(__name__)
 
@@ -146,7 +149,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
 
             yield zrd_reader.run(show_progress=show_progress)
 
-    def read_all_rays(self, show_progress: bool = False) -> StructuredZRDRayData:
+    def read_all_rays(self, show_progress: bool = False) -> "_Ty_StructuredZRDRayData":
         """Read all the rays from the :attr:`.NscRayTraceZRDOutput.zrd_file`.
 
         .. warning::
@@ -166,7 +169,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
 
         Returns
         -------
-        data : :class:`.StructuredZRDRayData`
+        data : :class:`.StructuredMultiRayCollection`
             An object containing all of the ray data.
 
         Examples
@@ -208,7 +211,7 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
             rays = opsys.tools.run_nsc_ray_trace(
                 # and specify format_type as "UFD" for Uncompressed Full Data ZRD format
                 rayfile=zmx.ZRDFileOption("my_zrd_file", format_type="UFD"))
-            )
+            ).read_all_rays()
             segs = rays.data # get all the segment data as one block
 
             # Obtain only the segments which hit the detector

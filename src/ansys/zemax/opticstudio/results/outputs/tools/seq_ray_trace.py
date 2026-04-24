@@ -9,11 +9,11 @@ from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
 from ...._typing import TypeVar
-from ....enums.files import ZRDFormatType
 from ....enums.tools import ToolType
 from ....enums.tracing import BatchRayTraceMode, RayStatus
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import (
+    AnyArrayTy,
     ComplexArrayTy,
     DoubleArrayQuantityTy,
     DoubleArrayTy,
@@ -25,7 +25,7 @@ from ....utilities.data import BaseFrozenData
 from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
-from .zrd import StructuredZRDRayData, ZRDRaySegmentFull
+from .tracing import RaySegmentCommon, StructuredMultiRayCollection, StructuredRaySegmentArray
 
 logger = logging.getLogger(__name__)
 
@@ -517,6 +517,160 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
 
 
 @dataclass(frozen=True, eq=False)
+class FullSeqRaySegmentBasic(RaySegmentCommon):
+    """Basic segment data held by all sequential ray formats."""
+
+    l: np.float64
+    m: np.float64
+    n: np.float64
+
+
+@dataclass(frozen=True, eq=False)
+class FullSeqRaySegmentPolarized(RaySegmentCommon):
+    """Polarized segment data held by sequential ray formats."""
+
+    ex: np.complex128
+    ey: np.complex128
+    ez: np.complex128
+
+
+T_Segment = TypeVar("T_Segment", FullSeqRaySegmentBasic, FullSeqRaySegmentPolarized)
+
+
+class StructuredSeqSegmentData(
+    StructuredRaySegmentArray[T_Segment, DoubleArrayQuantityTy, DoubleArrayTy, ComplexArrayTy]
+):
+    """A sub-class of a structured :class:`numpy.ndarray` representing ZRD basic segment data."""
+
+    # fmt: off
+    @overload
+    def __getitem__(self, key: int) -> np.void: ...
+    @overload
+    def __getitem__(self, key: slice) -> "StructuredSeqSegmentData[T_Segment]": ... # noqa: E501
+    @overload
+    def __getitem__(self, key: AnyArrayTy) -> "StructuredSeqSegmentData[T_Segment]": ... # noqa: E501
+    @overload
+    def __getitem__(self, key: Literal["level", "parent", "hit_obj"]) -> Int32ArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["x", "y", "z", "intensity"]) -> DoubleArrayQuantityTy: ... # noqa: E501
+    @overload
+    def __getitem__(self, key: Literal["status"]) -> AnyArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["l", "m", "n"]) -> DoubleArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["ex", "ey", "ez"]) -> ComplexArrayTy: ...
+    # fmt: on
+
+    def __getitem__(self, key):  # type: ignore
+        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        return super().__getitem__(key)
+
+    @property
+    def level(self) -> Int32ArrayTy:
+        """The segments' level data."""
+        return self["level"]
+
+    @property
+    def parent(self) -> Int32ArrayTy:
+        """The segments' parent data."""
+        return self["parent"]
+
+    @property
+    def hit_obj(self) -> Int32ArrayTy:
+        """The segments' hit object number data."""
+        return self["hit_obj"]
+
+    @property
+    def status(self) -> AnyArrayTy:
+        """The segments' ray status data."""
+        return self["status"]
+
+    @property
+    def x(self) -> DoubleArrayQuantityTy:
+        """The segments' x coordinate data."""
+        return self["x"]
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The segments' y coordinate data."""
+        return self["y"]
+
+    @property
+    def z(self) -> DoubleArrayQuantityTy:
+        """The segments' z coordinate data."""
+        return self["z"]
+
+    @property
+    def intensity(self) -> DoubleArrayQuantityTy:
+        """The segments' intensity data."""
+        return self["intensity"]
+
+    @property
+    def l(self) -> DoubleArrayTy:
+        """The segments' l direction cosine data."""
+        return self["l"]
+
+    @property
+    def m(self) -> DoubleArrayTy:
+        """The segments' m direction cosine data."""
+        return self["m"]
+
+    @property
+    def n(self) -> DoubleArrayTy:
+        """The segments' n direction cosine data."""
+        return self["n"]
+
+    @property
+    def ex(self) -> ComplexArrayTy:
+        """The segments' electric field data in x-direction."""
+        if not self.is_polarized:
+            raise AttributeError("ex is not available in unpolarized segment data")
+        return self["ex"]
+
+    @property
+    def ey(self) -> ComplexArrayTy:
+        """The segments' electric field data in y-direction."""
+        if not self.is_polarized:
+            raise AttributeError("ey is not available in unpolarized segment data")
+        return self["ey"]
+
+    @property
+    def ez(self) -> ComplexArrayTy:
+        """The segments' electric field data in z-direction."""
+        if not self.is_polarized:
+            raise AttributeError("ez is not available in unpolarized segment data")
+        return self["ez"]
+
+    @property
+    def is_polarized(self) -> bool:
+        """Whether this segment data is polarized."""
+        return self._segment_dataclass is FullSeqRaySegmentPolarized
+
+
+class StructuredFullSequentialUnpolarizedRayData(
+    StructuredMultiRayCollection[StructuredSeqSegmentData[FullSeqRaySegmentBasic], FullSeqRaySegmentBasic]
+):
+    """A wrapper around a structured :class:`numpy.ndarray` holding unpolarized sequential ray data."""
+
+    segment_array_type = StructuredSeqSegmentData[FullSeqRaySegmentBasic]
+    segment_type = FullSeqRaySegmentBasic
+
+
+class StructuredFullSequentialPolarizedRayData(
+    StructuredMultiRayCollection[StructuredSeqSegmentData[FullSeqRaySegmentPolarized], FullSeqRaySegmentPolarized]
+):
+    """A wrapper around a structured :class:`numpy.ndarray` holding polarized sequential ray data."""
+
+    segment_array_type = StructuredSeqSegmentData[FullSeqRaySegmentPolarized]
+    segment_type = FullSeqRaySegmentPolarized
+
+
+_Ty_StructuredFullSequentialRayData = (
+    StructuredFullSequentialUnpolarizedRayData | StructuredFullSequentialPolarizedRayData
+)
+
+
+@dataclass(frozen=True, eq=False)
 class FullSequentialRayPathExecMetadata(BaseExecMetadata):
     """Execution metadata for stitched full sequential ray path construction."""
 
@@ -538,22 +692,17 @@ class FullSequentialRayPathExecMetadata(BaseExecMetadata):
 
 
 class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequentialRayPathExecMetadata]):
-    """Stitched full sequential ray paths assembled from per-surface batch traces.
-
-    This object exposes the same core interface as :class:`.StructuredZRDRayData`
-    (``num_rays``, ``wavelengths``, ``data``, and ``__getitem__``), so it can be
-    passed directly to plotting helpers that operate on ZRD-like ray containers.
-    """
+    """Stitched full sequential ray paths assembled from per-surface batch traces."""
 
     def __init__(
         self,
-        ray_data: StructuredZRDRayData,
+        ray_data: _Ty_StructuredFullSequentialRayData,
         per_surface_results: dict[int, BatchRayTraceResults[T_Intercept]],
         metadata: FullSequentialRayPathExecMetadata,
         *args,
         **kwargs,
     ):
-        """Initialize stitched path results from pre-assembled ZRD-like ray data."""
+        """Initialize stitched path results from pre-assembled per-surface ray data."""
         super().__init__(ToolType.BatchRayTrace, metadata, *args, **kwargs)
 
         self.__ray_data = ray_data
@@ -596,7 +745,10 @@ class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequenti
             raise RuntimeError("No wavelength data found while stitching full sequential ray paths.")
 
         lens_units = first_result.metadata.lens_units
-        seg_dtype = ZRDRaySegmentFull.get_dtype(quantity_as_float=True)
+        if mode.is_polarized:
+            seg_dtype = FullSeqRaySegmentPolarized.get_dtype(quantity_as_float=True)
+        else:
+            seg_dtype = FullSeqRaySegmentBasic.get_dtype(quantity_as_float=True)
 
         source_surface = int(surfaces[0])
         wave_units = first_result.metadata.waves[wave_names[0]].wavelength.units
@@ -671,37 +823,38 @@ class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequenti
                         ex = hit["ex"]
                         ey = hit["ey"]
                         ez = hit["ez"]
-                    else:
-                        ex = ey = ez = np.complex128(np.nan, np.nan)
 
-                    segments_arr[seg_global_idx] = (
-                        np.int32(level),
-                        np.int32(0),  # parent
-                        np.int32(hit_obj),
-                        status_val,
-                        gx,
-                        gy,
-                        gz,
-                        intensity,
-                        np.int32(0),  # xy_bin
-                        np.int32(0),  # lm_bin
-                        np.int32(0),  # face
-                        np.int32(0),  # inside of
-                        gl,
-                        gm,
-                        gn,
-                        ex,
-                        ey,
-                        ez,
-                        np.nan,  # path length
-                        np.nan,  # xnorm
-                        np.nan,  # ynorm
-                        np.nan,  # znorm
-                        np.nan,  # nr
-                        np.nan,  # start phase
-                        np.nan,  # phase of
-                        np.nan,  # phase at
-                    )
+                        segments_arr[seg_global_idx] = (
+                            np.int32(level),
+                            np.int32(0),  # parent
+                            np.int32(hit_obj),
+                            status_val,
+                            gx,
+                            gy,
+                            gz,
+                            intensity,
+                            gl,
+                            gm,
+                            gn,
+                            ex,
+                            ey,
+                            ez,
+                        )
+                    else:
+                        segments_arr[seg_global_idx] = (
+                            np.int32(level),
+                            np.int32(0),  # parent
+                            np.int32(hit_obj),
+                            status_val,
+                            gx,
+                            gy,
+                            gz,
+                            intensity,
+                            gl,
+                            gm,
+                            gn,
+                        )
+
                     seg_global_idx += 1
 
                 ray_global_idx += 1
@@ -713,18 +866,18 @@ class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequenti
             "y": lens_units,
             "z": lens_units,
             "intensity": Unit("W"),
-            "path_length": lens_units,
-            "phase_init": Unit("deg"),
-            "phase_of": Unit("deg"),
-            "phase_at": Unit("deg"),
         }
 
-        ray_data = StructuredZRDRayData(
-            ZRDFormatType.CompressedFullData,
+        if mode.is_polarized:
+            arrcls = StructuredFullSequentialPolarizedRayData
+        else:
+            arrcls = StructuredFullSequentialUnpolarizedRayData
+
+        ray_data = arrcls(
             segments_arr,
             segs_per_ray_arr,
             wavelengths_q,
-            units_map,
+            units_map.copy(),
         )
 
         base_meta = first_result.metadata.asdict()
@@ -748,8 +901,8 @@ class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequenti
         return self.__ray_data[ray_index]
 
     @property
-    def ray_data(self) -> StructuredZRDRayData:
-        """Underlying stitched ray container with ZRD-like behavior."""
+    def ray_data(self) -> _Ty_StructuredFullSequentialRayData:
+        """Underlying stitched ray container."""
         return self.__ray_data
 
     @property
