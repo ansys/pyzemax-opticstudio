@@ -334,6 +334,32 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         if self.TheSystem.IsProjectDirectory:
             return self.filepath.parent
 
+    def convert_to_project_directory(self, folder_path: Path):
+        """Convert the system to project directory mode, using the given folder as the project directory.
+
+        Parameters
+        ----------
+        folder_path : Path
+            The path to the folder to use as the project directory. This folder must already exist.
+
+        Raises
+        ------
+        RuntimeError
+            If the conversion to project directory mode fails.
+        """
+        if self.project_directory:
+            raise RuntimeError(
+                f"System '{self.name}' is already in project directory mode, "
+                f"with project directory: {quoted(self.project_directory)}"
+            )
+
+        folder_path.mkdir(parents=True, exist_ok=True)
+
+        if not self.TheSystem.ConvertToProjectDirectory(str(folder_path)):
+            raise RuntimeError(
+                f"Failed to convert system '{self.name}' to project directory mode using folder: {folder_path}"
+            )
+
     @property
     def system_data(self) -> T_SysData:
         """Get the wrapped system explorer data."""
@@ -1039,6 +1065,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
         from matplotlib.colors import LinearSegmentedColormap
         import matplotlib.pyplot as plt
+
+        try:
+            import colorcet  # noqa: F401 — registers cet_* colormaps with matplotlib
+        except ImportError:
+            pass
 
         def _format_rich_table_header(header: str, value: Any) -> str:
             if isinstance(value, Quantity) and value.units != Unit(""):
