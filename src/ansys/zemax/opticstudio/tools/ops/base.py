@@ -14,7 +14,7 @@ from ..shaded_model_visualization_export import ShadedModelVisualizationExportOu
 from ..file_manager import FileManager, ProjectToFileConverter
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
-from ..zprj import CreateZPRJTool
+from ..zprj import CreateZPRJTool, RestoreZPRJTool
 
 logger = logging.getLogger(__name__)
 
@@ -499,6 +499,77 @@ class Tools:
             )
 
     @staticmethod
+    def open_restore_zprj_tool(opsys: T_SystemType | str | None = None):
+        """Open a new Restore ZPRJ tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZPRJTool`
+            The newly instantiated Restore ZPRJ tool object.
+        """
+        return RestoreZPRJTool(opsys)
+
+    @classmethod
+    def run_restore_zprj_tool(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zprj_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] = "none",
+    ):
+        """Execute a new Restore ZPRJ tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on.
+
+        name : str, optional
+            Name for the output.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zprj_file : str | Path, optional
+            Path to the Zemax Project Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder where the files will be restored.
+
+            Default: None
+
+        overwrite : ``'all'`` | ``'none'``, optional
+            Whether to overwrite existing files during extraction.
+
+            Default: "none"
+
+        Returns
+        -------
+        out : :class:`.RestoreProjectArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        with cls.open_restore_zprj_tool(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                zprj_file=zprj_file,
+                output_folder=output_folder,
+                overwrite=overwrite,
+            )
+
+    @staticmethod
     def open_shaded_model_visualization_export(
         opsys: T_SystemType | str | None = None,
     ) -> ShadedModelVisualizationExportTool:
@@ -929,6 +1000,66 @@ class SystemTools(Generic[T_SystemType]):
             show_progress=show_progress,
             zprj_file=zprj_file,
             use_data_compression=use_data_compression,
+            overwrite=overwrite,
+        )
+
+    def open_restore_zprj_tool(self):
+        """Open a new Restore ZPRJ tool.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZPRJTool`
+            The newly instantiated Restore ZPRJ tool object.
+        """
+        return Tools.open_restore_zprj_tool(self.opsys)
+
+    def run_restore_zprj_tool(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zprj_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] = "none",
+    ):
+        """Execute a new Restore ZPRJ tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zprj_file : str | Path, optional
+            Path to the Zemax Project Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder where the files will be restored.
+
+            Default: None
+
+        overwrite : ``'all'`` | ``'none'``, optional
+            Whether to overwrite existing files during extraction.
+
+            Default: "none"
+
+        Returns
+        -------
+        out : :class:`.RestoreProjectArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        return Tools.run_restore_zprj_tool(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            zprj_file=zprj_file,
+            output_folder=output_folder,
             overwrite=overwrite,
         )
 
