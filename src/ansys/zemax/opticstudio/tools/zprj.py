@@ -261,11 +261,13 @@ class RestoreZPRJTool(Tool):
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.RestoreProject, opsys, defer_sview_init=True)
-        self._initialize(self.TheTool, has_interface=True)
 
         self.__zprj_file = None
         self.__output_folder = None
+        self.__files_in_use = []
+        self.__additional_files = []
 
+        self._initialize(self.TheTool, has_interface=True)
         self._update_file_infos()
 
     def _update_files_in_use_info(self):
@@ -312,7 +314,10 @@ class RestoreZPRJTool(Tool):
         return self.__zprj_file
 
     @zprj_file.setter
-    def zprj_file(self, value: str | Path):
+    def zprj_file(self, value: str | Path | None):
+        if value is None:
+            self.__zprj_file = None
+            return
         self.__zprj_file = Path(value).with_suffix(".zprj")
         self.TheTool.SetFileName(str(self.__zprj_file))
         result = Path(self.TheTool.ArchiveFile)
@@ -337,7 +342,10 @@ class RestoreZPRJTool(Tool):
         return self.__output_folder
 
     @output_folder.setter
-    def output_folder(self, value: str | Path):
+    def output_folder(self, value: str | Path | None):
+        if value is None:
+            self.__output_folder = None
+            return
         self.__output_folder = Path(value)
         self.TheTool.SetOutputFolder(str(self.__output_folder))
         result = Path(self.TheTool.GetOutputFolder())
@@ -414,9 +422,9 @@ class RestoreZPRJTool(Tool):
     def all_to(self, value: Literal["project", "root"]):
         """Set all files to have the same source."""
         if value.casefold() == "project":
-            self.TheTool.SetAllToProject()
+            self.TheTool.SetAllFilesToProject()
         elif value.casefold() == "root":
-            self.TheTool.SetAllToRoot()
+            self.TheTool.SetAllFilesToRoot()
         elif value.casefold() == "mixed":
             logger.warning("Mixed source cannot be set. No action taken.")
         else:
@@ -544,14 +552,15 @@ class RestoreZPRJTool(Tool):
             **filter_none_to_dict(zprj_file=zprj_file, output_folder=output_folder, overwrite=overwrite),
             **kwargs,
         )
+        settings_cache = self.get_last_settings()
 
         meta = RestoreProjectArchiveExecMetadata(
             **base_meta.asdict(),
-            zprj_file=self.zprj_file,
-            output_folder=self.output_folder,
-            files_in_use=self.files_in_use,
-            additional_files=self.additional_files,
-            all_to=self.all_to,
+            zprj_file=settings_cache["zprj_file"],
+            output_folder=settings_cache["output_folder"],
+            files_in_use=settings_cache["files_in_use"],
+            additional_files=settings_cache["additional_files"],
+            all_to=settings_cache["all_to"],
         )
 
         return RestoreProjectArchiveOutput(meta, name=name)
