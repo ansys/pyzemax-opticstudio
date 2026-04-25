@@ -525,6 +525,9 @@ class ProjectToFileConverter(Tool):
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.ProjectToFileConverter, opsys)
+
+        self.__files_in_use: list[FileWithOverwrite] = []
+
         self._initialize(self.TheTool, has_interface=True)
         self._update_file_infos()
 
@@ -649,10 +652,12 @@ class ProjectToFileConverter(Tool):
             **kwargs,
         )
 
+        settings_cache = self.get_last_settings()
+
         meta = ConvertProjectToFileExecMetadata(
             **base_meta.asdict(),
-            output_folder=self.output_folder,
-            files_in_use=self.__files_in_use,
+            output_folder=settings_cache["output_folder"],
+            files_in_use=settings_cache["files_in_use"],
         )
 
         return ConvertProjectToFileOutput(meta, name=name)
