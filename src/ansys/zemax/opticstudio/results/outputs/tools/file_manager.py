@@ -23,12 +23,32 @@ class File:
     relative_path: str
     source: FileSource
 
+    def __post_init__(self):
+        """Convert string inputs to enums."""
+        if isinstance(self.known_folder, str):
+            self.known_folder = KnownFolder[self.known_folder]
+        if isinstance(self.source, str):
+            self.source = FileSource[self.source]
+
+    def asdict(self) -> dict:
+        """Return a JSON-serializable dict representation of this file."""
+        return {
+            "name": self.name,
+            "known_folder": self.known_folder.name,
+            "relative_path": self.relative_path,
+            "source": self.source.name,
+        }
+
 
 @dataclass
 class FileWithOverwrite(File):
     """A file with an overwrite status."""
 
     overwrite: bool
+
+    def asdict(self) -> dict:
+        """Return a JSON-serializable dict representation of this file."""
+        return {**super().asdict(), "overwrite": self.overwrite}
 
 
 def _format_files(files: list[File]) -> str:
