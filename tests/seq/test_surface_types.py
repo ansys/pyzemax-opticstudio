@@ -211,7 +211,7 @@ def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
         (
             zmx.enums.apertures.SurfaceApertureType.UserObscuration,
             zmx.typing.UserDefinedObscurationSettings,
-            {"filename": "5185-9441.UDA", "scale_factor": 1.5},
+            {"filename": "letterC.uda", "scale_factor": 1.5},
         ),
     ),
 )
