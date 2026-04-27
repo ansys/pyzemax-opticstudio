@@ -31,13 +31,17 @@ def _convert_line_thickness(value, *_):
 
 
 def _validate_output_file(value, opsys, sview):
+    from ..launcher import get_zos
+
     if isinstance(value, str) and value.casefold() == "default":
         value = opsys.filepath.with_suffix(".png")
 
     filepath = Path(value).with_suffix(".png").resolve()
     sview._outfile_parent_dir = filepath.parent
 
-    return filepath.name
+    if get_zos().version.epoch < 26:
+        return filepath.name  # ZOS-API versions prior to 26 only support file name, not full path
+    return filepath
 
 
 def _convert_output_file(value, opsys, sview):
@@ -136,6 +140,30 @@ class LayoutExportToolBase(Tool):
     @ray_line_thickness.setter
     def ray_line_thickness(self, value: _TY_LINE_THICK_TYPE):
         self.settings_view.ray_line_thickness = value
+
+    def _handle_output_file_post_run(self):
+        """Handle moving the output file from the ZOS program directory to the desired output path, if necessary."""
+        from ..launcher import get_zos
+
+        settings_cache = self.get_last_settings()
+        zos = get_zos()
+
+        requested_out_file: Path = settings_cache["output_file"]
+        # Prior to 26R1, image file was always saved to the ZOS program directory regardless of the specified path
+        if zos.version.epoch < 26:
+            actual_out_file = zos.metadata.program_dir / requested_out_file.name
+        else:
+            actual_out_file = requested_out_file
+
+        if not actual_out_file.exists():
+            raise FileNotFoundError(
+                f"Expected output file '{actual_out_file}' does not exist. The layout export may have failed."
+            )
+        if actual_out_file != requested_out_file:
+            actual_out_file.rename(requested_out_file)
+        logger.info("Layout export file saved to: '%s'", requested_out_file)
+
+        return requested_out_file
 
 
 def _validate_camera_angle(value, *_):

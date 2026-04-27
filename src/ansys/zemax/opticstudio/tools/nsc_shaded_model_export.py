@@ -5,7 +5,6 @@
 from contextlib import contextmanager
 import logging
 from pathlib import Path
-import shutil
 from typing import Iterable, Literal
 
 from .._setting_info import _SettingInfo
@@ -228,8 +227,6 @@ class NscShadedModelExportTool(NscLayoutExportToolBase):
             The output of the shaded model export execution, including metadata and utility methods for handling the
             exported image file.
         """
-        from ..launcher import get_zos
-
         base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -253,19 +250,8 @@ class NscShadedModelExportTool(NscLayoutExportToolBase):
             ),
         )
 
+        requested_out_file = self._handle_output_file_post_run()
         settings_cache = self.get_last_settings()
-
-        requested_out_file: Path = settings_cache["output_file"]
-        actual_out_file = get_zos().metadata.program_dir / requested_out_file.name
-        if not actual_out_file.exists():
-            raise FileNotFoundError(
-                f"Expected output file '{actual_out_file}' does not exist. The shaded model export may have failed."
-            )
-
-        # Move the file to the requested location if it's not already there
-        if actual_out_file != requested_out_file:
-            shutil.move(actual_out_file, requested_out_file)
-        logger.info("Shaded model export file saved to '%s'", requested_out_file)
 
         meta = NscShadedModelExportExecMetadata(
             **base_meta.asdict(),
