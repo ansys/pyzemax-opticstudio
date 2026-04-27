@@ -14,13 +14,12 @@ logger = logging.getLogger(__name__)
 
 
 class TestCreateZPRJTool:
-    @pytest.fixture(scope="class")
+    @pytest.fixture
     def sys_for_tools_t(self, sys_for_tools, tmp_path_factory):
         """Fixture to provide a system saved into a temp folder for ZPRJ tool tests."""
         tmp_dir = tmp_path_factory.mktemp("zprj_sys")
         sys = sys_for_tools
-        dest = tmp_dir / Path(sys.filepath).name
-        sys.save(str(dest))
+
         if sys.project_directory is None:
             sys.convert_to_project_directory(tmp_dir)
         return sys
@@ -89,6 +88,7 @@ class TestCreateZPRJTool:
 
     def test_file_exists_raises_when_no_overwrite(self, sys_for_tools_t, caplog, tmp_path):
         opsys = sys_for_tools_t
+        tmp_path.mkdir(exist_ok=True)
 
         out = opsys.tools.run_create_zprj_tool(zprj_file=tmp_path / "test.ZPRJ", overwrite=True)
         assert out.metadata.zprj_file.is_file()

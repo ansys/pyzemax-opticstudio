@@ -426,8 +426,6 @@ class TestProjectToFileConverter:
         """Save the system into a temp folder and convert to project directory mode."""
         tmp_dir = tmp_path_factory.mktemp("ptf_sys")
         opsys = sys_for_tools
-        dest = tmp_dir / Path(opsys.filepath).name
-        opsys.save(str(dest))
         if opsys.project_directory is None:
             opsys.convert_to_project_directory(tmp_dir)
         return opsys
