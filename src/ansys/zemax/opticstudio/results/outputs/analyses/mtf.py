@@ -8,8 +8,6 @@ from typing import TYPE_CHECKING, ClassVar, Literal, Optional, overload
 import numpy as np
 from pint.facets.plain import PlainUnit
 
-from ansys.zemax.opticstudio.utilities.units import to_quantity
-
 from .... import Quantity, Unit
 from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
@@ -24,6 +22,7 @@ from ....utilities._type_aliases import (
 )
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
+from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
