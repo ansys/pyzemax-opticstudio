@@ -1574,8 +1574,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         self,
         plotter: Optional["Plotter"] = None,
         title: str | bool = True,
-        color_by: Literal["surface", "object", "none"] = "surface",
+        color: str | None = "gray",
+        color_by: Literal["surface", "object"] | None = None,
         cmap: Optional[Union[str, "Colormap"]] = None,
+        surface_opacity: float | dict[int, float] | None = 0.85,
         rays: Optional[
             Union[
                 "StructuredMultiRayCollection",
@@ -1585,7 +1587,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             ]
         ] = SeqDrawHexapolarRayTraceOptions(num_rings=6, rays_per_ring=6),
         ray_color: str = "gold",
-        ray_color_by: Literal["none", "segment", "wavelength", "field"] = "segment",
+        ray_color_by: Literal["segment", "wavelength", "field"] | None = "segment",
         ray_cmap: Optional[Union[str, "Colormap"]] = None,
         ray_opacity: float = 1.0,
         ray_line_width: float = 1.0,
@@ -1597,12 +1599,68 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         smooth_shading: bool = True,
         show_scalar_bar: bool = False,
         lighting: bool = True,
-        surface_opacity: float | dict[int, float] | None = 0.85,
         off_screen: bool = False,
         show: bool = True,
         **kwargs,
     ) -> "Plotter":
-        """Visualize the optical system using a mesh export of the shaded model triangles."""
+        """Visualize the optical system using a mesh export of the shaded model triangles.
+
+        Parameters
+        ----------
+        plotter : :class:`pyvista.Plotter`, optional
+            The plotter instance to use for visualization. If None, a new plotter will be created.
+        title : str | bool
+            The title of the plot. If True, uses the system title or file name.
+        color : str | None
+            The color to use for the surface meshes. Ignored if `color_by` is specified.
+        color_by : {"surface", "object"} | None
+            The attribute to color surface meshes by.
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            colormap is defined by the underlying plotting library.
+        surface_opacity : float | dict[int, float] | None
+            The opacity of the surfaces.
+        rays : ray-like data or ray trace options
+            The rays to visualize.
+        ray_color : str
+            The color of the rays. Ignored if `ray_color_by` is specified.
+        ray_color_by : {"segment", "wavelength", "field"} | None
+            The attribute to color rays by.
+        ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
+            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            by the underlying plotting library.
+        ray_opacity : float
+            The opacity of the rays.
+        ray_line_width : float
+            The line width of the rays.
+        ray_render_lines_as_tubes : bool
+            Whether to render rays as tubes.
+        ray_tube_radius : float | None
+            The radius of the ray tubes.
+        ray_split_on_level_reset : bool
+            Whether to split rays on level reset.
+        ray_max : int | None
+            The maximum number of rays to visualize.
+        show_edges : bool
+            Whether to show edges.
+        smooth_shading : bool
+            Whether to use smooth shading.
+        show_scalar_bar : bool
+            Whether to show the scalar bar.
+        lighting : bool
+            Whether to use lighting.
+        off_screen : bool
+            Whether to render off-screen.
+        show : bool
+            Whether to show the plot.
+        **kwargs
+            Additional keyword arguments.
+
+        Returns
+        -------
+        pl : :class:`pyvista.Plotter`
+            The plotter instance used for visualization.
+        """
         if title == True:
             title = self.title or f"Visualization of '{self.filepath.name}'"
         with tighten_log_level("WARNING"):
@@ -1647,8 +1705,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             return self.tools.run_shaded_model_visualization_export().pvplot(
                 plotter=plotter,
                 title=title,
+                color=color,
                 color_by=color_by,
                 cmap=cmap,
+                surface_opacity=surface_opacity,
                 rays=rays,
                 ray_color=ray_color,
                 ray_color_by=ray_color_by if ray_color_by != "field" else "source",
@@ -1663,7 +1723,6 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                 smooth_shading=smooth_shading,
                 show_scalar_bar=show_scalar_bar,
                 lighting=lighting,
-                surface_opacity=surface_opacity,
                 off_screen=off_screen,
                 show=show,
                 **kwargs,

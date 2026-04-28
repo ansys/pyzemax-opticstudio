@@ -40,19 +40,54 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
     mode, settings = mode_settings
 
     backend = plt.get_backend()
+    fig = None
     if "tk" in backend.lower():
         import tkinter
 
         try:
-            opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
+            fig, _ = opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
             assert out_file.is_file()
         except tkinter.TclError:
             pass
     else:
-        opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
+        fig, _ = opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
         assert out_file.is_file()
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+    if fig is not None:
+        fig.clf()
+    if out_file.is_file():
+        out_file.unlink()
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"color": None, "color_by": "object", "cmap": "cividis", "surface_opacity": 0.5, "show_edges": True},
+        {"color": "green", "ray_opacity": 0.7, "ray_color_by": "source", "ray_cmap": "viridis"},
+        {"rays": zmx.NscDrawRayTraceOptions(num_rays_per_source=99), "ray_render_lines_as_tubes": False},
+        {
+            "lighting": False,
+            "smooth_shading": False,
+            "show_edges": True,
+            "rays": zmx.NscDrawRayTraceOptions(use_polarization=True, enable_splitting=True),
+        },
+    ),
+)
+def test_draw_system(double_gauss_sys, settings, tmp_path, caplog):
+    opsys = double_gauss_sys
+    out_file = tmp_path / "double_gauss_draw.png"
+
+    plotter = opsys.draw(show=False, off_screen=True, **settings)
+    plotter.show(screenshot=out_file)
+    assert out_file.is_file()
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+    if out_file.is_file():
+        out_file.unlink()
 
 
 def test_tabulate_objects(double_gauss_sys, caplog):

@@ -60,7 +60,7 @@ as PyVista meshes. This allows for interactive 3D visualization of the system la
 .. jupyter-execute::
     :hide-output:
 
-    pl = opsys.draw(show=False)
+    pl = opsys.draw()
 
 .. jupyter-execute::
     :hide-code:
@@ -82,7 +82,11 @@ a previous ray trace). Setting ``rays=None`` will disable ray tracing and show o
 .. jupyter-execute::
     :hide-output:
 
-    pl = opsys.draw(rays=zmx.SeqDrawXYFanRayTraceOptions(num_rays_per_axis=21), ray_cmap="viridis_r")
+    pl = opsys.draw(
+        rays=zmx.SeqDrawXYFanRayTraceOptions(num_rays_per_axis=21),
+        ray_cmap="viridis_r",
+        color_by="surface",  # color the surface meshes by surface number
+    )
 
 .. jupyter-execute::
     :hide-code:

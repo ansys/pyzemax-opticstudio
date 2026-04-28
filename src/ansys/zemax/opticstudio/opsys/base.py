@@ -895,7 +895,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             func = lambda: self.TheSystem.Save()
             mtime = os.path.getmtime(filename)
 
-        logger.info("Saving the system '%s' to the file: %s", self.name, filename)
+        logger.info("Saving the system '%s' to the file: '%s'", self.name, filename)
         dur, _ = timed_op(func)
         mtime_end = os.path.getmtime(filename)
         if mtime_end > mtime:

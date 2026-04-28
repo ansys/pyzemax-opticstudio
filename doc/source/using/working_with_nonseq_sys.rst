@@ -80,8 +80,6 @@ the visualization, simply set ``rays=False`` when calling :meth:`.NscSystem.draw
     pl = opsys.draw(
         rays=zmx.NscDrawRayTraceOptions(num_rays_per_source=5, enable_splitting=True),
         show_edges=True, # show the edges of the mesh triangles
-        color_by="surface",
-        cmap="Greys", # change the color map used for surface coloring
     )
 
 .. jupyter-execute::
