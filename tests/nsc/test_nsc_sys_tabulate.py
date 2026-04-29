@@ -67,12 +67,21 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
         {},
         {"color": None, "color_by": "object", "cmap": "cividis", "surface_opacity": 0.5, "show_edges": True},
         {"color": "green", "ray_opacity": 0.7, "ray_color_by": "source", "ray_cmap": "viridis"},
-        {"rays": zmx.NscDrawRayTraceOptions(num_rays_per_source=99), "ray_render_lines_as_tubes": False},
+        {
+            "rays": zmx.NscDrawRayTraceOptions(num_rays_per_source=99),
+            "ray_render_lines_as_tubes": False,
+            "mark_ray_intercepts": True,
+        },
+        {
+            "rays": zmx.NscDrawRayTraceOptions(use_polarization=True, enable_splitting=True),
+            "ray_color_by": "source",
+        },
         {
             "lighting": False,
             "smooth_shading": False,
             "show_edges": True,
             "rays": zmx.NscDrawRayTraceOptions(use_polarization=True, enable_splitting=True),
+            "mark_ray_intercepts": "only",
         },
     ),
 )

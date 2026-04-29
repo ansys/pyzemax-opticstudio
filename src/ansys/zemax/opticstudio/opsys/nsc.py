@@ -63,7 +63,7 @@ if TYPE_CHECKING:
         StopRectangularObject,
         StopRectangularObjectData,
     )
-    from ..results.outputs.tools.zrd import StructuredZRDSegmentData, _Ty_StructuredZRDRayData
+    from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
     from ..tools import NscSystemTools
 
 logger = logging.getLogger(__name__)
@@ -685,9 +685,9 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         surface_opacity: float | dict[int, float] | None = 0.85,
         rays: Optional[
             Union[
-                "StructuredZRDSegmentData",
-                "_Ty_StructuredZRDRayData",
-                Sequence[Union["StructuredZRDSegmentData", "_Ty_StructuredZRDRayData"]],
+                "StructuredMultiRayCollection",
+                "StructuredRaySegmentArray",
+                Sequence[Union["StructuredRaySegmentArray", "StructuredMultiRayCollection"]],
                 bool,
                 NscDrawRayTraceOptions,
             ]
@@ -701,6 +701,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         ray_tube_radius: float | None = None,
         ray_split_on_level_reset: bool = True,
         ray_max: int | None = None,
+        mark_ray_intercepts: bool | Literal["only"] = False,
         show_edges: bool = False,
         smooth_shading: bool = True,
         show_scalar_bar: bool = False,
@@ -715,50 +716,140 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         ----------
         plotter : :class:`pyvista.Plotter`, optional
             The plotter instance to use for visualization. If None, a new plotter will be created.
+
+            Default: None
+
         title : str | bool
             The title of the plot. If True, uses the system title or file name.
+
+            Default: True
+
         color : str | None
             The color to use for the surface meshes. Ignored if `color_by` is specified.
+
+            Default: "gray"
+
         color_by : {"object"} | None
             The attribute to color surface meshes by.
+
+            Default: None, which colors all meshes the same color specified by `color`.
+
         cmap : str | :class:`matplotlib.colors.Colormap` | None
             The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
             colormap is defined by the underlying plotting library.
+
+            Default: None
+
         surface_opacity : float | dict[int, float] | None
             The opacity of the surfaces.
+
+            - If a float, this opacity is applied to all objects.
+            - If a dict, keys are object numbers and values are per-object opacity fractions.
+                The key ``-1`` acts as a default for objects not explicitly listed.
+
+            Default: 0.85
+
         rays : ray-like data or ray trace options
-            The rays to visualize.
+            The rays to visualize. This can be either:
+
+            - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
+            - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
+              visualizing multiple ray sets in the same plot.
+            - A :class:`NscDrawRayTraceOptions` object, which specifies options for performing an automatic ray trace
+              to obtain rays for visualization.
+            - A boolean, where True means to perform an automatic ray trace with default options (equivalent to
+              using a :class:`NscDrawRayTraceOptions` object with default values) and False means to not visualize
+              any rays.
+
+            Default: True, which means to perform an automatic ray trace with default options.
+
         ray_color : str
             The color of the rays. Ignored if `ray_color_by` is specified.
+
+            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+
         ray_color_by : {"segment", "wavelength", "source"} | None
             The attribute to color rays by.
+
+            Default: "segment", which colors rays by their individual segments, resulting in rays which change color
+            at each surface interaction.
+
         ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
             The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
             by the underlying plotting library.
+
+            Default: None
+
         ray_opacity : float
             The opacity of the rays.
+
+            Default: 1.0
+
         ray_line_width : float
             The line width of the rays.
+
+            Default: 1.0
+
         ray_render_lines_as_tubes : bool
             Whether to render rays as tubes.
+
+            Default: False
+
         ray_tube_radius : float | None
             The radius of the ray tubes.
+
+            Default: None
+
         ray_split_on_level_reset : bool
             Whether to split rays on level reset.
+
+            Default: False
+
         ray_max : int | None
             The maximum number of rays to visualize.
+
+            Default: None
+
+        mark_ray_intercepts : bool | "only" = False
+            Whether to mark ray intercept points on the shaded model mesh. If there are no
+            rays then this option is ignored.
+
+            - ``False``: draw only the ray line segments.
+            - ``True``: draw both ray line segments and intercept points.
+            - ``"only"``: draw only intercept points.
+
+            Default: False
+
         show_edges : bool
             Whether to show edges.
+
+            Default: False
+
         smooth_shading : bool
             Whether to use smooth shading.
+
+            Default: True
+
         show_scalar_bar : bool
             Whether to show the scalar bar.
+
+            Default: True
+
         lighting : bool
             Whether to use lighting.
+
+            Default: True
+
         off_screen : bool
             Whether to render off-screen.
+
+            Default: False
+
         show : bool
             Whether to show the plot.
+
+            Default: True
+
         **kwargs
             Additional keyword arguments.
 
@@ -827,6 +918,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 ray_tube_radius=ray_tube_radius,
                 ray_split_on_level_reset=ray_split_on_level_reset,
                 ray_max=ray_max,
+                mark_ray_intercepts=mark_ray_intercepts,
                 show_edges=show_edges,
                 smooth_shading=smooth_shading,
                 show_scalar_bar=show_scalar_bar,

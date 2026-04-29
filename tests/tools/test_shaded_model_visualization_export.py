@@ -362,6 +362,57 @@ class TestShadedModelVisualizationOutput:
         assert plotter is not None
         assert forwarded["color"] == "tomato"
 
+    def test_pvplot_forwards_mark_ray_intercepts(self, monkeypatch):
+        pytest.importorskip("pyvista")
+
+        meta = _dummy_metadata(num_triangles=1)
+        coords = np.array([[[0.0, 0.0, 0.0], [0.25, 0.0, 0.0], [0.0, 0.25, 0.0]]], dtype=np.float64)
+        normals = np.zeros_like(coords)
+        normals[..., 2] = 1.0
+        surface_index = np.array([[1, 1, 1]], dtype=np.int32)
+        object_index = np.array([[1, 1, 1]], dtype=np.int32)
+
+        out = ShadedModelVisualizationExportOutput(
+            meta,
+            coords=_coords_q(coords),
+            normals=normals,
+            surface_index=surface_index,
+            object_index=object_index,
+        )
+
+        class _DummyPlotter:
+            def add_title(self, *args, **kwargs):
+                return None
+
+        forwarded: dict[str, object] = {}
+
+        def _fake_auto_plot_pv_triangle_data(out_obj, plotter_obj, **kwargs):
+            return plotter_obj
+
+        def _fake_auto_plot_pv_ray_data(rays_obj, plotter_obj, **kwargs):
+            forwarded.update(kwargs)
+            return plotter_obj
+
+        monkeypatch.setattr(
+            "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.auto_plot_pv_triangle_data",
+            _fake_auto_plot_pv_triangle_data,
+        )
+        monkeypatch.setattr(
+            "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.auto_plot_pv_ray_data",
+            _fake_auto_plot_pv_ray_data,
+        )
+
+        plotter = out.pvplot.__wrapped__(
+            out,
+            plotter=_DummyPlotter(),
+            title=False,
+            rays=_make_synthetic_basic_segments(),
+            mark_ray_intercepts="only",
+        )
+
+        assert plotter is not None
+        assert forwarded["mark_intercepts"] == "only"
+
     def test_construct_output_raises_for_invalid_shapes(self):
         meta = _dummy_metadata(num_triangles=2)
 
@@ -603,6 +654,145 @@ class TestShadedModelVisualizationOutput:
             np.asarray(mesh.cell_data["segment_color"], dtype=np.float64),
             np.array([0.0, 1.0, 0.0, 1.0], dtype=np.float64),
         )
+
+    def test_mark_ray_intercepts_adds_point_overlay(self):
+        pytest.importorskip("pyvista")
+
+        class _CapturePlotter:
+            def __init__(self):
+                self.calls = []
+
+            def add_mesh(self, mesh, **kwargs):
+                self.calls.append((mesh, kwargs))
+
+        segs = _make_synthetic_basic_segments()
+        plotter = _CapturePlotter()
+
+        auto_plot_pv_ray_data(
+            segs,
+            plotter,  # type: ignore[arg-type]
+            color="cyan",
+            color_by=None,
+            split_on_level_reset=False,
+            render_lines_as_tubes=False,
+            mark_intercepts=True,
+        )
+
+        assert len(plotter.calls) == 2
+
+        point_calls = [
+            (mesh, kwargs) for mesh, kwargs in plotter.calls if kwargs.get("render_points_as_spheres") is True
+        ]
+        assert len(point_calls) == 1
+        point_mesh, point_kwargs = point_calls[0]
+        assert point_mesh.n_points == 4
+        assert point_kwargs["color"] == "cyan"
+
+    def test_mark_ray_intercepts_only_suppresses_lines(self):
+        pytest.importorskip("pyvista")
+
+        class _CapturePlotter:
+            def __init__(self):
+                self.calls = []
+
+            def add_mesh(self, mesh, **kwargs):
+                self.calls.append((mesh, kwargs))
+
+        ray_data = _make_synthetic_ray_data()
+        plotter = _CapturePlotter()
+
+        auto_plot_pv_ray_data(
+            ray_data,
+            plotter,  # type: ignore[arg-type]
+            color="cyan",
+            color_by=None,
+            render_lines_as_tubes=False,
+            mark_intercepts="only",
+        )
+
+        assert len(plotter.calls) == 1
+        mesh, kwargs = plotter.calls[0]
+        assert kwargs["render_points_as_spheres"] is True
+        assert mesh.n_points == 3
+
+    def test_mark_ray_intercepts_segment_mode_uses_terminal_segment_color(self):
+        pytest.importorskip("pyvista")
+
+        class _CapturePlotter:
+            def __init__(self):
+                self.calls = []
+
+            def add_mesh(self, mesh, **kwargs):
+                self.calls.append((mesh, kwargs))
+
+        arr = np.zeros(6, dtype=ZRDRaySegmentBasic.get_dtype(quantity_as_float=True))
+        arr["level"] = np.array([0, 1, 2, 3, 4, 5], dtype=np.int32)
+        arr["parent"] = 0
+        arr["hit_obj"] = np.array([9, 1, 1, 8, 2, 2], dtype=np.int32)
+        arr["status"] = np.array(
+            [
+                RayStatus.Parent,
+                RayStatus.Parent,
+                RayStatus.Terminated,
+                RayStatus.Parent,
+                RayStatus.Parent,
+                RayStatus.Terminated,
+            ]
+        )
+        arr["x"] = np.array([0.0, 0.2, 0.4, 0.0, 0.3, 0.6], dtype=np.float32)
+        arr["y"] = np.array([0.0, 0.1, 0.2, 0.8, 0.85, 0.9], dtype=np.float32)
+        arr["z"] = np.array([-0.3, 0.0, 0.3, -0.3, 0.0, 0.3], dtype=np.float32)
+        arr["intensity"] = np.array([1.0] * 6, dtype=np.float32)
+        arr["xy_bin"] = 0
+        arr["lm_bin"] = 0
+
+        segs = StructuredZRDSegmentData(
+            arr,
+            segment_type=ZRDRaySegmentBasic,
+            units_map={
+                "x": zmx.Unit("mm"),
+                "y": zmx.Unit("mm"),
+                "z": zmx.Unit("mm"),
+                "intensity": zmx.Unit(""),
+            },
+        )
+
+        plotter = _CapturePlotter()
+
+        auto_plot_pv_ray_data(
+            segs,
+            plotter,  # type: ignore[arg-type]
+            color_by="segment",
+            cmap="viridis",
+            split_on_level_reset=False,
+            render_lines_as_tubes=False,
+            mark_intercepts="only",
+        )
+
+        assert len(plotter.calls) == 1
+        mesh, kwargs = plotter.calls[0]
+        assert kwargs["scalars"] == "segment_color"
+        assert mesh.n_points == 4
+        np.testing.assert_allclose(
+            np.asarray(mesh.point_data["segment_color"], dtype=np.float64),
+            np.array([0.0, 1.0, 0.0, 1.0], dtype=np.float64),
+        )
+
+    def test_mark_ray_intercepts_rejects_invalid_mode(self):
+        pytest.importorskip("pyvista")
+
+        class _CapturePlotter:
+            def add_mesh(self, mesh, **kwargs):
+                return None
+
+        segs = _make_synthetic_basic_segments()
+
+        with pytest.raises(ValueError, match="Expected mark_intercepts"):
+            auto_plot_pv_ray_data(
+                segs,
+                _CapturePlotter(),  # type: ignore[arg-type]
+                mark_intercepts="bad_mode",  # type: ignore[arg-type]
+            )
 
     def test_ray_color_mode_none_accepts_none_literal(self):
         pytest.importorskip("pyvista")

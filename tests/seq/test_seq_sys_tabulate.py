@@ -76,10 +76,14 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
             "ray_opacity": 0.7,
             "ray_color_by": "wavelength",
             "ray_cmap": "viridis",
+            "mark_ray_intercepts": True,
         },
         {"rays": zmx.SeqDrawXYFanRayTraceOptions(num_rays_per_axis=21), "ray_render_lines_as_tubes": False},
         {"lighting": False, "smooth_shading": False, "show_edges": True, "rays": zmx.SeqDrawRandomRayTraceOptions()},
-        {"rays": zmx.SeqDrawListRayTraceOptions(pupilxy=np.array([[0.0, 0.3, 0.8], [0.0, -0.3, 0.8]]))},
+        {
+            "rays": zmx.SeqDrawListRayTraceOptions(pupilxy=np.array([[0.0, 0.3, 0.8], [0.0, -0.3, 0.8]])),
+            "mark_ray_intercepts": "only",
+        },
     ),
 )
 def test_draw_system(double_gauss_sys, settings, tmp_path, caplog):

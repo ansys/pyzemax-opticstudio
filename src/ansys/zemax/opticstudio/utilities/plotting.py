@@ -493,6 +493,7 @@ def auto_plot_pv_ray_data(
     tube_radius: float | None = None,
     split_on_level_reset: bool = True,
     max_rays: int | None = None,
+    mark_intercepts: bool | Literal["only"] = False,
     **kwargs,
 ) -> "Plotter":
     """Automatically overlay ray segment data onto a PyVista plotter.
@@ -563,6 +564,15 @@ def auto_plot_pv_ray_data(
 
         Default: None
 
+    mark_intercepts : bool | "only" = False
+        Whether to mark intercept points where rendered ray segments end.
+
+        - ``False``: draw only ray lines.
+        - ``True``: draw ray lines and intercept markers.
+        - ``"only"``: draw only intercept markers.
+
+        Default: False
+
     kwargs : Keyword Arguments
         Additional keyword arguments forwarded to :meth:`pyvista.Plotter.add_mesh`.
     """
@@ -576,6 +586,13 @@ def auto_plot_pv_ray_data(
         raise ValueError(
             "Expected color_by to be one of 'none', 'segment', 'wavelength', or 'source', " f"got '{color_by}'."
         )
+
+    intercept_mode = "off" if mark_intercepts is False else "on" if mark_intercepts is True else mark_intercepts
+    if intercept_mode not in {"off", "on", "only_intercepts", "only"}:
+        raise ValueError("Expected mark_intercepts to be one of False, True, or 'only', " f"got '{mark_intercepts}'.")
+
+    draw_lines = intercept_mode not in {"only_intercepts", "only"}
+    draw_intercepts = intercept_mode != "off"
 
     get_q_mag = lambda q: q.m if isinstance(q, Quantity) else q
     to_float_array = lambda q: np.asarray(get_q_mag(q), dtype=np.float64).reshape(-1)
@@ -651,7 +668,7 @@ def auto_plot_pv_ray_data(
             "StructuredRaySegmentArray or StructuredMultiRayCollection objects."
         )
 
-    def _iter_polyline_points(block):
+    def _iter_ray_paths(block):
         x = np.asarray(get_q_mag(block.x), dtype=np.float64).reshape(-1)
         y = np.asarray(get_q_mag(block.y), dtype=np.float64).reshape(-1)
         z = np.asarray(get_q_mag(block.z), dtype=np.float64).reshape(-1)
@@ -659,8 +676,16 @@ def auto_plot_pv_ray_data(
         if not (x.size == y.size == z.size):
             raise ValueError("Ray segment arrays have inconsistent lengths. " f"x={x.size}, y={y.size}, z={z.size}.")
 
+        hit_obj = None
+        if hasattr(block, "hit_obj"):
+            hit_obj = np.asarray(block.hit_obj, dtype=np.float64).reshape(-1)
+            if hit_obj.size != x.size:
+                raise ValueError(
+                    "Ray segment arrays have inconsistent hit_obj length. " f"xyz={x.size}, hit_obj={hit_obj.size}."
+                )
+
         n = x.size
-        if n < 2:
+        if n == 0:
             return
 
         def _is_terminated_status(v: Any) -> bool:
@@ -680,13 +705,31 @@ def auto_plot_pv_ray_data(
                     if _is_terminated_status(s):
                         saw_terminated = True
                         if i - start >= 1:
-                            yield np.column_stack((x[start : i + 1], y[start : i + 1], z[start : i + 1]))
+                            points = np.column_stack((x[start : i + 1], y[start : i + 1], z[start : i + 1]))
+                            intercepts = points[1:].copy()
+                            intercept_sources = (
+                                None if hit_obj is None else np.asarray(hit_obj[start + 1 : i + 1], dtype=np.float64)
+                            )
+                            yield {
+                                "points": points,
+                                "intercepts": intercepts,
+                                "intercept_sources": intercept_sources,
+                            }
                         start = i + 1
 
                 if saw_terminated:
                     # If the final ray in the block is not terminated, still render its partial path.
                     if n - start >= 2:
-                        yield np.column_stack((x[start:n], y[start:n], z[start:n]))
+                        points = np.column_stack((x[start:n], y[start:n], z[start:n]))
+                        intercepts = points[1:].copy()
+                        intercept_sources = (
+                            None if hit_obj is None else np.asarray(hit_obj[start + 1 : n], dtype=np.float64)
+                        )
+                        yield {
+                            "points": points,
+                            "intercepts": intercepts,
+                            "intercept_sources": intercept_sources,
+                        }
                     return
 
         if split_on_level_reset and hasattr(block, "level"):
@@ -700,25 +743,40 @@ def auto_plot_pv_ray_data(
             ends = np.r_[starts[1:], n]
             for s, e in zip(starts, ends):
                 if e - s >= 2:
-                    yield np.column_stack((x[s:e], y[s:e], z[s:e]))
+                    points = np.column_stack((x[s:e], y[s:e], z[s:e]))
+                    intercepts = points[1:].copy()
+                    intercept_sources = None if hit_obj is None else np.asarray(hit_obj[s + 1 : e], dtype=np.float64)
+                    yield {
+                        "points": points,
+                        "intercepts": intercepts,
+                        "intercept_sources": intercept_sources,
+                    }
         else:
-            yield np.column_stack((x, y, z))
-
-    polylines = []
-    for block, wavelength, source_object in _iter_blocks(rays):
-        for points in _iter_polyline_points(block):
-            polylines.append(
-                {
+            if n >= 2:
+                points = np.column_stack((x, y, z))
+                intercepts = points[1:].copy()
+                intercept_sources = None if hit_obj is None else np.asarray(hit_obj[1:n], dtype=np.float64)
+                yield {
                     "points": points,
+                    "intercepts": intercepts,
+                    "intercept_sources": intercept_sources,
+                }
+
+    ray_paths = []
+    for block, wavelength, source_object in _iter_blocks(rays):
+        for path in _iter_ray_paths(block):
+            ray_paths.append(
+                {
+                    **path,
                     "wavelength": wavelength,
                     "source_object": source_object,
                 }
             )
 
     if max_rays is not None:
-        polylines = polylines[: max(0, int(max_rays))]
+        ray_paths = ray_paths[: max(0, int(max_rays))]
 
-    if not polylines:
+    if not ray_paths:
         return plotter
 
     def _sample_cmap(values: np.ndarray) -> list[Any]:
@@ -739,6 +797,9 @@ def auto_plot_pv_ray_data(
             norm = (values - vmin) / (vmax - vmin)
         return [tuple(cmap_obj(float(v))[:3]) for v in norm]
 
+    segment_point_scalars: list[float] = []
+    segment_point_coords: list[AnyArrayTy] = []
+
     if color_mode == "segment":
         # Build one line-mesh containing all consecutive 2-point segments. This
         # is significantly faster than one add_mesh call per segment.
@@ -747,7 +808,7 @@ def auto_plot_pv_ray_data(
         segment_scalars: list[float] = []
 
         point_idx = 0
-        for p in polylines:
+        for p in ray_paths:
             pts = np.asarray(p["points"], dtype=np.float64)
             num_segments = pts.shape[0] - 1
             if num_segments <= 0:
@@ -765,42 +826,67 @@ def auto_plot_pv_ray_data(
                 segment_scalars.append(float(seg_progress[i]))
                 point_idx += 2
 
-        if not segment_scalars:
+            if draw_intercepts:
+                for intercept_idx, intercept in enumerate(np.asarray(p["intercepts"], dtype=np.float64)):
+                    segment_point_coords.append(intercept)
+                    segment_point_scalars.append(float(seg_progress[intercept_idx]))
+
+        if draw_lines and not segment_scalars:
             return plotter
 
-        line_mesh = pv.PolyData(
-            np.asarray(segment_points, dtype=np.float64),
-            lines=np.asarray(segment_lines, dtype=np.int64),
-        )
-        line_mesh.cell_data["segment_color"] = np.asarray(segment_scalars, dtype=np.float64)
+        if draw_lines:
+            line_mesh = pv.PolyData(
+                np.asarray(segment_points, dtype=np.float64),
+                lines=np.asarray(segment_lines, dtype=np.int64),
+            )
+            line_mesh.cell_data["segment_color"] = np.asarray(segment_scalars, dtype=np.float64)
 
-        mesh = line_mesh
-        mesh_kwargs: dict[str, Any] = dict(
-            opacity=opacity,
-            line_width=line_width,
-            render_lines_as_tubes=render_lines_as_tubes,
-            scalars="segment_color",
-            cmap=cmap,
-            preference="cell",
-            show_scalar_bar=False,
-        )
+            mesh = line_mesh
+            mesh_kwargs: dict[str, Any] = dict(
+                opacity=opacity,
+                line_width=line_width,
+                render_lines_as_tubes=render_lines_as_tubes,
+                scalars="segment_color",
+                cmap=cmap,
+                preference="cell",
+                show_scalar_bar=False,
+            )
 
-        if tube_radius is not None:
-            if tube_radius <= 0:
-                raise ValueError(f"Expected tube_radius to be positive, got {tube_radius}.")
-            mesh = line_mesh.tube(radius=float(tube_radius))
+            if tube_radius is not None:
+                if tube_radius <= 0:
+                    raise ValueError(f"Expected tube_radius to be positive, got {tube_radius}.")
+                mesh = line_mesh.tube(radius=float(tube_radius))
 
-        mesh_kwargs.update(kwargs)
-        mesh_kwargs.pop("color", None)
-        plotter.add_mesh(mesh, **mesh_kwargs)  # type: ignore
+            mesh_kwargs.update(kwargs)
+            mesh_kwargs.pop("point_size", None)
+            mesh_kwargs.pop("render_points_as_spheres", None)
+            mesh_kwargs.pop("color", None)
+            plotter.add_mesh(mesh, **mesh_kwargs)  # type: ignore
+
+        if draw_intercepts and segment_point_scalars:
+            point_mesh = pv.PolyData(np.asarray(segment_point_coords, dtype=np.float64))
+            point_mesh.point_data["segment_color"] = np.asarray(segment_point_scalars, dtype=np.float64)
+            point_kwargs: dict[str, Any] = dict(
+                opacity=opacity,
+                scalars="segment_color",
+                cmap=cmap,
+                show_scalar_bar=False,
+                render_points_as_spheres=True,
+                point_size=max(6.0, line_width * 4.0),
+            )
+            point_kwargs.update(kwargs)
+            point_kwargs.pop("line_width", None)
+            point_kwargs.pop("render_lines_as_tubes", None)
+            point_kwargs.pop("color", None)
+            plotter.add_mesh(point_mesh, **point_kwargs)  # type: ignore
         return plotter
 
-    draw_items = polylines
+    draw_items = ray_paths
 
     if color_mode == "none":
         colors = [color] * len(draw_items)
     elif color_mode == "wavelength":
-        values = np.array([p["wavelength"] for p in polylines], dtype=np.float64)
+        values = np.array([p["wavelength"] for p in ray_paths], dtype=np.float64)
         if np.any(np.isnan(values)):
             raise ValueError(
                 "Ray color mode 'wavelength' requires wavelength metadata. "
@@ -808,13 +894,58 @@ def auto_plot_pv_ray_data(
             )
         colors = _sample_cmap(values)
     else:  # color_mode == "source"
-        values = np.array([p["source_object"] for p in polylines], dtype=np.float64)
+        values = np.array([p["source_object"] for p in ray_paths], dtype=np.float64)
         if np.any(np.isnan(values)):
             raise ValueError("Ray color mode 'source' requires hit_obj data to infer each ray's starting object.")
         colors = _sample_cmap(values)
 
     if color_mode in {"wavelength", "source"}:
-        draw_items = polylines
+        draw_items = ray_paths
+
+    if draw_intercepts:
+        intercept_points = np.asarray(
+            [point for p in draw_items for point in np.asarray(p["intercepts"], dtype=np.float64)],
+            dtype=np.float64,
+        )
+        intercept_mesh = pv.PolyData(intercept_points)
+        if color_mode == "none":
+            intercept_kwargs: dict[str, Any] = dict(
+                opacity=opacity,
+                color=color,
+                render_points_as_spheres=True,
+                point_size=max(6.0, line_width * 4.0),
+                show_scalar_bar=False,
+            )
+        else:
+            point_colors = [
+                rgb for p, rgb in zip(draw_items, colors) for _ in range(np.asarray(p["intercepts"]).shape[0])
+            ]
+            rgba = np.asarray(
+                [
+                    [int(round(float(ch) * 255.0)) for ch in tuple(rgb)] + [int(round(opacity * 255.0))]
+                    for rgb in point_colors
+                ],
+                dtype=np.uint8,
+            )
+            intercept_mesh.point_data["ray_rgba"] = rgba
+            intercept_kwargs = dict(
+                opacity=opacity,
+                scalars="ray_rgba",
+                rgba=True,
+                render_points_as_spheres=True,
+                point_size=max(6.0, line_width * 4.0),
+                show_scalar_bar=False,
+            )
+
+        intercept_kwargs.update(kwargs)
+        intercept_kwargs.pop("line_width", None)
+        intercept_kwargs.pop("render_lines_as_tubes", None)
+        if color_mode != "none":
+            intercept_kwargs.pop("color", None)
+        plotter.add_mesh(intercept_mesh, **intercept_kwargs)  # type: ignore
+
+    if not draw_lines:
+        return plotter
 
     for points, poly_color in zip((p["points"] for p in draw_items), colors):
         if tube_radius is not None:
@@ -834,6 +965,8 @@ def auto_plot_pv_ray_data(
             )
 
         mesh_kwargs.update(kwargs)
+        mesh_kwargs.pop("point_size", None)
+        mesh_kwargs.pop("render_points_as_spheres", None)
         mesh_kwargs["color"] = poly_color
         plotter.add_mesh(tube, **mesh_kwargs)  # type: ignore
 

@@ -784,7 +784,7 @@ class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequenti
                 seg_count = 0
                 for level in range(len(target_surfaces)):
                     hit = wave_blocks[level][ray_idx]
-                    if int(hit["error_code"]) != 0:
+                    if int(hit["error_code"]) != 0 or int(hit["vignette_code"]) != 0:
                         break
                     seg_count += 1
 

@@ -200,6 +200,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         ray_tube_radius: float | None = None,
         ray_split_on_level_reset: bool = True,
         ray_max: int | None = None,
+        mark_ray_intercepts: bool | Literal["only"] = False,
         show_edges: bool = False,
         smooth_shading: bool = True,
         show_scalar_bar: bool = True,
@@ -208,140 +209,153 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         show: bool = True,
         **kwargs,
     ) -> "Plotter":
-        """Plot the shaded model triangle data as a 3D mesh using PyVista.
+        """Plot the shaded model visualization export output using PyVista.
 
         Parameters
         ----------
-        plotter : :class:`pyvista.Plotter` | None
-            An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
-            will be created.
+        plotter : :class:`pyvista.Plotter`, optional
+            The plotter instance to use for visualization. If None, a new plotter will be created.
 
             Default: None
 
         title : str | bool
-            A custom title string, or flag indicating whether to use the default title.
-
-            Default: True, such that the default title is used.
-
-        color : str | None
-            Color used for the mesh when ``color_by`` is ``None``. Ignored if ``color_by`` is not ``None``.
-
-            Default: "grey"
-
-        color_by : {"surface", "object"} | None
-            Which categorical index to use for mesh coloring. If ``None``, the mesh is colored uniformly by ``color``.
-
-            Default: None
-
-        cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Colormap used when ``color_by`` is not ``None``.
-
-            Default: None, such that PyVista defaults are used.
-
-        rays : :class:`.StructuredMultiRayCollection` | :class:`.StructuredRaySegmentArray` |
-                Sequence[Union[:class:`.StructuredRaySegmentArray`, :class:`.StructuredMultiRayCollection`]] | None
-            Optional ray segment data to overlay as line segments on top of the shaded model mesh.
-
-            Default: None
-
-        ray_color : str
-            Color used for overlaid rays. Ignored if ``ray_color_by`` is not ``None``.
-
-            Default: "gold"
-
-        ray_color_by : {"none", "segment", "wavelength", "source"} | None
-            Coloring mode for overlaid rays.
-
-            - ``None``: use ``ray_color`` for all overlaid rays.
-            - ``"segment"``: assign different colors to each rendered segment/polyline.
-            - ``"wavelength"``: color by ray wavelength metadata.
-            - ``"source"``: color by each ray's starting object number.
-
-            Default: None
-
-        ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Colormap used when ``ray_color_by`` is not ``None``.
-
-            Default: None, such that PyVista defaults are used.
-
-        ray_opacity : float
-            Opacity of overlaid rays.
-
-            Default: 0.85
-
-        ray_line_width : float
-            Width of overlaid rays.
-
-            Default: 1.5
-
-        ray_render_lines_as_tubes : bool
-            Whether to render overlaid ray lines as tubes.
+            The title of the plot. If True, uses the system title or file name.
 
             Default: True
 
+        color : str | None
+            The color to use for the surface meshes. Ignored if `color_by` is specified.
+
+            Default: "gray"
+
+        color_by : {"object"} | None
+            The attribute to color surface meshes by.
+
+            Default: None, which colors all meshes the same color specified by `color`.
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            colormap is defined by the underlying plotting library.
+
+            Default: None
+
+        surface_opacity : float | dict[int, float] | None
+            The opacity of the surfaces.
+
+            - If a float, this opacity is applied to all objects.
+            - If a dict, keys are object numbers and values are per-object opacity fractions.
+                The key ``-1`` acts as a default for objects not explicitly listed.
+
+            Default: 0.85
+
+        rays : ray-like data or ray trace options
+            The rays to visualize. This can be either:
+
+            - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
+            - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
+              visualizing multiple ray sets in the same plot.
+            - A :class:`NscDrawRayTraceOptions` object, which specifies options for performing an automatic ray trace
+              to obtain rays for visualization.
+            - A boolean, where True means to perform an automatic ray trace with default options (equivalent to
+              using a :class:`NscDrawRayTraceOptions` object with default values) and False means to not visualize
+              any rays.
+
+            Default: True, which means to perform an automatic ray trace with default options.
+
+        ray_color : str
+            The color of the rays. Ignored if `ray_color_by` is specified.
+
+            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+
+        ray_color_by : {"segment", "wavelength", "source"} | None
+            The attribute to color rays by.
+
+            Default: "segment", which colors rays by their individual segments, resulting in rays which change color
+            at each surface interaction.
+
+        ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
+            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            by the underlying plotting library.
+
+            Default: None
+
+        ray_opacity : float
+            The opacity of the rays.
+
+            Default: 1.0
+
+        ray_line_width : float
+            The line width of the rays.
+
+            Default: 1.0
+
+        ray_render_lines_as_tubes : bool
+            Whether to render rays as tubes.
+
+            Default: False
+
         ray_tube_radius : float | None
-            Optional explicit tube radius for overlaid rays.
+            The radius of the ray tubes.
 
             Default: None
 
         ray_split_on_level_reset : bool
-            Whether to split an overlaid segment block into separate rays when ``level``
-            resets to zero.
+            Whether to split rays on level reset.
 
-            Default: True
+            Default: False
 
         ray_max : int | None
-            Optional maximum number of rays to overlay.
+            The maximum number of rays to visualize.
 
             Default: None
 
+        mark_ray_intercepts : bool | "only" = False
+            Whether to mark ray intercept points on the shaded model mesh. If there are no
+            rays then this option is ignored.
+
+            - ``False``: draw only the ray line segments.
+            - ``True``: draw both ray line segments and intercept points.
+            - ``"only"``: draw only intercept points.
+
+            Default: False
+
         show_edges : bool
-            Whether to show triangle edges.
+            Whether to show edges.
 
             Default: False
 
         smooth_shading : bool
-            Whether to enable smooth shading.
+            Whether to use smooth shading.
 
             Default: True
 
         show_scalar_bar : bool
-            Whether to display the scalar bar.
+            Whether to show the scalar bar.
 
             Default: True
 
         lighting : bool
-            Whether to enable lighting on the mesh.
+            Whether to use lighting.
 
             Default: True
 
-        surface_opacity : float | dict[int, float] | None
-            Surface mesh opacity as a fraction in [0, 1].
-
-            - If a float, this opacity is applied to all surfaces.
-            - If a dict, keys are surface numbers and values are per-surface opacity fractions.
-                The key ``-1`` acts as a default for surfaces not explicitly listed.
-
-            Default: None
-
         off_screen : bool
-            Whether to create the plotter in off-screen mode.
+            Whether to render off-screen.
 
             Default: False
 
         show : bool
-            Whether to display the plotter window. Set to ``False`` to continue
-            customising the plotter before display.
+            Whether to show the plot.
 
             Default: True
 
-        kwargs : Keyword Arguments
-            Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+        **kwargs
+            Additional keyword arguments.
 
         Returns
         -------
-        plotter : :class:`pyvista.Plotter`
-            The PyVista plotter object.
+        pl : :class:`pyvista.Plotter`
+            The plotter instance used for visualization.
         """
         import pyvista as pv
 
@@ -365,6 +379,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         )
 
         if rays is not None:
+            kwargs.pop("color", None)  # Ensure ray_color is used instead of color for ray plotting
             auto_plot_pv_ray_data(
                 rays,
                 plotter,
@@ -377,6 +392,8 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
                 tube_radius=ray_tube_radius,
                 split_on_level_reset=ray_split_on_level_reset,
                 max_rays=ray_max,
+                mark_intercepts=mark_ray_intercepts,
+                **kwargs,
             )
 
         if title == True:
