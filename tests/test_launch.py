@@ -2,6 +2,7 @@
 
 import logging
 from pathlib import Path
+import warnings
 
 import pytest
 
@@ -48,6 +49,14 @@ def _check_disconnected(zos: ZOS):
 
     assert len(zos.optical_systems) == 0
     assert zos.primary_system is None
+
+
+def _resolve_installed_version(expect_version: zmx.versioning.AZOSVersion | Path | str) -> zmx.versioning.AZOSVersion:
+    if not zmx.utilities.misc.is_path_like(expect_version):
+        return expect_version
+
+    version_path = Path(expect_version).resolve()
+    return next(version for version, path in zmx.where_zos_versions().items() if path.resolve() == version_path)
 
 
 def test_list_zos_versions_non_empty():
@@ -219,6 +228,33 @@ def test_close_twice_warns(zos_version):
 
     with pytest.warns(UserWarning, match="currently inactive"):
         zmx.close_zos()
+
+
+def test_launch_with_supported_version_window_does_not_warn(zos_version, monkeypatch):
+    actual_version = _resolve_installed_version(zos_version)
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MIN", actual_version)
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MAX", actual_version)
+
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        with zmx.launch_zos(version=zos_version) as zos:
+            _check_default_connected(zos, expect_version=zos_version)
+
+    _check_disconnected(zos)
+    assert not [w for w in record if "supported window" in str(w.message)]
+
+
+def test_launch_with_unsupported_version_window_warns(zos_version, monkeypatch):
+    actual_version = _resolve_installed_version(zos_version)
+    unsupported_version = zmx.versioning.AZOSVersion(f"{actual_version.epoch}R{actual_version.major + 1}")
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MIN", unsupported_version)
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MAX", unsupported_version)
+
+    with pytest.warns(UserWarning, match="lies outside this supported window"):
+        with zmx.launch_zos(version=zos_version) as zos:
+            _check_default_connected(zos, expect_version=zos_version)
+
+    _check_disconnected(zos)
 
 
 def test_launch_invalid_version_arg_raises():

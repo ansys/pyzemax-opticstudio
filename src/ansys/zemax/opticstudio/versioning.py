@@ -32,6 +32,12 @@ flags set.
 """
 
 
+# The minimum and maximum supported OpticStudio versions for this release of PyZemax. These should be updated
+# as needed when new versions of OpticStudio / PyZemax are released.
+_SUPPORTED_AZOS_MIN_VERSION_STR = "25R1"
+_SUPPORTED_AZOS_MAX_VERSION_STR = "26R1.03"
+
+
 @dataclass(frozen=True, order=True)
 class VersionInfo:
     """Version number data for an Ansys Zemax OpticStudio application."""
@@ -226,3 +232,47 @@ class AZOSVersion:
         False
         """
         return not self.is_prerelease
+
+
+SUPPORTED_OPTICSTUDIO_MIN = AZOSVersion(_SUPPORTED_AZOS_MIN_VERSION_STR)
+"""Inclusive minimum OpticStudio version supported by this PyZemax release."""
+
+
+SUPPORTED_OPTICSTUDIO_MAX = AZOSVersion(_SUPPORTED_AZOS_MAX_VERSION_STR)
+"""Inclusive maximum OpticStudio version supported by this PyZemax release."""
+
+
+def get_supported_opticstudio_version_range() -> tuple[AZOSVersion, AZOSVersion]:
+    """Return the inclusive OpticStudio version window supported by this PyZemax release."""
+    return SUPPORTED_OPTICSTUDIO_MIN, SUPPORTED_OPTICSTUDIO_MAX
+
+
+def is_supported_opticstudio_version(version: AZOSVersion) -> bool:
+    """Whether `version` lies within the supported OpticStudio version window."""
+    min_version, max_version = get_supported_opticstudio_version_range()
+    return min_version <= version <= max_version
+
+
+def get_unsupported_opticstudio_version_warning(version: AZOSVersion) -> str:
+    """Build the warning message for an out-of-window OpticStudio version."""
+    from . import __version__
+
+    min_version, max_version = get_supported_opticstudio_version_range()
+    msg = (
+        f"This PyZemax release ({__version__}) officially supports Ansys Zemax OpticStudio versions from "
+        f"'{min_version.info}' to '{max_version.info}' inclusive. The connected application version "
+        f"is '{version.info}', which lies outside this supported window. The connection will remain "
+        "open, but some features may not work as expected and official support will not be provided "
+        "for any issues that may arise from using this version of OpticStudio with this release of PyZemax."
+    )
+    if version < min_version:
+        msg += (
+            "\n\nConsider upgrading your OpticStudio application to a supported version to ensure the "
+            "best experience with this release of PyZemax."
+        )
+    else:
+        msg += (
+            "\n\nConsider upgrading your PyZemax installation to a newer release, if available, that supports "
+            "this version of OpticStudio to ensure the best experience."
+        )
+    return msg

@@ -53,3 +53,9 @@ from .opsys.seq import (
 from .tools.arghelpers import SourceFileOption, ZRDFileOption
 from .utilities.net import get_zosapi_module, get_zosapi_symbol
 from .utilities.units import value_magnitude
+from .versioning import (
+    SUPPORTED_OPTICSTUDIO_MAX,
+    SUPPORTED_OPTICSTUDIO_MIN,
+    get_supported_opticstudio_version_range,
+    is_supported_opticstudio_version,
+)
