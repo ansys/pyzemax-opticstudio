@@ -831,14 +831,14 @@ markers = {main = "sys_platform == \"win32\"", build = "os_name == \"nt\"", dev 
 
 [[package]]
 name = "colorcet"
-version = "3.1.0"
+version = "3.2.1"
 description = "Collection of perceptually uniform colormaps"
 optional = false
-python-versions = ">=3.7"
+python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "colorcet-3.1.0-py3-none-any.whl", hash = "sha256:2a7d59cc8d0f7938eeedd08aad3152b5319b4ba3bcb7a612398cc17a384cb296"},
-    {file = "colorcet-3.1.0.tar.gz", hash = "sha256:2921b3cd81a2288aaf2d63dbc0ce3c26dcd882e8c389cc505d6886bf7aa9a4eb"},
+    {file = "colorcet-3.2.1-py3-none-any.whl", hash = "sha256:3f6fde13cef2169222dd5fe2a2bf847c02d644470fdf167ed566f6421df470f7"},
+    {file = "colorcet-3.2.1.tar.gz", hash = "sha256:48d9a67e6e59dc5c0a965aa1b46fe5d59cdc95cc36a95949f29313f950ac59f7"},
 ]
 
 [package.extras]
@@ -6205,4 +6205,4 @@ sci-extra = ["scipy"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<3.14"
-content-hash = "6cf5084c533905d65f3a69d833480c05b3be252935a8fd56416fcfe13a694e26"
+content-hash = "4357bb67377467602c92fffa584fc6ac0984680adb4e074a553bea2f265b1f20"

@@ -1093,7 +1093,16 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                     if max_v > min_v:
                         norm_v = (val - min_v) / (max_v - min_v)
 
-                        full_cmap = plt.get_cmap(param.default_cmap)
+                        try:
+                            full_cmap = plt.get_cmap(param.default_cmap)
+                        except ValueError:
+                            full_cmap = plt.get_cmap()
+                            logger.warning(
+                                "Colormap '%s' specified for parameter '%s' is not recognized by matplotlib, "
+                                "falling back to default colormap instead.",
+                                param.default_cmap,
+                                param.name,
+                            )
                         # Truncate the colormap to avoid very light or dark colors
                         # which may be hard to read on the table
                         cmap = LinearSegmentedColormap.from_list(
