@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from matplotlib.image import FigureImage
     from mpl_toolkits.mplot3d import Axes3D
     from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +92,9 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
     return decorator
 
 
-def auto_process_plotter(show: bool = True, add_logo: bool = True):
+def auto_process_plotter(
+    show: bool = True, add_logo: bool = True, jupyter_backend: Optional["JupyterBackendOptions"] = None
+):
     """Decorate automated PyVista plotting functions.
 
     This is the PyVista equivalent of :func:`auto_process_figure`. It wraps a
@@ -110,6 +113,11 @@ def auto_process_plotter(show: bool = True, add_logo: bool = True):
         Whether to embed the PyZemax logo in the plotter window.
 
         Default: True
+
+    jupyter_backend : str
+        The name of the Jupyter backend to use when displaying the plotter in a Jupyter notebook.
+
+        Default: None, such that PyVista chooses the default backend based on the environment.
     """
 
     def decorator(plot_func):
@@ -123,8 +131,8 @@ def auto_process_plotter(show: bool = True, add_logo: bool = True):
 
             show_ = kwargs.pop("show", show)
             if show_:
-                logger.info("Displaying PyVista plotter. This may take a moment if the grid resolution is high.")
-                plotter.show()
+                logger.info("Displaying PyVista plotter. This may take a moment...")
+                plotter.show(jupyter_backend=kwargs.pop("jupyter_backend", jupyter_backend))
 
             return plotter
 

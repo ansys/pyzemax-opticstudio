@@ -55,6 +55,7 @@ from .apertures import (
 if TYPE_CHECKING:
     from matplotlib.colors import Colormap
     from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..opsys.seq import SeqSystem
@@ -1041,6 +1042,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
     ) -> "Plotter":
         """Plot the sag profile of the surface using PyVista.

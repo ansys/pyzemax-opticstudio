@@ -14,7 +14,7 @@ helper methods for safely editing and exploring model data.
     :hide-output:
 
     import ansys.zemax.opticstudio as zmx
-    zmx.auto_configure()
+    zmx.auto_configure(pyvista_jupyter_backend="html")
 
     import numpy as np
 
@@ -155,19 +155,7 @@ also be changed temporarily with :meth:`.Surface.temp_change_type`.
 
         opsys.tabulate(strip_zero_columns=True)
 
-        opsys.front_surface.plot_sag(plotter=pv_plotter, cmap="Reds_r", show=False)
-
-.. jupyter-execute::
-    :hide-code:
-
-    from IPython.display import display, IFrame
-    from pathlib import Path
-
-    out_html = Path("source/_static/pyvista/surf_sag_compare.html")
-    out_html.parent.mkdir(parents=True, exist_ok=True)
-    pv_plotter.export_html(str(out_html))
-
-    display(IFrame(src="../_static/pyvista/surf_sag_compare.html", width="100%", height=600))
+        opsys.front_surface.plot_sag(plotter=pv_plotter, cmap="Reds_r")
 
 Editing system structure
 ------------------------

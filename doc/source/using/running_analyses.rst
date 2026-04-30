@@ -8,7 +8,7 @@ Running Analyses
     :hide-output:
 
     import ansys.zemax.opticstudio as zmx
-    zmx.auto_configure()
+    zmx.auto_configure(pyvista_jupyter_backend="html")
 
     import matplotlib.pyplot as plt
     import numpy as np
@@ -102,21 +102,8 @@ methods will return the underlying PyVista plotter object, allowing you to furth
 plot as needed with the full functionality of PyVista.
 
 .. jupyter-execute::
-    :hide-output:
 
-    pl = opsys.analyses.run_wavefront_map().pvplot(show=False)
-
-.. jupyter-execute::
-    :hide-code:
-
-    from IPython.display import display, IFrame
-    from pathlib import Path
-
-    out_html = Path("source/_static/pyvista/wavefront_map_scene.html")
-    out_html.parent.mkdir(parents=True, exist_ok=True)
-    pl.export_html(str(out_html))
-
-    display(IFrame(src="../_static/pyvista/wavefront_map_scene.html", width="100%", height=600))
+    opsys.analyses.run_wavefront_map().pvplot();
 
 Huygens PSF
 ~~~~~~~~~~~

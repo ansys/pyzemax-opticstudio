@@ -6,7 +6,7 @@ import logging
 import os
 from pathlib import Path
 import sys
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, Optional
 
 from rich.console import Console
 from rich.default_styles import DEFAULT_STYLES
@@ -17,6 +17,9 @@ import rich.themes
 
 from . import LOGGER
 from .enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
+
+if TYPE_CHECKING:
+    from pyvista.jupyter import JupyterBackendOptions
 
 _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity | _Ty_ActionSystemStatusLogVerbosity
 
@@ -191,7 +194,7 @@ def auto_configure(
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
     pyvista_theme: Literal["auto", "default", "dark"] | None = "auto",
-    pyvista_jupyter_backend: Literal["static", "client", "server", "trame", "html", "none"] | None = "trame",
+    pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = "trame",
     rich_tracebacks: bool = True,
 ):
     """Configure PyZemax run-time environment settings with a sensible set of defaults.
@@ -322,7 +325,7 @@ def configure(
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = None,
     pyvista_theme: Literal["auto", "default", "dark"] | None = None,
-    pyvista_jupyter_backend: Literal["static", "client", "server", "trame", "html", "none"] | None = None,
+    pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = None,
     rich_tracebacks: bool = False,
 ):
     """Configure PyZemax run-time environment settings.

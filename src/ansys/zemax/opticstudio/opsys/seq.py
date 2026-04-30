@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
     from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
     from rich.console import OverflowMethod
 
     from ..analyses import SeqSystemAnalyses
@@ -139,7 +140,9 @@ class SeqDrawRayTraceOptionsBase(BaseFrozenData):
     use_polarization: bool = False
 
     @abstractmethod
-    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]: ...
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the ray trace pattern."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -1602,6 +1605,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
     ) -> "Plotter":
         """Visualize the optical system using a mesh export of the shaded model triangles.
@@ -1817,6 +1821,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                 lighting=lighting,
                 off_screen=off_screen,
                 show=show,
+                jupyter_backend=jupyter_backend,
                 **kwargs,
             )
 

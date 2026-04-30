@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
     from rich.console import OverflowMethod
 
     from ..analyses import NscSystemAnalyses
@@ -708,6 +709,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
     ) -> "Plotter":
         """Visualize the optical system using a mesh export of the shaded model triangles.
@@ -925,6 +927,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 lighting=lighting,
                 off_screen=off_screen,
                 show=show,
+                jupyter_backend=jupyter_backend,
                 **kwargs,
             )
 

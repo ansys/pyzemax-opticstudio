@@ -13,6 +13,7 @@ from .generic import ToolOutput
 if TYPE_CHECKING:
     from matplotlib.colors import Colormap
     from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
     from .tracing import (
         StructuredMultiRayCollection,
@@ -208,6 +209,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
     ) -> "Plotter":
         """Plot the shaded model visualization export output using PyVista.

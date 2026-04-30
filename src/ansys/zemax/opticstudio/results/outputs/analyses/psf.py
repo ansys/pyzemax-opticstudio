@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
     from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
 
 @dataclass(frozen=True, eq=False)
@@ -349,6 +350,7 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
     ) -> "Plotter":
         """Plot the PSF results as a 3D surface using PyVista.

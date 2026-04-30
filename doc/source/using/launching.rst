@@ -129,22 +129,14 @@ for non-sequential systems) on the system instance.
 Or an interactive 3D visualization, via PyVista meshes, can be produced with :meth:`.SeqSystem.draw` (or :meth:`.NscSystem.draw`
 for non-sequential systems):
 
-.. jupyter-execute::
-    :hide-output:
+.. code:: python
 
-    pl = opsys.draw()
+    opsys.draw()
 
 .. jupyter-execute::
     :hide-code:
 
-    from IPython.display import display, IFrame
-    from pathlib import Path
-
-    out_html = Path("source/_static/pyvista/launch_draw.html")
-    out_html.parent.mkdir(parents=True, exist_ok=True)
-    pl.export_html(str(out_html))
-
-    display(IFrame(src="../_static/pyvista/launch_draw.html", width="100%", height=600))
+    opsys.draw(jupyter_backend="html");
 
 We can get a simple text representation of all the surface data by simply printing the system. One can use the built-in
 :func:`print` function to do this, but the print method of the system itself should generally be preferred as it uses rich
