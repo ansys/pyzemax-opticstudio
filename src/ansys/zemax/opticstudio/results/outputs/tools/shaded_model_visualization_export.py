@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 import logging
-from typing import TYPE_CHECKING, Literal, Optional, Sequence, Union
+from typing import TYPE_CHECKING, Literal, Mapping, Optional, Sequence, Union
 
 from ....enums.tools import ToolType
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, Int32ArrayTy
@@ -188,6 +188,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
             Union[
                 "StructuredMultiRayCollection",
                 "StructuredRaySegmentArray",
+                Mapping[int, Union["StructuredMultiRayCollection", "StructuredRaySegmentArray"]],
                 Sequence[Union["StructuredRaySegmentArray", "StructuredMultiRayCollection"]],
             ]
         ] = None,

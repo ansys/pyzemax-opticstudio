@@ -898,7 +898,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                     else:
                         rays = None
 
-            if not rays:
+            if rays is False:
                 rays = None
 
             return self.tools.run_shaded_model_visualization_export().pvplot(

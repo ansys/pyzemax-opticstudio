@@ -632,6 +632,12 @@ def auto_plot_pv_ray_data(
             yield ray_obj, None, source_object
             return
 
+        if isinstance(ray_obj, dict):
+            for field_num, block in ray_obj.items():
+                for b, w, _ in _iter_blocks(block):
+                    yield b, w, field_num
+            return
+
         # Sequence of segment blocks
         if isinstance(ray_obj, Sequence) and not isinstance(ray_obj, (str, bytes)):
             for block in ray_obj:
@@ -872,7 +878,7 @@ def auto_plot_pv_ray_data(
                 cmap=cmap,
                 show_scalar_bar=False,
                 render_points_as_spheres=True,
-                point_size=max(6.0, line_width * 4.0),
+                point_size=max(4.0, line_width * 4.0),
             )
             point_kwargs.update(kwargs)
             point_kwargs.pop("line_width", None)
@@ -913,7 +919,7 @@ def auto_plot_pv_ray_data(
                 opacity=opacity,
                 color=color,
                 render_points_as_spheres=True,
-                point_size=max(6.0, line_width * 4.0),
+                point_size=max(4.0, line_width * 4.0),
                 show_scalar_bar=False,
             )
         else:
@@ -933,7 +939,7 @@ def auto_plot_pv_ray_data(
                 scalars="ray_rgba",
                 rgba=True,
                 render_points_as_spheres=True,
-                point_size=max(6.0, line_width * 4.0),
+                point_size=max(4.0, line_width * 4.0),
                 show_scalar_bar=False,
             )
 

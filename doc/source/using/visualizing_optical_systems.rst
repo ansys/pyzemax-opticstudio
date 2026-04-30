@@ -88,7 +88,7 @@ An hexapolar pattern with 10 rings and 8 rays per ring, in paraxial ray tracing 
         )
     );
 
-A list of implicit rays defined by normalized pupil coordinates (px, py) for each field in the system:
+A list of implicit rays defined by normalized pupil coordinates (px, py) for each field in the system, with ray coloring by field:
 
 .. jupyter-execute::
 
@@ -101,7 +101,9 @@ A list of implicit rays defined by normalized pupil coordinates (px, py) for eac
                 [-0.5, 0],
                 [0, -0.5],
             ])
-        )
+        ),
+        ray_color_by="field",
+        ray_cmap="cet_CET_CBTD1",
     );
 
 Marking ray intercept points
@@ -117,7 +119,12 @@ while the latter will only draw the intercept points.
 
 .. jupyter-execute::
 
-    seq_sys.draw(mark_ray_intercepts="only", rays=zmx.SeqDrawHexapolarRayTraceOptions(field=seq_sys.fields[2]));
+    seq_sys.draw(
+        mark_ray_intercepts="only",
+        rays=zmx.SeqDrawHexapolarRayTraceOptions(num_rings=10),
+        ray_color_by="field",
+        ray_cmap="cet_isolum",
+    );
 
 Highlight mesh triangles
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -138,14 +145,16 @@ system layout:
 
 .. jupyter-execute::
 
-    ray_opt = zmx.SeqDrawRandomRayTraceOptions(num_rays=33, field=seq_sys.fields.maximum_y)
-    px, py = ray_opt.generate_pupil_arrays()
+    seq_rand_ray_opt = zmx.SeqDrawRandomRayTraceOptions(num_rays=33, field=seq_sys.fields.maximum_y)
+    px, py = seq_rand_ray_opt.generate_pupil_arrays()
 
-    rays = seq_sys.tools.run_full_sequential_ray_path(
-        end_surf=seq_sys.stop_surface, wave=ray_opt.wave, field=ray_opt.field, px=px, py=py, pupil=True
+    seq_rand_rays = seq_sys.tools.run_full_sequential_ray_path(
+        end_surf=seq_sys.stop_surface,
+        wave=seq_rand_ray_opt.wave, field=seq_rand_ray_opt.field,
+        px=px, py=py, pupil=True,
     )
 
-    seq_sys.draw(mark_ray_intercepts=True, rays=rays.data, surface_opacity=0.6);
+    seq_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
 
 Drawing non-sequential systems
 ------------------------------
@@ -192,5 +201,70 @@ will also color the rays by their source and mark ray intercepts on the surfaces
             ray_filter=f"H{stop_obj.number}.1",
         ),
         ray_color_by="source",
+        ray_cmap="cet_isolum",
         mark_ray_intercepts=True,
     );
+
+A more complex example is shown below, where we first perform an initial ray trace and use the Sequence Selector tool to generate
+sequences and sequence groups, and then use those groups to filter rays for visualization:
+
+.. jupyter-execute::
+
+    # First combine the detectors into a single large detector
+    detectors = list(nsc_sys.filter_type("DetectorRectangle"))
+    furthest_detector = max(detectors, key=lambda d: max(d.x.value, d.y.value))
+    det_extent = 1.1 * (furthest_detector.y.value + furthest_detector.y_half_width.value)
+    for det in detectors:
+        if det.y.value.m == 0.0: # keep just the on-axis detector
+            det.x_half_width = det_extent
+            det.y_half_width = det_extent
+            det.material = "ABSORB"
+        else:
+            nsc_sys.remove(det)
+
+    # Now run a ray trace with 100 rays per source and splitting enabled, producing a ZRD file
+    with nsc_sys.temp_params():
+        for source in nsc_sys.filter_sources():
+            source.num_analysis_rays = 100
+
+        trace_out = nsc_sys.tools.run_nsc_ray_trace(rayfile=True, split_rays=True)
+
+    # Then use the Sequence Selector on the generated ray database to create sequences and groups
+    # based on the ray paths
+    with nsc_sys.tools.open(zmx.ToolType.SequenceSelector) as seq_sel:
+        sqs = seq_sel.TheTool
+
+        settings = sqs.SelectViaZRDOrPAFGeneration()
+        settings.RayDatabaseFile = trace_out.zrd_file.name
+        settings.DoAutoGrouping = True
+        seq_sel.run()
+
+        zmx.LOGGER.info("Generated %d sequences", sqs.NumberOfSequences)
+        zmx.LOGGER.info("Generated %s sequence groups", sqs.NumberOfGroups)
+
+    trace_out.delete_zrd()
+
+    # Finally, we visualize the system layout with rays filtered according to a combination of two
+    # sequence group conditions: rays which have 3 ghost reflections, and which hit any side face of
+    # the system geometry
+    nsc_sys.draw(
+        rays=zmx.NscDrawRayTraceOptions(
+            num_rays_per_source=24,
+            enable_splitting=True,
+            ray_filter="GhostOrder3 & HitAnySideFace",
+        ),
+        ray_cmap="Purples",
+        mark_ray_intercepts=True,
+    );
+
+Overlaying custom rays
+~~~~~~~~~~~~~~~~~~~~~~
+
+Just like for sequential systems, the ``rays`` parameter of the :meth:`.NscSystem.draw` method can also accept pre-computed ray paths in
+a number of formats. Most ray data objects returned by PyZemax ray tracing tools are "system-agnostic" and so can be visualized on either
+sequential or non-sequential system layouts. For example, we can take the same random set of rays we traced for the sequential system earlier
+and overlay them on the non-sequential system layout:
+
+.. jupyter-execute::
+
+    nsc_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);

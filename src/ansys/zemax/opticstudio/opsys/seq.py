@@ -1755,11 +1755,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             title = self.title or f"Visualization of '{self.filepath.name}'"
         with tighten_log_level("WARNING"):
             if isinstance(rays, SeqDrawRayTraceOptionsBase):
-                gen_rays = []
+                gen_rays: dict[int, "StructuredMultiRayCollection"] = {}
                 px, py = rays.generate_pupil_arrays()
                 if px.size > 0 and py.size > 0:
-                    gen_rays = [
-                        self.tools.run_full_sequential_ray_path(
+                    gen_rays = {
+                        field.number: self.tools.run_full_sequential_ray_path(
                             pupil=True,
                             wave=rays.wave,
                             field=field,
@@ -1769,29 +1769,29 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                             polarization=rays.use_polarization,
                         ).ray_data
                         for field in (self.fields if rays.field == "all" else (rays.field,))
-                    ]
+                    }
 
                 if isinstance(rays, SeqDrawListRayTraceOptions):
                     direct = rays.generate_direct_arrays()
                     if any(arr.size > 0 for arr in direct):
                         x, y, z, l, m, n = direct
-                        gen_rays.append(
-                            self.tools.run_full_sequential_ray_path(
-                                pupil=False,
-                                start_surf="object",
-                                wave=rays.wave,
-                                x=x,
-                                y=y,
-                                z=z,
-                                l=l,
-                                m=m,
-                                n=n,
-                                ray_trace_type=rays.ray_trace_type,
-                                polarization=rays.use_polarization,
-                            ).ray_data
-                        )
+                        gen_rays[-1] = self.tools.run_full_sequential_ray_path(
+                            pupil=False,
+                            start_surf="object",
+                            wave=rays.wave,
+                            x=x,
+                            y=y,
+                            z=z,
+                            l=l,
+                            m=m,
+                            n=n,
+                            ray_trace_type=rays.ray_trace_type,
+                            polarization=rays.use_polarization,
+                        ).ray_data
 
-                rays = gen_rays if gen_rays else None
+                rays_ = gen_rays if gen_rays else None
+            else:
+                rays_ = rays
 
             return self.tools.run_shaded_model_visualization_export().pvplot(
                 plotter=plotter,
@@ -1800,7 +1800,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                 color_by=color_by,
                 cmap=cmap,
                 surface_opacity=surface_opacity,
-                rays=rays,
+                rays=rays_,
                 ray_color=ray_color,
                 ray_color_by=ray_color_by if ray_color_by != "field" else "source",
                 ray_cmap=ray_cmap,
