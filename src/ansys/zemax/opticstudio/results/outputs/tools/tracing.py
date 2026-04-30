@@ -422,7 +422,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
             The block of ray data satisfying the supplied predicate(s).
         """
         indices = self.indices_where(func)
-        return StructuredMultiRayCollection(
+        return type(self)(
             data=np.concatenate([self[idx] for idx in indices]),
             segs_per_ray=self.__num_segs_per_ray[indices],
             wavelengths=self.__wavelengths[indices],  # pyright: ignore[reportIndexIssue]

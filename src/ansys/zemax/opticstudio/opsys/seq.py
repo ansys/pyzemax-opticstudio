@@ -244,13 +244,23 @@ class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
     ):
         """Initialize the list ray trace options, converting inputs to the appropriate array and quantity types."""
         super().__init__(**kwargs)
-        object.__setattr__(self, "pupilxy", np.atleast_2d(pupilxy).reshape(2, -1) if pupilxy is not None else None)
+        if pupilxy is not None:
+            _pupilxy = np.atleast_2d(np.asarray(pupilxy))
+            if _pupilxy.shape[0] == 2:
+                _pupilxy_norm = _pupilxy
+            elif _pupilxy.shape[1] == 2:
+                _pupilxy_norm = _pupilxy.T
+            else:
+                _pupilxy_norm = _pupilxy.reshape(2, -1)
+        else:
+            _pupilxy_norm = None
+        object.__setattr__(self, "pupilxy", _pupilxy_norm)
         object.__setattr__(self, "x0", array_lens_quantity(x0) if x0 is not None else None)
         object.__setattr__(self, "y0", array_lens_quantity(y0) if y0 is not None else None)
         object.__setattr__(self, "z0", array_lens_quantity(z0) if z0 is not None else None)
-        object.__setattr__(self, "l0", l0)
-        object.__setattr__(self, "m0", m0)
-        object.__setattr__(self, "n0", n0)
+        object.__setattr__(self, "l0", np.atleast_1d(l0) if l0 is not None else None)
+        object.__setattr__(self, "m0", np.atleast_1d(m0) if m0 is not None else None)
+        object.__setattr__(self, "n0", np.atleast_1d(n0) if n0 is not None else None)
 
     def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
         """Generate the pupil coordinate arrays for the list ray trace pattern."""

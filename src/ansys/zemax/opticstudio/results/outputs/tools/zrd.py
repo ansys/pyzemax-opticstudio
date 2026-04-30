@@ -109,6 +109,7 @@ class ZRDRaySegmentFull(ZRDRaySegmentBasic):
     phase_of: DoubleQuantityTy
     phase_at: DoubleQuantityTy
 
+    _has_dbl_prec = True
     _min_nbytes_file = 232
 
 
