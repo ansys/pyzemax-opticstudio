@@ -1,16 +1,18 @@
 """Sequential optical system wrapper class and associated logic."""
 
+from abc import abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import pairwise
 import logging
 from pathlib import Path
 import tempfile
-from typing import TYPE_CHECKING, Generator, Literal, Optional, cast, overload
+from typing import TYPE_CHECKING, Generator, Literal, Optional, Sequence, Union, cast, overload
 
 import numpy as np
 from rich.table import Table as _rich_Table
 
+from .._typing import TypeVar
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
@@ -22,7 +24,9 @@ from ..sysdata.field import Field, SystemFields
 from ..sysdata.wavelength import Wavelength
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
     DoubleArrayTy,
+    RealFlexTy,
     RealMaybeArrayTy,
     RealQuantityTy,
 )
@@ -31,17 +35,21 @@ from ..utilities.misc import timed_op
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected
 from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
 from ..utilities.strings import indent, quoted
-from ..utilities.units import lens_quantity, to_quantity
+from ..utilities.units import array_lens_quantity, lens_quantity, to_quantity
 from .base import OpticalSystem
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
+    from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
     from rich.console import OverflowMethod
 
     from ..analyses import SeqSystemAnalyses
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
+    from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
     from ..surfaces.asphere import (
         EvenAsphere,
         EvenAsphereData,
@@ -120,6 +128,189 @@ class SeqPupilData(BaseFrozenData):
         "aperture_type": lambda v: v.name,
         "apodization_type": lambda v: v.name if v is not None else "None",
     }
+
+
+@dataclass(frozen=True)
+class SeqDrawRayTraceOptionsBase(BaseFrozenData):
+    """Base options for the automatic ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    field: Field | Literal["all"] = "all"
+    wave: Wavelength | Literal["all", "primary"] = "primary"
+    ray_trace_type: Literal["real", "paraxial"] = "real"
+    use_polarization: bool = False
+
+    @abstractmethod
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the ray trace pattern."""
+        ...
+
+
+@dataclass(frozen=True)
+class SeqDrawHexapolarRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the hexapolar ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    num_rings: int = 6
+    rays_per_ring: int = 6
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the hexapolar ray trace pattern."""
+        rings = np.arange(1, self.num_rings + 1)
+        rays_per_ring = self.rays_per_ring * rings
+        radii = rings / self.num_rings
+        angles = np.concatenate([np.linspace(0, 2 * np.pi, n, endpoint=False) for n in rays_per_ring])
+        repeated_radii = np.repeat(radii, rays_per_ring)
+        px = repeated_radii * np.cos(angles)
+        py = repeated_radii * np.sin(angles)
+        return px, py
+
+
+@dataclass(frozen=True)
+class SeqDrawXYFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the xy-fan ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    num_rays_per_axis: int = 11
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the xy-fan ray trace pattern."""
+        axis_coords = np.linspace(-1, 1, self.num_rays_per_axis)
+        px = np.concatenate([axis_coords, np.zeros_like(axis_coords)])
+        py = np.concatenate([np.zeros_like(axis_coords), axis_coords])
+        return px, py
+
+
+@dataclass(frozen=True)
+class SeqDrawXFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the x-fan ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    num_rays: int = 21
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the x-fan ray trace pattern."""
+        px = np.linspace(-1, 1, self.num_rays)
+        py = np.zeros_like(px)
+        return px, py
+
+
+@dataclass(frozen=True)
+class SeqDrawYFanRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the y-fan ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    num_rays: int = 21
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the y-fan ray trace pattern."""
+        py = np.linspace(-1, 1, self.num_rays)
+        px = np.zeros_like(py)
+        return px, py
+
+
+@dataclass(frozen=True)
+class SeqDrawRingRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the ring ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    num_rays: int = 30
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the ring ray trace pattern."""
+        angles = np.linspace(0, 2 * np.pi, self.num_rays, endpoint=False)
+        px = np.cos(angles)
+        py = np.sin(angles)
+        return px, py
+
+
+@dataclass(frozen=True, init=False)
+class SeqDrawListRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the list ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    pupilxy: Optional[DoubleArrayTy] = None
+    x0: Optional[DoubleArrayQuantityTy] = None
+    y0: Optional[DoubleArrayQuantityTy] = None
+    z0: Optional[DoubleArrayQuantityTy] = None
+    l0: Optional[DoubleArrayTy] = None
+    m0: Optional[DoubleArrayTy] = None
+    n0: Optional[DoubleArrayTy] = None
+
+    def __init__(
+        self,
+        *,
+        pupilxy: Optional[DoubleArrayTy] = None,
+        x0: Optional[RealFlexTy] = None,
+        y0: Optional[RealFlexTy] = None,
+        z0: Optional[RealFlexTy] = None,
+        l0: Optional[RealMaybeArrayTy] = None,
+        m0: Optional[RealMaybeArrayTy] = None,
+        n0: Optional[RealMaybeArrayTy] = None,
+        **kwargs,
+    ):
+        """Initialize the list ray trace options, converting inputs to the appropriate array and quantity types."""
+        super().__init__(**kwargs)
+        if pupilxy is not None:
+            _pupilxy = np.atleast_2d(np.asarray(pupilxy))
+            if _pupilxy.shape[0] == 2:
+                _pupilxy_norm = _pupilxy
+            elif _pupilxy.shape[1] == 2:
+                _pupilxy_norm = _pupilxy.T
+            else:
+                _pupilxy_norm = _pupilxy.reshape(2, -1)
+        else:
+            _pupilxy_norm = None
+        object.__setattr__(self, "pupilxy", _pupilxy_norm)
+        object.__setattr__(self, "x0", array_lens_quantity(x0) if x0 is not None else None)
+        object.__setattr__(self, "y0", array_lens_quantity(y0) if y0 is not None else None)
+        object.__setattr__(self, "z0", array_lens_quantity(z0) if z0 is not None else None)
+        object.__setattr__(self, "l0", np.atleast_1d(l0) if l0 is not None else None)
+        object.__setattr__(self, "m0", np.atleast_1d(m0) if m0 is not None else None)
+        object.__setattr__(self, "n0", np.atleast_1d(n0) if n0 is not None else None)
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the list ray trace pattern."""
+        if self.pupilxy is not None:
+            px, py = self.pupilxy
+        else:
+            px = np.array([])
+            py = np.array([])
+        return px, py
+
+    def generate_direct_arrays(
+        self,
+    ) -> tuple[DoubleArrayTy, DoubleArrayTy, DoubleArrayTy, DoubleArrayTy, DoubleArrayTy, DoubleArrayTy]:
+        """Generate the direct ray definition arrays for the list ray trace pattern."""
+        x0 = self.x0.m if self.x0 is not None else np.array([])
+        y0 = self.y0.m if self.y0 is not None else np.array([])
+        z0 = self.z0.m if self.z0 is not None else np.array([])
+        l0 = self.l0 if self.l0 is not None else np.array([])
+        m0 = self.m0 if self.m0 is not None else np.array([])
+        n0 = self.n0 if self.n0 is not None else np.array([])
+        return x0, y0, z0, l0, m0, n0
+
+
+@dataclass(frozen=True)
+class SeqDrawRandomRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the random ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    num_rays: int = 100
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the random ray trace pattern."""
+        px = np.random.uniform(-1, 1, self.num_rays)
+        py = np.random.uniform(-1, 1, self.num_rays)
+        return px, py
+
+
+@dataclass(frozen=True)
+class SeqDrawGridRayTraceOptions(SeqDrawRayTraceOptionsBase):
+    """Options for the grid ray trace visualization in :meth:`.SeqSystem.draw`."""
+
+    num_rays_per_axis: int = 11
+
+    def generate_pupil_arrays(self) -> tuple[DoubleArrayTy, DoubleArrayTy]:
+        """Generate the pupil coordinate arrays for the grid ray trace pattern."""
+        axis_coords = np.linspace(-1, 1, self.num_rays_per_axis)
+        px, py = np.meshgrid(axis_coords, axis_coords)
+        return px.flatten(), py.flatten()
+
+
+T_SeqDrawRayTraceOptions = TypeVar("T_SeqDrawRayTraceOptions", bound=SeqDrawRayTraceOptionsBase)
 
 
 class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
@@ -1391,6 +1582,258 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             "tool, resulting in a required refresh of the internal Surface list.",
             self.name,
         )
+
+    def draw(
+        self,
+        plotter: Optional["Plotter"] = None,
+        title: str | bool = True,
+        color: str | None = "gray",
+        color_by: Literal["surface", "object"] | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        surface_opacity: float | dict[int, float] | None = 0.85,
+        rays: Optional[
+            Union[
+                "StructuredMultiRayCollection",
+                "StructuredRaySegmentArray",
+                Sequence[Union["StructuredRaySegmentArray", "StructuredMultiRayCollection"]],
+                T_SeqDrawRayTraceOptions,
+            ]
+        ] = SeqDrawHexapolarRayTraceOptions(num_rings=6, rays_per_ring=6),
+        ray_color: str = "gold",
+        ray_color_by: Literal["segment", "wavelength", "field"] | None = "segment",
+        ray_cmap: Optional[Union[str, "Colormap"]] = None,
+        ray_opacity: float = 1.0,
+        ray_line_width: float = 1.0,
+        ray_render_lines_as_tubes: bool = True,
+        ray_tube_radius: float | None = None,
+        ray_split_on_level_reset: bool = True,
+        ray_max: int | None = None,
+        mark_ray_intercepts: bool | Literal["only"] = False,
+        show_edges: bool = False,
+        smooth_shading: bool = True,
+        show_scalar_bar: bool = False,
+        lighting: bool = True,
+        off_screen: bool = False,
+        show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
+        **kwargs,
+    ) -> "Plotter":
+        """Visualize the optical system using a mesh export of the shaded model triangles.
+
+        Parameters
+        ----------
+        plotter : :class:`pyvista.Plotter`, optional
+            The plotter instance to use for visualization. If None, a new plotter will be created.
+
+            Default: None
+
+        title : str | bool
+            The title of the plot. If True, uses the system title or file name.
+
+            Default: True
+
+        color : str | None
+            The color to use for the surface meshes. Ignored if `color_by` is specified.
+
+            Default: "gray"
+
+        color_by : {"surface", "object"} | None
+            The attribute to color surface meshes by.
+
+            Default: None, which colors all meshes the same color specified by `color`.
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
+            colormap is defined by the underlying plotting library.
+
+            Default: None
+
+        surface_opacity : float | dict[int, float] | None
+            The opacity of the surfaces.
+
+            - If a float, this opacity is applied to all surfaces.
+            - If a dict, keys are surface numbers and values are per-surface opacity fractions.
+                The key ``-1`` acts as a default for surfaces not explicitly listed.
+
+            Default: 0.85
+
+        rays : ray-like data or ray trace options
+            The rays to visualize. This can be either:
+
+            - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
+            - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
+              visualizing multiple ray sets in the same plot.
+            - A subclass instance of :class:`SeqDrawRayTraceOptionsBase`, which will be used to generate rays via
+              an automatic ray trace of the system using the specified options.
+            - Or ``None``, to only visualize the system geometry without any rays.
+
+            Default: A hexapolar ray trace with 6 rings and 6 rays per ring, generated via
+            :class:`SeqDrawHexapolarRayTraceOptions`.
+
+        ray_color : str
+            The color of the rays. Ignored if `ray_color_by` is specified.
+
+            Default: "gold", though this is ignored if `ray_color_by` is not changed from the default "segment".
+
+        ray_color_by : {"segment", "wavelength", "field"} | None
+            The attribute to color rays by.
+
+            Default: "segment", which colors rays by their individual segments, resulting in rays which change color
+            at each surface interaction.
+
+        ray_cmap : str | :class:`matplotlib.colors.Colormap` | None
+            The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
+            by the underlying plotting library.
+
+            Default: None
+
+        ray_opacity : float
+            The opacity of the rays.
+
+            Default: 1.0
+
+        ray_line_width : float
+            The line width of the rays.
+
+            Default: 1.0
+
+        ray_render_lines_as_tubes : bool
+            Whether to render rays as tubes.
+
+            Default: False
+
+        ray_tube_radius : float | None
+            The radius of the ray tubes.
+
+            Default: None
+
+        ray_split_on_level_reset : bool
+            Whether to split rays on level reset.
+
+            Default: False
+
+        ray_max : int | None
+            The maximum number of rays to visualize.
+
+            Default: None
+
+        mark_ray_intercepts : bool | "only" = False
+            Whether to mark ray intercept points on the shaded model mesh. If there are no
+            rays then this option is ignored.
+
+            - ``False``: draw only the ray line segments.
+            - ``True``: draw both ray line segments and intercept points.
+            - ``"only"``: draw only intercept points.
+
+            Default: False
+
+        show_edges : bool
+            Whether to show edges.
+
+            Default: False
+
+        smooth_shading : bool
+            Whether to use smooth shading.
+
+            Default: True
+
+        show_scalar_bar : bool
+            Whether to show the scalar bar.
+
+            Default: True
+
+        lighting : bool
+            Whether to use lighting.
+
+            Default: True
+
+        off_screen : bool
+            Whether to render off-screen.
+
+            Default: False
+
+        show : bool
+            Whether to show the plot.
+
+            Default: True
+
+        **kwargs
+            Additional keyword arguments.
+
+        Returns
+        -------
+        pl : :class:`pyvista.Plotter`
+            The plotter instance used for visualization.
+        """
+        if title == True:
+            title = self.title or f"Visualization of '{self.filepath.name}'"
+        with tighten_log_level("WARNING"):
+            if isinstance(rays, SeqDrawRayTraceOptionsBase):
+                gen_rays: dict[int, "StructuredMultiRayCollection"] = {}
+                px, py = rays.generate_pupil_arrays()
+                if px.size > 0 and py.size > 0:
+                    gen_rays = {
+                        field.number: self.tools.run_full_sequential_ray_path(
+                            pupil=True,
+                            wave=rays.wave,
+                            field=field,
+                            px=px,
+                            py=py,
+                            ray_trace_type=rays.ray_trace_type,
+                            polarization=rays.use_polarization,
+                        ).ray_data
+                        for field in (self.fields if rays.field == "all" else (rays.field,))
+                    }
+
+                if isinstance(rays, SeqDrawListRayTraceOptions):
+                    direct = rays.generate_direct_arrays()
+                    if any(arr.size > 0 for arr in direct):
+                        x, y, z, l, m, n = direct
+                        gen_rays[-1] = self.tools.run_full_sequential_ray_path(
+                            pupil=False,
+                            start_surf="object",
+                            wave=rays.wave,
+                            x=x,
+                            y=y,
+                            z=z,
+                            l=l,
+                            m=m,
+                            n=n,
+                            ray_trace_type=rays.ray_trace_type,
+                            polarization=rays.use_polarization,
+                        ).ray_data
+
+                rays_ = gen_rays if gen_rays else None
+            else:
+                rays_ = rays
+
+            return self.tools.run_shaded_model_visualization_export().pvplot(
+                plotter=plotter,
+                title=title,
+                color=color,
+                color_by=color_by,
+                cmap=cmap,
+                surface_opacity=surface_opacity,
+                rays=rays_,
+                ray_color=ray_color,
+                ray_color_by=ray_color_by if ray_color_by != "field" else "source",
+                ray_cmap=ray_cmap,
+                ray_opacity=ray_opacity,
+                ray_line_width=ray_line_width,
+                ray_render_lines_as_tubes=ray_render_lines_as_tubes,
+                ray_tube_radius=ray_tube_radius,
+                ray_split_on_level_reset=ray_split_on_level_reset,
+                ray_max=ray_max,
+                mark_ray_intercepts=mark_ray_intercepts,
+                show_edges=show_edges,
+                smooth_shading=smooth_shading,
+                show_scalar_bar=show_scalar_bar,
+                lighting=lighting,
+                off_screen=off_screen,
+                show=show,
+                jupyter_backend=jupyter_backend,
+                **kwargs,
+            )
 
     # fmt: off
     @overload

@@ -3,8 +3,7 @@
 Working with Non-Sequential Optical Systems
 ===========================================
 
-This page introduces the most useful day-to-day patterns for working with a
-:class:`.NscSystem` in a Pythonic way.
+This page introduces useful patterns for working with a :class:`.NscSystem` in a Pythonic way.
 
 Like any :class:`.OpticalSystem`, a non-sequential system behaves like a native Python
 container: it supports indexing, iteration, filtering, context managers, and rich
@@ -28,8 +27,8 @@ helper methods for safely editing and exploring model data.
 Drawing the system layout
 -------------------------
 
-Static Layout Diagrams
-~~~~~~~~~~~~~~~~~~~~~~
+See the :ref:`visualizing_optical_systems` page for in-depth examples and tips on visualizing both
+sequential and non-sequential systems with built-in PyZemax tools via PyVista.
 
 The :meth:`.NscSystem.static_draw` method provides a quick way to generate a fixed layout diagram of the system. It accepts one of two modes:
 
@@ -38,8 +37,4 @@ The :meth:`.NscSystem.static_draw` method provides a quick way to generate a fix
 
 .. jupyter-execute::
 
-    opsys.static_draw(mode="3d layout");
-
-.. jupyter-execute::
-
-    opsys.static_draw(mode="shaded model", fletch_rays=True);
+    opsys.static_draw(mode="3d layout", fletch_rays=True);

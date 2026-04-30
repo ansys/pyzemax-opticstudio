@@ -44,6 +44,6 @@ def concatenate(
             f"to be the same type as the first entry which is: {cls_type}"
         )
 
-    units_map = getattr(arrays[0], "_StructuredZRDSegmentData__units_map")
-    seg_type = getattr(arrays[0], "_StructuredZRDSegmentData__segment_dataclass")
+    units_map = getattr(arrays[0], "_units_map")
+    seg_type = getattr(arrays[0], "_segment_dataclass")
     return cls_type(np.concatenate(arrays), seg_type, units_map.copy())

@@ -14,7 +14,6 @@ from ._setting_info import _SettingInfo
 from ._typing import Self
 from .component import Component
 from .env import _DETAIL_LOG_LEVEL, logdetail, logtrace, temp_log_level
-from .opsys import OpticalSystem
 from .opsys.nsc import NscSystem
 from .opsys.seq import SeqSystem
 from .results import Output
@@ -26,7 +25,7 @@ from .utilities.json import dump as _json_dump
 from .utilities.json import load as _json_load
 from .utilities.misc import PrintableBase
 from .utilities.net import get_zosapi_symbol
-from .utilities.refs import get_owning_opsys
+from .utilities.refs import get_owning_opsys, resolve_opsys
 from .utilities.strings import get_longest, indent, quoted
 
 logger = logging.getLogger(__name__)
@@ -857,18 +856,7 @@ class Task(abc.ABC):
         """Construct the task."""
         from .launcher import get_zos
 
-        zos = get_zos()
-        if opsys:  # Use a specified optical system
-            if isinstance(opsys, str):
-                opsys_name = opsys
-                opsys = zos.get_system(opsys_name)
-                if opsys is None:
-                    raise ValueError(f"No optical system of name '{opsys_name}' exists!")
-
-            if not isinstance(opsys, OpticalSystem):
-                raise TypeError("Expected opsys argument to be of type OpticalSystem.")
-        else:  # Default to the primary system
-            opsys = zos.primary_system
+        opsys = resolve_opsys(opsys)
 
         if self._only_enabled_for == "seq" and not opsys.is_seq:
             raise TypeError("opsys argument must be of type SeqSystem for this task")
@@ -885,7 +873,7 @@ class Task(abc.ABC):
 
         self._is_open = False
 
-        zos._open_tasks[opsys.name].append(self)
+        get_zos()._open_tasks[opsys.name].append(self)
         logtrace(logger, "Added task %s to zos._open_tasks['%s'] list.", repr(self), opsys.name)
 
     def _initialize(self, TheSettingsInterface, has_interface: bool, support_cfg_files=False):

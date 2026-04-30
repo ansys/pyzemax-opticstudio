@@ -1,13 +1,12 @@
 """Result classes for ray database read operations."""
 
 from collections import defaultdict
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 import logging
 import math
 import numbers
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar, Generic, Literal, Optional, Union, overload
+from typing import ClassVar, Literal, overload
 import weakref
 
 import numpy as np
@@ -21,7 +20,6 @@ from ....enums.tools import ToolType
 from ....enums.tracing import RayStatus
 from ....utilities._type_aliases import (
     AnyArrayTy,
-    BooleanArrayTy,
     ComplexArrayTy,
     ComplexFloatArrayTy,
     ConvertableToRealScalarQuantityTy,
@@ -30,82 +28,39 @@ from ....utilities._type_aliases import (
     DoubleQuantityTy,
     FloatArrayQuantityTy,
     FloatArrayTy,
-    FloatPQuantityTy,
     FloatQuantityTy,
     Int32ArrayTy,
-    Int64ArrayTy,
     RealQuantityTy,
     StructArrayTy,
 )
-from ....utilities.data import BaseFrozenData
-from ....utilities.misc import is_iterable
 from ....utilities.net import raise_if_disconnected, raise_if_owner_destroyed
-from ....utilities.plotting import auto_process_figure, get_fig_ax3d
 from ....utilities.refs import get_owning_opsys
 from ....utilities.strings import quoted
-from ....utilities.units import get_lens_units, to_quantity
+from ....utilities.units import get_lens_units
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
-
-if TYPE_CHECKING:
-    from matplotlib.colors import Colormap
-    from matplotlib.figure import Figure
-    from mpl_toolkits.mplot3d import Axes3D
+from .tracing import (
+    RaySegmentCommon,
+    StructuredMultiRayCollection,
+    StructuredRaySegmentArray,
+    T_Array,
+    T_ArrayQuantity,
+    T_ComplexArray,
+)
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, eq=False)
-class ZRDRaySegmentBasic(BaseFrozenData):
+class ZRDRaySegmentBasic(RaySegmentCommon):
     """Basic segment data held by all ZRD formats."""
 
-    level: np.int32
-    parent: np.int32
-    hit_obj: np.int32
-    status: RayStatus
-    x: FloatPQuantityTy
-    y: FloatPQuantityTy
-    z: FloatPQuantityTy
-    intensity: FloatPQuantityTy
     xy_bin: np.int32
     lm_bin: np.int32
 
-    # Whether the float values are single or double precision
-    _has_dbl_prec: ClassVar[bool] = False
+    _has_dbl_prec = False
     # Minimum number of bytes each segment can be in the ZRD file
     _min_nbytes_file: ClassVar[int] = 19
-
-    @classmethod
-    def get_dtype(cls, quantity_as_float: bool = False) -> np.dtype:
-        """Make a :class:`numpy.dtype` object holding type information for each field.
-
-        Parameters
-        ----------
-        quantity_as_float : bool
-            If set to True then any fields which are of type :class:`.Quantity`
-            will be interpreted as having type ``float`` instead of ``object``.
-
-            Default: False
-
-        Returns
-        -------
-        dtype : :class:`numpy.dtype`
-            The dtype object representing field names with their types.
-        """
-        qtypes = (FloatPQuantityTy, FloatQuantityTy, DoubleQuantityTy)
-        return np.dtype(
-            [
-                (
-                    f.name,
-                    (
-                        (np.float64 if cls._has_dbl_prec else np.float32)
-                        if quantity_as_float and f.type in qtypes
-                        else f.type
-                    ),
-                )
-                for f in fields(cls)
-            ]
-        )
 
 
 @dataclass(frozen=True, eq=False)
@@ -129,6 +84,7 @@ class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     phase_of: FloatQuantityTy
     phase_at: FloatQuantityTy
 
+    _has_dbl_prec = False
     _min_nbytes_file = 46
 
 
@@ -163,26 +119,8 @@ T_Array = TypeVar("T_Array", FloatArrayTy, DoubleArrayTy)
 T_ComplexArray = TypeVar("T_ComplexArray", ComplexFloatArrayTy, ComplexArrayTy)
 
 
-class StructuredZRDSegmentData(  # pyright: ignore[reportGeneralTypeIssues]
-    Generic[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray],
-    np.ndarray,
-):
+class StructuredZRDSegmentData(StructuredRaySegmentArray[T_Segment, T_ArrayQuantity, T_Array, T_ComplexArray]):
     """A sub-class of a structured :class:`numpy.ndarray` representing ZRD basic segment data."""
-
-    def __new__(cls, input_array: StructArrayTy, segment_type: type[T_Segment], units_map: dict[str, PlainUnit]):
-        """Construct the structured data."""
-        obj = np.asarray(input_array, copy=False).view(cls)
-        obj.__units_map = units_map
-        obj.__segment_dataclass = segment_type
-        return obj
-
-    def __array_finalize__(self, obj):
-        """Finalize array creation."""
-        if obj is not None:
-            self.__units_map: dict[str, PlainUnit] = getattr(obj, f"_StructuredZRDSegmentData__units_map", dict())
-            self.__segment_dataclass: type[T_Segment] = getattr(
-                obj, f"_StructuredZRDSegmentData__segment_dataclass", ZRDRaySegmentCompressed
-            )  # pyright: ignore[reportAttributeAccessIssue]
 
     # fmt: off
     @overload
@@ -207,16 +145,7 @@ class StructuredZRDSegmentData(  # pyright: ignore[reportGeneralTypeIssues]
 
     def __getitem__(self, key):  # type: ignore
         """Get the specific data in a named column, or all segment data at a given row / slice."""
-        x = super().__getitem__(key)
-
-        if isinstance(key, str):
-            x = np.asarray(x)  # make sure it just becomes a standard numpy array object now
-            # If the column is a physical quantity with units, construct
-            # a Quantity around the array-view that we retrieved...
-            if units := self.__units_map.get(key):
-                return Quantity(x, units)
-        # ... otherwise just return the array-view directly
-        return x
+        return super().__getitem__(key)
 
     @property
     def level(self) -> Int32ArrayTy:
@@ -381,123 +310,9 @@ class StructuredZRDSegmentData(  # pyright: ignore[reportGeneralTypeIssues]
         return self["phase_at"]
 
     @property
-    def num_segments(self) -> int:
-        """Number of segments held, equivalent to `size` attribute."""
-        return self.size
-
-    @property
-    def segment_type(self) -> type[T_Segment]:
-        """The dataclass type representing each segment."""
-        return self.__segment_dataclass
-
-    @property
     def only_basic(self) -> bool:
         """Whether this segment data only holds basic segment data."""
-        return self.__segment_dataclass is ZRDRaySegmentBasic
-
-    def get_segment(self, index: int) -> T_Segment:
-        """Retrieve data for a single segment by index.
-
-        Parameters
-        ----------
-        index : int
-            The index of the segment to get.
-
-        Returns
-        -------
-        seg : :class:`.ZRDRaySegmentBasic`
-            The segment data as a dataclass object.
-        """
-        x = self[index]
-        return self.segment_type(
-            *(
-                to_quantity(v, self.__units_map[name]) if name in self.__units_map else v
-                for v, name in zip(x, x.dtype.names)  # pyright: ignore[reportArgumentType]
-            )
-        )
-
-    def get_units(self, key: Literal["x", "y", "z", "path_length", "phase_init", "phase_of", "phase_at"]):
-        """Retrieve the units for the specified entry.
-
-        Parameters
-        ----------
-        key : str
-            The entry to look-up units for.
-
-        Returns
-        -------
-        units : :class:`pint.Unit` | None
-            Units of the entry, or None if it has no units.
-        """
-        return self.__units_map.get(key)
-
-    @auto_process_figure()
-    def plot(
-        self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
-        show: bool = True,
-        cmap: Optional[Union[str, "Colormap"]] = None,
-        **kwargs,
-    ) -> tuple["Figure", "Axes3D"]:
-        """Plot the line segments on a 3D axis.
-
-        Parameters
-        ----------
-        fig : :class:`matplotlib.Figure`
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
-
-            Default: None, such that a new figure is created.
-
-        show : bool
-            Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
-
-            Default: True
-
-        cmap : cmap : str | :class:`matplotlib.colors.Colormap`
-            Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual line segments.
-
-            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
-
-        Returns
-        -------
-        fig : :class:`matplotlib.Figure`
-            The figure object.
-
-        ax : :class:`matplotlib.Axes`
-            The corresponding axes object.
-        """
-        import matplotlib.pyplot as plt
-        from mpl_toolkits.mplot3d.art3d import Line3DCollection
-
-        fig, ax = get_fig_ax3d(fig)
-
-        x = self.x
-        y = self.y
-        z = self.z
-
-        points = np.array([z.m, x.m, y.m]).T.reshape(-1, 1, 3)
-        segments = np.concatenate([points[:-1], points[1:]], axis=1)
-
-        lc = Line3DCollection(segments, colors=plt.get_cmap(cmap)(np.linspace(0, 1, len(segments))))
-        ax.add_collection(lc)
-
-        zb_l, zb_u = ax.get_xlim()
-        xb_l, xb_u = ax.get_ylim()
-        yb_l, yb_u = ax.get_zlim()
-        ax.set_xlim(min(zb_l, z.m.min()), max(zb_u, z.m.max()))
-        ax.set_ylim(min(xb_l, x.m.min()), max(xb_u, x.m.max()))
-        ax.set_zlim(min(yb_l, y.m.min()), max(yb_u, y.m.max()))
-
-        ax.set_xlabel(f"Z [{z.u:~P}]")
-        ax.set_ylabel(f"X [{x.u:~P}]")
-        ax.set_zlabel(f"Y [{y.u:~P}]")
-
-        return fig, ax
+        return self._segment_dataclass is ZRDRaySegmentBasic
 
 
 _ZRDSegmentDataBasic = StructuredZRDSegmentData[
@@ -508,285 +323,31 @@ _ZRDSegmentDataCompressed = StructuredZRDSegmentData[
 ]
 _ZRDSegmentDataFull = StructuredZRDSegmentData[ZRDRaySegmentFull, DoubleArrayQuantityTy, DoubleArrayTy, ComplexArrayTy]
 
-_Ty_SegmentPredicate = Callable[
-    [_ZRDSegmentDataBasic | _ZRDSegmentDataCompressed | _ZRDSegmentDataFull], BooleanArrayTy
-]
+
+class StructuredZRDBasicRayData(StructuredMultiRayCollection[_ZRDSegmentDataBasic, ZRDRaySegmentBasic]):
+    """A wrapper around a structured :class:`numpy.ndarray` holding basic ZRD ray data."""
+
+    segment_array_type = _ZRDSegmentDataBasic
+    segment_type = ZRDRaySegmentBasic
 
 
-class StructuredZRDRayData:
-    """A wrapper around a structured :class:`numpy.ndarray` holding ZRD ray data."""
+class StructuredZRDCompressedFullRayData(
+    StructuredMultiRayCollection[_ZRDSegmentDataCompressed, ZRDRaySegmentCompressed]
+):
+    """A wrapper around a structured :class:`numpy.ndarray` holding compressed/full ZRD ray data."""
 
-    def __init__(
-        self,
-        zrd_format: ZRDFormatType,
-        data: StructArrayTy,
-        segs_per_ray: Int32ArrayTy,
-        wavelengths: FloatArrayQuantityTy,
-        units_map: dict[str, PlainUnit],
-    ):
-        """Construct the ray data object from the segment data array."""
-        assert segs_per_ray.size == wavelengths.m.size
+    segment_array_type = _ZRDSegmentDataCompressed
+    segment_type = ZRDRaySegmentCompressed
 
-        self.__zrd_format: ZRDFormatType = zrd_format
-        self._data: StructArrayTy = data
-        self.__num_segs_per_ray: Int32ArrayTy = segs_per_ray
-        self.__num_rays: int = segs_per_ray.size
-        self.__wavelengths: FloatArrayQuantityTy = wavelengths
-        self.__units_map: dict[str, PlainUnit] = units_map
 
-    def __bool__(self) -> bool:
-        """Whether this object holds any data."""
-        # Note: This method is important as it enables use of the pattern:
-        #     while ray_data := zrd.read(block_size=10000):
-        # for reading in and processing chunks of the ZRD files
-        return self.num_rays > 0
+class StructuredZRDFullRayData(StructuredMultiRayCollection[_ZRDSegmentDataFull, ZRDRaySegmentFull]):
+    """A wrapper around a structured :class:`numpy.ndarray` holding full ZRD ray data."""
 
-    def __iter__(self):
-        """Enable iterator support via a generator over each ray data block."""
-        for i in range(self.num_rays):
-            yield self[i]
+    segment_array_type = _ZRDSegmentDataFull
+    segment_type = ZRDRaySegmentFull
 
-    def __getitem__(
-        self, ray_index: int | slice
-    ) -> _ZRDSegmentDataBasic | _ZRDSegmentDataCompressed | _ZRDSegmentDataFull:
-        """Get the segment data block for the given ray index / slice of indices."""
-        if self._data is None:
-            raise RuntimeError("This StructuredZRDRayData object holds no ray data!")
 
-        if isinstance(ray_index, numbers.Integral):
-            if ray_index >= self.num_rays:
-                raise ValueError(f"Index {ray_index} is not in ray range [0, {self.num_rays})")
-            ray_index = slice(ray_index, ray_index + 1)
-
-        if not isinstance(ray_index, slice):
-            raise TypeError(f"Invalid type '{type(ray_index)}' for indexing.")
-        start = ray_index.start or 0
-        stop = ray_index.stop or self.num_rays
-
-        if ray_index.step and ray_index.step != 1:
-            raise ValueError("Slice step sizes other than 1 are not supported.")
-
-        if start < 0 or stop < 0:
-            raise NotImplementedError("Negative indices not yet supported.")
-
-        if start >= self.num_rays:
-            raise ValueError(f"Slice start {start} is not in ray range [0, {self.num_rays})")
-        if stop > self.num_rays:
-            raise ValueError(f"Slice stop {stop} is not in ray range [0, {self.num_rays}]")
-
-        start_index = np.sum(self.__num_segs_per_ray[:start])
-        num_segs = np.sum(self.__num_segs_per_ray[start:stop])
-        arr = self._data[start_index : (start_index + num_segs)]
-        umap = self.__units_map.copy()
-        match self.__zrd_format:
-            case ZRDFormatType.UncompressedFullData:
-                return _ZRDSegmentDataFull(arr, ZRDRaySegmentFull, umap)
-            case ZRDFormatType.CompressedFullData:
-                return _ZRDSegmentDataCompressed(arr, ZRDRaySegmentCompressed, umap)
-            case ZRDFormatType.CompressedBasicData:
-                return _ZRDSegmentDataBasic(arr, ZRDRaySegmentBasic, umap)
-
-    @property
-    def data(self) -> _ZRDSegmentDataBasic | _ZRDSegmentDataCompressed | _ZRDSegmentDataFull:
-        """All of the segment data for all rays as one :class:`.StructuredZRDSegmentData` block."""
-        return self[0 : self.num_rays]
-
-    @property
-    def num_rays(self) -> int:
-        """Number of rays in the data block."""
-        return self.__num_rays
-
-    @property
-    def num_segs_per_ray(self) -> Int32ArrayTy:
-        """Number of segments per ray for each ray in the data block."""
-        return self.__num_segs_per_ray.copy()
-
-    @property
-    def wavelengths(self) -> FloatArrayQuantityTy:
-        """Wavelength of each ray in the data block."""
-        return self.__wavelengths
-
-    def indices_where(
-        self, func: _Ty_SegmentPredicate | Sequence[_Ty_SegmentPredicate], unique: bool = True
-    ) -> Int64ArrayTy:
-        """Retrieve unique indices of the rays for which `func` applied to the segments is true.
-
-        Parameters
-        ----------
-        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
-            A function, or sequence of functions, to call on the segment data, each returning
-            an array of boolean values.
-
-            Multiple functions can be given as a sequence, resulting in segment data filtering
-            being applied procedurally - i.e., chaining the results from each call.
-
-        unique : bool
-            Whether to return only unique ray indices, or all ray indices for which the segment
-            data satisfies `func`.
-
-            Default: True
-
-        Returns
-        -------
-        indices : :class:`numpy.ndarray`
-            The indices of the rays which contain the segment data for which `func` is true.
-        """
-        funcs: list[_Ty_SegmentPredicate] = []
-        if not is_iterable(func):
-            funcs.append(func)  # pyright: ignore[reportArgumentType]
-        else:
-            funcs.extend(func)  # pyright: ignore[reportArgumentType]
-
-        if any(not callable(f) for f in funcs):
-            raise TypeError(
-                "func must be a callable, or sequence of callables, which each take StructuredZRDSegmentData "
-                "and returns a numpy array of boolean values"
-            )
-
-        data = self.data
-        final_condition = np.ones(data.shape, dtype=bool)
-        for f in funcs:
-            # Apply each condition function to subset of data where final_condition is true...
-            result = f(data[final_condition])
-            # ... and use resulting condition bool array to update final_condition,
-            #     narrowing down the indices that remain true after each applied condition
-            final_condition[final_condition] = result
-
-        indices = np.searchsorted(  # find the corresponding ray index for each segment index
-            np.cumsum(self.__num_segs_per_ray),
-            np.flatnonzero(final_condition),  # indices of self.data for which chained conditions are true
-            side="right",
-        )
-        if unique:
-            return np.unique(indices)
-        return indices
-
-    def count_where(self, func: _Ty_SegmentPredicate | Sequence[_Ty_SegmentPredicate]) -> int:
-        """Count the number of rays for which `func` applied to the segments is true.
-
-        .. note::
-
-            This is exactly equivalent to calling ``indices_where(func).size``.
-
-        Parameters
-        ----------
-        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
-            A function, or sequence of functions, to call on the segment data, each returning
-            an array of boolean values.
-
-            Multiple functions can be given as a sequence, resulting in segment data filtering
-            being applied procedurally - i.e., chaining the results from each call.
-
-        Returns
-        -------
-        size : int
-            Number of rays which contain the segment data for which `func` is true.
-        """
-        return self.indices_where(func).size
-
-    def rays_where(self, func: _Ty_SegmentPredicate | Sequence[_Ty_SegmentPredicate]) -> "StructuredZRDRayData":
-        """Construct a new block consisting of rays for which `func` applied to the segments is true.
-
-        .. note::
-
-            This method will *copy* the underlying segment data to the new data block. If memory constraints
-            are a concern, then you can instead use :meth:`.StructuredZRDRayData.each_ray_where` to yield
-            each ray via a generator expression; each yielded ray object will then be a view of the underlying
-            data in this block, instead of a copy.
-
-        Parameters
-        ----------
-        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
-            A function, or sequence of functions, to call on the segment data, each returning
-            an array of boolean values.
-
-            Multiple functions can be given as a sequence, resulting in segment data filtering
-            being applied procedurally - i.e., chaining the results from each call.
-
-        Returns
-        -------
-        data : :class:`.StructuredZRDRayData`
-            The block of ray data satisfying the supplied predicate(s).
-        """
-        indices = self.indices_where(func)
-        return StructuredZRDRayData(
-            zrd_format=self.__zrd_format,
-            data=np.concatenate([self[idx] for idx in indices]),
-            segs_per_ray=self.__num_segs_per_ray[indices],
-            wavelengths=self.__wavelengths[indices],  # pyright: ignore[reportIndexIssue]
-            units_map=self.__units_map.copy(),
-        )
-
-    def each_ray_where(self, func: _Ty_SegmentPredicate | Sequence[_Ty_SegmentPredicate]):
-        """Yield the unique ray segment blocks for which `func` applied to the segments is true.
-
-        Parameters
-        ----------
-        func : Callable[[:class:`.StructuredZRDSegmentData`], :class:`numpy.ndarray`]
-            A function, or sequence of functions, to call on the segment data, each returning
-            an array of boolean values.
-
-            Multiple functions can be given as a sequence, resulting in segment data filtering
-            being applied procedurally - i.e., chaining the results from each call.
-        """
-        for idx in self.indices_where(func):
-            yield self[idx]
-
-    @auto_process_figure()
-    def plot(
-        self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
-        show: bool = True,
-        num: int | None = None,
-        cmap: Optional[Union[str, "Colormap"]] = None,
-    ) -> tuple["Figure", "Axes3D"]:
-        """Plot the line segments of all the rays in this block on a 3D axis.
-
-        Parameters
-        ----------
-        fig : :class:`matplotlib.Figure`
-            A pre-existing figure to plot the results onto. The current axis of this figure will
-            be used.
-
-            Default: None, such that a new figure is created.
-
-        show : bool
-            Whether to display the resulting figure. This argument is effectively ignored when
-            in an IPython environment such as a Jupyter Notebook, as plots will automatically
-            be shown anyway after the execution of a cell.
-
-            Default: True
-
-        num : int
-            Optional number of randomly selected rays to plot.
-
-            Default: None, such that all rays will be plotted.
-
-        cmap : cmap : str | :class:`matplotlib.colors.Colormap`
-            Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual line segments.
-
-            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
-
-        Returns
-        -------
-        fig : :class:`matplotlib.Figure`
-            The figure object.
-
-        ax : :class:`matplotlib.Axes`
-            The corresponding axes object.
-        """
-        fig, ax = get_fig_ax3d(fig)
-
-        if num is None or int(num) >= self.num_rays:
-            for ray in self:
-                ray.plot(fig=fig, header=False, show=False, cmap=cmap)
-        else:
-            for idx in np.random.randint(self.num_rays, size=int(num)):
-                self[idx].plot(fig=fig, header=False, show=False, cmap=cmap)
-
-        return fig, ax
+_Ty_StructuredZRDRayData = StructuredZRDBasicRayData | StructuredZRDCompressedFullRayData | StructuredZRDFullRayData
 
 
 @dataclass(frozen=True, eq=False)
@@ -1097,7 +658,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
         grp.append(arr)
         return len(grp)
 
-    def read(self, block_size: ConvertableToRealScalarQuantityTy) -> StructuredZRDRayData:
+    def read(self, block_size: ConvertableToRealScalarQuantityTy) -> _Ty_StructuredZRDRayData:
         """Read at most `block_size` rays / bytes from the ZRD file.
 
         There are two possible modes of this method:
@@ -1167,7 +728,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
         Returns
         -------
-        data : :class:`.StructuredZRDRayData`
+        data : :class:`.StructuredMultiRayCollection`
             An object containing the ray data read in from this call.
 
         Examples
@@ -1335,12 +896,18 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
                 self.metadata.zrd_file,
             )
 
-        return StructuredZRDRayData(
-            self.metadata.zrd_format, arr, num_segs_per_ray, wavelengths, self.__units_map.copy()
-        )
+        match self.metadata.zrd_format:
+            case ZRDFormatType.CompressedBasicData:
+                arrcls = StructuredZRDBasicRayData
+            case ZRDFormatType.CompressedFullData:
+                arrcls = StructuredZRDCompressedFullRayData
+            case ZRDFormatType.UncompressedFullData:
+                arrcls = StructuredZRDFullRayData
 
-    def read_all(self) -> StructuredZRDRayData:
-        """Read all the rays from the ZRD file into a :class:`.StructuredZRDRayData` instance.
+        return arrcls(arr, num_segs_per_ray, wavelengths, self.__units_map.copy())
+
+    def read_all(self) -> _Ty_StructuredZRDRayData:
+        """Read all the rays from the ZRD file into a :class:`.StructuredMultiRayCollection` instance.
 
         .. warning::
 
@@ -1352,7 +919,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
         Returns
         -------
-        data : :class:`.StructuredZRDRayData`
+        data : :class:`.StructuredMultiRayCollection`
             An object containing all the ray data.
         """
         return self.read(Quantity(self.metadata.zrd_file.stat().st_size, "byte"))

@@ -126,6 +126,18 @@ for non-sequential systems) on the system instance.
 
     opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
 
+Or an interactive 3D visualization, via PyVista meshes, can be produced with :meth:`.SeqSystem.draw` (or :meth:`.NscSystem.draw`
+for non-sequential systems):
+
+.. code:: python
+
+    opsys.draw()
+
+.. jupyter-execute::
+    :hide-code:
+
+    opsys.draw(jupyter_backend="html");
+
 We can get a simple text representation of all the surface data by simply printing the system. One can use the built-in
 :func:`print` function to do this, but the print method of the system itself should generally be preferred as it uses rich
 text formatting for easier readability. Most PyZemax objects, including optical systems, derive from a common base class,
