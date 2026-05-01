@@ -1,26 +1,20 @@
 """Relative Illumination output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, TypeVar, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, TypeVar
 
 import numpy as np
 from pint.facets.plain import PlainUnit
 
-from .... import Quantity, Unit
-from ....editor_row_base import BasicEditorRowInfo
+from .... import Quantity
 from ....enums.analyses import AnalysisType
-from ....sysdata.field import FieldData
 from ....sysdata.wavelength import WavelengthData
-from ....utilities._type_aliases import DoubleArrayTy, DoubleArrayQuantityTy, RealQuantityTy, StructArrayQuantityTy
+from ....utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy, StructArrayQuantityTy
 from ....utilities.plotting import (
-    auto_plot_output_2D_data,
-    auto_plot_pv_mesh_data,
     auto_process_figure,
-    auto_process_plotter,
     get_fig_ax,
     has_dark_background,
 )
-from ....utilities.reqs import requires_package
 from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -28,8 +22,6 @@ from .generic import AnalysisOutput
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
-    from mpl_toolkits.mplot3d import Axes3D
-    from pyvista import Plotter
 
 
 @dataclass(frozen=True, eq=False)
@@ -75,16 +67,21 @@ class RelativeIlluminationExecMetadata(BaseExecMetadata):
         "field_normalization_type",
     )
 
+
 T_RelativeIlluminationMetadata = TypeVar(
-    "T_RelativeIlluminationMetadata", 
-    bound=RelativeIlluminationExecMetadata, 
+    "T_RelativeIlluminationMetadata",
+    bound=RelativeIlluminationExecMetadata,
     default=RelativeIlluminationExecMetadata,
 )
 
+
 class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata]):
+    """Relative Illumination output results."""
+
     __ylabel = "Relative Illumination"
 
     def __init__(self, TheResult, metadata: RelativeIlluminationExecMetadata, *args, **kwargs):
+        """Construct the output."""
         super().__init__(TheResult, analysis_type=AnalysisType.RelativeIllumination, metadata=metadata, *args, **kwargs)
 
         self._x: DoubleArrayQuantityTy = Quantity(np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x)
@@ -95,7 +92,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         """A list of labels for each result series."""
         own_label = f" [{self.name}]" if self.name else ""
         return [self.ylabel + own_label]
-    
+
     @property
     def description(self) -> str:
         """A brief description of what this surface sag output represents."""
@@ -120,7 +117,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         else:
             raise ValueError(f"Invalid field normalization type: '{self.metadata.field_normalization_type}'")
         return to_quantity(res, self.units_x)
-    
+
     @property
     def xlabel(self) -> str:
         """Label for the x-axis."""
@@ -136,7 +133,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         else:
             raise ValueError(f"Invalid scan type: '{self.metadata.scan_type}'")
         return f"{res} [{self.units_x}]"
-    
+
     @property
     def y(self) -> StructArrayQuantityTy:
         """The relative illumination values as a structured :class:`numpy.ndarray`."""
@@ -156,7 +153,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
     def units_y(self) -> PlainUnit:
         """Units of the y (Relative Illumination) data."""
         return PlainUnit("")
-    
+
     def _pre_cycle_or_scan_plot_hook(self, param_name: str):
         fig, ax = get_fig_ax()
         ax = fig.gca()
