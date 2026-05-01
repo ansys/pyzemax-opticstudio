@@ -7,12 +7,13 @@ from typing import Iterable, Literal
 
 from .._setting_info import _WAVE_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
-from ..enums.fields import FieldType
+from ..enums.fields import FieldNormType, FieldType
 from ..results.outputs.analyses.ri import RelativeIlluminationExecMetadata, RelativeIlluminationOutput
-from ..sysdata.wavelength import Wavelength
+from ..sysdata.wavelength import Wavelength, WavelengthData
 from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
 from ..utilities.units import to_quantity
+from .analysis import Analysis
 
 _TY_SCAN_TYPE = Literal["+y", "+x", "-y", "-x"]
 _TY_SCAN_TYPE_THEODOLITE = Literal["+Elevation", "+Azimuth", "-Elevation", "-Azimuth"]
@@ -81,16 +82,19 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         "scan_type": _SettingInfo("ScanType", validator=_validate_scan_type, converter=_convert_scan_type),
         "ray_density": _SettingInfo("RayDensity", validator=_validate_ray_density),
         "field_density": _SettingInfo("FieldDensity", validator=_validate_field_density),
-        "use_pol": _SettingInfo("UsePolarization"),
-        "log_scale": _SettingInfo("LogScale"),
-        "remove_vignetting": _SettingInfo("RemoveVignettingFactor"),
+        "used_pol": _SettingInfo("UsePolarization"),
+        "remove_vignetting": _SettingInfo("RemoveVignettingFactors"),
     }
 
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
         """Initialize the analysis."""
-        super().__init__(AnalysisType.RelativeIllumination, opsys=opsys, **kwargs)
+        super().__init__(AnalysisType.RelativeIllumination, opsys=opsys, defer_sview_init=True, **kwargs)
+
+        # We handle this in the plot() function of the output object, so always set to False in the analysis itself.
+        self.TheSettings.LogScale = False
+        self._initialize(self.TheSettings, has_interface=True, support_cfg_files=True)
 
     @property
     def wave(self) -> Wavelength:
@@ -131,20 +135,11 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
     @property
     def used_pol(self) -> bool:
         """Whether polarization is considered in the calculation."""
-        return self.settings_view.use_pol
+        return self.settings_view.used_pol
 
     @used_pol.setter
     def used_pol(self, value: bool):
-        self.settings_view.use_pol = value
-
-    @property
-    def log_scale(self) -> bool:
-        """Whether to display relative illumination on a logarithmic scale."""
-        return self.settings_view.log_scale
-
-    @log_scale.setter
-    def log_scale(self, value: bool):
-        self.settings_view.log_scale = value
+        self.settings_view.used_pol = value
 
     @property
     def remove_vignetting(self) -> bool:
@@ -166,7 +161,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         ray_density: int | None = None,
         field_density: int | None = None,
         used_pol: bool | None = None,
-        log_scale: bool | None = None,
         remove_vignetting: bool | None = None,
         **_,
     ) -> RelativeIlluminationOutput:
@@ -206,12 +200,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
             Default: None, such that the current value as given by
             :attr:`.RelativeIlluminationAnalysis.used_pol` is used.
 
-        log_scale : bool
-            Whether to display relative illumination on a logarithmic scale.
-
-            Default: None, such that the current value as given by
-            :attr:`.RelativeIlluminationAnalysis.log_scale` is used.
-
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
@@ -233,32 +221,34 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
                 ray_density=ray_density,
                 field_density=field_density,
                 used_pol=used_pol,
-                log_scale=log_scale,
                 remove_vignetting=remove_vignetting,
             ),
         )
 
         settings_cache = self.get_last_settings()
 
-        stg_wave: Wavelength = settings_cache["wave"]
+        stg_wave: WavelengthData = settings_cache["wave"].getdata()
 
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+        if opsys.system_data.fields.norm == FieldNormType.Radial:
+            field_normalization_type = "radial"
+        else:
+            field_normalization_type = "rectangular"
         meta = RelativeIlluminationExecMetadata(
             **base_meta.asdict(),
-            wave=({stg_wave.name: stg_wave.getdata()}),
+            wave=stg_wave,
             scan_type=settings_cache["scan_type"],
             ray_density=settings_cache["ray_density"],
             field_density=settings_cache["field_density"],
-            used_pol=settings_cache["use_pol"],
-            log_scale=settings_cache["log_scale"],
+            used_pol=settings_cache["used_pol"],
             remove_vignetting=settings_cache["remove_vignetting"],
             field_units=opsys.fields.units,
             max_field_x=to_quantity(opsys.fields.maximum_x.x.value, opsys.fields.units),
             max_field_y=to_quantity(opsys.fields.maximum_y.y.value, opsys.fields.units),
-            field_normalization_type=opsys.field_normalization_type,
+            field_normalization_type=field_normalization_type,
         )
 
-        return RelativeIlluminationOutput(TheResults, metadata=meta)
+        return RelativeIlluminationOutput(TheResults, metadata=meta, name=name)
 
     def settings(
         self,
@@ -268,7 +258,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         ray_density: int | None = None,
         field_density: int | None = None,
         used_pol: bool | None = None,
-        log_scale: bool | None = None,
         remove_vignetting: bool | None = None,
         **_,
     ) -> ConfigSettingsView:
@@ -306,11 +295,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        log_scale : bool
-            Whether to display relative illumination on a logarithmic scale.
-
-            Default: None, meaning this setting will not updated.
-
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
@@ -329,7 +313,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
                 ray_density=ray_density,
                 field_density=field_density,
                 used_pol=used_pol,
-                log_scale=log_scale,
                 remove_vignetting=remove_vignetting,
             ),
         )
@@ -343,7 +326,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         ray_density: int | None = None,
         field_density: int | None = None,
         used_pol: bool | None = None,
-        log_scale: bool | None = None,
         remove_vignetting: bool | None = None,
         **_,
     ):
@@ -381,11 +363,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        log_scale : bool
-            Whether to display relative illumination on a logarithmic scale.
-
-            Default: None, meaning this setting will not updated.
-
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
@@ -399,7 +376,6 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
                 ray_density=ray_density,
                 field_density=field_density,
                 used_pol=used_pol,
-                log_scale=log_scale,
                 remove_vignetting=remove_vignetting,
             ),
         ) as settings_view:

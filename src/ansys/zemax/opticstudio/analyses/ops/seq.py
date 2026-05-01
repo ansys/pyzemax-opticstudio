@@ -3557,12 +3557,11 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = 1,
+        wave: Wavelength | int | str = "primary",
         scan_type: _TY_RI_SCAN_TYPE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
-        use_pol: bool = False,
-        log_scale: bool = False,
+        used_pol: bool = False,
         remove_vignetting: bool = True,
     ) -> RelativeIlluminationOutput:
         """Execute a new Relative Illumination analysis with the specified settings.
@@ -3580,7 +3579,7 @@ class SeqAnalyses(Analyses):
             Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
             to the wave number, or a string corresponding to a wavelength alias / name.
 
-            Default: 1, such that the first wavelength defined in the system is used.
+            Default: "primary", such that the primary wavelength defined in the system is used.
 
         scan_type : {"+y", "+x", "-y", "-x"}
             Direction of field scan. For theodolite angle field types, use
@@ -3599,13 +3598,8 @@ class SeqAnalyses(Analyses):
 
             Default: 20
 
-        use_pol : bool
+        used_pol : bool
             Whether to enable polarization considerations in the calculations.
-
-            Default: False
-
-        log_scale : bool
-            Whether to display relative illumination on a logarithmic scale.
 
             Default: False
 
@@ -3626,8 +3620,7 @@ class SeqAnalyses(Analyses):
                 scan_type=scan_type,
                 ray_density=ray_density,
                 field_density=field_density,
-                used_pol=use_pol,
-                log_scale=log_scale,
+                used_pol=used_pol,
                 remove_vignetting=remove_vignetting,
             )
 
@@ -6473,12 +6466,11 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = 1,
+        wave: Wavelength | int | str = "primary",
         scan_type: _TY_RI_SCAN_TYPE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
-        use_pol: bool = False,
-        log_scale: bool = False,
+        used_pol: bool = False,
         remove_vignetting: bool = True,
     ) -> RelativeIlluminationOutput:
         """Execute a new Relative Illumination analysis with the specified settings.
@@ -6489,7 +6481,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
             to the wave number, or a string corresponding to a wavelength alias / name.
 
-            Default: 1, such that the first wavelength defined in the system is used.
+            Default: "primary", such that the primary wavelength defined in the system is used.
 
         scan_type : {"+y", "+x", "-y", "-x"}
             Direction of field scan. For theodolite angle field types, use
@@ -6508,13 +6500,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 20
 
-        use_pol : bool
+        used_pol : bool
             Whether to enable polarization considerations in the calculations.
-
-            Default: False
-
-        log_scale : bool
-            Whether to display relative illumination on a logarithmic scale.
 
             Default: False
 
@@ -6535,7 +6522,6 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             scan_type=scan_type,
             ray_density=ray_density,
             field_density=field_density,
-            use_pol=use_pol,
-            log_scale=log_scale,
+            used_pol=used_pol,
             remove_vignetting=remove_vignetting,
         )
