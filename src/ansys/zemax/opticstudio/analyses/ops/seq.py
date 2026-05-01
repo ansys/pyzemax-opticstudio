@@ -39,6 +39,8 @@ from ..mtf import (
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..psf import FftPsfAnalysis, FftPsfOutput, HuygensPsfAnalysis, HuygensPsfOutput
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
+from ..ri import RelativeIlluminationAnalysis, RelativeIlluminationOutput
+from ..ri import _TY_SCAN_TYPE as _TY_RI_SCAN_TYPE
 from ..rms import (
     _TY_FLD_DENS,
     _TY_FOCUS_DENS,
@@ -3529,6 +3531,106 @@ class SeqAnalyses(Analyses):
                 remove_power=remove_power,
             )
 
+    @staticmethod
+    def open_relative_illumination(opsys: SeqSystem | str | None = None) -> RelativeIlluminationAnalysis:
+        """Open a new Relative Illumination analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RelativeIlluminationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RelativeIlluminationAnalysis(opsys)
+
+    @classmethod
+    def run_relative_illumination(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = 1,
+        scan_type: _TY_RI_SCAN_TYPE = "+y",
+        ray_density: int = 10,
+        field_density: int = 20,
+        use_pol: bool = False,
+        log_scale: bool = False,
+        remove_vignetting: bool = True,
+    ) -> RelativeIlluminationOutput:
+        """Execute a new Relative Illumination analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
+            to the wave number, or a string corresponding to a wavelength alias / name.
+
+            Default: 1, such that the first wavelength defined in the system is used.
+
+        scan_type : {"+y", "+x", "-y", "-x"}
+            Direction of field scan. For theodolite angle field types, use
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+
+            Default: "+y", such that the positive Y field direction is scanned.
+
+        ray_density : int
+            Number of rays traced per field point. Must be an integer in the range [5, 99].
+
+            Default: 10
+
+        field_density : int
+            Number of field points sampled along the scan direction. Must be an integer in the
+            range [5, 100].
+
+            Default: 20
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        log_scale : bool
+            Whether to display relative illumination on a logarithmic scale.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether to remove the vignetting factor from the calculation.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RelativeIlluminationOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_relative_illumination(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                scan_type=scan_type,
+                ray_density=ray_density,
+                field_density=field_density,
+                used_pol=use_pol,
+                log_scale=log_scale,
+                remove_vignetting=remove_vignetting,
+            )
+
 
 class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
     """An interface through which to open and run sequential mode analyses on a specific system."""
@@ -6355,4 +6457,85 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             remove_tilt_x=remove_tilt_x,
             remove_tilt_y=remove_tilt_y,
             remove_power=remove_power,
+        )
+
+    def open_relative_illumination(self) -> RelativeIlluminationAnalysis:
+        """Open a new Relative Illumination analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RelativeIlluminationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_relative_illumination(self.opsys)
+
+    def run_relative_illumination(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = 1,
+        scan_type: _TY_RI_SCAN_TYPE = "+y",
+        ray_density: int = 10,
+        field_density: int = 20,
+        use_pol: bool = False,
+        log_scale: bool = False,
+        remove_vignetting: bool = True,
+    ) -> RelativeIlluminationOutput:
+        """Execute a new Relative Illumination analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
+            to the wave number, or a string corresponding to a wavelength alias / name.
+
+            Default: 1, such that the first wavelength defined in the system is used.
+
+        scan_type : {"+y", "+x", "-y", "-x"}
+            Direction of field scan. For theodolite angle field types, use
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+
+            Default: "+y", such that the positive Y field direction is scanned.
+
+        ray_density : int
+            Number of rays traced per field point. Must be an integer in the range [5, 99].
+
+            Default: 10
+
+        field_density : int
+            Number of field points sampled along the scan direction. Must be an integer in the
+            range [5, 100].
+
+            Default: 20
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        log_scale : bool
+            Whether to display relative illumination on a logarithmic scale.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether to remove the vignetting factor from the calculation.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RelativeIlluminationOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_relative_illumination(
+            self.opsys,
+            name=name,
+            wave=wave,
+            scan_type=scan_type,
+            ray_density=ray_density,
+            field_density=field_density,
+            use_pol=use_pol,
+            log_scale=log_scale,
+            remove_vignetting=remove_vignetting,
         )
