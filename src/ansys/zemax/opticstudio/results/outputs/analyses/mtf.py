@@ -867,7 +867,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "field_units": "Field Units",
         "max_field_x": "Max Field X",
         "max_field_y": "Max Field Y",
-        "field_normalization_type": "Field Noralization Type",
+        "field_normalization_type": "Field Normalization Type",
     }
 
     _value_formatter = {
