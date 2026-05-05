@@ -532,15 +532,24 @@ def configure(
     LOGGER.debug("%s", _SESSION)
 
 
-def are_nyi_warnings_enabled() -> bool:
+def are_nyi_warnings_enabled(value: bool | None = None) -> bool:
     """Check if not-yet-implemented warnings are enabled in the logger.
 
+    Parameters
+    ----------
+    value : bool | None
+        If specified, set the not-yet-implemented warnings enabled flag to this value.
+
+        Default: None, such that the value is not changed.
     Returns
     -------
     flag : bool
         True if not-yet-implemented warnings are enabled, False otherwise.
     """
     from . import _SESSION
+
+    if value is not None:
+        _SESSION.enable_not_yet_impl_log_warnings = bool(value)
 
     return _SESSION.enable_not_yet_impl_log_warnings
 

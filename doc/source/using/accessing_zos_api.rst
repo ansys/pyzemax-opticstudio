@@ -10,6 +10,7 @@ Accessing the Underlying ZOS-API
     import ansys.zemax.opticstudio as zmx
     zmx.auto_configure()
 
+    import matplotlib.pyplot as plt
     from rich import print
 
     zos = zmx.launch_zos()
@@ -195,7 +196,17 @@ As a more concrete example of how to use the underlying ZOS-API interfaces direc
         NumberToSave=20,
     )
 
-    # Load one of the generated Monte Carlo files as a new system, then tabulate and draw it
+    # Load one of the generated Monte Carlo files as a new system
     with zos.load_new_system(tolerance_dir / "MC_T0001.zmx", name="MC1") as opsys_tol:
-        opsys_tol.tabulate()
-        opsys_tol.static_draw("3d layout", ray_pattern="grid", num_rays=20)
+        # Plot the MTF of the nominal and toleranced systems side-by-side for comparison
+        fig, (ax_nominal, ax_tol) = plt.subplots(1, 2, figsize=(10, 5), constrained_layout=True)
+
+        fig.sca(ax_nominal)
+        opsys.analyses.run_fft_mtf(max_freq=300).plot(
+            fig=fig, cmap="cet_isolum", title="Nominal System", show=False
+        )
+
+        fig.sca(ax_tol)
+        opsys_tol.analyses.run_fft_mtf(max_freq=300).plot(
+            fig=fig, cmap="cet_isolum", title="Toleranced System - MC Run 1"
+        )

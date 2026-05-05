@@ -14,7 +14,7 @@ from rich.console import Console
 from .analyses import Analysis
 from .analyses.ops import AnalysesInterface
 from .enums.conn import LicenseType, ZOSConnectionType
-from .env import _DETAIL_LOG_LEVEL, logdetail
+from .env import _DETAIL_LOG_LEVEL, are_nyi_warnings_enabled, logdetail
 from .opsys import NscSystem, SeqSystem
 from .task import Task
 from .tools import Tool
@@ -410,6 +410,8 @@ class ZOS(PrintableBase):
         if proj_dir := opsys.project_directory:
             logger.info("Project directory for loaded system: %s", quoted(proj_dir))
 
+        prev_nyi_state = are_nyi_warnings_enabled()
+        are_nyi_warnings_enabled(False)
         if int(opsys.TheSystem.Mode) != prev_mode:
             opsys._switch_cls_type()
         opsys._refresh_all_containers()
@@ -430,14 +432,21 @@ class ZOS(PrintableBase):
                 opsys.analyses.count_open,
             )
 
+        if proxy_warn := _make_proxy_comps_warning(opsys):
+            logger.warning(proxy_warn)
+
         if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
-            tables = opsys.tabulate(show=False, strip_zero_columns=True, leading=0)
-            console = Console(file=StringIO(), record=True)
-            console.print(*tables.values())
-            rendered = console.export_text()
-            logdetail(logger, "%s", rendered, extra={"renderable": True})
+            try:
+                tables = opsys.tabulate(show=False, strip_zero_columns=True, leading=0)
+                console = Console(file=StringIO(), record=True)
+                console.print(*tables.values())
+                rendered = console.export_text()
+                logdetail(logger, "%s", rendered, extra={"renderable": True})
+            except Exception as ex:
+                logger.warning("Failed to tabulate system '%s': %s", opsys.name, ex)
 
         opsys._auto_check_status("FullSystemChanges")
+        are_nyi_warnings_enabled(prev_nyi_state)
         return opsys
 
     def load_sample(
@@ -612,6 +621,8 @@ class ZOS(PrintableBase):
         if TheSystem is None:
             raise RuntimeError(f"The file '{filename}' could not be loaded into a new system.")
 
+        prev_nyi_state = are_nyi_warnings_enabled()
+        are_nyi_warnings_enabled(False)
         opsys = _wrap_system(TheSystem, name)
         self._systems[opsys.name] = opsys
 
@@ -625,6 +636,20 @@ class ZOS(PrintableBase):
                     logger.debug("Loaded existing analysis %s into system '%s'", an.name, opsys.name)
 
         logger.info(f"Lens file loaded into system with name '{opsys.name}' in {dur:.3f~#P}")
+        if proxy_warn := _make_proxy_comps_warning(opsys):
+            logger.warning(proxy_warn)
+
+        if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
+            try:
+                tables = opsys.tabulate(show=False, strip_zero_columns=True, leading=0)
+                console = Console(file=StringIO(), record=True)
+                console.print(*tables.values())
+                rendered = console.export_text()
+                logdetail(logger, "%s", rendered, extra={"renderable": True})
+            except Exception as ex:
+                logger.warning("Failed to tabulate system '%s': %s", opsys.name, ex)
+
+        are_nyi_warnings_enabled(prev_nyi_state)
         return opsys
 
     def load_new_sample_system(self, filename: str | Path, name: str, **kwargs) -> SeqSystem | NscSystem:
@@ -764,3 +789,19 @@ def _wrap_system(TheSystem, name: str):
         return SeqSystem(TheSystem, name)
 
     return NscSystem(TheSystem, name)
+
+
+def _make_proxy_comps_warning(opsys: SeqSystem | NscSystem):
+    from .nsc_objects.nscobj import ProxyNscObject
+    from .surfaces.surface import ProxySurface
+
+    proxy_types = set(comp.data_type for comp in opsys if isinstance(comp, (ProxySurface, ProxyNscObject)))
+    if not proxy_types:
+        return None
+
+    return (
+        f"The loaded system contains component types ({', '.join(quoted(t.name) for t in proxy_types)}) which "
+        "have not yet been directly wrapped in PyZemax. They will be represented as proxy objects instead. See "
+        "the documentation (Getting Started -> Accessing the Underlying ZOS-API -> Working with Proxy Surfaces "
+        "and Objects) for details on working with these objects."
+    )
