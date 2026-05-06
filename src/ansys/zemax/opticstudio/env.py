@@ -76,6 +76,7 @@ def logtrace(logger: logging.Logger, message: str, *args, **kwargs):
     **kwargs
         Keyword arguments for the log message.
     """
+    kwargs.setdefault("stacklevel", 3)
     getattr(logger, "trace")(message, *args, **kwargs)
 
 
@@ -96,6 +97,7 @@ def logdetail(logger: logging.Logger, message: str, *args, **kwargs):
     **kwargs
         Keyword arguments for the log message.
     """
+    kwargs.setdefault("stacklevel", 3)
     getattr(logger, "detail")(message, *args, **kwargs)
 
 

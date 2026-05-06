@@ -32,6 +32,10 @@ class Tools:
             "shaded_model_visualization_export.ShadedModelVisualizationExportTool",
             "shaded_model_visualization_export",
         ),
+        ToolType.SequenceSelector: (
+            "nsc_sequence_selector.NscSequenceGeneratorViaRayDatabaseTool",
+            "sequence_generator",
+        ),
     }
 
     @classmethod
