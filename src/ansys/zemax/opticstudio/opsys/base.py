@@ -27,6 +27,7 @@ from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusL
 from ..enums.nscobjects import NscObjectType
 from ..enums.parameters import ParameterSolveType
 from ..enums.surfaces import SurfaceType
+from ..enums.tools import ToolType
 from ..env import (
     _TRACE_LOG_LEVEL,
     action_system_status_log_verbosity,
@@ -52,6 +53,7 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
 
     from ..analyses.analysis import Analysis
+    from ..tools.tool import Tool
     from .nsc import NscSystem
     from .seq import SeqSystem
 
@@ -677,6 +679,28 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         if analysis_type is not None:
             analyses = [a for a in analyses if a.analysis_type == analysis_type]
         return analyses
+
+    def get_open_tools(self, tool_type: ToolType | None = None) -> list["Tool"]:
+        """Get a list of all open tools for this optical system.
+
+        Parameters
+        ----------
+        tool_type : ToolType | None
+            If given, only open tools of this type will be returned.
+
+            Default: None
+
+        Returns
+        -------
+        open_tools : list[:class:`.Tool`]
+            A list of all open tools for this optical system.
+        """
+        from ..launcher import get_zos
+
+        tools = get_zos().get_open_tools().get(self.name, [])
+        if tool_type is not None:
+            tools = [t for t in tools if t.tool_type == tool_type]
+        return tools
 
     def iter_params(self) -> Generator[Parameter, None, None]:
         """Iterate over all parameters associated with this system.

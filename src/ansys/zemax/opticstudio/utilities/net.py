@@ -215,7 +215,14 @@ def getsettingnames(TheSettings, unreadable=None) -> tuple[str, ...]:
     return tuple(
         m
         for m in dir(TheSettings)
-        if m not in unreadable and m not in notsettings and m[0].isupper() and not callable(getattr(TheSettings, m))
+        if (
+            m not in unreadable
+            and m not in notsettings
+            and m[0].isupper()
+            and not callable(getattr(TheSettings, m))
+            # filter out System.Collections properties that are not actually settings
+            and not hasattr(getattr(TheSettings, m), "Count")
+        )
     )
 
 

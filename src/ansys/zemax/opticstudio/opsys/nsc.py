@@ -1,14 +1,17 @@
 """Non-sequential optical system wrapper class and associated logic."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 from pathlib import Path
 import tempfile
-from typing import TYPE_CHECKING, Callable, Generator, Literal, Optional, Sequence, Union, cast, overload
+from typing import TYPE_CHECKING, Callable, Generator, Iterator, Literal, Optional, Sequence, Union, cast, overload
+import weakref
 
 from rich.table import Table as _rich_Table
 
 from ..enums import NscObjectType
+from ..enums.conn import LicenseType
 from ..env import logtrace, temp_action_system_status_log_verbosity, tighten_log_level
 from ..nsc_objects import NscObject, NscObjectData
 from ..nsc_objects._mapper import wrap_nsc_object
@@ -16,9 +19,11 @@ from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
 from ..nsc_objects.sources import SourceObject, SourceObjectData
 from ..sysdata import NscSystemData
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.data import BaseFrozenData
-from ..utilities.net import raise_if_disconnected
+from ..utilities.net import make_dotnet_list, raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.reqs import requires_zos
+from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
 
 if TYPE_CHECKING:
@@ -89,6 +94,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
     def _init_data(self):
         self._sysdata = NscSystemData(self.TheSystem.SystemData, self)
+        self.__sequences: NscSequenceList | None = None
         self._refresh_all_containers()
 
     def _check_index(self, index: int) -> int:
@@ -148,6 +154,18 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         from ..tools import NscSystemTools
 
         return NscSystemTools(self)
+
+    @property
+    def sequences(self) -> "NscSequenceList":
+        """A Pythonic mutable wrapper around the NSC sequence selector list.
+
+        This property caches a single :class:`.NscSequenceList` instance per
+        :class:`.NscSystem` instance to support efficient batch operations with
+        :meth:`.NscSequenceList.open_session`.
+        """
+        if self.__sequences is None:
+            self.__sequences = NscSequenceList(self)
+        return self.__sequences
 
     @property
     @raise_if_disconnected
@@ -1225,3 +1243,1230 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 **kwargs,
             ),
         )
+
+
+_Ty_SequenceSpec = str | Sequence[object]
+_Ty_SequenceSortType = Literal[
+    "flux",
+    "size",
+    "num_diffractions",
+    "ghost_order",
+    "tir_order",
+    "mean_path_length",
+    "num_rays",
+    "unique_count",
+    "image_object_number",
+]
+
+
+@dataclass(frozen=True)
+class NscSequenceElement(BaseFrozenData):
+    """Immutable wrapper around one sequence element."""
+
+    object_number: int
+    face_number: int
+    diffraction_order_x: int | None = None
+    diffraction_order_y: int | None = None
+
+    @property
+    def has_diffraction(self) -> bool:
+        """Whether any diffraction order is defined for this element."""
+        return self.has_diffraction_x or self.has_diffraction_y
+
+    @property
+    def has_diffraction_x(self) -> bool:
+        """Whether an x diffraction order is defined."""
+        return self.diffraction_order_x is not None
+
+    @property
+    def has_diffraction_y(self) -> bool:
+        """Whether a y diffraction order is defined."""
+        return self.diffraction_order_y is not None
+
+    @property
+    def filter_str(self) -> str:
+        """The filter string representation of this sequence element."""
+        base = f"{self.object_number}.{self.face_number}"
+        if self.has_diffraction:
+            if self.has_diffraction_x and self.has_diffraction_y:
+                return f"{base}/({self.diffraction_order_x},{self.diffraction_order_y})"
+            elif self.has_diffraction_x:
+                return f"{base}/({self.diffraction_order_x},*)"
+            else:  # has_diffraction_y
+                return f"{base}/(*,{self.diffraction_order_y})"
+        return base
+
+    @classmethod
+    def from_api(cls, sequence_element) -> "NscSequenceElement":
+        """Create an immutable wrapper from a raw ZOS-API SequenceElement."""
+        if sequence_element is None:
+            raise ValueError("Expected a valid sequence element, got None")
+
+        diffraction_order_x = sequence_element.DiffractionOrderX
+        diffraction_order_y = sequence_element.DiffractionOrderY
+
+        return cls(
+            object_number=int(sequence_element.ObjectNumber),
+            face_number=int(sequence_element.FaceNumber),
+            diffraction_order_x=None if diffraction_order_x is None else int(diffraction_order_x),
+            diffraction_order_y=None if diffraction_order_y is None else int(diffraction_order_y),
+        )
+
+    def to_api(self):
+        """Convert this immutable wrapper to a ZOS-API SequenceElement instance."""
+        from ..utilities.net import get_zosapi_symbol
+
+        SequenceElement = get_zosapi_symbol("Tools.Sequences.SequenceElement")
+        if self.diffraction_order_x is None and self.diffraction_order_y is None:
+            return SequenceElement(self.object_number, self.face_number)
+
+        return SequenceElement(
+            self.object_number,
+            self.face_number,
+            self.diffraction_order_x,
+            self.diffraction_order_y,
+        )
+
+
+class NscSequence:
+    """A mutable view onto one sequence entry in :class:`.NscSequenceList`."""
+
+    def __init__(self, owner: "NscSequenceList", index: int, generation: int):
+        """Initialize the sequence view."""
+        self.__owner = weakref.ref(owner)
+        self.__index = int(index)
+        self.__generation = int(generation)
+
+    @property
+    @raise_if_owner_destroyed("sequence list", "sequence")
+    def owner(self) -> "NscSequenceList":
+        """The :class:`.NscSequenceList` which owns this sequence view."""
+        return self.__owner()  # pyright: ignore[reportReturnType]
+
+    @property
+    def is_stale(self) -> bool:
+        """Whether this sequence view is stale due to structural list changes."""
+        try:
+            return self.__generation != self.owner._view_generation
+        except RuntimeError:
+            return True
+
+    def _assert_not_stale(self):
+        if self.is_stale:
+            raise RuntimeError(
+                "This sequence view is stale because the sequence list structure has changed. "
+                "Retrieve a fresh sequence from opsys.sequences before continuing."
+            )
+
+    @property
+    def index(self) -> int:
+        """Zero-based index in the owning sequence list."""
+        self._assert_not_stale()
+        return self.__index
+
+    @property
+    def index1(self) -> int:
+        """One-based index in the owning sequence list."""
+        return self.index + 1
+
+    def _snapshot(self):
+        self._assert_not_stale()
+        return self.owner._get_sequence_copy(self.__index)
+
+    @property
+    def name(self) -> str:
+        """Name of the sequence."""
+        return str(self._snapshot().Name)
+
+    @name.setter
+    def name(self, value: str):
+        self.rename(value)
+
+    @property
+    def is_enabled(self) -> bool:
+        """Whether the sequence is currently enabled."""
+        return bool(self._snapshot().IsEnabled)
+
+    @is_enabled.setter
+    def is_enabled(self, value: bool):
+        self.owner.set_enabled(self.index, value)
+
+    @property
+    def is_valid(self) -> bool:
+        """Snapshot validity flag from :class:`ISequence`."""
+        return bool(self._snapshot().IsValid)
+
+    @property
+    def is_complete(self) -> bool:
+        """Snapshot completeness flag from :class:`ISequence`."""
+        return bool(self._snapshot().IsComplete)
+
+    @property
+    def is_resolved(self) -> bool:
+        """Snapshot resolved-state flag from :class:`ISequence`."""
+        return bool(self._snapshot().IsResolved)
+
+    @property
+    def flux(self) -> RealQuantityTy:
+        """Total ending flux of the sequence."""
+        return to_quantity(float(self._snapshot().Flux), self.owner.opsys.system_data.units.source_units)
+
+    @property
+    def mean_path_length(self) -> RealQuantityTy:
+        """Mean path length of contributing rays."""
+        return lens_quantity(float(self._snapshot().MeanPathLength), opsys=self.owner.opsys)
+
+    @property
+    def num_rays(self) -> int:
+        """Number of rays contributing to this sequence."""
+        return int(self._snapshot().NumRays)
+
+    @property
+    def num_diffractive_events(self) -> int:
+        """Number of diffractive events in the sequence."""
+        return int(self._snapshot().NumDiffractiveEvents)
+
+    @property
+    def num_diffractive_elements(self) -> int:
+        """Number of diffractive elements in the sequence."""
+        return int(self._snapshot().NumDiffractiveElements)
+
+    @property
+    def has_defined_stop(self) -> bool:
+        """Whether the sequence has an explicitly defined stop element."""
+        return bool(self._snapshot().HasDefinedStop)
+
+    @property
+    def has_ghost_order(self) -> bool:
+        """Whether a ghost order value is resolved."""
+        return bool(self._snapshot().HasGhostOrder)
+
+    @property
+    def ghost_order(self) -> int:
+        """Ghost order of the sequence (or -1 when unresolved)."""
+        return int(self._snapshot().GhostOrder)
+
+    @property
+    def has_tir_order(self) -> bool:
+        """Whether a TIR order value is resolved."""
+        return bool(self._snapshot().HasTIROrder)
+
+    @property
+    def tir_order(self) -> int:
+        """TIR order of the sequence (or -1 when unresolved)."""
+        return int(self._snapshot().TIROrder)
+
+    @property
+    def are_all_elements_unique(self) -> bool:
+        """Whether all sequence elements are unique."""
+        return bool(self._snapshot().AreAllElementsUnique)
+
+    @property
+    def num_elements(self) -> int:
+        """Number of elements in this sequence."""
+        return int(self._snapshot().NumberOfElements)
+
+    @property
+    def source(self) -> NscSequenceElement:
+        """Source sequence element, wrapped as :class:`.NscSequenceElement`."""
+        return self._wrap_element(self._snapshot().Source)
+
+    @property
+    def stop(self) -> NscSequenceElement | None:
+        """Stop sequence element, wrapped as :class:`.NscSequenceElement` when present."""
+        stop = self._snapshot().Stop
+        return None if stop is None else self._wrap_element(stop)
+
+    @property
+    def image(self) -> NscSequenceElement:
+        """Image sequence element, wrapped as :class:`.NscSequenceElement`."""
+        return self._wrap_element(self._snapshot().Image)
+
+    @staticmethod
+    def _wrap_element(sequence_element) -> NscSequenceElement:
+        return NscSequenceElement.from_api(sequence_element)
+
+    @property
+    def elements(self) -> tuple[NscSequenceElement, ...]:
+        """Elements of the sequence as immutable wrapper values."""
+        return tuple(self._wrap_element(element) for element in self._snapshot().Elements)
+
+    def get_element_at(self, index: int) -> NscSequenceElement:
+        """Get one sequence element from the snapshot by zero-based index."""
+        if index < 0:
+            index += len(self)
+        if index < 0 or index >= len(self):
+            raise IndexError(f"Element index {index} is out of range for sequence of size {len(self)}")
+        return self._wrap_element(self._snapshot().GetElementAt(index))
+
+    def snapshot(self):
+        """Return the underlying :class:`ISequence` snapshot copy."""
+        return self._snapshot()
+
+    def rename(self, new_name: str):
+        """Rename this sequence."""
+        self.owner.rename(self.index, new_name)
+
+    def enable(self):
+        """Enable this sequence."""
+        return self.owner.enable(self.index)
+
+    def disable(self):
+        """Disable this sequence."""
+        return self.owner.disable(self.index)
+
+    def replace(self, sequence: _Ty_SequenceSpec):
+        """Replace this sequence with new sequence content."""
+        self.owner.replace(self.index, sequence)
+
+    def offset_object_numbers(self, start_at_object: int, off: int, end_at_object: int | None = None) -> int:
+        """Offset object numbers in this sequence."""
+        return self.owner.offset_object_numbers(
+            self.index,
+            start_at_object=start_at_object,
+            off=off,
+            end_at_object=end_at_object,
+        )
+
+    def add_to_group(self, group_name: str):
+        """Add this sequence to a named group."""
+        self.owner.add_sequence_to_group(group_name, self.index)
+
+    def remove_from_group(self, group_name: str):
+        """Remove this sequence from a named group."""
+        self.owner.remove_sequence_from_group(group_name, self.index)
+
+    def delete(self):
+        """Delete this sequence from its owner list."""
+        self.owner.delete(self.index)
+
+    def __len__(self) -> int:
+        """Get the number of elements in the sequence."""
+        return self.num_elements
+
+    def __iter__(self) -> Iterator[NscSequenceElement]:
+        """Iterate through sequence elements from a snapshot."""
+        return iter(self.elements)
+
+    def __getitem__(self, key: int) -> NscSequenceElement:
+        """Get a sequence element by index."""
+        return self.get_element_at(key)
+
+    def __str__(self) -> str:
+        """Make a string representation of the sequence content."""
+        return ", ".join(element.filter_str for element in self.elements)
+
+    def __repr__(self) -> str:
+        """Make a representation of the sequence view."""
+        return f"<NscSequence name={self.name!r}, index={self.index}>"
+
+
+class NscSequenceGroup:
+    """Pythonic wrapper around a named sequence group."""
+
+    def __init__(self, owner: "NscSequenceList", name: str):
+        """Initialize the group wrapper."""
+        self.__owner = weakref.ref(owner)
+        self.__name = str(name)
+
+    @property
+    @raise_if_owner_destroyed("sequence list", "sequence group")
+    def owner(self) -> "NscSequenceList":
+        """The :class:`.NscSequenceList` which owns this group wrapper."""
+        return self.__owner()  # pyright: ignore[reportReturnType]
+
+    def _snapshot(self):
+        with self.owner._selector_context() as selector:
+            return selector.GetSequenceGroup(self.__name)
+
+    @property
+    def name(self) -> str:
+        """Current name of the sequence group."""
+        return self.__name
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """Names of sequences currently contained in this group."""
+        return tuple(str(sequence.Name) for sequence in self._snapshot().Sequences)
+
+    @property
+    def sequences(self) -> tuple[NscSequence, ...]:
+        """Live sequence views for all group members."""
+        return tuple(self.owner.find(name) for name in self.names)
+
+    def get(self, key: int | str, default: NscSequence | None = None) -> NscSequence | None:
+        """Retrieve one sequence from this group by index or sequence name."""
+        try:
+            if isinstance(key, str):
+                if key not in self:
+                    return default
+                return self.owner.find(key)
+
+            names = self.names
+            index = int(key)
+            if index < 0:
+                index += len(names)
+            if index < 0 or index >= len(names):
+                return default
+            return self.owner.find(names[index])
+        except (IndexError, KeyError, TypeError):
+            return default
+
+    def add(self, sequence: int | str | NscSequence):
+        """Add one sequence to this group."""
+        self.owner.add_sequence_to_group(self.__name, self.owner._resolve_sequence_ref(sequence))
+
+    def remove(self, sequence: int | str | NscSequence):
+        """Remove one sequence from this group.
+
+        Raises
+        ------
+        KeyError
+            If the specified sequence is not currently in this group.
+        """
+        sequence_name = self.owner._resolve_sequence_name(sequence)
+        if sequence_name not in self:
+            raise KeyError(f"Sequence '{sequence_name}' is not in group '{self.__name}'")
+
+        self.owner.remove_sequence_from_group(self.__name, self.owner._resolve_sequence_ref(sequence))
+
+    def discard(self, sequence: int | str | NscSequence):
+        """Remove one sequence from this group if present."""
+        try:
+            self.remove(sequence)
+        except KeyError:
+            pass
+
+    def rename(self, new_name: str):
+        """Rename this group."""
+        self.owner.rename_group(self.__name, new_name)
+        self.__name = str(new_name)
+
+    def delete(self):
+        """Delete this group."""
+        self.owner.remove_group(self.__name)
+
+    def __len__(self) -> int:
+        """Get the number of sequences currently in this group."""
+        return int(self._snapshot().NumberOfSequences)
+
+    def __iter__(self) -> Iterator[NscSequence]:
+        """Iterate live sequence views in this group."""
+        return iter(self.sequences)
+
+    # fmt: off
+    @overload
+    def __getitem__(self, key: int | str) -> NscSequence: ...
+    @overload
+    def __getitem__(self, key: slice) -> list[NscSequence]: ...
+    # fmt: on
+
+    def __getitem__(self, key: int | str | slice) -> NscSequence | list[NscSequence]:
+        """Get one group sequence by index or name, or many via slicing."""
+        if isinstance(key, str):
+            if key not in self:
+                raise KeyError(f"Sequence '{key}' is not in group '{self.__name}'")
+            return self.owner.find(key)
+
+        names = self.names
+        if isinstance(key, slice):
+            return [self.owner.find(name) for name in names[key]]
+
+        try:
+            index = int(key)
+        except (TypeError, ValueError) as ex:
+            raise TypeError(f"Expected key to be int | str | slice, got {type(key)}") from ex
+
+        if index < 0:
+            index += len(names)
+        if index < 0 or index >= len(names):
+            raise IndexError(f"Group index {index} out of range for {len(names)} sequence(s)")
+
+        return self.owner.find(names[index])
+
+    def __contains__(self, item: object) -> bool:
+        """Whether a sequence (or sequence name) is currently in this group."""
+        group_names = set(self.names)
+        if isinstance(item, str):
+            return item in group_names
+
+        if isinstance(item, NscSequence):
+            if item.is_stale:
+                return False
+            return item.name in group_names
+
+        return False
+
+    def __repr__(self) -> str:
+        """Make a representation of the sequence group."""
+        return f"<NscSequenceGroup name={self.__name!r}, size={len(self)}>"
+
+    def tabulate(
+        self,
+        max_rows: int | None = None,
+        filter_fn: Callable[[NscSequence], bool] | None = None,
+        overflow: "OverflowMethod" = "fold",
+        show: bool = True,
+        double_fmt: str = ".5g",
+        **kwargs,
+    ) -> _rich_Table:
+        """Create a rich table of sequences currently in this group.
+
+        Parameters
+        ----------
+        max_rows : int | None
+            Optional limit for the number of displayed sequences after filtering.
+
+            Default: None
+
+        filter_fn : Callable[[:class:`.NscSequence`], bool] | None
+            Optional predicate used to include only matching sequences.
+
+            Default: None
+
+        overflow : {"fold", "crop", "ellipsis", "ignore"}
+            The overflow handling method for each table column.
+
+            Default: "fold"
+
+        show : bool
+            Whether to display the generated table via a :func:`rich.print` call.
+
+            Default: True
+
+        double_fmt : str
+            The format specifier for floating point values in the table.
+
+            Default: ``".5g"``
+
+        kwargs: Keyword Arguments
+            Additional arguments forwarded to :class:`rich.table.Table`.
+
+        Returns
+        -------
+        table : :class:`rich.table.Table`
+            The generated rich table.
+        """
+        names = set(self.names)
+
+        def _group_filter(sequence: NscSequence) -> bool:
+            if sequence.name not in names:
+                return False
+            if filter_fn is None:
+                return True
+            return bool(filter_fn(sequence))
+
+        return self.owner.tabulate(
+            max_rows=max_rows,
+            filter_fn=_group_filter,
+            overflow=overflow,
+            show=show,
+            double_fmt=double_fmt,
+            title=f"Sequences in group '{self.__name}'",
+            **kwargs,
+        )
+
+
+class NscSequenceList:
+    """Pythonic mutable wrapper around the NSC Sequence Selector list."""
+
+    @requires_zos(version="25R2", license=LicenseType.PremiumEdition, feature_name="Sequence Selector")
+    def __init__(self, opsys: "NscSystem"):
+        """Initialize the sequence list wrapper."""
+        self.__opsys = weakref.ref(opsys)
+        self.__session_tool = None
+        self.__session_depth = 0
+        self.__view_generation = 0
+
+    @property
+    @raise_if_owner_destroyed("optical system", "sequence list")
+    def opsys(self) -> "NscSystem":
+        """The :class:`.NscSystem` which owns this sequence list."""
+        return self.__opsys()  # pyright: ignore[reportReturnType]
+
+    @property
+    def _view_generation(self) -> int:
+        return self.__view_generation
+
+    def _mark_structural_change(self):
+        self.__view_generation += 1
+
+    def _open_selector_tool(self):
+        from ..enums.tools import ToolType
+        from ..tools.tool import Tool
+
+        if sqs_tools := self.opsys.get_open_tools(ToolType.SequenceSelector):
+            return sqs_tools[0]
+
+        return Tool(ToolType.SequenceSelector, opsys=self.opsys)
+
+    @contextmanager
+    def _selector_context(self):
+        if self.__session_tool is not None:
+            yield self.__session_tool.TheTool
+            return
+
+        with self._open_selector_tool() as tool:
+            yield tool.TheTool
+
+    @contextmanager
+    def open_session(self):
+        """Keep the underlying sequence selector tool open within a context block."""
+        if self.__session_tool is None:
+            self.__session_tool = self._open_selector_tool()
+
+        self.__session_depth += 1
+        try:
+            yield self
+        finally:
+            self.__session_depth -= 1
+            if self.__session_depth == 0 and self.__session_tool is not None:
+                self.__session_tool.close()
+                self.__session_tool = None
+
+    def _normalize_index(self, index: int, count: int | None = None) -> int:
+        try:
+            index = int(index)
+        except (TypeError, ValueError) as ex:
+            raise TypeError(f"Expected index to be an integer, got {type(index)}") from ex
+
+        if count is None:
+            count = len(self)
+
+        if index < 0:
+            index += count
+        if index < 0 or index >= count:
+            raise IndexError(f"Sequence index {index} out of range for {count} sequence(s)")
+        return index
+
+    def _resolve_sequence_index(self, key: int | str | NscSequence, count: int | None = None) -> int:
+        """Resolve a sequence key (index or name) to a zero-based index."""
+        if isinstance(key, NscSequence):
+            if key.owner is not self:
+                raise ValueError("Cannot use a sequence from another sequence list")
+            if key.is_stale:
+                raise RuntimeError("Cannot resolve stale sequence view; retrieve a fresh sequence before continuing")
+            return self._normalize_index(key.index, count=count)
+
+        if isinstance(key, str):
+            index = self.index_of_name(key)
+            if index is None:
+                raise KeyError(f"No sequence named '{key}' exists")
+            return index
+
+        return self._normalize_index(key, count=count)
+
+    def _resolve_sequence_ref(self, sequence: int | str | NscSequence, count: int | None = None) -> int:
+        """Resolve a sequence ref (index, name, or view) to a zero-based index."""
+        if isinstance(sequence, NscSequence):
+            if sequence.owner is not self:
+                raise ValueError("Sequence view does not belong to this sequence list")
+            if sequence.is_stale:
+                raise RuntimeError("Cannot resolve stale sequence view; retrieve a fresh sequence before continuing")
+            return self._normalize_index(sequence.index, count=count)
+
+        return self._resolve_sequence_index(sequence, count=count)
+
+    def _resolve_sequence_name(self, sequence: int | str | NscSequence) -> str:
+        """Resolve a sequence ref to a current sequence name."""
+        if isinstance(sequence, str):
+            return sequence
+        if isinstance(sequence, NscSequence):
+            return sequence.name
+        return self._new_sequence_view(self._resolve_sequence_index(sequence)).name
+
+    def _to_api_sequence_spec(self, sequence: _Ty_SequenceSpec):
+        """Convert immutable sequence element wrappers to API sequence elements when needed."""
+        if isinstance(sequence, str):
+            return sequence
+
+        converted = []
+        for element in sequence:
+            if isinstance(element, NscSequenceElement):
+                converted.append(element.to_api())
+            else:
+                converted.append(element)
+        return converted
+
+    def _new_sequence_view(self, index: int) -> NscSequence:
+        return NscSequence(self, index=index, generation=self.__view_generation)
+
+    def _get_sequence_copy(self, index: int):
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._normalize_index(index, count=count)
+            return selector.GetSequenceAt(index)
+
+    @staticmethod
+    def _format_bool(value: bool) -> str:
+        return "Yes" if value else "No"
+
+    @staticmethod
+    def _format_float(value: float, double_fmt: str) -> str:
+        return f"{float(value):{double_fmt}}"
+
+    def _iter_filtered_sequences(
+        self,
+        max_rows: int | None = None,
+        filter_fn: Callable[[NscSequence], bool] | None = None,
+        source_sequences: Sequence[NscSequence] | None = None,
+    ) -> Iterator[NscSequence]:
+        if max_rows is not None and max_rows < 0:
+            raise ValueError("Expected max_rows to be >= 0 or None")
+        if max_rows == 0:
+            return
+
+        shown = 0
+        sequences: Iterator[NscSequence]
+        if source_sequences is None:
+            sequences = iter(self)
+        else:
+            sequences = iter(source_sequences)
+
+        for sequence in sequences:
+            if filter_fn is not None and not filter_fn(sequence):
+                continue
+            yield sequence
+            shown += 1
+            if max_rows is not None and shown >= max_rows:
+                break
+
+    def _new_sequence_table(
+        self,
+        title: str,
+        overflow: "OverflowMethod" = "fold",
+        **kwargs,
+    ) -> _rich_Table:
+        table = _rich_Table(title=title, **kwargs)
+        table.add_column("#", justify="right", no_wrap=True, overflow=overflow)
+        table.add_column("Name", overflow=overflow)
+        table.add_column("Sequence", overflow=overflow)
+        flux_units = self.opsys.system_data.units.source_units
+        table.add_column(f"Flux [{flux_units:~P}]", justify="right", no_wrap=True, overflow=overflow)
+        lens_units = self.opsys.lens_units
+        table.add_column(f"Mean Path Length [{lens_units:~P}]", justify="right", no_wrap=True, overflow=overflow)
+        table.add_column("Ghost Order", justify="right", no_wrap=True, overflow=overflow)
+        table.add_column("TIR Events", justify="right", no_wrap=True, overflow=overflow)
+        return table
+
+    def _add_sequence_table_row(self, table: _rich_Table, sequence: NscSequence, double_fmt: str):
+        snapshot = sequence.snapshot()
+
+        ghost_order = "-"
+        if bool(snapshot.HasGhostOrder):
+            ghost_order = str(int(snapshot.GhostOrder))
+
+        tir_order = "-"
+        if bool(snapshot.HasTIROrder):
+            tir_order = str(int(snapshot.TIROrder))
+
+        prestyle = "italic" if snapshot.IsComplete else ""
+        table.add_row(
+            str(sequence.index1),
+            str(snapshot.Name),
+            str(sequence),
+            self._format_float(float(snapshot.Flux), double_fmt),
+            self._format_float(float(snapshot.MeanPathLength), double_fmt),
+            ghost_order,
+            tir_order,
+            style=prestyle + (" on red" if not snapshot.IsValid else (" on grey46" if not snapshot.IsEnabled else "")),
+        )
+
+    def __len__(self) -> int:
+        """Get the number of sequences."""
+        with self._selector_context() as selector:
+            return int(selector.NumberOfSequences)
+
+    def __iter__(self) -> Iterator[NscSequence]:
+        """Iterate sequence views for the current sequence list snapshot."""
+        count = len(self)
+        return (self._new_sequence_view(i) for i in range(count))
+
+    # fmt: off
+    @overload
+    def __getitem__(self, key: int | str) -> NscSequence: ...
+    @overload
+    def __getitem__(self, key: slice) -> list[NscSequence]: ...
+    # fmt: on
+
+    def __getitem__(self, key: int | str | slice) -> NscSequence | list[NscSequence]:
+        """Retrieve one sequence view or a list of sequence views."""
+        if isinstance(key, slice):
+            count = len(self)
+            return [self._new_sequence_view(i) for i in range(*key.indices(count))]
+
+        return self._new_sequence_view(self._resolve_sequence_index(key))
+
+    def __setitem__(self, key: int | str, sequence: _Ty_SequenceSpec):
+        """Replace an existing sequence at index with new sequence content."""
+        self.replace(self._resolve_sequence_index(key), sequence)
+
+    def __delitem__(self, key: int | str | slice):
+        """Delete one or more sequences by index."""
+        if isinstance(key, slice):
+            indices = list(range(*key.indices(len(self))))
+            if not indices:
+                return
+            if indices == list(range(indices[0], indices[-1] + 1)):
+                self.delete_range(indices[0], indices[-1] + 1)
+            else:
+                self.delete_many(indices)
+            return
+
+        self.delete(self._resolve_sequence_index(key))
+
+    def __contains__(self, item: object) -> bool:
+        """Whether a sequence name or sequence view exists in this list."""
+        if isinstance(item, str):
+            return self.contains_name(item)
+
+        if isinstance(item, NscSequence):
+            if item.owner is not self or item.is_stale:
+                return False
+            return 0 <= item.index < len(self)
+
+        return False
+
+    def __repr__(self) -> str:
+        """Make a representation of the sequence list."""
+        return f"<NscSequenceList size={len(self)}>"
+
+    @property
+    def number_of_groups(self) -> int:
+        """Get the number of currently defined groups."""
+        with self._selector_context() as selector:
+            return int(selector.NumberOfGroups)
+
+    @property
+    def group_names(self) -> tuple[str, ...]:
+        """Names of all currently defined groups."""
+        with self._selector_context() as selector:
+            return tuple(str(name) for name in selector.GroupNames)
+
+    @property
+    def groups(self) -> tuple[NscSequenceGroup, ...]:
+        """All currently defined sequence groups as wrapped objects."""
+        return tuple(NscSequenceGroup(self, name) for name in self.group_names)
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        """Names of all sequences in current order."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            return tuple(str(selector.GetSequenceAt(i).Name) for i in range(count))
+
+    def contains_name(self, name: str) -> bool:
+        """Whether a sequence with the given name exists."""
+        with self._selector_context() as selector:
+            return bool(selector.ContainsSequenceName(name))
+
+    def index_of_name(self, name: str) -> int | None:
+        """Index of sequence with matching name, or None if not present."""
+        with self._selector_context() as selector:
+            idx = int(selector.GetIndexOfSequenceByName(name))
+            return None if idx < 0 else idx
+
+    def get(self, key: int | str, default: NscSequence | None = None) -> NscSequence | None:
+        """Retrieve a sequence by index or name, returning default on miss."""
+        try:
+            if isinstance(key, str):
+                index = self.index_of_name(key)
+                if index is None:
+                    return default
+                return self._new_sequence_view(index)
+
+            return self._new_sequence_view(self._resolve_sequence_index(key))
+        except (IndexError, KeyError, TypeError):
+            return default
+
+    def find(self, name: str) -> NscSequence:
+        """Find a sequence by name, raising KeyError if not found."""
+        index = self.index_of_name(name)
+        if index is None:
+            raise KeyError(f"No sequence named '{name}' exists")
+        return self._new_sequence_view(index)
+
+    def clear_sequences(self):
+        """Remove all sequences while preserving groups."""
+        with self._selector_context() as selector:
+            selector.ClearSequences()
+        self._mark_structural_change()
+
+    def clear_all(self):
+        """Remove all sequences and groups."""
+        with self._selector_context() as selector:
+            selector.ClearAll()
+        self._mark_structural_change()
+
+    def clear(self):
+        """Alias for :meth:`.NscSequenceList.clear_sequences`."""
+        self.clear_sequences()
+
+    def delete(self, index: int | str | NscSequence):
+        """Delete one sequence at the given index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            try:
+                selector.DeleteSequence(index)
+            except Exception as ex:
+                raise RuntimeError(f"Failed to delete sequence at index {index}: {ex}")
+        self._mark_structural_change()
+
+    def delete_many(self, indices: Sequence[int]) -> int:
+        """Delete multiple sequences by index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            normalized = sorted(set(self._normalize_index(index, count=count) for index in indices))
+            deleted = int(selector.DeleteSequences(make_dotnet_list(*normalized, dtype=int)))
+
+        if deleted > 0:
+            self._mark_structural_change()
+        return deleted
+
+    def delete_range(self, start: int, end: int) -> int:
+        """Delete sequences in zero-based range [start, end)."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            start, end, _ = slice(start, end).indices(count)
+            deleted = int(selector.DeleteSequenceRange(start, end))
+
+        if deleted > 0:
+            self._mark_structural_change()
+        return deleted
+
+    def delete_invalid_sequences(self) -> int:
+        """Delete all currently invalid sequences."""
+        with self._selector_context() as selector:
+            deleted = int(selector.DeleteInvalidSequences())
+
+        if deleted > 0:
+            self._mark_structural_change()
+        return deleted
+
+    def delete_incomplete_sequences(self) -> int:
+        """Delete all currently incomplete sequences."""
+        with self._selector_context() as selector:
+            deleted = int(selector.DeleteIncompleteSequences())
+
+        if deleted > 0:
+            self._mark_structural_change()
+        return deleted
+
+    def delete_sequences_below_flux(self, min_flux: float) -> int:
+        """Delete sequences with flux values lower than `min_flux`."""
+        with self._selector_context() as selector:
+            deleted = int(selector.DeleteSequencesBelowFlux(min_flux))
+
+        if deleted > 0:
+            self._mark_structural_change()
+        return deleted
+
+    def rename(self, index: int | str | NscSequence, new_name: str):
+        """Rename a sequence at the specified index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            try:
+                selector.RenameSequence(index, new_name)
+            except Exception as ex:
+                raise RuntimeError(f"Failed to rename sequence at index {index} to '{new_name}': {ex}")
+
+    def enable(self, index: int | str | NscSequence) -> bool:
+        """Enable a sequence at the specified index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            return bool(selector.EnableSequence(index))
+
+    def disable(self, index: int | str | NscSequence) -> bool:
+        """Disable a sequence at the specified index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            return bool(selector.DisableSequence(index))
+
+    def set_enabled(self, index: int | str | NscSequence, value: bool) -> bool:
+        """Set sequence enabled state at index."""
+        return self.enable(index) if value else self.disable(index)
+
+    def replace(self, index: int | str | NscSequence, sequence: _Ty_SequenceSpec):
+        """Replace sequence content at index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            try:
+                selector.ReplaceSequence(index, self._to_api_sequence_spec(sequence))
+            except Exception as ex:
+                raise RuntimeError(f"Failed to replace sequence at index {index}: {ex}")
+
+    def add_sequence(self, sequence: _Ty_SequenceSpec) -> NscSequence:
+        """Append a new sequence and return a view to the appended entry."""
+        with self._selector_context() as selector:
+            new_index = int(selector.NumberOfSequences)
+            try:
+                selector.AddSequence(self._to_api_sequence_spec(sequence))
+            except Exception as ex:
+                raise RuntimeError(f"Failed to add new sequence: {ex}")
+
+        self._mark_structural_change()
+        return self._new_sequence_view(new_index)
+
+    def append(self, sequence: _Ty_SequenceSpec) -> NscSequence:
+        """Alias for :meth:`.NscSequenceList.add_sequence`."""
+        return self.add_sequence(sequence)
+
+    def extend(self, sequences: Sequence[_Ty_SequenceSpec]):
+        """Append multiple sequences in order."""
+        for sequence in sequences:
+            self.add_sequence(sequence)
+
+    def load_sequences(self, file_path: Path | str):
+        """Load sequence data from a file, replacing current sequences."""
+        with self._selector_context() as selector:
+            try:
+                selector.LoadSequences(str(file_path))
+            except Exception as ex:
+                raise RuntimeError(f"Failed to load sequences from file '{file_path}': {ex}")
+        self._mark_structural_change()
+
+    def insert_sequences_from_file(self, file_path: Path | str):
+        """Insert sequence data from a file, appending to current list."""
+        with self._selector_context() as selector:
+            try:
+                selector.InsertSequencesFromFile(str(file_path))
+            except Exception as ex:
+                raise RuntimeError(f"Failed to insert sequences from file '{file_path}': {ex}")
+        self._mark_structural_change()
+
+    def save_sequences(self, file_path: Path | str, formatted: bool = False):
+        """Save all current sequences to disk."""
+        with self._selector_context() as selector:
+            try:
+                selector.SaveSequences(str(file_path), formatted)
+            except Exception as ex:
+                raise RuntimeError(f"Failed to save sequences to file '{file_path}': {ex}")
+
+    def offset_object_numbers(
+        self,
+        index: int | str | NscSequence,
+        start_at_object: int,
+        off: int,
+        end_at_object: int | None = None,
+    ) -> int:
+        """Offset object numbers in a sequence at index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            if end_at_object is None:
+                return int(selector.OffsetObjectNumbersInSequence(index, start_at_object, off))
+            return int(selector.OffsetObjectNumbersInSequence(index, start_at_object, end_at_object, off))
+
+    def sort(self, sort_type: _Ty_SequenceSortType, reverse: bool = False):
+        """Sort sequences according to one of the built-in sequence-selector sort modes.
+
+        Parameters
+        ----------
+        sort_type : Literal[
+            "flux",
+            "size",
+            "num_diffractions",
+            "ghost_order",
+            "tir_order",
+            "mean_path_length",
+            "num_rays",
+            "unique_count",
+            "image_object_number",
+        ]
+            The sort mode to apply.
+
+        reverse : bool
+            Whether to sort in descending order.
+
+            Default: False
+        """
+        method_names = {
+            "flux": ("SortByAscendingFlux", "SortByDescendingFlux"),
+            "size": ("SortByAscendingSize", "SortByDescendingSize"),
+            "num_diffractions": ("SortByAscendingNumDiffractions", "SortByDescendingNumDiffractions"),
+            "ghost_order": ("SortByAscendingGhostOrder", "SortByDescendingGhostOrder"),
+            "tir_order": ("SortByAscendingTIROrder", "SortByDescendingTIROrder"),
+            "mean_path_length": ("SortByAscendingMeanPathLength", "SortByDescendingMeanPathLength"),
+            "num_rays": ("SortByAscendingNumRays", "SortByDescendingNumRays"),
+            "unique_count": ("SortByAscendingUniqueCount", "SortByDescendingUniqueCount"),
+            "image_object_number": ("SortByAscendingImageObjectNumber", "SortByDescendingImageObjectNumber"),
+        }.get(sort_type)
+
+        if method_names is None:
+            raise ValueError(f"Invalid sort_type '{sort_type}'")
+
+        method_name = method_names[1] if reverse else method_names[0]
+
+        with self._selector_context() as selector:
+            getattr(selector, method_name)()
+        self._mark_structural_change()
+
+    def reset_default_sequence_names(self):
+        """Reset names of non-custom sequences to default format."""
+        with self._selector_context() as selector:
+            selector.ResetDefaultSequenceNames()
+
+    def reset_all_sequence_names(self):
+        """Reset all sequence names to default format."""
+        with self._selector_context() as selector:
+            selector.ResetAllSequenceNames()
+
+    def get_group_name_at(self, index: int) -> str:
+        """Get group name at zero-based group index."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfGroups)
+            if index < 0:
+                index += count
+            if index < 0 or index >= count:
+                raise IndexError(f"Group index {index} out of range for {count} group(s)")
+            return str(selector.GetGroupNameAt(index))
+
+    def get_group(self, name: str, default: NscSequenceGroup | None = None) -> NscSequenceGroup | None:
+        """Retrieve a sequence group wrapper by name, or default if not present."""
+        return NscSequenceGroup(self, name) if name in self.group_names else default
+
+    def get_sequence_group(self, group_name: str) -> NscSequenceGroup:
+        """Get a wrapped sequence group object for the named group."""
+        if group_name not in self.group_names:
+            raise KeyError(f"No sequence group named '{group_name}' exists")
+        return NscSequenceGroup(self, group_name)
+
+    def make_new_group(self, group_name: str):
+        """Create a new empty sequence group."""
+        with self._selector_context() as selector:
+            selector.MakeNewGroup(group_name)
+
+    def add_sequence_to_group(self, group_name: str, index: int | str | NscSequence):
+        """Add one sequence to a named group."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            selector.AddSequenceToGroup(group_name, index)
+
+    def add_sequences_to_group(self, group_name: str, indices: Sequence[int]):
+        """Add multiple sequences to a named group."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            normalized = tuple(self._normalize_index(index, count=count) for index in indices)
+            selector.AddSequencesToGroup(group_name, make_dotnet_list(*normalized, dtype=int))
+
+    def remove_sequence_from_group(self, group_name: str, index: int | str | NscSequence):
+        """Remove one sequence from a named group."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            index = self._resolve_sequence_index(index, count=count)
+            selector.RemoveSequenceFromGroup(group_name, index)
+
+    def remove_sequences_from_group(self, group_name: str, indices: Sequence[int]):
+        """Remove multiple sequences from a named group."""
+        with self._selector_context() as selector:
+            count = int(selector.NumberOfSequences)
+            normalized = tuple(self._normalize_index(index, count=count) for index in indices)
+            selector.RemoveSequencesFromGroup(group_name, make_dotnet_list(*normalized, dtype=int))
+
+    def merge_sequence_groups(self, group_name_a: str, group_name_b: str):
+        """Merge group B into group A."""
+        with self._selector_context() as selector:
+            selector.MergeSequenceGroups(group_name_a, group_name_b)
+
+    def merge_sequence_groups_many(self, group_names: Sequence[str]):
+        """Merge many groups into the first group name in the sequence."""
+        with self._selector_context() as selector:
+            selector.MergeSequenceGroups(make_dotnet_list(*group_names, dtype=str))
+
+    def rename_group(self, group_name: str, new_name: str):
+        """Rename a sequence group."""
+        with self._selector_context() as selector:
+            selector.RenameGroup(group_name, new_name)
+
+    def remove_group(self, group_name: str):
+        """Remove a named sequence group."""
+        with self._selector_context() as selector:
+            selector.RemoveGroup(group_name)
+
+    def remove_all_groups(self) -> int:
+        """Remove all groups, returning the number removed."""
+        with self._selector_context() as selector:
+            return int(selector.RemoveAllGroups())
+
+    def apply_automatic_grouping(self):
+        """Apply built-in automatic grouping to all sequences."""
+        with self._selector_context() as selector:
+            selector.ApplyAutomaticGrouping()
+
+    def tabulate(
+        self,
+        max_rows: int | None = None,
+        filter_fn: Callable[[NscSequence], bool] | None = None,
+        overflow: "OverflowMethod" = "fold",
+        show: bool = True,
+        double_fmt: str = ".5g",
+        title: str | None = None,
+        **kwargs,
+    ) -> _rich_Table:
+        """Create a rich table of sequences in the current sequence list.
+
+        Parameters
+        ----------
+        max_rows : int | None
+            Optional limit for the number of displayed sequences after filtering.
+
+            Default: None
+
+        filter_fn : Callable[[:class:`.NscSequence`], bool] | None
+            Optional predicate used to include only matching sequences.
+
+            Default: None
+
+        overflow : {"fold", "crop", "ellipsis", "ignore"}
+            The overflow handling method for each table column.
+
+            Default: "fold"
+
+        show : bool
+            Whether to display the generated table via a :func:`rich.print` call.
+
+            Default: True
+
+        double_fmt : str
+            The format specifier for floating point values in the table.
+
+            Default: ``".5g"``
+
+        title : str | None
+            Optional title for the generated table.
+
+            Default: None, such that a default title is used.
+
+        kwargs: Keyword Arguments
+            Additional arguments forwarded to :class:`rich.table.Table`.
+
+        Returns
+        -------
+        table : :class:`rich.table.Table`
+            The generated rich table.
+        """
+        from rich import box as _rich_Box
+
+        kwargs.setdefault("box", _rich_Box.SIMPLE)
+        table = self._new_sequence_table(
+            title=title or f"Sequences in '{self.opsys.name}'",
+            overflow=overflow,
+            **kwargs,
+        )
+
+        with self.open_session():
+            for sequence in self._iter_filtered_sequences(max_rows=max_rows, filter_fn=filter_fn):
+                self._add_sequence_table_row(table, sequence, double_fmt=double_fmt)
+
+        if show:
+            import rich
+
+            rich.print(table)
+
+        return table
