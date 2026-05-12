@@ -287,7 +287,6 @@ class FileManager(Tool):
             for i, file in enumerate(self.__files_in_use):
                 if file == target:
                     file.source = FileSource.Project
-                    self.TheTool.UseProjectFile(target)
                     self.__files_in_use[i] = file
                     zos_known_folder = getattr(
                         get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name
