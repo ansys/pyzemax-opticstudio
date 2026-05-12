@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, fields
 import logging
-from typing import Generic, Literal, overload
+from typing import TYPE_CHECKING, Generic, Literal, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -10,9 +10,10 @@ from pint.facets.plain import PlainUnit
 from .... import Quantity, Unit
 from ...._typing import TypeVar
 from ....enums.tools import ToolType
-from ....enums.tracing import BatchRayTraceMode
+from ....enums.tracing import BatchRayTraceMode, RayStatus
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import (
+    AnyArrayTy,
     ComplexArrayTy,
     DoubleArrayQuantityTy,
     DoubleArrayTy,
@@ -24,8 +25,12 @@ from ....utilities.data import BaseFrozenData
 from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import ToolOutput
+from .tracing import RaySegmentCommon, StructuredMultiRayCollection, StructuredRaySegmentArray
 
 logger = logging.getLogger(__name__)
+
+if TYPE_CHECKING:
+    from ....opsys.seq import SeqSystem
 
 
 @dataclass(frozen=True, eq=False)
@@ -509,3 +514,418 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
             return self[key]
         except KeyError:
             return None
+
+
+@dataclass(frozen=True, eq=False)
+class FullSeqRaySegmentBasic(RaySegmentCommon):
+    """Basic segment data held by all sequential ray formats."""
+
+    l: np.float64
+    m: np.float64
+    n: np.float64
+
+
+@dataclass(frozen=True, eq=False)
+class FullSeqRaySegmentPolarized(RaySegmentCommon):
+    """Polarized segment data held by sequential ray formats."""
+
+    ex: np.complex128
+    ey: np.complex128
+    ez: np.complex128
+
+
+T_Segment = TypeVar("T_Segment", FullSeqRaySegmentBasic, FullSeqRaySegmentPolarized)
+
+
+class StructuredSeqSegmentData(
+    StructuredRaySegmentArray[T_Segment, DoubleArrayQuantityTy, DoubleArrayTy, ComplexArrayTy]
+):
+    """A sub-class of a structured :class:`numpy.ndarray` representing ZRD basic segment data."""
+
+    # fmt: off
+    @overload
+    def __getitem__(self, key: int) -> np.void: ...
+    @overload
+    def __getitem__(self, key: slice) -> "StructuredSeqSegmentData[T_Segment]": ... # noqa: E501
+    @overload
+    def __getitem__(self, key: AnyArrayTy) -> "StructuredSeqSegmentData[T_Segment]": ... # noqa: E501
+    @overload
+    def __getitem__(self, key: Literal["level", "parent", "hit_obj"]) -> Int32ArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["x", "y", "z", "intensity"]) -> DoubleArrayQuantityTy: ... # noqa: E501
+    @overload
+    def __getitem__(self, key: Literal["status"]) -> AnyArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["l", "m", "n"]) -> DoubleArrayTy: ...
+    @overload
+    def __getitem__(self, key: Literal["ex", "ey", "ez"]) -> ComplexArrayTy: ...
+    # fmt: on
+
+    def __getitem__(self, key):  # type: ignore
+        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        return super().__getitem__(key)
+
+    @property
+    def level(self) -> Int32ArrayTy:
+        """The segments' level data."""
+        return self["level"]
+
+    @property
+    def parent(self) -> Int32ArrayTy:
+        """The segments' parent data."""
+        return self["parent"]
+
+    @property
+    def hit_obj(self) -> Int32ArrayTy:
+        """The segments' hit object number data."""
+        return self["hit_obj"]
+
+    @property
+    def status(self) -> AnyArrayTy:
+        """The segments' ray status data."""
+        return self["status"]
+
+    @property
+    def x(self) -> DoubleArrayQuantityTy:
+        """The segments' x coordinate data."""
+        return self["x"]
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The segments' y coordinate data."""
+        return self["y"]
+
+    @property
+    def z(self) -> DoubleArrayQuantityTy:
+        """The segments' z coordinate data."""
+        return self["z"]
+
+    @property
+    def intensity(self) -> DoubleArrayQuantityTy:
+        """The segments' intensity data."""
+        return self["intensity"]
+
+    @property
+    def l(self) -> DoubleArrayTy:
+        """The segments' l direction cosine data."""
+        return self["l"]
+
+    @property
+    def m(self) -> DoubleArrayTy:
+        """The segments' m direction cosine data."""
+        return self["m"]
+
+    @property
+    def n(self) -> DoubleArrayTy:
+        """The segments' n direction cosine data."""
+        return self["n"]
+
+    @property
+    def ex(self) -> ComplexArrayTy:
+        """The segments' electric field data in x-direction."""
+        if not self.is_polarized:
+            raise AttributeError("ex is not available in unpolarized segment data")
+        return self["ex"]
+
+    @property
+    def ey(self) -> ComplexArrayTy:
+        """The segments' electric field data in y-direction."""
+        if not self.is_polarized:
+            raise AttributeError("ey is not available in unpolarized segment data")
+        return self["ey"]
+
+    @property
+    def ez(self) -> ComplexArrayTy:
+        """The segments' electric field data in z-direction."""
+        if not self.is_polarized:
+            raise AttributeError("ez is not available in unpolarized segment data")
+        return self["ez"]
+
+    @property
+    def is_polarized(self) -> bool:
+        """Whether this segment data is polarized."""
+        return self._segment_dataclass is FullSeqRaySegmentPolarized
+
+
+class StructuredFullSequentialUnpolarizedRayData(
+    StructuredMultiRayCollection[StructuredSeqSegmentData[FullSeqRaySegmentBasic], FullSeqRaySegmentBasic]
+):
+    """A wrapper around a structured :class:`numpy.ndarray` holding unpolarized sequential ray data."""
+
+    segment_array_type = StructuredSeqSegmentData[FullSeqRaySegmentBasic]
+    segment_type = FullSeqRaySegmentBasic
+
+
+class StructuredFullSequentialPolarizedRayData(
+    StructuredMultiRayCollection[StructuredSeqSegmentData[FullSeqRaySegmentPolarized], FullSeqRaySegmentPolarized]
+):
+    """A wrapper around a structured :class:`numpy.ndarray` holding polarized sequential ray data."""
+
+    segment_array_type = StructuredSeqSegmentData[FullSeqRaySegmentPolarized]
+    segment_type = FullSeqRaySegmentPolarized
+
+
+_Ty_StructuredFullSequentialRayData = (
+    StructuredFullSequentialUnpolarizedRayData | StructuredFullSequentialPolarizedRayData
+)
+
+
+@dataclass(frozen=True, eq=False)
+class FullSequentialRayPathExecMetadata(BaseExecMetadata):
+    """Execution metadata for stitched full sequential ray path construction."""
+
+    mode: BatchRayTraceMode
+    num_rays: int
+    num_segments: int
+    surfaces: tuple[int, ...]
+    waves: dict[str, WavelengthData]
+    lens_units: PlainUnit
+
+    _exclude_from_auto_str = ("lens_units",)
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "num_rays": "Number of Rays",
+        "num_segments": "Number of Segments",
+        "surfaces": "Surface Path",
+    }
+
+
+class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequentialRayPathExecMetadata]):
+    """Stitched full sequential ray paths assembled from per-surface batch traces."""
+
+    def __init__(
+        self,
+        ray_data: _Ty_StructuredFullSequentialRayData,
+        per_surface_results: dict[int, BatchRayTraceResults[T_Intercept]],
+        metadata: FullSequentialRayPathExecMetadata,
+        *args,
+        **kwargs,
+    ):
+        """Initialize stitched path results from pre-assembled per-surface ray data."""
+        super().__init__(ToolType.BatchRayTrace, metadata, *args, **kwargs)
+
+        self.__ray_data = ray_data
+        self.__per_surface_results = dict(per_surface_results)
+
+    @classmethod
+    def from_batch_results(
+        cls,
+        *,
+        surfaces: tuple[int, ...],
+        per_surface_results: dict[int, BatchRayTraceResults[T_Intercept]],
+        opsys: "SeqSystem",
+        name: str | None = None,
+    ) -> "FullSequentialRayPathResults[T_Intercept]":
+        """Construct stitched ray paths from per-surface batch ray trace results."""
+        if len(surfaces) < 2:
+            raise ValueError("Expected at least two surfaces to build a full sequential path.")
+
+        target_surfaces = surfaces[1:]
+        if not target_surfaces:
+            raise ValueError("Expected at least one target surface to stitch ray paths.")
+
+        missing = [s for s in target_surfaces if s not in per_surface_results]
+        if missing:
+            raise ValueError(f"Missing per-surface batch results for surfaces: {missing}.")
+
+        first_result = per_surface_results[target_surfaces[0]]
+        mode = first_result.metadata.mode
+
+        for surf in target_surfaces[1:]:
+            m = per_surface_results[surf].metadata
+            if m.mode != mode:
+                raise ValueError(
+                    "All per-surface batch ray trace results must use the same tracing mode "
+                    f"for stitching, but got {mode} and {m.mode}."
+                )
+
+        wave_names = tuple(first_result.data.keys())
+        if not wave_names:
+            raise RuntimeError("No wavelength data found while stitching full sequential ray paths.")
+
+        lens_units = first_result.metadata.lens_units
+        if mode.is_polarized:
+            seg_dtype = FullSeqRaySegmentPolarized.get_dtype(quantity_as_float=True)
+        else:
+            seg_dtype = FullSeqRaySegmentBasic.get_dtype(quantity_as_float=True)
+
+        source_surface = int(surfaces[0])
+        wave_units = first_result.metadata.waves[wave_names[0]].wavelength.units
+
+        transforms = [opsys[surf].global_transform for surf in target_surfaces]
+
+        wave_ray_counts: dict[str, int] = {}
+        total_rays = 0
+        for wave_name in wave_names:
+            num_rays_per_wave = first_result[wave_name].num_rays
+            for surf in target_surfaces[1:]:
+                other = per_surface_results[surf][wave_name]
+                if other.num_rays != num_rays_per_wave:
+                    raise ValueError(
+                        "All per-surface batch results must contain the same number of rays per wavelength "
+                        f"for stitching. Got {num_rays_per_wave} and {other.num_rays} for wave '{wave_name}'."
+                    )
+
+            wave_ray_counts[wave_name] = num_rays_per_wave
+            total_rays += num_rays_per_wave
+
+        # Two-pass construction: count segments first, then allocate once and fill in place.
+        segs_per_ray_arr = np.zeros(total_rays, dtype=np.int32)
+        wavelengths_arr = np.empty(total_rays, dtype=np.float32)
+
+        ray_global_idx = 0
+        total_segments = 0
+        for wave_name in wave_names:
+            wave_value = first_result.metadata.waves[wave_name].wavelength
+            wave_blocks = [np.asarray(per_surface_results[surf][wave_name]) for surf in target_surfaces]
+
+            for ray_idx in range(wave_ray_counts[wave_name]):
+                seg_count = 0
+                for level in range(len(target_surfaces)):
+                    hit = wave_blocks[level][ray_idx]
+                    if int(hit["error_code"]) != 0 or int(hit["vignette_code"]) != 0:
+                        break
+                    seg_count += 1
+
+                segs_per_ray_arr[ray_global_idx] = seg_count
+                wavelengths_arr[ray_global_idx] = float(wave_value.m)
+                total_segments += seg_count
+                ray_global_idx += 1
+
+        segments_arr = np.empty(total_segments, dtype=seg_dtype)
+
+        seg_global_idx = 0
+        ray_global_idx = 0
+        for wave_name in wave_names:
+            wave_blocks = [np.asarray(per_surface_results[surf][wave_name]) for surf in target_surfaces]
+
+            for ray_idx in range(wave_ray_counts[wave_name]):
+                seg_count = int(segs_per_ray_arr[ray_global_idx])
+                for level in range(seg_count):
+                    hit = wave_blocks[level][ray_idx]
+                    hit_obj = source_surface if level == 0 else int(target_surfaces[level])
+                    status_val = RayStatus.Terminated if level == (seg_count - 1) else RayStatus.Parent
+
+                    R_mat, offset = transforms[level]
+                    global_pos = R_mat @ np.array([hit["x"], hit["y"], hit["z"]]) + offset.m
+                    gx = global_pos[0]
+                    gy = global_pos[1]
+                    gz = global_pos[2]
+                    global_dir = R_mat @ np.array([hit["l"], hit["m"], hit["n"]])
+                    gl = global_dir[0]
+                    gm = global_dir[1]
+                    gn = global_dir[2]
+
+                    intensity = float(hit["intensity"])
+
+                    if mode.is_polarized:
+                        ex = hit["ex"]
+                        ey = hit["ey"]
+                        ez = hit["ez"]
+
+                        segments_arr[seg_global_idx] = (
+                            np.int32(level),
+                            np.int32(0),  # parent
+                            np.int32(hit_obj),
+                            status_val,
+                            gx,
+                            gy,
+                            gz,
+                            intensity,
+                            gl,
+                            gm,
+                            gn,
+                            ex,
+                            ey,
+                            ez,
+                        )
+                    else:
+                        segments_arr[seg_global_idx] = (
+                            np.int32(level),
+                            np.int32(0),  # parent
+                            np.int32(hit_obj),
+                            status_val,
+                            gx,
+                            gy,
+                            gz,
+                            intensity,
+                            gl,
+                            gm,
+                            gn,
+                        )
+
+                    seg_global_idx += 1
+
+                ray_global_idx += 1
+
+        wavelengths_q = Quantity(wavelengths_arr, wave_units)
+
+        units_map: dict[str, PlainUnit] = {
+            "x": lens_units,
+            "y": lens_units,
+            "z": lens_units,
+            "intensity": Unit("W"),
+        }
+
+        if mode.is_polarized:
+            arrcls = StructuredFullSequentialPolarizedRayData
+        else:
+            arrcls = StructuredFullSequentialUnpolarizedRayData
+
+        ray_data = arrcls(
+            segments_arr,
+            segs_per_ray_arr,
+            wavelengths_q,
+            units_map.copy(),
+        )
+
+        base_meta = first_result.metadata.asdict()
+        for key in ("mode", "num_rays", "waves", "lens_units"):
+            base_meta.pop(key, None)
+
+        meta = FullSequentialRayPathExecMetadata(
+            **base_meta,
+            mode=mode,
+            num_rays=int(segs_per_ray_arr.size),
+            num_segments=int(segments_arr.size),
+            surfaces=tuple(int(s) for s in surfaces),
+            waves=first_result.metadata.waves,
+            lens_units=lens_units,
+        )
+
+        return cls(ray_data, per_surface_results, meta, name=name)
+
+    def __getitem__(self, ray_index: int | slice):
+        """Get stitched segment data for a single ray or a slice of rays."""
+        return self.__ray_data[ray_index]
+
+    @property
+    def ray_data(self) -> _Ty_StructuredFullSequentialRayData:
+        """Underlying stitched ray container."""
+        return self.__ray_data
+
+    @property
+    def data(self):
+        """All stitched segment data for all rays."""
+        return self.__ray_data.data
+
+    @property
+    def num_rays(self) -> int:
+        """Number of stitched rays in this result."""
+        return self.__ray_data.num_rays
+
+    @property
+    def num_segs_per_ray(self) -> Int32ArrayTy:
+        """Number of stitched points per ray."""
+        return self.__ray_data.num_segs_per_ray
+
+    @property
+    def wavelengths(self):
+        """Wavelength value for each stitched ray."""
+        return self.__ray_data.wavelengths
+
+    @property
+    def per_surface_results(self) -> dict[int, BatchRayTraceResults[T_Intercept]]:
+        """Intermediate per-surface batch results used to build stitched ray paths."""
+        return self.__per_surface_results.copy()

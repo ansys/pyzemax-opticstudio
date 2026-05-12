@@ -99,6 +99,10 @@ def launch_zos(
         only need to be used when you have OpticStudio version(s) installed in non-standard
         locations (i.e., not in the Program Files directory).
 
+        If the connected OpticStudio version lies outside the support window declared by
+        this PyZemax release, a warning will be issued after connecting. The connection is
+        not blocked.
+
         Default: "stable", such that the most recent release version of OpticStudio is used.
 
     timeout : :class:`pint.Quantity` | float | int | str | None
@@ -202,6 +206,10 @@ def link_zos(
         given path will be used to attempt to load the necessary DLLs. This should typically
         only need to be used when you have OpticStudio version(s) installed in non-standard
         locations (i.e., not in the Program Files directory).
+
+        If the connected OpticStudio version lies outside the support window declared by
+        this PyZemax release, a warning will be issued after connecting. The connection is
+        not blocked.
 
         Default: "stable", such that the most recent release version of OpticStudio is used.
 

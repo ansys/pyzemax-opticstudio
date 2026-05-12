@@ -21,7 +21,7 @@ from .utilities.data import BaseFrozenData
 from .utilities.misc import is_path_like, timed_op
 from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
-from .versioning import AZOSVersion
+from .versioning import AZOSVersion, get_unsupported_opticstudio_version_warning, is_supported_opticstudio_version
 from .zos import ZOS
 
 # NOTE (sjr) This file must not eagerly import any modules which themselves
@@ -206,6 +206,8 @@ class _ZOSSession:
 
             # Make the ZOS instance
             self.__zos = ZOS(app, rversion)
+            if not is_supported_opticstudio_version(self.__zos.version):
+                warnings.warn(get_unsupported_opticstudio_version_warning(self.__zos.version), stacklevel=2)
             self.__zos._post_init()
         finally:
             self.__attempting_connection = False

@@ -39,6 +39,23 @@ from .enums.tools import ToolType
 from .enums.tracing import RayStatus
 from .env import auto_configure, configure, suppress_logs, temp_log_level
 from .launcher import close_zos, get_zos, launch_zos, link_zos, where_zos_versions
+from .opsys.nsc import NscDrawRayTraceOptions
+from .opsys.seq import (
+    SeqDrawGridRayTraceOptions,
+    SeqDrawHexapolarRayTraceOptions,
+    SeqDrawListRayTraceOptions,
+    SeqDrawRandomRayTraceOptions,
+    SeqDrawRingRayTraceOptions,
+    SeqDrawXFanRayTraceOptions,
+    SeqDrawXYFanRayTraceOptions,
+    SeqDrawYFanRayTraceOptions,
+)
 from .tools.arghelpers import SourceFileOption, ZRDFileOption
 from .utilities.net import get_zosapi_module, get_zosapi_symbol
 from .utilities.units import value_magnitude
+from .versioning import (
+    SUPPORTED_OPTICSTUDIO_MAX,
+    SUPPORTED_OPTICSTUDIO_MIN,
+    get_supported_opticstudio_version_range,
+    is_supported_opticstudio_version,
+)

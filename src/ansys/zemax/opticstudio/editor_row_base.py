@@ -143,15 +143,16 @@ class EditorRowBase(OpticalModelDependentBase[T_RowData, T_Owner], abc.ABC):
                 )
 
             if obj := owner.get(value):  # pyright: ignore[reportAttributeAccessIssue]
-                obj.name = None
-                logger.warning(
-                    "Key '%s' currently aliases %s number %d, re-assigning " "this alias to %s number %d",
-                    value,
-                    self.type_name,
-                    obj.number,
-                    self.type_name,
-                    self.number,
-                )
+                if obj is not self:
+                    obj.name = None
+                    logger.warning(
+                        "Key '%s' currently aliases %s number %d, re-assigning " "this alias to %s number %d",
+                        value,
+                        self.type_name,
+                        obj.number,
+                        self.type_name,
+                        self.number,
+                    )
 
             self.__alias = value
             logger.info(

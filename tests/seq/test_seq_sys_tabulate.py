@@ -2,6 +2,7 @@
 
 import logging
 
+import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
@@ -43,19 +44,65 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
     mode, settings = mode_settings
 
     backend = plt.get_backend()
+    fig = None
     if "tk" in backend.lower():
         import tkinter
 
         try:
-            opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
+            fig, _ = opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
             assert out_file.is_file()
         except tkinter.TclError:
             pass
     else:
-        opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
+        fig, _ = opsys.static_draw(mode=mode, show=False, save_path=out_file, **settings)
         assert out_file.is_file()
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+    if fig is not None:
+        fig.clf()
+    if out_file.is_file():
+        out_file.unlink()
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"color": None, "color_by": "surface", "cmap": "cividis", "surface_opacity": 0.5, "show_edges": True},
+        {
+            "color": "blue",
+            "surface_opacity": {-1: 0.5, 3: 0.8, 5: 0.3},
+            "rays": zmx.SeqDrawHexapolarRayTraceOptions(num_rings=10, wave="all"),
+            "ray_opacity": 0.7,
+            "ray_color_by": "wavelength",
+            "ray_cmap": "viridis",
+            "mark_ray_intercepts": True,
+        },
+        {
+            "rays": zmx.SeqDrawXYFanRayTraceOptions(num_rays_per_axis=21),
+            "ray_color_by": "field",
+            "ray_render_lines_as_tubes": False,
+        },
+        {"lighting": False, "smooth_shading": False, "show_edges": True, "rays": zmx.SeqDrawRandomRayTraceOptions()},
+        {
+            "rays": zmx.SeqDrawListRayTraceOptions(pupilxy=np.array([[0.0, 0.3, 0.8], [0.0, -0.3, 0.8]])),
+            "mark_ray_intercepts": "only",
+        },
+    ),
+)
+def test_draw_system(double_gauss_sys, settings, tmp_path, caplog):
+    opsys = double_gauss_sys
+    out_file = tmp_path / "double_gauss_draw.png"
+
+    plotter = opsys.draw(show=False, off_screen=True, **settings)
+    plotter.show(screenshot=out_file)
+    assert out_file.is_file()
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+    if out_file.is_file():
+        out_file.unlink()
 
 
 @pytest.mark.parametrize(

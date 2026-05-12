@@ -1,18 +1,30 @@
 """Non-sequential tool launchers and executors."""
 
+import logging
 from pathlib import Path
+import tempfile
 from typing import Literal, overload
 
+from ...enums.tools import ToolType
 from ...opsys import NscSystem
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ...versioning import AZOSVersion
 from ..arghelpers import SourceFileOption, ZRDFileOption
 from ..layout_export_common import _TY_LINE_THICK_TYPE
 from ..nsc_3dview_export import Nsc3DViewExportOutput, Nsc3DViewExportTool
 from ..nsc_layout_export_common import _TY_NSC_RAYS_COLOR_BY
 from ..nsc_ray_trace import NscRayTraceOutput, NscRayTraceSourceOutput, NscRayTraceTool, NscRayTraceZRDOutput
+from ..nsc_sequence_selector import (
+    NscSequenceGenerationOutput,
+    NscSequenceGeneratorStraightThroughPathsTool,
+    NscSequenceGeneratorViaRayDatabaseTool,
+    _Ty_SortByType,
+)
 from ..nsc_shaded_model_export import _TY_OPACITY_TYPE, NscShadedModelExportOutput, NscShadedModelExportTool
 from ..zrd_reader import RayDatabaseReaderTool
 from .base import SystemTools, Tools
+
+logger = logging.getLogger(__name__)
 
 
 class NscTools(Tools):
@@ -388,6 +400,7 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -406,6 +419,7 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -424,6 +438,7 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -442,6 +457,7 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -460,6 +476,7 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -479,6 +496,7 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -509,6 +527,12 @@ class NscTools(Tools):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        generate_sequences : bool | "auto-grouped"
+            Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
+            the ray trace results. If set to "auto-grouped", then generated sequences will be automatically grouped.
+
+            Default: False
 
         num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
@@ -564,8 +588,35 @@ class NscTools(Tools):
         out : :class:`NscRayTraceOutput` | :class:`NscRayTraceZRDOutput` | :class:`NscRayTraceSourceOutput`
             Output object containing information about the ray trace.
         """
+        delete_rayfile_after = False
+        if generate_sequences:
+            try:
+                ToolType.SequenceSelector.verify_version()
+            except RuntimeError as ex:
+                logger.error(str(ex) + " -  generate_sequences argument will be ignored.")
+                generate_sequences = False
+
+            if generate_sequences:
+                if isinstance(rayfile, SourceFileOption) or (
+                    isinstance(rayfile, str) and Path(rayfile).suffix.lower() != ".zrd"
+                ):
+                    raise ValueError(
+                        "Saving rayfile to a non-ZRD file is not supported when 'generate_sequences' is enabled; "
+                        "please provide a .zrd file or set 'generate_sequences' to False"
+                    )
+
+                if not rayfile:
+                    delete_rayfile_after = True
+                    with tempfile.NamedTemporaryFile(suffix=".zrd") as temp_rayfile:
+                        rayfile = ZRDFileOption(Path(temp_rayfile.name).name)
+                    logger.info(
+                        "No rayfile provided for ray trace with 'generate_sequences' enabled; using temporary "
+                        "rayfile '%s' to store rays for sequence generation",
+                        rayfile.filename,
+                    )
+
         with cls.open_nsc_ray_trace(opsys) as tool:
-            return tool.run(
+            out = tool.run(
                 name=name,
                 show_progress=show_progress,
                 clear_detectors=clear_detectors,
@@ -578,6 +629,22 @@ class NscTools(Tools):
                 pathfile=pathfile,
                 ray_filter=ray_filter,
             )
+
+        if generate_sequences:
+            if not isinstance(out, NscRayTraceZRDOutput) or not out.zrd_file.is_file():
+                logger.error("Ray trace output did not generate expected ZRD file for sequence generation!")
+                return out
+
+            cls.run_sequence_generator(
+                opsys,
+                mode="via-ray-database",
+                enable_auto_grouping=generate_sequences == "auto-grouped",
+                zrd_file=out.zrd_file.name,
+            )
+            if delete_rayfile_after:
+                out.delete_zrd()
+
+        return out
 
     @staticmethod
     def open_zrd_reader(opsys: NscSystem | str | None = None):
@@ -598,6 +665,201 @@ class NscTools(Tools):
             The newly instantiated tool object.
         """
         return RayDatabaseReaderTool(opsys)
+
+    # fmt: off
+    @overload
+    @staticmethod
+    def open_sequence_generator(opsys: NscSystem | str | None = None, *, mode: Literal["straight-through-paths"]) -> NscSequenceGeneratorStraightThroughPathsTool: ... # noqa: E501
+    @overload
+    @staticmethod
+    def open_sequence_generator(opsys: NscSystem | str | None = None, *, mode: Literal["via-ray-database"]) -> NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    @overload
+    @staticmethod
+    def open_sequence_generator(opsys: NscSystem | str | None = None, *, mode: Literal["straight-through-paths", "via-ray-database"]) -> NscSequenceGeneratorStraightThroughPathsTool | NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    # fmt: on
+
+    @staticmethod
+    def open_sequence_generator(
+        opsys: NscSystem | str | None = None,
+        *,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+    ):
+        """Open a new NSC Sequence Generator tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        Returns
+        -------
+        tool : :class:`.NscSequenceGeneratorStraightThroughPathsTool` |
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`
+            The newly instantiated tool object.
+        """
+        if mode == "straight-through-paths":
+            return NscSequenceGeneratorStraightThroughPathsTool(opsys)
+        elif mode == "via-ray-database":
+            return NscSequenceGeneratorViaRayDatabaseTool(opsys)
+        else:
+            raise ValueError(
+                f"Invalid mode '{mode}' for sequence generator tool; must be "
+                "'straight-through-paths' or 'via-ray-database'"
+            )
+
+    # fmt: off
+    @overload
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        end_with_detector: bool = False,
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["via-ray-database"],
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        zrd_file: str | Path = "default",
+        ray_filter: str | None = None,
+        relative_min_flux: float = 0.0,
+        sort_by: _Ty_SortByType = "TotalEndingFlux",
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ) -> NscSequenceGenerationOutput: ...
+    # fmt: on
+
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ):
+        """Execute a new sequence generation tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        show_progress : bool
+            Whether to display a progress bar of the sequence generation tool progress.
+
+            Default: False
+
+        clear_existing : bool
+            Whether to clear existing sequences and groups before generation.
+
+            Default: True
+
+        enable_auto_grouping : bool | None
+            Whether to automatically group the generated sequences.
+
+            Default: True
+
+        add_to_group : str | None
+            The name of an existing group to add generated sequences to. If the specified group does not
+            exist, a new group with the specified name will be created and the generated sequences will be
+            added to it.
+
+            Default: None
+
+        kwargs : Keyword Arguments
+            Additional keyword arguments for generation, such as ZRD reading settings for the
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`. See individual tool classes for supported
+            additional settings.
+
+        Returns
+        -------
+        out : :class:`.NscSequenceGenerationOutput`
+            The output of the sequence generation execution.
+        """
+        if enable_auto_grouping or add_to_group is not None:
+            from ...launcher import get_zos
+
+            if get_zos().version < AZOSVersion("25R2.04"):
+                logger.error(
+                    "Auto-grouping and manual grouping options for sequence selector tool require "
+                    "AZOS version 25R2.04 or higher; disabling grouping options"
+                )
+                enable_auto_grouping = None  # pyright: ignore[reportAssignmentType]
+                add_to_group = None
+
+        match mode:
+            case "straight-through-paths":
+                kwargs.setdefault("end_with_detector", False)
+            case "via-ray-database":
+                kwargs.setdefault("zrd_file", "default")
+                kwargs.setdefault("ray_filter", None)
+                kwargs.setdefault("relative_min_flux", 0.0)
+                kwargs.setdefault("sort_by", "TotalEndingFlux")
+            case _:
+                raise ValueError(
+                    f"Invalid mode '{mode}' for sequence generator tool; must be "
+                    "'straight-through-paths' or 'via-ray-database'"
+                )
+
+        with cls.open_sequence_generator(opsys, mode=mode) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                clear_existing=clear_existing,
+                enable_auto_grouping=enable_auto_grouping,
+                add_to_group=add_to_group,
+                **kwargs,
+            )
 
 
 class NscSystemTools(SystemTools[NscSystem]):
@@ -927,6 +1189,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -943,6 +1206,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -959,6 +1223,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -975,6 +1240,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -991,6 +1257,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -1008,6 +1275,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -1031,6 +1299,12 @@ class NscSystemTools(SystemTools[NscSystem]):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        generate_sequences : bool | "auto-grouped"
+            Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
+            the ray trace results. If set to "auto-grouped", then generated sequences will be automatically grouped.
+
+            Default: False
 
         num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
@@ -1091,6 +1365,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             name=name,
             show_progress=show_progress,
             clear_detectors=clear_detectors,
+            generate_sequences=generate_sequences,
             num_cores=num_cores,
             use_pol=use_pol,
             ignore_err=ignore_err,
@@ -1110,3 +1385,140 @@ class NscSystemTools(SystemTools[NscSystem]):
             The newly instantiated tool object.
         """
         return NscTools.open_zrd_reader(self.opsys)
+
+    # fmt: off
+    @overload
+    def open_sequence_generator(self, *, mode: Literal["straight-through-paths"]) -> NscSequenceGeneratorStraightThroughPathsTool: ... # noqa: E501
+    @overload
+    def open_sequence_generator(self, *, mode: Literal["via-ray-database"]) -> NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    @overload
+    def open_sequence_generator(self, *, mode: Literal["straight-through-paths", "via-ray-database"]) -> NscSequenceGeneratorStraightThroughPathsTool | NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    # fmt: on
+
+    def open_sequence_generator(
+        self,
+        *,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+    ):
+        """Open a new NSC Sequence Generator tool.
+
+        Parameters
+        ----------
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        Returns
+        -------
+        tool : :class:`.NscSequenceGeneratorStraightThroughPathsTool` |
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`
+            The newly instantiated tool object.
+        """
+        return NscTools.open_sequence_generator(self.opsys, mode=mode)
+
+    # fmt: off
+    @overload
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        end_with_detector: bool = False,
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["via-ray-database"],
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        zrd_file: str | Path = "default",
+        ray_filter: str | None = None,
+        relative_min_flux: float = 0.0,
+        sort_by: _Ty_SortByType = "TotalEndingFlux",
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ) -> NscSequenceGenerationOutput: ...
+    # fmt: on
+
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ):
+        """Execute a new sequence generation tool with the specified settings.
+
+        Parameters
+        ----------
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        show_progress : bool
+            Whether to display a progress bar of the sequence generation tool progress.
+
+            Default: False
+
+        clear_existing : bool
+            Whether to clear existing sequences and groups before generation.
+
+            Default: True
+
+        enable_auto_grouping : bool | None
+            Whether to automatically group the generated sequences.
+
+            Default: True
+
+        add_to_group : str | None
+            The name of an existing group to add generated sequences to. If the specified group does not
+            exist, a new group with the specified name will be created and the generated sequences will be
+            added to it.
+
+            Default: None
+
+        kwargs : Keyword Arguments
+            Additional keyword arguments for generation, such as ZRD reading settings for the
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`. See individual tool classes for supported
+            additional settings.
+
+        Returns
+        -------
+        out : :class:`.NscSequenceGenerationOutput`
+            The output of the sequence generation execution.
+        """
+        return NscTools.run_sequence_generator(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            mode=mode,
+            clear_existing=clear_existing,
+            enable_auto_grouping=enable_auto_grouping,
+            add_to_group=add_to_group,
+            **kwargs,
+        )

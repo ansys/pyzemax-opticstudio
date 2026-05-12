@@ -209,3 +209,47 @@ def test_run_batch_ray_trace_pupil_polarized_e_field_shape_mismatch(seq_sys_for_
 def test_run_batch_ray_trace_direct_validation_errors(seq_sys_for_tools, kwargs, err_msg):
     with pytest.raises(ValueError, match=err_msg):
         seq_sys_for_tools.tools.run_batch_ray_trace(pupil=False, polarization=False, **kwargs)
+
+
+def test_run_full_sequential_ray_path_builds_stitched_rays(seq_sys_for_tools):
+    surface_path = tuple(range(seq_sys_for_tools.object_surface.number, 3 + 1))
+
+    out = seq_sys_for_tools.tools.run_full_sequential_ray_path(
+        pupil=False,
+        polarization=False,
+        wave=1,
+        end_surf=3,
+        x=(0.0, 0.04),
+        y=(0.0, 0.0),
+        z=(0.0, 0.0),
+        l=0.0,
+        m=0.0,
+        n=1.0,
+    )
+
+    assert out.metadata.mode == BatchRayTraceMode.DirectUnpolarized
+    assert out.metadata.surfaces == surface_path
+    assert out.num_rays == 2
+    assert out.wavelengths.m.size == out.num_rays
+    assert out.num_segs_per_ray.size == out.num_rays
+    assert out.metadata.num_segments == int(sum(out.num_segs_per_ray))
+
+    first_ray = out[0]
+    assert first_ray.num_segments == out.num_segs_per_ray[0]
+
+
+def test_run_full_sequential_ray_path_direct_start_surface_mismatch(seq_sys_for_tools):
+    with pytest.raises(ValueError, match="must be before"):
+        seq_sys_for_tools.tools.run_full_sequential_ray_path(
+            pupil=False,
+            polarization=False,
+            end_surf=1,
+            start_surf=2,
+            wave=1,
+            x=0.0,
+            y=0.0,
+            z=0.0,
+            l=0.0,
+            m=0.0,
+            n=1.0,
+        )
