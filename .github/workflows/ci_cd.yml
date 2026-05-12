@@ -36,16 +36,16 @@ jobs:
           bot-user: ${{ secrets.PYANSYS_CI_BOT_USERNAME }}
           bot-email: ${{ secrets.PYANSYS_CI_BOT_EMAIL }}
 
-  # style:
-  #   name: Code style
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: PyAnsys code style checks
-  #       uses: ansys/actions/code-style@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
-  #       with:
-  #         python-version: ${{ env.MAIN_PYTHON_VERSION }}
+  style:
+    name: Code style
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: PyAnsys code style checks
+        uses: ansys/actions/code-style@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
+        with:
+          python-version: ${{ env.MAIN_PYTHON_VERSION }}
 
   doc-style:
     name: Documentation Style Check
@@ -97,18 +97,18 @@ jobs:
 
   smoke-tests:
     name: Build and Smoke tests
-    runs-on: [self-hosted, Windows, zemax]
-    # needs: [style]
+    runs-on: ${{ matrix.os }}
+    needs: [style]
     strategy:
       fail-fast: false
       matrix:
-        # os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ['3.10', '3.11', '3.12', '3.13']
         should-release:
           - ${{ github.event_name == 'push' && contains(github.ref, 'refs/tags') }}
-        # exclude:
-        #   - should-release: false
-        #     os: macos-latest
+        exclude:
+          - should-release: false
+            os: macos-latest
     permissions:
       contents: read
     steps:
@@ -116,17 +116,16 @@ jobs:
         uses: ansys/actions/build-wheelhouse@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
         with:
           library-name: ${{ env.PACKAGE_NAME }}
-          operating-system: windows
+          operating-system: ${{ matrix.os }}
           python-version: ${{ matrix.python-version }}
           whitelist-license-check: 'cmocean colorcet pywinpty'
 
-  tests:
-    name: "Tests"
-    runs-on: ${{ matrix.os }}
+  tests-linux:
+    name: "Tests - Linux"
+    runs-on: ubuntu-latest
     needs: [smoke-tests]
     strategy:
       matrix:
-       os: [ubuntu-latest, windows-latest]
        python-version: ['3.10', '3.11', '3.12', '3.13']
       fail-fast: false
     permissions:
@@ -142,7 +141,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         if: env.MAIN_PYTHON_VERSION == matrix.python-version
         with:
-          name: coverage-tests-{{ matrix.os }}
+          name: coverage-tests-ubuntu-latest
           path: .cov
           retention-days: 7
 
@@ -150,13 +149,46 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         if: env.MAIN_PYTHON_VERSION == matrix.python-version
         with:
-          name: coverage-file-tests-{{ matrix.os }}
+          name: coverage-file-tests-ubuntu-latest
+          path: .coverage
+          retention-days: 7
+
+  tests-windows:
+    name: "Tests - Windows"
+    runs-on: [self-hosted, Windows, zemax]
+    needs: [smoke-tests]
+    strategy:
+      matrix:
+       python-version: ['3.10', '3.11', '3.12', '3.13']
+      fail-fast: false
+    permissions:
+      contents: read
+    steps:
+      - name: PyAnsys tests check
+        uses: ansys/actions/tests-pytest@v10
+        with:
+          pytest-extra-args: "--cov=ansys --cov-report=term --cov-report=html:.cov/html"
+          python-version: ${{ matrix.python-version }}
+
+      - name: Upload coverage results
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        if: env.MAIN_PYTHON_VERSION == matrix.python-version
+        with:
+          name: coverage-tests-windows
+          path: .cov
+          retention-days: 7
+
+      - name: Upload coverage results (as .coverage)
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        if: env.MAIN_PYTHON_VERSION == matrix.python-version
+        with:
+          name: coverage-file-tests-windows
           path: .coverage
           retention-days: 7
 
   doc-build:
     name: "Build documentation"
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, zemax]
     needs: [doc-style]
     permissions:
       contents: read
@@ -167,7 +199,7 @@ jobs:
 
   build-library:
     name: Package library
-    needs: [smoke-tests, tests, doc-build]
+    needs: [smoke-tests, tests-linux, tests-windows, doc-build]
     runs-on: ubuntu-latest
     permissions:
       attestations: write    # Required to generate package attestations for security
