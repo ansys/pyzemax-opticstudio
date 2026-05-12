@@ -524,7 +524,7 @@ class ProjectToFileConverter(Tool):
 
     def __init__(self, opsys=None):
         """Construct the tool."""
-        super().__init__(ToolType.ProjectToFileConverter, opsys)
+        super().__init__(ToolType.ProjectToFileConverter, opsys, defer_sview_init=True)
 
         self.__files_in_use: list[FileWithOverwrite] = []
 
