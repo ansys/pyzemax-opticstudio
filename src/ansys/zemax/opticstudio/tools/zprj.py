@@ -309,7 +309,7 @@ class RestoreZPRJTool(Tool):
         logger.info(f"Current additional files:\n{_format_files_meta_overwrite(self.additional_files)}")
 
     @property
-    def zprj_file(self) -> Path:
+    def zprj_file(self) -> Path | None:
         """The Zemax Project Archive file to restore."""
         return self.__zprj_file
 
@@ -337,7 +337,7 @@ class RestoreZPRJTool(Tool):
             )
 
     @property
-    def output_folder(self) -> Path:
+    def output_folder(self) -> Path | None:
         """The output folder where the files will be restored."""
         return self.__output_folder
 
