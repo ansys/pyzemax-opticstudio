@@ -83,7 +83,8 @@ def _format_files_meta_overwrite(files: list[FileWithOverwrite]) -> str:
     for folder, entries in formatted.items():
         result.append(f"  {folder.name}:")
         result.extend(entries)
-    return f"\n{'\n'.join(result)}"
+    formatted_result = "\n".join(result)
+    return f"\n{formatted_result}"
 
 
 @dataclass(frozen=True, eq=False)
