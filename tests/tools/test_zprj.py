@@ -31,7 +31,7 @@ class TestCreateZPRJTool:
             assert zprj.is_open
             assert not zprj.overwrite
             assert zprj.use_data_compression
-            assert zprj.zprj_file == Path(opsys.filepath).with_suffix(".ZPRJ")
+            assert zprj.zprj_file == Path(opsys.filepath).with_suffix(".zprj")
 
         assert not zprj.is_open
         assert_max_log_level(caplog.records, logging.INFO)
@@ -42,11 +42,11 @@ class TestCreateZPRJTool:
         with opsys.tools.open_create_zprj_tool() as zprj:
             zprj.overwrite = True
             zprj.use_data_compression = False
-            zprj.zprj_file = tmp_path / "custom.ZPRJ"
+            zprj.zprj_file = tmp_path / "custom.zprj"
 
             assert zprj.overwrite
             assert not zprj.use_data_compression
-            assert zprj.zprj_file == tmp_path / "custom.ZPRJ"
+            assert zprj.zprj_file == tmp_path / "custom.zprj"
 
             zprj.reset_settings()
 
