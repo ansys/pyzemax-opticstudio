@@ -281,11 +281,18 @@ class FileManager(Tool):
                 raise ValueError(f"No file found with id {target}")
             file.source = FileSource.Project
             self.__files_in_use[target] = file
+            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
+            self.TheTool.UseProjectFile(zos_known_folder, file.relative_path, file.name)
         elif isinstance(target, File):
             for i, file in enumerate(self.__files_in_use):
                 if file == target:
                     file.source = FileSource.Project
+                    self.TheTool.UseProjectFile(target)
                     self.__files_in_use[i] = file
+                    zos_known_folder = getattr(
+                        get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name
+                    )
+                    self.TheTool.UseProjectFile(zos_known_folder, file.relative_path, file.name)
                     break
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
@@ -314,11 +321,17 @@ class FileManager(Tool):
                 raise ValueError(f"No file found with id {target}")
             file.source = FileSource.Root
             self.__files_in_use[target] = file
+            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
+            self.TheTool.UseRootFile(zos_known_folder, file.relative_path, file.name)
         elif isinstance(target, File):
             for i, file in enumerate(self.__files_in_use):
                 if file == target:
                     file.source = FileSource.Root
                     self.__files_in_use[i] = file
+                    zos_known_folder = getattr(
+                        get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name
+                    )
+                    self.TheTool.UseRootFile(zos_known_folder, file.relative_path, file.name)
                     break
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
@@ -631,7 +644,7 @@ class ProjectToFileConverter(Tool):
             Whether to overwrite the files during conversion.
         """
         for i, file in enumerate(self.__files_in_use):
-            if file.known_folder.name == known_folder:
+            if file.known_folder.name.casefold() == known_folder.casefold():
                 file.overwrite = overwrite
                 self.TheTool.SetFileOverwrite(i, overwrite)
 
