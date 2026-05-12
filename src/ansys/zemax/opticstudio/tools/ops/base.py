@@ -256,7 +256,7 @@ class Tools:
         overwrite : Literal["all", "none"] | None, optional
             Whether to overwrite existing files.
 
-            Default: None
+            Default: none
 
         Returns
         -------

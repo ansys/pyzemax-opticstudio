@@ -358,7 +358,7 @@ class TestRestoreZPRJTool:
         with opsys.tools.open_restore_zprj_tool() as zprj:
             zprj.zprj_file = zprj_file_t
             with caplog.at_level(logging.WARNING):
-                zprj.set_group_to_project(KnownFolder.Project)
+                zprj.set_group_to_project("Project")
             assert any("project folder" in r.message.lower() for r in caplog.records if r.levelno == logging.WARNING)
 
     def test_set_group_to_root_warns_for_project_folder(self, sys_for_tools, zprj_file_t, caplog):
@@ -367,7 +367,7 @@ class TestRestoreZPRJTool:
         with opsys.tools.open_restore_zprj_tool() as zprj:
             zprj.zprj_file = zprj_file_t
             with caplog.at_level(logging.WARNING):
-                zprj.set_group_to_root(KnownFolder.Project)
+                zprj.set_group_to_root("project")
             assert any("project folder" in r.message.lower() for r in caplog.records if r.levelno == logging.WARNING)
 
     def test_show_current_status_logs_info(self, sys_for_tools, zprj_file_t, caplog):

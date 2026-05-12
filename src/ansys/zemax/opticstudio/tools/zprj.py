@@ -43,9 +43,9 @@ class CreateZPRJTool(Tool):
         self.__zprj_file = Path(self.TheTool.GetArchiveFileName())
 
         if self.__zprj_file == Path("."):
-            self.zprj_file = Path(self.opsys.filepath).with_suffix(".ZPRJ")
+            self.zprj_file = Path(self.opsys.filepath).with_suffix(".zprj")
         else:
-            self.zprj_file = self.__zprj_file.with_suffix(".ZPRJ")
+            self.zprj_file = self.__zprj_file.with_suffix(".zprj")
         self._initialize(self.TheTool, has_interface=True)
 
     @property
@@ -55,7 +55,7 @@ class CreateZPRJTool(Tool):
 
     @zprj_file.setter
     def zprj_file(self, value: str | Path):
-        self.__zprj_file = Path(value).with_suffix(".ZPRJ")
+        self.__zprj_file = Path(value).with_suffix(".zprj")
         if self.__zprj_file.exists():
             logger.warning(
                 f"The file '{self.__zprj_file.resolve()}' already exists. "
@@ -486,16 +486,17 @@ class RestoreZPRJTool(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        if target == KnownFolder.Project:
+        if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
                 "No action taken for this group of files."
             )
             return
 
-        for i in self.__files_in_use:
-            if i.known_folder.name == target:
-                i.source = FileSource.Project
+        for i, file in enumerate(self.__files_in_use):
+            if file.known_folder.name.casefold() == target.casefold():
+                file.source = FileSource.Project
+                self.TheTool.UseProjectFile(i)
 
     def set_group_to_root(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to root.
@@ -505,16 +506,17 @@ class RestoreZPRJTool(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        if target == KnownFolder.Project:
+        if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
                 "No action taken for this group of files."
             )
             return
 
-        for i in self.__files_in_use:
-            if i.known_folder.name == target:
-                i.source = FileSource.Root
+        for i, file in enumerate(self.__files_in_use):
+            if file.known_folder.name.casefold() == target.casefold():
+                file.source = FileSource.Root
+                self.TheTool.UseRootFile(i)
 
     def set_file_overwrite(self, target: int, overwrite: bool):
         """Set whether to overwrite an individual file during extraction.
@@ -546,7 +548,7 @@ class RestoreZPRJTool(Tool):
             Whether to overwrite the files during extraction.
         """
         for i, file in enumerate(self.__files_in_use):
-            if file.known_folder.name == known_folder:
+            if file.known_folder.name.casefold() == known_folder.casefold():
                 file.overwrite = overwrite
                 self.TheTool.SetFileOverwrite(i, overwrite)
 

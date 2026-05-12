@@ -211,7 +211,7 @@ class TestFileManager:
 
         with opsys.tools.open_file_manager() as fm:
             with caplog.at_level(logging.WARNING):
-                fm.set_group_to_project(KnownFolder.Project)
+                fm.set_group_to_project("Project")
             assert any("project folder" in r.message.lower() for r in caplog.records if r.levelno == logging.WARNING)
 
     def test_set_group_to_root_warns_for_project_folder(self, sys_for_tools, caplog):
@@ -219,7 +219,7 @@ class TestFileManager:
 
         with opsys.tools.open_file_manager() as fm:
             with caplog.at_level(logging.WARNING):
-                fm.set_group_to_root(KnownFolder.Project)
+                fm.set_group_to_root("project")
             assert any("project folder" in r.message.lower() for r in caplog.records if r.levelno == logging.WARNING)
 
     def test_get_file(self, sys_for_tools, caplog):

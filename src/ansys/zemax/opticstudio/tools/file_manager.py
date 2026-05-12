@@ -216,7 +216,7 @@ class FileManager(Tool):
         files : list[:class:`.File`]
             The list of files in use for the given known folder.
         """
-        return [file for file in self.files_in_use if file.known_folder == known_folder]
+        return [file for file in self.files_in_use if file.known_folder.name.casefold() == known_folder.casefold()]
 
     @property
     def all_to(self) -> str:
@@ -227,14 +227,14 @@ class FileManager(Tool):
         """
         res_project = []
         for file in self.files_in_use:
-            if file.known_folder != KnownFolder.Project:
+            if file.known_folder.name.casefold() != "project":
                 res_project.append(file.source == FileSource.Project)
             else:
                 res_project.append(True)
 
         res_root = []
         for file in self.files_in_use:
-            if file.known_folder != KnownFolder.Project:
+            if file.known_folder.name.casefold() != "project":
                 res_root.append(file.source == FileSource.Root)
             else:
                 res_root.append(True)
@@ -331,16 +331,18 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        if target == KnownFolder.Project:
+        if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
                 "No action taken for this group of files."
             )
             return
 
-        for i in self.__files_in_use:
-            if i.known_folder.name == target:
-                i.source = FileSource.Project
+        for file in self.__files_in_use:
+            if file.known_folder.name.casefold() == target.casefold():
+                file.source = FileSource.Project
+                zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
+                self.TheTool.UseProjectFile(zos_known_folder, file.relative_path, file.name)
 
     def set_group_to_root(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to root.
@@ -350,16 +352,18 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        if target == KnownFolder.Project:
+        if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
                 "No action taken for this group of files."
             )
             return
 
-        for i in self.__files_in_use:
-            if i.known_folder.name == target:
-                i.source = FileSource.Root
+        for file in self.__files_in_use:
+            if file.known_folder.name.casefold() == target.casefold():
+                file.source = FileSource.Root
+                zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
+                self.TheTool.UseRootFile(zos_known_folder, file.relative_path, file.name)
 
     def set_all_to_project(self):
         """Set all files in use to use the project source."""
@@ -367,6 +371,8 @@ class FileManager(Tool):
 
         for i in files:
             i.source = FileSource.Project
+            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name)
+            self.TheTool.UseProjectFile(zos_known_folder, i.relative_path, i.name)
 
     def set_all_to_root(self):
         """Set all files in use to use the root source."""
@@ -378,6 +384,8 @@ class FileManager(Tool):
                 )
                 continue
             i.source = FileSource.Root
+            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name)
+            self.TheTool.UseRootFile(zos_known_folder, i.relative_path, i.name)
 
     @Task._wraps_run
     def run(
