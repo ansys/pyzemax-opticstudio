@@ -437,7 +437,7 @@ class RestoreZPRJTool(Tool):
             return "mixed"
 
     @all_to.setter
-    def all_to(self, value: Literal["project", "root"]):
+    def all_to(self, value: Literal["project", "root", "mixed"]):
         """Set all files to have the same source."""
         if value.casefold() == "project":
             self.TheTool.SetAllFilesToProject()

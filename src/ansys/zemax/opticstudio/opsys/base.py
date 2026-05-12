@@ -340,7 +340,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         Parameters
         ----------
         folder_path : Path
-            The path to the folder to use as the project directory. This folder must already exist.
+            The path to the folder to use as the project directory. If the folder is not already a
+            directory, it will be created. If the system is already in project directory mode, an
+            error will be raised.
 
         Raises
         ------
