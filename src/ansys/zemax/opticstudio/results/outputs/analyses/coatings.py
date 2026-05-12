@@ -333,3 +333,12 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
         ax.autoscale(enable=True, tight=tight_autoscale)
 
         return fig, ax
+    
+class SEQReflectionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata]):
+    
+    __ylabel = "Intensity Reflection"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
