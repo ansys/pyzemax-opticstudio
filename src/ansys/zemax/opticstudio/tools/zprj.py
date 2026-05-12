@@ -273,7 +273,7 @@ class RestoreZPRJTool(Tool):
     def _update_files_in_use_info(self):
         """Update the list of files in use."""
         self.__files_in_use = []
-        for i in range(1, self.TheTool.NumberOfFilesInArchive + 1):
+        for i in range(self.TheTool.NumberOfFilesInArchive):
             net_file = self.TheTool.GetFile(i)
             file = FileWithOverwrite(
                 name=net_file.Name,
@@ -287,7 +287,7 @@ class RestoreZPRJTool(Tool):
     def _update_additional_files_info(self):
         """Update the list of additional files."""
         self.__additional_files = []
-        for i in range(1, self.TheTool.NumberOfAdditionalFiles + 1):
+        for i in range(self.TheTool.NumberOfAdditionalFiles):
             net_file = self.TheTool.GetAdditionalFile(i)
             file = FileWithOverwrite(
                 name=net_file.Name,
@@ -315,6 +315,22 @@ class RestoreZPRJTool(Tool):
 
     @zprj_file.setter
     def zprj_file(self, value: str | Path | None):
+        """ZPRJ file setter.
+
+        Note that setting the zprj file will automatically update the file information in the tool.
+        It will set all the file to be not overwritten by default, which can be changed by setting
+        the overwrite property or using the set_file_overwrite or set_group_overwrite methods.
+
+        Parameters
+        ----------
+        value : str | Path | None
+            The path to the Zemax Project Archive file.
+
+        Raises
+        ------
+        ValueError
+            If the path is invalid or the file cannot be set.
+        """
         if value is None:
             self.__zprj_file = None
             return
@@ -335,6 +351,8 @@ class RestoreZPRJTool(Tool):
             raise ValueError(
                 f"Failed to set the zprj file to '{self.__zprj_file}'. Please make sure the path is valid."
             )
+
+        self._update_file_infos()
 
     @property
     def output_folder(self) -> Path | None:
@@ -423,8 +441,12 @@ class RestoreZPRJTool(Tool):
         """Set all files to have the same source."""
         if value.casefold() == "project":
             self.TheTool.SetAllFilesToProject()
+            for file in self.__files_in_use:
+                file.source = FileSource.Project
         elif value.casefold() == "root":
             self.TheTool.SetAllFilesToRoot()
+            for file in self.__files_in_use:
+                file.source = FileSource.Root
         elif value.casefold() == "mixed":
             logger.warning("Mixed source cannot be set. No action taken.")
         else:
