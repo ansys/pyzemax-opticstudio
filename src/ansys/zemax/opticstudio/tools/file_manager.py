@@ -174,7 +174,7 @@ class FileManager(Tool):
         elif not isinstance(file, (File, int)):
             raise TypeError("file must be of type File or int")
 
-    def get_file(self, file_id: int) -> File:
+    def get_file(self, file_id: int) -> File | None:
         """Get a file by its id from the files in use.
 
         Parameters
@@ -184,12 +184,12 @@ class FileManager(Tool):
 
         Returns
         -------
-        file : :class:`.File`
+        file : :class:`.File` | None
             The file with the given id, or ``None`` if not found.
         """
         return self.__files_in_use[file_id] if 0 <= file_id < len(self.__files_in_use) else None
 
-    def get_additional_file(self, file_id: int) -> File:
+    def get_additional_file(self, file_id: int) -> File | None:
         """Get a file by its id from the additional files.
 
         Parameters
@@ -199,7 +199,7 @@ class FileManager(Tool):
 
         Returns
         -------
-        file : :class:`.File`
+        file : :class:`.File` | None
             The additional file with the given id, or ``None`` if not found.
         """
         return self.__additional_files[file_id] if 0 <= file_id < len(self.__additional_files) else None
@@ -248,7 +248,7 @@ class FileManager(Tool):
             return "mixed"
 
     @all_to.setter
-    def all_to(self, value: Literal["project", "root"]):
+    def all_to(self, value: Literal["project", "root", "mixed"]):
         """Set all files to have the same source."""
         if value.casefold() == "project":
             self.set_all_to_project()
