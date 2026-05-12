@@ -243,7 +243,7 @@ class Operation(Enum):
         operation : :class:`.Operation`
             The corresponding operation enum member.
         """
-        if name.casefold() == "None":
+        if name.casefold() == "none":
             return Operation["_None"]
         else:
             return Operation[name]
