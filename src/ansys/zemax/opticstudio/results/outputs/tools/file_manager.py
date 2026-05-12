@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import logging
 from pathlib import Path
 
-from ....enums.file_manger import FileSource, KnownFolder
+from ....enums.file_manager import FileSource, KnownFolder
 from ....enums.tools import ToolType
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
@@ -23,32 +23,12 @@ class File:
     relative_path: str
     source: FileSource
 
-    def __post_init__(self):
-        """Convert string inputs to enums."""
-        if isinstance(self.known_folder, str):
-            self.known_folder = KnownFolder[self.known_folder]
-        if isinstance(self.source, str):
-            self.source = FileSource[self.source]
-
-    def asdict(self) -> dict:
-        """Return a JSON-serializable dict representation of this file."""
-        return {
-            "name": self.name,
-            "known_folder": self.known_folder.name,
-            "relative_path": self.relative_path,
-            "source": self.source.name,
-        }
-
 
 @dataclass
 class FileWithOverwrite(File):
     """A file with an overwrite status."""
 
     overwrite: bool
-
-    def asdict(self) -> dict:
-        """Return a JSON-serializable dict representation of this file."""
-        return {**super().asdict(), "overwrite": self.overwrite}
 
 
 def _format_files(files: list[File]) -> str:
@@ -83,8 +63,7 @@ def _format_files_meta_overwrite(files: list[FileWithOverwrite]) -> str:
     for folder, entries in formatted.items():
         result.append(f"  {folder.name}:")
         result.extend(entries)
-    formatted_result = "\n".join(result)
-    return f"\n{formatted_result}"
+    return f"\n{'\n'.join(result)}"
 
 
 @dataclass(frozen=True, eq=False)
