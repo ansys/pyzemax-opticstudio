@@ -225,7 +225,7 @@ class Tools:
         *,
         show_progress: bool = False,
         output_folder: str | Path | None = None,
-        overwrite: Literal["all", "none"] | None = None,
+        overwrite: Literal["all", "none"] = "none",
     ):
         """Execute a new Project to File Converter tool with the specified settings.
 
@@ -921,12 +921,10 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: None
 
-        overwrite : {"all", "none", "mixed"}, optional
-            Whether to overwrite existing files during conversion. If "mixed" is
-            given, then files with mixed overwrite status will be set to "project"
-            and those without will be set to "root".
+        overwrite : {"all", "none"}, optional
+            Whether to overwrite existing files during conversion.
 
-            Default: None
+            Default: "none"
 
         Returns
         -------
