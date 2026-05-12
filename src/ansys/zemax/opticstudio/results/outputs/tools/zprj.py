@@ -1,4 +1,4 @@
-"""Result classes for Zemax Archive tool executions."""
+"""Result classes for Zemax Project Archive (ZPRJ) tool executions."""
 
 from dataclasses import dataclass
 import logging
