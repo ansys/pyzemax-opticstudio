@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ansys.zemax.opticstudio.enums.file_manger import FileSource, KnownFolder
+from ansys.zemax.opticstudio.enums.file_manager import FileSource, KnownFolder
 from ansys.zemax.opticstudio.results.outputs.tools.file_manager import FileWithOverwrite
 
 from ..utils import assert_max_log_level

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import logging
 from pathlib import Path
 
-from ....enums.file_manger import FileSource, KnownFolder
+from ....enums.file_manager import FileSource, KnownFolder
 from ....enums.tools import ToolType
 from ....utilities.strings import quoted
 from ..base import BaseExecMetadata
