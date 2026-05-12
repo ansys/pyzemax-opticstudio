@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Iterable, Literal, overload
 
 from .._setting_info import _SettingInfo
-from ..enums.file_manager import _TY_KNOWN_FOLDERS, FileSource, KnownFolder
+from ..enums.file_manger import _TY_KNOWN_FOLDERS, FileSource, KnownFolder
 from ..enums.tools import ToolType
 from ..results.outputs.tools.file_manager import (
     ConvertProjectToFileExecMetadata,
