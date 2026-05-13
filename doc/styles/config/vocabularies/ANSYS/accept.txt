@@ -7,6 +7,7 @@ cmap
 Enum
 Enums
 FFT-MTF
+hexapolar
 Huygens PSF
 IPython
 iterable
@@ -15,9 +16,11 @@ Matplotlib
 matplotlib
 namespace
 param
+paraxial
 plot_type
 Pythonic
 PyZemax
+subclassing
 tolerancing
 Zemax
 ZOS
