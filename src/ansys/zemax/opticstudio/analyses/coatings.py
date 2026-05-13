@@ -3,14 +3,18 @@
 """Coating RTA analysis classes."""
 
 
-from .._setting_info import _SURF_SETTING_INFO, _SettingInfo, _WAVE_SETTING_INFO
-from ..sysdata.wavelength import Wavelength
+from contextlib import contextmanager
+from typing import Iterable
+
+from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
+from ..results.outputs.analyses.coatings import SEQReflectionVsAngleOutput, SEQRTAAngleExecMetadata
 from ..surfaces import Surface
-from .analysis import Analysis, T_Out
-from ..results.outputs.analyses.coatings import SEQRTAAngleExecMetadata, SEQReflectionVsAngleOutput
+from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
+from .analysis import Analysis, T_Out
+
 
 def _validate_angle(value, *_):
     value = float(value)
@@ -21,6 +25,7 @@ def _validate_angle(value, *_):
 
 def _convert_angle(value, *_):
     return float(value)
+
 
 class BaseSEQCoatingRTAAnalysis(Analysis[T_Out]):
     """Base class for coating RTA analyses."""
@@ -56,7 +61,7 @@ class BaseSEQCoatingRTAAnalysis(Analysis[T_Out]):
     def min_angle(self) -> float:
         """Minimum angle of incidence evaluated."""
         return self.settings_view.min_angle
-    
+
     @min_angle.setter
     def min_angle(self, value: float):
         self.settings_view.min_angle = value
@@ -65,7 +70,7 @@ class BaseSEQCoatingRTAAnalysis(Analysis[T_Out]):
     def max_angle(self) -> float:
         """Maximum angle of incidence evaluated."""
         return self.settings_view.max_angle
-    
+
     @max_angle.setter
     def max_angle(self, value: float):
         self.settings_view.max_angle = value
@@ -74,12 +79,161 @@ class BaseSEQCoatingRTAAnalysis(Analysis[T_Out]):
     def angle_range(self) -> tuple[float, float]:
         """Range of angles evaluated."""
         return self.min_angle, self.max_angle
-    
+
     @angle_range.setter
     def angle_range(self, value: tuple[float, float]):
         min_angle, max_angle = value
         self.min_angle = min_angle
         self.max_angle = max_angle
+
+    def _rta_base_run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ):
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                surf=surf,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            ),
+        )
+
+        settings_cache = self.get_last_settings()
+
+        if settings_cache["min_angle"] > settings_cache["max_angle"]:
+            raise ValueError(
+                f"min_angle should be less than or equal to max_angle, "
+                f"but got min_angle={settings_cache['min_angle']} "
+                f"and max_angle={settings_cache['max_angle']}"
+            )
+
+        stg_surf: Surface = settings_cache["surf"]
+        stg_wave: Wavelength = settings_cache["wave"]
+
+        meta = SEQRTAAngleExecMetadata(
+            **base_meta.asdict(),
+            surf_info=stg_surf.get_basic_info(),
+            wave=stg_wave.getdata(),
+        )
+
+        return TheResults, meta, name
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the coating RTA analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the coating RTA is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock=lock,
+            **filter_none_to_dict(
+                surf=surf,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the coating RTA is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+        """
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                surf=surf,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            ),
+        ) as settings_view:
+            yield settings_view
+
 
 class SEQReflectionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQReflectionVsAngleOutput]):
     """Class for reflection vs angle output of coating RTA analyses."""
@@ -100,26 +254,57 @@ class SEQReflectionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQReflectionVsAngl
         max_angle: float | None = None,
         **_,
     ) -> SEQReflectionVsAngleOutput:
-        
-        from ..opsys.seq import SeqSystem
+        """Execute the Reflection vs Angle analysis with the specified settings.
 
-        TheResults, base_meta = self._base_run(
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the coating RTA is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsAngleAnalysis.surf` is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsAngleAnalysis.wave` is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsAngleAnalysis.min_angle` is used.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsAngleAnalysis.max_angle` is used.
+
+        Returns
+        -------
+        out : :class:`.SEQReflectionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
             show_progress=show_progress,
-            **filter_none_to_dict(
-                surf=surf,
-                wave=wave,
-                min_angle=min_angle,
-                max_angle=max_angle,
-            ),
+            surf=surf,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+            **_,
         )
 
-        settings_cache = self.get_last_settings()
-        stg_surf: Surface = settings_cache["surf"]
-        stg_wave: Wavelength = settings_cache["wave"]
-        
-        opsys: SeqSystem = self.opsys # pyright: ignore[reportAssignmentType]
-        meta = SEQRTAAngleExecMetadata(
-            **base_meta.asdict(),
-            surf_info=stg_surf,
-            wave=stg_wave,
-        )
+        return SEQReflectionVsAngleOutput(TheResults, meta, name=name)

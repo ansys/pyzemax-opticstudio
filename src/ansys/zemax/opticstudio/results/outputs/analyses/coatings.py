@@ -1,22 +1,23 @@
 """Coating RTA analysis output classes."""
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Optional, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
-from typing import TYPE_CHECKING, Optional, Union
 
 from .... import Quantity, Unit
 from ...._typing import TypeVar
 from ....editor_row_base import BasicEditorRowInfo
-from ....sysdata.wavelength import WavelengthData
 from ....enums.analyses import AnalysisType
+from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import (
     DoubleArrayQuantityTy,
     DoubleOrStructArrayQuantityTy,
     StructArrayQuantityTy,
 )
-from ....utilities.reqs import requires_package
 from ....utilities.plotting import auto_process_figure, get_fig_ax
+from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
 
@@ -24,6 +25,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
+
 
 @dataclass(frozen=True, eq=False)
 class SEQRTAAngleExecMetadata(BaseExecMetadata):
@@ -36,6 +38,11 @@ class SEQRTAAngleExecMetadata(BaseExecMetadata):
         **BaseExecMetadata._name_formatter,
         "surf_info": "Surface",
         "wave": "Wavelength",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "surf_info": lambda surf_info: surf_info.number,
     }
 
 
@@ -104,11 +111,12 @@ T_NSCRTAWavelengthExecMetadata = TypeVar(
     "T_NSCRTAWavelengthExecMetadata", bound=NSCRTAWavelengthExecMetadata, default=NSCRTAWavelengthExecMetadata
 )
 
+
 class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
     """Base class for RTA analysis outputs."""
 
     __xlabel = "Incident Angle In Degrees"
-    
+
     def __init__(
         self,
         TheResults,
@@ -120,8 +128,8 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
         """Construct the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
-        dtypes =[("s", float), ("p", float), ("avg", float)]
-        
+        dtypes = [("s", float), ("p", float), ("avg", float)]
+
         series = self.TheResults.DataSeries[0]
         self._x: DoubleArrayQuantityTy = Quantity(np.array(series.XData.Data), self.units_x)
         num_points = self._x.m.size
@@ -139,7 +147,7 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: str) -> DoubleOrStructArrayQuantityTy:
-        
+        """Get the data series corresponding to the specified key."""
         if key is None:
             raise ValueError(
                 "Key cannot be None. This likely indicates that you used "
@@ -162,7 +170,7 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
             return self.avg_pol
 
         raise KeyError(f"Invalid key string: '{key}'")
-    
+
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The spatial frequency values."""
@@ -172,53 +180,67 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
     def xlabel(self) -> str:
         """Label for the x-axis."""
         return self.__xlabel
-    
+
     @property
     def y(self) -> StructArrayQuantityTy:
         """The Modulus of the OFT (MTF) values as a structured :class:`numpy.ndarray`."""
         return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
-    
+
     @property
     def s_pol(self) -> DoubleOrStructArrayQuantityTy:
         """S-polarization data."""
         return Quantity(self.y.m["s"], self.units_y)
-    
+
     @property
     def p_pol(self) -> DoubleOrStructArrayQuantityTy:
         """P-polarization data."""
         return Quantity(self.y.m["p"], self.units_y)
-    
+
     @property
     def avg_pol(self) -> DoubleOrStructArrayQuantityTy:
         """Average polarization data."""
         return Quantity(self.y.m["avg"], self.units_y)
-    
+
     @property
     def units_x(self) -> PlainUnit:
+        """The units of the x-axis data."""
         return Unit("degrees")
 
     @property
     def units_y(self) -> PlainUnit:
+        """The units of the y-axis data."""
         return Unit("")
 
     def get(self, key: str) -> DoubleOrStructArrayQuantityTy | None:
+        """Get the data series corresponding to the specified key, or None if not found."""
         try:
             return self[key]
         except KeyError:
             return None
-        
+
     def keys(self) -> tuple[str, ...]:
         """Retrieve the entry names of the structured array :attr:`.BaseSEQRTAAngleOutput.y`."""
         return self._y.m.dtype.names or ()
-    
 
     @requires_package("scipy", opt_group="sci-extra")
     def make_spline(self, key: str, **kwargs):
+        """Create a spline interpolation for the specified key.
+
+        Parameters
+        ----------
+        key : str
+            The key corresponding to the data series to interpolate.
+
+        Returns
+        -------
+        spl : BSpline
+            The resulting B-spline object.
+        """
         from scipy.interpolate import BSpline, make_interp_spline
 
         spl: BSpline = make_interp_spline(self._x.m, self[key].m, axis=0, **kwargs)
         return spl
-    
+
     @auto_process_figure()
     def plot(
         self,
@@ -311,11 +333,14 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
 
         for key, color in zip(self.keys(), colors):
             if key.casefold() == "s" or key.casefold() == "s_pol":
-                label = "S-Polarization"
+                label = "S Polarization"
+                legend_elements.append(Line2D([0], [0], color=color, ls="-", label=label))
             elif key.casefold() == "p" or key.casefold() == "p_pol":
-                label = "P-Polarization"
+                label = "P Polarization"
+                legend_elements.append(Line2D([0], [0], color=color, ls="-", label=label))
             elif key.casefold() == "avg" or key.casefold() == "avg_pol":
                 label = "Average Polarization"
+                legend_elements.append(Line2D([0], [0], color=color, ls="-", label=label))
             else:
                 label = key
 
@@ -333,10 +358,16 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
         ax.autoscale(enable=True, tight=tight_autoscale)
 
         return fig, ax
-    
+
+
 class SEQReflectionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata]):
-    
+    """Output class for SEQ Reflection vs Angle analysis."""
+
     __ylabel = "Intensity Reflection"
+
+    def __init__(self, TheResults, metadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.ReflectionvsAngle, metadata, *args, **kwargs)
 
     @property
     def ylabel(self) -> str:
