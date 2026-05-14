@@ -356,6 +356,8 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
             ax.set_title(title)
 
         ax.autoscale(enable=True, tight=tight_autoscale)
+        if not logx and not logy:
+            ax.set_ylim(ymax=1, ymin=0)
 
         return fig, ax
 
