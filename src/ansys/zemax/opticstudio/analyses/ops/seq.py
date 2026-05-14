@@ -7,7 +7,12 @@ from ...surfaces import Surface
 from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
-from ..coatings import SEQReflectionVsAngleAnalysis, SEQReflectionVsAngleOutput
+from ..coatings import (
+    SEQReflectionVsAngleAnalysis,
+    SEQReflectionVsAngleOutput,
+    SEQTransmissionVsAngleAnalysis,
+    SEQTransmissionVsAngleOutput,
+)
 from ..color import ChromaticFocalShiftAnalysis, ChromaticFocalShiftOutput, LateralColorAnalysis, LateralColorOutput
 from ..fans import (
     OpticalPathFanAnalysis,
@@ -170,6 +175,97 @@ class SeqAnalyses(Analyses):
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_reflection_vs_angle(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                surf=surf,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            )
+
+    @staticmethod
+    def open_coating_transmission_vs_angle(opsys: SeqSystem | str | None = None) -> SEQTransmissionVsAngleAnalysis:
+        """Open a new Coating RTA - Transmission vs Angle analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SEQTransmissionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SEQTransmissionVsAngleAnalysis(opsys)
+
+    @classmethod
+    def run_coating_transmission_vs_angle(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> SEQTransmissionVsAngleOutput:
+        """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str, optional
+            Surface for which to compute the transmission vs angle data. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding to the surface number,
+            or a string corresponding to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        wave : :class:`.Wavelength` | int | str, optional
+            Wavelength for which to compute the transmission vs angle data. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to a wavelength
+            alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            Maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.SEQTransmissionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_transmission_vs_angle(opsys) as an:
             return an.run(
                 name=name,
                 show_progress=show_progress,
@@ -3689,6 +3785,80 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_coating_reflection_vs_angle(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+        )
+
+    def open_coating_transmission_vs_angle(self) -> SEQTransmissionVsAngleAnalysis:
+        """Open a new Coating RTA - Transmission vs Angle analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SEQTransmissionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_coating_transmission_vs_angle(self.opsys)
+
+    def run_coating_transmission_vs_angle(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> SEQTransmissionVsAngleOutput:
+        """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str
+            The surface number to be used in the calculation. This can be a :class:`.Surface`
+            instance, an integer corresponding to the surface number, or a string corresponding
+            to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        wave : :class:`.Wavelength` | int | str
+            The wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            The minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            The maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.SEQTransmissionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_coating_transmission_vs_angle(
             self.opsys,
             name=name,
             show_progress=show_progress,
