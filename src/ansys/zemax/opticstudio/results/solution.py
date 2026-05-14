@@ -253,12 +253,12 @@ class ParamScanSolution(Solution, Generic[T_NumericValueType, T_ResultsInnerType
     @property
     def min_x(self) -> RealQuantityTy:
         """Smallest value of the parameter scan range."""
-        return self.x[0]  # pyright: ignore[reportIndexIssue]
+        return self.x.min()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def max_x(self) -> RealQuantityTy:
         """Largest value of the parameter scan range."""
-        return self.x[-1]  # pyright: ignore[reportIndexIssue]
+        return self.x.max()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def num_points(self) -> int:
@@ -427,7 +427,8 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
 
         for i, out in enumerate(self.outputs):
             if out is not None:
-                out._cycle_solution_plot_hook(fig, color=cmap(i))  # pyright: ignore[reportAttributeAccessIssue]
+                color = cmap(i / max(n - 1, 1))  # Normalize index to [0, 1] for colormap
+                out._cycle_solution_plot_hook(fig, color=color)  # pyright: ignore[reportAttributeAccessIssue]
 
         mappable = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         mappable.set_array([])
@@ -585,7 +586,8 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         for i, output in enumerate(self.outputs):
             if output is not None:
-                output._scan_solution_plot_hook(fig, color=cmap(i))  # pyright: ignore[reportAttributeAccessIssue]
+                color = cmap(i / max(self.num_points - 1, 1))  # Normalize index to [0, 1] for colormap
+                output._scan_solution_plot_hook(fig, color=color)  # pyright: ignore[reportAttributeAccessIssue]
 
         axes = fig.get_axes()
 
