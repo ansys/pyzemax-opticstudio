@@ -9,6 +9,7 @@ from typing import Iterable
 from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.coatings import (
+    SEQAbsorptionVsAngleOutput,
     SEQReflectionVsAngleOutput,
     SEQRTAAngleExecMetadata,
     SEQTransmissionVsAngleOutput,
@@ -243,7 +244,7 @@ class SEQReflectionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQReflectionVsAngl
     """Class for reflection vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the FFT Through Focus MTF analysis."""
+        """Construct reflection vs angle analysis."""
         super().__init__(AnalysisType.ReflectionvsAngle, opsys, **kwargs)
 
     @Task._wraps_run
@@ -318,7 +319,7 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQTransmissionVs
     """Class for transmission vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the FFT Through Focus MTF analysis."""
+        """Construct transmission vs angle analysis."""
         super().__init__(AnalysisType.TransmissionvsAngle, opsys, **kwargs)
 
     @Task._wraps_run
@@ -387,3 +388,78 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQTransmissionVs
         )
 
         return SEQTransmissionVsAngleOutput(TheResults, meta, name=name)
+
+
+class SEQAbsorptionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQAbsorptionVsAngleOutput]):
+    """Class for absorption vs angle output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct absorption vs angle analysis."""
+        super().__init__(AnalysisType.AbsorptionvsAngle, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ) -> SEQAbsorptionVsAngleOutput:
+        """Execute the Absorption vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsAngleAnalysis.surf` is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsAngleAnalysis.wave` is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsAngleAnalysis.min_angle` is used.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsAngleAnalysis.max_angle` is used.
+
+        Returns
+        -------
+        out : :class:`.SEQAbsorptionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+            **_,
+        )
+
+        return SEQAbsorptionVsAngleOutput(TheResults, meta, name=name)

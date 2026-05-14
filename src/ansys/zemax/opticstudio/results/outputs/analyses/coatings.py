@@ -388,3 +388,18 @@ class SEQTransmissionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata
     def ylabel(self) -> str:
         """Label for the y-axis."""
         return self.__ylabel
+
+
+class SEQAbsorptionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata]):
+    """Output class for SEQ Absorption vs Angle analysis."""
+
+    __ylabel = "Intensity Absorption"
+
+    def __init__(self, TheResults, metadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.AbsorptionvsAngle, metadata, *args, **kwargs)
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
