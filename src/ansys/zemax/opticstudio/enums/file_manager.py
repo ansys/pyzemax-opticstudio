@@ -247,3 +247,6 @@ class Operation(Enum):
             return Operation["_None"]
         else:
             return Operation[name]
+
+
+_CH_TY_KNOWN_FOLDERS = [i.name.casefold() for i in KnownFolder]

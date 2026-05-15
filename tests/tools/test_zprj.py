@@ -373,13 +373,13 @@ class TestRestoreZPRJTool:
                 zprj.set_group_to_root("project")
             assert any("project folder" in r.message.lower() for r in caplog.records if r.levelno == logging.WARNING)
 
-    def test_show_current_status_logs_info(self, sys_for_tools, zprj_file_t, caplog):
+    def test_show_current_cache_logs_info(self, sys_for_tools, zprj_file_t, caplog):
         opsys = sys_for_tools
 
         with opsys.tools.open_restore_zprj_tool() as zprj:
             zprj.zprj_file = zprj_file_t
             with caplog.at_level(logging.INFO):
-                zprj.show_current_status()
+                zprj.show_current_cache()
 
         info_messages = [r.message for r in caplog.records if r.levelno == logging.INFO]
         assert any("files in use" in m.lower() for m in info_messages)

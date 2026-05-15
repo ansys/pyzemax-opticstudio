@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Iterable, Literal, overload
 
 from .._setting_info import _SettingInfo
-from ..enums.file_manager import _TY_KNOWN_FOLDERS, FileSource, KnownFolder
+from ..enums.file_manager import _CH_TY_KNOWN_FOLDERS, _TY_KNOWN_FOLDERS, FileSource, KnownFolder
 from ..enums.tools import ToolType
 from ..results.outputs.tools.file_manager import (
     ConvertProjectToFileExecMetadata,
@@ -25,8 +25,6 @@ from ..utilities.net import get_zosapi_symbol
 from .tool import Tool
 
 logger = logging.getLogger(__name__)
-
-__CH_TY_KNOWN_FOLDERS = [i.name.casefold() for i in KnownFolder]
 
 
 class FileManager(Tool):
@@ -341,7 +339,7 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        if target.casefold() not in __CH_TY_KNOWN_FOLDERS:
+        if target.casefold() not in _CH_TY_KNOWN_FOLDERS:
             raise ValueError(f"Invalid known folder: {target}")
 
         if target.casefold() == "project":
@@ -363,7 +361,7 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
-        if target.casefold() not in __CH_TY_KNOWN_FOLDERS:
+        if target.casefold() not in _CH_TY_KNOWN_FOLDERS:
             raise ValueError(f"Invalid known folder: {target}")
 
         if target.casefold() == "project":
