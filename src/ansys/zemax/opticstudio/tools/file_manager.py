@@ -85,8 +85,8 @@ class FileManager(Tool):
         self._update_files_in_use_info()
         self._update_additional_files_info()
 
-    def show_current_status(self):
-        """Log the current file information."""
+    def show_current_cache(self):
+        """Check the current tool cache."""
         logger.info(f"Current files in use:\n{_format_files(self.files_in_use)}")
         logger.info(f"Current additional files:\n{_format_files(self.additional_files)}")
 
@@ -281,17 +281,11 @@ class FileManager(Tool):
                 raise ValueError(f"No file found with id {target}")
             file.source = FileSource.Project
             self.__files_in_use[target] = file
-            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
-            self.TheTool.UseProjectFile(zos_known_folder, file.relative_path, file.name)
         elif isinstance(target, File):
             for i, file in enumerate(self.__files_in_use):
                 if file == target:
                     file.source = FileSource.Project
                     self.__files_in_use[i] = file
-                    zos_known_folder = getattr(
-                        get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name
-                    )
-                    self.TheTool.UseProjectFile(zos_known_folder, file.relative_path, file.name)
                     break
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
@@ -320,17 +314,11 @@ class FileManager(Tool):
                 raise ValueError(f"No file found with id {target}")
             file.source = FileSource.Root
             self.__files_in_use[target] = file
-            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
-            self.TheTool.UseRootFile(zos_known_folder, file.relative_path, file.name)
         elif isinstance(target, File):
             for i, file in enumerate(self.__files_in_use):
                 if file == target:
                     file.source = FileSource.Root
                     self.__files_in_use[i] = file
-                    zos_known_folder = getattr(
-                        get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name
-                    )
-                    self.TheTool.UseRootFile(zos_known_folder, file.relative_path, file.name)
                     break
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
@@ -353,8 +341,6 @@ class FileManager(Tool):
         for file in self.__files_in_use:
             if file.known_folder.name.casefold() == target.casefold():
                 file.source = FileSource.Project
-                zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
-                self.TheTool.UseProjectFile(zos_known_folder, file.relative_path, file.name)
 
     def set_group_to_root(self, target: _TY_KNOWN_FOLDERS):
         """Make all files in the known folder to have their source to root.
@@ -374,8 +360,6 @@ class FileManager(Tool):
         for file in self.__files_in_use:
             if file.known_folder.name.casefold() == target.casefold():
                 file.source = FileSource.Root
-                zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), file.known_folder.name)
-                self.TheTool.UseRootFile(zos_known_folder, file.relative_path, file.name)
 
     def set_all_to_project(self):
         """Set all files in use to use the project source."""
@@ -383,8 +367,6 @@ class FileManager(Tool):
 
         for i in files:
             i.source = FileSource.Project
-            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name)
-            self.TheTool.UseProjectFile(zos_known_folder, i.relative_path, i.name)
 
     def set_all_to_root(self):
         """Set all files in use to use the root source."""
@@ -396,8 +378,6 @@ class FileManager(Tool):
                 )
                 continue
             i.source = FileSource.Root
-            zos_known_folder = getattr(get_zosapi_symbol("Tools.FileManager.KnownFolder"), i.known_folder.name)
-            self.TheTool.UseRootFile(zos_known_folder, i.relative_path, i.name)
 
     @Task._wraps_run
     def run(
@@ -446,7 +426,7 @@ class FileManager(Tool):
         self.TheTool.RunAndWaitForCompletion()
 
         num_of_additional_files = self.TheTool.NumberOfFiles
-        for i in range(1, num_of_additional_files + 1):
+        for i in range(num_of_additional_files):
             file = self.TheTool.GetFile(i)
             self.TheTool.RemoveAdditionalFile(file.KnownFolder, file.RelativePath, file.Name)
 
