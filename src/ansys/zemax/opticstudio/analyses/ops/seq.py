@@ -8,18 +8,18 @@ from ...sysdata.field import Field
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
 from ..coatings import (
+    AbsorptionVsAngleOutput,
+    AbsorptionVsWavelengthOutput,
+    ReflectionVsAngleOutput,
+    ReflectionVsWavelengthOutput,
     SEQAbsorptionVsAngleAnalysis,
-    SEQAbsorptionVsAngleOutput,
     SEQAbsorptionVsWavelengthAnalysis,
-    SEQAbsorptionVsWavelengthOutput,
     SEQReflectionVsAngleAnalysis,
-    SEQReflectionVsAngleOutput,
     SEQReflectionVsWavelengthAnalysis,
-    SEQReflectionVsWavelengthOutput,
     SEQTransmissionVsAngleAnalysis,
-    SEQTransmissionVsAngleOutput,
     SEQTransmissionVsWavelengthAnalysis,
-    SEQTransmissionVsWavelengthOutput,
+    TransmissionVsAngleOutput,
+    TransmissionVsWavelengthOutput,
 )
 from ..color import ChromaticFocalShiftAnalysis, ChromaticFocalShiftOutput, LateralColorAnalysis, LateralColorOutput
 from ..fans import (
@@ -140,7 +140,7 @@ class SeqAnalyses(Analyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> SEQReflectionVsAngleOutput:
+    ) -> ReflectionVsAngleOutput:
         """Execute a new Coating RTA - Reflection vs Angle analysis with the specified settings.
 
         Parameters
@@ -179,7 +179,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SEQReflectionVsAngleOutput`
+        out : :class:`.ReflectionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_reflection_vs_angle(opsys) as an:
@@ -224,7 +224,7 @@ class SeqAnalyses(Analyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> SEQTransmissionVsAngleOutput:
+    ) -> TransmissionVsAngleOutput:
         """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
 
         Parameters
@@ -270,7 +270,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SEQTransmissionVsAngleOutput`
+        out : :class:`.TransmissionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_transmission_vs_angle(opsys) as an:
@@ -315,7 +315,7 @@ class SeqAnalyses(Analyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> SEQAbsorptionVsAngleOutput:
+    ) -> AbsorptionVsAngleOutput:
         """Execute a new Coating RTA - Absorption vs Angle analysis with the specified settings.
 
         Parameters
@@ -361,7 +361,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SEQAbsorptionVsAngleOutput`
+        out : :class:`.AbsorptionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_absorption_vs_angle(opsys) as an:
@@ -408,7 +408,7 @@ class SeqAnalyses(Analyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> SEQReflectionVsWavelengthOutput:
+    ) -> ReflectionVsWavelengthOutput:
         """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -452,7 +452,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SEQReflectionVsWavelengthOutput`
+        out : :class:`.ReflectionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_reflection_vs_wavelength(opsys) as an:
@@ -499,7 +499,7 @@ class SeqAnalyses(Analyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> SEQTransmissionVsWavelengthOutput:
+    ) -> TransmissionVsWavelengthOutput:
         """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -543,7 +543,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SEQTransmissionVsWavelengthOutput`
+        out : :class:`.TransmissionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_transmission_vs_wavelength(opsys) as an:
@@ -590,7 +590,7 @@ class SeqAnalyses(Analyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> SEQAbsorptionVsWavelengthOutput:
+    ) -> AbsorptionVsWavelengthOutput:
         """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -634,7 +634,7 @@ class SeqAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.SEQAbsorptionVsWavelengthOutput`
+        out : :class:`.AbsorptionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_absorption_vs_wavelength(opsys) as an:
@@ -4112,7 +4112,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> SEQReflectionVsAngleOutput:
+    ) -> ReflectionVsAngleOutput:
         """Execute a new Coating RTA - Reflection vs Angle analysis with the specified settings.
 
         Parameters
@@ -4153,7 +4153,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Returns
         -------
-        out : :class:`.SEQReflectionVsAngleOutput`
+        out : :class:`.ReflectionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_coating_reflection_vs_angle(
@@ -4186,7 +4186,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> SEQTransmissionVsAngleOutput:
+    ) -> TransmissionVsAngleOutput:
         """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
 
         Parameters
@@ -4260,7 +4260,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> SEQAbsorptionVsAngleOutput:
+    ) -> AbsorptionVsAngleOutput:
         """Execute a new Coating RTA - Absorption vs Angle analysis with the specified settings.
 
         Parameters
@@ -4301,7 +4301,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Returns
         -------
-        out : :class:`.SEQAbsorptionVsAngleOutput`
+        out : :class:`.AbsorptionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_coating_absorption_vs_angle(
@@ -4334,7 +4334,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> SEQReflectionVsWavelengthOutput:
+    ) -> ReflectionVsWavelengthOutput:
         """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -4373,7 +4373,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Returns
         -------
-        out : :class:`.SEQReflectionVsWavelengthOutput`
+        out : :class:`.ReflectionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_coating_reflection_vs_wavelength(
@@ -4406,7 +4406,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> SEQTransmissionVsWavelengthOutput:
+    ) -> TransmissionVsWavelengthOutput:
         """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -4445,7 +4445,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Returns
         -------
-        out : :class:`.SEQTransmissionVsWavelengthOutput`
+        out : :class:`.TransmissionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_coating_transmission_vs_wavelength(
@@ -4478,7 +4478,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> SEQAbsorptionVsWavelengthOutput:
+    ) -> AbsorptionVsWavelengthOutput:
         """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -4517,7 +4517,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Returns
         -------
-        out : :class:`.SEQAbsorptionVsWavelengthOutput`
+        out : :class:`.AbsorptionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         return SeqAnalyses.run_coating_absorption_vs_wavelength(

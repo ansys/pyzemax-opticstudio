@@ -371,7 +371,32 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
         return fig, ax
 
 
-class BaseRTAAngleOutput(BaseRTAOutput[T_SEQRTAAngleExecMetadata]):
+T_RTAAngleExecMetadata = TypeVar(
+    "T_RTAAngleExecMetadata",
+    bound=Union[
+        SEQRTAAngleExecMetadata,
+        NSCRTAAngleExecMetadata,
+    ],
+    default=Union[
+        SEQRTAAngleExecMetadata,
+        NSCRTAAngleExecMetadata,
+    ],
+)
+
+T_RTAWavelengthExecMetadata = TypeVar(
+    "T_RTAWavelengthExecMetadata",
+    bound=Union[
+        SEQRTAWavelengthExecMetadata,
+        NSCRTAWavelengthExecMetadata,
+    ],
+    default=Union[
+        SEQRTAWavelengthExecMetadata,
+        NSCRTAWavelengthExecMetadata,
+    ],
+)
+
+
+class BaseRTAAngleOutput(BaseRTAOutput[T_RTAAngleExecMetadata]):
     """The base output class for RTAAngle analyses."""
 
     __xlabel = "Incident Angle In Degrees"
@@ -382,7 +407,7 @@ class BaseRTAAngleOutput(BaseRTAOutput[T_SEQRTAAngleExecMetadata]):
         return self.__xlabel
 
 
-class SEQReflectionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
+class ReflectionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     """Output class for SEQ Reflection vs Angle analysis."""
 
     __ylabel = "Intensity Reflection"
@@ -397,7 +422,7 @@ class SEQReflectionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
         return self.__ylabel
 
 
-class SEQTransmissionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
+class TransmissionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     """Output class for SEQ Transmission vs Angle analysis."""
 
     __ylabel = "Intensity Transmission"
@@ -412,7 +437,7 @@ class SEQTransmissionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
         return self.__ylabel
 
 
-class SEQAbsorptionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
+class AbsorptionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     """Output class for SEQ Absorption vs Angle analysis."""
 
     __ylabel = "Intensity Absorption"
@@ -427,7 +452,7 @@ class SEQAbsorptionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
         return self.__ylabel
 
 
-class BaseRTAWavelengthOutput(BaseRTAOutput[T_SEQRTAWavelengthExecMetadata]):
+class BaseRTAWavelengthOutput(BaseRTAOutput[T_RTAWavelengthExecMetadata]):
     """The base output class for RTAWavelength analyses."""
 
     __xlabel = "Wavelength"
@@ -438,8 +463,8 @@ class BaseRTAWavelengthOutput(BaseRTAOutput[T_SEQRTAWavelengthExecMetadata]):
         return self.__xlabel
 
 
-class SEQReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelengthExecMetadata]):
-    """Output class for SEQ Reflection vs Wavelength analysis."""
+class ReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
+    """Output class for Reflection vs Wavelength analysis."""
 
     __ylabel = "Intensity Reflection"
 
@@ -453,8 +478,8 @@ class SEQReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelengthEx
         return self.__ylabel
 
 
-class SEQTransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelengthExecMetadata]):
-    """Output class for SEQ Transmission vs Wavelength analysis."""
+class TransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
+    """Output class for Transmission vs Wavelength analysis."""
 
     __ylabel = "Intensity Transmission"
 
@@ -468,8 +493,8 @@ class SEQTransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelength
         return self.__ylabel
 
 
-class SEQAbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelengthExecMetadata]):
-    """Output class for SEQ Absorption vs Wavelength analysis."""
+class AbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
+    """Output class for Absorption vs Wavelength analysis."""
 
     __ylabel = "Intensity Absorption"
 
