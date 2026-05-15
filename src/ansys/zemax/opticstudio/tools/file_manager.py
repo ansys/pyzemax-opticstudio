@@ -625,19 +625,22 @@ class ProjectToFileConverter(Tool):
         else:
             raise ValueError(f"No file found with id {target}")
 
-    def set_group_overwrite(self, known_folder: _TY_KNOWN_FOLDERS, overwrite: bool):
+    def set_group_overwrite(self, target: _TY_KNOWN_FOLDERS, overwrite: bool):
         """Set whether to overwrite all files in a known folder during conversion.
 
         Parameters
         ----------
-        known_folder : str
+        target : str
             The known folder name identifying the group of files to update.
 
         overwrite : bool
             Whether to overwrite the files during conversion.
         """
+        if target.casefold() not in _CH_TY_KNOWN_FOLDERS:
+            raise ValueError(f"Invalid known folder: {target}")
+
         for i, file in enumerate(self.__files_in_use):
-            if file.known_folder.name.casefold() == known_folder.casefold():
+            if file.known_folder.name.casefold() == target.casefold():
                 file.overwrite = overwrite
                 self.TheTool.SetFileOverwrite(i, overwrite)
 
