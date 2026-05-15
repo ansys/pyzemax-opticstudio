@@ -81,8 +81,11 @@ class TestCreateZPRJTool:
         opsys = sys_for_tools_t
 
         with opsys.tools.open_create_zprj_tool() as zprj:
-            with pytest.raises(ValueError, match="Failed to set the zprj file"):
-                zprj.zprj_file = "just_a_name_no_path.zprj"
+            name_t = "just_a_name_no_path.zprj"
+            with pytest.raises(
+                ValueError, match=f"Failed to set the ZPRJ file to '{name_t}'. Please make sure the path is valid."
+            ):
+                zprj.zprj_file = name_t
 
         assert_max_log_level(caplog.records, logging.INFO)
 
