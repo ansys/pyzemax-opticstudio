@@ -52,7 +52,7 @@ class TestCreateZPRJTool:
 
             assert not zprj.overwrite
             assert zprj.use_data_compression
-            assert zprj.zprj_file == Path(opsys.filepath).with_suffix(".ZPRJ")
+            assert zprj.zprj_file == Path(opsys.filepath).with_suffix(".zprj")
 
         assert not zprj.is_open
         assert_max_log_level(caplog.records, logging.INFO)
@@ -61,7 +61,7 @@ class TestCreateZPRJTool:
         opsys = sys_for_tools_t
 
         with opsys.tools.open_create_zprj_tool() as zprj:
-            custom_path = tmp_path / "custom.ZPRJ"
+            custom_path = tmp_path / "custom.zprj"
             sv = zprj.settings(overwrite=True, use_data_compression=False, zprj_file=custom_path)
 
             assert zprj.overwrite
@@ -72,7 +72,7 @@ class TestCreateZPRJTool:
 
             assert not zprj.overwrite
             assert zprj.use_data_compression
-            assert zprj.zprj_file == Path(opsys.filepath).with_suffix(".ZPRJ")
+            assert zprj.zprj_file == Path(opsys.filepath).with_suffix(".zprj")
 
         assert not zprj.is_open
         assert_max_log_level(caplog.records, logging.INFO)
@@ -81,8 +81,8 @@ class TestCreateZPRJTool:
         opsys = sys_for_tools_t
 
         with opsys.tools.open_create_zprj_tool() as zprj:
-            with pytest.raises(ValueError, match="Failed to set the ZPRJ file"):
-                zprj.zprj_file = "just_a_name_no_path.ZPRJ"
+            with pytest.raises(ValueError, match="Failed to set the zprj file"):
+                zprj.zprj_file = "just_a_name_no_path.zprj"
 
         assert_max_log_level(caplog.records, logging.INFO)
 
@@ -90,7 +90,7 @@ class TestCreateZPRJTool:
         opsys = sys_for_tools_t
         tmp_path.mkdir(exist_ok=True)
 
-        out = opsys.tools.run_create_zprj_tool(zprj_file=tmp_path / "test.ZPRJ", overwrite=True)
+        out = opsys.tools.run_create_zprj_tool(zprj_file=tmp_path / "test.zprj", overwrite=True)
         assert out.metadata.zprj_file.is_file()
 
         with pytest.raises(FileExistsError):
@@ -110,7 +110,7 @@ class TestCreateZPRJTool:
     )
     def test_exec_create_zprj(self, sys_for_tools_t, tmp_path, caplog, settings):
         opsys = sys_for_tools_t
-        zprj_path = tmp_path / "archive.ZPRJ"
+        zprj_path = tmp_path / "archive.zprj"
 
         out = opsys.tools.run_create_zprj_tool(zprj_file=zprj_path, **settings)
 
@@ -128,8 +128,8 @@ class TestCreateZPRJTool:
             original_file = zprj.zprj_file
             original_compression = zprj.use_data_compression
 
-            with zprj.temp_settings(zprj_file=tmp_path / "temp.ZPRJ", use_data_compression=False):
-                assert zprj.zprj_file == tmp_path / "temp.ZPRJ"
+            with zprj.temp_settings(zprj_file=tmp_path / "temp.zprj", use_data_compression=False):
+                assert zprj.zprj_file == tmp_path / "temp.zprj"
                 assert not zprj.use_data_compression
 
             assert zprj.zprj_file == original_file
@@ -143,7 +143,7 @@ class TestRestoreZPRJTool:
     def zprj_file_t(self, sys_for_tools, tmp_path):
         """Create a ZPRJ archive to restore from, then clean up."""
         opsys = sys_for_tools
-        zprj_path = tmp_path / "restore_test.ZPRJ"
+        zprj_path = tmp_path / "restore_test.zprj"
         if opsys.project_directory is None:
             opsys.convert_to_project_directory(tmp_path)
         out = opsys.tools.run_create_zprj_tool(zprj_file=zprj_path, overwrite=True)
