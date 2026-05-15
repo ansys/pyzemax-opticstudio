@@ -10,9 +10,13 @@ from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.coatings import (
     SEQAbsorptionVsAngleOutput,
+    SEQAbsorptionVsWavelengthOutput,
     SEQReflectionVsAngleOutput,
+    SEQReflectionVsWavelengthOutput,
     SEQRTAAngleExecMetadata,
+    SEQRTAWavelengthExecMetadata,
     SEQTransmissionVsAngleOutput,
+    SEQTransmissionVsWavelengthOutput,
 )
 from ..surfaces import Surface
 from ..sysdata.wavelength import Wavelength
@@ -21,10 +25,17 @@ from ..utilities.misc import filter_none_to_dict
 from .analysis import Analysis, T_Out
 
 
-def _validate_angle(value, *_):
+def _validate_positive_angle(value, *_):
     value = float(value)
     if value < 0 or value > 90:
         raise ValueError("angle should be in [0, 90]")
+    return value
+
+
+def _validate_angle(value, *_):
+    value = float(value)
+    if value < -90 or value > 90:
+        raise ValueError("angle should be in [-90, 90]")
     return value
 
 
@@ -32,14 +43,25 @@ def _convert_angle(value, *_):
     return float(value)
 
 
-class BaseSEQCoatingRTAAnalysis(Analysis[T_Out]):
+def _validate_wave(value, *_):
+    value = float(value)
+    if value < 0:
+        raise ValueError("wavelength should be non-negative")
+    return value
+
+
+def _convert_wave(value, *_):
+    return float(value)
+
+
+class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
     """Base class for coating RTA analyses."""
 
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
         "wave": _WAVE_SETTING_INFO,
-        "min_angle": _SettingInfo("MinAngle", validator=_validate_angle, converter=_convert_angle),
-        "max_angle": _SettingInfo("MaxAngle", validator=_validate_angle, converter=_convert_angle),
+        "min_angle": _SettingInfo("MinAngle", validator=_validate_positive_angle, converter=_convert_angle),
+        "max_angle": _SettingInfo("MaxAngle", validator=_validate_positive_angle, converter=_convert_angle),
     }
 
     _only_enabled_for = "seq"
@@ -240,7 +262,210 @@ class BaseSEQCoatingRTAAnalysis(Analysis[T_Out]):
             yield settings_view
 
 
-class SEQReflectionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQReflectionVsAngleOutput]):
+class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
+    """Base class for coating RTA analyses."""
+
+    _setting_metadata = {
+        "surf": _SURF_SETTING_INFO,
+        "min_wave": _SettingInfo("MinWavelength", validator=_validate_wave, converter=_convert_wave),
+        "max_wave": _SettingInfo("MaxWavelength", validator=_validate_wave, converter=_convert_wave),
+        "angle": _SettingInfo("Angle", validator=_validate_angle, converter=_convert_angle),
+    }
+
+    _only_enabled_for = "seq"
+
+    @property
+    def surf(self) -> Surface:
+        """Which surface is evaluated."""
+        return self.settings_view.surf
+
+    @surf.setter
+    def surf(self, value: Surface | int | str):
+        self.settings_view.surf = value
+
+    @property
+    def min_wave(self) -> float:
+        """Minimum wavelength used in the calculation."""
+        return self.settings_view.min_wave
+
+    @min_wave.setter
+    def min_wave(self, value: float):
+        self.settings_view.min_wave = value
+
+    @property
+    def max_wave(self) -> float:
+        """Maximum wavelength used in the calculation."""
+        return self.settings_view.max_wave
+
+    @max_wave.setter
+    def max_wave(self, value: float):
+        self.settings_view.max_wave = value
+
+    @property
+    def angle(self) -> float:
+        """Minimum angle of incidence evaluated."""
+        return self.settings_view.angle
+
+    @angle.setter
+    def angle(self, value: float):
+        self.settings_view.angle = value
+
+    @property
+    def wave_range(self) -> tuple[float, float]:
+        """Range of wavelengths evaluated."""
+        return self.min_wave, self.max_wave
+
+    @wave_range.setter
+    def wave_range(self, value: tuple[float, float]):
+        min_wave, max_wave = value
+        self.min_wave = min_wave
+        self.max_wave = max_wave
+
+    def _rta_base_run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ):
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                surf=surf,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
+            ),
+        )
+
+        settings_cache = self.get_last_settings()
+
+        if settings_cache["min_wave"] > settings_cache["max_wave"]:
+            raise ValueError(
+                f"min_wave should be less than or equal to max_wave, "
+                f"but got min_wave={settings_cache['min_wave']} "
+                f"and max_wave={settings_cache['max_wave']}"
+            )
+
+        stg_surf: Surface = settings_cache["surf"]
+
+        meta = SEQRTAWavelengthExecMetadata(
+            **base_meta.asdict(),
+            surf_info=stg_surf.get_basic_info(),
+            angle=settings_cache["angle"],
+        )
+
+        return TheResults, meta, name
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        min_wave : float
+            Minimum wavelength used in the calculation.
+
+            Default: None, meaning this setting will not be updated.
+
+        max_wave : float
+            Maximum wavelength used in the calculation.
+
+            Default: None, meaning this setting will not be updated.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock=lock,
+            **filter_none_to_dict(
+                surf=surf,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        surf: Surface | int | str | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        min_wave : float
+            Minimum wavelength used in the calculation.
+
+            Default: None, meaning this setting will not be updated.
+
+        max_wave : float
+            Maximum wavelength used in the calculation.
+
+            Default: None, meaning this setting will not be updated.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+        """
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                surf=surf,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
+            ),
+        ) as settings_view:
+            yield settings_view
+
+
+class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQReflectionVsAngleOutput]):
     """Class for reflection vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -315,7 +540,7 @@ class SEQReflectionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQReflectionVsAngl
         return SEQReflectionVsAngleOutput(TheResults, meta, name=name)
 
 
-class SEQTransmissionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQTransmissionVsAngleOutput]):
+class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQTransmissionVsAngleOutput]):
     """Class for transmission vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -390,7 +615,7 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQTransmissionVs
         return SEQTransmissionVsAngleOutput(TheResults, meta, name=name)
 
 
-class SEQAbsorptionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQAbsorptionVsAngleOutput]):
+class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQAbsorptionVsAngleOutput]):
     """Class for absorption vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -463,3 +688,222 @@ class SEQAbsorptionVsAngleAnalysis(BaseSEQCoatingRTAAnalysis[SEQAbsorptionVsAngl
         )
 
         return SEQAbsorptionVsAngleOutput(TheResults, meta, name=name)
+
+
+class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQReflectionVsWavelengthOutput]):
+    """Class for reflection vs wavelength output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct reflection vs wavelength analysis."""
+        super().__init__(AnalysisType.ReflectionvsWavelength, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ) -> SEQReflectionVsWavelengthOutput:
+        """Execute the Reflection vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.surf` is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.min_wave` is used.
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.max_wave` is used.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.angle` is used.
+
+        Returns
+        -------
+        out : :class:`.SEQReflectionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+            **_,
+        )
+
+        return SEQReflectionVsWavelengthOutput(TheResults, meta, name=name)
+
+
+class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQTransmissionVsWavelengthOutput]):
+    """Class for transmission vs wavelength output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct transmission vs wavelength analysis."""
+        super().__init__(AnalysisType.TransmissionvsWavelength, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ) -> SEQTransmissionVsWavelengthOutput:
+        """Execute the Transmission vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.surf` is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.min_wave` is used.
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.max_wave` is used.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.angle` is used.
+
+        Returns
+        -------
+        out : :class:`.SEQTransmissionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+            **_,
+        )
+
+        return SEQTransmissionVsWavelengthOutput(TheResults, meta, name=name)
+
+
+class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQAbsorptionVsWavelengthOutput]):
+    """Class for absorption vs wavelength output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct absorption vs wavelength analysis."""
+        super().__init__(AnalysisType.AbsorptionvsWavelength, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ) -> SEQAbsorptionVsWavelengthOutput:
+        """Execute the Absorption vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        surf : :class:`.Surface` | int | str
+            Surface at which the analysis is to be evaluated. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
+            to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.surf` is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.min_wave` is used.
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.max_wave` is used.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.angle` is used.
+
+        Returns
+        -------
+        out : :class:`.SEQAbsorptionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+            **_,
+        )
+
+        return SEQAbsorptionVsWavelengthOutput(TheResults, meta, name=name)

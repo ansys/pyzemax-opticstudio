@@ -10,10 +10,16 @@ from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealVa
 from ..coatings import (
     SEQAbsorptionVsAngleAnalysis,
     SEQAbsorptionVsAngleOutput,
+    SEQAbsorptionVsWavelengthAnalysis,
+    SEQAbsorptionVsWavelengthOutput,
     SEQReflectionVsAngleAnalysis,
     SEQReflectionVsAngleOutput,
+    SEQReflectionVsWavelengthAnalysis,
+    SEQReflectionVsWavelengthOutput,
     SEQTransmissionVsAngleAnalysis,
     SEQTransmissionVsAngleOutput,
+    SEQTransmissionVsWavelengthAnalysis,
+    SEQTransmissionVsWavelengthOutput,
 )
 from ..color import ChromaticFocalShiftAnalysis, ChromaticFocalShiftOutput, LateralColorAnalysis, LateralColorOutput
 from ..fans import (
@@ -366,6 +372,279 @@ class SeqAnalyses(Analyses):
                 wave=wave,
                 min_angle=min_angle,
                 max_angle=max_angle,
+            )
+
+    @staticmethod
+    def open_coating_reflection_vs_wavelength(
+        opsys: SeqSystem | str | None = None,
+    ) -> SEQReflectionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Reflection vs Wavelength analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SEQReflectionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SEQReflectionVsWavelengthAnalysis(opsys)
+
+    @classmethod
+    def run_coating_reflection_vs_wavelength(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> SEQReflectionVsWavelengthOutput:
+        """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str
+            Surface for which to compute the reflection vs wavelength data. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding to the surface number,
+            or a string corresponding to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.SEQReflectionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_reflection_vs_wavelength(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                surf=surf,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
+            )
+
+    @staticmethod
+    def open_coating_transmission_vs_wavelength(
+        opsys: SeqSystem | str | None = None,
+    ) -> SEQTransmissionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Transmission vs Wavelength analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SEQTransmissionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SEQTransmissionVsWavelengthAnalysis(opsys)
+
+    @classmethod
+    def run_coating_transmission_vs_wavelength(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> SEQTransmissionVsWavelengthOutput:
+        """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str
+            Surface for which to compute the transmission vs wavelength data. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding to the surface number,
+            or a string corresponding to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.SEQTransmissionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_transmission_vs_wavelength(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                surf=surf,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
+            )
+
+    @staticmethod
+    def open_coating_absorption_vs_wavelength(
+        opsys: SeqSystem | str | None = None,
+    ) -> SEQAbsorptionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Absorption vs Wavelength analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SEQAbsorptionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SEQAbsorptionVsWavelengthAnalysis(opsys)
+
+    @classmethod
+    def run_coating_absorption_vs_wavelength(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> SEQAbsorptionVsWavelengthOutput:
+        """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str
+            Surface for which to compute the absorption vs wavelength data. This can be a :class:`.Surface`
+            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding to the surface number,
+            or a string corresponding to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.SEQAbsorptionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_absorption_vs_wavelength(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                surf=surf,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
             )
 
     #### Single Ray Trace #####
@@ -4033,6 +4312,222 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             wave=wave,
             min_angle=min_angle,
             max_angle=max_angle,
+        )
+
+    def open_coating_reflection_vs_wavelength(self) -> SEQReflectionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Reflection vs Wavelength analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SEQReflectionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_coating_reflection_vs_wavelength(self.opsys)
+
+    def run_coating_reflection_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> SEQReflectionVsWavelengthOutput:
+        """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str
+            The surface number to be used in the calculation. This can be a :class:`.Surface`
+            instance, an integer corresponding to the surface number, or a string corresponding
+            to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.SEQReflectionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_coating_reflection_vs_wavelength(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+        )
+
+    def open_coating_transmission_vs_wavelength(self) -> SEQTransmissionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Transmission vs Wavelength analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SEQTransmissionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_coating_transmission_vs_wavelength(self.opsys)
+
+    def run_coating_transmission_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> SEQTransmissionVsWavelengthOutput:
+        """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str
+            The surface number to be used in the calculation. This can be a :class:`.Surface`
+            instance, an integer corresponding to the surface number, or a string corresponding
+            to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.SEQTransmissionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_coating_transmission_vs_wavelength(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+        )
+
+    def open_coating_absorption_vs_wavelength(self) -> SEQAbsorptionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Absorption vs Wavelength analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SEQAbsorptionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_coating_absorption_vs_wavelength(self.opsys)
+
+    def run_coating_absorption_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        surf: Surface | int | str = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> SEQAbsorptionVsWavelengthOutput:
+        """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        surf : :class:`.Surface` | int | str
+            The surface number to be used in the calculation. This can be a :class:`.Surface`
+            instance, an integer corresponding to the surface number, or a string corresponding
+            to a surface alias / name.
+
+            Default: 1, such that the first surface in the system is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.SEQAbsorptionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_coating_absorption_vs_wavelength(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            surf=surf,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
         )
 
     ##### Single Ray Trace #####

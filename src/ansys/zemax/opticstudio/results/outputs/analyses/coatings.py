@@ -111,17 +111,31 @@ T_NSCRTAWavelengthExecMetadata = TypeVar(
     "T_NSCRTAWavelengthExecMetadata", bound=NSCRTAWavelengthExecMetadata, default=NSCRTAWavelengthExecMetadata
 )
 
+T_BaseExecMetadata = TypeVar(
+    "T_BaseExecMetadata",
+    bound=Union[
+        SEQRTAAngleExecMetadata,
+        SEQRTAWavelengthExecMetadata,
+        NSCRTAAngleExecMetadata,
+        NSCRTAWavelengthExecMetadata,
+    ],
+    default=Union[
+        SEQRTAAngleExecMetadata,
+        SEQRTAWavelengthExecMetadata,
+        NSCRTAAngleExecMetadata,
+        NSCRTAWavelengthExecMetadata,
+    ],
+)
 
-class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
+
+class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
     """Base class for RTA analysis outputs."""
-
-    __xlabel = "Incident Angle In Degrees"
 
     def __init__(
         self,
         TheResults,
         analysis_type: AnalysisType,
-        metadata: T_SEQRTAAngleExecMetadata,
+        metadata: T_BaseExecMetadata,
         *args,
         **kwargs,
     ):
@@ -175,11 +189,6 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
     def x(self) -> DoubleArrayQuantityTy:
         """The spatial frequency values."""
         return self._x.copy()  # pyright: ignore[reportAttributeAccessIssue]
-
-    @property
-    def xlabel(self) -> str:
-        """Label for the x-axis."""
-        return self.__xlabel
 
     @property
     def y(self) -> StructArrayQuantityTy:
@@ -362,7 +371,18 @@ class BaseSEQRTAAngleOutput(AnalysisOutput[T_SEQRTAAngleExecMetadata]):
         return fig, ax
 
 
-class SEQReflectionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata]):
+class BaseRTAAngleOutput(BaseRTAOutput[T_SEQRTAAngleExecMetadata]):
+    """The base output class for RTAAngle analyses."""
+
+    __xlabel = "Incident Angle In Degrees"
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return self.__xlabel
+
+
+class SEQReflectionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
     """Output class for SEQ Reflection vs Angle analysis."""
 
     __ylabel = "Intensity Reflection"
@@ -377,7 +397,7 @@ class SEQReflectionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata])
         return self.__ylabel
 
 
-class SEQTransmissionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata]):
+class SEQTransmissionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
     """Output class for SEQ Transmission vs Angle analysis."""
 
     __ylabel = "Intensity Transmission"
@@ -392,7 +412,7 @@ class SEQTransmissionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata
         return self.__ylabel
 
 
-class SEQAbsorptionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata]):
+class SEQAbsorptionVsAngleOutput(BaseRTAAngleOutput[SEQRTAAngleExecMetadata]):
     """Output class for SEQ Absorption vs Angle analysis."""
 
     __ylabel = "Intensity Absorption"
@@ -400,6 +420,62 @@ class SEQAbsorptionVsAngleOutput(BaseSEQRTAAngleOutput[SEQRTAAngleExecMetadata])
     def __init__(self, TheResults, metadata, *args, **kwargs):
         """Construct the output."""
         super().__init__(TheResults, AnalysisType.AbsorptionvsAngle, metadata, *args, **kwargs)
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
+
+
+class BaseRTAWavelengthOutput(BaseRTAOutput[T_SEQRTAWavelengthExecMetadata]):
+    """The base output class for RTAWavelength analyses."""
+
+    __xlabel = "Wavelength"
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return self.__xlabel
+
+
+class SEQReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelengthExecMetadata]):
+    """Output class for SEQ Reflection vs Wavelength analysis."""
+
+    __ylabel = "Intensity Reflection"
+
+    def __init__(self, TheResults, metadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.ReflectionvsWavelength, metadata, *args, **kwargs)
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
+
+
+class SEQTransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelengthExecMetadata]):
+    """Output class for SEQ Transmission vs Wavelength analysis."""
+
+    __ylabel = "Intensity Transmission"
+
+    def __init__(self, TheResults, metadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.TransmissionvsWavelength, metadata, *args, **kwargs)
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
+
+
+class SEQAbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[SEQRTAWavelengthExecMetadata]):
+    """Output class for SEQ Absorption vs Wavelength analysis."""
+
+    __ylabel = "Intensity Absorption"
+
+    def __init__(self, TheResults, metadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.AbsorptionvsWavelength, metadata, *args, **kwargs)
 
     @property
     def ylabel(self) -> str:
