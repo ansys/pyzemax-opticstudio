@@ -445,8 +445,17 @@ class RestoreZPRJTool(Tool):
                 file.source = FileSource.Project
         elif value.casefold() == "root":
             self.TheTool.SetAllFilesToRoot()
+            skipped_project_files = []
             for file in self.__files_in_use:
+                if file.known_folder == KnownFolder.Project:
+                    skipped_project_files.append(file)
+                    continue
                 file.source = FileSource.Root
+            if len(skipped_project_files) > 0:
+                logger.warning(
+                    f"{len(skipped_project_files)} files in the project folder cannot be set to root source. "
+                    "These files are: " + ", ".join((file.name for file in skipped_project_files))
+                )
         elif value.casefold() == "mixed":
             logger.warning("Mixed source cannot be set. No action taken.")
         else:
