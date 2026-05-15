@@ -24,6 +24,8 @@ from .tool import Tool
 
 logger = logging.getLogger(__name__)
 
+__CH_TY_KNOWN_FOLDERS = [i.name.casefold() for i in KnownFolder]
+
 
 class CreateZPRJTool(Tool):
     """Tool to create a Zemax Project Archive from an OpticStudio system."""
@@ -43,7 +45,7 @@ class CreateZPRJTool(Tool):
         self.__zprj_file = Path(self.TheTool.GetArchiveFileName())
 
         if self.__zprj_file == Path("."):
-            self.zprj_file = Path(self.opsys.filepath).with_suffix(".zprj")
+            self.zprj_file = self.opsys.filepath.with_suffix(".zprj")
         else:
             self.zprj_file = self.__zprj_file.with_suffix(".zprj")
         self._initialize(self.TheTool, has_interface=True)
@@ -303,7 +305,7 @@ class RestoreZPRJTool(Tool):
         self._update_files_in_use_info()
         self._update_additional_files_info()
 
-    def show_current_status(self):
+    def show_current_cache(self):
         """Log the current file information."""
         logger.info(f"Current files in use:\n{_format_files_meta_overwrite(self.files_in_use)}")
         logger.info(f"Current additional files:\n{_format_files_meta_overwrite(self.additional_files)}")
@@ -495,6 +497,9 @@ class RestoreZPRJTool(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
+        if target.casefold() not in __CH_TY_KNOWN_FOLDERS:
+            raise ValueError(f"Invalid known folder: {target}")
+
         if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
@@ -515,6 +520,9 @@ class RestoreZPRJTool(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
+        if target.casefold() not in __CH_TY_KNOWN_FOLDERS:
+            raise ValueError(f"Invalid known folder: {target}")
+
         if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
@@ -545,19 +553,22 @@ class RestoreZPRJTool(Tool):
         else:
             raise ValueError(f"No file found with id {target}")
 
-    def set_group_overwrite(self, known_folder: _TY_KNOWN_FOLDERS, overwrite: bool):
+    def set_group_overwrite(self, target: _TY_KNOWN_FOLDERS, overwrite: bool):
         """Set whether to overwrite all files in a known folder during extraction.
 
         Parameters
         ----------
-        known_folder : str
+        target : str
             The known folder name identifying the group of files to update.
 
         overwrite : bool
             Whether to overwrite the files during extraction.
         """
+        if target.casefold() not in __CH_TY_KNOWN_FOLDERS:
+            raise ValueError(f"Invalid known folder: {target}")
+
         for i, file in enumerate(self.__files_in_use):
-            if file.known_folder.name.casefold() == known_folder.casefold():
+            if file.known_folder.name.casefold() == target.casefold():
                 file.overwrite = overwrite
                 self.TheTool.SetFileOverwrite(i, overwrite)
 
@@ -573,6 +584,23 @@ class RestoreZPRJTool(Tool):
         **kwargs,
     ) -> RestoreProjectArchiveOutput:
         """Execute the Restore Project Archive tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None, optional
+            The name of the output object.
+
+        show_progress : bool, optional
+            Whether to show the progress of the extraction operation.
+
+        zprj_file : str | Path, optional
+            The Zemax Project Archive file path.
+
+        output_folder : str | Path, optional
+            The output folder where the files will be restored.
+
+        overwrite : ``'all'`` | ``'none'``, optional
+            Whether to overwrite existing files during extraction.
 
         Returns
         -------

@@ -353,12 +353,12 @@ class TestFileManager:
 
         assert_max_log_level(caplog.records, logging.INFO)
 
-    def test_show_current_status_logs_info(self, sys_for_tools, caplog):
+    def test_show_current_cache_logs_info(self, sys_for_tools, caplog):
         opsys = sys_for_tools
 
         with opsys.tools.open_file_manager() as fm:
             with caplog.at_level(logging.INFO):
-                fm.show_current_status()
+                fm.show_current_cache()
 
         info_messages = [r.message for r in caplog.records if r.levelno == logging.INFO]
         assert any("files in use" in m.lower() for m in info_messages)

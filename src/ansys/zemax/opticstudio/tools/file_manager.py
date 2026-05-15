@@ -26,6 +26,8 @@ from .tool import Tool
 
 logger = logging.getLogger(__name__)
 
+__CH_TY_KNOWN_FOLDERS = [i.name.casefold() for i in KnownFolder]
+
 
 class FileManager(Tool):
     """Tool for managing files in OpticStudio."""
@@ -282,11 +284,15 @@ class FileManager(Tool):
             file.source = FileSource.Project
             self.__files_in_use[target] = file
         elif isinstance(target, File):
+            finished = False
             for i, file in enumerate(self.__files_in_use):
                 if file == target:
                     file.source = FileSource.Project
                     self.__files_in_use[i] = file
+                    finished = True
                     break
+            if not finished:
+                raise ValueError("The specified file is not in use")
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
 
@@ -315,11 +321,15 @@ class FileManager(Tool):
             file.source = FileSource.Root
             self.__files_in_use[target] = file
         elif isinstance(target, File):
+            finished = False
             for i, file in enumerate(self.__files_in_use):
                 if file == target:
                     file.source = FileSource.Root
                     self.__files_in_use[i] = file
+                    finished = True
                     break
+            if not finished:
+                raise ValueError("The specified file is not in use")
         elif not isinstance(target, File):
             raise TypeError("target must be of type File or int")
 
@@ -331,6 +341,9 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
+        if target.casefold() not in __CH_TY_KNOWN_FOLDERS:
+            raise ValueError(f"Invalid known folder: {target}")
+
         if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
@@ -350,6 +363,9 @@ class FileManager(Tool):
         target : str
             The known folder name identifying the group of files to update.
         """
+        if target.casefold() not in __CH_TY_KNOWN_FOLDERS:
+            raise ValueError(f"Invalid known folder: {target}")
+
         if target.casefold() == "project":
             logger.warning(
                 "The file in project folder can only be used in the project folder. "
