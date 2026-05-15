@@ -179,17 +179,17 @@ class CreateZPRJTool(Tool):
         zprj_file : str | Path, optional
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_data_compression : bool, optional
             Whether to use data compression in the Zemax Project Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         overwrite : bool, optional
             Whether to overwrite the existing Zemax Project Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
@@ -221,17 +221,17 @@ class CreateZPRJTool(Tool):
         zprj_file : str | Path, optional
             The Zemax Project Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_data_compression : bool, optional
             Whether to use data compression in the Zemax Project Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         overwrite : bool, optional
             Whether to overwrite the existing Zemax Project Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
