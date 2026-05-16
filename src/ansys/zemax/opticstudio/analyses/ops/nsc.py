@@ -3,13 +3,311 @@
 from typing import Literal
 
 from ...opsys import NscSystem
+from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..coatings import (
+    AbsorptionVsAngleOutput,
+    NSCAbsorptionVsAngleAnalysis,
+    NSCReflectionVsAngleAnalysis,
+    NSCTransmissionVsAngleAnalysis,
+    ReflectionVsAngleOutput,
+    TransmissionVsAngleOutput,
+)
 from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis
 from .base import Analyses, SystemAnalyses
 
 
 class NscAnalyses(Analyses):
     """An interface through which to open and run non-sequential mode analyses."""
+
+    #### Coating RTA #####
+    @staticmethod
+    def open_coating_reflection_vs_angle(opsys: NscSystem | str | None = None) -> NSCReflectionVsAngleAnalysis:
+        """Open a new Coating RTA - Reflection vs Angle analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NSCReflectionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NSCReflectionVsAngleAnalysis(opsys)
+
+    @classmethod
+    def run_coating_reflection_vs_angle(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> ReflectionVsAngleOutput:
+        """Execute a new Coating RTA - Reflection vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        object_id : int
+            Object ID for which to compute the reflection vs angle data.
+
+            Default: 1
+
+        face_id : int
+            Face ID for which to compute the reflection vs angle data.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength for which to compute the reflection vs angle data. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to a wavelength
+            alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            Maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.ReflectionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_reflection_vs_angle(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                object_id=object_id,
+                face_id=face_id,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            )
+
+    @staticmethod
+    def open_coating_transmission_vs_angle(opsys: NscSystem | str | None = None) -> NSCTransmissionVsAngleAnalysis:
+        """Open a new Coating RTA - Transmission vs Angle analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NSCTransmissionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NSCTransmissionVsAngleAnalysis(opsys)
+
+    @classmethod
+    def run_coating_transmission_vs_angle(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> TransmissionVsAngleOutput:
+        """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        object_id : int
+            Object ID for which to compute the transmission vs angle data.
+
+            Default: 1
+
+        face_id : int
+            Face ID for which to compute the transmission vs angle data.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength for which to compute the transmission vs angle data. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to a wavelength
+            alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            Maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.TransmissionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_transmission_vs_angle(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                object_id=object_id,
+                face_id=face_id,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            )
+
+    @staticmethod
+    def open_coating_absorption_vs_angle(opsys: NscSystem | str | None = None) -> NSCAbsorptionVsAngleAnalysis:
+        """Open a new Coating RTA - Absorption vs Angle analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NSCAbsorptionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NSCAbsorptionVsAngleAnalysis(opsys)
+
+    @classmethod
+    def run_coating_absorption_vs_angle(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> AbsorptionVsAngleOutput:
+        """Execute a new Coating RTA - Absorption vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        object_id : int
+            Object ID for which to compute the absorption vs angle data.
+
+            Default: 1
+
+        face_id : int
+            Face ID for which to compute the absorption vs angle data.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength for which to compute the absorption vs angle data. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding to a wavelength
+            alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            Maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.AbsorptionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_absorption_vs_angle(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                object_id=object_id,
+                face_id=face_id,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            )
 
     @staticmethod
     def open_nsc_surface_sag(opsys: NscSystem | str | None = None):
@@ -205,6 +503,244 @@ class NscSystemAnalyses(SystemAnalyses):
     def __init__(self, opsys: NscSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    ##### Coating RTA #####
+    def open_coating_reflection_vs_angle(self) -> NSCReflectionVsAngleAnalysis:
+        """Open a new Coating RTA - Reflection vs Angle analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NSCReflectionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscAnalyses.open_coating_reflection_vs_angle(self.opsys)
+
+    def run_coating_reflection_vs_angle(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> ReflectionVsAngleOutput:
+        """Execute a new Coating RTA - Reflection vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        object_id : int
+            The object ID to be used in the calculation.
+
+            Default: 1
+
+        face_id : int
+            The face ID to be used in the calculation.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            The wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            The minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            The maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.ReflectionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_coating_reflection_vs_angle(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+        )
+
+    def open_coating_transmission_vs_angle(self) -> NSCTransmissionVsAngleAnalysis:
+        """Open a new Coating RTA - Transmission vs Angle analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NSCTransmissionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscAnalyses.open_coating_transmission_vs_angle(self.opsys)
+
+    def run_coating_transmission_vs_angle(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> TransmissionVsAngleOutput:
+        """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        object_id : int
+            The object ID to be used in the calculation.
+
+            Default: 1
+
+        face_id : int
+            The face ID to be used in the calculation.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            The wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            The minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            The maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.TransmissionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_coating_transmission_vs_angle(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+        )
+
+    def open_coating_absorption_vs_angle(self) -> NSCAbsorptionVsAngleAnalysis:
+        """Open a new Coating RTA - Absorption vs Angle analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NSCAbsorptionVsAngleAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscAnalyses.open_coating_absorption_vs_angle(self.opsys)
+
+    def run_coating_absorption_vs_angle(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        wave: Wavelength | int | str = "primary",
+        min_angle: float = 0,
+        max_angle: float = 90,
+        **_,
+    ) -> AbsorptionVsAngleOutput:
+        """Execute a new Coating RTA - Absorption vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        object_id : int
+            The object ID to be used in the calculation.
+
+            Default: 1
+
+        face_id : int
+            The face ID to be used in the calculation.
+
+            Default: 1
+
+        wave : :class:`.Wavelength` | int | str
+            The wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength in the system is used.
+
+        min_angle : float
+            The minimum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 0
+
+        max_angle : float
+            The maximum angle of incidence in degrees. Must be in [0, 90].
+
+            Default: 90
+
+        Returns
+        -------
+        out : :class:`.AbsorptionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_coating_absorption_vs_angle(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+        )
 
     def open_nsc_surface_sag(self):
         """Open a new NSC Surface Sag analysis.
