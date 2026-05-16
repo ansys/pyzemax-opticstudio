@@ -1004,89 +1004,6 @@ class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[ReflectionVsAngleOutp
         return ReflectionVsAngleOutput(TheResults, meta, name=name)
 
 
-class NSCReflectionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[ReflectionVsAngleOutput]):
-    """Class for reflection vs angle output of coating RTA analyses."""
-
-    def __init__(self, opsys=None, **kwargs):
-        """Construct reflection vs angle analysis."""
-        super().__init__(AnalysisType.ReflectionvsAngle, opsys, **kwargs)
-
-    @Task._wraps_run
-    def run(
-        self,
-        name: str | None = None,
-        *,
-        show_progress: bool = False,
-        object_id: int | None = None,
-        face_id: int | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
-        **_,
-    ) -> ReflectionVsAngleOutput:
-        """Execute the Reflection vs Angle analysis with the specified settings.
-
-        Parameters
-        ----------
-        name : str | None
-            Name for this analysis run. Default: None.
-
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
-
-        object_id : int | None
-            ID of the object at which the analysis is to be evaluated. This can be an integer
-            corresponding to the object number.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCReflectionVsAngleAnalysis.object_id` is used.
-
-        face_id : int | None
-            ID of the face at which the analysis is to be evaluated. This can be an integer
-            corresponding to the face number.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCReflectionVsAngleAnalysis.face_id` is used.
-
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCReflectionVsAngleAnalysis.wave` is used.
-
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCReflectionVsAngleAnalysis.min_angle` is used.
-
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCReflectionVsAngleAnalysis.max_angle` is used.
-
-        Returns
-        -------
-        out : :class:`.ReflectionVsAngleOutput`
-            An object containing the results from the analysis execution.
-        """
-        TheResults, meta, name = self._rta_base_run(
-            name=name,
-            show_progress=show_progress,
-            object_id=object_id,
-            face_id=face_id,
-            wave=wave,
-            min_angle=min_angle,
-            max_angle=max_angle,
-            **_,
-        )
-
-        return ReflectionVsAngleOutput(TheResults, meta, name=name)
-
-
 class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[TransmissionVsAngleOutput]):
     """Class for transmission vs angle output of coating RTA analyses."""
 
@@ -1162,89 +1079,6 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[TransmissionVsAngle
         return TransmissionVsAngleOutput(TheResults, meta, name=name)
 
 
-class NSCTransmissionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[TransmissionVsAngleOutput]):
-    """Class for transmission vs angle output of coating RTA analyses."""
-
-    def __init__(self, opsys=None, **kwargs):
-        """Construct transmission vs angle analysis."""
-        super().__init__(AnalysisType.TransmissionvsAngle, opsys, **kwargs)
-
-    @Task._wraps_run
-    def run(
-        self,
-        name: str | None = None,
-        *,
-        show_progress: bool = False,
-        object_id: int | None = None,
-        face_id: int | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
-        **_,
-    ) -> TransmissionVsAngleOutput:
-        """Execute the Transmission vs Angle analysis with the specified settings.
-
-        Parameters
-        ----------
-        name : str | None
-            Name for this analysis run. Default: None.
-
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
-
-        object_id : int | None
-            ID of the object at which the analysis is to be evaluated. This can be an integer
-            corresponding to the object number.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCTransmissionVsAngleAnalysis.object_id` is used.
-
-        face_id : int | None
-            ID of the face at which the analysis is to be evaluated. This can be an integer
-            corresponding to the face number.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCTransmissionVsAngleAnalysis.face_id` is used.
-
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCTransmissionVsAngleAnalysis.wave` is used.
-
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCTransmissionVsAngleAnalysis.min_angle` is used.
-
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCTransmissionVsAngleAnalysis.max_angle` is used.
-
-        Returns
-        -------
-        out : :class:`.TransmissionVsAngleOutput`
-            An object containing the results from the analysis execution.
-        """
-        TheResults, meta, name = self._rta_base_run(
-            name=name,
-            show_progress=show_progress,
-            object_id=object_id,
-            face_id=face_id,
-            wave=wave,
-            min_angle=min_angle,
-            max_angle=max_angle,
-            **_,
-        )
-
-        return TransmissionVsAngleOutput(TheResults, meta, name=name)
-
-
 class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[AbsorptionVsAngleOutput]):
     """Class for absorption vs angle output of coating RTA analyses."""
 
@@ -1311,89 +1145,6 @@ class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[AbsorptionVsAngleOutp
             name=name,
             show_progress=show_progress,
             surf=surf,
-            wave=wave,
-            min_angle=min_angle,
-            max_angle=max_angle,
-            **_,
-        )
-
-        return AbsorptionVsAngleOutput(TheResults, meta, name=name)
-
-
-class NSCAbsorptionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[AbsorptionVsAngleOutput]):
-    """Class for absorption vs angle output of coating RTA analyses."""
-
-    def __init__(self, opsys=None, **kwargs):
-        """Construct absorption vs angle analysis."""
-        super().__init__(AnalysisType.AbsorptionvsAngle, opsys, **kwargs)
-
-    @Task._wraps_run
-    def run(
-        self,
-        name: str | None = None,
-        *,
-        show_progress: bool = False,
-        object_id: int | None = None,
-        face_id: int | None = None,
-        wave: Wavelength | int | str | None = None,
-        min_angle: float | None = None,
-        max_angle: float | None = None,
-        **_,
-    ) -> AbsorptionVsAngleOutput:
-        """Execute the Absorption vs Angle analysis with the specified settings.
-
-        Parameters
-        ----------
-        name : str | None
-            Name for this analysis run. Default: None.
-
-        show_progress : bool
-            If True, a progress indicator is shown during execution. Default: False.
-
-        object_id : int | None
-            ID of the object at which the analysis is to be evaluated. This can be an integer
-            corresponding to the object number.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCAbsorptionVsAngleAnalysis.object_id` is used.
-
-        face_id : int | None
-            ID of the face at which the analysis is to be evaluated. This can be an integer
-            corresponding to the face number.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCAbsorptionVsAngleAnalysis.face_id` is used.
-
-        wave : :class:`.Wavelength` | int | str
-            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
-            an integer corresponding to the wavelength number, or a string corresponding to a
-            wavelength alias / name.
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCAbsorptionVsAngleAnalysis.wave` is used.
-
-        min_angle : float
-            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCAbsorptionVsAngleAnalysis.min_angle` is used.
-
-        max_angle : float
-            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
-
-            Default: None, such that the current value as given by
-            :attr:`.NSCAbsorptionVsAngleAnalysis.max_angle` is used.
-
-        Returns
-        -------
-        out : :class:`.AbsorptionVsAngleOutput`
-            An object containing the results from the analysis execution.
-        """
-        TheResults, meta, name = self._rta_base_run(
-            name=name,
-            show_progress=show_progress,
-            object_id=object_id,
-            face_id=face_id,
             wave=wave,
             min_angle=min_angle,
             max_angle=max_angle,
@@ -1613,6 +1364,498 @@ class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[AbsorptionV
             name=name,
             show_progress=show_progress,
             surf=surf,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+            **_,
+        )
+
+        return AbsorptionVsWavelengthOutput(TheResults, meta, name=name)
+
+
+class NSCReflectionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[ReflectionVsAngleOutput]):
+    """Class for reflection vs angle output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct reflection vs angle analysis."""
+        super().__init__(AnalysisType.ReflectionvsAngle, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ) -> ReflectionVsAngleOutput:
+        """Execute the Reflection vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        object_id : int | None
+            ID of the object at which the analysis is to be evaluated. This can be an integer
+            corresponding to the object number.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCReflectionVsAngleAnalysis.object_id` is used.
+
+        face_id : int | None
+            ID of the face at which the analysis is to be evaluated. This can be an integer
+            corresponding to the face number.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCReflectionVsAngleAnalysis.face_id` is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCReflectionVsAngleAnalysis.wave` is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCReflectionVsAngleAnalysis.min_angle` is used.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCReflectionVsAngleAnalysis.max_angle` is used.
+
+        Returns
+        -------
+        out : :class:`.ReflectionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+            **_,
+        )
+
+        return ReflectionVsAngleOutput(TheResults, meta, name=name)
+
+
+class NSCTransmissionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[TransmissionVsAngleOutput]):
+    """Class for transmission vs angle output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct transmission vs angle analysis."""
+        super().__init__(AnalysisType.TransmissionvsAngle, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ) -> TransmissionVsAngleOutput:
+        """Execute the Transmission vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        object_id : int | None
+            ID of the object at which the analysis is to be evaluated. This can be an integer
+            corresponding to the object number.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCTransmissionVsAngleAnalysis.object_id` is used.
+
+        face_id : int | None
+            ID of the face at which the analysis is to be evaluated. This can be an integer
+            corresponding to the face number.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCTransmissionVsAngleAnalysis.face_id` is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCTransmissionVsAngleAnalysis.wave` is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCTransmissionVsAngleAnalysis.min_angle` is used.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCTransmissionVsAngleAnalysis.max_angle` is used.
+
+        Returns
+        -------
+        out : :class:`.TransmissionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+            **_,
+        )
+
+        return TransmissionVsAngleOutput(TheResults, meta, name=name)
+
+
+class NSCAbsorptionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[AbsorptionVsAngleOutput]):
+    """Class for absorption vs angle output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct absorption vs angle analysis."""
+        super().__init__(AnalysisType.AbsorptionvsAngle, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ) -> AbsorptionVsAngleOutput:
+        """Execute the Absorption vs Angle analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        object_id : int | None
+            ID of the object at which the analysis is to be evaluated. This can be an integer
+            corresponding to the object number.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCAbsorptionVsAngleAnalysis.object_id` is used.
+
+        face_id : int | None
+            ID of the face at which the analysis is to be evaluated. This can be an integer
+            corresponding to the face number.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCAbsorptionVsAngleAnalysis.face_id` is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCAbsorptionVsAngleAnalysis.wave` is used.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCAbsorptionVsAngleAnalysis.min_angle` is used.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.NSCAbsorptionVsAngleAnalysis.max_angle` is used.
+
+        Returns
+        -------
+        out : :class:`.AbsorptionVsAngleOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            wave=wave,
+            min_angle=min_angle,
+            max_angle=max_angle,
+            **_,
+        )
+
+        return AbsorptionVsAngleOutput(TheResults, meta, name=name)
+
+
+class NSCReflectionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[ReflectionVsWavelengthOutput]):
+    """Class for reflection vs wavelength output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct reflection vs wavelength analysis."""
+        super().__init__(AnalysisType.ReflectionvsWavelength, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ) -> ReflectionVsWavelengthOutput:
+        """Execute the Reflection vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        object_id : int | None
+            ID of the object at which the analysis is to be evaluated. This can be an integer corresponding
+            to the object number.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.object_id` is used.
+
+        face_id : int | None
+            ID of the face at which the analysis is to be evaluated. This can be an integer corresponding
+            to the face number.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.face_id` is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.min_wave` is used.
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.max_wave` is used.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQReflectionVsWavelengthAnalysis.angle` is used.
+
+        Returns
+        -------
+        out : :class:`.ReflectionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+            **_,
+        )
+
+        return ReflectionVsWavelengthOutput(TheResults, meta, name=name)
+
+
+class NSCTransmissionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[TransmissionVsWavelengthOutput]):
+    """Class for transmission vs wavelength output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct transmission vs wavelength analysis."""
+        super().__init__(AnalysisType.TransmissionvsWavelength, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ) -> TransmissionVsWavelengthOutput:
+        """Execute the Transmission vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        object_id : int | None
+            ID of the object at which the analysis is to be evaluated. This can be an integer
+            corresponding to the object ID.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.object_id` is used.
+
+        face_id : int | None
+            ID of the face at which the analysis is to be evaluated. This can be an integer
+            corresponding to the face ID.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.face_id` is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.min_wave` is used.
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.max_wave` is used.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQTransmissionVsWavelengthAnalysis.angle` is used.
+
+        Returns
+        -------
+        out : :class:`.TransmissionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+            **_,
+        )
+
+        return TransmissionVsWavelengthOutput(TheResults, meta, name=name)
+
+
+class NSCAbsorptionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[AbsorptionVsWavelengthOutput]):
+    """Class for absorption vs wavelength output of coating RTA analyses."""
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct absorption vs wavelength analysis."""
+        super().__init__(AnalysisType.AbsorptionvsWavelength, opsys, **kwargs)
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        min_wave: float | None = None,
+        max_wave: float | None = None,
+        angle: float | None = None,
+        **_,
+    ) -> AbsorptionVsWavelengthOutput:
+        """Execute the Absorption vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Name for this analysis run. Default: None.
+
+        show_progress : bool
+            If True, a progress indicator is shown during execution. Default: False.
+
+        object_id : int | None
+            ID of the object at which the analysis is to be evaluated. This can be an integer
+            corresponding to the object ID.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.object_id` is used.
+
+        face_id : int | None
+            ID of the face at which the analysis is to be evaluated. This can be an integer
+            corresponding to the face ID.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.face_id` is used.
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.min_wave` is used.
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.max_wave` is used.
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: None, such that the current value as given by
+            :attr:`.SEQAbsorptionVsWavelengthAnalysis.angle` is used.
+
+        Returns
+        -------
+        out : :class:`.AbsorptionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, meta, name = self._rta_base_run(
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
             min_wave=min_wave,
             max_wave=max_wave,
             angle=angle,

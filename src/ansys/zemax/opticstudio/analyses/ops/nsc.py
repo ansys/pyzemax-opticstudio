@@ -7,11 +7,17 @@ from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..coatings import (
     AbsorptionVsAngleOutput,
+    AbsorptionVsWavelengthOutput,
     NSCAbsorptionVsAngleAnalysis,
+    NSCAbsorptionVsWavelengthAnalysis,
     NSCReflectionVsAngleAnalysis,
+    NSCReflectionVsWavelengthAnalysis,
     NSCTransmissionVsAngleAnalysis,
+    NSCTransmissionVsWavelengthAnalysis,
     ReflectionVsAngleOutput,
+    ReflectionVsWavelengthOutput,
     TransmissionVsAngleOutput,
+    TransmissionVsWavelengthOutput,
 )
 from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis
 from .base import Analyses, SystemAnalyses
@@ -307,6 +313,294 @@ class NscAnalyses(Analyses):
                 wave=wave,
                 min_angle=min_angle,
                 max_angle=max_angle,
+            )
+
+    @staticmethod
+    def open_coating_reflection_vs_wavelength(
+        opsys: NscSystem | str | None = None,
+    ) -> NSCReflectionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Reflection vs Wavelength analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NSCReflectionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NSCReflectionVsWavelengthAnalysis(opsys)
+
+    @classmethod
+    def run_coating_reflection_vs_wavelength(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> ReflectionVsWavelengthOutput:
+        """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        object_id : int
+            Object ID for which to compute the reflection vs wavelength data.
+
+            Default: 1
+
+        face_id : int
+            Face ID for which to compute the reflection vs wavelength data.
+
+            Default: 1
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.ReflectionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_reflection_vs_wavelength(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                object_id=object_id,
+                face_id=face_id,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
+            )
+
+    @staticmethod
+    def open_coating_transmission_vs_wavelength(
+        opsys: NscSystem | str | None = None,
+    ) -> NSCTransmissionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Transmission vs Wavelength analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NSCTransmissionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NSCTransmissionVsWavelengthAnalysis(opsys)
+
+    @classmethod
+    def run_coating_transmission_vs_wavelength(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> TransmissionVsWavelengthOutput:
+        """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        object_id : int
+            Object ID for which to compute the transmission vs wavelength data.
+
+            Default: 1
+
+        face_id : int
+            Face ID for which to compute the transmission vs wavelength data.
+
+            Default: 1
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.TransmissionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_transmission_vs_wavelength(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                object_id=object_id,
+                face_id=face_id,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
+            )
+
+    @staticmethod
+    def open_coating_absorption_vs_wavelength(
+        opsys: NscSystem | str | None = None,
+    ) -> NSCAbsorptionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Absorption vs Wavelength analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NSCAbsorptionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NSCAbsorptionVsWavelengthAnalysis(opsys)
+
+    @classmethod
+    def run_coating_absorption_vs_wavelength(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> AbsorptionVsWavelengthOutput:
+        """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            The name to give to the analysis results. If not given, then a default name will be assigned.
+
+        show_progress : bool
+            Whether to show a progress bar during analysis execution.
+
+            Default: False
+
+        object_id : int
+            Object ID for which to compute the absorption vs wavelength data.
+
+            Default: 1
+
+        face_id : int
+            Face ID for which to compute the absorption vs wavelength data.
+
+            Default: 1
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.AbsorptionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_coating_absorption_vs_wavelength(opsys) as an:
+            return an.run(
+                name=name,
+                show_progress=show_progress,
+                object_id=object_id,
+                face_id=face_id,
+                min_wave=min_wave,
+                max_wave=max_wave,
+                angle=angle,
             )
 
     @staticmethod
@@ -740,6 +1034,237 @@ class NscSystemAnalyses(SystemAnalyses):
             wave=wave,
             min_angle=min_angle,
             max_angle=max_angle,
+        )
+
+    def open_coating_reflection_vs_wavelength(self) -> NSCReflectionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Reflection vs Wavelength analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NSCReflectionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscAnalyses.open_coating_reflection_vs_wavelength(self.opsys)
+
+    def run_coating_reflection_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> ReflectionVsWavelengthOutput:
+        """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        object_id : int
+            The object ID to be used in the calculation.
+
+            Default: 1
+
+        face_id : int
+            The face ID to be used in the calculation.
+
+            Default: 1
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.ReflectionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_coating_reflection_vs_wavelength(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+        )
+
+    def open_coating_transmission_vs_wavelength(self) -> NSCTransmissionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Transmission vs Wavelength analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NSCTransmissionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscAnalyses.open_coating_transmission_vs_wavelength(self.opsys)
+
+    def run_coating_transmission_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> TransmissionVsWavelengthOutput:
+        """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        object_id : int
+            The object ID to be used in the calculation.
+
+            Default: 1
+
+        face_id : int
+            The face ID to be used in the calculation.
+
+            Default: 1
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.TransmissionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_coating_transmission_vs_wavelength(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
+        )
+
+    def open_coating_absorption_vs_wavelength(self) -> NSCAbsorptionVsWavelengthAnalysis:
+        """Open a new Coating RTA - Absorption vs Wavelength analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NSCAbsorptionVsWavelengthAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscAnalyses.open_coating_absorption_vs_wavelength(self.opsys)
+
+    def run_coating_absorption_vs_wavelength(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object_id: int = 1,
+        face_id: int = 1,
+        min_wave: float = 0.4,
+        max_wave: float = 0.7,
+        angle: float = 0,
+        **_,
+    ) -> AbsorptionVsWavelengthOutput:
+        """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            The name of the analysis.
+
+            Default: None, such that a default name is used.
+
+        show_progress : bool
+            Whether to display a progress bar during the analysis execution.
+
+            Default: False
+
+        object_id : int
+            The object ID to be used in the calculation.
+
+            Default: 1
+
+        face_id : int
+            The face ID to be used in the calculation.
+
+            Default: 1
+
+        min_wave : float
+            Minimum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.4
+
+        max_wave : float
+            Maximum wavelength in micrometers to evaluate. Must be non-negative.
+
+            Default: 0.7
+
+        angle : float
+            Angle of incidence in degrees to evaluate. Must be in [-90, 90].
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.AbsorptionVsWavelengthOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_coating_absorption_vs_wavelength(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            object_id=object_id,
+            face_id=face_id,
+            min_wave=min_wave,
+            max_wave=max_wave,
+            angle=angle,
         )
 
     def open_nsc_surface_sag(self):
