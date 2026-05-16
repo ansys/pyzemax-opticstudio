@@ -74,14 +74,14 @@ T_SEQRTAWavelengthExecMetadata = TypeVar(
 class NSCRTAAngleExecMetadata(BaseExecMetadata):
     """Metadata for RTAAngle analysis in NSC mode."""
 
-    obj_number: int
-    face_number: int
+    object_id: int
+    face_id: int
     wave: WavelengthData
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "obj_number": "Object",
-        "face_number": "Face",
+        "object_id": "Object",
+        "face_id": "Face",
         "wave": "Wavelength",
     }
 
@@ -95,14 +95,14 @@ T_NSCRTAAngleExecMetadata = TypeVar(
 class NSCRTAWavelengthExecMetadata(BaseExecMetadata):
     """Metadata for RTAWavelength analysis in NSC mode."""
 
-    obj_number: int
-    face_number: int
+    object_id: int
+    face_id: int
     angle: float
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
-        "obj_number": "Object",
-        "face_number": "Face",
+        "object_id": "Object",
+        "face_id": "Face",
         "angle": "Angle",
     }
 

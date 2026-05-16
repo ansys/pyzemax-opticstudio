@@ -11,6 +11,7 @@ from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.coatings import (
     AbsorptionVsAngleOutput,
     AbsorptionVsWavelengthOutput,
+    NSCRTAAngleExecMetadata,
     ReflectionVsAngleOutput,
     ReflectionVsWavelengthOutput,
     SEQRTAAngleExecMetadata,
@@ -254,6 +255,242 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
             lock=lock,
             **filter_none_to_dict(
                 surf=surf,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            ),
+        ) as settings_view:
+            yield settings_view
+
+
+class BaseNSCRTAAngleAnalysis(Analysis[T_Out]):
+    """Base class for coating RTA analyses."""
+
+    _setting_metadata = {
+        "object_id": _SettingInfo("ObjectNumber"),
+        "face_id": _SettingInfo("FaceNumber"),
+        "wave": _WAVE_SETTING_INFO,
+        "min_angle": _SettingInfo("MinAngle", validator=_validate_positive_angle, converter=_convert_angle),
+        "max_angle": _SettingInfo("MaxAngle", validator=_validate_positive_angle, converter=_convert_angle),
+    }
+
+    _only_enabled_for = "nsc"
+
+    @property
+    def object_id(self) -> int:
+        """Which object is evaluated."""
+        return self.settings_view.object_id
+
+    @object_id.setter
+    def object_id(self, value: int):
+        self.settings_view.object_id = value
+
+    @property
+    def face_id(self) -> int:
+        """Which face is evaluated."""
+        return self.settings_view.face_id
+
+    @face_id.setter
+    def face_id(self, value: int):
+        self.settings_view.face_id = value
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def min_angle(self) -> float:
+        """Minimum angle of incidence evaluated."""
+        return self.settings_view.min_angle
+
+    @min_angle.setter
+    def min_angle(self, value: float):
+        self.settings_view.min_angle = value
+
+    @property
+    def max_angle(self) -> float:
+        """Maximum angle of incidence evaluated."""
+        return self.settings_view.max_angle
+
+    @max_angle.setter
+    def max_angle(self, value: float):
+        self.settings_view.max_angle = value
+
+    @property
+    def angle_range(self) -> tuple[float, float]:
+        """Range of angles evaluated."""
+        return self.min_angle, self.max_angle
+
+    @angle_range.setter
+    def angle_range(self, value: tuple[float, float]):
+        min_angle, max_angle = value
+        self.min_angle = min_angle
+        self.max_angle = max_angle
+
+    def _rta_base_run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        object: int | None = None,
+        face: int | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ):
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                object=object,
+                face=face,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            ),
+        )
+
+        settings_cache = self.get_last_settings()
+
+        if settings_cache["min_angle"] > settings_cache["max_angle"]:
+            raise ValueError(
+                f"min_angle should be less than or equal to max_angle, "
+                f"but got min_angle={settings_cache['min_angle']} "
+                f"and max_angle={settings_cache['max_angle']}"
+            )
+
+        stg_object: int = settings_cache["object_id"]
+        stg_face: int = settings_cache["face_id"]
+        stg_wave: Wavelength = settings_cache["wave"]
+
+        meta = NSCRTAAngleExecMetadata(
+            **base_meta.asdict(),
+            object_id=stg_object,
+            face_id=stg_face,
+            wave=stg_wave.getdata(),
+        )
+
+        return TheResults, meta, name
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        object_id : int
+            Object at which the analysis is to be evaluated. This can be an integer corresponding
+            to the object number.
+
+            Default: None, meaning this setting will not be updated.
+
+        face_id : int
+            Face at which the analysis is to be evaluated. This can be an integer corresponding
+            to the face number.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock=lock,
+            **filter_none_to_dict(
+                object_id=object_id,
+                face_id=face_id,
+                wave=wave,
+                min_angle=min_angle,
+                max_angle=max_angle,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        object_id: int | None = None,
+        face_id: int | None = None,
+        wave: Wavelength | int | str | None = None,
+        min_angle: float | None = None,
+        max_angle: float | None = None,
+        **_,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        object_id : int
+            Object at which the analysis is to be evaluated. This can be an integer corresponding
+            to the object number.
+
+            Default: None, meaning this setting will not be updated.
+
+        face_id : int
+            Face at which the analysis is to be evaluated. This can be an integer corresponding
+            to the face number.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength used in the calculation. This can be a :class:`.Wavelength` instance,
+            an integer corresponding to the wavelength number, or a string corresponding to a
+            wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        min_angle : float
+            Minimum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+
+        max_angle : float
+            Maximum angle of incidence in degrees to evaluate. Must be in [0, 90].
+
+            Default: None, meaning this setting will not be updated.
+        """
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                object_id=object_id,
+                face_id=face_id,
                 wave=wave,
                 min_angle=min_angle,
                 max_angle=max_angle,
