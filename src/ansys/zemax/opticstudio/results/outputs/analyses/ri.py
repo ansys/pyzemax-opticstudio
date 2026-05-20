@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, Optional
 import numpy as np
 from pint.facets.plain import PlainUnit
 
-from .... import Quantity
+from .... import Quantity, Unit
 from ...._typing import TypeVar
 from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import WavelengthData
@@ -108,7 +108,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         y["ri"][:] = ydata[:, 0]
         y["effective_fnum"][:] = ydata[:, 1]
 
-        self._y: DoubleArrayQuantityTy = Quantity(y, self.units_y)
+        self._y: DoubleOrStructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: str) -> DoubleOrStructArrayQuantityTy:
         """Get a specific data series by name."""
@@ -142,7 +142,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
     @property
     def description(self) -> str:
         """A brief description of what this relative illumination output represents."""
-        return ""
+        return super().description
 
     @property
     def x(self) -> DoubleArrayQuantityTy:
@@ -194,7 +194,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
     @property
     def units_y(self) -> PlainUnit:
         """Units of the y (Relative Illumination) data."""
-        return PlainUnit("")
+        return Unit("")
 
     def _pre_cycle_or_scan_plot_hook(self, param_name: str):
         fig, ax = get_fig_ax()
@@ -344,10 +344,8 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
             plot_func = ax.semilogy
 
         cmap_ = plt.get_cmap(cmap, int(len(self.keys()) / 2))
-        colors = []
-        colors.extend([cmap_(i) for i in range(cmap_.N)])
 
-        plot_func(self._x.m, self.ri.m, color=cmap_(0), ls="-")
+        plot_func(self.x.m, self.ri.m, color=cmap_(0), ls="-")
         legend_elements = []
         legend_elements.extend((Line2D([0], [0], color=cmap_(0), lw=2, linestyle="-", label="RI"),))
 

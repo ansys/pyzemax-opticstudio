@@ -41,6 +41,7 @@ from ..psf import FftPsfAnalysis, FftPsfOutput, HuygensPsfAnalysis, HuygensPsfOu
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
 from ..ri import RelativeIlluminationAnalysis, RelativeIlluminationOutput
 from ..ri import _TY_SCAN_TYPE as _TY_RI_SCAN_TYPE
+from ..ri import _TY_SCAN_TYPE_THEODOLITE as _TY_RI_SCAN_TYPE_THEODOLITE
 from ..rms import (
     _TY_FLD_DENS,
     _TY_FOCUS_DENS,
@@ -3558,7 +3559,7 @@ class SeqAnalyses(Analyses):
         name: str | None = None,
         *,
         wave: Wavelength | int | str = "primary",
-        scan_type: _TY_RI_SCAN_TYPE = "+y",
+        scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
         used_pol: bool = False,
@@ -3581,7 +3582,7 @@ class SeqAnalyses(Analyses):
 
             Default: "primary", such that the primary wavelength defined in the system is used.
 
-        scan_type : {"+y", "+x", "-y", "-x"}
+        scan_type : {"+y", "+x", "-y", "-x", "+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
             {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
 
@@ -6467,7 +6468,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         name: str | None = None,
         *,
         wave: Wavelength | int | str = "primary",
-        scan_type: _TY_RI_SCAN_TYPE = "+y",
+        scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
         used_pol: bool = False,
@@ -6483,7 +6484,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "primary", such that the primary wavelength defined in the system is used.
 
-        scan_type : {"+y", "+x", "-y", "-x"}
+        scan_type : {"+y", "+x", "-y", "-x", "+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
             {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
 
