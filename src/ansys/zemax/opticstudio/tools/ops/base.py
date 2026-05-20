@@ -11,8 +11,10 @@ from ...enums.tools import ToolType
 from ...opsys import NscSystem, SeqSystem
 from ...utilities.net import raise_if_owner_destroyed
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
+from ..file_manager import FileManager, ProjectToFileConverter
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
+from ..zprj import CreateZPRJTool, RestoreZPRJTool
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +38,10 @@ class Tools:
             "nsc_sequence_selector.NscSequenceGeneratorViaRayDatabaseTool",
             "sequence_generator",
         ),
+        ToolType.CreateProject: ("zprj.CreateZPRJTool", "zprj_creator"),
+        ToolType.RestoreProject: ("zprj.RestoreZPRJTool", "zprj_restorer"),
+        ToolType.FileManager: ("file_manager.FileManager", "file_manager"),
+        ToolType.ProjectToFileConverter: ("file_manager.ProjectToFileConverter", "project_to_file_converter"),
     }
 
     @classmethod
@@ -125,6 +131,147 @@ class Tools:
             return tool.run(**kwargs)
 
     @staticmethod
+    def open_file_manager(opsys: T_SystemType | str | None = None):
+        """Open a new File Manager tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.FileManager`
+            The newly instantiated File Manager tool object.
+        """
+        return FileManager(opsys)
+
+    @classmethod
+    def run_file_manager(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        all_to: Literal["project", "root"] = "project",
+    ):
+        """Execute a new File Manager tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str | None
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        all_to : {'project', 'root'}
+            Whether to set all files to the project or root source.
+
+            Default: "project"
+
+        Returns
+        -------
+        out : :class:`.FileManagerOutput`
+            The output object containing information about the file management operation.
+        """
+        with cls.open_file_manager(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                all_to=all_to,
+            )
+
+    @staticmethod
+    def open_project_to_file_converter(opsys: T_SystemType | str | None = None):
+        """Open a new Project to File Converter tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.ProjectToFileConverter`
+            The newly instantiated Project to File Converter tool object.
+        """
+        return ProjectToFileConverter(opsys)
+
+    @classmethod
+    def run_project_to_file_converter(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] = "none",
+    ):
+        """Execute a new Project to File Converter tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : T_SystemType | str | None, optional
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str | None, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool, optional
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        output_folder : str | Path | None, optional
+            The folder to save the output files.
+
+            Default: None
+
+        overwrite : Literal["all", "none"] | None, optional
+            Whether to overwrite existing files.
+
+            Default: "none"
+
+        Returns
+        -------
+        out : :class:`.ConvertProjectToFileOutput`
+            The output object containing information about the conversion.
+        """
+        with cls.open_project_to_file_converter(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_folder=output_folder,
+                overwrite=overwrite,
+            )
+
+    @staticmethod
     def open_zar_creator(opsys: T_SystemType | str | None = None):
         """Open a new Zemax Archive Creator tool.
 
@@ -140,7 +287,7 @@ class Tools:
         Returns
         -------
         tool : :class:`.CreateZARTool`
-            The newly instantiated tool object.
+            The newly instantiated Zemax Archive Creator tool object.
         """
         return CreateZARTool(opsys)
 
@@ -172,13 +319,19 @@ class Tools:
             Default: False
 
         zar_file : str | Path, optional
-            Path to the Zemax Archive file to create, by default None
+            Path to the Zemax Archive file to create.
+
+            Default: None
 
         use_data_compression : bool, optional
-            Whether to use data compression in the Zemax Archive file, by default True
+            Whether to use data compression in the Zemax Archive file.
+
+            Default: True
 
         overwrite : bool, optional
-            Whether to overwrite the existing Zemax Archive file, by default False
+            Whether to overwrite the existing Zemax Archive file.
+
+            Default: False
 
         Returns
         -------
@@ -201,7 +354,7 @@ class Tools:
         Returns
         -------
         tool : :class:`.RestoreZARTool`
-            The newly instantiated tool object.
+            The newly instantiated Zemax Archive Restorer tool object.
         """
         return RestoreZARTool(opsys)
 
@@ -271,6 +424,149 @@ class Tools:
                 output_folder=output_folder,
                 to_project_directory=to_project_directory,
                 overwrite_all=overwrite_all,
+            )
+
+    @staticmethod
+    def open_create_zprj_tool(opsys: T_SystemType | str | None = None):
+        """Open a new Create ZPRJ tool.
+
+        Returns
+        -------
+        tool : :class:`.CreateZPRJTool`
+            The newly instantiated Create ZPRJ tool object.
+        """
+        return CreateZPRJTool(opsys)
+
+    @classmethod
+    def run_create_zprj_tool(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zprj_file: str | Path | None = None,
+        use_data_compression: bool = True,
+        overwrite: bool = False,
+    ):
+        """Execute a new Create ZPRJ tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zprj_file : str | Path, optional
+            Path to the Zemax Project Archive file to create.
+
+            Default: None
+
+        use_data_compression : bool, optional
+            Whether to use data compression in the Zemax Project Archive file.
+
+            Default: True
+
+        overwrite : bool, optional
+            Whether to overwrite the existing Zemax Project Archive file.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.CreateProjectArchiveOutput`
+            The output object containing information about the creation.
+        """
+        with cls.open_create_zprj_tool(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                zprj_file=zprj_file,
+                use_data_compression=use_data_compression,
+                overwrite=overwrite,
+            )
+
+    @staticmethod
+    def open_restore_zprj_tool(opsys: T_SystemType | str | None = None):
+        """Open a new Restore ZPRJ tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZPRJTool`
+            The newly instantiated Restore ZPRJ tool object.
+        """
+        return RestoreZPRJTool(opsys)
+
+    @classmethod
+    def run_restore_zprj_tool(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zprj_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] = "none",
+    ):
+        """Execute a new Restore ZPRJ tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on.
+
+        name : str, optional
+            Name for the output.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zprj_file : str | Path, optional
+            Path to the Zemax Project Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder where the files will be restored.
+
+            Default: None
+
+        overwrite : ``'all'`` | ``'none'``, optional
+            Whether to overwrite existing files during extraction.
+
+            Default: "none"
+
+        Returns
+        -------
+        out : :class:`.RestoreProjectArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        with cls.open_restore_zprj_tool(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                zprj_file=zprj_file,
+                output_folder=output_folder,
+                overwrite=overwrite,
             )
 
     @staticmethod
@@ -426,7 +722,7 @@ class SystemTools(Generic[T_SystemType]):
         Returns
         -------
         tool : :class:`.CreateZARTool`
-            The newly instantiated tool object.
+            The newly instantiated Zemax Archive Creator tool object.
         """
         return Tools.open_zar_creator(self.opsys)
 
@@ -449,13 +745,19 @@ class SystemTools(Generic[T_SystemType]):
             Default: False
 
         zar_file : str | Path, optional
-            Path to the Zemax Archive file to create, by default None
+            Path to the Zemax Archive file to create.
+
+            Default: None
 
         use_data_compression : bool, optional
-            Whether to use data compression in the Zemax Archive file, by default True
+            Whether to use data compression in the Zemax Archive file.
+
+            Default: True
 
         overwrite : bool, optional
-            Whether to overwrite the existing Zemax Archive file, by default False
+            Whether to overwrite the existing Zemax Archive file.
+
+            Default: False
 
         Returns
         -------
@@ -477,7 +779,7 @@ class SystemTools(Generic[T_SystemType]):
         Returns
         -------
         tool : :class:`.RestoreZARTool`
-            The newly instantiated tool object.
+            The newly instantiated Zemax Archive Restorer tool object.
         """
         return Tools.open_zar_restorer(self.opsys)
 
@@ -538,6 +840,225 @@ class SystemTools(Generic[T_SystemType]):
             output_folder=output_folder,
             to_project_directory=to_project_directory,
             overwrite_all=overwrite_all,
+        )
+
+    def open_file_manager(self):
+        """Open a new File Manager tool.
+
+        Returns
+        -------
+        tool : :class:`.FileManager`
+            The newly instantiated File Manager tool object.
+        """
+        return Tools.open_file_manager(self.opsys)
+
+    def run_file_manager(
+        self, name: str | None = None, *, show_progress: bool = False, all_to: Literal["project", "root"] = "project"
+    ):
+        """Execute a new File Manager tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        all_to : {"project", "root"}, optional
+            Whether to set all files to the project root or the file manager root, by default "project"
+
+        Returns
+        -------
+        out : :class:`.FileManagerOutput`
+            The output object containing information about the file management operation.
+        """
+        return Tools.run_file_manager(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            all_to=all_to,
+        )
+
+    def open_project_to_file_converter(self):
+        """Open a new Project to File Converter tool.
+
+        Returns
+        -------
+        tool : :class:`.ProjectToFileConverter`
+            The newly instantiated Project to File Converter tool object.
+        """
+        return Tools.open_project_to_file_converter(self.opsys)
+
+    def run_project_to_file_converter(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] = "none",
+    ):
+        """Execute a new Project to File Converter tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        output_folder : str | Path, optional
+            The output folder to save files to.
+
+            Default: None
+
+        overwrite : {"all", "none"}, optional
+            Whether to overwrite existing files during conversion.
+
+            Default: "none"
+
+        Returns
+        -------
+        out : :class:`.ConvertProjectToFileOutput`
+            The output object containing information about the conversion.
+        """
+        return Tools.run_project_to_file_converter(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_folder=output_folder,
+            overwrite=overwrite,
+        )
+
+    def open_create_zprj_tool(self):
+        """Open a new Create ZPRJ tool.
+
+        Returns
+        -------
+        tool : :class:`.CreateZPRJTool`
+            The newly instantiated Create ZPRJ tool object.
+        """
+        return Tools.open_create_zprj_tool(self.opsys)
+
+    def run_create_zprj_tool(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zprj_file: str | Path | None = None,
+        use_data_compression: bool = True,
+        overwrite: bool = False,
+    ):
+        """Execute a new Create ZPRJ tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zprj_file : str | Path, optional
+            Path to the Zemax Project Archive file to create.
+
+            Default: None
+
+        use_data_compression : bool, optional
+            Whether to use data compression in the Zemax Project Archive file.
+
+            Default: True
+
+        overwrite : bool, optional
+            Whether to overwrite the existing Zemax Project Archive file.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.CreateZPRJOutput`
+            The output object containing information about the ZPRJ creation.
+        """
+        return Tools.run_create_zprj_tool(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            zprj_file=zprj_file,
+            use_data_compression=use_data_compression,
+            overwrite=overwrite,
+        )
+
+    def open_restore_zprj_tool(self):
+        """Open a new Restore ZPRJ tool.
+
+        Returns
+        -------
+        tool : :class:`.RestoreZPRJTool`
+            The newly instantiated Restore ZPRJ tool object.
+        """
+        return Tools.open_restore_zprj_tool(self.opsys)
+
+    def run_restore_zprj_tool(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        zprj_file: str | Path | None = None,
+        output_folder: str | Path | None = None,
+        overwrite: Literal["all", "none"] = "none",
+    ):
+        """Execute a new Restore ZPRJ tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str, optional
+            Name for the output.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        zprj_file : str | Path, optional
+            Path to the Zemax Project Archive file to restore from.
+
+            Default: None
+
+        output_folder : str | Path, optional
+            The output folder where the files will be restored.
+
+            Default: None
+
+        overwrite : ``'all'`` | ``'none'``, optional
+            Whether to overwrite existing files during extraction.
+
+            Default: "none"
+
+        Returns
+        -------
+        out : :class:`.RestoreProjectArchiveOutput`
+            The output object containing information about the restoration.
+        """
+        return Tools.run_restore_zprj_tool(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            zprj_file=zprj_file,
+            output_folder=output_folder,
+            overwrite=overwrite,
         )
 
     def open_shaded_model_visualization_export(self) -> ShadedModelVisualizationExportTool:
