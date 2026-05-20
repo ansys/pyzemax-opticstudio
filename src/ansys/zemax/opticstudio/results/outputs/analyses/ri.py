@@ -147,18 +147,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The field values."""
-        res = self._x.m
-        if self.metadata.field_normalization_type == "radial":
-            max_field = (self.metadata.max_field_x.m**2 + self.metadata.max_field_y.m**2) ** 0.5
-            res = res * max_field
-        elif self.metadata.field_normalization_type == "rectangular":
-            if self.metadata.scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
-                res = res * self.metadata.max_field_x.m
-            elif self.metadata.scan_type in ("+y", "-y", "+Elevation", "-Elevation"):
-                res = res * self.metadata.max_field_y.m
-        else:
-            raise ValueError(f"Invalid field normalization type: '{self.metadata.field_normalization_type}'")
-        return to_quantity(res, self.units_x)
+        return to_quantity(self._x.copy(), self.units_x)  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def xlabel(self) -> str:
