@@ -4,8 +4,12 @@ import abc
 from dataclasses import dataclass
 import logging
 import numbers
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal, Optional, Sequence, Union, overload
 
-from ... import Quantity
+import numpy as np
+
+from ... import Quantity, Unit
 from ..._typing import TypeVar
 from ...enums import NscObjectType
 from ...enums.detectors import (
@@ -19,10 +23,26 @@ from ...parameter.coord import MaxTransverseAngleParameter, MinTransverseAnglePa
 from ...parameter.detectors import NumPixelsParameter
 from ...parameter.sdia import HalfWidthParameter
 from ...parameter.validation import _BoundsValidator
-from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ...utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    RealQuantityTy,
+)
+from ...utilities.misc import is_iterable
+from ...utilities.plotting import (
+    auto_plot_output_2D_data,
+    auto_process_figure,
+    get_fig_ax,
+)
 from ...utilities.strings import quoted
-from ...utilities.units import lens_quantity, to_quantity
+from ...utilities.units import lens_quantity, to_quantity, value_magnitude
 from .base import DetectorObject, DetectorObjectData
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
+    from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
 
@@ -372,9 +392,280 @@ class DetectorColorObjectData(BaseDetectorRectangleObjectData):
     _obj_type = NscObjectType.DetectorColor
 
 
+_Ty_ColorDataType = Literal[
+    "power",
+    "power / area",
+    "power lumens",
+    "power / area lumens",
+    "CIE 1931 xy",
+    "CIE 1976 u'v'",
+    "CIE 1931 tristimulus xyz",
+]
+
+
 class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
     """Base non-sequential detector color object."""
 
     data_class_type = DetectorColorObjectData
 
     _api_data_name = "IObjectDetectorColor"
+
+    @property
+    def num_incident_rays(self) -> int:
+        """Return the total number of rays striking the detector."""
+        flag, num_rays = self.owner.NCE.GetColorDetectorData(
+            self.number, -3, False, 1, 0, self.opsys.primary_wavelength.wavelength.value.m
+        )
+        if not flag:
+            raise RuntimeError("Failed to get number of rays incident on detector.")
+        return int(num_rays)
+
+    # fmt: off
+    @overload
+    def extract_color_data(
+        self,
+        data_type: Literal["power", "power / area", "power lumens", "power / area lumens", "CIE 1931 tristimulus xyz"],
+        angle_space: bool = ...,
+        from_file: str | Path | None = ...,
+    ) -> DoubleArrayQuantityTy: ...
+    @overload # noqa: E301
+    def extract_color_data(
+        self,
+        data_type: Literal["CIE 1931 xy", "CIE 1976 u'v'"],
+        angle_space: bool = ...,
+        from_file: str | Path | None = ...,
+    ) -> DoubleArrayTy: ...
+    # fmt: on
+
+    def extract_color_data(
+        self,
+        data_type="power",
+        angle_space: bool = False,
+        from_file: str | Path | None = None,
+    ):
+        """Return the color data, of the given type, from the detector.
+
+        Parameters
+        ----------
+        data_type : {"power", "power / area", "power lumens", "power / area lumens",
+        "CIE 1931 xy", "CIE 1976 u'v'", "CIE 1931 tristimulus xyz"}
+            The type of color data to extract.
+
+        angle_space : bool
+            Whether to extract the data in angle space instead of position space.
+
+            Default: False
+
+        from_file : str or Path, optional
+            A file containing detector data to temporarily load before extracting the color data. This allows
+            for the extraction of color data from a file on disk without permanently altering the state of the
+            detector object.
+
+            Default: None, such that the currently loaded detector data is used for extraction.
+
+        Returns
+        -------
+        out : :class:`numpy.ndarray` | :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            A numpy array containing the requested color data from the detector.
+        """
+
+        def func():
+            units = None
+            match data_type.casefold().replace(" ", ""):
+                case "power":
+                    data_id = 1
+                    units = self.opsys.system_data.units.source_units
+                case "power/area":
+                    data_id = 2
+                    if angle_space:
+                        units = Unit("W/sr")
+                    else:
+                        units = self.opsys.system_data.units.analysis_units
+                case "powerlumens":
+                    data_id = 3
+                    units = self.opsys.system_data.units.source_units * Unit("lumens") / Unit("W")
+                case "power/arealumens":
+                    data_id = 4
+                    if angle_space:
+                        units = Unit("lumens/sr")
+                    else:
+                        units = self.opsys.system_data.units.analysis_units * Unit("lumens") / Unit("W")
+                case "cie1931xy":
+                    data_id = (5, 6)  # returns two arrays, x and y
+                case "cie1976u'v'":
+                    data_id = (7, 8)  # returns two arrays, u' and v'
+                case "cie1931tristimulusxyz":
+                    data_id = (9, 10, 11)  # returns three arrays, x, y, and z
+                    if angle_space:
+                        units = Unit("lm/sr")
+                    else:
+                        units = self.opsys.system_data.units.analysis_units * Unit("lumens") / Unit("W")
+                case _:
+                    raise ValueError(f"Invalid data_type: '{data_type}'. Must be one of {_Ty_ColorDataType.__args__}")
+
+            if not isinstance(data_id, tuple):
+                data_id = (data_id,)
+
+            data_arrays: list[DoubleArrayTy] = []
+            for id_ in data_id:
+                data = np.array(
+                    self.owner.NCE.GetAllColorDetectorDataSafe(self.number, angle_space, id_), dtype=np.float64
+                ).reshape(
+                    self.shape[::-1]
+                )  # reshape to (num_y_pixels, num_x_pixels)
+                if data is None:
+                    raise RuntimeError(f"Failed to get data of type '{data_type}' from detector: {self.description}.")
+                data_arrays.append(data)
+
+            data = np.stack(data_arrays) if len(data_arrays) > 1 else data_arrays[0]
+
+            if units is None:
+                return data
+            return to_quantity(data, units)  # type: ignore
+
+        if from_file is not None:
+            with self.temp_load_data(from_file):
+                return func()
+        else:
+            return func()
+
+    @auto_process_figure()
+    def plot_color_data(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        data_type: _Ty_ColorDataType = "power",
+        angle_space: bool = False,
+        from_file: str | Path | None = None,
+        log: bool = False,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        show: bool = True,
+    ) -> tuple["Figure", Sequence["Axes"]]:
+        """Plot the color data from the detector.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        data_type : str
+            The type of color data to plot. Must be one of "power", "power / area", "power lumens",
+            "power / area lumens", "CIE 1931 xy", "CIE 1976 u'v'", or "CIE 1931 tristimulus xyz".
+
+            Default: "power"
+
+        from_file : str or Path, optional
+            A file containing detector data to temporarily load before extracting and plotting the color
+            data. This allows for the plotting of color data from a file on disk without permanently altering
+            the state of the detector object.
+
+            Default: None, such that the currently loaded detector data is used for plotting.
+
+        log : bool
+            Whether to apply a logarithmic normalization to the data values before plotting.
+
+            Default: False
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : Sequence[:class:`matplotlib.axes.Axes`]
+            The corresponding axes object(s).
+        """
+        from matplotlib.axes import Axes
+
+        det_obj_data = self.getdata()
+
+        x_hw = value_magnitude(getattr(det_obj_data, "x_half_width", 1.0))
+        y_hw = value_magnitude(getattr(det_obj_data, "y_half_width", 1.0))
+        spatial_unit = getattr(getattr(det_obj_data, "x_half_width", None), "units", None)
+
+        nx, ny = self.resolution
+        X, Y = np.mgrid[-x_hw : x_hw : nx * 1j, -y_hw : y_hw : ny * 1j]
+        extent = [-x_hw, x_hw, -y_hw, y_hw]
+
+        Z = self.extract_color_data(data_type, angle_space=angle_space, from_file=from_file)
+
+        ncols = Z.shape[0] if Z.ndim == 3 else 1  # pyright: ignore[reportAttributeAccessIssue]
+        fig, axes = get_fig_ax(fig, ncols=ncols, nrows=1)
+        if not is_iterable(axes):
+            axes = [axes]
+
+        match data_type.casefold().replace(" ", ""):
+            case "cie1931xy":
+                data_types = ["CIE 1931 chromaticity x", "CIE 1931 chromaticity y"]
+            case "cie1976u'v'":
+                data_types = ["CIE 1976 chromaticity u'", "CIE 1976 chromaticity v'"]
+            case "cie1931tristimulusxyz":
+                data_types = ["CIE 1931 tristimulus X", "CIE 1931 tristimulus Y", "CIE 1931 tristimulus Z"]
+            case _:
+                data_types = [data_type]
+        assert len(data_types) == ncols
+
+        for i, ax in enumerate(axes):  # pyright: ignore[reportArgumentType]
+            assert isinstance(ax, Axes)
+
+            Zi = Z[i] if Z.ndim == 3 else Z  # pyright: ignore[reportIndexIssue]
+            ax, _ = auto_plot_output_2D_data(
+                {
+                    "z": Zi,
+                    "extent": extent,
+                    "mesh": (X, Y),
+                    "zlabel": f"{data_types[i]} [{Z.u:~P}]" if hasattr(Z, "u") else f"{data_types[i]}",  # type: ignore
+                },
+                ax,
+                plot_type="image",
+                log=log,
+                cmap=cmap,
+            )
+
+            if spatial_unit is not None:
+                ax.set_xlabel(f"X [{spatial_unit:~P}]")
+                ax.set_ylabel(f"Y [{spatial_unit:~P}]")
+            else:
+                ax.set_xlabel("X")
+                ax.set_ylabel("Y")
+
+            ax_title = None
+            if title == True:
+                max_str = (
+                    f"{Zi.max():.5g~P}"
+                    if isinstance(Zi, Quantity)
+                    else f"{Zi.max():.5g}"  # pyright: ignore[reportAttributeAccessIssue]
+                )
+                ax_title = f"{data_types[i]} data at Detector: {self.name}" f"\nMax. {data_types[i]}: {max_str}"
+            if ax_title:
+                ax.set_title(ax_title)
+
+        w, h = fig.get_size_inches()
+        fig.set_size_inches(w * ncols, h)  # adjust width to accommodate multiple subplots
+
+        return fig, axes  # pyright: ignore[reportReturnType]

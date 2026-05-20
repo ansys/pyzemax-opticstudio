@@ -339,6 +339,11 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         logger.info("Added a new %s object at the end of system '%s'", obj_type.name, self.name)
         return self._append_component(obj, key=key)
 
+    def reset_detectors(self):
+        """Clear all data from all detectors in the system."""
+        with self.tools.open_nsc_ray_trace() as tool:
+            tool.clear_detectors()
+
     def filter_detectors(self) -> Generator[DetectorObject, None, None]:
         """Retrieve an iterator yielding all NSC objects in the system which are detectors.
 
@@ -707,6 +712,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 "StructuredMultiRayCollection",
                 "StructuredRaySegmentArray",
                 Sequence[Union["StructuredRaySegmentArray", "StructuredMultiRayCollection"]],
+                str,
+                Path,
                 bool,
                 NscDrawRayTraceOptions,
             ]
@@ -769,12 +776,13 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
             Default: 0.85
 
-        rays : ray-like data or ray trace options
+        rays : ray-like data or str or Path or ray trace options
             The rays to visualize. This can be either:
 
             - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
             - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
               visualizing multiple ray sets in the same plot.
+            - A string or Path to a ZRD file containing ray trace results.
             - A :class:`NscDrawRayTraceOptions` object, which specifies options for performing an automatic ray trace
               to obtain rays for visualization.
             - A boolean, where True means to perform an automatic ray trace with default options (equivalent to
@@ -913,10 +921,20 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                             scatter_rays=rays.enable_scattering,
                             ray_filter=rays.ray_filter,
                         )
-                        rays = trace_out.read_all_rays()
+                        if ray_max is None:
+                            rays = trace_out.read_all_rays()
+                        else:
+                            with trace_out.open_zrd() as reader:
+                                rays = reader.read(ray_max)
                         trace_out.delete_zrd()
                     else:
                         rays = None
+
+            if isinstance(rays, (str, Path)):
+                zrd_file = Path(rays)
+                with self.tools.open_zrd_reader() as reader:
+                    results = reader.run(zrd_file=zrd_file)
+                    rays = results.read_all() if ray_max is None else results.read(ray_max)
 
             if rays is False:
                 rays = None

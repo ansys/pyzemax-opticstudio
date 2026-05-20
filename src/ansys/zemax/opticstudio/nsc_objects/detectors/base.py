@@ -13,6 +13,7 @@ import numpy as np
 from ... import Unit
 from ..._typing import TypeVar
 from ...enums import NscObjectType
+from ...env import tighten_log_level
 from ...utilities._type_aliases import ComplexArrayTy, DoubleArrayQuantityTy, DoubleArrayTy, DoubleQuantityTy
 from ...utilities.misc import has_path
 from ...utilities.net import get_zosapi_symbol
@@ -298,7 +299,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         extent = [-x_hw, x_hw, -y_hw, y_hw]
 
         if data_type == "phase":
-            Z = np.angle(self.extract_coherent_data("complex", from_file=from_file), deg=True)
+            Z = to_quantity(np.angle(self.extract_coherent_data("complex", from_file=from_file), deg=True), "deg")
         else:
             Z = self.extract_coherent_data(data_type, from_file=from_file)
 
@@ -440,7 +441,8 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         if title == True:
             title = (
                 f"{data_type.capitalize()} data at Detector: {self.name}"
-                f"\nNumber of incident rays: {self.num_incident_rays}; "
+                f"\nNumber of incident rays: {self.num_incident_rays}"
+                f"\nTotal {data_type.capitalize()}: {Z.sum():.5g~P}; "  # pyright: ignore[reportAttributeAccessIssue]
                 f"Max. {data_type}: {Z.max():.5g~P}"  # pyright: ignore[reportAttributeAccessIssue]
             )
         if title:
@@ -527,21 +529,26 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
             case _:
                 suffix = ".ddr"
 
-        # Save original data to a temporary file
-        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp_file:
-            tmp_filename = Path(tmp_file.name)
-            self.save_data(tmp_filename)
+        with tighten_log_level("WARNING"):
+            # Save original data to a temporary file
+            with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp_file:
+                tmp_filename = Path(tmp_file.name)
+                self.save_data(tmp_filename, on_overwrite="pass")
 
-        try:
-            # Load new data from specified file
-            self.load_data(filename, append=append)
-            yield
-        finally:
-            # Restore original data from temporary file
-            self.load_data(tmp_filename, append=False)
-            tmp_filename.unlink()  # Delete temporary file after restoring original data
+            try:
+                # Load new data from specified file
+                self.load_data(filename, append=append)
+                yield
+            finally:
+                # Restore original data from temporary file
+                self.load_data(tmp_filename, append=False)
+                tmp_filename.unlink()  # Delete temporary file after restoring original data
 
-    def save_data(self, filename: str | Path | None = None) -> Path:
+    def save_data(
+        self,
+        filename: str | Path | None = None,
+        on_overwrite: Literal["pass", "warn", "raise"] = "warn",
+    ) -> Path:
         """Save the detector data to a file on disk.
 
         Parameters
@@ -551,6 +558,11 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
             Default: None, such that the data will be saved to a file in the lens file directory
             with an automatically generated name.
+
+        on_overwrite : {"pass", "warn", "raise"}, optional
+            The behavior when the specified filename already exists. If "pass", the existing file will be
+            silently overwritten. If "warn", a warning will be logged and the file will be overwritten. If
+            "raise", a FileExistsError will be raised.
 
         Returns
         -------
@@ -589,7 +601,11 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
             )
 
         if filename.is_file():
-            logger.warning("File already exists and will be overwritten: '%s'", filename)
+            match on_overwrite.casefold():
+                case "warn":
+                    logger.warning("File already exists and will be overwritten: '%s'", filename)
+                case "raise":
+                    raise FileExistsError(f"File already exists: '{filename}'.")
 
         flag = self.owner.NCE.SaveDetector(self.number, str(filename))
         if not flag:
