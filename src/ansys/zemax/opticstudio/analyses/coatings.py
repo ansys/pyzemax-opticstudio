@@ -4,6 +4,7 @@
 
 
 from contextlib import contextmanager
+import logging
 from typing import Iterable
 
 from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _SettingInfo
@@ -25,6 +26,8 @@ from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
 from ..utilities.misc import filter_none_to_dict
 from .analysis import Analysis, T_Out
+
+logger = logging.getLogger(__name__)
 
 
 def _validate_positive_angle(value, *_):
@@ -264,12 +267,34 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
             yield settings_view
 
 
+def _validate_object_id(value, *_):
+    value = int(value)
+    if value < 1:
+        raise ValueError("object_id should be a positive integer")
+    return value
+
+
+def _convert_object_id(value, *_):
+    return int(value)
+
+
+def _validate_face_id(value, *_):
+    value = int(value)
+    if value < 1:
+        raise ValueError("face_id should be a positive integer")
+    return value
+
+
+def _convert_face_id(value, *_):
+    return int(value)
+
+
 class BaseNSCRTAAngleAnalysis(Analysis[T_Out]):
     """Base class for coating RTA analyses."""
 
     _setting_metadata = {
-        "object_id": _SettingInfo("ObjectNumber"),
-        "face_id": _SettingInfo("FaceNumber"),
+        "object_id": _SettingInfo("ObjectNumber", validator=_validate_object_id, converter=_convert_object_id),
+        "face_id": _SettingInfo("FaceNumber", validator=_validate_face_id, converter=_convert_face_id),
         "wave": _WAVE_SETTING_INFO,
         "min_angle": _SettingInfo("MinAngle", validator=_validate_positive_angle, converter=_convert_angle),
         "max_angle": _SettingInfo("MaxAngle", validator=_validate_positive_angle, converter=_convert_angle),
@@ -338,8 +363,8 @@ class BaseNSCRTAAngleAnalysis(Analysis[T_Out]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        object: int | None = None,
-        face: int | None = None,
+        object_id: int | None = None,
+        face_id: int | None = None,
         wave: Wavelength | int | str | None = None,
         min_angle: float | None = None,
         max_angle: float | None = None,
@@ -348,8 +373,8 @@ class BaseNSCRTAAngleAnalysis(Analysis[T_Out]):
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
-                object=object,
-                face=face,
+                object_id=object_id,
+                face_id=face_id,
                 wave=wave,
                 min_angle=min_angle,
                 max_angle=max_angle,
@@ -487,17 +512,26 @@ class BaseNSCRTAAngleAnalysis(Analysis[T_Out]):
 
             Default: None, meaning this setting will not be updated.
         """
-        with super().temp_settings(
-            lock=lock,
-            **filter_none_to_dict(
-                object_id=object_id,
-                face_id=face_id,
-                wave=wave,
-                min_angle=min_angle,
-                max_angle=max_angle,
-            ),
-        ) as settings_view:
-            yield settings_view
+        try:
+            with super().temp_settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    object_id=object_id,
+                    face_id=face_id,
+                    wave=wave,
+                    min_angle=min_angle,
+                    max_angle=max_angle,
+                ),
+            ) as settings_view:
+                yield settings_view
+        except ValueError:
+            logger.error(
+                "The original settings contain invalid values that cannot be set via the API. "
+                "Use Reset() method instead."
+            )
+
+            settings = self.TheAnalysis.GetSettings()
+            settings.Reset()
 
 
 class BaseSEQRTAWavelengthAnalysis(Analysis[T_Out]):
@@ -707,14 +741,14 @@ class BaseNSCRTAWavelengthAnalysis(Analysis[T_Out]):
     """Base class for coating RTA analyses."""
 
     _setting_metadata = {
-        "object_id": _SettingInfo("ObjectNumber"),
-        "face_id": _SettingInfo("FaceNumber"),
+        "object_id": _SettingInfo("ObjectNumber", validator=_validate_object_id, converter=_convert_object_id),
+        "face_id": _SettingInfo("FaceNumber", validator=_validate_face_id, converter=_convert_face_id),
         "min_wave": _SettingInfo("MinWavelength", validator=_validate_wave, converter=_convert_wave),
         "max_wave": _SettingInfo("MaxWavelength", validator=_validate_wave, converter=_convert_wave),
         "angle": _SettingInfo("Angle", validator=_validate_angle, converter=_convert_angle),
     }
 
-    _only_enabled_for = "seq"
+    _only_enabled_for = "nsc"
 
     @property
     def object_id(self) -> int:
@@ -777,7 +811,8 @@ class BaseNSCRTAWavelengthAnalysis(Analysis[T_Out]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
+        object_id: int | None = None,
+        face_id: int | None = None,
         min_wave: float | None = None,
         max_wave: float | None = None,
         angle: float | None = None,
@@ -786,7 +821,8 @@ class BaseNSCRTAWavelengthAnalysis(Analysis[T_Out]):
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
-                surf=surf,
+                object_id=object_id,
+                face_id=face_id,
                 min_wave=min_wave,
                 max_wave=max_wave,
                 angle=angle,
