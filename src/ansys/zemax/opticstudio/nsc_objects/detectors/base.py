@@ -136,11 +136,12 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
                 return real + 1j * imag
 
             ddt = get_zosapi_symbol(f"Editors.NCE.DetectorDataType.{data_type.capitalize()}")
-            data = np.array(self.owner.NCE.GetAllCoherentDataSafe(self.number, ddt), dtype=np.float64)
-            if data is None:
+            raw_data = self.owner.NCE.GetAllCoherentDataSafe(self.number, ddt)
+            if raw_data is None:
                 raise RuntimeError(
                     f"Failed to get coherent data of type '{data_type}' from detector: {self.description}."
                 )
+            data = np.array(raw_data, dtype=np.float64)
 
             if data_type == "power":
                 return to_quantity(data, self.opsys.system_data.units.source_units)
@@ -203,10 +204,11 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
                         ", 'absorbed flux', or 'absorbed flux / area'."
                     )
 
-            data = np.array(self.owner.NCE.GetAllDetectorDataSafe(self.number, data_id), dtype=np.float64)
-            if data is None:
+            raw_data = self.owner.NCE.GetAllDetectorDataSafe(self.number, data_id)
+            if raw_data is None:
                 raise RuntimeError(f"Failed to get flux data of type '{data_type}' from detector: {self.description}.")
 
+            data = np.array(raw_data, dtype=np.float64)
             return to_quantity(data, units)  # type: ignore
 
         if from_file is not None:
@@ -540,9 +542,11 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
                 self.load_data(filename, append=append)
                 yield
             finally:
-                # Restore original data from temporary file
-                self.load_data(tmp_filename, append=False)
-                tmp_filename.unlink()  # Delete temporary file after restoring original data
+                # Restore original data from temporary file, but always delete the backup file
+                try:
+                    self.load_data(tmp_filename, append=False)
+                finally:
+                    tmp_filename.unlink()  # Delete temporary file after restoring original data
 
     def save_data(
         self,
@@ -602,10 +606,17 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         if filename.is_file():
             match on_overwrite.casefold():
+                case "pass":
+                    pass
                 case "warn":
                     logger.warning("File already exists and will be overwritten: '%s'", filename)
                 case "raise":
                     raise FileExistsError(f"File already exists: '{filename}'.")
+                case _:
+                    raise ValueError(
+                        f"Unsupported value for on_overwrite: {on_overwrite!r}. Expected one of "
+                        "'pass', 'warn', or 'raise'."
+                    )
 
         flag = self.owner.NCE.SaveDetector(self.number, str(filename))
         if not flag:

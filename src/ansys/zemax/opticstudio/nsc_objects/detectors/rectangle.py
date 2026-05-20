@@ -508,13 +508,12 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
 
             data_arrays: list[DoubleArrayTy] = []
             for id_ in data_id:
-                data = np.array(
-                    self.owner.NCE.GetAllColorDetectorDataSafe(self.number, angle_space, id_), dtype=np.float64
-                ).reshape(
+                raw_data = self.owner.NCE.GetAllColorDetectorDataSafe(self.number, angle_space, id_)
+                if raw_data is None:
+                    raise RuntimeError(f"Failed to get data of type '{data_type}' from detector: {self.description}.")
+                data = np.array(raw_data, dtype=np.float64).reshape(
                     self.shape[::-1]
                 )  # reshape to (num_y_pixels, num_x_pixels)
-                if data is None:
-                    raise RuntimeError(f"Failed to get data of type '{data_type}' from detector: {self.description}.")
                 data_arrays.append(data)
 
             data = np.stack(data_arrays) if len(data_arrays) > 1 else data_arrays[0]
