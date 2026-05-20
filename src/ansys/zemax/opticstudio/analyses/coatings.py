@@ -10,16 +10,22 @@ from typing import Iterable
 from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.coatings import (
-    AbsorptionVsAngleOutput,
-    AbsorptionVsWavelengthOutput,
+    NSCAbsorptionVsAngleOutput,
+    NSCAbsorptionVsWavelengthOutput,
+    NSCReflectionVsAngleOutput,
+    NSCReflectionVsWavelengthOutput,
     NSCRTAAngleExecMetadata,
     NSCRTAWavelengthExecMetadata,
-    ReflectionVsAngleOutput,
-    ReflectionVsWavelengthOutput,
+    NSCTransmissionVsAngleOutput,
+    NSCTransmissionVsWavelengthOutput,
+    SEQAbsorptionVsAngleOutput,
+    SEQAbsorptionVsWavelengthOutput,
+    SEQReflectionVsAngleOutput,
+    SEQReflectionVsWavelengthOutput,
     SEQRTAAngleExecMetadata,
     SEQRTAWavelengthExecMetadata,
-    TransmissionVsAngleOutput,
-    TransmissionVsWavelengthOutput,
+    SEQTransmissionVsAngleOutput,
+    SEQTransmissionVsWavelengthOutput,
 )
 from ..surfaces import Surface
 from ..sysdata.wavelength import Wavelength
@@ -525,9 +531,9 @@ class BaseNSCRTAAngleAnalysis(Analysis[T_Out]):
             ) as settings_view:
                 yield settings_view
         except ValueError:
-            logger.error(
+            logger.warning(
                 "The original settings contain invalid values that cannot be set via the API. "
-                "Use Reset() method instead."
+                "Use ZOSAPI original Reset() method instead."
             )
 
             settings = self.TheAnalysis.GetSettings()
@@ -965,7 +971,7 @@ class BaseNSCRTAWavelengthAnalysis(Analysis[T_Out]):
             yield settings_view
 
 
-class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[ReflectionVsAngleOutput]):
+class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQReflectionVsAngleOutput]):
     """Class for reflection vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -983,7 +989,7 @@ class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[ReflectionVsAngleOutp
         min_angle: float | None = None,
         max_angle: float | None = None,
         **_,
-    ) -> ReflectionVsAngleOutput:
+    ) -> SEQReflectionVsAngleOutput:
         """Execute the Reflection vs Angle analysis with the specified settings.
 
         Parameters
@@ -1024,7 +1030,7 @@ class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[ReflectionVsAngleOutp
 
         Returns
         -------
-        out : :class:`.ReflectionVsAngleOutput`
+        out : :class:`.SEQReflectionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1037,10 +1043,10 @@ class SEQReflectionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[ReflectionVsAngleOutp
             **_,
         )
 
-        return ReflectionVsAngleOutput(TheResults, meta, name=name)
+        return SEQReflectionVsAngleOutput(TheResults, meta, name=name)
 
 
-class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[TransmissionVsAngleOutput]):
+class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQTransmissionVsAngleOutput]):
     """Class for transmission vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1058,7 +1064,7 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[TransmissionVsAngle
         min_angle: float | None = None,
         max_angle: float | None = None,
         **_,
-    ) -> TransmissionVsAngleOutput:
+    ) -> SEQTransmissionVsAngleOutput:
         """Execute the Transmission vs Angle analysis with the specified settings.
 
         Parameters
@@ -1099,7 +1105,7 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[TransmissionVsAngle
 
         Returns
         -------
-        out : :class:`.TransmissionVsAngleOutput`
+        out : :class:`.SEQTransmissionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1112,10 +1118,10 @@ class SEQTransmissionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[TransmissionVsAngle
             **_,
         )
 
-        return TransmissionVsAngleOutput(TheResults, meta, name=name)
+        return SEQTransmissionVsAngleOutput(TheResults, meta, name=name)
 
 
-class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[AbsorptionVsAngleOutput]):
+class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[SEQAbsorptionVsAngleOutput]):
     """Class for absorption vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1133,7 +1139,7 @@ class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[AbsorptionVsAngleOutp
         min_angle: float | None = None,
         max_angle: float | None = None,
         **_,
-    ) -> AbsorptionVsAngleOutput:
+    ) -> SEQAbsorptionVsAngleOutput:
         """Execute the Absorption vs Angle analysis with the specified settings.
 
         Parameters
@@ -1174,7 +1180,7 @@ class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[AbsorptionVsAngleOutp
 
         Returns
         -------
-        out : :class:`.AbsorptionVsAngleOutput`
+        out : :class:`.SEQAbsorptionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1187,10 +1193,10 @@ class SEQAbsorptionVsAngleAnalysis(BaseSEQRTAAngleAnalysis[AbsorptionVsAngleOutp
             **_,
         )
 
-        return AbsorptionVsAngleOutput(TheResults, meta, name=name)
+        return SEQAbsorptionVsAngleOutput(TheResults, meta, name=name)
 
 
-class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[ReflectionVsWavelengthOutput]):
+class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQReflectionVsWavelengthOutput]):
     """Class for reflection vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1208,7 +1214,7 @@ class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[ReflectionV
         max_wave: float | None = None,
         angle: float | None = None,
         **_,
-    ) -> ReflectionVsWavelengthOutput:
+    ) -> SEQReflectionVsWavelengthOutput:
         """Execute the Reflection vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1247,7 +1253,7 @@ class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[ReflectionV
 
         Returns
         -------
-        out : :class:`.ReflectionVsWavelengthOutput`
+        out : :class:`.SEQReflectionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1260,10 +1266,10 @@ class SEQReflectionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[ReflectionV
             **_,
         )
 
-        return ReflectionVsWavelengthOutput(TheResults, meta, name=name)
+        return SEQReflectionVsWavelengthOutput(TheResults, meta, name=name)
 
 
-class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[TransmissionVsWavelengthOutput]):
+class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQTransmissionVsWavelengthOutput]):
     """Class for transmission vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1281,7 +1287,7 @@ class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[Transmiss
         max_wave: float | None = None,
         angle: float | None = None,
         **_,
-    ) -> TransmissionVsWavelengthOutput:
+    ) -> SEQTransmissionVsWavelengthOutput:
         """Execute the Transmission vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1320,7 +1326,7 @@ class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[Transmiss
 
         Returns
         -------
-        out : :class:`.TransmissionVsWavelengthOutput`
+        out : :class:`.SEQTransmissionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1333,10 +1339,10 @@ class SEQTransmissionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[Transmiss
             **_,
         )
 
-        return TransmissionVsWavelengthOutput(TheResults, meta, name=name)
+        return SEQTransmissionVsWavelengthOutput(TheResults, meta, name=name)
 
 
-class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[AbsorptionVsWavelengthOutput]):
+class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[SEQAbsorptionVsWavelengthOutput]):
     """Class for absorption vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1354,7 +1360,7 @@ class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[AbsorptionV
         max_wave: float | None = None,
         angle: float | None = None,
         **_,
-    ) -> AbsorptionVsWavelengthOutput:
+    ) -> SEQAbsorptionVsWavelengthOutput:
         """Execute the Absorption vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1393,7 +1399,7 @@ class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[AbsorptionV
 
         Returns
         -------
-        out : :class:`.AbsorptionVsWavelengthOutput`
+        out : :class:`.SEQAbsorptionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1406,10 +1412,10 @@ class SEQAbsorptionVsWavelengthAnalysis(BaseSEQRTAWavelengthAnalysis[AbsorptionV
             **_,
         )
 
-        return AbsorptionVsWavelengthOutput(TheResults, meta, name=name)
+        return SEQAbsorptionVsWavelengthOutput(TheResults, meta, name=name)
 
 
-class NSCReflectionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[ReflectionVsAngleOutput]):
+class NSCReflectionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[NSCReflectionVsAngleOutput]):
     """Class for reflection vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1428,7 +1434,7 @@ class NSCReflectionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[ReflectionVsAngleOutp
         min_angle: float | None = None,
         max_angle: float | None = None,
         **_,
-    ) -> ReflectionVsAngleOutput:
+    ) -> NSCReflectionVsAngleOutput:
         """Execute the Reflection vs Angle analysis with the specified settings.
 
         Parameters
@@ -1475,7 +1481,7 @@ class NSCReflectionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[ReflectionVsAngleOutp
 
         Returns
         -------
-        out : :class:`.ReflectionVsAngleOutput`
+        out : :class:`.NSCReflectionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1489,10 +1495,10 @@ class NSCReflectionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[ReflectionVsAngleOutp
             **_,
         )
 
-        return ReflectionVsAngleOutput(TheResults, meta, name=name)
+        return NSCReflectionVsAngleOutput(TheResults, meta, name=name)
 
 
-class NSCTransmissionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[TransmissionVsAngleOutput]):
+class NSCTransmissionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[NSCTransmissionVsAngleOutput]):
     """Class for transmission vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1511,7 +1517,7 @@ class NSCTransmissionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[TransmissionVsAngle
         min_angle: float | None = None,
         max_angle: float | None = None,
         **_,
-    ) -> TransmissionVsAngleOutput:
+    ) -> NSCTransmissionVsAngleOutput:
         """Execute the Transmission vs Angle analysis with the specified settings.
 
         Parameters
@@ -1558,7 +1564,7 @@ class NSCTransmissionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[TransmissionVsAngle
 
         Returns
         -------
-        out : :class:`.TransmissionVsAngleOutput`
+        out : :class:`.NSCTransmissionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1572,10 +1578,10 @@ class NSCTransmissionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[TransmissionVsAngle
             **_,
         )
 
-        return TransmissionVsAngleOutput(TheResults, meta, name=name)
+        return NSCTransmissionVsAngleOutput(TheResults, meta, name=name)
 
 
-class NSCAbsorptionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[AbsorptionVsAngleOutput]):
+class NSCAbsorptionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[NSCAbsorptionVsAngleOutput]):
     """Class for absorption vs angle output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1594,7 +1600,7 @@ class NSCAbsorptionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[AbsorptionVsAngleOutp
         min_angle: float | None = None,
         max_angle: float | None = None,
         **_,
-    ) -> AbsorptionVsAngleOutput:
+    ) -> NSCAbsorptionVsAngleOutput:
         """Execute the Absorption vs Angle analysis with the specified settings.
 
         Parameters
@@ -1641,7 +1647,7 @@ class NSCAbsorptionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[AbsorptionVsAngleOutp
 
         Returns
         -------
-        out : :class:`.AbsorptionVsAngleOutput`
+        out : :class:`.NSCAbsorptionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1655,10 +1661,10 @@ class NSCAbsorptionVsAngleAnalysis(BaseNSCRTAAngleAnalysis[AbsorptionVsAngleOutp
             **_,
         )
 
-        return AbsorptionVsAngleOutput(TheResults, meta, name=name)
+        return NSCAbsorptionVsAngleOutput(TheResults, meta, name=name)
 
 
-class NSCReflectionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[ReflectionVsWavelengthOutput]):
+class NSCReflectionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[NSCReflectionVsWavelengthOutput]):
     """Class for reflection vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1677,7 +1683,7 @@ class NSCReflectionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[ReflectionV
         max_wave: float | None = None,
         angle: float | None = None,
         **_,
-    ) -> ReflectionVsWavelengthOutput:
+    ) -> NSCReflectionVsWavelengthOutput:
         """Execute the Reflection vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1722,7 +1728,7 @@ class NSCReflectionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[ReflectionV
 
         Returns
         -------
-        out : :class:`.ReflectionVsWavelengthOutput`
+        out : :class:`.NSCReflectionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1736,10 +1742,10 @@ class NSCReflectionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[ReflectionV
             **_,
         )
 
-        return ReflectionVsWavelengthOutput(TheResults, meta, name=name)
+        return NSCReflectionVsWavelengthOutput(TheResults, meta, name=name)
 
 
-class NSCTransmissionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[TransmissionVsWavelengthOutput]):
+class NSCTransmissionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[NSCTransmissionVsWavelengthOutput]):
     """Class for transmission vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1758,7 +1764,7 @@ class NSCTransmissionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[Transmiss
         max_wave: float | None = None,
         angle: float | None = None,
         **_,
-    ) -> TransmissionVsWavelengthOutput:
+    ) -> NSCTransmissionVsWavelengthOutput:
         """Execute the Transmission vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1803,7 +1809,7 @@ class NSCTransmissionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[Transmiss
 
         Returns
         -------
-        out : :class:`.TransmissionVsWavelengthOutput`
+        out : :class:`.NSCTransmissionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1817,10 +1823,10 @@ class NSCTransmissionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[Transmiss
             **_,
         )
 
-        return TransmissionVsWavelengthOutput(TheResults, meta, name=name)
+        return NSCTransmissionVsWavelengthOutput(TheResults, meta, name=name)
 
 
-class NSCAbsorptionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[AbsorptionVsWavelengthOutput]):
+class NSCAbsorptionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[NSCAbsorptionVsWavelengthOutput]):
     """Class for absorption vs wavelength output of coating RTA analyses."""
 
     def __init__(self, opsys=None, **kwargs):
@@ -1839,7 +1845,7 @@ class NSCAbsorptionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[AbsorptionV
         max_wave: float | None = None,
         angle: float | None = None,
         **_,
-    ) -> AbsorptionVsWavelengthOutput:
+    ) -> NSCAbsorptionVsWavelengthOutput:
         """Execute the Absorption vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1884,7 +1890,7 @@ class NSCAbsorptionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[AbsorptionV
 
         Returns
         -------
-        out : :class:`.AbsorptionVsWavelengthOutput`
+        out : :class:`.NSCAbsorptionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta, name = self._rta_base_run(
@@ -1898,4 +1904,4 @@ class NSCAbsorptionVsWavelengthAnalysis(BaseNSCRTAWavelengthAnalysis[AbsorptionV
             **_,
         )
 
-        return AbsorptionVsWavelengthOutput(TheResults, meta, name=name)
+        return NSCAbsorptionVsWavelengthOutput(TheResults, meta, name=name)

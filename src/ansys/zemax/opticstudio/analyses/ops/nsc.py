@@ -2,22 +2,31 @@
 
 from typing import Literal
 
+from ansys.zemax.opticstudio.results.outputs.analyses.coatings import (
+    NSCAbsorptionVsAngleOutput,
+    NSCAbsorptionVsWavelengthOutput,
+    NSCReflectionVsAngleOutput,
+    NSCReflectionVsWavelengthOutput,
+    NSCTransmissionVsAngleOutput,
+    NSCTransmissionVsWavelengthOutput,
+)
+
 from ...opsys import NscSystem
 from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..coatings import (
-    AbsorptionVsAngleOutput,
-    AbsorptionVsWavelengthOutput,
     NSCAbsorptionVsAngleAnalysis,
+    NSCAbsorptionVsAngleOutput,
     NSCAbsorptionVsWavelengthAnalysis,
+    NSCAbsorptionVsWavelengthOutput,
     NSCReflectionVsAngleAnalysis,
+    NSCReflectionVsAngleOutput,
     NSCReflectionVsWavelengthAnalysis,
+    NSCReflectionVsWavelengthOutput,
     NSCTransmissionVsAngleAnalysis,
+    NSCTransmissionVsAngleOutput,
     NSCTransmissionVsWavelengthAnalysis,
-    ReflectionVsAngleOutput,
-    ReflectionVsWavelengthOutput,
-    TransmissionVsAngleOutput,
-    TransmissionVsWavelengthOutput,
+    NSCTransmissionVsWavelengthOutput,
 )
 from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis
 from .base import Analyses, SystemAnalyses
@@ -60,7 +69,7 @@ class NscAnalyses(Analyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> ReflectionVsAngleOutput:
+    ) -> NSCReflectionVsAngleOutput:
         """Execute a new Coating RTA - Reflection vs Angle analysis with the specified settings.
 
         Parameters
@@ -109,7 +118,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.ReflectionVsAngleOutput`
+        out : :class:`.NSCReflectionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_reflection_vs_angle(opsys) as an:
@@ -156,7 +165,7 @@ class NscAnalyses(Analyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> TransmissionVsAngleOutput:
+    ) -> NSCTransmissionVsAngleOutput:
         """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
 
         Parameters
@@ -205,7 +214,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.TransmissionVsAngleOutput`
+        out : :class:`.NSCTransmissionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_transmission_vs_angle(opsys) as an:
@@ -252,7 +261,7 @@ class NscAnalyses(Analyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> AbsorptionVsAngleOutput:
+    ) -> NSCAbsorptionVsAngleOutput:
         """Execute a new Coating RTA - Absorption vs Angle analysis with the specified settings.
 
         Parameters
@@ -301,7 +310,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.AbsorptionVsAngleOutput`
+        out : :class:`.NSCAbsorptionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_absorption_vs_angle(opsys) as an:
@@ -350,7 +359,7 @@ class NscAnalyses(Analyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> ReflectionVsWavelengthOutput:
+    ) -> NSCReflectionVsWavelengthOutput:
         """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -397,7 +406,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.ReflectionVsWavelengthOutput`
+        out : :class:`.NSCReflectionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_reflection_vs_wavelength(opsys) as an:
@@ -446,7 +455,7 @@ class NscAnalyses(Analyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> TransmissionVsWavelengthOutput:
+    ) -> NSCTransmissionVsWavelengthOutput:
         """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -493,7 +502,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.TransmissionVsWavelengthOutput`
+        out : :class:`.NSCTransmissionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_transmission_vs_wavelength(opsys) as an:
@@ -542,7 +551,7 @@ class NscAnalyses(Analyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> AbsorptionVsWavelengthOutput:
+    ) -> NSCAbsorptionVsWavelengthOutput:
         """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -589,7 +598,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.AbsorptionVsWavelengthOutput`
+        out : :class:`.NSCAbsorptionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_coating_absorption_vs_wavelength(opsys) as an:
@@ -820,7 +829,7 @@ class NscSystemAnalyses(SystemAnalyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> ReflectionVsAngleOutput:
+    ) -> NSCReflectionVsAngleOutput:
         """Execute a new Coating RTA - Reflection vs Angle analysis with the specified settings.
 
         Parameters
@@ -864,7 +873,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.ReflectionVsAngleOutput`
+        out : :class:`.NSCReflectionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_coating_reflection_vs_angle(
@@ -899,7 +908,7 @@ class NscSystemAnalyses(SystemAnalyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> TransmissionVsAngleOutput:
+    ) -> NSCTransmissionVsAngleOutput:
         """Execute a new Coating RTA - Transmission vs Angle analysis with the specified settings.
 
         Parameters
@@ -943,7 +952,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.TransmissionVsAngleOutput`
+        out : :class:`.NSCTransmissionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_coating_transmission_vs_angle(
@@ -978,7 +987,7 @@ class NscSystemAnalyses(SystemAnalyses):
         min_angle: float = 0,
         max_angle: float = 90,
         **_,
-    ) -> AbsorptionVsAngleOutput:
+    ) -> NSCAbsorptionVsAngleOutput:
         """Execute a new Coating RTA - Absorption vs Angle analysis with the specified settings.
 
         Parameters
@@ -1022,7 +1031,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.AbsorptionVsAngleOutput`
+        out : :class:`.NSCAbsorptionVsAngleOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_coating_absorption_vs_angle(
@@ -1057,7 +1066,7 @@ class NscSystemAnalyses(SystemAnalyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> ReflectionVsWavelengthOutput:
+    ) -> NSCReflectionVsWavelengthOutput:
         """Execute a new Coating RTA - Reflection vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1099,7 +1108,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.ReflectionVsWavelengthOutput`
+        out : :class:`.NSCReflectionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_coating_reflection_vs_wavelength(
@@ -1134,7 +1143,7 @@ class NscSystemAnalyses(SystemAnalyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> TransmissionVsWavelengthOutput:
+    ) -> NSCTransmissionVsWavelengthOutput:
         """Execute a new Coating RTA - Transmission vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1176,7 +1185,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.TransmissionVsWavelengthOutput`
+        out : :class:`.NSCTransmissionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_coating_transmission_vs_wavelength(
@@ -1211,7 +1220,7 @@ class NscSystemAnalyses(SystemAnalyses):
         max_wave: float = 0.7,
         angle: float = 0,
         **_,
-    ) -> AbsorptionVsWavelengthOutput:
+    ) -> NSCAbsorptionVsWavelengthOutput:
         """Execute a new Coating RTA - Absorption vs Wavelength analysis with the specified settings.
 
         Parameters
@@ -1253,7 +1262,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.AbsorptionVsWavelengthOutput`
+        out : :class:`.NSCAbsorptionVsWavelengthOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_coating_absorption_vs_wavelength(

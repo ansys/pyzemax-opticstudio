@@ -422,6 +422,18 @@ class ReflectionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
         return self.__ylabel
 
 
+class SEQReflectionVsAngleOutput(ReflectionVsAngleOutput[SEQRTAAngleExecMetadata]):
+    """Output class for SEQ Reflection vs Angle analysis."""
+
+    pass
+
+
+class NSCReflectionVsAngleOutput(ReflectionVsAngleOutput[NSCRTAAngleExecMetadata]):
+    """Output class for NSC Reflection vs Angle analysis."""
+
+    pass
+
+
 class TransmissionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     """Output class for SEQ Transmission vs Angle analysis."""
 
@@ -437,6 +449,18 @@ class TransmissionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
         return self.__ylabel
 
 
+class SEQTransmissionVsAngleOutput(TransmissionVsAngleOutput[SEQRTAAngleExecMetadata]):
+    """Output class for SEQ Transmission vs Angle analysis."""
+
+    pass
+
+
+class NSCTransmissionVsAngleOutput(TransmissionVsAngleOutput[NSCRTAAngleExecMetadata]):
+    """Output class for NSC Transmission vs Angle analysis."""
+
+    pass
+
+
 class AbsorptionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     """Output class for SEQ Absorption vs Angle analysis."""
 
@@ -450,6 +474,18 @@ class AbsorptionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     def ylabel(self) -> str:
         """Label for the y-axis."""
         return self.__ylabel
+
+
+class SEQAbsorptionVsAngleOutput(AbsorptionVsAngleOutput[SEQRTAAngleExecMetadata]):
+    """Output class for SEQ Absorption vs Angle analysis."""
+
+    pass
+
+
+class NSCAbsorptionVsAngleOutput(AbsorptionVsAngleOutput[NSCRTAAngleExecMetadata]):
+    """Output class for NSC Absorption vs Angle analysis."""
+
+    pass
 
 
 class BaseRTAWavelengthOutput(BaseRTAOutput[T_RTAWavelengthExecMetadata]):
@@ -478,6 +514,18 @@ class ReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMe
         return self.__ylabel
 
 
+class SEQReflectionVsWavelengthOutput(ReflectionVsWavelengthOutput[SEQRTAWavelengthExecMetadata]):
+    """Output class for SEQ Reflection vs Wavelength analysis."""
+
+    pass
+
+
+class NSCReflectionVsWavelengthOutput(ReflectionVsWavelengthOutput[NSCRTAWavelengthExecMetadata]):
+    """Output class for NSC Reflection vs Wavelength analysis."""
+
+    pass
+
+
 class TransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
     """Output class for Transmission vs Wavelength analysis."""
 
@@ -493,6 +541,18 @@ class TransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExec
         return self.__ylabel
 
 
+class SEQTransmissionVsWavelengthOutput(TransmissionVsWavelengthOutput[SEQRTAWavelengthExecMetadata]):
+    """Output class for SEQ Transmission vs Wavelength analysis."""
+
+    pass
+
+
+class NSCTransmissionVsWavelengthOutput(TransmissionVsWavelengthOutput[NSCRTAWavelengthExecMetadata]):
+    """Output class for NSC Transmission vs Wavelength analysis."""
+
+    pass
+
+
 class AbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
     """Output class for Absorption vs Wavelength analysis."""
 
@@ -506,3 +566,15 @@ class AbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMe
     def ylabel(self) -> str:
         """Label for the y-axis."""
         return self.__ylabel
+
+
+class SEQAbsorptionVsWavelengthOutput(AbsorptionVsWavelengthOutput[SEQRTAWavelengthExecMetadata]):
+    """Output class for SEQ Absorption vs Wavelength analysis."""
+
+    pass
+
+
+class NSCAbsorptionVsWavelengthOutput(AbsorptionVsWavelengthOutput[NSCRTAWavelengthExecMetadata]):
+    """Output class for NSC Absorption vs Wavelength analysis."""
+
+    pass
