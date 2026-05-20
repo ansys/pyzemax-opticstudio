@@ -1,14 +1,13 @@
 """Relative Illumination output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, TypeVar
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional
 
 import numpy as np
 from pint.facets.plain import PlainUnit
 
-from ansys.zemax.opticstudio.utilities.reqs import requires_package
-
 from .... import Quantity
+from ...._typing import TypeVar
 from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import WavelengthData
 from ....utilities._type_aliases import (
@@ -22,6 +21,7 @@ from ....utilities.plotting import (
     get_fig_ax,
     has_dark_background,
 )
+from ....utilities.reqs import requires_package
 from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -150,12 +150,12 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         res = self._x.m
         if self.metadata.field_normalization_type == "radial":
             max_field = (self.metadata.max_field_x.m**2 + self.metadata.max_field_y.m**2) ** 0.5
-            res = self._x.m * max_field
+            res = res * max_field
         elif self.metadata.field_normalization_type == "rectangular":
             if self.metadata.scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
-                res = self._x.m * self.metadata.max_field_x.m
+                res = res * self.metadata.max_field_x.m
             elif self.metadata.scan_type in ("+y", "-y", "+Elevation", "-Elevation"):
-                res = self._x.m * self.metadata.max_field_y.m
+                res = res * self.metadata.max_field_y.m
         else:
             raise ValueError(f"Invalid field normalization type: '{self.metadata.field_normalization_type}'")
         return to_quantity(res, self.units_x)
@@ -209,7 +209,10 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
 
     def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
         ax = fig.gca()
-        ax.plot(self.x.m, self.y.m, color=color)
+        ri = self.get("ri")
+        if ri is None:
+            raise KeyError("Relative illumination series 'ri' is not available for plotting.")
+        ax.plot(self.x.m, ri.m, color=color)
 
     def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
         """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
@@ -263,7 +266,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         from scipy.interpolate import BSpline, make_interp_spline
 
         axis = 0
-        spl: BSpline = make_interp_spline(self._x.m, self[key].m, axis=axis, **kwargs)
+        spl: BSpline = make_interp_spline(self.x.m, self[key].m, axis=axis, **kwargs)
         return spl
 
     @auto_process_figure()
