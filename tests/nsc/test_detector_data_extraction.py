@@ -23,6 +23,13 @@ _FLUX_DATA_TYPES = (
     "absorbed flux",
     "absorbed flux / area",
 )
+_POLAR_DATA_QUANTITY_TYPES = (
+    "power",
+    "power / solid angle",
+    "lumens",
+    "lumens / solid angle",
+    "CIE 1931 tristimulus xyz",
+)
 
 
 @pytest.fixture(scope="module")
@@ -61,6 +68,20 @@ def color_detector(nsc_data_sys):
             pytest.skip(f"Color detector extraction unavailable: {ex}")
 
         yield color_det
+
+
+@pytest.fixture(scope="module")
+def polar_detector(nsc_data_sys):
+    with nsc_data_sys.make_copy() as opsys_copy:
+        polar_det = opsys_copy.append(obj_type=zmx.NscObjectType.DetectorPolar)
+        opsys_copy.tools.run_nsc_ray_trace()
+
+        try:
+            polar_det.extract_polar_data("power")
+        except Exception as ex:  # pragma: no cover
+            pytest.skip(f"Polar detector extraction unavailable: {ex}")
+
+        yield polar_det
 
 
 def _as_ndarray(data):
@@ -302,6 +323,36 @@ def test_extract_color_data_angle_space_units_change(color_detector):
 def test_extract_color_data_invalid_type_raises(color_detector):
     with pytest.raises(ValueError, match="Invalid data_type"):
         color_detector.extract_color_data("not-a-real-color-data-type")
+
+
+@pytest.mark.parametrize("data_type", _POLAR_DATA_QUANTITY_TYPES)
+def test_extract_polar_data_quantity_types(polar_detector, data_type):
+    data = polar_detector.extract_polar_data(data_type)
+    assert hasattr(data, "m")
+    values = _as_ndarray(data)
+    assert values.size > 0
+    assert np.isfinite(values).all()
+
+
+@pytest.mark.parametrize("data_type", ("CIE 1931 xy", "CIE 1976 u'v'"))
+def test_extract_polar_data_chromaticity_types(polar_detector, data_type):
+    data = polar_detector.extract_polar_data(data_type)
+    assert isinstance(data, np.ndarray)
+    assert data.shape[0] == 2
+    assert data.shape[1:] == polar_detector.shape[::-1]
+
+
+def test_extract_polar_data_invalid_type_raises(polar_detector):
+    with pytest.raises(ValueError, match="Invalid data_type"):
+        polar_detector.extract_polar_data("not-a-real-polar-data-type")
+
+
+def test_extract_polar_data_from_file_matches_current(polar_detector, tmp_path):
+    baseline = polar_detector.extract_polar_data("power")
+    ddp_path = polar_detector.save_data(tmp_path / "polar_extract_from_file.ddp", on_overwrite="pass")
+
+    loaded = polar_detector.extract_polar_data("power", from_file=ddp_path)
+    assert_allclose(_as_ndarray(loaded), _as_ndarray(baseline))
 
 
 def test_plot_color_data_power_returns_single_axes(color_detector):

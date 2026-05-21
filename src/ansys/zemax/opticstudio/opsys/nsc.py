@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 
     from ..analyses import NscSystemAnalyses
     from ..enums.nscobjects import _Ty_ProxyNscObjectTypes
+    from ..nsc_objects.detectors.polar import DetectorPolarObject, DetectorPolarObjectData
     from ..nsc_objects.detectors.rectangle import (
         DetectorColorObject,
         DetectorColorObjectData,
@@ -212,6 +213,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorColorObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.DetectorPolar, "DetectorPolar"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorPolarObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AnnulusObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EllipseObject": ...  # noqa: E501
@@ -244,6 +247,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def append(self, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
     def append(self, *, data: "DetectorColorObjectData", key: str | None = ..., **kwargs) -> "DetectorColorObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "DetectorPolarObjectData", key: str | None = ..., **kwargs) -> "DetectorPolarObject": ... # noqa: E501
     @overload
     def append(self, *, data: "AnnulusObjectData", key: str | None = ..., **kwargs) -> "AnnulusObject": ... # noqa: E501
     @overload
@@ -390,6 +395,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> "DetectorColorObject": ... # noqa: E501
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.DetectorPolar, "DetectorPolar"]) -> "DetectorPolarObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> "EllipseObject": ...
@@ -460,6 +467,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> Generator["DetectorColorObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.DetectorPolar, "DetectorPolar"]) -> Generator["DetectorPolarObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> Generator["AnnulusObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> Generator["EllipseObject", None, None]: ... # noqa: E501
@@ -524,6 +533,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorColorObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.DetectorPolar, "DetectorPolar"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorPolarObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.Annulus, "Annulus"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AnnulusObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EllipseObject": ...  # noqa: E501
@@ -556,6 +567,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, *, data: "DetectorRectangleObjectData", key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "DetectorColorObjectData", key: str | None = ..., **kwargs) -> "DetectorColorObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "DetectorPolarObjectData", key: str | None = ..., **kwargs) -> "DetectorPolarObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "AnnulusObjectData", key: str | None = ..., **kwargs) -> "AnnulusObject": ... # noqa: E501
     @overload

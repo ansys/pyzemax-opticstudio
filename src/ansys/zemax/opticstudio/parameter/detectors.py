@@ -10,13 +10,18 @@ class NumPixelsParameter(IntegerParameter):
 
     _name = "Num"
 
-    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+    def __init__(self, axis: Literal["x", "y", "a", "p"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(vmin=1, *args, **kwargs)
-        self.__axis: Literal["x", "y"] = axis
-        self._name_suffix = f" {axis} pixels"
+        self.__axis: Literal["x", "y", "a", "p"] = axis
+        if axis == "a":
+            self._name_suffix = " angular pixels"
+        elif axis == "p":
+            self._name_suffix = " radial pixels"
+        else:
+            self._name_suffix = f" {axis} pixels"
 
     @property
-    def axis(self) -> Literal["x", "y"]:
+    def axis(self) -> Literal["x", "y", "a", "p"]:
         """Get the axis associated with the number of pixels parameter."""
         return self.__axis
