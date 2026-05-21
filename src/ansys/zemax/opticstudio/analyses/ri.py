@@ -20,7 +20,13 @@ _TY_SCAN_TYPE_THEODOLITE = Literal["+Elevation", "+Azimuth", "-Elevation", "-Azi
 
 
 def _validate_scan_type(value: str, opsys, *_):
-    value = value.lower()
+    if not isinstance(value, str):
+        if opsys.field_type == FieldType.TheodoliteAngle:
+            raise ValueError(f"Expected scan_type to be one of: {_TY_SCAN_TYPE_THEODOLITE.__args__}")
+        else:
+            raise ValueError(f"Expected scan_type to be one of: {_TY_SCAN_TYPE.__args__}")
+
+    value = str(value).lower()
     match value:
         case "plus_y" | "+y" | "+elevation":
             return "Plus_Y"
