@@ -96,16 +96,31 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         """Construct the output."""
         super().__init__(TheResult, AnalysisType.RelativeIllumination, metadata, *args, **kwargs)
 
-        if len(self.TheResults.DataSeries) == 0:
-            raise RuntimeError("No data series found in the results.")
+        assert len(self.TheResults.DataSeries) == 1, "Expected exactly one data series in the results."
 
         dtypes = np.dtype([("ri", float), ("effective_fnum", float)])
 
-        self._x: DoubleArrayQuantityTy = Quantity(np.array(self.TheResults.DataSeries[0].XData.Data), self.units_x)
+        series = self.TheResults.DataSeries[0]
+        self._x: DoubleArrayQuantityTy = Quantity(np.array(series.XData.Data), self.units_x)
         num_points = self._x.m.size
-        y = np.zeros(num_points, dtype=dtypes)
 
-        ydata = np.array(self.TheResults.DataSeries[0].YData.Data)
+        if series.YData.Rows != num_points:
+            raise RuntimeError(
+                f"Unexpected Relative Illumination YData row count: expected {num_points}, " f"got {series.YData.Rows}."
+            )
+        if series.YData.Cols != 2:
+            raise RuntimeError(
+                f"Unexpected Relative Illumination YData column count: expected 2, got {series.YData.Cols}."
+            )
+
+        y = np.zeros(num_points, dtype=dtypes)
+        ydata = np.array(series.YData.Data)
+        if ydata.shape != (num_points, 2):
+            raise RuntimeError(
+                f"Unexpected Relative Illumination YData shape after conversion: "
+                f"expected {(num_points, 2)}, got {ydata.shape}."
+            )
+
         y["ri"][:] = ydata[:, 0]
         y["effective_fnum"][:] = ydata[:, 1]
 
