@@ -249,7 +249,6 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
                 "ray_density": 10,
                 "field_density": 20,
                 "used_pol": False,
-                "log_scale": False,
                 "remove_vignetting": True,
             },
         ),
