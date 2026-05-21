@@ -127,12 +127,12 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
     @property
     def ri(self) -> DoubleOrStructArrayQuantityTy:
         """An array mapping field names to relative illumination data."""
-        return Quantity(self.y["ri"], self.units_y)  # pyright: ignore[reportIndexIssue]
+        return self.y["ri"]  # pyright: ignore[reportIndexIssue]
 
     @property
     def effective_fnum(self) -> DoubleOrStructArrayQuantityTy:
         """An array mapping field names to effective f-number data."""
-        return Quantity(self.y["effective_fnum"], self.units_y)  # pyright: ignore[reportIndexIssue]
+        return self.y["effective_fnum"]  # pyright: ignore[reportIndexIssue]
 
     @property
     def labels(self) -> list[str]:
