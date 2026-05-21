@@ -306,7 +306,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
                     )
                     units = self.opsys.system_data.units.analysis_units * Unit("lumens") / Unit("W")
                 case _:
-                    raise ValueError(f"Invalid data_type: {data_type}")
+                    raise ValueError(f"Invalid data_type: '{data_type}'. Must be one of {_Ty_PolarDataType.__args__}.")
 
             if not isinstance(ddt, tuple):
                 ddt = (ddt,)

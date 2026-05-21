@@ -653,8 +653,8 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
                 ax.set_xlabel("X")
                 ax.set_ylabel("Y")
 
-            ax_title = None
-            if title == True:
+            ax_title = title
+            if ax_title == True:
                 max_str = (
                     f"{Zi.max():.5g~P}"
                     if isinstance(Zi, Quantity)
