@@ -66,6 +66,7 @@ class RelativeIlluminationExecMetadata(BaseExecMetadata):
         **BaseExecMetadata._value_formatter,
         "wave": lambda v: v.description,
         "scan_type": lambda v: str(v).replace("elevation", "Elevation").replace("azimuth", "Azimuth"),
+        "field_normalization_type": lambda v: str(v).capitalize(),
     }
 
     _exclude_from_title: ClassVar[tuple[str, ...]] = (
@@ -303,8 +304,8 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
             Default: False
 
         cmap : str | :class:`matplotlib.colors.Colormap` | None
-            Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual wavelength data traces.
+            Name of a colormap, or a colormap object itself. This is sampled to choose
+            the line color for the plotted relative illumination curve.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
