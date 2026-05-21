@@ -5,7 +5,7 @@
 from contextlib import contextmanager
 from typing import Iterable, Literal
 
-from .._setting_info import _WAVE_SETTING_INFO, _SettingInfo
+from .._setting_info import _SettingInfo, _WavelengthSettingInfo
 from ..enums.analyses import AnalysisType
 from ..enums.fields import FieldNormType, FieldType
 from ..results.outputs.analyses.ri import RelativeIlluminationExecMetadata, RelativeIlluminationOutput
@@ -78,7 +78,7 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
     """Relative Illumination analysis."""
 
     _setting_metadata = {
-        "wave": _WAVE_SETTING_INFO,
+        "wave": _WavelengthSettingInfo("Wavelength", allow_all=False),
         "scan_type": _SettingInfo("ScanType", validator=_validate_scan_type, converter=_convert_scan_type),
         "ray_density": _SettingInfo("RayDensity", validator=_validate_ray_density),
         "field_density": _SettingInfo("FieldDensity", validator=_validate_field_density),
