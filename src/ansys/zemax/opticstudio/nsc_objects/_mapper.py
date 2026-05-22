@@ -4,6 +4,7 @@ import logging
 
 from ..enums import NscObjectType
 from ..env import are_nyi_warnings_enabled
+from .detectors.polar import DetectorPolarObject
 from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from .nscobj import ProxyNscObject
 from .nullobj import NullObject
@@ -26,6 +27,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return DetectorRectangleObject
         case NscObjectType.DetectorColor:
             return DetectorColorObject
+        case NscObjectType.DetectorPolar:
+            return DetectorPolarObject
         case NscObjectType.Ellipse:
             return EllipseObject
         case NscObjectType.NullObject:

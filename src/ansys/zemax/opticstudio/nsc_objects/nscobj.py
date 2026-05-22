@@ -33,6 +33,7 @@ from ..utilities.units import lens_quantity, to_quantity, value_magnitude
 if TYPE_CHECKING:
     from ..enums.nscobjects import _Ty_ProxyNscObjectTypes
     from ..opsys.nsc import NscSystem
+    from .detectors.polar import DetectorPolarObject
     from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
     from .nullobj import NullObject
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
@@ -348,6 +349,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> "DetectorColorObject": ... # noqa: E501
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.DetectorPolar, "DetectorPolar"]) -> "DetectorPolarObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.Ellipse, "Ellipse"]) -> "EllipseObject": ...
@@ -402,6 +405,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> "DetectorColorObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.DetectorPolar, "DetectorPolar"]) -> "DetectorPolarObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.Annulus, "Annulus"]) -> "AnnulusObject": ...
     @overload
@@ -493,6 +498,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.DetectorColor, "DetectorColor"]) -> Generator["DetectorColorObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.DetectorPolar, "DetectorPolar"]) -> Generator["DetectorPolarObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.Annulus, "Annulus"]) -> Generator["AnnulusObject", None, None]: ... # noqa: E501
