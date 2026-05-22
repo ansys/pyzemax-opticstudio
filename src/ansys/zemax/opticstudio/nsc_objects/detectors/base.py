@@ -135,9 +135,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
                 imag = self.extract_coherent_data("imaginary")
                 return real + 1j * imag
             if data_type == "phase":
-                return to_quantity(
-                    np.angle(self.extract_coherent_data("complex", from_file=from_file), deg=True), "deg"
-                )
+                return to_quantity(np.angle(self.extract_coherent_data("complex"), deg=True), "deg")
 
             ddt = get_zosapi_symbol(f"Editors.NCE.DetectorDataType.{data_type.capitalize()}")
             raw_data = self.owner.NCE.GetAllCoherentDataSafe(self.number, ddt)
@@ -535,7 +533,12 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
             # Save original data to a temporary file
             with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp_file:
                 tmp_filename = Path(tmp_file.name)
-                self.save_data(tmp_filename, on_overwrite="pass")
+                try:
+                    self.save_data(tmp_filename, on_overwrite="pass")
+                except Exception:
+                    if tmp_filename.is_file():
+                        tmp_filename.unlink()  # Ensure temporary file is deleted if saving original data fails
+                    raise
 
             try:
                 # Load new data from specified file

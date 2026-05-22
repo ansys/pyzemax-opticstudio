@@ -13,9 +13,9 @@ from ...enums import NscObjectType
 from ...enums.detectors import DetectorMirroringMode as MirrMode
 from ...enums.detectors import _TY_MIRRORING_MODE
 from ...parameter.base import IntegerParameter, _ParameterInfo
-from ...parameter.coord import MaxTransverseAngleParameter
+from ...parameter.coord import MaxPolarAngleParameter
 from ...parameter.detectors import NumPixelsParameter
-from ...parameter.sdia import HalfWidthParameter
+from ...parameter.sdia import RadialSizeParameter
 from ...utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     DoubleArrayQuantityTy,
@@ -140,15 +140,15 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
 
     _param_metadata = {
         **DetectorObject._param_metadata,
-        "max_angle": _ParameterInfo(MaxTransverseAngleParameter, "TheData.MaxAngleCell", axis="x"),
-        "radial_size": _ParameterInfo(HalfWidthParameter, "TheData.RadialSizeCell"),
+        "max_angle": _ParameterInfo(MaxPolarAngleParameter, "TheData.MaxAngleCell"),
+        "radial_size": _ParameterInfo(RadialSizeParameter, "TheData.RadialSizeCell"),
         "num_angular_pixels": _ParameterInfo(NumPixelsParameter, "TheData.NumberAPixelsCell", axis="a"),
         "num_radial_pixels": _ParameterInfo(NumPixelsParameter, "TheData.NumberPPixelsCell", axis="p"),
         "mirroring": _ParameterInfo(IntegerParameter, "TheData.MirroringCell"),
     }
 
     @property
-    def max_angle(self) -> MaxTransverseAngleParameter:
+    def max_angle(self) -> MaxPolarAngleParameter:
         """Maximum polar angle in degrees."""
         return self._max_angle
 
@@ -157,8 +157,8 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
         self._max_angle.value = _validate_max_angle(value)
 
     @property
-    def radial_size(self) -> HalfWidthParameter:
-        """Radial size of the detector in lens units."""
+    def radial_size(self) -> RadialSizeParameter:
+        """Radial size of the detector."""
         return self._radial_size
 
     @radial_size.setter
