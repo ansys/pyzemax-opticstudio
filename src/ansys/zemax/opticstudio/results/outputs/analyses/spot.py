@@ -82,23 +82,19 @@ class SpotResultInfo(PrintableBase):
 
         fnum, wnum = field_number, wave_number
 
-        self.__geo_spot_size = Quantity(
-            output.TheSpotData.GetGeoSpotSizeFor(fnum, wnum),
-            output.metadata.spatial_units,
-        )
-        self.__rms_spot_size = Quantity(
-            output.TheSpotData.GetRMSSpotSizeFor(fnum, wnum),
-            output.metadata.spatial_units,
-        )
-
         self.__x_ref = Quantity(
             output.TheSpotData.GetReferenceCoordinate_X_For(fnum, wnum),
-            output.metadata.spatial_units,
+            output.metadata.lens_units,
         )
         self.__y_ref = Quantity(
             output.TheSpotData.GetReferenceCoordinate_Y_For(fnum, wnum),
-            output.metadata.spatial_units,
+            output.metadata.lens_units,
         )
+
+        dx = (self.trace_data.x - self.x_reference).to(output.metadata.spatial_units).m
+        dy = (self.trace_data.y - self.y_reference).to(output.metadata.spatial_units).m
+        self.__geo_spot_size = Quantity(np.max(np.sqrt(dx**2 + dy**2)), output.metadata.spatial_units)
+        self.__rms_spot_size = Quantity(np.sqrt(np.mean(dx**2 + dy**2)), output.metadata.spatial_units)
 
     def __str__(self) -> str:
         """Make a string representation of the spot data."""
