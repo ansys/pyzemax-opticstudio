@@ -104,7 +104,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
     @overload
     def extract_coherent_data(self, data_type: Literal["real", "imaginary"], from_file: str | Path | None = None) -> DoubleArrayTy: ... # noqa: E501
     @overload
-    def extract_coherent_data(self, data_type: Literal["amplitude", "power"], from_file: str | Path | None = None) -> DoubleArrayQuantityTy: ... # noqa: E501
+    def extract_coherent_data(self, data_type: Literal["amplitude", "power", "phase"], from_file: str | Path | None = None) -> DoubleArrayQuantityTy: ... # noqa: E501
     # fmt: on
 
     def extract_coherent_data(self, data_type, from_file: str | Path | None = None):
@@ -112,9 +112,9 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Parameters
         ----------
-        data_type : {"complex", "real", "imaginary", "amplitude", "power"}
+        data_type : {"complex", "real", "imaginary", "amplitude", "power", "phase"}
             The type of coherent data to return. Must be one of "complex", "real", "imaginary", "amplitude",
-            or "power".
+            "power", or "phase".
 
         from_file : str or Path, optional
             A file containing detector data to temporarily load before extracting the coherent data. This allows
@@ -134,6 +134,10 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
                 real = self.extract_coherent_data("real")
                 imag = self.extract_coherent_data("imaginary")
                 return real + 1j * imag
+            if data_type == "phase":
+                return to_quantity(
+                    np.angle(self.extract_coherent_data("complex", from_file=from_file), deg=True), "deg"
+                )
 
             ddt = get_zosapi_symbol(f"Editors.NCE.DetectorDataType.{data_type.capitalize()}")
             raw_data = self.owner.NCE.GetAllCoherentDataSafe(self.number, ddt)
@@ -300,11 +304,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         X, Y = np.mgrid[-x_hw : x_hw : nx * 1j, -y_hw : y_hw : ny * 1j]
         extent = [-x_hw, x_hw, -y_hw, y_hw]
 
-        if data_type == "phase":
-            Z = to_quantity(np.angle(self.extract_coherent_data("complex", from_file=from_file), deg=True), "deg")
-        else:
-            Z = self.extract_coherent_data(data_type, from_file=from_file)
-
+        Z = self.extract_coherent_data(data_type, from_file=from_file)
         z_units = getattr(Z, "units", None)
         ax, _ = auto_plot_output_2D_data(
             {

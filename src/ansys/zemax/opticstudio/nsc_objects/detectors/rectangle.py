@@ -614,6 +614,7 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
         Z = self.extract_color_data(data_type, angle_space=angle_space, from_file=from_file)
 
         ncols = Z.shape[0] if Z.ndim == 3 else 1  # pyright: ignore[reportAttributeAccessIssue]
+        autoscale_fig = fig is None
         fig, axes = get_fig_ax(fig, ncols=ncols, nrows=1)
         if not is_iterable(axes):
             axes = [axes]
@@ -664,7 +665,8 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
             if ax_title:
                 ax.set_title(ax_title)
 
-        w, h = fig.get_size_inches()
-        fig.set_size_inches(w * ncols, h)  # adjust width to accommodate multiple subplots
+        if autoscale_fig and ncols > 1:
+            w, h = fig.get_size_inches()
+            fig.set_size_inches(w * ncols, h)  # adjust width to accommodate multiple subplots
 
         return fig, axes  # pyright: ignore[reportReturnType]

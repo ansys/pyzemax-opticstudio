@@ -388,6 +388,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
         ncols = Z.shape[0] if Z.ndim == 3 else 1  # pyright: ignore[reportAttributeAccessIssue]
 
         if fig is None:
+            autoscale_fig = True
             fig, axes = plt.subplots(
                 1,
                 ncols,
@@ -397,6 +398,7 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
             )
             axes = list(axes[0])
         else:
+            autoscale_fig = False
             fig.clear()
             axes = [fig.add_subplot(1, ncols, i + 1, projection="polar") for i in range(ncols)]
 
@@ -447,21 +449,18 @@ class DetectorPolarObject(DetectorObject[DetectorPolarObjectData]):
             axp.set_rlabel_position(22.5)
             axp.set_ylabel("Polar angle [deg]")
 
-            ax_title = None
-            if title == True:
+            ax_title = title
+            if ax_title == True:
                 max_str = (
                     f"{Zi.max():.5g~P}"
                     if isinstance(Zi, Quantity)
                     else f"{Zi.max():.5g}"  # pyright: ignore[reportAttributeAccessIssue]
                 )
                 ax_title = f"{data_types[i]} at Detector: {self.name}\nMax. {data_types[i]}: {max_str}"
-            elif isinstance(title, str):
-                ax_title = title if ncols == 1 else f"{title} ({data_types[i]})"
-
             if ax_title:
                 axp.set_title(ax_title)
 
-        if ncols > 1:
+        if autoscale_fig and ncols > 1:
             w, h = fig.get_size_inches()
             fig.set_size_inches(w * ncols, h)
 
