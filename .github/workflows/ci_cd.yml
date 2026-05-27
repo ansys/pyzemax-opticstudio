@@ -14,6 +14,7 @@ env:
   PACKAGE_NAME: ansys-zemax-opticstudio
   DOCUMENTATION_CNAME: opticstudio.zemax.docs.pyansys.com
   MAIN_PYTHON_VERSION: '3.12'
+  ANSYSLMD_LICENSE_FILE: ${{ format('1055@{0}', secrets.LICENSE_SERVER) }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
