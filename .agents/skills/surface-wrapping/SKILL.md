@@ -104,7 +104,7 @@ Once you have the property list, map each to the wrapping constructs:
 | `<Name>Cell` property returning `IEditorCell` (double) | Quantity or dimensionless parameter | `"TheData.<Name>Cell"` |
 | `<Name>Cell` property returning `IEditorCell` (int) | Integer parameter | `"TheData.<Name>Cell"` |
 | `<Name>` property returning an enum | Direct property (not via `_param_metadata`) | `self.TheData.<Name>` getter/setter |
-| `<Name>` property returning `string` | String parameter | `"TheData.<Name>Cell"` |
+| `<Name>Cell` property returning `IEditorCell` (string) | String parameter | `"TheData.<Name>Cell"` |
 | `NumberOf<X>` property (int, non-cell) | Controls dynamic param count | Special handling |
 
 **Property naming convention**: Convert ZOS-API PascalCase to snake_case for Python

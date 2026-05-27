@@ -120,7 +120,7 @@ Once you have the property list, map each to the wrapping constructs:
 | `<Name>Cell` property returning `IEditorCell` (double) | Quantity or dimensionless parameter | `"TheData.<Name>Cell"` |
 | `<Name>Cell` property returning `IEditorCell` (int) | Integer parameter | `"TheData.<Name>Cell"` |
 | `<Name>` property returning an enum | Direct property (not via `_param_metadata`) | `self.TheData.<Name>` getter/setter |
-| `<Name>` property returning `string` | String parameter | `"TheData.<Name>Cell"` |
+| `<Name>Cell` property returning `IEditorCell` (string) | String parameter | `"TheData.<Name>Cell"` |
 | `NumberOf<X>` property (int, non-cell) | Controls dynamic param count | Special handling |
 
 **Property naming convention**: Convert ZOS-API PascalCase to snake_case for Python
@@ -472,7 +472,7 @@ For objects in subdirectories (detectors, sources), also ensure the subdirectory
 Export the object class for use in type hints:
 
 ```python
-from .nsc_objects.mynewmodule import MyNewObject
+from .nsc_objects.standard import MyNewObject  # or .nsc_objects.detectors.<module> / .nsc_objects.sources.<module>
 ```
 
 #### 6d. Object Type Overloads — `NscObject.infer_as()` (`nsc_objects/nscobj.py`)
@@ -603,8 +603,7 @@ data class:
         (zmx.nsc_objects.MyNewObjectData, zmx.typing.MyNewObject),
     ),
 )
-def test_nsc_object_type_objects(default_nsc_sys, type_info, tmp_path):
-    ...
+def test_nsc_object_type_objects(default_nsc_sys, type_info):
 ```
 
 This test automatically validates:
