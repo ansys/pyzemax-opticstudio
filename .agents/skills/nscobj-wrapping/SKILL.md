@@ -180,7 +180,7 @@ new object type.
 | `StringParameter` | String values |
 
 If a property matches an existing parameter class semantically and in terms of
-units/behavior, re-use it. Otherwise, create a new parameter subclass (see Step 3).
+units/behavior, reuse it. Otherwise, create a new parameter subclass (see Step 3).
 
 ---
 

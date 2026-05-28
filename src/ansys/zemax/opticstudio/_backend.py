@@ -88,8 +88,8 @@ class PythonNetBackend(ZOSConnectionBackend):
             )
 
             os.environ["PYTHONNET_RUNTIME"] = "coreclr"
-            import pythonnet
             import clr_loader
+            import pythonnet
 
             logtrace(logger, "Loading CoreCLR runtime with config: '%s'", runtime_config_path)
             rt = clr_loader.get_coreclr(runtime_config=runtime_config_path)
@@ -106,7 +106,7 @@ class PythonNetBackend(ZOSConnectionBackend):
 
         if logger.isEnabledFor(logging.DEBUG):
             try:
-                from System import Environment, AppDomain  # pyright: ignore[reportMissingImports]
+                from System import AppDomain, Environment  # pyright: ignore[reportMissingImports]
                 from System.Runtime.InteropServices import RuntimeInformation  # pyright: ignore[reportMissingImports]
 
                 logger.debug("System.Environment.Version: %s", Environment.Version)

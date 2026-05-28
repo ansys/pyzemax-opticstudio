@@ -61,9 +61,7 @@ def test_exec_wavefront_map(seq_sys_for_analyses, settings, caplog):
     assert len(out.metadata.ref_wave) == 1
 
     if settings.get("ref_to_primary", False):
-        assert out.metadata.ref_wave == {
-            opsys.primary_wavelength.name: opsys.primary_wavelength.getdata()
-        }
+        assert out.metadata.ref_wave == {opsys.primary_wavelength.name: opsys.primary_wavelength.getdata()}
     else:
         assert out.metadata.ref_wave == out.metadata.wave
 
