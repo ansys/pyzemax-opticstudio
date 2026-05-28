@@ -120,6 +120,18 @@ class MaxTransverseAngleParameter(TransverseAngleParameter):
     _name = "Max. Angle"
 
 
+class MaxPolarAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A maximum polar angle type parameter."""
+
+    _name = "Max. Polar Angle"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(Unit("degrees"), *args, **kwargs)
+
+
 class TangentAngleParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A tangent of an angle type parameter."""
 

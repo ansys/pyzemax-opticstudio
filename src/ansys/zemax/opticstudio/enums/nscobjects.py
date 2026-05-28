@@ -180,7 +180,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.CylinderVolume, "CylinderVolume",
     NscObjectType.Cylinder2Pipe, "Cylinder2Pipe",
     NscObjectType.Cylinder2Volume, "Cylinder2Volume",
-    NscObjectType.DetectorPolar, "DetectorPolar",
     NscObjectType.DetectorSurface, "DetectorSurface",
     NscObjectType.DetectorVolume, "DetectorVolume",
     NscObjectType.DiffractionGrating, "DiffractionGrating",

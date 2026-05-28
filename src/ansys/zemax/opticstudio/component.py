@@ -59,11 +59,11 @@ class Component(EditorRowBase[T_CompData, Union["SeqSystem", "NscSystem"]], abc.
         )
 
     def _on_add(self):
-        """Call after the component is added to the system."""
+        """Perform necessary operations after the component is added to the system."""
         pass
 
     def _on_type_change(self):
-        """Call after the component type is changed."""
+        """Perform necessary operations after the component type is changed."""
         self.opsys._auto_check_status("StructuralChanges")
 
     @property

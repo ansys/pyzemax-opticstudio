@@ -393,15 +393,13 @@ class TestShadedModelVisualizationOutput:
             forwarded.update(kwargs)
             return plotter_obj
 
-        # Set string to variable so flake8 pre-commit hook passes
-        t = "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.auto_plot_pv_triangle_data"
-
+        modname = "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export"
         monkeypatch.setattr(
-            t,
+            f"{modname}.auto_plot_pv_triangle_data",
             _fake_auto_plot_pv_triangle_data,
         )
         monkeypatch.setattr(
-            "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.auto_plot_pv_ray_data",
+            f"{modname}.auto_plot_pv_ray_data",
             _fake_auto_plot_pv_ray_data,
         )
 

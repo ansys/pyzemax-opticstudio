@@ -132,3 +132,13 @@ class MaxHalfWidthParameter(HalfWidthParameter):
     _name = "Max. Half Width"
 
     _category = ParameterCategory.SDIA
+
+
+class RadialSizeParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the radial size of a spherical or cylindrical object."""
+
+    _name = "Radial Size"
+
+    _category = ParameterCategory.SDIA
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
