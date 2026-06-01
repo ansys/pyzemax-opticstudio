@@ -20,7 +20,7 @@ Release version
     install yet. The details in this section indicate what the end-user needs to do once a release
     version is made available.
 
-First open a terminal (e.g., PowerShell or Command Prompt on Windows) and then run the following commands to
+First, open a terminal (for example, PowerShell or Command Prompt on Windows) and then run the following commands to
 install the latest release version of PyZemax.
 
 1. Create a suitable virtual environment, for example::
