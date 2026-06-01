@@ -56,7 +56,7 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
     if fig is not None:
-        fig.clf()
+        plt.close(fig)
     if out_file.is_file():
         out_file.unlink()
 

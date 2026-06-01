@@ -350,8 +350,8 @@ def test_phase_analysis_export_import_settings_json(
         "surface_phase_slope_cross",
     ),
 )
-def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
-    opsys = seq_sys_for_analyses
+def test_analysis_output_metadata_str(seq_sys_for_slow_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     out = getattr(opsys.analyses, f"run_{analysis_name}")()
 

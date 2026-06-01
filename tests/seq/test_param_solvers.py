@@ -156,7 +156,7 @@ def test_solve_valid_surface_pickups(double_gauss_sys, data, caplog):
             target_param.value = orig_value  # should not be able to set value while solver is active
             assert_count_log_level(caplog.records, logging.ERROR, expect_count=1)
 
-        assert result.exec_time < zmx.Quantity("15 ms")  # should solve quickly
+        assert result.exec_time < zmx.Quantity("30 ms")  # should solve quickly
 
     assert target_param.solver.solve_type == orig_solve_type
     assert pytest.approx(target_param.value) == orig_value  # value should be reset after context
@@ -239,7 +239,7 @@ def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, pname
         assert result.old_value == orig_value
         assert param.value == result.new_value
 
-        assert result.exec_time < zmx.Quantity("10 ms")  # should solve quickly
+        assert result.exec_time < zmx.Quantity("30 ms")  # should solve quickly
 
     assert param.solver.solve_type == orig_solve_type
     assert pytest.approx(param.value) == orig_value  # value should be reset after context

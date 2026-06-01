@@ -36,6 +36,24 @@ def seq_sys_for_analyses(zos_conn, request):
 
 @pytest.fixture(
     scope="package",
+    params=("Sequential/Objectives/Double Gauss 28 degree field.zmx",),
+)
+def seq_sys_for_slow_analyses(zos_conn, request):
+    """Fixture yielding a sequential system loaded from a sample file.
+
+    This is intended for use in analyses which are expected to be slow to execute,
+    and so only a limited number of sample files is provided in the params. This has a
+    "package" level scope meaning it can be shared across any analysis test in this directory.
+    """
+    zos_conn.close_all_analyses()
+    zos_conn.load_sample(request.param)
+    opsys: zmx.typing.SeqSystem = zos_conn.primary_system
+
+    yield opsys
+
+
+@pytest.fixture(
+    scope="package",
     params=(
         ("Sequential/Diffractive components/Grating.zmx", 3),
         ("Sequential/Diffractive components/Achromatic singlet.zmx", 2),
