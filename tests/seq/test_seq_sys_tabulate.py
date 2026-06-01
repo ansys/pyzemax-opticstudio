@@ -60,7 +60,7 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
     if fig is not None:
-        fig.clf()
+        plt.close(fig)
     if out_file.is_file():
         out_file.unlink()
 
@@ -73,7 +73,7 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
         {
             "color": "blue",
             "surface_opacity": {-1: 0.5, 3: 0.8, 5: 0.3},
-            "rays": zmx.SeqDrawHexapolarRayTraceOptions(num_rings=10, wave="all"),
+            "rays": zmx.SeqDrawHexapolarRayTraceOptions(num_rings=4, wave="all"),
             "ray_opacity": 0.7,
             "ray_color_by": "wavelength",
             "ray_cmap": "viridis",

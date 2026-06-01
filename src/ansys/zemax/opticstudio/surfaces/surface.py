@@ -799,7 +799,8 @@ class Surface(Component[T_SurfData], abc.ABC):
             yield self.change_type(new_type)
         finally:
             self.change_type(orig_type)
-            with warnings.catch_warnings(category=UserWarning, action="ignore"):
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", category=UserWarning)
                 self.setdata(orig_data)
 
     # fmt: off
