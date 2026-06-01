@@ -13,7 +13,7 @@ on:
 env:
   PACKAGE_NAME: ansys-zemax-opticstudio
   DOCUMENTATION_CNAME: opticstudio.zemax.docs.pyansys.com
-  MAIN_PYTHON_VERSION: '3.12'
+  MAIN_PYTHON_VERSION: '3.13'
   ANSYSLMD_LICENSE_FILE: ${{ format('1055@{0}', secrets.LICENSE_SERVER) }}
 
 concurrency:
@@ -104,7 +104,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13']
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
         should-release:
           - ${{ github.event_name == 'push' && contains(github.ref, 'refs/tags') }}
         exclude:
@@ -128,7 +128,7 @@ jobs:
   #   needs: [smoke-tests]
   #   strategy:
   #     matrix:
-  #      python-version: ['3.10', '3.11', '3.12', '3.13']
+  #      python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
   #     fail-fast: false
   #   permissions:
   #     contents: read
@@ -162,7 +162,7 @@ jobs:
     needs: [smoke-tests]
     strategy:
       matrix:
-       python-version: ['3.10', '3.11', '3.12', '3.13']
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
       fail-fast: false
     permissions:
       contents: read
@@ -170,8 +170,16 @@ jobs:
       - name: Set up headless display for PyVista/VTK
         uses: pyvista/setup-headless-display-action@5bc8de3bc71fcda7a96439571287a554901541a0 # v4.3
 
-      - name: PyAnsys tests check
+      - name: PyAnsys tests check without coverage
         uses: ansys/actions/tests-pytest@v10
+        if: env.MAIN_PYTHON_VERSION != matrix.python-version
+        with:
+          python-version: ${{ matrix.python-version }}
+          optional-dependencies-name: 'sci-extra,tests'
+
+      - name: PyAnsys tests check with coverage
+        uses: ansys/actions/tests-pytest@v10
+        if: env.MAIN_PYTHON_VERSION == matrix.python-version
         with:
           pytest-extra-args: "--cov=ansys --cov-report=term --cov-report=html:.cov/html"
           python-version: ${{ matrix.python-version }}

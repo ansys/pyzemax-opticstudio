@@ -8,7 +8,7 @@ Pre-requisites
 
 In order to use PyZemax, install the following on your local machine:
 
-- a minimum Python version of 3.10
+- A Python version: ``>= 3.10``, ``< 3.15``
 - Ansys Zemax OpticStudio with a license that supports ZOS-API usage
 
 Release version
@@ -19,6 +19,9 @@ Release version
     As PyZemax is in the early stages of development, there is no release version available to
     install yet. The details in this section indicate what the end-user needs to do once a release
     version is made available.
+
+First open a terminal (e.g., PowerShell or Command Prompt on Windows) and then run the following commands to
+install the latest release version of PyZemax.
 
 1. Create a suitable virtual environment, for example::
 
@@ -32,9 +35,13 @@ Release version
 
     pip install ansys-zemax-opticstudio
 
+   To install all optional dependencies, run::
 
-From source (development version)
----------------------------------
+    pip install ansys-zemax-opticstudio[all]
+
+
+Development version
+-------------------
 
 1. Clone the repository:
 
@@ -52,16 +59,23 @@ From source (development version)
 
                 git clone https://github.com/ansys-internal/pyzemax-opticstudio.git
 
-2. Install the dependency management package ``poetry``::
+2. Create a virtual environment within the project root::
 
-    pipx install poetry
+    python -m venv .venv
 
-3. Run the command::
+3. Activate this environment::
 
-    poetry install
+    .venv\Scripts\activate.bat
 
-   in the root of your local copy of the repository. This uses the ``poetry.lock``
-   file to first install all the dependencies of PyZemax in a new virtual environment,
-   then the package itself is installed in editable mode (meaning if you make
-   changes to your local source code, then these are automatically used without
-   needing to re-install the package).
+4. Install PyZemax in editable mode::
+
+    pip install -e .
+
+   This will install all the dependencies of PyZemax and the package itself
+   in editable mode (meaning if you make changes to your local source code,
+   then these are automatically used without needing to re-install the package).
+
+   To also install optional dependency groups for testing, documentation, and
+   development, run::
+
+    pip install -e ".[all-dev]"

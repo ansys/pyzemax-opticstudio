@@ -19,16 +19,21 @@ maintainers = [
     {name = "Samuel Rowlinson", email = "samuel.rowlinson@ansys.com"},
 ]
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.10,<3.15"
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: Microsoft :: Windows",
 ]
 dependencies = [
     "numpy>=2.0.0,<3.0.0",
     "matplotlib>=3.7.1,<4.0.0",
-    "pythonnet>=3.0.5,<4.0.0",
+    "pythonnet>=3.1.0,<4.0.0",
     "pint>=0.24.4,<1.0.0",
     "rich>=13.8.0,<14.0.0",
     "pyvista[all]>=0.47.1,<1.0.0",
@@ -38,6 +43,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+all = ["ansys-zemax-opticstudio[sci-extra]"]
+all-dev = ["ansys-zemax-opticstudio[all,doc,tests,build,dev]"]
 sci-extra = ["scipy>=1.14.1,<2.0.0"]
 
 # Optional documentation dependencies
