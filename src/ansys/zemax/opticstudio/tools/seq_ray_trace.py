@@ -102,7 +102,7 @@ class BatchRayTracePupilBase(BatchRayTraceBase):
 
     @field.setter
     def field(self, value: Field | int | str | None):
-        if value is None:
+        if value is None or (isinstance(value, int) and value == -1):
             self.__field = None
         else:
             fsi = _FieldSettingInfo("Field", allow_all=False)
@@ -172,7 +172,7 @@ class BatchRayTracePupilBase(BatchRayTraceBase):
 
         stg_field: Field | str | int | None = _get_setting("field")
         if isinstance(stg_field, (str, int)):
-            stg_field = opsys.fields[stg_field]
+            stg_field = opsys.fields[stg_field] if stg_field != -1 else None
         hx_: RealMaybeArrayTy | None = _get_setting("hx")
         hy_: RealMaybeArrayTy | None = _get_setting("hy")
         if stg_field is None and (hx_ is None or hy_ is None):

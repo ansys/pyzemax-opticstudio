@@ -1161,7 +1161,10 @@ class SeqTools(Tools):
         kwargs.setdefault("end_surf", "image")
 
         if pupil:
-            kwargs.setdefault("field", 1)
+            if kwargs.get("hx") is not None and kwargs.get("hy") is not None:
+                kwargs.setdefault("field", -1)
+            else:
+                kwargs.setdefault("field", 1)
             kwargs.setdefault("hx", None)
             kwargs.setdefault("hy", None)
             kwargs.setdefault("px", 0.0)
