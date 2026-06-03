@@ -68,6 +68,7 @@ if TYPE_CHECKING:
     from ..surfaces.coordbrk import CoordinateBreak, CoordinateBreakData
     from ..surfaces.geometries import TiltedSurface, TiltedSurfaceData
     from ..surfaces.grating import DiffractionGratingData, DiffractionGratingSurface
+    from ..surfaces.irregular import IrregularData, IrregularSurface
     from ..surfaces.paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
     from ..surfaces.polynomial import (
         ExtendedPolynomialSurface,
@@ -577,6 +578,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "IrregularSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
@@ -613,6 +616,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def append(self, *, data: "BlackBoxSurfaceData", key: str | None = ..., **kwargs) -> "BlackBoxSurface": ...  # noqa: E501
     @overload
     def append(self, *, data: "DiffractionGratingData", key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
+    @overload
+    def append(self, *, data: "IrregularData", key: str | None = ..., **kwargs) -> "IrregularSurface": ...
     @overload
     def append(self, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ...
     @overload
@@ -800,6 +805,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
@@ -873,6 +880,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def filter_type(self, surf_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> Generator["BlackBoxSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> Generator["IrregularSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
     @overload
@@ -975,6 +984,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Irregular, "Irregular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "IrregularSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
@@ -1011,6 +1022,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, *, data: "BlackBoxSurfaceData", key: str | None = ..., **kwargs) -> "BlackBoxSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "DiffractionGratingData", key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "IrregularData", key: str | None = ..., **kwargs) -> "IrregularSurface": ...
     @overload
     def insert(self, index: int, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ... # noqa: E501
     @overload

@@ -9,6 +9,7 @@ from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
 from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
+from .irregular import IrregularSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .standard import BiconicSurface, Standard
@@ -40,6 +41,8 @@ def get_surface_class(surf_type: SurfaceType):
             return QTypeAsphere
         case SurfaceType.DiffractionGrating:
             return DiffractionGratingSurface
+        case SurfaceType.Irregular:
+            return IrregularSurface
         case SurfaceType.Paraxial:
             return ParaxialSurface
         case SurfaceType.ParaxialXY:

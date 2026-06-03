@@ -49,6 +49,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.QTypeAsphereData, zmx.typing.QTypeAsphere),
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
         (zmx.surfaces.DiffractionGratingData, zmx.typing.DiffractionGratingSurface),
+        (zmx.SurfaceType.Irregular, zmx.typing.IrregularSurface),
+        (zmx.surfaces.IrregularData, zmx.typing.IrregularSurface),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),
         (zmx.surfaces.ParaxialData, zmx.typing.ParaxialSurface),
         (zmx.SurfaceType.ParaxialXY, zmx.typing.ParaxialXYSurface),
@@ -163,6 +165,36 @@ def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
             expected_path = tmp_path / f"{surf_type.name}_sag.png"
             pl.show(screenshot=expected_path)
             assert expected_path.is_file()
+
+
+def test_irregular_sag_uses_decenter_and_tilts(default_seq_sys):
+    surf = default_seq_sys.insert(1, surf_type=zmx.SurfaceType.Irregular)
+    surf.clear_sdia = 10.0
+    surf.xdec = 1.0
+    surf.ydec = -1.0
+    surf.xtilt = 30.0
+    surf.ytilt = 20.0
+    surf.spherical = 0.0
+    surf.astigmatism = 2.0
+    surf.coma = 0.0
+    surf.angle = 0.0
+
+    x = 2.5
+    y = 3.0
+
+    x0 = x - surf.xdec.value.m
+    y0 = y - surf.ydec.value.m
+
+    ytilt = np.radians(surf.ytilt.value.m)
+    x1 = np.cos(ytilt) * x0
+    z1 = np.sin(ytilt) * x0
+
+    xtilt = np.radians(surf.xtilt.value.m)
+    y1 = np.cos(xtilt) * y0 + np.sin(xtilt) * z1
+
+    expected = surf.astigmatism.value.m * (y1 / surf.clear_sdia.value.m) ** 2
+
+    assert np.isclose(surf.sag(x, y).to("mm").m, expected)
 
 
 @pytest.mark.parametrize(

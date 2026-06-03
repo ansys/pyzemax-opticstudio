@@ -136,7 +136,6 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.GridSag, "GridSag",
     SurfaceType.Hologram1, "Hologram1",
     SurfaceType.Hologram2, "Hologram2",
-    SurfaceType.Irregular, "Irregular",
     SurfaceType.JonesMatrix, "JonesMatrix",
     SurfaceType.NonSequential, "NonSequential",
     SurfaceType.OffAxisConicFreeform, "OffAxisConicFreeform",

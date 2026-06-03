@@ -21,6 +21,7 @@ from .blackbox import BlackBoxSurface, BlackBoxSurfaceData
 from .coordbrk import CoordinateBreakData
 from .geometries import TiltedSurfaceData
 from .grating import DiffractionGratingData
+from .irregular import IrregularData, IrregularSurface
 from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
 from .polynomial import ExtendedPolynomialSurfaceData, PolynomialSurfaceData
 from .standard import BiconicData, Standard, StandardData

@@ -192,7 +192,7 @@ def auto_configure(
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
-    log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.MajorValueChanges,
+    log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.All,
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
     pyvista_theme: Literal["auto", "default", "dark"] | None = "auto",
@@ -256,7 +256,7 @@ def auto_configure(
     log_system_status_verbosity : :class:`.ActionSystemStatusLogVerbosity` | str
         The verbosity level for actions which result in logged system status messages.
 
-        Default: "MajorValueChanges"
+        Default: "All", which logs all system status messages for actions that trigger them.
 
     log_disable_nyi_warnings : bool
         Whether to switch off logger warnings indicating not-yet-implemented features.

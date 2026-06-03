@@ -64,6 +64,7 @@ if TYPE_CHECKING:
     from .coordbrk import CoordinateBreak
     from .geometries import TiltedSurface
     from .grating import DiffractionGratingSurface
+    from .irregular import IrregularSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
     from .standard import BiconicSurface, Standard
@@ -480,11 +481,19 @@ class Surface(Component[T_SurfData], abc.ABC):
         """
         return self.TheRow
 
+    # fmt: off
+    @overload
+    def _std_sag(self, x: RealFlexTy | str, y: RealFlexTy | str, return_xy: Literal[True]) -> tuple[RealQuantityMaybeArrayTy, RealQuantityMaybeArrayTy, RealQuantityMaybeArrayTy]: ... # noqa: E501
+    @overload
+    def _std_sag(self, x: RealFlexTy | str, y: RealFlexTy | str, return_xy: Literal[False] = False) -> RealQuantityMaybeArrayTy: ... # noqa: E501
+    # fmt: on
+
     def _std_sag(
         self,
         x: RealFlexTy | str,
         y: RealFlexTy | str,
-    ) -> RealQuantityMaybeArrayTy:
+        return_xy: bool = False,
+    ):
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
@@ -492,6 +501,13 @@ class Surface(Component[T_SurfData], abc.ABC):
         R = float(self.radius)
         k = float(self.conic)
         z = r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2)))
+
+        if return_xy:
+            return (
+                cast(RealQuantityMaybeArrayTy, lens_quantity(x, opsys=opsys)),
+                cast(RealQuantityMaybeArrayTy, lens_quantity(y, opsys=opsys)),
+                cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys)),
+            )
         return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))
 
     def _std_sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
@@ -592,6 +608,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
@@ -650,6 +668,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
@@ -751,6 +771,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Irregular, "Irregular"]) -> Generator["IrregularSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
