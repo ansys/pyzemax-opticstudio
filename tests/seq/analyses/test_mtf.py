@@ -1,6 +1,5 @@
 """Test MTF analyses."""
 
-from itertools import batched
 import logging
 
 import numpy as np
@@ -9,6 +8,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.sysdata.field import Field
+from ansys.zemax.opticstudio.utilities.misc import batched
 
 from ...utils import (
     assert_max_log_level,

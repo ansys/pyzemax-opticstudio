@@ -1,7 +1,6 @@
 """Field curvature and distortion output results."""
 
 from dataclasses import dataclass
-from itertools import batched
 from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
 import numpy as np
@@ -12,6 +11,7 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleOrStructArrayQuantityTy, StructArrayQuantityTy
 from ....utilities.arrays import check_arrays_match
+from ....utilities.misc import batched
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata, _StateBasedSerializationMixin
 from .generic import AnalysisOutput

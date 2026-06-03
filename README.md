@@ -6,7 +6,7 @@ A prototype Python package wrapping the existing (.NET based) ZOS-API.
 
 ### Pre-requisites
 
-- A Python version: `>= 3.10`, `< 3.14`
+- A Python version: `>= 3.10`, `< 3.15`
 - Ansys Zemax OpticStudio with a license that supports ZOS-API usage
 
 ### Quick install
@@ -19,13 +19,13 @@ installation state as if you had followed these steps manually.
 
 #### In-brief
 
-Simply run the following command using the terminal application of your choice (e.g., PowerShell, Command Prompt, etc.):
+Simply run the following command using the terminal application of your choice (for example, PowerShell, Command Prompt, etc.):
 
 ```bash
 .\quick_install.bat
 ```
 
-Then activate the installed virtual environment with, e.g.:
+Then activate the installed virtual environment with, for example:
 
 ```bash
 .\.venv\Scripts\activate
@@ -43,13 +43,13 @@ python examples\cooke_mtf.py
 
 These steps are intended for users who do not have much familiarity with Git and / or Python:
 
-0. Open the terminal application of your choice (e.g., PowerShell, Command Prompt, etc.). You can do this by searching for "terminal" in the Windows Start menu.
+0. Open the terminal application of your choice (for example, PowerShell, Command Prompt, etc.). You can do this by searching for "terminal" in the Windows Start menu.
 
-1. Ensure that you have Python installed, and that it is added to your system PATH. You can check this by running `python --version` in the terminal, which should print the version of Python that is installed. If you do not have Python installed, you can download it from the [official Python website](https://www.python.org/downloads/). Also ensure that you have a Python version which is compatible with the package, i.e. `>= 3.10` and `< 3.14`.
+1. Ensure that you have Python installed, and that it is added to your system PATH. You can check this by running `python --version` in the terminal, which should print the version of Python that is installed. If you do not have Python installed, you can download it from the [official Python website](https://www.python.org/downloads/). Also ensure that you have a Python version which is compatible with the package, i.e. `>= 3.10` and `< 3.15`.
 
 2. Ensure that you have Git installed, and that it is added to your system PATH. You can check this by running `git --version` in the terminal, which should print the version of Git that is installed. If you do not have Git installed, you can download it from the [Git for Windows website](https://gitforwindows.org/).
 
-3. Clone this repository in the directory where you want your local copy to live. E.g., via HTTPS:
+3. Clone this repository in the directory where you want your local copy to live. for example, via HTTPS:
 
    ```bash
    git clone https://github.com/ansys-internal/pyzemax-opticstudio.git
@@ -67,7 +67,7 @@ These steps are intended for users who do not have much familiarity with Git and
    .\quick_install.bat
    ```
 
-5. After this script has finished running, you should have a new virtual environment with PyZemax installed in editable mode. You can activate this virtual environment with, e.g.:
+5. After this script has finished running, you should have a new virtual environment with PyZemax installed in editable mode. You can activate this virtual environment with, for example:
 
    ```bash
    .\.venv\Scripts\activate
@@ -85,15 +85,7 @@ These steps are intended for users who do not have much familiarity with Git and
 
 These instructions are intended for users who are familiar with Git and Python, and / or who want to have more control over the installation process. If you just want to quickly get started with using the package, then you can simply run the `quick_install.bat` script as described in the previous section.
 
-1. Install the dependency-management package [Poetry](https://python-poetry.org/). Instructions for the
-   recommended ways of installing this can be found in the [official documentation here](https://python-poetry.org/docs/#installation).
-   The simplest option is via [pipx](https://pypa.github.io/pipx/):
-
-   ```bash
-   pipx install poetry
-   ```
-
-2. Clone this repository in the directory where you want your local copy to live. E.g., via SSH:
+1. Clone this repository in the directory where you want your local copy to live. for example, via SSH:
 
    ```bash
    git clone git@github.com:ansys-internal/pyzemax-opticstudio.git
@@ -105,36 +97,38 @@ These instructions are intended for users who are familiar with Git and Python, 
    cd pyzemax-opticstudio
    ```
 
-3. (Optional) If you’d prefer that the virtual environment, which Poetry makes when installing this package, is
-   created within the project root, then run:
+2. Create a virtual environment within the project root:
 
     ```bash
-    poetry config virtualenvs.in-project true
+    python -m venv .venv
     ```
 
-    This would then result in a `.venv/` folder, containing the virtual environment, appearing within this directory
-    after the next step.
-
-4. Run the following command in this directory:
+3. Activate the virtual environment:
 
     ```bash
-    poetry install --all-extras
+    .venv\Scripts\activate
     ```
 
-    This will use the `poetry.lock` file to first install all the dependencies of PyZemax in a new virtual
-    environment, then the package itself will be installed in editable mode (meaning if you make changes
-    to your local source code, then these will automatically be used without needing to re-install the
-    package).
+    On Linux / macOS, use `.venv/bin/activate` instead.
 
-    If you want to be able to run the tests, build the documentation, and contribute to the development
-    then you will need to also install the packages defined in the optional `tests`, `doc`, `dev` groups,
-    respectively. Here is how you can install all the packages required:
+4. Install PyZemax in editable mode:
 
     ```bash
-    poetry install --all-groups --all-extras
+    pip install -e .
     ```
 
-5. You can quickly check that this was successful by activating the virtual environment (see [Poetry: Activating the environment](https://python-poetry.org/docs/managing-environments/#activating-the-environment), as the command needed for this will depend on the console application that you are using) then running one of the example scripts:
+    This will install all the dependencies of PyZemax and the package itself in editable mode (meaning
+    if you make changes to your local source code, then these will automatically be used without needing
+    to re-install the package).
+
+    If you want the full environment with all optional dependencies, then run:
+
+    ```bash
+    pip install -e ".[all-dev]"
+    ```
+
+5. You can quickly check that this was successful by running one of the example scripts (with the virtual
+   environment activated):
 
     ```bash
     python examples\cooke_mtf.py
@@ -293,7 +287,7 @@ style programming patterns when working with optical systems.
 
 ```python
 for surf in opsys: # Iterate over each surface in the system
-    # and do something with the surface, e.g. flatten all Standard surfaces:
+    # and do something with the surface, for example flatten all Standard surfaces:
     if surf.surf_type == zmx.SurfaceType.Standard:
         surf.flatten()
 
@@ -353,7 +347,7 @@ methods and properties for performing common operations and accessing data.
 Any data which has an underlying cell in the row of the LDE will be represented as a `Parameter` object. More on
 this later, as these are powerful types with lots of utility. For now, the most important point is that these
 have a `value` property which can be used to get / set the underlying cell value. If the parameter represents a
-physical quantity, e.g. a radius or thickness, then its `value` will return a [`pint.Quantity`](https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity)
+physical quantity, for example a radius or thickness, then its `value` will return a [`pint.Quantity`](https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity)
 object which stores the magnitude and the units - you can also set `value` to a `Quantity` object, with conversion
 to the correct units which the underlying code expects taking place automatically. Here are some examples:
 
@@ -410,7 +404,7 @@ One can easily change the type of a surface with the `Surface.change_type` metho
 front_lens.change_type(zmx.SurfaceType.EvenAspheric)
 
 # The first_lens object will now be of type EvenAsphere, so we can
-# use it as expected - e.g., get all the aspheric coefficients:
+# use it as expected - for example, get all the aspheric coefficients:
 front_lens_terms = front_lens.coeffs # np.array of the parameters
 ```
 </details>
@@ -424,7 +418,7 @@ using the PyZemax analyses framework.
 ### Using the tailored, analysis-specific APIs
 
 If the analysis type has a specialized wrapper class implemented (WIP), then you should use the
-relevant method to get a more tailored API for that analysis, e.g. execute analyses with
+relevant method to get a more tailored API for that analysis, for example execute analyses with
 specified settings:
 
 ```python
@@ -447,7 +441,7 @@ out_mtf.save("mtf_results.pkl") # save FFT-MTF results to a pickle file
 out_rms_field.save("rms_field_results.json") # save RMS vs Field results to a JSON file
 ```
 
-or, e.g., open analyses and execute multiple times:
+or, for example, open analyses and execute multiple times:
 
 ```python
 import matplotlib.pyplot as plt
@@ -482,7 +476,7 @@ plt.show()
 ### Using generic analysis open and run methods
 
 Otherwise, if an analysis doesn't yet have a specialized method, you can still use `.analyses.open`
-and `.analyses.run` as a generic method, e.g.:
+and `.analyses.run` as a generic method, for example:
 
 ```python
 # Open a relative illumination analysis
@@ -579,7 +573,7 @@ rays = out.read_all_rays()
 # of all rays...
 segments = rays.data
 
-# ... which then lets us use, e.g., boolean masking. For example, we could
+# ... which then lets us use, for example, boolean masking. For example, we could
 # retrieve all the segments which hit a detector object via:
 segments_at_detector = segments[segments.hit_obj == detector.number]
 
@@ -642,13 +636,13 @@ may end up in an invalid state due to checks and updates being bypassed.*
 
 The `examples` directory contains Jupyter notebook files. To run these notebooks you will need to have the relevant
 packages installed --- these are defined in the `dev` dependencies group of the `pyproject.toml` file, so they should
-have already been installed for you when you ran `poetry install --with tests,doc,dev` earlier on.
+have already been installed for you when you ran `pip install -e ".[all-dev]"` earlier on.
 
 When you open any of the example notebooks, you should ensure that the selected kernel corresponds to the virtual
-environment created by Poetry. If you do not see this kernel as an option, then run:
+environment (`.venv`). If you do not see this kernel as an option, then run (with the virtual environment activated):
 
 ```bash
-poetry run python -m ipykernel install --user --name <kernel_name>
+python -m ipykernel install --user --name <kernel_name>
 ```
 
 with `<kernel_name>` replaced with any name you want; "pyzemax" could be a good choice here for example. Then, when you
@@ -679,7 +673,7 @@ tox -e coverage
 resulting in coverage reports being generated in terminal, in XML format (in `.cov/xml`), and in HTML format (in `.cov/html`).
 
 Note, as mentioned above, `tox` will generate a virtual environment and install the package in this each time it runs. This
-can be relatively slow, so if you are doing some quick testing runs (e.g., when changing some small behavior in the code) then
+can be relatively slow, so if you are doing some quick testing runs (for example, when changing some small behavior in the code) then
 you can just directly run:
 
 ```bash

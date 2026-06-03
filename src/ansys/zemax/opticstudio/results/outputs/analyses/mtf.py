@@ -1,7 +1,6 @@
 """MTF output classes."""
 
 from dataclasses import dataclass
-from itertools import batched
 import logging
 from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
@@ -20,6 +19,7 @@ from ....utilities._type_aliases import (
     RealQuantityTy,
     StructArrayQuantityTy,
 )
+from ....utilities.misc import batched
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata

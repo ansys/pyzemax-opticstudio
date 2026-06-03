@@ -1,6 +1,6 @@
 .. _example_workflows:
 
-Example Workflows
+Example workflows
 =================
 
 The examples collected on these pages are intended to demonstrate complete end-to-end workflows for accomplishing a variety of tasks with PyZemax. They are designed to

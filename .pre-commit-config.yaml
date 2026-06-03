@@ -1,14 +1,5 @@
 repos:
 
-# TODO (sjr) Remove this at some point in the future (when project is further along) and use
-#            something like dependabot / renovate, via GitHub Actions, to update dependencies
-#            regularly as part of CI instead
-- repo: https://github.com/python-poetry/poetry
-  rev: 2.2.1
-  hooks:
-    - id: poetry-check
-    - id: poetry-lock
-
 - repo: https://github.com/psf/black
   rev: 25.9.0
   hooks:

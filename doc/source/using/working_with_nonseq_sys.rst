@@ -1,6 +1,6 @@
 .. _working_with_nonseq_sys:
 
-Working with Non-Sequential Optical Systems
+Working with non-sequential optical systems
 ===========================================
 
 This page introduces useful patterns for working with a :class:`.NscSystem` in a Pythonic way.
@@ -26,6 +26,9 @@ helper methods for safely editing and exploring model data.
 
 Drawing the system layout
 -------------------------
+
+Static layout diagrams
+~~~~~~~~~~~~~~~~~~~~~~
 
 See the :ref:`visualizing_optical_systems` page for in-depth examples and tips on visualizing both
 sequential and non-sequential systems with built-in PyZemax tools via PyVista.

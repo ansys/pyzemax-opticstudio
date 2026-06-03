@@ -1,12 +1,12 @@
 """Test field curvature and distortion analyses."""
 
-from itertools import batched
 import logging
 
 import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.sysdata.wavelength import Wavelength
+from ansys.zemax.opticstudio.utilities.misc import batched
 
 from ...utils import (
     assert_max_log_level,

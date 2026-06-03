@@ -1,7 +1,8 @@
 .. _running_analyses:
 
-Running Analyses
+Running analyses
 ================
+
 
 .. jupyter-execute::
     :hide-code:
@@ -15,20 +16,20 @@ Running Analyses
 
     zos = zmx.launch_zos()
 
-Once you have an application running and a system loaded, you can start running analyses and
+Once you have an app running and a system loaded, you can start running analyses and
 extracting results. The simplest way to execute analyses in PyZemax is to use the "one-shot"
-run methods provided by the ``opsys.analyses`` interface. These methods will, in a single call,
+run methods provided by the ``opsys.analyses`` interface. These methods, in a single call,
 open the analysis, set the settings you provide as arguments (leaving any unspecified settings
 at their defaults), run the analysis, extract the results, and return them in a Pythonic object
 allowing easy access to the data and automatic plotting where applicable.
 
-For the examples on this page, we will load a Double Gauss sample system:
+For the examples on this page, the following Double Gauss sample system is loaded:
 
 .. jupyter-execute::
 
     opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
 
-One-Liner Execution and Plotting
+One-liner execution and plotting
 --------------------------------
 
 Once an analysis has been executed, with its corresponding run method, a results object (deriving from the
@@ -45,50 +46,50 @@ FFT-MTF
 .. hint::
 
     To see the exact settings which are being used for an analysis execution, you can set the log level to "DEBUG" - this
-    will automatically log the settings used for each analysis execution. For example:
+    automatically logs the settings used for each analysis execution. For example:
 
     .. jupyter-execute::
 
         with zmx.temp_log_level("DEBUG"):  # set log level to DEBUG just for this block
             opsys.analyses.run_fft_mtf(sampling="128x128", field=opsys.fields.maximum_y, max_freq=300)
 
-Lateral Color
+Lateral color
 ~~~~~~~~~~~~~
 
 .. jupyter-execute::
 
     opsys.analyses.run_lateral_color(all_waves=True).plot();
 
-Field Curvature and Distortion
+Field curvature and distortion
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The colors of traces in automated plots will typically be sampled from the colormap applied to the plot (via the optional
-`cmap` argument, which defaults to the configured matplotlib ``mpl.rcParams["image.cmap"]`` if not specified), and will be
-assigned according to the order of the data series in the results. We can specify a different colormap easily via this argument,
-for example here we use the "isolum" colormap from the `Colorcet colormap collection <https://colorcet.holoviz.org/user_guide/Continuous.html>`_:
+The colors of traces in automated plots are typically sampled from the colormap applied to the plot (via the optional
+`cmap` argument, which defaults to the configured matplotlib ``mpl.rcParams["image.cmap"]`` if not specified), and are
+assigned according to the order of the data series in the results. A different colormap can be specified easily via this argument,
+for example using the "isolum" colormap from the `Colorcet colormap collection <https://colorcet.holoviz.org/user_guide/Continuous.html>`_:
 
 .. jupyter-execute::
 
     opsys.analyses.run_field_curvature_and_distortion().plot(cmap="cet_isolum");
 
-Single Ray Trace
+Single ray trace
 ~~~~~~~~~~~~~~~~
 
 The plot methods of some analyses have extra, optional configuration via arguments which allow you to customize
 the type of plot generated. For example, the single ray trace analysis has a `plot_type` argument which allows
-you to specify which ray trace attributes to plot on the x and y axes; here we specify the z and y coordinates
-of the ray trace, resulting in a plot of the ray height over the optical axis.
+you to specify which ray trace attributes to plot on the x and y axes; the z and y coordinates
+are specified here, resulting in a plot of the ray height over the optical axis.
 
 .. jupyter-execute::
 
     opsys.analyses.run_single_ray_trace(hx=0.4, hy=0.7, use_global=True).plot(plot_type=("z", "y"));
 
-Wavefront Map
+Wavefront map
 ~~~~~~~~~~~~~
 
 Where appropriate, PyZemax objects can be used as arguments to some analysis settings. For example,
-here we use a :class:`.Field` object to specify the field for a wavefront map analysis; in this case
-we used the convenience property :attr:`.SystemFields.maximum_mag` to specify the field with the
+a :class:`.Field` object can be used to specify the field for a wavefront map analysis; in this case
+the convenience property :attr:`.SystemFields.maximum_mag` specifies the field with the
 maximum magnitude in the system.
 
 .. jupyter-execute::
@@ -98,8 +99,8 @@ maximum magnitude in the system.
 
 Analysis output classes which store 2D data, such as the wavefront map, also typically have a
 built-in method for visualizing these data as an interactive 3D surface plot using PyVista. These
-methods will return the underlying PyVista plotter object, allowing you to further customize the
-plot as needed with the full functionality of PyVista.
+methods return the underlying PyVista plotter object, allowing you to further customize the
+plot as needed with the full capability of PyVista.
 
 .. jupyter-execute::
 
@@ -109,9 +110,9 @@ Huygens PSF
 ~~~~~~~~~~~
 
 The automated plot methods accept an optional `fig` argument which represents an existing matplotlib Figure onto
-which the results will be plotted. This allows you to easily plot multiple analyses onto the same figure; add any
-other arbitrary data; customize the figure layout and formatting as needed. For example, here we loop over all
-fields in the system and plot the results of a Huygens PSF analysis for each field onto a shared figure with multiple
+which the results are plotted. This allows you to easily plot multiple analyses onto the same figure; add any
+other arbitrary data; customize the figure layout and formatting as needed. For example, the following loops over all
+fields in the system and plots the results of a Huygens PSF analysis for each field onto a shared figure with multiple
 subplots.
 
 .. jupyter-execute::
@@ -130,12 +131,12 @@ subplots.
             out.plot(fig=fig, cmap="cet_fire", show=False)
     fig.tight_layout()
 
-Spot Diagram
+Spot diagram
 ~~~~~~~~~~~~
 
 Some analyses, in the underlying ZOS-API, do not serialize the results data and so these data cannot be directly accessed. However, where possible,
-PyZemax will supplement these analyses with additional tool executions to extract the relevant data and make it available in the results objects. For
-example, the spot diagram analysis does not serialize the ray data in the ZOS-API, but PyZemax will automatically run batch ray trace(s) to extract
+PyZemax supplements these analyses with additional tool executions to extract the relevant data and make it available in the results objects. For
+example, the spot diagram analysis does not serialize the ray data in the ZOS-API, but PyZemax automatically runs batch ray traces to extract
 these data and make them available as attributes on the results object. This allows you to easily plot the spot diagram data with the built-in plot method,
 or to access the underlying ray data directly for custom plotting or analysis; just like any other PyZemax analysis which does serialize its results data.
 
@@ -145,33 +146,37 @@ or to access the underlying ray data directly for custom plotting or analysis; j
     out.plot(cmap="cet_CET_R2", markersize=3);
 
 One can also easily obtain a "matrix" spot diagram, for each field and wavelength combination, by setting the `split` argument of the :meth:`.StandardSpotOutput.plot`
-method to "field + wave" or "wave + field". This will automatically create a subplot for each field/wavelength combination and plot the corresponding spot diagram in
-each subplot. The default value for `split` is "field", which will create a subplot for each field and plot the spot diagrams for all wavelengths for that field in the
-same subplot (with different colors for each wavelength). The "wave + field" option will create the same subplots as "field + wave", but with the order of the subplots
+method to "field + wave" or "wave + field." This automatically creates a subplot for each field/wavelength combination and plots the corresponding spot diagram in
+each subplot. The default value for `split` is "field," which creates a subplot for each field and plots the spot diagrams for all wavelengths for that field in the
+same subplot (with different colors for each wavelength). The "wave + field" option creates the same subplots as "field + wave," but with the order of the subplots
 swapped such that wavelength varies along rows and fields vary along columns, rather than vice versa.
 
 .. jupyter-execute::
 
     out.plot(cmap="cet_CET_R2", markersize=3, split="field + wave");
 
-Accessing Results Data
+Accessing results data
 ----------------------
 
 In addition to the built-in plotting methods, the results objects returned by the analysis run methods also provide direct
-access to the underlying data through their attributes. The specific attributes available will depend on the type of analysis
-and the settings used when running it, however all numeric results will typically be stored as :class:`numpy.ndarray` objects
+access to the underlying data through their attributes. The specific attributes available depend on the type of analysis
+and the settings used when running it, however all numeric results are typically stored as :class:`numpy.ndarray` objects
 for easy access and fast manipulation. For many analyses outputs, in particular those which store multiple distinct data series,
-the exact form of the results will be a `Structured NumPy Array <https://numpy.org/doc/stable/user/basics.rec.html>`_, which allows
+the exact form of the results is a `Structured NumPy Array <https://numpy.org/doc/stable/user/basics.rec.html>`_, which allows
 for more intuitive access to the different data series via named fields.
+
+.. vale off
 
 For detailed information on the nature of the results data for a specific analysis, including the available attributes and their
 structure, please refer to the corresponding page in the API reference (:mod:`ansys.zemax.opticstudio.results.outputs.analyses`).
 
+.. vale on
+
 .. note::
 
-    In accordance with a key tenet of PyZemax design philosophy, all results data are stored with appropriate units using the
+    In accordance with a key tenet of PyZemax design philosophy, all results data is stored with appropriate units using the
     `Pint <https://pint.readthedocs.io/en/stable/index.html>`_ library, and thus all numeric data which represent physical quantities
-    are returned as `pint.Quantity <https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity>`_ objects. These objects have a
+    are returned as `pint Quantity <https://pint.readthedocs.io/en/stable/api/base.html#pint.Quantity>`_ objects. These objects have a
     magnitude attribute (accessible via the ``.m``, or ``.magnitude``, property) which returns the raw numeric data as a NumPy array,
     and a units attribute which specifies the physical units of the data.
 
@@ -215,13 +220,13 @@ FFT-MTF
     # The full structured array data is also available as a single attribute here:
     out.y
 
-Surface Sag
+Surface sag
 ~~~~~~~~~~~
 
-For many analyses which return 2D data, there will typically only be a single distinct data grid and so
-results will not be stored in a structured NumPy array, but rather a single NumPy array with appropriate units.
+For many analyses which return 2D data, there is typically only a single distinct data grid and so
+results are not stored in a structured NumPy array, but rather a single NumPy array with appropriate units.
 For example, the surface sag analysis returns a single 2D grid of sag values over the surface, which is stored
-as a single attribute on the results object. Such analysis output classes will also typically have ``grid``, or
+as a single attribute on the results object. Such analysis output classes also typically have ``grid``, or
 ``mesh`` properties, allowing access to the underlying x, y coordinates / points over which the 2D Z data was calculated.
 
 .. jupyter-execute::
@@ -245,11 +250,11 @@ as a single attribute on the results object. Such analysis output classes will a
     print("Minimum sag value:", min_sag_value)
     print("Location of minimum sag (X, Y):", (X[min_sag_index], Y[min_sag_index]))
 
-Single Ray Trace
+Single ray trace
 ~~~~~~~~~~~~~~~~
 
-Sometimes the structured array data stored by an output class will not be a plain :class:`numpy.ndarray` but
-instead a custom PyZemax class deriving from the structured NumPy array. This enables more functionality for
+Sometimes the structured array data stored by an output class is not a plain :class:`numpy.ndarray` but
+instead a custom PyZemax class deriving from the structured NumPy array. This enables more capability for
 accessing and operating on the results data, while still retaining the intuitive access to the different data
 series via named fields. For example, the single ray trace analysis returns a structured array of ray trace data,
 but this is stored as a :class:`.StructuredSingleRayTraceRayData` object, which has extra methods for accessing
@@ -265,21 +270,21 @@ the ray trace data in different ways, and tabulating these data.
     # can produce a richly formatted table of these data with a simple tabulate method call.
     out.real_ray_data.tabulate();
 
-Managing Analysis Lifetimes with Context Managers
+Managing analysis lifetimes with context managers
 -------------------------------------------------
 
-The one-shot run methods described above are ideal for quickly running an analysis and visualizing the results in a single step,
+The one-shot run methods described in the preceding section are ideal for quickly running an analysis and visualizing the results in a single step,
 however they do not provide the user with access to the underlying analysis object itself, which may be desirable for more advanced
 use cases. For example, you may want to have deeper access to the settings of the analysis, or you may want to run the same analysis
 multiple times without having to repeatedly open and close the analysis.
 
 Analysis classes in PyZemax are designed to be used as context managers, which means that you can open an analysis with a ``with``
-statement, and the analysis will automatically be closed when you exit the block of code under the ``with`` statement. This allows you to
+statement, and the analysis is automatically closed when you exit the block of code under the ``with`` statement. This allows you to
 keep the analysis open and run it multiple times with different settings, without having to worry about manually closing the analysis or
 accidentally leaving it open.
 
-An example of this in action is shown below, where we open an FFT-MTF analysis, set some settings on the analysis object, run it, and then
-change some settings and run it again, all without having to manually manage the analysis lifetime.
+An example of this in action is shown below, where an FFT-MTF analysis is opened, some settings are configured on the analysis object, it is run, and then
+some settings are changed and it is run again, all without having to manually manage the analysis lifetime.
 
 .. jupyter-execute::
 
@@ -310,14 +315,14 @@ change some settings and run it again, all without having to manually manage the
 
     # After exiting the with block, the analysis is automatically closed
 
-Analysis Results Over Parameter Scans
+Analysis results over parameter scans
 -------------------------------------
 
 A particularly useful feature of PyZemax is the ability to scan any arbitrary parameter of the system whilst
-executing a given analysis. This will result in an :class:`.AnalysisParamScanSolution` object which stores the
+executing a given analysis. This results in an :class:`.AnalysisParamScanSolution` object which stores the
 results of the analysis for each value of the scanned parameter, and provides convenient methods for visualizing
-the evolution of the results over the scan. On exit from the scan functions, the parameter being scanned will always
-be reset back to its original value.
+the evolution of the results over the scan. On exit from the scan functions, the parameter being scanned is always
+reset back to its original value.
 
 Several examples of this in action are shown below.
 
@@ -420,9 +425,9 @@ Several examples of this in action are shown below.
 
     display(IFrame(src="../_static/pyvista/wavefront_map_anim.gif", width="100%", height=800))
 
-Non-numeric parameters can also be scanned via the cycle param action functions, which will cycle through an
-iterable of discrete values for a given parameter. For example, here we cycle through different glass materials
-for the front surface and analyze the resulting changes in the OPD fan.
+Non-numeric parameters can also be scanned via the cycle param action functions, which cycle through an
+iterable of discrete values for a given parameter. For example, the following cycles through different glass materials
+for the front surface and analyzes the resulting changes in the OPD fan.
 
 .. jupyter-execute::
 

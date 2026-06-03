@@ -1,9 +1,9 @@
 .. _using_pyzos:
 
-Getting Started
+Getting started
 ===============
 
-On the pages below you will find details on how to get started with PyZemax.
+The following pages below have details on how to get started with PyZemax.
 
 Unless otherwise specified, where code snippets are included in the pages below, the following
 import aliases are used:
@@ -14,7 +14,7 @@ import aliases are used:
     import matplotlib.pyplot as plt
     import numpy as np
 
-    # Each page will also typically need to launch an OpticStudio application instance, so
+    # Each page also typically needs to launch an OpticStudio application instance, so
     # to avoid repetition this is the default pattern used in the examples:
     zos = zmx.launch_zos()
 

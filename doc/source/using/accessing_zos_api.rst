@@ -1,6 +1,6 @@
 .. _accessing_zos_api:
 
-Accessing the Underlying ZOS-API
+Accessing the underlying ZOS-API
 ================================
 
 .. jupyter-execute::
@@ -17,14 +17,14 @@ Accessing the Underlying ZOS-API
 
 In most cases, accessing the raw .NET objects and interfaces exposed by the ZOS-API should not be necessary when using PyZemax - indeed, one
 of the whole points of PyZemax is to provide a more "Pythonic" interface to OpticStudio which abstracts away the complexities of using the
-underlying ZOS-API directly via Python. However, in the early stages of this project, there may be some functionality which is available in
+underlying ZOS-API directly via Python. However, in the early stages of this project, there may be some feature which is available in
 the ZOS-API but has not yet been wrapped by PyZemax. In these cases, it is still possible to access the underlying ZOS-API objects and interfaces
 directly from PyZemax - this section provides some guidance on how to do that.
 
 .. hint::
 
-    In general, any property, attribute or method (of any object in PyZemax) which is in ``PascalCase`` formatting, and is named in the style
-    ``The<Thing>``, is likely to refer to an object / namespace from the underlying ZOS-API. All other members will stick to the typical Python
+    In general, any property, attribute, or method (of any object in PyZemax) which is in ``PascalCase`` formatting, and is named in the style
+    ``The<Thing>``, is likely to refer to an object or namespace from the underlying ZOS-API. All other members stick to the typical Python
     naming conventions (``snake_case`` formatting, and names which are more "Pythonic" and less like the ZOS-API). This is not a hard-and-fast
     rule, but it is a good heuristic to determine whether something is a "raw" ZOS-API object or a more "Pythonic" wrapper provided by PyZemax.
 
@@ -32,10 +32,10 @@ directly from PyZemax - this section provides some guidance on how to do that.
 
     When accessing the underlying ZOS-API objects and interfaces directly, you are on your own - there are no guarantees of stability or support for
     these interfaces when accessed in this way, and you may encounter unexpected behavior if you are not careful. This is especially the case if you
-    are modifying the state of the system, or the application itself, via the ZOS-API - doing so is likely to cause issues with the internal state
+    are modifying the state of the system, or the app itself, via the ZOS-API - doing so is likely to cause issues with the internal state
     management of PyZemax, which could lead to errors or crashes.
 
-Helper Functions for Accessing ZOS-API Symbols
+Helper functions for accessing ZOS-API symbols
 ----------------------------------------------
 
 Two helper functions are exposed in the ``zmx`` module namespace to help with accessing ZOS-API symbols directly:
@@ -47,14 +47,14 @@ Two helper functions are exposed in the ``zmx`` module namespace to help with ac
 
     Some Enums defined in the ZOS-API use "None" as a member name. This conflicts with the Python reserved keyword ``None``, making it tricky to
     work with these Enums sometimes when using the ZOS-API directly. The :func:`.get_zosapi_symbol` function can serve as a convenient way to access
-    these Enum members, e.g.:
+    these Enum members, for example:
 
     .. jupyter-execute::
 
         # simply specify the full name of the symbol (excluding leading "ZOSAPI." which is implied):
         zmx.get_zosapi_symbol("Editors.SolveType.None")
 
-Via the ZOS Object
+Via the ZOS object
 ------------------
 
 .. jupyter-execute::
@@ -84,16 +84,16 @@ Get a reference to the underlying ``IOpticalSystem`` object for primary system:
 With access to those attributes, you can then access any other raw ZOS-API interface as normal. Please refer to the `ZOS-API documentation <https://developer.ansys.com/docs/zemax>`_ for
 more details and examples of how to use the ZOS-API directly. See the :doc:`PyZemax API Reference <../api/index>` for full documentation of exposed ZOS-API attributes and interfaces.
 
-Working with Proxy Surfaces and Objects
+Working with proxy surfaces and objects
 ---------------------------------------
 
 OpticStudio provides a large number of sequential surfaces and non-sequential objects for a variety of different use cases. Wrapping all of these in a Pythonic way is a large task,
-and so not all of these will be implemented in the first versions of PyZemax. However, when loading a file containing such surfaces / objects (or when adding them to the system via
-a :meth:`.OpticalSystem.append` or :meth:`.OpticalSystem.insert` method), PyZemax will create "proxy" objects for these surfaces / objects which are designed to make it easier to
+and so not all of these are implemented in the first versions of PyZemax. However, when loading a file containing such surfaces / objects (or when adding them to the system via
+a :meth:`.OpticalSystem.append` or :meth:`.OpticalSystem.insert` method), PyZemax creates "proxy" objects for these surfaces / objects which are designed to make it easier to
 work with these types. For surfaces the relevant class is :class:`.ProxySurface`, and for non-sequential objects the relevant class is :class:`.ProxyNscObject`.
 
 These classes have special methods defined which allow you to access the values of the underlying ZOS-API properties for these surfaces / objects, even if those properties have not
-yet been wrapped by PyZemax. For example, the Q-Type Freeform surface is one such surface which has not yet been wrapped by PyZemax, so will be represented by a :class:`.ProxySurface`
+yet been wrapped by PyZemax. For example, the Q-Type Freeform surface is one such surface which has not yet been wrapped by PyZemax, so is represented by a :class:`.ProxySurface`
 object when loaded from a file / adding to a system / changing an existing surface type:
 
 .. jupyter-execute::
@@ -124,16 +124,20 @@ object when loaded from a file / adding to a system / changing an existing surfa
     # properties of the underlying surface included in the string in a Proxy Data entry:
     qtff.print()
 
-The example above applies equally to :class:`.ProxyNscObject` instances too, which have the same methods for accessing
+The preceding example applies equally to :class:`.ProxyNscObject` instances too, which have the same methods for accessing
 the underlying ZOS-API properties of the non-sequential objects they represent.
 
-.NET Helper Functions
+.. vale off
+
+.NET helper functions
 ---------------------
 
+.. vale on
+
 For parts of the ZOS-API which have not yet been wrapped by PyZemax, there may occasionally be methods which require passing in .NET objects or interfaces
-as arguments. These will typically be ``IEnumerable`` collections of some kind, which can be a bit tricky to construct from Python. The :mod:`zmx.utilities.net`
+as arguments. These are typically ``IEnumerable`` collections of some kind, which can be a bit tricky to construct from Python. The :mod:`zmx.utilities.net`
 sub-module provides some helper functions to make this easier. Primarily, the :func:`.make_dotnet_list` function should cover most of these cases - it can take
-in a variable number of arguments, and will return a .NET List containing those items, which can then be passed into the ZOS-API method as needed. For example:
+in a variable number of arguments, and return a .NET List containing those items, which can then be passed into the ZOS-API method as needed. For example:
 
 .. jupyter-execute::
 
@@ -142,12 +146,16 @@ in a variable number of arguments, and will return a .NET List containing those 
 
 .. jupyter-execute::
 
-    # If not specified, like above, the inner type of the list will be inferred from the
+    # If not specified, like above, the inner type of the list is inferred from the
     # types of the items passed in. However, dtype can be given explicitly if needed:
     zmx.utilities.net.make_dotnet_list(1, 2, 3, dtype=float)  # now a System.Collections.Generic.List[System.Double]
 
-Example: Sequential Tolerancing
+.. vale off
+
+Example: sequential tolerancing
 -------------------------------
+
+.. vale on
 
 As a more concrete example of how to use the underlying ZOS-API interfaces directly, whilst still working within a PyZemax workflow, here is a translation of
 (an improved version of) the Example 14 ZOS-API script shipped with OpticStudio:
