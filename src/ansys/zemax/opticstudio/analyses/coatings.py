@@ -7,7 +7,7 @@ from contextlib import contextmanager
 import logging
 from typing import Iterable
 
-from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _SettingInfo
+from .._setting_info import _SURF_SETTING_INFO, _SettingInfo, _WavelengthSettingInfo
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.coatings import (
     NSCAbsorptionVsAngleOutput,
@@ -70,7 +70,7 @@ class BaseSEQRTAAngleAnalysis(Analysis[T_Out]):
 
     _setting_metadata = {
         "surf": _SURF_SETTING_INFO,
-        "wave": _WAVE_SETTING_INFO,
+        "wave": _WavelengthSettingInfo("Wavelength", allow_all=False),
         "min_angle": _SettingInfo("MinAngle", validator=_validate_positive_angle, converter=_convert_angle),
         "max_angle": _SettingInfo("MaxAngle", validator=_validate_positive_angle, converter=_convert_angle),
     }
@@ -301,7 +301,7 @@ class BaseNSCRTAAngleAnalysis(Analysis[T_Out]):
     _setting_metadata = {
         "object_id": _SettingInfo("ObjectNumber", validator=_validate_object_id, converter=_convert_object_id),
         "face_id": _SettingInfo("FaceNumber", validator=_validate_face_id, converter=_convert_face_id),
-        "wave": _WAVE_SETTING_INFO,
+        "wave": _WavelengthSettingInfo("Wavelength", allow_all=False),
         "min_angle": _SettingInfo("MinAngle", validator=_validate_positive_angle, converter=_convert_angle),
         "max_angle": _SettingInfo("MaxAngle", validator=_validate_positive_angle, converter=_convert_angle),
     }
