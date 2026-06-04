@@ -1,19 +1,22 @@
 """Polarizer-like surface types and associated logic."""
 
 from dataclasses import dataclass
+import math
 
 import numpy as np
 
+from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.base import _ParameterInfo
-from ..parameter.polarization import JonesMatrixCoefficientParameter
+from ..parameter.polarization import JonesMatrixCoefficientParameter, MuellerMatrixElementParameter
 from ..utilities._type_aliases import (
     ConvertableToRealScalarQuantityTy,
     RealFlexTy,
     RealQuantityMaybeArrayTy,
+    RealQuantityTy,
     RealValueOrQuantityTy,
 )
-from ..utilities.units import lens_quantity
+from ..utilities.units import dimensionless_quantity, lens_quantity
 from .surface import BooleanArrayTy, Surface, SurfaceData
 
 
@@ -218,6 +221,325 @@ class JonesMatrixSurface(Surface[JonesMatrixSurfaceData]):
         """Sag of the Jones matrix surface.
 
         Jones matrix surfaces act as flat polarization elements in the LDE, so the
+        wrapped surface presents a zero-sag profile for plotting and sampling.
+        """
+        opsys = self.opsys
+        x_ = lens_quantity(x, opsys=opsys).m
+        y_ = lens_quantity(y, opsys=opsys).m
+        z = np.zeros_like(np.asarray(x_) + np.asarray(y_), dtype=float)
+        return lens_quantity(z, opsys=opsys)
+
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        """Boolean mask indicating valid sag points within the surface aperture."""
+        return self._std_sag_mask(nx, ny)
+
+
+@dataclass(init=False, frozen=True)
+class MuellerMatrixSurfaceData(SurfaceData):
+    """Data associated with a Mueller matrix surface."""
+
+    m00: RealQuantityTy = Quantity(1.0)
+    m01: RealQuantityTy = Quantity(0.0)
+    m02: RealQuantityTy = Quantity(0.0)
+    m03: RealQuantityTy = Quantity(0.0)
+    m10: RealQuantityTy = Quantity(0.0)
+    m11: RealQuantityTy = Quantity(1.0)
+    m12: RealQuantityTy = Quantity(0.0)
+    m13: RealQuantityTy = Quantity(0.0)
+    m20: RealQuantityTy = Quantity(0.0)
+    m21: RealQuantityTy = Quantity(0.0)
+    m22: RealQuantityTy = Quantity(1.0)
+    m23: RealQuantityTy = Quantity(0.0)
+    m30: RealQuantityTy = Quantity(0.0)
+    m31: RealQuantityTy = Quantity(0.0)
+    m32: RealQuantityTy = Quantity(0.0)
+    m33: RealQuantityTy = Quantity(1.0)
+    depolarize: bool = False
+
+    _surf_type = SurfaceType.MuellerMatrix
+
+    _exclude_from_auto_str = ("chip_zone", "mech_sdia", "radius", "tce", "conic")
+
+    def __init__(
+        self,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        material: str = "",
+        coating: str = "",
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        m00: RealValueOrQuantityTy = 1.0,
+        m01: RealValueOrQuantityTy = 0.0,
+        m02: RealValueOrQuantityTy = 0.0,
+        m03: RealValueOrQuantityTy = 0.0,
+        m10: RealValueOrQuantityTy = 0.0,
+        m11: RealValueOrQuantityTy = 1.0,
+        m12: RealValueOrQuantityTy = 0.0,
+        m13: RealValueOrQuantityTy = 0.0,
+        m20: RealValueOrQuantityTy = 0.0,
+        m21: RealValueOrQuantityTy = 0.0,
+        m22: RealValueOrQuantityTy = 1.0,
+        m23: RealValueOrQuantityTy = 0.0,
+        m30: RealValueOrQuantityTy = 0.0,
+        m31: RealValueOrQuantityTy = 0.0,
+        m32: RealValueOrQuantityTy = 0.0,
+        m33: RealValueOrQuantityTy = 1.0,
+        depolarize: bool = False,
+    ):
+        """Construct the Mueller matrix surface data."""
+        super().__init__(
+            thickness=thickness,
+            material=material,
+            coating=coating,
+            clear_sdia=clear_sdia,
+            conic=math.inf,
+        )
+        object.__setattr__(self, "m00", dimensionless_quantity(m00))
+        object.__setattr__(self, "m01", dimensionless_quantity(m01))
+        object.__setattr__(self, "m02", dimensionless_quantity(m02))
+        object.__setattr__(self, "m03", dimensionless_quantity(m03))
+        object.__setattr__(self, "m10", dimensionless_quantity(m10))
+        object.__setattr__(self, "m11", dimensionless_quantity(m11))
+        object.__setattr__(self, "m12", dimensionless_quantity(m12))
+        object.__setattr__(self, "m13", dimensionless_quantity(m13))
+        object.__setattr__(self, "m20", dimensionless_quantity(m20))
+        object.__setattr__(self, "m21", dimensionless_quantity(m21))
+        object.__setattr__(self, "m22", dimensionless_quantity(m22))
+        object.__setattr__(self, "m23", dimensionless_quantity(m23))
+        object.__setattr__(self, "m30", dimensionless_quantity(m30))
+        object.__setattr__(self, "m31", dimensionless_quantity(m31))
+        object.__setattr__(self, "m32", dimensionless_quantity(m32))
+        object.__setattr__(self, "m33", dimensionless_quantity(m33))
+        object.__setattr__(self, "depolarize", bool(depolarize))
+
+
+class MuellerMatrixSurface(Surface[MuellerMatrixSurfaceData]):
+    """A Mueller matrix surface."""
+
+    data_class_type = MuellerMatrixSurfaceData
+
+    _api_data_name = "ISurfaceMuellerMatrix"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "m00": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M00_Cell", row=0, col=0),
+        "m01": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M01_Cell", row=0, col=1),
+        "m02": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M02_Cell", row=0, col=2),
+        "m03": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M03_Cell", row=0, col=3),
+        "m10": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M10_Cell", row=1, col=0),
+        "m11": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M11_Cell", row=1, col=1),
+        "m12": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M12_Cell", row=1, col=2),
+        "m13": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M13_Cell", row=1, col=3),
+        "m20": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M20_Cell", row=2, col=0),
+        "m21": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M21_Cell", row=2, col=1),
+        "m22": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M22_Cell", row=2, col=2),
+        "m23": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M23_Cell", row=2, col=3),
+        "m30": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M30_Cell", row=3, col=0),
+        "m31": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M31_Cell", row=3, col=1),
+        "m32": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M32_Cell", row=3, col=2),
+        "m33": _ParameterInfo(MuellerMatrixElementParameter, "TheData.M33_Cell", row=3, col=3),
+    }
+
+    @property
+    def depolarize(self) -> bool:
+        """Whether the surface is set to depolarize rays."""
+        return bool(self.TheData.Depolarize)
+
+    @depolarize.setter
+    def depolarize(self, value: bool):
+        self.TheData.Depolarize = 1.0 if value else 0.0
+
+    @property
+    def m00(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M00."""
+        return self._m00
+
+    @m00.setter
+    def m00(self, value: RealValueOrQuantityTy):
+        self._m00.value = value
+
+    @property
+    def m01(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M01."""
+        return self._m01
+
+    @m01.setter
+    def m01(self, value: RealValueOrQuantityTy):
+        self._m01.value = value
+
+    @property
+    def m02(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M02."""
+        return self._m02
+
+    @m02.setter
+    def m02(self, value: RealValueOrQuantityTy):
+        self._m02.value = value
+
+    @property
+    def m03(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M03."""
+        return self._m03
+
+    @m03.setter
+    def m03(self, value: RealValueOrQuantityTy):
+        self._m03.value = value
+
+    @property
+    def m10(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M10."""
+        return self._m10
+
+    @m10.setter
+    def m10(self, value: RealValueOrQuantityTy):
+        self._m10.value = value
+
+    @property
+    def m11(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M11."""
+        return self._m11
+
+    @m11.setter
+    def m11(self, value: RealValueOrQuantityTy):
+        self._m11.value = value
+
+    @property
+    def m12(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M12."""
+        return self._m12
+
+    @m12.setter
+    def m12(self, value: RealValueOrQuantityTy):
+        self._m12.value = value
+
+    @property
+    def m13(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M13."""
+        return self._m13
+
+    @m13.setter
+    def m13(self, value: RealValueOrQuantityTy):
+        self._m13.value = value
+
+    @property
+    def m20(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M20."""
+        return self._m20
+
+    @m20.setter
+    def m20(self, value: RealValueOrQuantityTy):
+        self._m20.value = value
+
+    @property
+    def m21(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M21."""
+        return self._m21
+
+    @m21.setter
+    def m21(self, value: RealValueOrQuantityTy):
+        self._m21.value = value
+
+    @property
+    def m22(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M22."""
+        return self._m22
+
+    @m22.setter
+    def m22(self, value: RealValueOrQuantityTy):
+        self._m22.value = value
+
+    @property
+    def m23(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M23."""
+        return self._m23
+
+    @m23.setter
+    def m23(self, value: RealValueOrQuantityTy):
+        self._m23.value = value
+
+    @property
+    def m30(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M30."""
+        return self._m30
+
+    @m30.setter
+    def m30(self, value: RealValueOrQuantityTy):
+        self._m30.value = value
+
+    @property
+    def m31(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M31."""
+        return self._m31
+
+    @m31.setter
+    def m31(self, value: RealValueOrQuantityTy):
+        self._m31.value = value
+
+    @property
+    def m32(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M32."""
+        return self._m32
+
+    @m32.setter
+    def m32(self, value: RealValueOrQuantityTy):
+        self._m32.value = value
+
+    @property
+    def m33(self) -> MuellerMatrixElementParameter:
+        """Mueller matrix element M33."""
+        return self._m33
+
+    @m33.setter
+    def m33(self, value: RealValueOrQuantityTy):
+        self._m33.value = value
+
+    @property
+    def mueller_matrix(self) -> np.ndarray:
+        """Full Mueller matrix as a 4x4 real array."""
+        return np.array(
+            [
+                [self.m00.value.m, self.m01.value.m, self.m02.value.m, self.m03.value.m],
+                [self.m10.value.m, self.m11.value.m, self.m12.value.m, self.m13.value.m],
+                [self.m20.value.m, self.m21.value.m, self.m22.value.m, self.m23.value.m],
+                [self.m30.value.m, self.m31.value.m, self.m32.value.m, self.m33.value.m],
+            ],
+            dtype=np.float64,
+        )
+
+    @mueller_matrix.setter
+    def mueller_matrix(self, value):
+        matrix = np.asarray(value, dtype=np.float64)
+        if matrix.shape != (4, 4):
+            raise ValueError("Mueller matrix must be a 4x4 array of real values.")
+
+        self.m00 = matrix[0, 0]
+        self.m01 = matrix[0, 1]
+        self.m02 = matrix[0, 2]
+        self.m03 = matrix[0, 3]
+        self.m10 = matrix[1, 0]
+        self.m11 = matrix[1, 1]
+        self.m12 = matrix[1, 2]
+        self.m13 = matrix[1, 3]
+        self.m20 = matrix[2, 0]
+        self.m21 = matrix[2, 1]
+        self.m22 = matrix[2, 2]
+        self.m23 = matrix[2, 3]
+        self.m30 = matrix[3, 0]
+        self.m31 = matrix[3, 1]
+        self.m32 = matrix[3, 2]
+        self.m33 = matrix[3, 3]
+
+    @property
+    def matrix(self) -> np.ndarray:
+        """Alias for :attr:`.mueller_matrix`."""
+        return self.mueller_matrix
+
+    @matrix.setter
+    def matrix(self, value):
+        self.mueller_matrix = value
+
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
+        """Sag of the Mueller matrix surface.
+
+        Mueller matrix surfaces act as flat polarization elements in the LDE, so the
         wrapped surface presents a zero-sag profile for plotting and sampling.
         """
         opsys = self.opsys

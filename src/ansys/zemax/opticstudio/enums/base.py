@@ -1,7 +1,7 @@
 """Base enum types providing common functionality."""
 
 from enum import Enum
-from typing import Any
+from typing import Any, Mapping
 
 from ..versioning import AZOSVersion
 
@@ -10,7 +10,7 @@ class VersionedEnum(Enum):
     """Version-aware enum."""
 
     @staticmethod
-    def get_version_constraints() -> dict[str, tuple[AZOSVersion | str | None, Any | str | None]]:
+    def get_version_constraints() -> Mapping[str, tuple[AZOSVersion | str | None, Any | str | None]]:
         """Retrieve a map of enum member names to their minimum required AZOS versions."""
         return {}
 

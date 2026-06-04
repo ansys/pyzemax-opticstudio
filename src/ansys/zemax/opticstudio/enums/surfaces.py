@@ -91,6 +91,12 @@ class SurfaceType(VersionedEnum):
     ZernikeStandardSag = auto()
     ZonePlate = auto()
     Freeform = auto()
+    MuellerMatrix = auto()
+
+    @staticmethod
+    def get_version_constraints():
+        """Retrieve a map of enum member names to their minimum required AZOS versions."""
+        return {"MuellerMatrix": ("26R1", None)}
 
 
 # fmt: off

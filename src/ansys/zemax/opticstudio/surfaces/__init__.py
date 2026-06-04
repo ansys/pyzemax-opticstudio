@@ -23,7 +23,7 @@ from .geometries import TiltedSurfaceData
 from .grating import DiffractionGratingData
 from .irregular import IrregularData, IrregularSurface
 from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
-from .polarizers import JonesMatrixSurface, JonesMatrixSurfaceData
+from .polarizers import JonesMatrixSurface, JonesMatrixSurfaceData, MuellerMatrixSurface, MuellerMatrixSurfaceData
 from .polynomial import ExtendedPolynomialSurfaceData, PolynomialSurfaceData
 from .standard import BiconicData, Standard, StandardData
 from .surface import Surface, SurfaceData

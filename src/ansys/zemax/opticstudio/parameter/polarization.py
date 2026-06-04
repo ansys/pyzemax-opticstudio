@@ -14,3 +14,14 @@ class JonesMatrixCoefficientParameter(DimensionlessFloatParameter):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
         self._name_suffix = f" {element} {part}"
+
+
+class MuellerMatrixElementParameter(DimensionlessFloatParameter):
+    """A scalar element of a Mueller matrix surface."""
+
+    _name = "Mueller Matrix"
+
+    def __init__(self, row: Literal[0, 1, 2, 3], col: Literal[0, 1, 2, 3], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self._name_suffix = f" M{row}{col}"

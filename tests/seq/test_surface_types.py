@@ -53,6 +53,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.DiffractionGratingData, zmx.typing.DiffractionGratingSurface),
         (zmx.SurfaceType.JonesMatrix, zmx.typing.JonesMatrixSurface),
         (zmx.surfaces.JonesMatrixSurfaceData, zmx.typing.JonesMatrixSurface),
+        (zmx.SurfaceType.MuellerMatrix, zmx.typing.MuellerMatrixSurface),
+        (zmx.surfaces.MuellerMatrixSurfaceData, zmx.typing.MuellerMatrixSurface),
         (zmx.SurfaceType.Irregular, zmx.typing.IrregularSurface),
         (zmx.surfaces.IrregularData, zmx.typing.IrregularSurface),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),
@@ -231,6 +233,36 @@ def test_jones_matrix_surface_matrix_properties(default_seq_sys):
 
     with pytest.raises(ValueError, match="2x2"):
         surf.jones_matrix = np.array([1.0 + 0.0j, 2.0 + 0.0j], dtype=np.complex128)
+
+
+def test_mueller_matrix_surface_matrix_properties(default_seq_sys):
+    surf = default_seq_sys.insert(1, surf_type=zmx.SurfaceType.MuellerMatrix)
+
+    expected = np.array(
+        [
+            [1.0, 0.5, -0.5, 0.25],
+            [0.1, 0.9, 0.2, -0.2],
+            [0.0, 0.3, 0.8, 0.4],
+            [-0.1, 0.0, 0.6, 1.1],
+        ],
+        dtype=np.float64,
+    )
+
+    surf.mueller_matrix = expected
+    surf.depolarize = True
+
+    np.testing.assert_allclose(surf.mueller_matrix, expected)
+    np.testing.assert_allclose(surf.matrix, expected)
+    assert surf.depolarize is True
+    assert surf.m00.value.m == pytest.approx(expected[0, 0])
+    assert surf.m13.value.m == pytest.approx(expected[1, 3])
+    assert surf.m32.value.m == pytest.approx(expected[3, 2])
+
+    surf.matrix = np.eye(4, dtype=np.float64)
+    np.testing.assert_allclose(surf.mueller_matrix, np.eye(4, dtype=np.float64))
+
+    with pytest.raises(ValueError, match="4x4"):
+        surf.mueller_matrix = np.array([1.0, 2.0, 3.0], dtype=np.float64)
 
 
 def test_zernike_standard_sag_infers_num_terms_from_zcoeffs(default_seq_sys):
