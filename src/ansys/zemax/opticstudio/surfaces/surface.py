@@ -73,6 +73,7 @@ if TYPE_CHECKING:
     from .grating import DiffractionGratingSurface
     from .irregular import IrregularSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
+    from .polarizers import JonesMatrixSurface
     from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
     from .standard import BiconicSurface, Standard
     from .zernike import ZernikeStandardSag
@@ -624,6 +625,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
@@ -686,6 +689,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
@@ -795,6 +800,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> Generator["JonesMatrixSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> Generator["PolynomialSurface", None, None]: ... # noqa: E501

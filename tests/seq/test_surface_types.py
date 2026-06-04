@@ -51,6 +51,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.ZernikeStandardSagData, zmx.typing.ZernikeStandardSag),
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
         (zmx.surfaces.DiffractionGratingData, zmx.typing.DiffractionGratingSurface),
+        (zmx.SurfaceType.JonesMatrix, zmx.typing.JonesMatrixSurface),
+        (zmx.surfaces.JonesMatrixSurfaceData, zmx.typing.JonesMatrixSurface),
         (zmx.SurfaceType.Irregular, zmx.typing.IrregularSurface),
         (zmx.surfaces.IrregularData, zmx.typing.IrregularSurface),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),
@@ -197,6 +199,38 @@ def test_irregular_sag_uses_decenter_and_tilts(default_seq_sys):
     expected = surf.astigmatism.value.m * (y1 / surf.clear_sdia.value.m) ** 2
 
     assert np.isclose(surf.sag(x, y).to("mm").m, expected)
+
+
+def test_jones_matrix_surface_matrix_properties(default_seq_sys):
+    surf = default_seq_sys.insert(1, surf_type=zmx.SurfaceType.JonesMatrix)
+
+    expected = np.array(
+        [
+            [1.0 + 2.0j, 3.5 - 4.5j],
+            [-5.25 + 6.25j, 7.75 + 8.75j],
+        ],
+        dtype=np.complex128,
+    )
+
+    surf.jones_matrix = expected
+
+    np.testing.assert_allclose(surf.jones_matrix, expected)
+    np.testing.assert_allclose(surf.matrix, expected)
+    assert surf.a == expected[0, 0]
+    assert surf.b == expected[0, 1]
+    assert surf.c == expected[1, 0]
+    assert surf.d == expected[1, 1]
+    assert surf.a_real.value.m == pytest.approx(expected[0, 0].real)
+    assert surf.a_imag.value.m == pytest.approx(expected[0, 0].imag)
+
+    surf.matrix = [[0.0 + 1.0j, 2.0 + 0.0j], [3.0 - 1.0j, 4.0 + 2.0j]]
+    np.testing.assert_allclose(
+        surf.jones_matrix,
+        np.array([[1j, 2.0 + 0.0j], [3.0 - 1.0j, 4.0 + 2.0j]], dtype=np.complex128),
+    )
+
+    with pytest.raises(ValueError, match="2x2"):
+        surf.jones_matrix = np.array([1.0 + 0.0j, 2.0 + 0.0j], dtype=np.complex128)
 
 
 def test_zernike_standard_sag_infers_num_terms_from_zcoeffs(default_seq_sys):

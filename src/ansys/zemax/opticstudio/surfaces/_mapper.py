@@ -18,6 +18,7 @@ from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
 from .irregular import IrregularSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
+from .polarizers import JonesMatrixSurface
 from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .standard import BiconicSurface, Standard
 from .surface import ProxySurface
@@ -57,6 +58,8 @@ def get_surface_class(surf_type: SurfaceType):
             return ParaxialSurface
         case SurfaceType.ParaxialXY:
             return ParaxialXYSurface
+        case SurfaceType.JonesMatrix:
+            return JonesMatrixSurface
         case SurfaceType.Polynomial:
             return PolynomialSurface
         case SurfaceType.ExtendedPolynomial:

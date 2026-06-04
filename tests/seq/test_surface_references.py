@@ -115,6 +115,7 @@ def test_remove_surface_check_references(default_seq_sys):
         (zmx.SurfaceType.Tilted, zmx.typing.TiltedSurface),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
         (zmx.SurfaceType.Irregular, zmx.typing.IrregularSurface),
+        (zmx.SurfaceType.JonesMatrix, zmx.typing.JonesMatrixSurface),
     ],
 )
 def test_change_surface_type_check_references(default_seq_sys, new_type):

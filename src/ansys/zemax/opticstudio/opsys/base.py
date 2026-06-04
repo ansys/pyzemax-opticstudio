@@ -1143,6 +1143,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 return _rich_Text(value.name)
             if isinstance(value, bool):
                 return _rich_Text("Yes" if value else "No", style="green" if value else "red")
+            if isinstance(value, complex):
+                return _rich_Text(f"{value.real:{double_fmt}} + {value.imag:{double_fmt}}j")
             if isinstance(value, (Quantity, numbers.Number)):
                 val = float(value_magnitude(value))  # type: ignore
                 if math.isinf(val):

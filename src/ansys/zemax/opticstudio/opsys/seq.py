@@ -70,6 +70,7 @@ if TYPE_CHECKING:
     from ..surfaces.grating import DiffractionGratingData, DiffractionGratingSurface
     from ..surfaces.irregular import IrregularData, IrregularSurface
     from ..surfaces.paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
+    from ..surfaces.polarizers import JonesMatrixSurface, JonesMatrixSurfaceData
     from ..surfaces.polynomial import (
         ExtendedPolynomialSurface,
         ExtendedPolynomialSurfaceData,
@@ -601,6 +602,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"], *, data: None = ..., key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "PolynomialSurface": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
@@ -641,6 +644,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def append(self, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload
     def append(self, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...
+    @overload
+    def append(self, *, data: "JonesMatrixSurfaceData", key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ...
     @overload
     def append(self, *, data: "PolynomialSurfaceData", key: str | None = ..., **kwargs) -> "PolynomialSurface": ...
     @overload
@@ -832,6 +837,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
@@ -909,6 +916,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def filter_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> Generator["JonesMatrixSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> Generator["PolynomialSurface", None, None]: ... # noqa: E501
     @overload
@@ -1015,6 +1024,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"], *, data: None = ..., key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "PolynomialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
@@ -1055,6 +1066,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload
     def insert(self, index: int, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "JonesMatrixSurfaceData", key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "PolynomialSurfaceData", key: str | None = ..., **kwargs) -> "PolynomialSurface": ...  # noqa: E501
     @overload
