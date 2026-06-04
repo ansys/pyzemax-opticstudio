@@ -49,6 +49,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.QTypeAsphereData, zmx.typing.QTypeAsphere),
         (zmx.SurfaceType.ZernikeStandardSag, zmx.typing.ZernikeStandardSag),
         (zmx.surfaces.ZernikeStandardSagData, zmx.typing.ZernikeStandardSag),
+        (zmx.SurfaceType.GridSag, zmx.typing.GridSagSurface),
+        (zmx.surfaces.GridSagData, zmx.typing.GridSagSurface),
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
         (zmx.surfaces.DiffractionGratingData, zmx.typing.DiffractionGratingSurface),
         (zmx.SurfaceType.JonesMatrix, zmx.typing.JonesMatrixSurface),
@@ -201,6 +203,114 @@ def test_irregular_sag_uses_decenter_and_tilts(default_seq_sys):
     expected = surf.astigmatism.value.m * (y1 / surf.clear_sdia.value.m) ** 2
 
     assert np.isclose(surf.sag(x, y).to("mm").m, expected)
+
+
+def test_gridsag_surface_interpolate_and_import_helpers(default_seq_sys, tmp_path):
+    surf = default_seq_sys.insert(1, surf_type=zmx.SurfaceType.GridSag)
+
+    assert surf.interpolate_method == "bicubic"
+
+    surf.interpolate_method = "linear"
+    assert surf.interpolate_method == "linear"
+
+    surf.interpolate_method = 0
+    assert surf.interpolate_method == "bicubic"
+
+    with pytest.raises(ValueError, match="Interpolation method"):
+        surf.interpolate_method = "cubic"
+
+    grid = np.zeros(
+        (5, 5),
+        dtype=[
+            ("z", np.float64),
+            ("dzdx", np.float64),
+            ("dzdy", np.float64),
+            ("d2zdxdy", np.float64),
+            ("nodata", np.int64),
+        ],
+    )
+    grid["z"] = np.arange(25, dtype=np.float64).reshape(5, 5)
+    grid["dzdx"] = 1.5
+    grid["nodata"][0, 0] = 1
+
+    out_path = surf.write_grid_data_file(grid, filename=tmp_path / "grid_sag_test.DAT", delta_x=0.5, delta_y=0.25)
+
+    assert out_path.is_file()
+    lines = out_path.read_text(encoding="ascii").splitlines()
+    assert lines[0].split()[:5] == ["5", "5", "0.5", "0.25", "0"]
+    assert lines[1].split() == ["0", "1.5", "0", "0", "1"]
+    assert lines[5].split() == ["4", "1.5", "0", "0", "0"]
+    assert lines[6].split() == ["5", "1.5", "0", "0", "0"]
+
+    parsed = zmx.utilities.gridsag.parse_grid_data_file(out_path)
+    assert isinstance(parsed, zmx.utilities.gridsag.StructuredGridSagData)
+    assert parsed.unitflag == 0
+    assert parsed.delta_x.m == pytest.approx(0.5)
+    assert parsed.delta_y.m == pytest.approx(0.25)
+    assert isinstance(parsed.z, zmx.Quantity)
+    assert parsed.z.units == zmx.Unit("mm")
+    assert parsed.d2zdxdy.units == zmx.Unit("1/mm")
+    assert parsed[0, 0]["nodata"] == 1
+
+    roundtrip_path = surf.write_grid_data_file(parsed, filename=tmp_path / "grid_sag_roundtrip.DAT")
+    assert roundtrip_path.read_text(encoding="ascii") == out_path.read_text(encoding="ascii")
+
+    imported_path = surf.import_grid_data(grid, filename=tmp_path / "grid_sag_import.DAT", delta_x=0.5, delta_y=0.25)
+    assert imported_path.is_file()
+
+
+def test_gridsag_surface_parse_grid_data_file(tmp_path):
+    grid_file = tmp_path / "parsed_grid_sag.DAT"
+    grid_file.write_text(
+        "\n".join(
+            (
+                "! Example Grid Sag data",
+                "5 5 0.5 0.25 0 0.0 0.0",
+                "! First row",
+                "0 1 2 3 1",
+                "4 5 6 7",
+                "8 9 10 11 0",
+                "12 13 14 15 0",
+                "16 17 18 19 0",
+                "20 21 22 23 0",
+                "24 25 26 27 0",
+                "28 29 30 31 0",
+                "32 33 34 35 0",
+                "36 37 38 39 0",
+                "40 41 42 43 0",
+                "44 45 46 47 0",
+                "48 49 50 51 0",
+                "52 53 54 55 0",
+                "56 57 58 59 0",
+                "60 61 62 63 0",
+                "64 65 66 67 0",
+                "68 69 70 71 0",
+                "72 73 74 75 0",
+                "76 77 78 79 0",
+                "80 81 82 83 0",
+                "84 85 86 87 0",
+                "88 89 90 91 0",
+                "92 93 94 95 0",
+                "96 97 98 99 0",
+            )
+        )
+        + "\n",
+        encoding="ascii",
+    )
+
+    grid = zmx.utilities.gridsag.parse_grid_data_file(grid_file)
+
+    assert grid.shape == (5, 5)
+    assert grid.dtype.names == ("z", "dzdx", "dzdy", "d2zdxdy", "nodata")
+    assert grid.unitflag == 0
+    assert grid.delta_x.m == pytest.approx(0.5)
+    assert grid.delta_y.m == pytest.approx(0.25)
+    assert grid.xdec.m == pytest.approx(0.0)
+    assert grid.ydec.m == pytest.approx(0.0)
+    assert grid.get_units("z") == zmx.Unit("mm")
+    assert grid[0, 0].tolist() == (0.0, 1.0, 2.0, 3.0, 1)
+    assert grid[0, 1].tolist() == (4.0, 5.0, 6.0, 7.0, 0)
+    assert grid[4, 4].tolist() == (96.0, 97.0, 98.0, 99.0, 0)
 
 
 def test_jones_matrix_surface_matrix_properties(default_seq_sys):

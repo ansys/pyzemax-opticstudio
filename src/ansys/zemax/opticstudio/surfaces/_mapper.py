@@ -16,6 +16,7 @@ from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
 from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
+from .gridsag import GridSagSurface
 from .irregular import IrregularSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
@@ -50,6 +51,8 @@ def get_surface_class(surf_type: SurfaceType):
             return QTypeAsphere
         case SurfaceType.ZernikeStandardSag:
             return ZernikeStandardSag
+        case SurfaceType.GridSag:
+            return GridSagSurface
         case SurfaceType.DiffractionGrating:
             return DiffractionGratingSurface
         case SurfaceType.Irregular:

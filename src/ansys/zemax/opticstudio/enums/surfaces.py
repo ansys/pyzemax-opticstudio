@@ -139,7 +139,6 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.Gradium, "Gradium",
     SurfaceType.GridGradient, "GridGradient",
     SurfaceType.GridPhase, "GridPhase",
-    SurfaceType.GridSag, "GridSag",
     SurfaceType.Hologram1, "Hologram1",
     SurfaceType.Hologram2, "Hologram2",
     SurfaceType.NonSequential, "NonSequential",

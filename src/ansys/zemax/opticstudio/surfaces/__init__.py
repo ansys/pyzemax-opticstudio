@@ -21,6 +21,7 @@ from .blackbox import BlackBoxSurface, BlackBoxSurfaceData
 from .coordbrk import CoordinateBreakData
 from .geometries import TiltedSurfaceData
 from .grating import DiffractionGratingData
+from .gridsag import GridSagData, GridSagSurface
 from .irregular import IrregularData, IrregularSurface
 from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
 from .polarizers import JonesMatrixSurface, JonesMatrixSurfaceData, MuellerMatrixSurface, MuellerMatrixSurfaceData

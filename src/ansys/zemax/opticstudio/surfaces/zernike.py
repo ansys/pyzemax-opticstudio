@@ -78,9 +78,6 @@ def _format_zernike_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
 class ZernikeStandardSagData(SurfaceData):
     """Data associated with a Zernike Standard Sag surface."""
 
-    chip_zone: RealQuantityTy = Quantity(math.inf, "mm")
-    mech_sdia: RealQuantityTy = Quantity(math.inf, "mm")
-
     a1: RealQuantityTy = Quantity(0.0, "mm**-1")
     a2: RealQuantityTy = Quantity(0.0, "mm**-3")
     a3: RealQuantityTy = Quantity(0.0, "mm**-5")

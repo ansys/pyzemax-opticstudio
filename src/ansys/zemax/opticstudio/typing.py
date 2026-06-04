@@ -56,6 +56,7 @@ from .surfaces.blackbox import BlackBoxSurface
 from .surfaces.coordbrk import CoordinateBreak
 from .surfaces.geometries import TiltedSurface
 from .surfaces.grating import DiffractionGratingSurface
+from .surfaces.gridsag import GridSagSurface
 from .surfaces.irregular import IrregularSurface
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
 from .surfaces.polarizers import JonesMatrixSurface, MuellerMatrixSurface
