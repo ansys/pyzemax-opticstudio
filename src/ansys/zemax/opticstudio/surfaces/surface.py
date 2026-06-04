@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 import logging
 import math
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Generator, Literal, Optional, Union, cast, overload
 import warnings
 
@@ -33,6 +34,7 @@ from ..utilities._type_aliases import (
     RealValueOrQuantityTy,
 )
 from ..utilities.math import curv_from_radius, radius_from_curv
+from ..utilities.misc import has_path
 from ..utilities.net import get_zosapi_symbol
 from ..utilities.plotting import auto_plot_pv_mesh_data, auto_process_plotter
 from ..utilities.strings import indent, quoted
@@ -204,6 +206,45 @@ class Surface(Component[T_SurfData], abc.ABC):
             aper_str = ""
         return base_str + aper_str
 
+    def _on_add(self):
+        """Perform necessary operations after the component is added to the system."""
+        super()._on_add()
+        try:
+            if avail_import_files := list(self.get_available_import_files()):
+                logdetail(
+                    logger,
+                    "Surface '%s' has the following available import files in directory '%s': %s",
+                    self.name,
+                    self.default_import_directory,
+                    ", ".join(quoted(str(file.name)) for file in avail_import_files),
+                )
+        except Exception as e:
+            logger.warning(
+                "Failed to retrieve available import files for surface '%s' after adding it to the system! "
+                "Error was: %s",
+                self.name,
+                e,
+            )
+
+    def _on_type_change(self):
+        """Perform necessary operations after the component type is changed."""
+        super()._on_type_change()
+        try:
+            if avail_import_files := list(self.get_available_import_files()):
+                logdetail(
+                    logger,
+                    "Surface '%s' has the following available import files in directory '%s': %s",
+                    self.name,
+                    self.default_import_directory,
+                    ", ".join(quoted(str(file.name)) for file in avail_import_files),
+                )
+        except Exception as e:
+            logger.warning(
+                "Failed to retrieve available import files for surface '%s' after changing its type! " "Error was: %s",
+                self.name,
+                e,
+            )
+
     @property
     def _special_str(self):
         if self.is_object:
@@ -334,6 +375,11 @@ class Surface(Component[T_SurfData], abc.ABC):
     def data_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
         return SurfaceType(int(self.TheLDERow.Type))
+
+    @property
+    def default_import_directory(self) -> Path:
+        """The default directory from which import files will be listed for this surface."""
+        return Path(str(self.TheLDERow.ImportData.DefaultImportDirectory))
 
     @property
     def disable_clear_sdia_margins(self) -> bool:
@@ -1027,6 +1073,101 @@ class Surface(Component[T_SurfData], abc.ABC):
             warnings.warn(f"Surface {self.name} is already being ignored")
         else:
             self.TheLDERow.TypeData.IgnoreSurface = True
+
+    def get_available_import_files(self, directory: Path | None = None) -> Generator[Path, None, None]:
+        """Get the available filenames for import for this surface, if any.
+
+        Parameters
+        ----------
+        directory : Path | None
+            An optional directory to filter the available import files by. If provided, only available
+            import files within this directory will be yielded. If ``None``, then the default import
+            file directory for this surface type will be used.
+
+        Yields
+        ------
+        filename : Path
+            The path to an available import file for this surface. The specific files available will depend
+            on the surface type.
+        """
+        ImportData = self.TheLDERow.ImportData
+        if directory is None:
+            directory = Path(str(ImportData.DefaultImportDirectory))
+
+        if not directory.is_dir():
+            raise ValueError(f"Provided directory '{directory}' does not exist or is not a directory!")
+
+        for file in ImportData.GetImportFiles(str(directory)):
+            yield Path(file)
+
+    def import_data_file(self, filename: Path | str):
+        """Import surface data from a file.
+
+        The specific file formats supported will depend on the surface type. Use
+        :meth:`.Surface.get_available_import_files` to query the available import files for this surface.
+
+        Parameters
+        ----------
+        filename : Path | str
+            The path to the file to import. If a string is provided that does not contain any path components, it
+            will be treated as a filename within the :attr:`.Surface.default_import_directory`.
+
+        Raises
+        ------
+        ValueError
+            If the provided filename does not exist or is not a file, or if the provided file is not in the list of
+            available import files for this surface.
+        """
+        ImportData = self.TheLDERow.ImportData
+        filename = Path(filename)
+        if not has_path(filename):
+            filename = Path(str(ImportData.DefaultImportDirectory)) / filename
+
+        if not filename.is_file():
+            raise ValueError(f"Provided filename '{filename}' does not exist or is not a file!")
+
+        available_files = list(self.get_available_import_files(filename.parent))
+        if filename not in available_files:
+            raise ValueError(
+                f"Provided filename '{filename}' is not in the list of available import files for this surface! "
+                f"Available files are: {', '.join(quoted(str(file)) for file in available_files)}"
+            )
+
+        if bool(ImportData.ImportDataFile(str(filename))):
+            logdetail(logger, "Successfully imported data from file '%s' to surface '%s'", filename, self.name)
+        else:
+            raise RuntimeError(f"Failed to import data from file '{filename}' to surface '{self.name}'!")
+
+    def copy_import_data_from(self, other: Union["Surface", int, str]):
+        """Copy import data settings from another surface.
+
+        Parameters
+        ----------
+        other : :class:`.Surface` | int | str
+            The surface to copy the import data settings from, specified as a surface object or a
+            surface index or name.
+
+        Raises
+        ------
+        KeyError
+            If a surface with the specified index or name does not exist in the system.
+        RuntimeError
+            If copying the import data settings fails for any reason.
+        """
+        if isinstance(other, (int, str)):
+            other = self.opsys[other]
+
+        if bool(self.TheLDERow.ImportData.CopyImportDataFrom(other.TheLDERow.ImportData)):
+            logdetail(
+                logger,
+                "Successfully copied import data settings from surface '%s' to surface '%s'",
+                other.name,
+                self.name,
+            )
+        else:
+            raise RuntimeError(
+                f"Failed to copy import data settings from surface '{other.name}' to surface '{self.name}'!"
+            )
 
     def auto_set_composite_off_axis_transforms(self):
         """Automatically set the composite surface off-axis tilt and decenter."""
