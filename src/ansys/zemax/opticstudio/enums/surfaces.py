@@ -157,7 +157,6 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.ZernikeFringePhase, "ZernikeFringePhase",
     SurfaceType.ZernikeFringeSag, "ZernikeFringeSag",
     SurfaceType.ZernikeStandardPhase, "ZernikeStandardPhase",
-    SurfaceType.ZernikeStandardSag, "ZernikeStandardSag",
     SurfaceType.ZonePlate, "ZonePlate",
     SurfaceType.Freeform, "Freeform",
 ]

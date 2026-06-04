@@ -78,6 +78,7 @@ if TYPE_CHECKING:
     )
     from ..surfaces.standard import BiconicData, BiconicSurface, Standard, StandardData
     from ..surfaces.surface import ProxySurface
+    from ..surfaces.zernike import ZernikeStandardSag, ZernikeStandardSagData
     from ..tools import SeqSystemTools
 
 logger = logging.getLogger(__name__)
@@ -594,6 +595,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "QTypeAsphere": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialSurface": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
@@ -632,6 +635,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def append(self, *, data: "FresnelSurfaceData", key: str | None = ..., **kwargs) -> "FresnelSurface": ...  # noqa: E501
     @overload
     def append(self, *, data: "QTypeAsphereData", key: str | None = ..., **kwargs) -> "QTypeAsphere": ...
+    @overload
+    def append(self, *, data: "ZernikeStandardSagData", key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ...
     @overload
     def append(self, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload
@@ -821,6 +826,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
@@ -896,6 +903,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def filter_type(self, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> Generator["FresnelSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> Generator["ZernikeStandardSag", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
     @overload
@@ -1000,6 +1009,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "QTypeAsphere": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
@@ -1038,6 +1049,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, *, data: "FresnelSurfaceData", key: str | None = ..., **kwargs) -> "FresnelSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "QTypeAsphereData", key: str | None = ..., **kwargs) -> "QTypeAsphere": ...
+    @overload
+    def insert(self, index: int, *, data: "ZernikeStandardSagData", key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload

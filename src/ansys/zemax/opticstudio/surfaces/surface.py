@@ -59,7 +59,14 @@ if TYPE_CHECKING:
 
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..opsys.seq import SeqSystem
-    from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, FresnelSurface, OddAsphere, QTypeAsphere
+    from .asphere import (
+        EvenAsphere,
+        ExtendedEvenAsphere,
+        ExtendedOddAsphere,
+        FresnelSurface,
+        OddAsphere,
+        QTypeAsphere,
+    )
     from .blackbox import BlackBoxSurface
     from .coordbrk import CoordinateBreak
     from .geometries import TiltedSurface
@@ -68,6 +75,7 @@ if TYPE_CHECKING:
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
     from .standard import BiconicSurface, Standard
+    from .zernike import ZernikeStandardSag
 
 logger = logging.getLogger(__name__)
 
@@ -606,6 +614,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
@@ -666,6 +676,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
     @overload
@@ -768,6 +780,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> Generator["ZernikeStandardSag", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501

@@ -61,3 +61,4 @@ from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
 from .surfaces.polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .surfaces.standard import BiconicSurface, Standard
 from .surfaces.surface import Surface
+from .surfaces.zernike import ZernikeStandardSag

@@ -4,7 +4,14 @@ import logging
 
 from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
-from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, FresnelSurface, OddAsphere, QTypeAsphere
+from .asphere import (
+    EvenAsphere,
+    ExtendedEvenAsphere,
+    ExtendedOddAsphere,
+    FresnelSurface,
+    OddAsphere,
+    QTypeAsphere,
+)
 from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
 from .geometries import TiltedSurface
@@ -14,6 +21,7 @@ from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .standard import BiconicSurface, Standard
 from .surface import ProxySurface
+from .zernike import ZernikeStandardSag
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +47,8 @@ def get_surface_class(surf_type: SurfaceType):
             return FresnelSurface
         case SurfaceType.QTypeAsphere:
             return QTypeAsphere
+        case SurfaceType.ZernikeStandardSag:
+            return ZernikeStandardSag
         case SurfaceType.DiffractionGrating:
             return DiffractionGratingSurface
         case SurfaceType.Irregular:

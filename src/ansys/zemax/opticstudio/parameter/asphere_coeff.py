@@ -83,6 +83,29 @@ class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter[CommonPar
         return self.__order
 
 
+class ZernikeStandardCoefficientParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A Zernike Standard coefficient parameter."""
+
+    _name = "A"
+
+    _category = ParameterCategory.SurfaceProfile
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    _default_cmap = "cet_CET_CBD1"
+
+    def __init__(self, term: int, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__term = term
+        self._name_suffix = f"{self.term}"
+
+    @property
+    def term(self) -> int:
+        """The Zernike term index associated with this coefficient."""
+        return self.__term
+
+
 class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A polynomial term coefficient parameter."""
 

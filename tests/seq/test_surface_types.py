@@ -47,6 +47,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.FresnelSurfaceData, zmx.typing.FresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
         (zmx.surfaces.QTypeAsphereData, zmx.typing.QTypeAsphere),
+        (zmx.SurfaceType.ZernikeStandardSag, zmx.typing.ZernikeStandardSag),
+        (zmx.surfaces.ZernikeStandardSagData, zmx.typing.ZernikeStandardSag),
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
         (zmx.surfaces.DiffractionGratingData, zmx.typing.DiffractionGratingSurface),
         (zmx.SurfaceType.Irregular, zmx.typing.IrregularSurface),
@@ -195,6 +197,28 @@ def test_irregular_sag_uses_decenter_and_tilts(default_seq_sys):
     expected = surf.astigmatism.value.m * (y1 / surf.clear_sdia.value.m) ** 2
 
     assert np.isclose(surf.sag(x, y).to("mm").m, expected)
+
+
+def test_zernike_standard_sag_infers_num_terms_from_zcoeffs(default_seq_sys):
+    surf = default_seq_sys.insert(1, surf_type=zmx.SurfaceType.ZernikeStandardSag)
+
+    assert isinstance(surf.extrapolate, bool)
+    assert surf.extrapolate
+
+    surf.extrapolate = False
+    assert not surf.extrapolate
+
+    surf.zcoeffs = [0.1, 0.2, 0.3]
+    assert int(surf.num_zernike_terms) == 3
+    np.testing.assert_allclose(surf.get_zernike_coeff_values(), [0.1, 0.2, 0.3])
+
+    surf.zcoeffs = [0.4, 0.5]
+    assert int(surf.num_zernike_terms) == 2
+    np.testing.assert_allclose(surf.get_zernike_coeff_values(), [0.4, 0.5])
+
+    surf.zcoeffs = []
+    assert int(surf.num_zernike_terms) == 0
+    assert surf.get_zernike_coeff_values().size == 0
 
 
 @pytest.mark.parametrize(

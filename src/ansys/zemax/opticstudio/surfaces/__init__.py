@@ -26,3 +26,4 @@ from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYS
 from .polynomial import ExtendedPolynomialSurfaceData, PolynomialSurfaceData
 from .standard import BiconicData, Standard, StandardData
 from .surface import Surface, SurfaceData
+from .zernike import ZernikeStandardSag, ZernikeStandardSagData
