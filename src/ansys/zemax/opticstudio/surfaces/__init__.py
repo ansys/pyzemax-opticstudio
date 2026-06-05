@@ -10,6 +10,8 @@ from .apertures import (
     RectangularObscurationData,
 )
 from .asphere import (
+    AlternateEvenAsphereData,
+    AlternateOddAsphereData,
     EvenAsphereData,
     ExtendedEvenAsphereData,
     ExtendedOddAsphereData,

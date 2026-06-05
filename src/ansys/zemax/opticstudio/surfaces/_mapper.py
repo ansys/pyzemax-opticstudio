@@ -5,6 +5,8 @@ import logging
 from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
 from .asphere import (
+    AlternateEvenAsphere,
+    AlternateOddAsphere,
     EvenAsphere,
     ExtendedEvenAsphere,
     ExtendedOddAsphere,
@@ -39,10 +41,14 @@ def get_surface_class(surf_type: SurfaceType):
             return BlackBoxSurface
         case SurfaceType.EvenAspheric:
             return EvenAsphere
+        case SurfaceType.AlternateEven:
+            return AlternateEvenAsphere
         case SurfaceType.ExtendedAsphere:
             return ExtendedEvenAsphere
         case SurfaceType.OddAsphere:
             return OddAsphere
+        case SurfaceType.AlternateOdd:
+            return AlternateOddAsphere
         case SurfaceType.ExtendedOddAsphere:
             return ExtendedOddAsphere
         case SurfaceType.Fresnel:

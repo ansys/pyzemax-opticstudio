@@ -62,6 +62,8 @@ if TYPE_CHECKING:
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..opsys.seq import SeqSystem
     from .asphere import (
+        AlternateEvenAsphere,
+        AlternateOddAsphere,
         EvenAsphere,
         ExtendedEvenAsphere,
         ExtendedOddAsphere,
@@ -652,9 +654,13 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> "AlternateEvenAsphere": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> "AlternateOddAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
@@ -721,9 +727,13 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> "AlternateEvenAsphere": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> "AlternateOddAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
@@ -827,10 +837,16 @@ class Surface(Component[T_SurfData], abc.ABC):
     def temp_change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> Generator["AlternateEvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> Generator["ExtendedEvenAsphere", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> Generator["OddAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> Generator["AlternateOddAsphere", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> Generator["ExtendedOddAsphere", None, None]: ... # noqa: E501

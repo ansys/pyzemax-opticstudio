@@ -45,6 +45,8 @@ from .surfaces.apertures import (
     UserDefinedObscurationSettings,
 )
 from .surfaces.asphere import (
+    AlternateEvenAsphere,
+    AlternateOddAsphere,
     EvenAsphere,
     ExtendedEvenAsphere,
     ExtendedOddAsphere,

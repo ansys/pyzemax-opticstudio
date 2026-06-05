@@ -37,10 +37,14 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.BlackBoxSurfaceData, zmx.typing.BlackBoxSurface),
         (zmx.SurfaceType.EvenAspheric, zmx.typing.EvenAsphere),
         (zmx.surfaces.EvenAsphereData, zmx.typing.EvenAsphere),
+        (zmx.SurfaceType.AlternateEven, zmx.typing.AlternateEvenAsphere),
+        (zmx.surfaces.AlternateEvenAsphereData, zmx.typing.AlternateEvenAsphere),
         (zmx.SurfaceType.ExtendedAsphere, zmx.typing.ExtendedEvenAsphere),
         (zmx.surfaces.ExtendedEvenAsphereData, zmx.typing.ExtendedEvenAsphere),
         (zmx.SurfaceType.OddAsphere, zmx.typing.OddAsphere),
         (zmx.surfaces.OddAsphereData, zmx.typing.OddAsphere),
+        (zmx.SurfaceType.AlternateOdd, zmx.typing.AlternateOddAsphere),
+        (zmx.surfaces.AlternateOddAsphereData, zmx.typing.AlternateOddAsphere),
         (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
         (zmx.surfaces.ExtendedOddAsphereData, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.Fresnel, zmx.typing.FresnelSurface),
@@ -543,8 +547,10 @@ def test_inactive_material(default_seq_sys):
     "surf_type",
     (
         zmx.SurfaceType.EvenAspheric,
+        zmx.SurfaceType.AlternateEven,
         zmx.SurfaceType.ExtendedAsphere,
         zmx.SurfaceType.OddAsphere,
+        zmx.SurfaceType.AlternateOdd,
         zmx.SurfaceType.ExtendedOddAsphere,
         zmx.SurfaceType.Fresnel,
         zmx.SurfaceType.QTypeAsphere,
@@ -636,8 +642,10 @@ def test_asphere_coeffs_setter_dict(default_seq_sys, surf_type, dict_vals):
     (
         (zmx.SurfaceType.EvenAspheric, 1, 1.1),  # r^2
         (zmx.SurfaceType.EvenAspheric, 3, 3.3),  # r^6
+        (zmx.SurfaceType.AlternateEven, 4, 4.4),  # r^8
         (zmx.SurfaceType.OddAsphere, 1, 0.9),  # r^1
         (zmx.SurfaceType.OddAsphere, 4, 4.4),  # r^4
+        (zmx.SurfaceType.AlternateOdd, 5, 5.5),  # r^5
     ),
 )
 def test_asphere_alpha_set_get(default_seq_sys, surf_type, alpha_index, value):

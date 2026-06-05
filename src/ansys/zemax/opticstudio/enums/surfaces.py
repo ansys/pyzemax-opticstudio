@@ -104,8 +104,6 @@ class SurfaceType(VersionedEnum):
 # TODO (sjr) Remove corresponding literals here when the surface class has been wrapped
 _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.ABCD, "ABCD",
-    SurfaceType.AlternateEven, "AlternateEven",
-    SurfaceType.AlternateOdd, "AlternateOdd",
     SurfaceType.AnnularZernikeSag, "AnnularZernikeSag",
     SurfaceType.Atmospheric, "Atmospheric",
     SurfaceType.BiconicZernike, "BiconicZernike",

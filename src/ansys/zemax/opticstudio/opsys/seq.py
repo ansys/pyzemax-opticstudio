@@ -51,6 +51,10 @@ if TYPE_CHECKING:
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
     from ..surfaces.asphere import (
+        AlternateEvenAsphere,
+        AlternateEvenAsphereData,
+        AlternateOddAsphere,
+        AlternateOddAsphereData,
         EvenAsphere,
         EvenAsphereData,
         ExtendedEvenAsphere,
@@ -592,9 +596,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "OddAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
@@ -639,9 +647,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
     @overload
+    def append(self, *, data: "AlternateEvenAsphereData", key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
+    @overload
     def append(self, *, data: "ExtendedEvenAsphereData", key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def append(self, *, data: "OddAsphereData", key: str | None = ..., **kwargs) -> "OddAsphere": ...
+    @overload
+    def append(self, *, data: "AlternateOddAsphereData", key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
     @overload
     def append(self, *, data: "ExtendedOddAsphereData", key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
@@ -835,9 +847,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"]) -> "AlternateEvenAsphere": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"]) -> "AlternateOddAsphere": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
@@ -919,9 +935,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"]) -> Generator["AlternateEvenAsphere", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> Generator["ExtendedEvenAsphere", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> Generator["OddAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"]) -> Generator["AlternateOddAsphere", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> Generator["ExtendedOddAsphere", None, None]: ... # noqa: E501
     @overload
@@ -1030,9 +1050,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "OddAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
@@ -1077,9 +1101,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
     @overload
+    def insert(self, index: int, *, data: "AlternateEvenAsphereData", key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "ExtendedEvenAsphereData", key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "OddAsphereData", key: str | None = ..., **kwargs) -> "OddAsphere": ...
+    @overload
+    def insert(self, index: int, *, data: "AlternateOddAsphereData", key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "ExtendedOddAsphereData", key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
