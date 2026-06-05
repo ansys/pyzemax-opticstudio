@@ -1,22 +1,22 @@
 """Polarizer-like surface types and associated logic."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 
 import numpy as np
 
-from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.base import _ParameterInfo
 from ..parameter.polarization import JonesMatrixCoefficientParameter, MuellerMatrixElementParameter
 from ..utilities._type_aliases import (
+    ComplexArrayTy,
     ConvertableToRealScalarQuantityTy,
+    DoubleArrayTy,
     RealFlexTy,
     RealQuantityMaybeArrayTy,
-    RealQuantityTy,
     RealValueOrQuantityTy,
 )
-from ..utilities.units import dimensionless_quantity, lens_quantity
+from ..utilities.units import lens_quantity
 from .surface import BooleanArrayTy, Surface, SurfaceData
 
 
@@ -24,10 +24,7 @@ from .surface import BooleanArrayTy, Surface, SurfaceData
 class JonesMatrixSurfaceData(SurfaceData):
     """Data associated with a Jones matrix surface."""
 
-    a: complex = complex(1.0, 0.0)
-    b: complex = complex(0.0, 0.0)
-    c: complex = complex(0.0, 0.0)
-    d: complex = complex(1.0, 0.0)
+    matrix: ComplexArrayTy = field(default_factory=lambda: np.eye(2, dtype=np.complex128))
 
     _surf_type = SurfaceType.JonesMatrix
 
@@ -39,10 +36,7 @@ class JonesMatrixSurfaceData(SurfaceData):
         material: str = "",
         coating: str = "",
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        a: complex = complex(1.0, 0.0),
-        b: complex = complex(0.0, 0.0),
-        c: complex = complex(0.0, 0.0),
-        d: complex = complex(1.0, 0.0),
+        matrix: ComplexArrayTy = np.eye(2, dtype=np.complex128),
     ):
         """Construct the Jones matrix surface data."""
         super().__init__(
@@ -51,10 +45,7 @@ class JonesMatrixSurfaceData(SurfaceData):
             coating=coating,
             clear_sdia=clear_sdia,
         )
-        object.__setattr__(self, "a", complex(a))
-        object.__setattr__(self, "b", complex(b))
-        object.__setattr__(self, "c", complex(c))
-        object.__setattr__(self, "d", complex(d))
+        object.__setattr__(self, "matrix", np.asarray(matrix, dtype=np.complex128).reshape((2, 2)))
 
 
 class JonesMatrixSurface(Surface[JonesMatrixSurfaceData]):
@@ -193,7 +184,7 @@ class JonesMatrixSurface(Surface[JonesMatrixSurfaceData]):
         self.d_imag = value.imag
 
     @property
-    def jones_matrix(self) -> np.ndarray:
+    def jones_matrix(self) -> ComplexArrayTy:
         """Full Jones matrix as a 2x2 complex array."""
         return np.array([[self.a, self.b], [self.c, self.d]], dtype=np.complex128)
 
@@ -209,7 +200,7 @@ class JonesMatrixSurface(Surface[JonesMatrixSurfaceData]):
         self.d = matrix[1, 1]
 
     @property
-    def matrix(self) -> np.ndarray:
+    def matrix(self) -> ComplexArrayTy:
         """Alias for :attr:`.jones_matrix`."""
         return self.jones_matrix
 
@@ -238,22 +229,7 @@ class JonesMatrixSurface(Surface[JonesMatrixSurfaceData]):
 class MuellerMatrixSurfaceData(SurfaceData):
     """Data associated with a Mueller matrix surface."""
 
-    m00: RealQuantityTy = Quantity(1.0)
-    m01: RealQuantityTy = Quantity(0.0)
-    m02: RealQuantityTy = Quantity(0.0)
-    m03: RealQuantityTy = Quantity(0.0)
-    m10: RealQuantityTy = Quantity(0.0)
-    m11: RealQuantityTy = Quantity(1.0)
-    m12: RealQuantityTy = Quantity(0.0)
-    m13: RealQuantityTy = Quantity(0.0)
-    m20: RealQuantityTy = Quantity(0.0)
-    m21: RealQuantityTy = Quantity(0.0)
-    m22: RealQuantityTy = Quantity(1.0)
-    m23: RealQuantityTy = Quantity(0.0)
-    m30: RealQuantityTy = Quantity(0.0)
-    m31: RealQuantityTy = Quantity(0.0)
-    m32: RealQuantityTy = Quantity(0.0)
-    m33: RealQuantityTy = Quantity(1.0)
+    matrix: DoubleArrayTy = field(default_factory=lambda: np.eye(4, dtype=np.float64))
     depolarize: bool = False
 
     _surf_type = SurfaceType.MuellerMatrix
@@ -266,22 +242,7 @@ class MuellerMatrixSurfaceData(SurfaceData):
         material: str = "",
         coating: str = "",
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
-        m00: RealValueOrQuantityTy = 1.0,
-        m01: RealValueOrQuantityTy = 0.0,
-        m02: RealValueOrQuantityTy = 0.0,
-        m03: RealValueOrQuantityTy = 0.0,
-        m10: RealValueOrQuantityTy = 0.0,
-        m11: RealValueOrQuantityTy = 1.0,
-        m12: RealValueOrQuantityTy = 0.0,
-        m13: RealValueOrQuantityTy = 0.0,
-        m20: RealValueOrQuantityTy = 0.0,
-        m21: RealValueOrQuantityTy = 0.0,
-        m22: RealValueOrQuantityTy = 1.0,
-        m23: RealValueOrQuantityTy = 0.0,
-        m30: RealValueOrQuantityTy = 0.0,
-        m31: RealValueOrQuantityTy = 0.0,
-        m32: RealValueOrQuantityTy = 0.0,
-        m33: RealValueOrQuantityTy = 1.0,
+        matrix: DoubleArrayTy = np.eye(4, dtype=np.float64),
         depolarize: bool = False,
     ):
         """Construct the Mueller matrix surface data."""
@@ -292,22 +253,7 @@ class MuellerMatrixSurfaceData(SurfaceData):
             clear_sdia=clear_sdia,
             conic=math.inf,
         )
-        object.__setattr__(self, "m00", dimensionless_quantity(m00))
-        object.__setattr__(self, "m01", dimensionless_quantity(m01))
-        object.__setattr__(self, "m02", dimensionless_quantity(m02))
-        object.__setattr__(self, "m03", dimensionless_quantity(m03))
-        object.__setattr__(self, "m10", dimensionless_quantity(m10))
-        object.__setattr__(self, "m11", dimensionless_quantity(m11))
-        object.__setattr__(self, "m12", dimensionless_quantity(m12))
-        object.__setattr__(self, "m13", dimensionless_quantity(m13))
-        object.__setattr__(self, "m20", dimensionless_quantity(m20))
-        object.__setattr__(self, "m21", dimensionless_quantity(m21))
-        object.__setattr__(self, "m22", dimensionless_quantity(m22))
-        object.__setattr__(self, "m23", dimensionless_quantity(m23))
-        object.__setattr__(self, "m30", dimensionless_quantity(m30))
-        object.__setattr__(self, "m31", dimensionless_quantity(m31))
-        object.__setattr__(self, "m32", dimensionless_quantity(m32))
-        object.__setattr__(self, "m33", dimensionless_quantity(m33))
+        object.__setattr__(self, "matrix", np.asarray(matrix, dtype=np.float64).reshape((4, 4)))
         object.__setattr__(self, "depolarize", bool(depolarize))
 
 
@@ -492,7 +438,7 @@ class MuellerMatrixSurface(Surface[MuellerMatrixSurfaceData]):
         self._m33.value = value
 
     @property
-    def mueller_matrix(self) -> np.ndarray:
+    def mueller_matrix(self) -> DoubleArrayTy:
         """Full Mueller matrix as a 4x4 real array."""
         return np.array(
             [
@@ -528,7 +474,7 @@ class MuellerMatrixSurface(Surface[MuellerMatrixSurfaceData]):
         self.m33 = matrix[3, 3]
 
     @property
-    def matrix(self) -> np.ndarray:
+    def matrix(self) -> DoubleArrayTy:
         """Alias for :attr:`.mueller_matrix`."""
         return self.mueller_matrix
 
