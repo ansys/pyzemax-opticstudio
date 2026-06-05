@@ -29,6 +29,8 @@ def reset_to_default(zos_conn, default_seq_sys):
 @pytest.mark.parametrize(
     "type_info",
     (
+        (zmx.SurfaceType.ABCD, zmx.typing.ABCDSurface),
+        (zmx.surfaces.ABCDData, zmx.typing.ABCDSurface),
         (zmx.SurfaceType.Standard, zmx.typing.Standard),
         (zmx.surfaces.StandardData, zmx.typing.Standard),
         (zmx.SurfaceType.Biconic, zmx.typing.BiconicSurface),
@@ -177,6 +179,19 @@ def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
             expected_path = tmp_path / f"{surf_type.name}_sag.png"
             pl.show(screenshot=expected_path)
             assert expected_path.is_file()
+
+
+def test_abcd_surface_matrix_helpers(default_seq_sys):
+    surf = default_seq_sys.insert(1, surf_type=zmx.SurfaceType.ABCD)
+
+    xmatrix = np.array([[1.0, 2.0], [3.0, 4.0]])
+    ymatrix = np.array([[5.0, 6.0], [7.0, 8.0]])
+
+    surf.xmatrix = xmatrix
+    surf.ymatrix = ymatrix
+
+    assert np.array_equal(surf.xmatrix, xmatrix)
+    assert np.array_equal(surf.ymatrix, ymatrix)
 
 
 def test_irregular_sag_uses_decenter_and_tilts(default_seq_sys):

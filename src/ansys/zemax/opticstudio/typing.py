@@ -32,6 +32,7 @@ from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWav
 from .results.outputs.analyses.spot import StandardSpotOutput
 from .results.outputs.analyses.wavefront import WavefrontMapOutput
 from .results.outputs.tools.seq_ray_trace import BatchRayTraceResults
+from .surfaces.abcd import ABCDSurface
 from .surfaces.apertures import (
     CircularApertureSettings,
     CircularObscurationSettings,

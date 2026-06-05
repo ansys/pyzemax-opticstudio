@@ -61,6 +61,7 @@ if TYPE_CHECKING:
 
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..opsys.seq import SeqSystem
+    from .abcd import ABCDSurface
     from .asphere import (
         AlternateEvenAsphere,
         AlternateOddAsphere,
@@ -644,6 +645,8 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     # fmt: off
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -716,6 +719,8 @@ class Surface(Component[T_SurfData], abc.ABC):
         return self
 
     # fmt: off
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
@@ -820,6 +825,9 @@ class Surface(Component[T_SurfData], abc.ABC):
         return self
 
     # fmt: off
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> Generator["ABCDSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501

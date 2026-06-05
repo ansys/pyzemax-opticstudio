@@ -120,6 +120,7 @@ def test_remove_surface_check_references(default_seq_sys):
         (zmx.SurfaceType.Irregular, zmx.typing.IrregularSurface),
         (zmx.SurfaceType.JonesMatrix, zmx.typing.JonesMatrixSurface),
         (zmx.SurfaceType.MuellerMatrix, zmx.typing.MuellerMatrixSurface),
+        (zmx.SurfaceType.ABCD, zmx.typing.ABCDSurface),
     ],
 )
 def test_change_surface_type_check_references(default_seq_sys, new_type):

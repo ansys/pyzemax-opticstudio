@@ -25,3 +25,14 @@ class MuellerMatrixElementParameter(DimensionlessFloatParameter):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
         self._name_suffix = f" M{row}{col}"
+
+
+class ABCDMatrixElementParameter(DimensionlessFloatParameter):
+    """A scalar element of an ABCD surface matrix."""
+
+    _name = "ABCD Matrix"
+
+    def __init__(self, axis: Literal["X", "Y"], element: Literal["A", "B", "C", "D"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self._name_suffix = f" {axis} {element}"

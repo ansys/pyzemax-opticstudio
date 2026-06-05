@@ -4,6 +4,7 @@ import logging
 
 from ..enums import SurfaceType
 from ..env import are_nyi_warnings_enabled
+from .abcd import ABCDSurface
 from .asphere import (
     AlternateEvenAsphere,
     AlternateOddAsphere,
@@ -33,6 +34,8 @@ logger = logging.getLogger(__name__)
 def get_surface_class(surf_type: SurfaceType):
     """Get the derived :class:`.Surface` type corresponding to `surf_type`."""
     match surf_type:
+        case SurfaceType.ABCD:
+            return ABCDSurface
         case SurfaceType.Standard:
             return Standard
         case SurfaceType.Biconic:

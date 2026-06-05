@@ -50,6 +50,7 @@ if TYPE_CHECKING:
     from ..analyses import SeqSystemAnalyses
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
+    from ..surfaces.abcd import ABCDData, ABCDSurface
     from ..surfaces.asphere import (
         AlternateEvenAsphere,
         AlternateEvenAsphereData,
@@ -582,6 +583,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # fmt: off
     # Overloads keyed on specific SurfaceType enums
     @overload
+    def append(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ABCDSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
@@ -632,6 +635,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
+    @overload
+    def append(self, *, data: "ABCDData", key: str | None = ..., **kwargs) -> "ABCDSurface": ...
     @overload
     def append(self, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
     @overload
@@ -833,6 +838,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
     # fmt: off
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -920,6 +927,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         raise StopIteration(f"No surface of type '{surf_type.name}' found in system '{self.name}'")
 
     # fmt: off
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> Generator["ABCDSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
     @overload
@@ -1036,6 +1045,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # fmt: off
     # Overloads keyed on specific SurfaceType enums
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ABCD, "ABCD"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ABCDSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
@@ -1086,6 +1097,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
+    @overload
+    def insert(self, index: int, *, data: "ABCDData", key: str | None = ..., **kwargs) -> "ABCDSurface": ...
     @overload
     def insert(self, index: int, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
     @overload

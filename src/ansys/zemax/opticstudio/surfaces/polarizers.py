@@ -28,7 +28,7 @@ class JonesMatrixSurfaceData(SurfaceData):
 
     _surf_type = SurfaceType.JonesMatrix
 
-    _exclude_from_auto_str = ("chip_zone", "mech_sdia", "radius", "tce", "conic")
+    _exclude_from_auto_str = ("chip_zone", "mech_sdia", "radius", "curv", "tce", "conic")
 
     def __init__(
         self,
@@ -234,7 +234,7 @@ class MuellerMatrixSurfaceData(SurfaceData):
 
     _surf_type = SurfaceType.MuellerMatrix
 
-    _exclude_from_auto_str = ("chip_zone", "mech_sdia", "radius", "tce", "conic")
+    _exclude_from_auto_str = ("chip_zone", "mech_sdia", "radius", "curv", "tce", "conic")
 
     def __init__(
         self,
