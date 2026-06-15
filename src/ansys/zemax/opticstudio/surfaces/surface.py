@@ -82,6 +82,7 @@ if TYPE_CHECKING:
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
     from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
+    from .spline import CubicSpline, ExtendedCubicSpline
     from .standard import BiconicSurface, Standard
     from .zernike import ZernikeStandardSag
 
@@ -658,6 +659,10 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> "AlternateEvenAsphere": ... # noqa: E501
@@ -734,6 +739,10 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> "BlackBoxSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
     @overload
@@ -848,6 +857,12 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> Generator["CubicSpline", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> Generator["ExtendedCubicSpline", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501

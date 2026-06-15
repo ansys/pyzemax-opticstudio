@@ -234,3 +234,26 @@ def test_tabulate_surfaces(double_gauss_sys, front_surface_type_info, strip_zero
     assert len(opsys.tabulate(strip_zero_columns=strip_zero_columns)) == 1
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_tabulate_extended_cubic_spline_sags_split_into_columns(double_gauss_sys):
+    opsys = double_gauss_sys
+
+    with opsys.front_surface.temp_change_type(zmx.SurfaceType.ExtendedCubicSpline) as surf:
+        surf.setdata(step_size="0.5 mm", sags=[1e-3, 2e-3, 0.0, -4e-3])
+
+        tables = opsys.tabulate(strip_zero_columns=False)
+        detail_table = tables.get(zmx.SurfaceType.ExtendedCubicSpline)
+
+        assert detail_table is not None
+        headers = [column.header for column in detail_table.columns]
+        assert headers == [
+            "#",
+            "Name",
+            "Number of Steps",
+            r"Step Size \[mm]",
+            r"Sag 1 \[mm]",
+            r"Sag 2 \[mm]",
+            r"Sag 3 \[mm]",
+            r"Sag 4 \[mm]",
+        ]

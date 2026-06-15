@@ -30,6 +30,7 @@ from .irregular import IrregularData, IrregularSurface
 from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
 from .polarizers import JonesMatrixSurface, JonesMatrixSurfaceData, MuellerMatrixSurface, MuellerMatrixSurfaceData
 from .polynomial import ExtendedPolynomialSurfaceData, PolynomialSurfaceData
+from .spline import CubicSpline, CubicSplineData, ExtendedCubicSpline, ExtendedCubicSplineData
 from .standard import BiconicData, Standard, StandardData
 from .surface import Surface, SurfaceData
 from .zernike import ZernikeStandardSag, ZernikeStandardSagData

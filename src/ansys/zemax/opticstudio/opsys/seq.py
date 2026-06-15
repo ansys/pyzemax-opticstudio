@@ -89,6 +89,7 @@ if TYPE_CHECKING:
         PolynomialSurface,
         PolynomialSurfaceData,
     )
+    from ..surfaces.spline import CubicSpline, CubicSplineData, ExtendedCubicSpline, ExtendedCubicSplineData
     from ..surfaces.standard import BiconicData, BiconicSurface, Standard, StandardData
     from ..surfaces.surface import ProxySurface
     from ..surfaces.zernike import ZernikeStandardSag, ZernikeStandardSagData
@@ -600,6 +601,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CubicSpline": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
@@ -654,6 +659,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def append(self, *, data: "IrregularData", key: str | None = ..., **kwargs) -> "IrregularSurface": ...
     @overload
     def append(self, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ...
+    @overload
+    def append(self, *, data: "CubicSplineData", key: str | None = ..., **kwargs) -> "CubicSpline": ...
+    @overload
+    def append(self, *, data: "ExtendedCubicSplineData", key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ...
     @overload
     def append(self, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
     @overload
@@ -859,6 +868,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"]) -> "AlternateEvenAsphere": ...
@@ -950,6 +963,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def filter_type(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> Generator["IrregularSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> Generator["CubicSpline", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> Generator["ExtendedCubicSpline", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
     @overload
@@ -1070,6 +1087,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CubicSpline": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
@@ -1124,6 +1145,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, *, data: "IrregularData", key: str | None = ..., **kwargs) -> "IrregularSurface": ...
     @overload
     def insert(self, index: int, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "CubicSplineData", key: str | None = ..., **kwargs) -> "CubicSpline": ...
+    @overload
+    def insert(self, index: int, *, data: "ExtendedCubicSplineData", key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
     @overload

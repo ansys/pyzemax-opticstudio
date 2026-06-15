@@ -25,6 +25,7 @@ from .irregular import IrregularSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
 from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
+from .spline import CubicSpline, ExtendedCubicSpline
 from .standard import BiconicSurface, Standard
 from .surface import ProxySurface
 from .zernike import ZernikeStandardSag
@@ -45,6 +46,10 @@ def get_surface_class(surf_type: SurfaceType):
             return BiconicSurface
         case SurfaceType.BlackBoxLens:
             return BlackBoxSurface
+        case SurfaceType.CubicSpline:
+            return CubicSpline
+        case SurfaceType.ExtendedCubicSpline:
+            return ExtendedCubicSpline
         case SurfaceType.EvenAspheric:
             return EvenAsphere
         case SurfaceType.AlternateEven:
