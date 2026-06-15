@@ -31,6 +31,8 @@ def reset_to_default(zos_conn, default_seq_sys):
     (
         (zmx.SurfaceType.ABCD, zmx.typing.ABCDSurface),
         (zmx.surfaces.ABCDData, zmx.typing.ABCDSurface),
+        (zmx.SurfaceType.Atmospheric, zmx.typing.AtmosphericSurface),
+        (zmx.surfaces.AtmosphericData, zmx.typing.AtmosphericSurface),
         (zmx.SurfaceType.Standard, zmx.typing.Standard),
         (zmx.surfaces.StandardData, zmx.typing.Standard),
         (zmx.SurfaceType.Biconic, zmx.typing.BiconicSurface),
@@ -222,6 +224,16 @@ def test_irregular_sag_uses_decenter_and_tilts(default_seq_sys):
     expected = surf.astigmatism.value.m * (y1 / surf.clear_sdia.value.m) ** 2
 
     assert np.isclose(surf.sag(x, y).to("mm").m, expected)
+
+
+def test_atmospheric_surface_absolute_flag(default_seq_sys):
+    surf = default_seq_sys.insert(1, surf_type=zmx.SurfaceType.Atmospheric)
+
+    surf.is_absolute = True
+    assert surf.is_absolute
+
+    surf.is_absolute = False
+    assert not surf.is_absolute
 
 
 def test_gridsag_surface_interpolate_and_import_helpers(default_seq_sys, tmp_path):

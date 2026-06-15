@@ -72,6 +72,7 @@ if TYPE_CHECKING:
         OddAsphere,
         QTypeAsphere,
     )
+    from .atmospheric import AtmosphericSurface
     from .blackbox import BlackBoxSurface
     from .coordbrk import CoordinateBreak
     from .geometries import TiltedSurface
@@ -647,6 +648,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -721,6 +724,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     # fmt: off
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
@@ -828,6 +833,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> Generator["ABCDSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> Generator["AtmosphericSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501

@@ -15,6 +15,7 @@ from .asphere import (
     OddAsphere,
     QTypeAsphere,
 )
+from .atmospheric import AtmosphericSurface
 from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
 from .geometries import TiltedSurface
@@ -36,6 +37,8 @@ def get_surface_class(surf_type: SurfaceType):
     match surf_type:
         case SurfaceType.ABCD:
             return ABCDSurface
+        case SurfaceType.Atmospheric:
+            return AtmosphericSurface
         case SurfaceType.Standard:
             return Standard
         case SurfaceType.Biconic:

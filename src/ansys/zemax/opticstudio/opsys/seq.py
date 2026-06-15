@@ -69,6 +69,7 @@ if TYPE_CHECKING:
         QTypeAsphere,
         QTypeAsphereData,
     )
+    from ..surfaces.atmospheric import AtmosphericData, AtmosphericSurface
     from ..surfaces.blackbox import BlackBoxSurface, BlackBoxSurfaceData
     from ..surfaces.coordbrk import CoordinateBreak, CoordinateBreakData
     from ..surfaces.geometries import TiltedSurface, TiltedSurfaceData
@@ -585,6 +586,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ABCDSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AtmosphericSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
@@ -637,6 +640,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # Overloads keyed on specific SurfaceData subclasses
     @overload
     def append(self, *, data: "ABCDData", key: str | None = ..., **kwargs) -> "ABCDSurface": ...
+    @overload
+    def append(self, *, data: "AtmosphericData", key: str | None = ..., **kwargs) -> "AtmosphericSurface": ...
     @overload
     def append(self, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
     @overload
@@ -840,6 +845,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -929,6 +936,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # fmt: off
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> Generator["ABCDSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> Generator["AtmosphericSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
     @overload
@@ -1047,6 +1056,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ABCD, "ABCD"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ABCDSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AtmosphericSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
@@ -1099,6 +1110,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # Overloads keyed on specific SurfaceData subclasses
     @overload
     def insert(self, index: int, *, data: "ABCDData", key: str | None = ..., **kwargs) -> "ABCDSurface": ...
+    @overload
+    def insert(self, index: int, *, data: "AtmosphericData", key: str | None = ..., **kwargs) -> "AtmosphericSurface": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
     @overload

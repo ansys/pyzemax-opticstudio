@@ -20,6 +20,7 @@ from .asphere import (
     OddAsphereData,
     QTypeAsphereData,
 )
+from .atmospheric import AtmosphericData, AtmosphericSurface
 from .blackbox import BlackBoxSurface, BlackBoxSurfaceData
 from .coordbrk import CoordinateBreakData
 from .geometries import TiltedSurfaceData

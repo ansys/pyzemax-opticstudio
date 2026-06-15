@@ -55,6 +55,7 @@ from .surfaces.asphere import (
     OddAsphere,
     QTypeAsphere,
 )
+from .surfaces.atmospheric import AtmosphericSurface
 from .surfaces.blackbox import BlackBoxSurface
 from .surfaces.coordbrk import CoordinateBreak
 from .surfaces.geometries import TiltedSurface
