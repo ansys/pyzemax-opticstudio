@@ -1,7 +1,7 @@
 """Relative Illumination output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -28,6 +28,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 
@@ -281,7 +282,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         logy: bool = False,
         **_,
