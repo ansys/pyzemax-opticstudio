@@ -36,17 +36,25 @@ def test_basic_surface_access(default_seq_sys):
         assert opsys[surf.name] is surf
 
 
-def test_access_appended_surface(default_seq_sys):
+@pytest.mark.parametrize("before_image", [True, False])
+def test_access_appended_surface(default_seq_sys, before_image):
     opsys = default_seq_sys
 
     orig_last_surf = opsys.image_surface
 
-    surf = opsys.append()
+    surf = opsys.append(before_image=before_image)
     assert len(opsys) == opsys.LDE.NumberOfSurfaces
-    assert opsys[len(opsys) - 1] is surf
     assert opsys[surf.number] is surf
-    assert surf is not orig_last_surf
-    assert surf.number == orig_last_surf.number + 1
+
+    if before_image:
+        assert surf.number == orig_last_surf.number - 1
+        assert opsys.image_surface is orig_last_surf
+        assert opsys[len(opsys) - 2] is surf
+    else:
+        assert surf.number == orig_last_surf.number + 1
+        assert opsys[len(opsys) - 1] is surf
+        assert surf is not orig_last_surf
+        assert opsys.image_surface is surf
 
 
 def test_insert_surface_check_references(default_seq_sys):

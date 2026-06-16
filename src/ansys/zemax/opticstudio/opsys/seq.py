@@ -703,6 +703,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         self,
         surf_type: SurfaceType | str | None = None,
         data: SurfaceData | None = None,
+        before_image: bool = True,
         key: str | None = None,
         **kwargs,
     ) -> Surface:
@@ -721,6 +722,12 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Optional surface specific data. Specifying this will change the added surface
             type to correspond to the type associated with the surface data. This is an
             alternative to giving `surf_type` and `kwargs`.
+
+        before_image : bool
+            Whether to insert the new surface before the Image surface (default) or after it (such that
+            the appended surface becomes the new Image surface).
+
+            Default: True
 
         key : str, optional
             Optional alias / key to assign to the surface.
@@ -762,6 +769,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         >>> surf = opsys.append("EvenAspheric", curv=0.1, conic=-0.5)
         >>> surf.coeffs = {4: 1e-5, 6: -2e-6}  # sets r^4 and r^6 even aspheric coefficients
         """
+        if before_image:
+            return self.insert(self.image_surface.number, surf_type=surf_type, data=data, key=key, **kwargs)
+
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
 
@@ -1183,6 +1193,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def insert(self, index: int, *, data: "ExtendedPolynomialSurfaceData", key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "TiltedSurfaceData", key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: SurfaceData | None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # fmt: on
 
     def insert(
