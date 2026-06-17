@@ -16,6 +16,7 @@ from .mtf import (
 )
 from .nscsurf import NscSurfaceSagAnalysis
 from .psf import FftPsfAnalysis, HuygensPsfAnalysis
+from .ri import RelativeIlluminationAnalysis
 from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
 from .seqsrt import SingleRayTraceAnalysis
 from .spot import StandardSpotAnalysis
@@ -101,5 +102,7 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return SurfaceSlopeCrossAnalysis
         case AnalysisType.WavefrontMap:
             return WavefrontMapAnalysis
+        case AnalysisType.RelativeIllumination:
+            return RelativeIlluminationAnalysis
         case _:
             return Analysis
