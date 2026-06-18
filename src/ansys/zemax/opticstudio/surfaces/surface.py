@@ -119,6 +119,8 @@ class SurfaceData(ComponentData, abc.ABC):
         "coating": lambda v: quoted(v) if v and v.casefold() != "none" else None,
     }
 
+    _auxiliary_properties = ComponentData._auxiliary_properties + ("curv",)
+
     def __init__(
         self,
         radius: ConvertableToRealScalarQuantityTy = math.inf,

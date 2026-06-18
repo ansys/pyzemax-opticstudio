@@ -16,7 +16,10 @@ from .._typing import TypeVar
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
-from ..env import logtrace, temp_action_system_status_log_verbosity, tighten_log_level
+from ..env import logdetail, logtrace, temp_action_system_status_log_verbosity, tighten_log_level
+from ..seqspecs import BaseCementedLensElementSpec, DoubletLensElement
+from ..seqspecs import Gap as GapSpec
+from ..seqspecs import SingletLensElement
 from ..surfaces import Surface, SurfaceData
 from ..surfaces._mapper import wrap_surface
 from ..sysdata import SeqSystemData
@@ -96,6 +99,13 @@ if TYPE_CHECKING:
     from ..tools import SeqSystemTools
 
 logger = logging.getLogger(__name__)
+
+
+def _coerce_gap_spec(item: GapSpec | ConvertableToRealScalarQuantityTy) -> GapSpec:
+    """Normalize a gap token into an explicit :class:`.GapSpec`."""
+    if isinstance(item, GapSpec):
+        return item
+    return GapSpec(item)
 
 
 @dataclass(frozen=True)
@@ -477,6 +487,29 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         )
 
     @property
+    def global_ref_surface(self) -> Surface:
+        """Get the surface that is currently set as the global reference surface."""
+        GCRS = self.system_data.aperture.TheAperture.GCRS
+        selected_surface_number = int(GCRS.GetSelectedSurface())
+        return self[selected_surface_number]
+
+    @global_ref_surface.setter
+    def global_ref_surface(self, surface: Surface | int | str):
+        """Set the surface that is currently set as the global reference surface."""
+        if isinstance(surface, Surface):
+            surf = surface
+        elif isinstance(surface, (int, str)):
+            surf = self[surface]
+        else:
+            raise TypeError(f"Invalid type for 'surface': {type(surface)}")
+
+        GCRS = self.system_data.aperture.TheAperture.GCRS
+        if bool(GCRS.SetSelectedSurface(surf.number)):
+            logdetail(logger, "Set global reference surface to: %s", surf.description)
+        else:
+            raise RuntimeError(f"Failed to set global reference surface to: {surf.description}")
+
+    @property
     def image_surface(self) -> Surface:
         """Get the Image surface."""
         return self[self.num_surfaces - 1]
@@ -510,6 +543,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def system_data(self) -> SeqSystemData:
         """Get the wrapped system explorer data."""
         return super().system_data
+
+    @property
+    def has_infinite_conjugate(self) -> bool:
+        """Whether the system has an infinite conjugate object surface."""
+        return self.object_surface.is_inf_thick
 
     @property
     def tools(self) -> "SeqSystemTools":
@@ -1274,6 +1312,183 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
         logger.info("Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name)
         return self._insert_component(surf, key=key)
+
+    def _insert_construction_items(
+        self,
+        index: int,
+        items: Sequence[SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy],
+        global_ref: str | int | None = None,
+    ) -> tuple[Surface, ...]:
+        """Insert a mixed stream of construction items at a specific index."""
+        self._check_index(index)
+
+        created: list[Surface] = []
+        current_index = index
+        prev_surface = self[index - 1] if index > 0 else None
+
+        with tighten_log_level("WARNING"):
+            for item in items:
+                if isinstance(item, BaseCementedLensElementSpec):
+                    for key, surf_data in item.surfaces.items():
+                        skey = None if key.startswith("__*_") else key
+                        surf = self.insert(current_index, data=surf_data, key=skey)
+                        created.append(surf)
+                        current_index = surf.number + 1
+                        prev_surface = surf
+
+                        if key == item.stop_surface:
+                            surf.set_as_stop()
+
+                    prev_surface = self[current_index - 1]
+                    continue
+
+                if isinstance(item, SurfaceData):
+                    surf = self.insert(current_index, data=item)
+                    created.append(surf)
+                    current_index = surf.number + 1
+                    prev_surface = surf
+                    continue
+
+                gap = _coerce_gap_spec(item)
+                if prev_surface is None:
+                    raise ValueError("Cannot apply a gap before the Object surface")
+                prev_surface.thickness.value = gap.thickness
+
+        if global_ref is not None:
+            if isinstance(global_ref, str):
+                if global_ref == "auto":
+                    if self.has_infinite_conjugate:
+                        self.global_ref_surface = created[0]
+                    else:
+                        self.global_ref_surface = self.object_surface
+                else:
+                    self.global_ref_surface = self[global_ref]
+            elif isinstance(global_ref, int):
+                self.global_ref_surface = created[global_ref]
+            else:
+                raise TypeError(f"Invalid type for 'global_ref': {type(global_ref)}")
+
+        logdetail(
+            logger,
+            "Constructed optical stack, with %d surfaces, after surface %d:\n%s",
+            len(created),
+            index - 1,
+            "\n\n".join(str(surf) for surf in created),
+        )
+        return tuple(created)
+
+    def append_many(
+        self,
+        *items: SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy,
+    ) -> tuple[Surface, ...]:
+        """Append a mixed stream of construction items before the Image surface."""
+        return self._insert_construction_items(self.image_surface.number, items)
+
+    def insert_many(
+        self,
+        index: int,
+        *items: SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy,
+    ) -> tuple[Surface, ...]:
+        """Insert a mixed stream of construction items at a specific index."""
+        return self._insert_construction_items(index, items)
+
+    # fmt: off
+    @overload
+    def append_element(self, element: SingletLensElement) -> tuple[Surface, Surface]: ...
+    @overload
+    def append_element(self, element: DoubletLensElement) -> tuple[Surface, Surface, Surface]: ...
+    @overload
+    def append_element(self, element: BaseCementedLensElementSpec) -> tuple[Surface, ...]: ...
+    # fmt: on
+
+    def append_element(self, element):
+        """Append a multi-surface lens element before the Image surface.
+
+        Parameters
+        ----------
+        element : BaseCementedLensElementSpec
+            The lens element to append.
+
+        Returns
+        -------
+        surfaces : tuple[Surface, ...]
+            The surfaces created for the lens element.
+        """
+        return self.append_many(element)
+
+    # fmt: off
+    @overload
+    def insert_element(self, index: int, element: SingletLensElement) -> tuple[Surface, Surface]: ...
+    @overload
+    def insert_element(self, index: int, element: DoubletLensElement) -> tuple[Surface, Surface, Surface]: ...
+    @overload
+    def insert_element(self, index: int, element: BaseCementedLensElementSpec) -> tuple[Surface, ...]: ...
+    # fmt: on
+
+    def insert_element(self, index, element):
+        """Insert a two-surface lens element at a specific index.
+
+        Parameters
+        ----------
+        index : int
+            The index at which to insert the lens element.
+        element : BaseCementedLensElementSpec
+            The lens element to insert.
+
+        Returns
+        -------
+        surfaces : tuple[Surface, ...]
+            The surfaces created for the lens element.
+        """
+        return self.insert_many(index, element)
+
+    def construct(
+        self,
+        *items: SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy,
+        global_ref: str | int | None = "auto",
+    ) -> tuple[Surface, ...]:
+        """Construct a sequential surface stack from construction items.
+
+        .. note::
+
+            This method will remove all surfaces between the Object and Image surfaces before
+            constructing the new stack, effectively replacing the existing optical system. The
+            Object and Image surfaces will remain unchanged.
+
+            If you want to construct a stack without removing existing surfaces, use :meth:`insert_many`
+            or :meth:`append_many` instead.
+
+        Parameters
+        ----------
+        items : SurfaceData | BaseCementedLensElementSpec | GapSpec | quantity-like
+            Ordered construction items. Gap-like values update the thickness of the
+            previously existing or newly created surface.
+
+        global_ref : str | int | None
+            Optional reference for the global coordinate system. If ``"auto"``, the global
+            coordinate system will be set to the first surface of the stack if the system has
+            an infinite conjugate, or to the Object surface otherwise. If an integer is provided,
+            it will be interpreted as an index into the newly created surfaces. If a string is
+            provided, it will be interpreted as a key for one of the newly created surfaces.
+
+            If ``None``, the global coordinate system will not be changed.
+
+            Default: ``"auto"``
+
+        Returns
+        -------
+        stack : tuple[Surface, ...]
+            The created surfaces.
+        """
+        with tighten_log_level("WARNING"):
+            while self.num_surfaces > 2:
+                self.remove(1)
+
+        created = self._insert_construction_items(1, items, global_ref=global_ref)
+        if created and not any(surf.is_stop for surf in created):
+            created[0].set_as_stop()
+
+        return created
 
     def make_focal(self, focal_length: ConvertableToRealScalarQuantityTy):
         """Scale the lens system to the desired focal length.

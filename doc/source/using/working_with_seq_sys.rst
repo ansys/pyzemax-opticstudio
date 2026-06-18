@@ -186,3 +186,114 @@ original system unchanged while you prototype changes.
             camera_azim=0, camera_elev=0, camera_roll=0,
             title="Sandbox system with obscuration defect",
         )
+
+Building systems declaratively with construction specs
+------------------------------------------------------
+
+The :meth:`.SeqSystem.construct` method provides a high-level, declarative way to build optical systems
+from named specifications. Instead of manually inserting surfaces one-by-one and tracking indices,
+you describe the system structure as a sequence of lens elements, gaps, and surfaces.
+
+This approach has several advantages over sequential ``insert`` calls:
+
+* **Readability**: The system topology is evident from the code, resembling an optical prescription
+* **Element reuse**: Multi-surface elements like :class:`.SingletLensElement` and :class:`.DoubletLensElement`
+  can be parameterized and reused across systems
+* **Automatic bookkeeping**: Gap semantics are explicit and local; STOP and global reference surfaces are
+  placed automatically
+* **AI-friendly**: Declarative specs are easier for automated code generation tools to reason about than index-based operations
+
+Building a simple telephoto system
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Here is a complete example building a simple telephoto system from scratch using construction specs:
+
+.. jupyter-execute::
+
+    # Create a new empty sequential system
+    new_sys = zos.make_new_system("seq", "new_telephoto_system")
+
+    # Build the system using declarative specs
+    new_sys.construct(
+        zmx.seqspecs.Gap("100 mm"),  # Object to front lens
+        zmx.seqspecs.SingletLensElement(
+            front=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="12.5 mm"),
+            back=zmx.surfaces.StandardData(radius="-50 mm", clear_sdia="12.5 mm"),
+            material="N-BK7",
+            center_thickness="5 mm",
+            stop_surface="front",
+        ),
+        zmx.seqspecs.Gap("50 mm"),  # Gap between elements
+        zmx.seqspecs.SingletLensElement(
+            front=zmx.surfaces.StandardData(radius="100 mm", clear_sdia="8 mm"),
+            back=zmx.surfaces.StandardData(radius="-100 mm", clear_sdia="8 mm"),
+            material="N-SF11",
+            center_thickness="8 mm",
+        ),
+        zmx.seqspecs.Gap("150 mm"),  # Back focal length
+    )
+
+    new_sys.tabulate(strip_zero_columns=True);
+
+Adding cemented doublet elements
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The :class:`.DoubletLensElement` spec lets you construct multi-surface cemented groups as single named units:
+
+.. jupyter-execute::
+
+    # Create another system with a more complex lens group
+    multi_element_sys = zos.make_new_system("seq", "multi_element_system")
+
+    multi_element_sys.construct(
+        zmx.seqspecs.Gap("50 mm"),  # Object distance
+        zmx.seqspecs.DoubletLensElement(
+            front=zmx.surfaces.StandardData(radius="100 mm", clear_sdia="10 mm", coating="AR"),
+            middle=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="10 mm"),
+            back=zmx.surfaces.StandardData(radius="-100 mm", clear_sdia="10 mm", coating="AR"),
+            materials="N-BK7",  # Can be a single material or a tuple for different materials
+            thicknesses=("3 mm", "1.5 mm"),  # Front and middle thicknesses
+            stop_surface="front",
+        ),
+        zmx.seqspecs.Gap("25 mm"),
+        zmx.seqspecs.Gap("100 mm"),  # Image distance
+    )
+
+    multi_element_sys.tabulate(strip_zero_columns=True);
+
+Appending and inserting without clearing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If you don't want to clear the existing system, use :meth:`.SeqSystem.append_many` to add elements before
+the Image surface, or :meth:`.SeqSystem.insert_many` to insert at a specific location:
+
+.. jupyter-execute::
+
+    # Start with our telephoto system
+    proto_sys = zos.make_new_system("seq", "telephoto_system")
+    proto_sys.construct(
+        zmx.seqspecs.Gap("100 mm"),
+        zmx.seqspecs.SingletLensElement(
+            front=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="12.5 mm"),
+            back=zmx.surfaces.StandardData(radius="-50 mm", clear_sdia="12.5 mm"),
+            material="N-BK7",
+            center_thickness="5 mm",
+            stop_surface="front",
+        ),
+        zmx.seqspecs.Gap("100 mm"),
+    )
+
+    # Now append a corrective element before the image
+    proto_sys.append_many(
+        zmx.seqspecs.Gap("25 mm"),
+        zmx.seqspecs.SingletLensElement(
+            front=zmx.surfaces.StandardData(radius="200 mm", clear_sdia="8 mm"),
+            back=zmx.surfaces.StandardData(radius="-200 mm", clear_sdia="8 mm"),
+            material="N-SK16",
+            center_thickness="3 mm",
+        ),
+        zmx.seqspecs.Gap("75 mm"),
+    )
+
+    proto_sys.tabulate(strip_zero_columns=True)
+    proto_sys.draw();

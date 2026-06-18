@@ -2,7 +2,7 @@
 
 import abc
 from contextlib import contextmanager
-from dataclasses import dataclass, fields
+from dataclasses import Field, dataclass, fields
 from enum import Enum
 import logging
 from typing import TYPE_CHECKING, ClassVar, Generator, Generic, Optional, Type, cast
@@ -30,11 +30,27 @@ logger = logging.getLogger(__name__)
 class OpticalModelDependentData(BaseFrozenData, abc.ABC):
     """Base frozen data for optical model dependent objects."""
 
+    _auxiliary_properties: ClassVar[tuple[str, ...]] = ()
+
     @property
     @abc.abstractmethod
     def description(self) -> str:
         """A brief, one-liner description of the data."""
         pass
+
+    @classproperty
+    def inactive_properties(cls) -> tuple[str, ...]:
+        """Get a tuple of field names that are inactive for this data class."""
+        return cls._exclude_from_auto_str
+
+    @classmethod
+    def active_nonaux_fields(cls) -> tuple[Field, ...]:
+        """Get a tuple of dataclass fields that are active and not auxiliary for this data class."""
+        return tuple(
+            f
+            for f in fields(cls)
+            if f.name not in cls._exclude_from_auto_str and f.name not in cls._auxiliary_properties
+        )
 
 
 T_ModelDependentData = TypeVar("T_ModelDependentData", bound=OpticalModelDependentData, covariant=True)

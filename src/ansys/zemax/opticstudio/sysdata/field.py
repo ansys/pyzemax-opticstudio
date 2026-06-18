@@ -718,12 +718,13 @@ class SystemFields(PrintableBase):
 
         return field
 
-    def make_equal_area(self, num: int, maximum: float) -> bool:
+    def make_equal_area(self, num: int, maximum: ConvertableToRealScalarQuantityTy) -> bool:
         """Replace the existing system fields with new fields spread over an equal area."""
         if num < 1:
             raise ValueError("num argument must be a positive integer")
 
-        success = bool(self.TheFields.MakeEqualAreaFields(num, maximum))
+        max_quantity = float(to_quantity(maximum, self.units).m)
+        success = bool(self.TheFields.MakeEqualAreaFields(num, max_quantity))
         if success:
             opsys = get_owning_opsys(self)
             self._refresh_container()
