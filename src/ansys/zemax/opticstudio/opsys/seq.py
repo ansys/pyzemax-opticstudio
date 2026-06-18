@@ -17,7 +17,7 @@ from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
 from ..env import logdetail, logtrace, temp_action_system_status_log_verbosity, tighten_log_level
-from ..seqspecs import BaseCementedLensElementSpec, DoubletLensElement
+from ..seqspecs import BaseCementedLensElementSpec, DoubletLensElement, FlatStopElement
 from ..seqspecs import Gap as GapSpec
 from ..seqspecs import SingletLensElement
 from ..surfaces import Surface, SurfaceData
@@ -99,6 +99,10 @@ if TYPE_CHECKING:
     from ..tools import SeqSystemTools
 
 logger = logging.getLogger(__name__)
+
+_Ty_Constructable = (
+    SurfaceData | BaseCementedLensElementSpec | GapSpec | FlatStopElement | ConvertableToRealScalarQuantityTy
+)
 
 
 def _coerce_gap_spec(item: GapSpec | ConvertableToRealScalarQuantityTy) -> GapSpec:
@@ -1316,7 +1320,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def _insert_construction_items(
         self,
         index: int,
-        items: Sequence[SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy],
+        items: Sequence[_Ty_Constructable],
         global_ref: str | int | None = None,
     ) -> tuple[Surface, ...]:
         """Insert a mixed stream of construction items at a specific index."""
@@ -1326,6 +1330,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         current_index = index
         prev_surface = self[index - 1] if index > 0 else None
 
+        stop_explicity_defined = any(isinstance(item, FlatStopElement) for item in items)
         with tighten_log_level("WARNING"):
             for item in items:
                 if isinstance(item, BaseCementedLensElementSpec):
@@ -1337,9 +1342,25 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                         prev_surface = surf
 
                         if key == item.stop_surface:
-                            surf.set_as_stop()
+                            if stop_explicity_defined:
+                                logger.warning(
+                                    "Stop surface '%s' of lens element '%s' is being overridden by an explicit "
+                                    "stop surface definition in the construction items.",
+                                    key,
+                                    item,
+                                )
+                            else:
+                                surf.set_as_stop()
 
                     prev_surface = self[current_index - 1]
+                    continue
+
+                if isinstance(item, FlatStopElement):
+                    surf = self.insert(current_index, data=item.data)
+                    surf.set_as_stop()
+                    created.append(surf)
+                    current_index = surf.number + 1
+                    prev_surface = surf
                     continue
 
                 if isinstance(item, SurfaceData):
@@ -1377,18 +1398,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         )
         return tuple(created)
 
-    def append_many(
-        self,
-        *items: SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy,
-    ) -> tuple[Surface, ...]:
+    def append_many(self, *items: _Ty_Constructable) -> tuple[Surface, ...]:
         """Append a mixed stream of construction items before the Image surface."""
         return self._insert_construction_items(self.image_surface.number, items)
 
-    def insert_many(
-        self,
-        index: int,
-        *items: SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy,
-    ) -> tuple[Surface, ...]:
+    def insert_many(self, index: int, *items: _Ty_Constructable) -> tuple[Surface, ...]:
         """Insert a mixed stream of construction items at a specific index."""
         return self._insert_construction_items(index, items)
 
@@ -1442,11 +1456,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         """
         return self.insert_many(index, element)
 
-    def construct(
-        self,
-        *items: SurfaceData | BaseCementedLensElementSpec | GapSpec | ConvertableToRealScalarQuantityTy,
-        global_ref: str | int | None = "auto",
-    ) -> tuple[Surface, ...]:
+    def construct(self, *items: _Ty_Constructable, global_ref: str | int | None = "auto") -> tuple[Surface, ...]:
         """Construct a sequential surface stack from construction items.
 
         .. note::
@@ -1460,7 +1470,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        items : SurfaceData | BaseCementedLensElementSpec | GapSpec | quantity-like
+        items : SurfaceData | BaseCementedLensElementSpec | FlatStopElement | GapSpec | quantity-like
             Ordered construction items. Gap-like values update the thickness of the
             previously existing or newly created surface.
 

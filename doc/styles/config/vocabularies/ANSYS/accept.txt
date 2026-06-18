@@ -4,6 +4,7 @@ Ansys
 Colorcet
 colormap
 cmap
+declaratively
 Enum
 Enums
 FFT-MTF

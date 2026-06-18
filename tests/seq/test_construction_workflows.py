@@ -129,3 +129,40 @@ def test_construct_rebuilds_system(default_seq_sys):
     assert opsys.object_surface.thickness.value.m == 8
     assert not opsys.has_infinite_conjugate
     assert rebuilt[2].thickness.value.m == 11
+
+
+def test_construct_with_explicit_stop_and_global_ref(default_seq_sys):
+    opsys = default_seq_sys
+
+    stack = opsys.construct(
+        zmx.seqspecs.Gap("inf"),
+        zmx.seqspecs.DoubletLensElement(
+            front=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="10 mm", coating="AR"),
+            middle=zmx.surfaces.StandardData(radius="-50 mm", clear_sdia="10 mm"),
+            back=zmx.surfaces.StandardData(radius="100 mm", clear_sdia="8 mm", coating="AR"),
+            materials=("N-BK7", "N-F2"),
+            thicknesses=("5 mm", "3 mm"),
+        ),
+        zmx.seqspecs.Gap("2 mm"),  # Middle Lens to Stop
+        zmx.seqspecs.FlatStopElement(clear_sdia="7.5 mm", mech_sdia="8 mm"),  # Stop
+        zmx.seqspecs.Gap("8 mm"),  # Stop to Rear Lens
+        zmx.seqspecs.SingletLensElement(
+            front=zmx.surfaces.EvenAsphereData(radius="100 mm", a2=1e-5, a3=1e-7, clear_sdia="8 mm", coating="AR"),
+            back=zmx.surfaces.StandardData(radius="-100 mm", clear_sdia="5 mm", coating="AR"),
+            material="F2",
+            center_thickness="1 mm",
+        ),
+        zmx.seqspecs.Gap("5 cm"),  # Rear Lens to Image
+        global_ref="stop",
+    )
+
+    assert len(stack) == 6
+    assert opsys[1] is stack[0]
+    assert opsys.object_surface.is_inf_thick
+    assert opsys.has_infinite_conjugate
+    assert opsys.stop_surface is stack[3]
+    assert opsys.global_ref_surface is stack[3]
+    assert opsys.stop_surface.is_flat
+    assert opsys.stop_surface.mech_sdia.value > opsys.stop_surface.clear_sdia.value
+    assert opsys.find_type("EvenAspheric") is stack[4]
+    assert len(list(opsys.filter_type("EvenAspheric"))) == 1

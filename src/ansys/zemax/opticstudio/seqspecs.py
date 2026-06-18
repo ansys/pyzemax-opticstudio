@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import logging
 from typing import Literal
 
-from .surfaces import SurfaceData
+from .surfaces import StandardData, SurfaceData
 from .utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from .utilities.data import BaseFrozenData
 from .utilities.units import lens_quantity, to_quantity
@@ -186,3 +186,20 @@ class DoubletLensElement(BaseCementedLensElementSpec):
             inner_thicknesses=thicknesses,
             stop_surface=stop_surf,
         )
+
+
+@dataclass(frozen=True, init=False)
+class FlatStopElement(BaseFrozenData):
+    """Flat stop element specification for sequential construction."""
+
+    data: StandardData
+
+    def __init__(
+        self,
+        clear_sdia: ConvertableToRealScalarQuantityTy,
+        mech_sdia: ConvertableToRealScalarQuantityTy | None = None,
+    ):
+        """Construct the flat stop element specification."""
+        if mech_sdia is None:
+            mech_sdia = clear_sdia
+        object.__setattr__(self, "data", StandardData(clear_sdia=clear_sdia, mech_sdia=mech_sdia))
