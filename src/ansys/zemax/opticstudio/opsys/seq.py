@@ -109,7 +109,10 @@ def _coerce_gap_spec(item: GapSpec | ConvertableToRealScalarQuantityTy) -> GapSp
     """Normalize a gap token into an explicit :class:`.GapSpec`."""
     if isinstance(item, GapSpec):
         return item
-    return GapSpec(item)
+    try:
+        return GapSpec(item)
+    except Exception as e:
+        raise TypeError(f"Cannot coerce {item} into a Gap construction spec") from e
 
 
 @dataclass(frozen=True)
@@ -1325,60 +1328,82 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     ) -> tuple[Surface, ...]:
         """Insert a mixed stream of construction items at a specific index."""
         self._check_index(index)
+        if index == 0:
+            raise ValueError("Cannot insert construction items before the Object surface")
 
         created: list[Surface] = []
         current_index = index
-        prev_surface = self[index - 1] if index > 0 else None
+        prev_surface = self[index - 1]
+        orig_start_surf_thickness = prev_surface.thickness.value
+        try:
+            orig_stop_data = self.stop_surface.getdata()
+        except StopIteration:
+            orig_stop_data = None
 
         stop_explicity_defined = any(isinstance(item, FlatStopElement) for item in items)
         with tighten_log_level("WARNING"):
-            for item in items:
-                if isinstance(item, BaseCementedLensElementSpec):
-                    for key, surf_data in item.surfaces.items():
-                        skey = None if key.startswith("__*_") else key
-                        surf = self.insert(current_index, data=surf_data, key=skey)
+            try:
+                for item in items:
+                    if isinstance(item, BaseCementedLensElementSpec):
+                        for key, surf_data in item.surfaces.items():
+                            skey = None if key.startswith("__*_") else key
+                            surf = self.insert(current_index, data=surf_data, key=skey)
+                            created.append(surf)
+                            current_index = surf.number + 1
+                            prev_surface = surf
+
+                            if key == item.stop_surface:
+                                if stop_explicity_defined:
+                                    logger.warning(
+                                        "Stop surface '%s' of lens element '%s' is being overridden by an explicit "
+                                        "stop surface definition in the construction items.",
+                                        key,
+                                        item,
+                                    )
+                                else:
+                                    try:
+                                        surf.set_as_stop()
+                                    except RuntimeError as ex:
+                                        logger.warning(str(ex))
+
+                        prev_surface = self[current_index - 1]
+                        continue
+
+                    if isinstance(item, FlatStopElement):
+                        surf = self.insert(current_index, data=item.data)
+                        try:
+                            surf.set_as_stop()
+                        except RuntimeError as ex:
+                            logger.warning(str(ex))
                         created.append(surf)
                         current_index = surf.number + 1
                         prev_surface = surf
+                        continue
 
-                        if key == item.stop_surface:
-                            if stop_explicity_defined:
-                                logger.warning(
-                                    "Stop surface '%s' of lens element '%s' is being overridden by an explicit "
-                                    "stop surface definition in the construction items.",
-                                    key,
-                                    item,
-                                )
-                            else:
-                                surf.set_as_stop()
+                    if isinstance(item, SurfaceData):
+                        surf = self.insert(current_index, data=item)
+                        created.append(surf)
+                        current_index = surf.number + 1
+                        prev_surface = surf
+                        continue
 
-                    prev_surface = self[current_index - 1]
-                    continue
-
-                if isinstance(item, FlatStopElement):
-                    surf = self.insert(current_index, data=item.data)
-                    surf.set_as_stop()
-                    created.append(surf)
-                    current_index = surf.number + 1
-                    prev_surface = surf
-                    continue
-
-                if isinstance(item, SurfaceData):
-                    surf = self.insert(current_index, data=item)
-                    created.append(surf)
-                    current_index = surf.number + 1
-                    prev_surface = surf
-                    continue
-
-                gap = _coerce_gap_spec(item)
-                if prev_surface is None:
-                    raise ValueError("Cannot apply a gap before the Object surface")
-                prev_surface.thickness.value = gap.thickness
+                    gap = _coerce_gap_spec(item)
+                    prev_surface.thickness.value = gap.thickness
+            except Exception as ex:
+                for surf in reversed(created):
+                    self.remove(surf)
+                self[index - 1].thickness.value = orig_start_surf_thickness
+                if orig_stop_data is not None:
+                    self.insert(self.image_surface.number, data=orig_stop_data)
+                raise RuntimeError(
+                    f"Failed to construct optical stack at index {index} of system '{self.name}'. All changes "
+                    f"have been rolled back. Original error: {ex}",
+                ) from ex
 
         if global_ref is not None:
             if isinstance(global_ref, str):
                 if global_ref == "auto":
-                    if self.has_infinite_conjugate:
+                    if self.has_infinite_conjugate and created:
                         self.global_ref_surface = created[0]
                     else:
                         self.global_ref_surface = self.object_surface
@@ -1496,7 +1521,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         created = self._insert_construction_items(1, items, global_ref=global_ref)
         if created and not any(surf.is_stop for surf in created):
-            created[0].set_as_stop()
+            try:
+                created[0].set_as_stop()
+            except RuntimeError as ex:
+                logger.warning(str(ex))
 
         return created
 

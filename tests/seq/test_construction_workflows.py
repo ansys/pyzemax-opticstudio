@@ -166,3 +166,21 @@ def test_construct_with_explicit_stop_and_global_ref(default_seq_sys):
     assert opsys.stop_surface.mech_sdia.value > opsys.stop_surface.clear_sdia.value
     assert opsys.find_type("EvenAspheric") is stack[4]
     assert len(list(opsys.filter_type("EvenAspheric"))) == 1
+
+
+def test_construct_failure_rollback(default_seq_sys):
+    opsys = default_seq_sys
+
+    with pytest.raises(RuntimeError, match="Cannot coerce.*into a Gap"):
+        opsys.construct(
+            zmx.seqspecs.Gap("5 mm"),
+            zmx.surfaces.StandardData(radius=20),
+            "invalid_surface_type",
+            zmx.seqspecs.Gap("5 mm"),
+        )
+
+    assert opsys.num_surfaces == 3
+    assert opsys[0] is opsys.object_surface
+    assert opsys[1] is opsys.stop_surface
+    assert opsys[2] is opsys.image_surface
+    assert opsys.object_surface.is_inf_thick
