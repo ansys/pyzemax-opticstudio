@@ -705,8 +705,10 @@ class ZOS(PrintableBase):
         match mode.casefold():
             case "seq":
                 opsys = SeqSystem(TheApp.CreateNewSystem(ZAPI.SystemType.Sequential), name)
+                logger.info("Created new sequential system with name '%s'", opsys.name)
             case "nsc":
                 opsys = NscSystem(TheApp.CreateNewSystem(ZAPI.SystemType.NonSequential), name)
+                logger.info("Created new non-sequential system with name '%s'", opsys.name)
             case _:
                 raise ValueError(f"Unexpected value for argument mode: {mode}")
 

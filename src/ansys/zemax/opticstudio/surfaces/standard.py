@@ -67,6 +67,8 @@ class BiconicData(SurfaceData):
 
     _exclude_from_auto_str = ("radius", "curv", "conic", "chip_zone", "mech_sdia")
 
+    _auxiliary_properties = SurfaceData._auxiliary_properties + ("curv_x", "curv_y")
+
     def __init__(
         self,
         radius_x: ConvertableToRealScalarQuantityTy = math.inf,

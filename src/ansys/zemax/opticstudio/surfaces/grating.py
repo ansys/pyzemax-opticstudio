@@ -31,6 +31,8 @@ class DiffractionGratingData(SurfaceData):
 
     _exclude_from_auto_str = ("chip_zone", "mech_sdia")
 
+    _auxiliary_properties = SurfaceData._auxiliary_properties + ("spacing",)
+
     def __init__(
         self,
         clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
