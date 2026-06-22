@@ -1336,11 +1336,21 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         prev_surface = self[index - 1]
         orig_start_surf_thickness = prev_surface.thickness.value
         try:
-            orig_stop_data = self.stop_surface.getdata()
+            stop_surf = self.stop_surface
+            if stop_surf.number <= index:
+                orig_stop_data = stop_surf.getdata()
+            else:
+                orig_stop_data = None
         except StopIteration:
             orig_stop_data = None
 
-        stop_explicity_defined = any(isinstance(item, FlatStopElement) for item in items)
+        stop_explicitly_defined = sum(isinstance(item, FlatStopElement) for item in items)
+        if stop_explicitly_defined > 1:
+            logger.warning(
+                "Multiple stop surfaces are defined in the construction items. Only the last one will be set as the "
+                "stop surface in the system.",
+            )
+
         with tighten_log_level("WARNING"):
             try:
                 for item in items:
@@ -1353,7 +1363,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                             prev_surface = surf
 
                             if key == item.stop_surface:
-                                if stop_explicity_defined:
+                                if stop_explicitly_defined:
                                     logger.warning(
                                         "Stop surface '%s' of lens element '%s' is being overridden by an explicit "
                                         "stop surface definition in the construction items.",
@@ -1394,7 +1404,12 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                     self.remove(surf)
                 self[index - 1].thickness.value = orig_start_surf_thickness
                 if orig_stop_data is not None:
-                    self.insert(self.image_surface.number, data=orig_stop_data)
+                    restored_stop = self.insert(self.image_surface.number, data=orig_stop_data)
+                    if not restored_stop.is_stop:
+                        try:
+                            restored_stop.set_as_stop()
+                        except RuntimeError as ex_rs:
+                            logger.warning(str(ex_rs))
                 raise RuntimeError(
                     f"Failed to construct optical stack at index {index} of system '{self.name}'. All changes "
                     f"have been rolled back. Original error: {ex}",
@@ -1410,6 +1425,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                 else:
                     self.global_ref_surface = self[global_ref]
             elif isinstance(global_ref, int):
+                if global_ref < 0 or global_ref >= len(created):
+                    raise ValueError(f"Integer 'global_ref' must be in the range [0, {len(created) - 1}]")
                 self.global_ref_surface = created[global_ref]
             else:
                 raise TypeError(f"Invalid type for 'global_ref': {type(global_ref)}")
