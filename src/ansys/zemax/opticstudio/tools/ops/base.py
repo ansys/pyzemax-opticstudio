@@ -13,6 +13,7 @@ from ...surfaces import Surface
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...utilities.net import raise_if_owner_destroyed
 from ..export_to_cad import ExportToCADOutput, ExportToCADTool
+from ..export_to_speos_whitebox import ExportToSpeosWhiteboxOutput, ExportToSpeosWhiteboxTool
 from ..file_manager import FileManager, ProjectToFileConverter
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
 from ..tool import Tool
@@ -46,6 +47,10 @@ class Tools:
         ToolType.FileManager: ("file_manager.FileManager", "file_manager"),
         ToolType.ProjectToFileConverter: ("file_manager.ProjectToFileConverter", "project_to_file_converter"),
         ToolType.ExportCAD: ("export_to_cad.ExportToCADTool", "export_to_cad"),
+        ToolType.ExportToSpeosWhitebox: (
+            "export_to_speos_whitebox.ExportToSpeosWhiteboxTool",
+            "export_to_speos_whitebox",
+        ),
     }
 
     @classmethod
@@ -233,6 +238,43 @@ class Tools:
                 export_ray_footprint=export_ray_footprint,
                 ray_footprint_layer=ray_footprint_layer,
                 export_chief_ray=export_chief_ray,
+            )
+
+    @staticmethod
+    def open_export_to_speos_whitebox(opsys: T_SystemType | str | None = None) -> ExportToSpeosWhiteboxTool:
+        """Open a new Export to Speos Whitebox tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.ExportToSpeosWhiteboxTool`
+            The newly instantiated tool object.
+        """
+        return ExportToSpeosWhiteboxTool(opsys)
+
+    @classmethod
+    def run_export_to_speos_whitebox(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+    ) -> ExportToSpeosWhiteboxOutput:
+        """Execute a new Export to Speos Whitebox tool with the specified settings."""
+        with cls.open_export_to_speos_whitebox(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
             )
 
     @staticmethod
@@ -902,6 +944,25 @@ class SystemTools(Generic[T_SystemType]):
             export_ray_footprint=export_ray_footprint,
             ray_footprint_layer=ray_footprint_layer,
             export_chief_ray=export_chief_ray,
+        )
+
+    def open_export_to_speos_whitebox(self) -> ExportToSpeosWhiteboxTool:
+        """Open a new Export to Speos Whitebox tool."""
+        return Tools.open_export_to_speos_whitebox(self.opsys)
+
+    def run_export_to_speos_whitebox(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+    ) -> ExportToSpeosWhiteboxOutput:
+        """Execute the Export to Speos Whitebox tool with the specified settings."""
+        return Tools.run_export_to_speos_whitebox(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
         )
 
     def open_zar_creator(self):
