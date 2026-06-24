@@ -25,7 +25,18 @@ class MaterialCatalog:
         self.__owner = weakref.ref(owner)
 
     def __getitem__(self, index: int):
-        """Get the material at the specified integral `index`."""
+        """Get the material at the specified integral `index`.
+
+        Parameters
+        ----------
+        index : int
+            Integral index of the material to retrieve, in the range [0, number of materials in catalog).
+
+        Returns
+        -------
+        material : str
+            Name of the material at the specified index.
+        """
         if not isinstance(index, numbers.Integral):
             raise TypeError(f"Expected index to be of integral type but got: {type(index)}")
 

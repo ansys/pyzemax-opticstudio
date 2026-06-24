@@ -229,9 +229,7 @@ def test_exec_surface_sag(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.surf_info.number == settings.get("surf", opsys.image_surface.number)
     assert out.metadata.criterion == settings.get("criterion", "minimum_volume")
     assert out.metadata.remove_option == settings.get("remove_option", "none")
-    assert out.metadata.consider_off_axis_aperture == settings.get(
-        "consider_off_axis_aperture", False
-    )
+    assert out.metadata.consider_off_axis_aperture == settings.get("consider_off_axis_aperture", False)
     assert out.metadata.reversed == settings.get("reversed", False)
 
     assert out.z.shape == out.shape
@@ -277,9 +275,7 @@ def test_exec_surface_sag_cross(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.surf_info.number == settings.get("surf", opsys.image_surface.number)
     assert out.metadata.criterion == settings.get("criterion", "minimum_volume")
     assert out.metadata.remove_option == settings.get("remove_option", "none")
-    assert out.metadata.consider_off_axis_aperture == settings.get(
-        "consider_off_axis_aperture", False
-    )
+    assert out.metadata.consider_off_axis_aperture == settings.get("consider_off_axis_aperture", False)
     assert out.metadata.reversed == settings.get("reversed", False)
     assert out.metadata.angle.m == settings.get("angle", 0.0)
 
@@ -327,9 +323,7 @@ def test_exec_surface_slope(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.criterion == settings.get("criterion", "minimum_volume")
     assert out.metadata.remove_option == settings.get("remove_option", "none")
     assert out.metadata.data == settings.get("data", "tangential")
-    assert out.metadata.consider_off_axis_aperture == settings.get(
-        "consider_off_axis_aperture", False
-    )
+    assert out.metadata.consider_off_axis_aperture == settings.get("consider_off_axis_aperture", False)
     assert out.metadata.reversed == settings.get("reversed", False)
 
     assert out.z.shape == out.shape
@@ -384,9 +378,7 @@ def test_exec_surface_slope_cross(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.criterion == settings.get("criterion", "minimum_volume")
     assert out.metadata.remove_option == settings.get("remove_option", "none")
     assert out.metadata.data == settings.get("data", "tangential")
-    assert out.metadata.consider_off_axis_aperture == settings.get(
-        "consider_off_axis_aperture", False
-    )
+    assert out.metadata.consider_off_axis_aperture == settings.get("consider_off_axis_aperture", False)
     assert out.metadata.reversed == settings.get("reversed", False)
     assert out.metadata.angle.m == settings.get("angle", 0.0)
 
@@ -434,9 +426,7 @@ def test_exec_surface_curvature(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.criterion == settings.get("criterion", "minimum_volume")
     assert out.metadata.remove_option == settings.get("remove_option", "none")
     assert out.metadata.data == settings.get("data", "tangential")
-    assert out.metadata.consider_off_axis_aperture == settings.get(
-        "consider_off_axis_aperture", False
-    )
+    assert out.metadata.consider_off_axis_aperture == settings.get("consider_off_axis_aperture", False)
     assert out.metadata.reversed == settings.get("reversed", False)
 
     assert out.z.shape == out.shape
@@ -491,9 +481,7 @@ def test_exec_surface_curvature_cross(seq_sys_for_analyses, settings, caplog):
     assert out.metadata.criterion == settings.get("criterion", "minimum_volume")
     assert out.metadata.remove_option == settings.get("remove_option", "none")
     assert out.metadata.data == settings.get("data", "tangential")
-    assert out.metadata.consider_off_axis_aperture == settings.get(
-        "consider_off_axis_aperture", False
-    )
+    assert out.metadata.consider_off_axis_aperture == settings.get("consider_off_axis_aperture", False)
     assert out.metadata.reversed == settings.get("reversed", False)
     assert out.metadata.angle.m == settings.get("angle", 0.0)
 

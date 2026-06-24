@@ -63,14 +63,14 @@ def cycle_param(
 
     Parameters
     ----------
-    func : Callable[[T_CycleParamValueType], Any]
+    func : Callable[[float | int | :class:`pint.Quantity` | str], Any]
         A unary function to call at each step. The type of the argument must correspond to
         the type of the :attr:`.Parameter.value` of `param`.
 
     param : :class:`.Parameter`
         A parameter of the system to vary.
 
-    values : Sequence[T_CycleParamValueType]
+    values : Sequence[float | int | :class:`pint.Quantity` | str]
         The values to cycle through.
 
     show_progress : bool
@@ -171,7 +171,7 @@ def cycle_param_analysis(
     param : :class:`.Parameter`
         A parameter of the system to vary.
 
-    values : Sequence[T_ValueType]
+    values : Iterable[float | int | :class:`pint.Quantity` | str]
         The values to cycle through.
 
     show_progress : bool
@@ -280,7 +280,7 @@ def _scan_param_delegate(
     b = to_quantity(b, units)
     logger.info(
         f"Parameter '{param.name}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps "
-        f"(step size = {((b - a) / (num - 1)):.3g~P}), calling {func.__name__} at each step",
+        f"(step size = {((b - a) / (num - 1)):.3g~#P}), calling {func.__name__} at each step",
     )
     x_arr = Quantity(np.linspace(a.m, b.m, num), units)
 
@@ -334,7 +334,7 @@ def scan_param(
 
     Parameters
     ----------
-    func : Callable[[Quantity], Any]
+    func : Callable[[:class:`pint.Quantity`], Any]
         A unary function to call at each step, taking the value of the parameter as its sole argument.
 
     param : :class:`.NumericParameter`
@@ -416,7 +416,7 @@ def _scan_param_analysis_delegate(
     b = to_quantity(b, units)
     logger.info(
         f"Parameter '{param.name}' to be scanned across range [{a:~P}, {b:~P}] in {num} steps "
-        f"(step size = {(b - a) / (num - 1):.3g~P}), running analysis '{analysis.name}' at each step",
+        f"(step size = {(b - a) / (num - 1):.3g~#P}), running analysis '{analysis.name}' at each step",
     )
     x_arr = Quantity(np.linspace(a.m, b.m, num), units)
 
@@ -518,7 +518,7 @@ def scan_param_analysis(
 
         Default: False
 
-    kwargs : Any
+    kwargs : Keyword Arguments
         Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
     Returns
@@ -565,7 +565,7 @@ def scan_param_delta(
 
     Parameters
     ----------
-    func : Callable[[Quantity], Any]
+    func : Callable[[:class:`pint.Quantity`], Any]
         A unary function to call at each step, taking the value of the parameter as its sole argument.
 
     param : :class:`.NumericParameter`
@@ -575,7 +575,7 @@ def scan_param_delta(
         Value subtracted from the initial `param` value to give the minimum scan value.
 
     b : float | :class:`pint.Quantity` | str, optional
-        Optional value added tp the initial `param` value to give the minimum scan value. If not
+        Optional value added to the initial `param` value to give the minimum scan value. If not
         given this will default to `a`, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
@@ -668,7 +668,7 @@ def scan_param_delta_analysis(
         Value subtracted from the initial `param` value to give the minimum scan value.
 
     b : float | :class:`pint.Quantity` | str, optional
-        Optional value added tp the initial `param` value to give the minimum scan value. If not
+        Optional value added to the initial `param` value to give the minimum scan value. If not
         given this will default to `a`, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
@@ -699,7 +699,7 @@ def scan_param_delta_analysis(
 
         Default: False
 
-    kwargs : Any
+    kwargs : Keyword Arguments
         Additional keyword arguments to forward to the ``run`` method of `analysis`.
 
     Returns

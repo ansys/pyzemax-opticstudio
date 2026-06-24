@@ -1,9 +1,10 @@
 """Common types exposed by PyZemax, to be used for type hinting to enhance API usage."""
 
 from .nsc_objects.detectors.base import DetectorObject
+from .nsc_objects.detectors.polar import DetectorPolarObject
 from .nsc_objects.detectors.rectangle import (
+    DetectorColorObject,
     DetectorRectangleObject,
-    DetectorRectangleObjectData,
 )
 from .nsc_objects.nscobj import NscObject
 from .nsc_objects.nullobj import NullObject
@@ -30,6 +31,8 @@ from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
 from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
 from .results.outputs.analyses.spot import StandardSpotOutput
 from .results.outputs.analyses.wavefront import WavefrontMapOutput
+from .results.outputs.tools.seq_ray_trace import BatchRayTraceResults
+from .surfaces.abcd import ABCDSurface
 from .surfaces.apertures import (
     CircularApertureSettings,
     CircularObscurationSettings,
@@ -43,6 +46,8 @@ from .surfaces.apertures import (
     UserDefinedObscurationSettings,
 )
 from .surfaces.asphere import (
+    AlternateEvenAsphere,
+    AlternateOddAsphere,
     EvenAsphere,
     ExtendedEvenAsphere,
     ExtendedOddAsphere,
@@ -50,11 +55,17 @@ from .surfaces.asphere import (
     OddAsphere,
     QTypeAsphere,
 )
+from .surfaces.atmospheric import AtmosphericSurface
 from .surfaces.blackbox import BlackBoxSurface
 from .surfaces.coordbrk import CoordinateBreak
 from .surfaces.geometries import TiltedSurface
 from .surfaces.grating import DiffractionGratingSurface
+from .surfaces.gridsag import GridSagSurface
+from .surfaces.irregular import IrregularSurface
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
-from .surfaces.polynomial import PolynomialSurface
+from .surfaces.polarizers import JonesMatrixSurface, MuellerMatrixSurface
+from .surfaces.polynomial import ExtendedPolynomialSurface, PolynomialSurface
+from .surfaces.spline import CubicSpline, ExtendedCubicSpline
 from .surfaces.standard import BiconicSurface, Standard
 from .surfaces.surface import Surface
+from .surfaces.zernike import ZernikeStandardSag

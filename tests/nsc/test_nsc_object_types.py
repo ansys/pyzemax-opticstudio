@@ -7,7 +7,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.parameter.base import Parameter
-from ansys.zemax.opticstudio.parameter.radius import CurvatureAuxParameter, RadiusOfCurvParameter
+from ansys.zemax.opticstudio.parameter.radius import NscCurvatureAuxParameter, NscRadiusOfCurvParameter
 
 from ..utils import assert_entries_in_data_str
 
@@ -32,6 +32,10 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.AnnulusObjectData, zmx.typing.AnnulusObject),
         (zmx.NscObjectType.DetectorRectangle, zmx.typing.DetectorRectangleObject),
         (zmx.nsc_objects.detectors.DetectorRectangleObjectData, zmx.typing.DetectorRectangleObject),
+        (zmx.NscObjectType.DetectorColor, zmx.typing.DetectorColorObject),
+        (zmx.nsc_objects.detectors.DetectorColorObjectData, zmx.typing.DetectorColorObject),
+        (zmx.NscObjectType.DetectorPolar, zmx.typing.DetectorPolarObject),
+        (zmx.nsc_objects.detectors.DetectorPolarObjectData, zmx.typing.DetectorPolarObject),
         (zmx.NscObjectType.Ellipse, zmx.typing.EllipseObject),
         (zmx.nsc_objects.EllipseObjectData, zmx.typing.EllipseObject),
         (zmx.NscObjectType.NullObject, zmx.typing.NullObject),
@@ -69,8 +73,9 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         obj = opsys.append(obj_type=obj_type)
     else:
         assert issubclass(obj_type_or_data, zmx.nsc_objects.NscObjectData)
-        obj_type = obj_type_or_data.obj_type
-        obj = opsys.append(data=obj_type_or_data())
+        data = obj_type_or_data()
+        obj_type = data.obj_type
+        obj = opsys.append(data=data)
 
     assert isinstance(obj, expect_cls)
     assert obj.data_type == obj_type
@@ -97,7 +102,7 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
 
             assert "DISABLED" not in str(p)
 
-            if isinstance(p, (RadiusOfCurvParameter, CurvatureAuxParameter)):
+            if isinstance(p, (NscRadiusOfCurvParameter, NscCurvatureAuxParameter)):
                 assert p.value.m == 0 or math.isinf(p.value.m)
                 continue
 

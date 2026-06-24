@@ -241,6 +241,17 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
                 "remove_tilt": True,
             },
         ),
+        (
+            "relative_illumination",
+            {
+                "wave": "opsys.primary_wavelength",
+                "scan_type": "+y",
+                "ray_density": 10,
+                "field_density": 20,
+                "used_pol": False,
+                "remove_vignetting": True,
+            },
+        ),
     ),
 )
 def test_analysis_export_import_settings_json(seq_sys_for_analyses, analysis_name_settings, tmp_path, caplog):
@@ -348,10 +359,11 @@ def test_phase_analysis_export_import_settings_json(
         "surface_phase_cross",
         "surface_phase_slope",
         "surface_phase_slope_cross",
+        "relative_illumination",
     ),
 )
-def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
-    opsys = seq_sys_for_analyses
+def test_analysis_output_metadata_str(seq_sys_for_slow_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     out = getattr(opsys.analyses, f"run_{analysis_name}")()
 
@@ -425,6 +437,7 @@ def test_mtf_vs_field_analysis_output_metadata_str(seq_sys_for_analyses, analysi
         "surface_phase_cross",
         "surface_phase_slope",
         "surface_phase_slope_cross",
+        "relative_illumination",
     ),
 )
 @pytest.mark.parametrize("ext", (".json", ".pkl"))
@@ -469,6 +482,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "surface_phase_cross",
         "surface_phase_slope",
         "surface_phase_slope_cross",
+        "relative_illumination",
     ),
 )
 def test_analysis_output_retrieve_results_text(seq_sys_for_analyses, analysis_name, caplog):
@@ -503,6 +517,10 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "single_ray_trace",
         ("single_ray_trace", {"plot_type": ("z", "n")}),
         ("single_ray_trace", {"plot_type": ("surf", "angle")}),
+        "standard_spot",
+        ("standard_spot", {"split": None}),
+        ("standard_spot", {"split": "field + wave"}),
+        ("standard_spot", {"split": "wave + field"}),
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
@@ -534,6 +552,8 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "rms_wavelength",
         "wavefront_map",
         ("wavefront_map", {"plot_type": "contour"}),
+        "relative_illumination",
+        ("relative_illumination", {"logy": True}),
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))

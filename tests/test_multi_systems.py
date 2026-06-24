@@ -86,7 +86,7 @@ def test_make_new_system(zos_conn, mode):
     [
         ("Sequential/Objectives/Doublet.zmx", "seq"),
         ("Sequential/Objectives/Even Asphere.zmx", "seq"),
-        ("NSC_Data1.zmx", "nsc"),
+        ("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx", "nsc"),
     ],
 )
 def test_load_new_system(zos_conn, sample):

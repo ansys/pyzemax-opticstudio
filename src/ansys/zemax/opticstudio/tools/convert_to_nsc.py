@@ -382,11 +382,14 @@ class ConvertToNSCTool(Tool):
             )
 
             if logger.isEnabledFor(_DETAIL_LOG_LEVEL):
-                tables = opsys.tabulate(show=False, leading=0)
-                console = Console(file=StringIO(), record=True)
-                console.print(*tables.values())
-                rendered = console.export_text()
-                logdetail(logger, "%s", rendered, extra={"renderable": True})
+                try:
+                    tables = opsys.tabulate(show=False, leading=0)
+                    console = Console(file=StringIO(), record=True)
+                    console.print(*tables.values())
+                    rendered = console.export_text()
+                    logdetail(logger, "%s", rendered, extra={"renderable": True})
+                except Exception as ex:
+                    logger.warning("Failed to tabulate converted NSC system: %s", ex)
 
         warn_no_stop = False
         if smhw := settings_cache.get("stop_mech_hwidth", self.stop_mech_hwidth):

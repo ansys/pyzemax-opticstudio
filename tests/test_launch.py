@@ -2,13 +2,14 @@
 
 import logging
 from pathlib import Path
+import warnings
 
 import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.zos import ZOS
 
-from .utils import assert_entries_in_data_str, assert_max_log_level
+from .utils import assert_count_log_level, assert_entries_in_data_str, assert_max_log_level
 
 ## NOTE: Do not use the zos_conn fixture in any test in this file! These tests are for directly
 ##       checking the functionality of launching and closing ZOS.
@@ -48,6 +49,14 @@ def _check_disconnected(zos: ZOS):
 
     assert len(zos.optical_systems) == 0
     assert zos.primary_system is None
+
+
+def _resolve_installed_version(expect_version: zmx.versioning.AZOSVersion | Path | str) -> zmx.versioning.AZOSVersion:
+    if not zmx.utilities.misc.is_path_like(expect_version):
+        return expect_version
+
+    version_path = Path(expect_version).resolve()
+    return next(version for version, path in zmx.where_zos_versions().items() if path.resolve() == version_path)
 
 
 def test_list_zos_versions_non_empty():
@@ -157,7 +166,7 @@ def test_launch_version_via_path(zos_version, caplog):
     [
         ("Samples/Sequential/Objectives/Doublet.zmx", "seq"),
         (r"Samples\Sequential\Objectives\Even Asphere.zmx", "seq"),
-        ("Samples/NSC_Data1.zmx", "nsc"),
+        ("Samples/Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx", "nsc"),
     ],
 )
 @pytest.mark.parametrize("no_analyses", [False, True])
@@ -221,6 +230,33 @@ def test_close_twice_warns(zos_version):
         zmx.close_zos()
 
 
+def test_launch_with_supported_version_window_does_not_warn(zos_version, monkeypatch):
+    actual_version = _resolve_installed_version(zos_version)
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MIN", actual_version)
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MAX", actual_version)
+
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        with zmx.launch_zos(version=zos_version) as zos:
+            _check_default_connected(zos, expect_version=zos_version)
+
+    _check_disconnected(zos)
+    assert not [w for w in record if "supported window" in str(w.message)]
+
+
+def test_launch_with_unsupported_version_window_warns(zos_version, monkeypatch):
+    actual_version = _resolve_installed_version(zos_version)
+    unsupported_version = zmx.versioning.AZOSVersion(f"{actual_version.epoch}R{actual_version.major + 1}")
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MIN", unsupported_version)
+    monkeypatch.setattr(zmx.versioning, "SUPPORTED_OPTICSTUDIO_MAX", unsupported_version)
+
+    with pytest.warns(UserWarning, match="lies outside this supported window"):
+        with zmx.launch_zos(version=zos_version) as zos:
+            _check_default_connected(zos, expect_version=zos_version)
+
+    _check_disconnected(zos)
+
+
 def test_launch_invalid_version_arg_raises():
     with pytest.raises(ValueError, match="Invalid formatting for.*version"):
         zmx.launch_zos(version="badly formed")
@@ -238,6 +274,17 @@ def test_launch_not_installed_version_raises(version):
         zmx.launch_zos(version=version)
 
 
+def test_launch_short_timeout_raises(zos_version, caplog):
+    with pytest.raises(
+        RuntimeError,
+        match="Failed to connect to new OpticStudio application instance within the specified timeout",
+    ):
+        zmx.launch_zos(version=zos_version, timeout="1 s")
+
+    assert_count_log_level(caplog.records, logging.WARNING, expect_count=1)
+    assert_count_log_level(caplog.records, logging.CRITICAL, expect_count=1)
+
+
 def test_launch_different_version_raises(zos_version):
     versions = zmx.where_zos_versions()
     if len(versions) == 1:
@@ -249,5 +296,5 @@ def test_launch_different_version_raises(zos_version):
         )
     else:
         diff_version = next(v for v in versions if v != zos_version)
-        with pytest.raises(RuntimeError, match=f"Cannot launch.*different version"):
+        with pytest.raises(RuntimeError, match=f"Cannot change ZOS-API version.*same session"):
             zmx.launch_zos(version=diff_version)

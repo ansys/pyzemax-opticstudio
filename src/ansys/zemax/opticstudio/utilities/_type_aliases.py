@@ -13,6 +13,7 @@ from pint.facets.plain import PlainQuantity
 AnyArrayTy = npt.NDArray
 Int32ArrayTy = npt.NDArray[np.int32]
 Int64ArrayTy = npt.NDArray[np.int64]
+UInt8ArrayTy = npt.NDArray[np.uint8]
 IntArrayTy = npt.NDArray[np.intp]
 FloatArrayTy = npt.NDArray[np.float32]
 DoubleArrayTy = npt.NDArray[np.float64]
@@ -25,6 +26,7 @@ RealArrayTy = DoubleArrayTy | FloatArrayTy | IntArrayTy
 ### Non-quantity type aliases ###
 
 RealMaybeArrayTy = float | FloatArrayTy | DoubleArrayTy
+ComplexMaybeArrayTy = complex | ComplexFloatArrayTy | ComplexArrayTy
 
 ### Structured NumPy array type aliases ###
 

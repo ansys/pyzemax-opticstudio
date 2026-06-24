@@ -1,8 +1,7 @@
 """Field curvature and distortion output results."""
 
 from dataclasses import dataclass
-from itertools import batched
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -12,12 +11,14 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleOrStructArrayQuantityTy, StructArrayQuantityTy
 from ....utilities.arrays import check_arrays_match
+from ....utilities.misc import batched
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata, _StateBasedSerializationMixin
 from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 
@@ -74,7 +75,24 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
         return state
 
     def __getitem__(self, key: Wavelength | str) -> DoubleOrStructArrayQuantityTy:
-        """Allow direct indexing of curvature results by wavelength."""
+        """Allow direct indexing of curvature results by wavelength.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            The wavelength for which to retrieve curvature data. This can be specified either as a
+            :class:`.Wavelength` object or as a string matching the wavelength name.
+
+        Returns
+        -------
+        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The curvature data for the specified wavelength.
+
+        Raises
+        ------
+        KeyError
+            If curvature data for the specified wavelength is not found in the results.
+        """
         if isinstance(key, Wavelength):
             key = key.name
 
@@ -123,7 +141,20 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
         return self._y.m.dtype.names or ()
 
     def get(self, key: Wavelength | str) -> Optional[DoubleOrStructArrayQuantityTy]:
-        """Get curvature data for a specific wavelength, returning None if not found."""
+        """Get curvature data for a specific wavelength, returning None if not found.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            The wavelength for which to retrieve curvature data. This can be specified either as a
+            :class:`.Wavelength` object or as a string matching the wavelength name.
+
+        Returns
+        -------
+        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The curvature data for the specified wavelength. If curvature data for the specified wavelength
+            is not found, returns None.
+        """
         try:
             return self[key]
         except KeyError:
@@ -136,11 +167,56 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = False,
         **_,
     ) -> tuple["Figure", "Axes"]:
-        """Plot the field curvature results."""
+        """Plot the field curvature results.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
+        """
         from matplotlib.axes import Axes
         from matplotlib.lines import Line2D
         import matplotlib.pyplot as plt
@@ -212,7 +288,24 @@ class DistortionResults(_StateBasedSerializationMixin):
         return state
 
     def __getitem__(self, key: Wavelength | str) -> DoubleArrayQuantityTy:
-        """Allow direct indexing of distortion results by wavelength."""
+        """Allow direct indexing of distortion results by wavelength.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            The wavelength for which to retrieve distortion data. This can be specified either as a
+            :class:`.Wavelength` object or as a string matching the wavelength name.
+
+        Returns
+        -------
+        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The distortion data for the specified wavelength.
+
+        Raises
+        ------
+        KeyError
+            If distortion data for the specified wavelength is not found in the results.
+        """
         if isinstance(key, Wavelength):
             key = key.name
         if key not in self.keys():
@@ -221,7 +314,7 @@ class DistortionResults(_StateBasedSerializationMixin):
 
     @property
     def header(self) -> str:
-        """A header describing the field curvature data."""
+        """A header describing the distortion data."""
         return self._owner.header
 
     @property
@@ -233,7 +326,7 @@ class DistortionResults(_StateBasedSerializationMixin):
 
     @property
     def labels(self) -> list[str]:
-        """The labels for the field curvature data."""
+        """The labels for the distortion data."""
         own_label = f" [{self._owner.name}]" if self._owner.name else ""
         return [wave_data.description + own_label for wave_data in self._owner.metadata.waves.values()]
 
@@ -256,7 +349,20 @@ class DistortionResults(_StateBasedSerializationMixin):
         return self._y.m.dtype.names or ()
 
     def get(self, key: Wavelength | str) -> Optional[DoubleArrayQuantityTy]:
-        """Get distortion data for a specific wavelength, returning None if not found."""
+        """Get distortion data for a specific wavelength, returning None if not found.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            The wavelength for which to retrieve distortion data. This can be specified either as a
+            :class:`.Wavelength` object or as a string matching the wavelength name.
+
+        Returns
+        -------
+        data : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The distortion data for the specified wavelength. If distortion data for the specified wavelength
+            is not found, returns None.
+        """
         try:
             return self[key]
         except KeyError:
@@ -269,11 +375,56 @@ class DistortionResults(_StateBasedSerializationMixin):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = False,
         **_,
     ) -> tuple["Figure", "Axes"]:
-        """Plot the distortion results."""
+        """Plot the distortion results.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
+        """
         from matplotlib.axes import Axes
         import matplotlib.pyplot as plt
 
@@ -437,11 +588,56 @@ class FieldCurvatureAndDistortionOutput(AnalysisOutput[FieldCurvatureAndDistorti
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = False,
         **_,
     ) -> tuple["Figure", tuple["Axes", "Axes"]]:
-        """Plot the field curvature and distortion results on separate axes."""
+        """Plot the field curvature and distortion results on separate axes.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        axes : tuple[:class:`matplotlib.axes.Axes`, :class:`matplotlib.axes.Axes`]
+            The corresponding axes objects for curvature and distortion plots.
+        """
         from matplotlib.axes import Axes
 
         fig, axes = get_fig_ax(fig, nrows=1, ncols=2, sharey=True)

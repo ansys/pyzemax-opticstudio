@@ -63,7 +63,18 @@ class CreateZARTool(Tool):
         self.TheTool.SetArchiveFileName(str(self.__zar_file))
 
         result = Path(self.TheTool.GetArchiveFileName())
-        if result != self.__zar_file:
+
+        try:
+            result_norm = result.resolve()
+        except:
+            result_norm = result
+
+        try:
+            expect_norm = self.__zar_file.resolve()
+        except:
+            expect_norm = self.__zar_file
+
+        if result_norm != expect_norm:
             raise ValueError(f"Failed to set the ZAR file to '{self.__zar_file}'. Please make sure the path is valid.")
 
     @property
@@ -245,16 +256,16 @@ class RestoreZARTool(Tool):
         """Construct the tool."""
         super().__init__(ToolType.RestoreZAR, opsys, defer_sview_init=True)
         self.__output_folder = Path(self.opsys.filepath).parent
-        self.__files = []
+        self.__files: list[ArchivedFileOverwriteStatus] = []
         self.__zar_file = Path(self.TheTool.ArchiveFile)
         self._initialize(self.TheTool, has_interface=True)
 
     def _initialize_file_status(self):
         """Initialize the internal file status list from the tool."""
-        for i in range(self.TheTool.NumberOfFilesInArchive):
-            self.__files.append(
-                ArchivedFileOverwriteStatus(filename=self.TheTool.GetFileNameInArchive(i), overwritten=False),
-            )
+        self.__files = [
+            ArchivedFileOverwriteStatus(filename=self.TheTool.GetFileNameInArchive(i), overwritten=False)
+            for i in range(self.TheTool.NumberOfFilesInArchive)
+        ]
 
     def _update_all_files_status(self, overwrite: bool = False):
         """Update the internal file status list from the tool."""
@@ -273,7 +284,7 @@ class RestoreZARTool(Tool):
             self.__zar_file = val
             logger.warning(
                 "Setting the ZAR file to the current directory '.' won't change the ZAR file. "
-                "Note:If you are using the reset_settings method, the ZAR file will not be "
+                "Note: If you are using the reset_settings method, the ZAR file will not be "
                 "reset to the current directory."
             )
         else:
@@ -397,7 +408,7 @@ class RestoreZARTool(Tool):
         to_project_directory : bool, optional
             Whether to restore files to the project directory, by default None
 
-        overwrite : bool, optional
+        overwrite_all : bool, optional
             Whether to overwrite existing files during restore, by default None
 
         Returns
@@ -443,7 +454,7 @@ class RestoreZARTool(Tool):
         to_project_directory: bool | None = None,
         **_,
     ) -> SettingsView:
-        """Specify / retrieve values for the Zemax Archive Creator settings.
+        """Specify / retrieve values for the Restore Zemax Archive settings.
 
         Parameters
         ----------

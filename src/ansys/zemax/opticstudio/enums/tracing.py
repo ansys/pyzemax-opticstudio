@@ -1,6 +1,7 @@
 """Enums associated with ray tracing data."""
 
-from enum import IntEnum
+from enum import Enum, IntEnum, auto
+from typing import Literal
 
 
 class RayStatus(IntEnum):
@@ -39,3 +40,25 @@ class RayStatus(IntEnum):
             The first status literal with integer value at least as large as `value`.
         """
         return next((x for x in cls if x >= value), None)
+
+
+class BatchRayTraceMode(Enum):
+    """The type of batch ray trace to perform."""
+
+    NormalizedPupilUnpolarized = auto()
+    DirectUnpolarized = auto()
+    NormalizedPupilPolarized = auto()
+    DirectPolarized = auto()
+
+    @property
+    def is_polarized(self) -> bool:
+        """Whether this ray trace mode is polarized."""
+        return self == BatchRayTraceMode.NormalizedPupilPolarized or self == BatchRayTraceMode.DirectPolarized
+
+
+_Ty_BatchRayTraceMode = Literal[
+    "NormalizedPupilUnpolarized",
+    "DirectUnpolarized",
+    "NormalizedPupilPolarized",
+    "DirectPolarized",
+]

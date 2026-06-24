@@ -6,7 +6,7 @@ import logging
 import os
 from pathlib import Path
 import sys
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, Optional
 
 from rich.console import Console
 from rich.default_styles import DEFAULT_STYLES
@@ -17,6 +17,9 @@ import rich.themes
 
 from . import LOGGER
 from .enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
+
+if TYPE_CHECKING:
+    from pyvista.jupyter import JupyterBackendOptions
 
 _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity | _Ty_ActionSystemStatusLogVerbosity
 
@@ -73,6 +76,7 @@ def logtrace(logger: logging.Logger, message: str, *args, **kwargs):
     **kwargs
         Keyword arguments for the log message.
     """
+    kwargs.setdefault("stacklevel", 3)
     getattr(logger, "trace")(message, *args, **kwargs)
 
 
@@ -93,6 +97,7 @@ def logdetail(logger: logging.Logger, message: str, *args, **kwargs):
     **kwargs
         Keyword arguments for the log message.
     """
+    kwargs.setdefault("stacklevel", 3)
     getattr(logger, "detail")(message, *args, **kwargs)
 
 
@@ -187,10 +192,11 @@ def auto_configure(
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
-    log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.MajorValueChanges,
+    log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.All,
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
     pyvista_theme: Literal["auto", "default", "dark"] | None = "auto",
+    pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = "trame",
     rich_tracebacks: bool = True,
 ):
     """Configure PyZemax run-time environment settings with a sensible set of defaults.
@@ -205,7 +211,7 @@ def auto_configure(
 
         Default: "DETAIL"
 
-    log_to_stream : Literal["stdout", "stderr"] | bool
+    log_to_stream : {"stdout", "stderr"} | bool
         Whether to log to a stream, with optional specification of which standard stream to use.
 
         Setting this to ``True`` has the same effect as "stdout"; both translating to using
@@ -225,7 +231,7 @@ def auto_configure(
 
         Default: False, such that no file-based logging is set up.
 
-    log_file_open_mode : Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"]
+    log_file_open_mode : {"w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"}
         The mode for opening the log file if `log_to_file` evaluates to a true value. See
         the standard Python :func:`open` function docs for details on this argument.
 
@@ -250,7 +256,7 @@ def auto_configure(
     log_system_status_verbosity : :class:`.ActionSystemStatusLogVerbosity` | str
         The verbosity level for actions which result in logged system status messages.
 
-        Default: "MajorValueChanges"
+        Default: "All", which logs all system status messages for actions that trigger them.
 
     log_disable_nyi_warnings : bool
         Whether to switch off logger warnings indicating not-yet-implemented features.
@@ -259,7 +265,7 @@ def auto_configure(
 
         Default: False
 
-    plot_style : dict[str] | Path | Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
+    plot_style : dict[str] | Path | {"pyzemax-auto", "pyzemax-default", "pyzemax-dark"} | None
         Matplotlib style specification to use when plotting.
 
         Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
@@ -270,11 +276,20 @@ def auto_configure(
 
         Default: "pyzemax-auto"
 
-    pyvista_theme : Literal["auto", "default", "dark"] | None
+    pyvista_theme : {"auto", "default", "dark"} | None
         The PyVista theme to use for PyVista-based plotting.
 
         Default: "auto", which selects the dark theme if the Windows theme is dark, and the default
         theme otherwise.
+
+    pyvista_jupyter_backend : {"static", "client", "server", "trame", "html", "none"} | None
+        The PyVista Jupyter backend to use for PyVista-based plotting when in a Jupyter environment. See
+        :func:`pyvista.set_jupyter_backend` for details on the options for this argument.
+
+        This argument is ignored if not in a Jupyter environment.
+
+        Default: "trame", which provides the full Trame-based backend that combines both 'server' and 'client'
+        into one backend.
 
     rich_tracebacks : bool
         Whether to enable tracebacks with syntax highlighting and formatting, provided
@@ -295,6 +310,7 @@ def auto_configure(
         log_disable_nyi_warnings=log_disable_nyi_warnings,
         plot_style=plot_style,
         pyvista_theme=pyvista_theme,
+        pyvista_jupyter_backend=pyvista_jupyter_backend,
         rich_tracebacks=rich_tracebacks,
     )
 
@@ -311,6 +327,7 @@ def configure(
     log_disable_nyi_warnings: bool = False,
     plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = None,
     pyvista_theme: Literal["auto", "default", "dark"] | None = None,
+    pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = None,
     rich_tracebacks: bool = False,
 ):
     """Configure PyZemax run-time environment settings.
@@ -331,7 +348,7 @@ def configure(
 
         Default: None, such that the log-level of the package logger is not changed.
 
-    log_to_stream : Literal["stdout", "stderr"] | bool
+    log_to_stream : {"stdout", "stderr"} | bool
         Whether to log to a stream, with optional specification of which standard stream to use.
 
         Setting this to ``True`` has the same effect as "stdout"; both translating to using
@@ -351,7 +368,7 @@ def configure(
 
         Default: False, such that no file-based logging is set up.
 
-    log_file_open_mode : Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"]
+    log_file_open_mode : {"w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"}
         The mode for opening the log file if `log_to_file` evaluates to a true value. See
         the standard Python :func:`open` function docs for details on this argument.
 
@@ -385,7 +402,7 @@ def configure(
 
         Default: False
 
-    plot_style : dict[str] | Path | Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
+    plot_style : dict[str] | Path | {"pyzemax-auto", "pyzemax-default", "pyzemax-dark"} | None
         Matplotlib style specification to use when plotting.
 
         Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
@@ -396,10 +413,20 @@ def configure(
 
         Default: None
 
-    pyvista_theme : Literal["auto", "default", "dark"] | None
+    pyvista_theme : {"auto", "default", "dark"} | None
         The PyVista theme to use for PyVista-based plotting.
 
         Default: None
+
+    pyvista_jupyter_backend : {"static", "client", "server", "trame", "html", "none"} | None
+        The PyVista Jupyter backend to use for PyVista-based plotting when in a Jupyter environment. See
+        :func:`pyvista.set_jupyter_backend` for details on the options for this argument.
+
+        This argument is ignored if not in a Jupyter environment.
+
+        Default: None, such that the PyVista Jupyter backend is not changed. If you want to set
+        this to a specific value (e.g. "trame") by default when in a Jupyter environment, use
+        :func:`.auto_configure` instead of this function.
 
     rich_tracebacks : bool
         Whether to enable tracebacks with syntax highlighting and formatting, provided
@@ -496,20 +523,35 @@ def configure(
             LOGGER.info("Using PyVista dark theme.")
             pv.global_theme.load_theme(DarkTheme())
 
+    if pyvista_jupyter_backend and is_jpy:
+        import pyvista as pv
+
+        pv.set_jupyter_backend(pyvista_jupyter_backend)
+        LOGGER.info("Set PyVista Jupyter backend to '%s'.", pyvista_jupyter_backend)
+
     _SESSION.enable_not_yet_impl_log_warnings = not log_disable_nyi_warnings
 
     LOGGER.debug("%s", _SESSION)
 
 
-def are_nyi_warnings_enabled() -> bool:
+def are_nyi_warnings_enabled(value: bool | None = None) -> bool:
     """Check if not-yet-implemented warnings are enabled in the logger.
 
+    Parameters
+    ----------
+    value : bool | None
+        If specified, set the not-yet-implemented warnings enabled flag to this value.
+
+        Default: None, such that the value is not changed.
     Returns
     -------
     flag : bool
         True if not-yet-implemented warnings are enabled, False otherwise.
     """
     from . import _SESSION
+
+    if value is not None:
+        _SESSION.enable_not_yet_impl_log_warnings = bool(value)
 
     return _SESSION.enable_not_yet_impl_log_warnings
 

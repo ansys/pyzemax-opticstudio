@@ -4,11 +4,13 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from ..enums.logs import ActionSystemStatusLogVerbosity
+from ..enums.parameters import ParameterCategory
 from ..sysdata.materials import MaterialCatalog
 from ..utilities.data import BaseFrozenData
 from ..utilities.refs import get_owning_opsys
 from ..utilities.strings import indent, suggest_matches
 from .base import StringParameter
+from .solvers.material import MaterialParameterSolver
 
 
 @dataclass(frozen=True)
@@ -23,9 +25,9 @@ class GlassData(BaseFrozenData):
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
-        "nd": "Refractive Index (nd)",
-        "vd": "Abbe Number (vd)",
-        "dpgf": "Partial Dispersion (dpgf)",
+        "nd": "Refractive Index (Nd)",
+        "vd": "Abbe Number (Vd)",
+        "dpgf": "Partial Dispersion (dPgF)",
     }
 
     _exclude_from_auto_str = ("name", "catalog")
@@ -35,10 +37,14 @@ class GlassData(BaseFrozenData):
         return f"{self.name} (in catalog: '{self.catalog}')\n" + indent(super().__str__())
 
 
-class MaterialParameter(StringParameter):
+class MaterialParameter(StringParameter[MaterialParameterSolver]):
     """A material type parameter."""
 
     _name = "Material"
+
+    _category = ParameterCategory.Material
+
+    _solver_class_type = MaterialParameterSolver
 
     _value_severity = ActionSystemStatusLogVerbosity.MajorValueChanges
 
@@ -93,7 +99,7 @@ class MaterialParameter(StringParameter):
 
         Returns
         -------
-        materials : tuple[str]
+        materials : tuple[str, ...]
             The names of all available materials.
         """
         return tuple(get_owning_opsys(self).system_data.material_catalogs.get_available_materials())
@@ -103,9 +109,14 @@ class MaterialParameter(StringParameter):
 
         Returns
         -------
-        data : :class:`.GlassData`
+        data : :class:`.GlassData` | None
             An object holding data associated with the material, or None if there
             is no material applied to this parameter.
+
+        Raises
+        ------
+        RuntimeError
+            If there was an issue retrieving the material data from the Zemax API.
         """
         catalog = self.catalog
         if catalog is None:

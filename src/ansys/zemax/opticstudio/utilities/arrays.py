@@ -1,6 +1,6 @@
 """Numerical array utility functions."""
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 
 import numpy as np
 import rich
@@ -42,7 +42,8 @@ def check_arrays_match(x: AnyArrayTy, y: AnyArrayTy) -> bool:
 
 def rich_tabulate_array(
     arr: StructArrayTy,
-    title: str | None = None,
+    title: Optional[str] = None,
+    apply_cmap: Optional[str | dict[str, str]] = "cet_CET_CBD1",
     overflow: "_rich_OverflowMethod" = "fold",
     show: bool = True,
     double_fmt: str = ".5g",
@@ -59,6 +60,12 @@ def rich_tabulate_array(
         Title for the table.
 
         Default: None
+
+    apply_cmap : str or dict, optional
+        Colormap to apply to numeric columns. Can be a single colormap name or a dictionary
+        mapping column names to colormap names.
+
+        Default: "cet_CET_CBD1"
 
     overflow : str, optional
         The overflow handling method for each table column.
@@ -83,6 +90,8 @@ def rich_tabulate_array(
     table : :class:`rich.table.Table`
         The generated rich table object.
     """
+    from matplotlib.colors import LinearSegmentedColormap
+    import matplotlib.pyplot as plt
 
     def _format_rich_table_header(header: str, value: Any) -> str:
         from .data import _default_name_format
@@ -99,18 +108,42 @@ def rich_tabulate_array(
     kwargs.setdefault("box", _rich_Box.SIMPLE)
 
     table = _rich_Table(title=title, **kwargs)
-    columns: list[RealArrayTy | RealArrayQuantityTy] = []
+    columns: dict[str, RealArrayTy | RealArrayQuantityTy] = {}
+    var_limits: dict[str, tuple[float, float]] = {}
     for name in names:
         col = arr[name]
-        columns.append(col)
+        columns[name] = col
         table.add_column(_format_rich_table_header(name, col), justify="right", overflow=overflow)
+
+        if apply_cmap is not None:
+            col = value_magnitude(col)
+            finite_col = col[np.isfinite(col)]
+            if finite_col.size > 0:
+                var_limits[name] = (finite_col.min(), finite_col.max())
 
     for i in range(arr.shape[0]):
         row: list[_rich_Text] = []
-        for col in columns:
+        for name, col in columns.items():
             val = col[i]  # pyright: ignore[reportIndexIssue]
             vm = value_magnitude(val)
-            row.append(_rich_Text(f"{vm:{double_fmt}}"))
+
+            style = ""
+            if apply_cmap is not None and name in var_limits:
+                vmin, vmax = var_limits[name]
+                if np.isfinite(vm) and vmin < vmax:
+                    if isinstance(apply_cmap, str):
+                        full_cmap = plt.get_cmap(apply_cmap)
+                    else:
+                        full_cmap = plt.get_cmap(apply_cmap.get(name, "cet_CET_CBD1"))
+
+                    cmap = LinearSegmentedColormap.from_list(
+                        f"{full_cmap.name}_trunc",
+                        full_cmap(np.linspace(0.1, 0.9, full_cmap.N)),
+                    )
+                    norm_vm = (vm - vmin) / (vmax - vmin)
+                    r, g, b = cmap(norm_vm, bytes=True)[:3]
+                    style = f"rgb({r},{g},{b})"
+            row.append(_rich_Text(f"{vm:{double_fmt}}", style=style))
         table.add_row(*row)
 
     if show:

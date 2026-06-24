@@ -43,6 +43,42 @@ class ToolType(VersionedEnum):
     RayDatabaseReader = auto()
     SequenceSelector = auto()
     NSCQuickFocus = auto()
+    CrossSectionExport = auto()
+    Seq3DViewerExport = auto()
+    SeqShadedModelExport = auto()
+    Nsc3DViewerExport = auto()
+    NscShadedModelExport = auto()
+    FileManager = auto()
+    ProjectToFileConverter = auto()
+
+    @property
+    def nested_tools_interface(self) -> str | None:
+        """The interface of the tool which contains nested tools, if applicable."""
+        if self in (
+            ToolType.CrossSectionExport,
+            ToolType.Seq3DViewerExport,
+            ToolType.SeqShadedModelExport,
+            ToolType.Nsc3DViewerExport,
+            ToolType.NscShadedModelExport,
+        ):
+            return "Layouts"
+        return None
+
+    @property
+    def opener_method(self) -> str:
+        """The method used to open the tool."""
+        match self:
+            case ToolType.Seq3DViewerExport:
+                name = "3DViewerExport"
+            case ToolType.SeqShadedModelExport:
+                name = "ShadedModelExport"
+            case ToolType.Nsc3DViewerExport:
+                name = "NSC3DLayoutExport"
+            case ToolType.NscShadedModelExport:
+                name = "NSCShadedModelExport"
+            case _:
+                name = self.name
+        return f"Open{name}"
 
     @staticmethod
     def get_version_constraints():

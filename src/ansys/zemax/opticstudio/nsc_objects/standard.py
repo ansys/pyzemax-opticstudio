@@ -6,7 +6,7 @@ import math
 from .. import Quantity
 from ..enums import NscObjectType
 from ..parameter.base import _ParameterInfo
-from ..parameter.radius import ConicParameter, CurvatureAuxParameter, RadiusOfCurvParameter
+from ..parameter.radius import ConicParameter, NscCurvatureAuxParameter, NscRadiusOfCurvParameter
 from ..parameter.sdia import (
     ClearSDIAParameter,
     MaxApertureParameter,
@@ -91,11 +91,11 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
 
     _param_metadata = {
         **NscObject._param_metadata,
+        "radius": _ParameterInfo(NscRadiusOfCurvParameter, "TheData.RadiusCell"),
+        "curv": _ParameterInfo(NscCurvatureAuxParameter, "TheData.RadiusCell"),
         "conic": _ParameterInfo(ConicParameter, "TheData.ConicCell"),
-        "radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.RadiusCell"),
-        "curv": _ParameterInfo(CurvatureAuxParameter, "TheData.RadiusCell"),
-        "min_aper": _ParameterInfo(MinApertureParameter, "TheData.MinApertureCell"),
         "max_aper": _ParameterInfo(MaxApertureParameter, "TheData.MaxApertureCell"),
+        "min_aper": _ParameterInfo(MinApertureParameter, "TheData.MinApertureCell"),
     }
 
     @property
@@ -108,7 +108,7 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
         self._conic.value = value
 
     @property
-    def curv(self) -> CurvatureAuxParameter:
+    def curv(self) -> NscCurvatureAuxParameter:
         """Curvature (reciprocal of radius of curvature) of the standard surface.
 
         .. note::
@@ -116,7 +116,7 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.StandardSurfaceObject.radius`
-            (i.e., the radius cell). The :attr:`.CurvatureAuxParameter.value` property will
+            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property will
             apply the reciprocal to the value of the underlying cell to get / set the radius
             from the curvature.
 
@@ -158,7 +158,7 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
         self._max_aper.value = value
 
     @property
-    def radius(self) -> RadiusOfCurvParameter:
+    def radius(self) -> NscRadiusOfCurvParameter:
         """Radius of curvature of the surface."""
         return self._radius
 
@@ -266,17 +266,17 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
 
     _param_metadata = {
         **NscObject._param_metadata,
-        "front_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear1Cell"),
+        "front_radius": _ParameterInfo(NscRadiusOfCurvParameter, "TheData.Radius1Cell"),
+        "front_curv": _ParameterInfo(NscCurvatureAuxParameter, "TheData.Radius1Cell"),
         "front_conic": _ParameterInfo(ConicParameter, "TheData.Conic1Cell"),
+        "front_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear1Cell"),
         "front_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge1Cell"),
-        "front_radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.Radius1Cell"),
-        "front_curv": _ParameterInfo(CurvatureAuxParameter, "TheData.Radius1Cell"),
-        "back_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear2Cell"),
-        "back_conic": _ParameterInfo(ConicParameter, "TheData.Conic2Cell"),
-        "back_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge2Cell"),
-        "back_radius": _ParameterInfo(RadiusOfCurvParameter, "TheData.Radius2Cell"),
-        "back_curv": _ParameterInfo(CurvatureAuxParameter, "TheData.Radius2Cell"),
         "thickness": _ParameterInfo(ThicknessParameter, "TheData.ThicknessCell"),
+        "back_radius": _ParameterInfo(NscRadiusOfCurvParameter, "TheData.Radius2Cell"),
+        "back_curv": _ParameterInfo(NscCurvatureAuxParameter, "TheData.Radius2Cell"),
+        "back_conic": _ParameterInfo(ConicParameter, "TheData.Conic2Cell"),
+        "back_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear2Cell"),
+        "back_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge2Cell"),
     }
 
     @property
@@ -334,7 +334,7 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
         self._back_conic.value = value
 
     @property
-    def front_curv(self) -> CurvatureAuxParameter:
+    def front_curv(self) -> NscCurvatureAuxParameter:
         """Curvature (reciprocal of radius of curvature) of the front surface.
 
         .. note::
@@ -342,7 +342,7 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.StandardSurfaceObject.front_radius`
-            (i.e., the radius cell). The :attr:`.CurvatureAuxParameter.value` property will
+            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property will
             apply the reciprocal to the value of the underlying cell to get / set the radius
             from the curvature.
 
@@ -356,7 +356,7 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
         self._front_curv.value = value
 
     @property
-    def back_curv(self) -> CurvatureAuxParameter:
+    def back_curv(self) -> NscCurvatureAuxParameter:
         """Curvature (reciprocal of radius of curvature) of the back surface.
 
         .. note::
@@ -364,7 +364,7 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
             This is an "auxiliary" parameter, as there is no underlying cell in the
             NCE corresponding to curvature. Instead, :attr:`.Parameter.TheCell` property
             of this parameter is the same as for the :attr:`.StandardSurfaceObject.back_radius`
-            (i.e., the radius cell). The :attr:`.CurvatureAuxParameter.value` property will
+            (i.e., the radius cell). The :attr:`.NscCurvatureAuxParameter.value` property will
             apply the reciprocal to the value of the underlying cell to get / set the radius
             from the curvature.
 
@@ -393,7 +393,7 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
         return self.is_front_flat and self.is_back_flat
 
     @property
-    def front_radius(self) -> RadiusOfCurvParameter:
+    def front_radius(self) -> NscRadiusOfCurvParameter:
         """Radius of curvature of the front surface."""
         return self._front_radius
 
@@ -402,7 +402,7 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
         self._front_radius.value = value
 
     @property
-    def back_radius(self) -> RadiusOfCurvParameter:
+    def back_radius(self) -> NscRadiusOfCurvParameter:
         """Radius of curvature of the back surface."""
         return self._back_radius
 

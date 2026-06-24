@@ -1,6 +1,14 @@
 """Helpful tools for ownership references."""
 
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, Optional, Union, cast
+
+if TYPE_CHECKING:
+    from ..opsys import NscSystem, SeqSystem
+
+
+def _describe_obj(obj: Any) -> str:
+    """Return a safe object descriptor without calling user-defined __str__/__repr__."""
+    return f"object of type '{type(obj).__name__}' at 0x{id(obj):x}"
 
 
 def _get_owning_opsys_base(obj: Any):
@@ -8,7 +16,9 @@ def _get_owning_opsys_base(obj: Any):
 
     if opsys := getattr(obj, "opsys", None):
         if not isinstance(opsys, OpticalSystem):
-            raise RuntimeError(f"Found an 'opsys' attribute on {obj} but this is not an OpticalSystem")
+            raise RuntimeError(
+                "Found an 'opsys' attribute on " f"{_describe_obj(obj)} but this is not an OpticalSystem"
+            )
 
         return opsys
 
@@ -41,4 +51,27 @@ def get_owning_opsys(obj: Any):
     if opsys := _get_owning_opsys_base(obj):
         return cast(SeqSystem | NscSystem, opsys)
 
-    raise AttributeError(f"Could not find an 'opsys' attribute on {obj} or " "any of its nested 'owner' attributes.")
+    raise AttributeError(
+        "Could not find an 'opsys' attribute on " f"{_describe_obj(obj)} or any of its nested 'owner' attributes."
+    )
+
+
+def resolve_opsys(opsys: Optional[Union[str, "SeqSystem", "NscSystem"]] = None) -> Union["SeqSystem", "NscSystem"]:
+    """Resolve an optical system from a string name or return the provided optical system."""
+    from ..launcher import get_zos
+    from ..opsys import OpticalSystem
+
+    zos = get_zos()
+    if opsys:  # Use a specified optical system
+        if isinstance(opsys, str):
+            opsys_name = opsys
+            opsys = zos.get_system(opsys_name)
+            if opsys is None:
+                raise ValueError(f"No optical system of name '{opsys_name}' exists!")
+
+        if not isinstance(opsys, OpticalSystem):
+            raise TypeError("Expected opsys argument to be of type OpticalSystem or a string.")
+    else:  # Default to the primary system
+        opsys = zos.primary_system
+
+    return opsys

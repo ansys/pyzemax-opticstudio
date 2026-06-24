@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Literal, cast
 import warnings
 
 from . import _SESSION
+from .utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from .versioning import AZOSVersion
 
 if TYPE_CHECKING:
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def get_zos():
+def get_zos() -> "ZOS":
     """Retrieve the :class:`.ZOS` instance of the current session.
 
     .. hint::
@@ -50,6 +51,7 @@ def get_zos():
 def launch_zos(
     version: Literal["stable", "latest"] | str | Path | AZOSVersion = "stable",
     *,
+    timeout: ConvertableToRealScalarQuantityTy | None = None,
     load: str | Path | None = None,
     **kwargs,
 ) -> "ZOS":
@@ -97,7 +99,16 @@ def launch_zos(
         only need to be used when you have OpticStudio version(s) installed in non-standard
         locations (i.e., not in the Program Files directory).
 
+        If the connected OpticStudio version lies outside the support window declared by
+        this PyZemax release, a warning will be issued after connecting. The connection is
+        not blocked.
+
         Default: "stable", such that the most recent release version of OpticStudio is used.
+
+    timeout : :class:`pint.Quantity` | float | int | str | None
+        An optional timeout for establishing the connection to the application instance.
+
+        Default: None, such that the default timeout specified in the ZOS-API connection settings will be used.
 
     load : str | Path | None
         An optional path to a lens file (``.zmx``) to load immediately after opening the
@@ -106,7 +117,7 @@ def launch_zos(
 
         Default: None
 
-    kwargs : dict
+    kwargs : Keyword Arguments
         Additional keyword arguments to pass to the :meth:`.ZOS.load` or
         :meth:`.ZOS.load_sample` methods when loading the specified file.
 
@@ -130,7 +141,7 @@ def launch_zos(
         )
 
     try:
-        zos = _SESSION.open(version=version, is_standalone=True)
+        zos = _SESSION.open(version=version, is_standalone=True, timeout=timeout)
     except Exception as ex:
         logger.fatal(str(ex))
         raise
@@ -196,6 +207,10 @@ def link_zos(
         only need to be used when you have OpticStudio version(s) installed in non-standard
         locations (i.e., not in the Program Files directory).
 
+        If the connected OpticStudio version lies outside the support window declared by
+        this PyZemax release, a warning will be issued after connecting. The connection is
+        not blocked.
+
         Default: "stable", such that the most recent release version of OpticStudio is used.
 
     load : str | Path | None
@@ -210,7 +225,7 @@ def link_zos(
 
         Default: None, such that a connection will attempt to be established with any available instance.
 
-    kwargs : dict
+    kwargs : Keyword Arguments
         Additional keyword arguments to pass to the :meth:`.ZOS.load` or
         :meth:`.ZOS.load_sample` methods when loading the specified file.
 
@@ -267,7 +282,7 @@ def where_zos_versions(only: Literal["stable", "pre-release"] | None = None) -> 
 
     Parameters
     ----------
-    only : Literal["stable", "pre-release"]
+    only : {"stable", "pre-release"} | None
         Optionally match to only "stable" or only "pre-release" versions.
 
         Default: None

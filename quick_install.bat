@@ -1,41 +1,41 @@
 @echo off
 setlocal
 
-rem Define URLs and paths
-set "PIPX_URL=https://github.com/pypa/pipx/releases/latest/download/pipx.pyz"
-set "PIPX_PATH=%USERPROFILE%\pipx.pyz"
-
-rem Step 1: Download pipx.pyz
-echo Downloading pipx.pyz from GitHub...
-curl -L -o "%PIPX_PATH%" "%PIPX_URL%" || (
-    echo Failed to download pipx.pyz. Make sure curl is installed and available as a command.
+rem Prerequisite: python must be available
+where python >nul 2>&1
+if errorlevel 1 (
+    echo Python is required but was not found on PATH.
+    echo Install Python and re-run this script.
     exit /b 1
 )
 
-rem Step 2: Ensure pipx is on PATH
-echo Adding pipx to PATH...
-python "%PIPX_PATH%" ensurepath || (
-    echo Failed to run pipx ensurepath. Make sure python is installed and available as a command.
+rem Step 1: Create a virtual environment in the project directory
+echo Creating virtual environment...
+python -m venv .venv || (
+    echo Failed to create virtual environment.
     exit /b 1
 )
 
-rem Reload the environment to ensure PATH changes are applied
-for /f "tokens=2*" %%A in ('reg query "HKCU\Environment" /v PATH') do setx PATH "%%B" >nul
-call "%SystemRoot%\System32\refreshenv.cmd"
-
-rem Step 3: Install Poetry using pipx
-echo Installing Poetry with pipx...
-python "%PIPX_PATH%" install poetry || (
-    echo Failed to install Poetry.
+rem Step 2: Activate the virtual environment
+echo Activating virtual environment...
+call .venv\Scripts\activate.bat || (
+    echo Failed to activate virtual environment.
     exit /b 1
 )
 
-rem Step 4: Run Poetry install with specified extras
-echo Running poetry install with tests, doc, and dev extras...
-poetry install --with tests,doc,dev --all-extras || (
-    echo Failed to run poetry install.
+rem Step 3: Upgrade pip
+echo Upgrading pip...
+python -m pip install --upgrade pip || (
+    echo Failed to upgrade pip.
     exit /b 1
 )
 
-echo PyZemax installation completed successfully!
+rem Step 4: Install PyZemax in editable mode with all optional dependencies
+echo Installing PyZemax with all optional dependencies...
+pip install -e ".[all-dev]" || (
+    echo Failed to install PyZemax.
+    exit /b 1
+)
+
+echo PyZemax installation completed successfully! Activate the virtual environment with '.venv\Scripts\activate' to start using PyZemax.
 endlocal

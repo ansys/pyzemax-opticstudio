@@ -4,17 +4,21 @@ from collections import defaultdict
 from itertools import chain
 import logging
 from pathlib import Path
-from typing import Any, Generic, Iterable, overload
+from typing import TYPE_CHECKING, Any, Generic, Iterable, overload
 
 from .._typing import TypeVar
 from ..env import is_jupyter
 from ..parameter.base import NumericParameter, Parameter, T_NumericValueType, T_ValueType
 from ..utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy
-from ..utilities.plotting import auto_process_figure, get_fig_ax
+from ..utilities.plotting import add_logo_to_plotter, auto_process_figure, get_fig_ax
 from ..utilities.strings import quoted
 from ..utilities.units import value_magnitude
 from .outputs import Output
 from .outputs.analyses.generic import AnalysisOutput
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +69,23 @@ class OutputSolution(Solution):
     def __getitem__(self, key: type[Output]) -> list[Output]: ...
 
     def __getitem__(self, key):
-        """Retrieve a :class:`.Output` object by name, or a list of outputs by type."""
+        """Retrieve a :class:`.Output` object by name, or a list of outputs by type.
+
+        Parameters
+        ----------
+        key : str | type[:class:`.Output`]
+            The name of an output, or an output class type.
+
+        Returns
+        -------
+        out : :class:`.Output` | list[:class:`.Output`]
+            An output object (by name), or list of these (by type).
+
+        Raises
+        ------
+        KeyError
+            If no output matches the specified name or type.
+        """
         if isinstance(key, str):
             for outs in self.__outputs.values():
                 if out := next((obj for obj in outs if obj.name == key)):
@@ -82,7 +102,13 @@ class OutputSolution(Solution):
         return tuple(out.name for out in chain.from_iterable(self.__outputs.values()) if out.name)
 
     def append(self, output: Output):
-        """Add the specified `output` object to this solution."""
+        """Add the specified `output` object to this solution.
+
+        Parameters
+        ----------
+        output : :class:`.Output`
+            The output object to add to the solution.
+        """
         typ = type(output)
         self.__outputs[typ].append(output)
 
@@ -114,7 +140,7 @@ class OutputSolution(Solution):
         except KeyError:
             return None
 
-    def plot(self, show: bool = True, **kwargs):
+    def plot(self, show: bool = True, **kwargs) -> list["Figure"]:
         """Plot all output objects which have the same type on the same figure.
 
         Parameters
@@ -227,12 +253,12 @@ class ParamScanSolution(Solution, Generic[T_NumericValueType, T_ResultsInnerType
     @property
     def min_x(self) -> RealQuantityTy:
         """Smallest value of the parameter scan range."""
-        return self.x[0]  # pyright: ignore[reportIndexIssue]
+        return self.x.min()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def max_x(self) -> RealQuantityTy:
         """Largest value of the parameter scan range."""
-        return self.x[-1]  # pyright: ignore[reportIndexIssue]
+        return self.x.max()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def num_points(self) -> int:
@@ -316,7 +342,7 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
         plt.close(fig)
 
     @auto_process_figure()
-    def plot(self, show: bool = True, **kwargs):
+    def plot(self, show: bool = True, **kwargs) -> tuple["Figure", list["Axes"]]:
         """Plot results from an analysis parameter cycle.
 
         This mirrors the scan solution plotting, but produces a discrete colorbar whose
@@ -329,6 +355,18 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
             Whether to show the figure after plotting (ignored in notebooks if inline).
         kwargs : dict
             Additional keyword arguments forwarded to output-specific plot hooks.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.figure.Figure`
+            The figure object containing the plot.
+        axes : list[:class:`matplotlib.axes.Axes`]
+            The list of axes objects in the figure.
+
+        Raises
+        ------
+        RuntimeError
+            If the output class does not support the required plot hook methods.
         """
         from matplotlib.colors import BoundaryNorm, ListedColormap
         from matplotlib.figure import Figure
@@ -389,7 +427,8 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
 
         for i, out in enumerate(self.outputs):
             if out is not None:
-                out._cycle_solution_plot_hook(fig, color=cmap(i))  # pyright: ignore[reportAttributeAccessIssue]
+                color = cmap(i / max(n - 1, 1))  # Normalize index to [0, 1] for colormap
+                out._cycle_solution_plot_hook(fig, color=color)  # pyright: ignore[reportAttributeAccessIssue]
 
         mappable = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
         mappable.set_array([])
@@ -469,7 +508,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         plt.close(fig)
 
     @auto_process_figure()
-    def plot(self, show: bool = True, **kwargs):
+    def plot(self, show: bool = True, **kwargs) -> tuple["Figure", list["Axes"]]:
         """Plot the results for each output produced by the parameter scan.
 
         Parameters
@@ -491,6 +530,11 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         axes : list[:class:`matplotlib.Axes`]
             The corresponding axes object(s).
+
+        Raises
+        ------
+        RuntimeError
+             If the output class does not support the required plot hook methods.
         """
         import matplotlib.cm as cm
         from matplotlib.colors import Normalize
@@ -542,7 +586,8 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         for i, output in enumerate(self.outputs):
             if output is not None:
-                output._scan_solution_plot_hook(fig, color=cmap(i))  # pyright: ignore[reportAttributeAccessIssue]
+                color = cmap(i / max(self.num_points - 1, 1))  # Normalize index to [0, 1] for colormap
+                output._scan_solution_plot_hook(fig, color=color)  # pyright: ignore[reportAttributeAccessIssue]
 
         axes = fig.get_axes()
 
@@ -565,3 +610,88 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
             ax.autoscale(enable=True, tight=True)
 
         return fig, axes
+
+    def pvgif(self, filename: str | Path | None = None, show: bool = False, **kwargs) -> Path:
+        """Save a parameter scan solution as a PyVista plotter GIF.
+
+        This method produces a GIF where each frame corresponds to a step in the parameter
+        scan, showing the evolution of the output mesh as the parameter is scanned. The
+        resulting GIF is saved to `filename`.
+
+        Parameters
+        ----------
+        filename : str | Path | None
+            The file path to save the resulting GIF to.
+
+            Default: None, such that the GIF will be saved to the current working directory
+            with a default name based on the solution name.
+
+        kwargs : dict
+            Additional keyword arguments forwarded to :meth:`pyvista.Plotter.add_mesh`.
+
+        Returns
+        -------
+        filepath : Path
+            The path to the saved GIF file.
+
+        Raises
+        ------
+        RuntimeError
+             If the output class does not support the required properties for generating
+             mesh-based GIFs from scan solutions.
+        """
+        import pyvista as pv
+
+        if not hasattr(self.__output_type, "mesh"):
+            msg = (
+                f"Output class {self.__output_type.__name__} has no 'mesh' property, which is required "
+                "for generating evolving GIFs from scan solutions."
+            )
+            logger.error(msg)
+            raise RuntimeError(msg)
+
+        plotter = pv.Plotter(off_screen=True)
+        plotter.add_axes()  # pyright: ignore[reportCallIssue]
+
+        if filename is None:
+            safe_name = "".join(c if c.isalnum() or c in " _-" else "_" for c in self.name).rstrip()
+            filename = f"{safe_name}.gif"
+        filepath = Path(filename).resolve()
+        plotter.open_gif(filepath)
+
+        logger.info("Generating evolving GIF of scan solution '%s' at: '%s'", self.name, filepath)
+        for pvalue, output in zip(self.x, self.outputs):
+            if output is not None:
+                plotter.clear()
+
+                X, Y = value_magnitude(output.mesh)  # pyright: ignore[reportAttributeAccessIssue]
+                Z = value_magnitude(output.z)  # pyright: ignore[reportAttributeAccessIssue]
+                zlabel = output.zlabel  # pyright: ignore[reportAttributeAccessIssue]
+                grid = pv.StructuredGrid(X, Y, Z)
+                grid.point_data[zlabel] = Z.ravel(order="F")
+
+                plotter.add_mesh(grid, **kwargs)
+                plotter.add_text(f"{self.param_name} = {pvalue:.5f~P}", font_size=12)
+
+                if title := output.title:
+                    plotter.add_title(title, font_size=14)
+                add_logo_to_plotter(plotter, avoid_duplicate=False)
+                plotter.write_frame()
+
+        plotter.close()
+        if filepath.is_file():
+            logger.info("Saved evolving GIF of scan solution '%s' to: '%s'", self.name, filepath)
+        else:
+            logger.error("Failed to save evolving GIF of scan solution '%s' to: '%s'", self.name, filepath)
+
+        if show:
+            if is_jupyter():
+                from IPython.display import Image, display
+
+                display(Image(str(filepath), width=600, height=400))
+            else:
+                logger.warning(
+                    "Argument 'show=True' in pvgif method is currently only supported in Jupyter environments."
+                )
+
+        return filepath

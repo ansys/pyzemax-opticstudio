@@ -1,6 +1,5 @@
 """Test MTF analyses."""
 
-from itertools import batched
 import logging
 
 import numpy as np
@@ -9,6 +8,7 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.sysdata.field import Field
+from ansys.zemax.opticstudio.utilities.misc import batched
 
 from ...utils import (
     assert_max_log_level,
@@ -155,8 +155,8 @@ def test_verify_fft_through_focus_mtf_default_settings(seq_sys_for_analyses, cap
         {"wave": "opsys.system_data.wavelengths.minimum", "field": 2, "use_pol": True},
     ),
 )
-def test_exec_fft_tfm(seq_sys_for_analyses, settings, caplog):
-    opsys = seq_sys_for_analyses
+def test_exec_fft_tfm(seq_sys_for_slow_analyses, settings, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -648,12 +648,12 @@ def test_verify_huygens_mtf_default_settings(seq_sys_for_analyses, caplog):
         {},
         {"field": "opsys.system_data.fields.maximum_y", "use_pol": True},
         {"wave": 1, "max_freq": 300, "image_sampling": "256x256", "pupil_sampling": "64x64"},
-        {"field": 2, "image_delta": 0.1, "use_pol": True},
+        {"field": 2, "image_delta": 0.1},
         {"wave": "opsys.system_data.wavelengths.maximum", "field": 2},
     ),
 )
-def test_exec_huygens_mtf(seq_sys_for_analyses, settings, caplog):
-    opsys = seq_sys_for_analyses
+def test_exec_huygens_mtf(seq_sys_for_slow_analyses, settings, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -741,12 +741,12 @@ def test_verify_huygens_through_focus_mtf_default_settings(seq_sys_for_analyses,
         {},
         {"field": "opsys.system_data.fields.maximum_y", "use_pol": True},
         {"wave": 1, "freq": 30, "image_sampling": "256x256", "pupil_sampling": "64x64"},
-        {"field": 2, "image_delta": 0.1, "use_pol": True},
+        {"field": 2, "image_delta": 0.1},
         {"wave": "opsys.system_data.wavelengths.maximum", "field": 2},
     ),
 )
-def test_exec_huygens_tfm(seq_sys_for_analyses, settings, caplog):
-    opsys = seq_sys_for_analyses
+def test_exec_huygens_tfm(seq_sys_for_slow_analyses, settings, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 

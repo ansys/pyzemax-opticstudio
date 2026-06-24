@@ -1,7 +1,7 @@
 """Longitudinal aberration output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Optional
+from typing import TYPE_CHECKING, ClassVar, Optional, Union
 
 import numpy as np
 
@@ -15,6 +15,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 
@@ -69,7 +70,27 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: Wavelength | str) -> DoubleArrayQuantityTy:
-        """Get Longitudinal Aberration data by wavelength object or name."""
+        """Get Longitudinal Aberration data by wavelength object or name.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            This can be: a wavelength object or the name of a wavelength.
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array containing the relevant data, as outlined above.
+
+        Raises
+        ------
+        KeyError
+            If `key` is not a valid wavelength object or name corresponding to the data in this
+            output.
+
+        TypeError
+            If `key` is not a :class:`.Wavelength` or a string.
+        """
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
 
@@ -198,20 +219,38 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", "Axes"]:
         """Plot the Longitudinal Aberration output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
             to plot the individual wavelength data traces.
 
@@ -221,6 +260,14 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         import matplotlib.pyplot as plt

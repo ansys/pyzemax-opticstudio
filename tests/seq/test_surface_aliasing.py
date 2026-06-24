@@ -64,10 +64,7 @@ def test_alias_overwrite_warns(double_gauss_sys, caplog):
     surf2 = opsys[2]
     surf2.name = name
 
-    assert (
-        "'A' currently aliases Surface number 1, re-assigning this alias to Surface number 2"
-        in caplog.text
-    )
+    assert "'A' currently aliases Surface number 1, re-assigning this alias to Surface number 2" in caplog.text
 
 
 @pytest.mark.parametrize("name", ("object", "image", "stop", "OBJECT", "IMAGE", "STOP"))

@@ -1,6 +1,7 @@
 """Coating parameter classes."""
 
 from ..enums.logs import ActionSystemStatusLogVerbosity
+from ..enums.parameters import ParameterCategory
 from ..utilities.net import raise_if_disconnected
 from ..utilities.strings import suggest_matches
 from .base import StringParameter
@@ -10,6 +11,8 @@ class CoatingParameter(StringParameter):
     """A coating type parameter."""
 
     _name = "Coating"
+
+    _category = ParameterCategory.Coating
 
     _static_cell_proxy_name = "TheCoatingData"
     _static_cell_proxy_attr = "Coating"

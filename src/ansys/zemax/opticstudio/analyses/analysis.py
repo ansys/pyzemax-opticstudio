@@ -57,7 +57,7 @@ class Analysis(Task, Generic[T_Out]):
             SettingsInterface = net.getsettingsinterface(self.analysis_type)
             self.__TheSettings = SettingsInterface(Settings)
             has_interface = True
-        except RuntimeError:
+        except AttributeError:
             if self.TheAnalysis.HasAnalysisSpecificSettings:
                 raise
 

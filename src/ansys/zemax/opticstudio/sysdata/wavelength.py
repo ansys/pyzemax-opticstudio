@@ -18,6 +18,7 @@ from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQua
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import get_zosapi_symbol, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
+from ..utilities.strings import indent
 from ..utilities.units import to_quantity
 
 if TYPE_CHECKING:
@@ -171,7 +172,27 @@ class SystemWavelengths(PrintableBase):
         self._refresh_container()
 
     def __getitem__(self, key: str | int) -> Wavelength:
-        """Access a wavelength by its number, or aliased name."""
+        """Access a wavelength by its number, or aliased name.
+
+        Parameters
+        ----------
+        key : str | int
+            The wavelength number (1-based), or the name of the wavelength.
+
+        Returns
+        -------
+        wave : :class:`.Wavelength`
+            The wavelength object corresponding to `key`.
+
+        Raises
+        ------
+        KeyError
+            If `key` is a string which does not match any wavelength name, or the reserved alias "primary".
+        ValueError
+            If `key` is an integer which is out of range of valid wavelength numbers.
+        TypeError
+            If `key` is not a string or integer.
+        """
         if isinstance(key, str):
             if key.casefold() == "primary":
                 return self.primary
@@ -179,7 +200,7 @@ class SystemWavelengths(PrintableBase):
             try:
                 return next(w for w in self if w.name == key)
             except StopIteration:
-                raise KeyError()
+                raise KeyError(f"No wavelength found with name: {key}")
 
         try:
             key = int(key)
@@ -206,7 +227,7 @@ class SystemWavelengths(PrintableBase):
 
     def __str__(self) -> str:
         """Make a string representation of all the wavelength data."""
-        return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(str(wav) for wav in self)
+        return f"Wavelength data, {self.num} wavelengths\n\n" + "\n\n".join(indent(str(wav)) for wav in self)
 
     def _ipython_key_completions_(self):
         return tuple(w.name for w in self) + ("primary",)
@@ -409,7 +430,7 @@ class SystemWavelengths(PrintableBase):
 
         Parameters
         ----------
-        predicate : Callable[[Wavelength], bool]
+        predicate : Callable[[:class:`.Wavelength`], bool]
             A unary predicate, taking a single :class:`.Wavelength` instance and returning
             a bool value.
 
@@ -485,7 +506,7 @@ class SystemWavelengths(PrintableBase):
 
         Parameters
         ----------
-        key : str | int | Callable[[Wavelength], bool]
+        key : str | int | Callable[[:class:`.Wavelength`], bool]
             The alias name, wavelength number, or a unary predicate. If the latter is used, the
             function call will be equivalent to :meth:`.SystemFields.find`.
 

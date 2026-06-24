@@ -284,7 +284,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
         filepath : Path
             The file path to save the plot to. The file format is inferred from the file extension.
 
-        **kwargs
+        kwargs : Keyword Arguments
             Additional keyword arguments passed to the ``pvplot`` method of the output.
         """
         if not hasattr(self, "pvplot"):
@@ -317,7 +317,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Parameters
         ----------
-        fig : :class:`matplotlib.Figure`
+        fig : :class:`matplotlib.Figure` | None
             A pre-existing figure to plot the results onto. The current axis of this figure will
             be used.
 
@@ -365,7 +365,7 @@ def export_json_outputs(
         does not have the extension ".json", then this will automatically be
         added to it.
 
-    outputs : Iterable[:class:`.Output`] | dict[str, Output]
+    outputs : Iterable[:class:`.Output`] | dict[str, :class:`.Output`]
         A sequence of output objects to serialize to JSON format. If a dict
         is given, then the keys will be the names of each output entry in
         the resulting JSON file; otherwise, the :attr:`.Output.name` of each

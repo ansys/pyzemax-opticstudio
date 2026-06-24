@@ -9,7 +9,7 @@ import numpy as np
 from .. import Quantity
 from ..enums import SurfaceType
 from ..parameter.base import _ParameterInfo
-from ..parameter.radius import ConicParameter, CurvatureAuxParameter, RadiusOfCurvParameter
+from ..parameter.radius import ConicParameter, SeqCurvatureAuxParameter, SeqRadiusOfCurvParameter
 from ..utilities._type_aliases import (
     BooleanArrayTy,
     ConvertableToRealScalarQuantityTy,
@@ -67,6 +67,8 @@ class BiconicData(SurfaceData):
 
     _exclude_from_auto_str = ("radius", "curv", "conic", "chip_zone", "mech_sdia")
 
+    _auxiliary_properties = SurfaceData._auxiliary_properties + ("curv_x", "curv_y")
+
     def __init__(
         self,
         radius_x: ConvertableToRealScalarQuantityTy = math.inf,
@@ -120,10 +122,10 @@ class BiconicSurface(Surface[BiconicData]):
 
     _param_metadata = {
         **Surface._param_metadata,
-        "radius_x": _ParameterInfo(RadiusOfCurvParameter, "TheData.XRadiusCell", axis="x"),
-        "radius_y": _ParameterInfo(RadiusOfCurvParameter, "RadiusCell", axis="y"),
-        "curv_x": _ParameterInfo(CurvatureAuxParameter, "TheData.XRadiusCell", axis="x"),
-        "curv_y": _ParameterInfo(CurvatureAuxParameter, "RadiusCell", axis="y"),
+        "radius_x": _ParameterInfo(SeqRadiusOfCurvParameter, "TheData.XRadiusCell", axis="x"),
+        "radius_y": _ParameterInfo(SeqRadiusOfCurvParameter, "RadiusCell", axis="y"),
+        "curv_x": _ParameterInfo(SeqCurvatureAuxParameter, "TheData.XRadiusCell", axis="x"),
+        "curv_y": _ParameterInfo(SeqCurvatureAuxParameter, "RadiusCell", axis="y"),
         "conic_x": _ParameterInfo(ConicParameter, "TheData.XConicCell", axis="x"),
         "conic_y": _ParameterInfo(ConicParameter, "ConicCell", axis="y"),
     }
@@ -147,7 +149,7 @@ class BiconicSurface(Surface[BiconicData]):
         self._conic_y.value = value
 
     @property
-    def radius_x(self) -> RadiusOfCurvParameter:
+    def radius_x(self) -> SeqRadiusOfCurvParameter:
         """Radius of curvature in x-direction."""
         return self._radius_x
 
@@ -156,7 +158,7 @@ class BiconicSurface(Surface[BiconicData]):
         self._radius_x.value = value
 
     @property
-    def radius_y(self) -> RadiusOfCurvParameter:
+    def radius_y(self) -> SeqRadiusOfCurvParameter:
         """Radius of curvature in y-direction."""
         return self._radius_y
 
@@ -165,7 +167,7 @@ class BiconicSurface(Surface[BiconicData]):
         self._radius_y.value = value
 
     @property
-    def curv_x(self) -> CurvatureAuxParameter:
+    def curv_x(self) -> SeqCurvatureAuxParameter:
         """Curvature in x-direction."""
         return self._curv_x
 
@@ -174,7 +176,7 @@ class BiconicSurface(Surface[BiconicData]):
         self._curv_x.value = value
 
     @property
-    def curv_y(self) -> CurvatureAuxParameter:
+    def curv_y(self) -> SeqCurvatureAuxParameter:
         """Curvature in y-direction."""
         return self._curv_y
 

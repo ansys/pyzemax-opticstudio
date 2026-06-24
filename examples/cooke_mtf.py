@@ -5,6 +5,7 @@ Steps:
 
 - Launch Ansys Zemax OpticStudio as a Standalone Application
 - Load a sample file
+- Draw the system layout, exported as triangle meshes, via PyVista
 - Execute a FFT-MTF analysis with specified settings
 - Plot the results via automated output plotting method
 """
@@ -16,6 +17,7 @@ zmx.auto_configure()
 if __name__ == "__main__":
     zos = zmx.launch_zos()
     opsys = zos.load_seq_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
+    opsys.draw()
 
     out_mtf = opsys.analyses.run_fft_mtf(max_freq=50, sampling="256x256")
     out_mtf.plot()

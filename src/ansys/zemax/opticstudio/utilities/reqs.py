@@ -52,6 +52,43 @@ def requires_package(pkg_name: str, opt_group: str | None = None):
     return decorator
 
 
+def requires_zos(version: str | None = None, license: LicenseType | None = None, feature_name: str | None = None):
+    """Check if AZOS application instance version and license level are satisfied.
+
+    Parameters
+    ----------
+    version : str
+        Required OpticStudio version, in a format compatible with :class:`.AZOSVersion`.
+
+        Default: None, such that no version check is performed.
+
+    license : LicenseType
+        Required OpticStudio license level.
+
+        Default: None, such that no license check is performed.
+
+    feature_name : str
+        Name of the feature.
+
+        Default: None, such that the decorated function name is used in the error message instead.
+    """
+
+    def decorator(function):
+        @wraps(function)
+        def wrapper(self, *args, **kwargs):
+            if version:
+                requires_zos_version(version=version, feature_name=feature_name)(lambda self: None)(self)
+
+            if license:
+                requires_zos_license(license=license, feature_name=feature_name)(lambda self: None)(self)
+
+            return function(self, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
 def requires_zos_version(version: str, feature_name: str | None = None):
     """Check if AZOS application instance version is satisfied.
 

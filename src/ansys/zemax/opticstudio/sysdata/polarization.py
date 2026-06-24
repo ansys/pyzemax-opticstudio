@@ -204,3 +204,11 @@ class SeqSystemPolarization(BaseSystemPolarization):
     @unpolarized.setter
     def unpolarized(self, value: bool):
         self.ThePolarization.Unpolarized = bool(value)
+
+    def enable(self):
+        """Set the system to polarized."""
+        self.unpolarized = False
+
+    def disable(self):
+        """Set the system to unpolarized."""
+        self.unpolarized = True

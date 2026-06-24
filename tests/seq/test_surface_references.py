@@ -36,17 +36,25 @@ def test_basic_surface_access(default_seq_sys):
         assert opsys[surf.name] is surf
 
 
-def test_access_appended_surface(default_seq_sys):
+@pytest.mark.parametrize("before_image", [True, False])
+def test_access_appended_surface(default_seq_sys, before_image):
     opsys = default_seq_sys
 
     orig_last_surf = opsys.image_surface
 
-    surf = opsys.append()
+    surf = opsys.append(before_image=before_image)
     assert len(opsys) == opsys.LDE.NumberOfSurfaces
-    assert opsys[len(opsys) - 1] is surf
     assert opsys[surf.number] is surf
-    assert surf is not orig_last_surf
-    assert surf.number == orig_last_surf.number + 1
+
+    if before_image:
+        assert surf.number == orig_last_surf.number - 1
+        assert opsys.image_surface is orig_last_surf
+        assert opsys[len(opsys) - 2] is surf
+    else:
+        assert surf.number == orig_last_surf.number + 1
+        assert opsys[len(opsys) - 1] is surf
+        assert surf is not orig_last_surf
+        assert opsys.image_surface is surf
 
 
 def test_insert_surface_check_references(default_seq_sys):
@@ -101,17 +109,29 @@ def test_remove_surface_check_references(default_seq_sys):
         (zmx.SurfaceType.Biconic, zmx.typing.BiconicSurface),
         (zmx.SurfaceType.BlackBoxLens, zmx.typing.BlackBoxSurface),
         (zmx.SurfaceType.EvenAspheric, zmx.typing.EvenAsphere),
+        (zmx.SurfaceType.AlternateEven, zmx.typing.AlternateEvenAsphere),
         (zmx.SurfaceType.ExtendedAsphere, zmx.typing.ExtendedEvenAsphere),
         (zmx.SurfaceType.OddAsphere, zmx.typing.OddAsphere),
+        (zmx.SurfaceType.AlternateOdd, zmx.typing.AlternateOddAsphere),
         (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.Fresnel, zmx.typing.FresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
+        (zmx.SurfaceType.ZernikeStandardSag, zmx.typing.ZernikeStandardSag),
+        (zmx.SurfaceType.CubicSpline, zmx.typing.CubicSpline),
+        (zmx.SurfaceType.ExtendedCubicSpline, zmx.typing.ExtendedCubicSpline),
+        (zmx.SurfaceType.GridSag, zmx.typing.GridSagSurface),
         (zmx.SurfaceType.DiffractionGrating, zmx.typing.DiffractionGratingSurface),
         (zmx.SurfaceType.Paraxial, zmx.typing.ParaxialSurface),
         (zmx.SurfaceType.ParaxialXY, zmx.typing.ParaxialXYSurface),
         (zmx.SurfaceType.Polynomial, zmx.typing.PolynomialSurface),
+        (zmx.SurfaceType.ExtendedPolynomial, zmx.typing.ExtendedPolynomialSurface),
         (zmx.SurfaceType.Tilted, zmx.typing.TiltedSurface),
         (zmx.SurfaceType.CoordinateBreak, zmx.typing.CoordinateBreak),
+        (zmx.SurfaceType.Irregular, zmx.typing.IrregularSurface),
+        (zmx.SurfaceType.JonesMatrix, zmx.typing.JonesMatrixSurface),
+        (zmx.SurfaceType.MuellerMatrix, zmx.typing.MuellerMatrixSurface),
+        (zmx.SurfaceType.ABCD, zmx.typing.ABCDSurface),
+        (zmx.SurfaceType.Atmospheric, zmx.typing.AtmosphericSurface),
     ],
 )
 def test_change_surface_type_check_references(default_seq_sys, new_type):

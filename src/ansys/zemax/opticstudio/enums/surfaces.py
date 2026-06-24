@@ -91,6 +91,74 @@ class SurfaceType(VersionedEnum):
     ZernikeStandardSag = auto()
     ZonePlate = auto()
     Freeform = auto()
+    MuellerMatrix = auto()
+
+    @staticmethod
+    def get_version_constraints():
+        """Retrieve a map of enum member names to their minimum required AZOS versions."""
+        return {"MuellerMatrix": ("26R1", None)}
+
+
+# fmt: off
+
+# TODO (sjr) Remove corresponding literals here when the surface class has been wrapped
+_Ty_ProxySurfaceTypes = Literal[
+    SurfaceType.AnnularZernikeSag, "AnnularZernikeSag",
+    SurfaceType.BiconicZernike, "BiconicZernike",
+    SurfaceType.Binary1, "Binary1",
+    SurfaceType.Binary2, "Binary2",
+    SurfaceType.Binary3, "Binary3",
+    SurfaceType.Binary4, "Binary4",
+    SurfaceType.BirefringentIn, "BirefringentIn",
+    SurfaceType.BirefringentOut, "BirefringentOut",
+    SurfaceType.ChebyShv, "ChebyShv",
+    SurfaceType.Conjugate, "Conjugate",
+    SurfaceType.CylinderFrensel, "CylinderFrensel",
+    SurfaceType.Data, "Data",
+    SurfaceType.EllipticalGrating1, "EllipticalGrating1",
+    SurfaceType.EllipticalGrating2, "EllipticalGrating2",
+    SurfaceType.ExtendedToroidalGrating, "ExtendedToroidalGrating",
+    SurfaceType.ExtendedFresnel, "ExtendedFresnel",
+    SurfaceType.GeneralizedFresnel, "GeneralizedFresnel",
+    SurfaceType.Gradient1, "Gradient1",
+    SurfaceType.Gradient2, "Gradient2",
+    SurfaceType.Gradient3, "Gradient3",
+    SurfaceType.Gradient4, "Gradient4",
+    SurfaceType.Gradient5, "Gradient5",
+    SurfaceType.Gradient6, "Gradient6",
+    SurfaceType.Gradient7, "Gradient7",
+    SurfaceType.Gradient9, "Gradient9",
+    SurfaceType.Gradient10, "Gradient10",
+    SurfaceType.Gradient12, "Gradient12",
+    SurfaceType.Gradium, "Gradium",
+    SurfaceType.GridGradient, "GridGradient",
+    SurfaceType.GridPhase, "GridPhase",
+    SurfaceType.Hologram1, "Hologram1",
+    SurfaceType.Hologram2, "Hologram2",
+    SurfaceType.NonSequential, "NonSequential",
+    SurfaceType.OffAxisConicFreeform, "OffAxisConicFreeform",
+    SurfaceType.OpticallyFabricatedHologram, "OpticallyFabricatedHologram",
+    SurfaceType.Periodic, "Periodic",
+    SurfaceType.QTypeFreeform, "QTypeFreeform",
+    SurfaceType.RadialGrating, "RadialGrating",
+    SurfaceType.RadialNurbs, "RadialNurbs",
+    SurfaceType.RetroReflect, "RetroReflect",
+    SurfaceType.SlideSurface, "SlideSurface",
+    SurfaceType.Superconic, "Superconic",
+    SurfaceType.Toroidal, "Toroidal",
+    SurfaceType.ToroidalGrat, "ToroidalGrat",
+    SurfaceType.ToroidalHologram, "ToroidalHologram",
+    SurfaceType.ToroidalNurbs, "ToroidalNurbs",
+    SurfaceType.UserDefined, "UserDefined",
+    SurfaceType.VariableLineSpaceGrating, "VariableLineSpaceGrating",
+    SurfaceType.ZernikeAnnularPhase, "ZernikeAnnularPhase",
+    SurfaceType.ZernikeFringePhase, "ZernikeFringePhase",
+    SurfaceType.ZernikeFringeSag, "ZernikeFringeSag",
+    SurfaceType.ZernikeStandardPhase, "ZernikeStandardPhase",
+    SurfaceType.ZonePlate, "ZonePlate",
+    SurfaceType.Freeform, "Freeform",
+]
+# fmt: on
 
 
 class ParaxialSurfaceOPDMode(Enum):

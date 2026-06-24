@@ -1,16 +1,374 @@
 """Non-sequential tool launchers and executors."""
 
-from typing import Literal, cast
+import logging
+from pathlib import Path
+import tempfile
+from typing import Literal, overload
 
+from ...enums.tools import ToolType
 from ...opsys import NscSystem
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ...versioning import AZOSVersion
 from ..arghelpers import SourceFileOption, ZRDFileOption
-from ..nsc_ray_trace import NscRayTraceTool, NscRayTraceZRDOutput
+from ..layout_export_common import _TY_LINE_THICK_TYPE
+from ..nsc_3dview_export import Nsc3DViewExportOutput, Nsc3DViewExportTool
+from ..nsc_layout_export_common import _TY_NSC_RAYS_COLOR_BY
+from ..nsc_ray_trace import NscRayTraceOutput, NscRayTraceSourceOutput, NscRayTraceTool, NscRayTraceZRDOutput
+from ..nsc_sequence_selector import (
+    NscSequenceGenerationOutput,
+    NscSequenceGeneratorStraightThroughPathsTool,
+    NscSequenceGeneratorViaRayDatabaseTool,
+    _Ty_SortByType,
+)
+from ..nsc_shaded_model_export import _TY_OPACITY_TYPE, NscShadedModelExportOutput, NscShadedModelExportTool
 from ..zrd_reader import RayDatabaseReaderTool
 from .base import SystemTools, Tools
+
+logger = logging.getLogger(__name__)
 
 
 class NscTools(Tools):
     """An interface through which to open and run non-sequential mode tools on any open system."""
+
+    @staticmethod
+    def open_3d_layout_export(opsys: NscSystem | str | None = None) -> Nsc3DViewExportTool:
+        """Open a new NSC 3D Layout Export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.Nsc3DViewExportTool`
+            The newly instantiated tool object.
+        """
+        return Nsc3DViewExportTool(opsys)
+
+    @classmethod
+    def run_3d_layout_export(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+    ) -> Nsc3DViewExportOutput:
+        """Execute a new non-sequential 3D view export tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str | None
+            The ZRD file to use for the 3D view export.
+
+            Default: None
+
+        ray_filter : str | None
+            The setting for the ray filter in the 3D view export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the 3D view export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the 3D view export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the 3D view export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the 3D view export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the 3D view export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: -30
+
+        Returns
+        -------
+        out : :class:`.Nsc3DViewExportOutput`
+            The output of the 3D layout export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        with cls.open_3d_layout_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                use_polarization=use_polarization,
+                fletch_rays=fletch_rays,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+                split_nsc_rays=split_nsc_rays,
+                scatter_nsc_rays=scatter_nsc_rays,
+                camera_elev=camera_elev,
+                camera_azim=camera_azim,
+                camera_roll=camera_roll,
+            )
+
+    @staticmethod
+    def open_shaded_model_export(opsys: NscSystem | str | None = None) -> NscShadedModelExportTool:
+        """Open a new NSC Shaded Model Export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.NscShadedModelExportTool`
+            The newly instantiated tool object.
+        """
+        return NscShadedModelExportTool(opsys)
+
+    @classmethod
+    def run_shaded_model_export(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: _TY_OPACITY_TYPE = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+    ) -> NscShadedModelExportOutput:
+        """Execute a new non-sequential shaded model export tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str
+            The ZRD file to use for the shaded model export.
+
+            Default: None
+
+        ray_filter : str
+            The setting for the ray filter in the shaded model export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the shaded model export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the shaded model export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the shaded model export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the shaded model export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the shaded model export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: -30
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: "50%"
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: "50%"
+
+        Returns
+        -------
+        out : :class:`.NscShadedModelExportOutput`
+            The output of the shaded model export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        with cls.open_shaded_model_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                use_polarization=use_polarization,
+                fletch_rays=fletch_rays,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+                split_nsc_rays=split_nsc_rays,
+                scatter_nsc_rays=scatter_nsc_rays,
+                camera_elev=camera_elev,
+                camera_azim=camera_azim,
+                camera_roll=camera_roll,
+                opacity=opacity,
+                brightness=brightness,
+            )
 
     @staticmethod
     def open_nsc_ray_trace(opsys: NscSystem | str | None = None):
@@ -32,6 +390,8 @@ class NscTools(Tools):
         """
         return NscRayTraceTool(opsys)
 
+    # fmt: off
+    @overload
     @classmethod
     def run_nsc_ray_trace(
         cls,
@@ -40,6 +400,83 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: ZRDFileOption | Literal[True],
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: SourceFileOption,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceSourceOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -48,7 +485,27 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ):
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    # fmt: on
+
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -70,6 +527,12 @@ class NscTools(Tools):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        generate_sequences : bool | "auto-grouped"
+            Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
+            the ray trace results. If set to "auto-grouped", then generated sequences will be automatically grouped.
+
+            Default: False
 
         num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
@@ -125,8 +588,35 @@ class NscTools(Tools):
         out : :class:`NscRayTraceOutput` | :class:`NscRayTraceZRDOutput` | :class:`NscRayTraceSourceOutput`
             Output object containing information about the ray trace.
         """
+        delete_rayfile_after = False
+        if generate_sequences:
+            try:
+                ToolType.SequenceSelector.verify_version()
+            except RuntimeError as ex:
+                logger.error(str(ex) + " -  generate_sequences argument will be ignored.")
+                generate_sequences = False
+
+            if generate_sequences:
+                if isinstance(rayfile, SourceFileOption) or (
+                    isinstance(rayfile, str) and Path(rayfile).suffix.lower() != ".zrd"
+                ):
+                    raise ValueError(
+                        "Saving rayfile to a non-ZRD file is not supported when 'generate_sequences' is enabled; "
+                        "please provide a .zrd file or set 'generate_sequences' to False"
+                    )
+
+                if not rayfile:
+                    delete_rayfile_after = True
+                    with tempfile.NamedTemporaryFile(suffix=".zrd") as temp_rayfile:
+                        rayfile = ZRDFileOption(Path(temp_rayfile.name).name)
+                    logger.info(
+                        "No rayfile provided for ray trace with 'generate_sequences' enabled; using temporary "
+                        "rayfile '%s' to store rays for sequence generation",
+                        rayfile.filename,
+                    )
+
         with cls.open_nsc_ray_trace(opsys) as tool:
-            return tool.run(
+            out = tool.run(
                 name=name,
                 show_progress=show_progress,
                 clear_detectors=clear_detectors,
@@ -140,54 +630,21 @@ class NscTools(Tools):
                 ray_filter=ray_filter,
             )
 
-    @classmethod
-    def run_nsc_ray_trace_zrd(
-        cls,
-        opsys: NscSystem | str | None = None,
-        name: str | None = None,
-        *,
-        show_progress: bool | Literal["auto"] = "auto",
-        clear_detectors: bool = True,
-        num_cores: int | Literal["auto"] = "auto",
-        use_pol: bool = False,
-        ignore_err: bool = True,
-        split_rays: bool = False,
-        scatter_rays: bool = False,
-        rayfile: ZRDFileOption | str = ZRDFileOption(),
-        pathfile: str | bool = False,
-        ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput:
-        """Execute a NSC Ray Trace with the specified settings, generating a ZRD file of the rays.
+        if generate_sequences:
+            if not isinstance(out, NscRayTraceZRDOutput) or not out.zrd_file.is_file():
+                logger.error("Ray trace output did not generate expected ZRD file for sequence generation!")
+                return out
 
-        This is a convenience method for running a NSC Ray Trace and producing a ZRD file, returning
-        a :class:`.NscRayTraceZRDOutput` object which can improve type deductions. See the underlying
-        :meth:`.NscTools.run_nsc_ray_trace_zrd` for parameter details.
-        """
-        if isinstance(rayfile, str):
-            rayfile = ZRDFileOption(filename=rayfile)
-        if not isinstance(rayfile, ZRDFileOption):
-            raise TypeError(
-                "rayfile argument must be a ZRDFileOption, or a pathless string, when "
-                "running NSC Ray Trace for ZRD output"
-            )
-
-        return cast(
-            NscRayTraceZRDOutput,
-            cls.run_nsc_ray_trace(
+            cls.run_sequence_generator(
                 opsys,
-                name=name,
-                show_progress=show_progress,
-                clear_detectors=clear_detectors,
-                num_cores=num_cores,
-                use_pol=use_pol,
-                ignore_err=ignore_err,
-                split_rays=split_rays,
-                scatter_rays=scatter_rays,
-                rayfile=rayfile,
-                pathfile=pathfile,
-                ray_filter=ray_filter,
-            ),
-        )
+                mode="via-ray-database",
+                enable_auto_grouping=generate_sequences == "auto-grouped",
+                zrd_file=out.zrd_file.name,
+            )
+            if delete_rayfile_after:
+                out.delete_zrd()
+
+        return out
 
     @staticmethod
     def open_zrd_reader(opsys: NscSystem | str | None = None):
@@ -209,6 +666,201 @@ class NscTools(Tools):
         """
         return RayDatabaseReaderTool(opsys)
 
+    # fmt: off
+    @overload
+    @staticmethod
+    def open_sequence_generator(opsys: NscSystem | str | None = None, *, mode: Literal["straight-through-paths"]) -> NscSequenceGeneratorStraightThroughPathsTool: ... # noqa: E501
+    @overload
+    @staticmethod
+    def open_sequence_generator(opsys: NscSystem | str | None = None, *, mode: Literal["via-ray-database"]) -> NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    @overload
+    @staticmethod
+    def open_sequence_generator(opsys: NscSystem | str | None = None, *, mode: Literal["straight-through-paths", "via-ray-database"]) -> NscSequenceGeneratorStraightThroughPathsTool | NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    # fmt: on
+
+    @staticmethod
+    def open_sequence_generator(
+        opsys: NscSystem | str | None = None,
+        *,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+    ):
+        """Open a new NSC Sequence Generator tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        Returns
+        -------
+        tool : :class:`.NscSequenceGeneratorStraightThroughPathsTool` |
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`
+            The newly instantiated tool object.
+        """
+        if mode == "straight-through-paths":
+            return NscSequenceGeneratorStraightThroughPathsTool(opsys)
+        elif mode == "via-ray-database":
+            return NscSequenceGeneratorViaRayDatabaseTool(opsys)
+        else:
+            raise ValueError(
+                f"Invalid mode '{mode}' for sequence generator tool; must be "
+                "'straight-through-paths' or 'via-ray-database'"
+            )
+
+    # fmt: off
+    @overload
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        end_with_detector: bool = False,
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["via-ray-database"],
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        zrd_file: str | Path = "default",
+        ray_filter: str | None = None,
+        relative_min_flux: float = 0.0,
+        sort_by: _Ty_SortByType = "TotalEndingFlux",
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ) -> NscSequenceGenerationOutput: ...
+    # fmt: on
+
+    @classmethod
+    def run_sequence_generator(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ):
+        """Execute a new sequence generation tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        show_progress : bool
+            Whether to display a progress bar of the sequence generation tool progress.
+
+            Default: False
+
+        clear_existing : bool
+            Whether to clear existing sequences and groups before generation.
+
+            Default: True
+
+        enable_auto_grouping : bool | None
+            Whether to automatically group the generated sequences.
+
+            Default: True
+
+        add_to_group : str | None
+            The name of an existing group to add generated sequences to. If the specified group does not
+            exist, a new group with the specified name will be created and the generated sequences will be
+            added to it.
+
+            Default: None
+
+        kwargs : Keyword Arguments
+            Additional keyword arguments for generation, such as ZRD reading settings for the
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`. See individual tool classes for supported
+            additional settings.
+
+        Returns
+        -------
+        out : :class:`.NscSequenceGenerationOutput`
+            The output of the sequence generation execution.
+        """
+        if enable_auto_grouping or add_to_group is not None:
+            from ...launcher import get_zos
+
+            if get_zos().version < AZOSVersion("25R2.04"):
+                logger.error(
+                    "Auto-grouping and manual grouping options for sequence selector tool require "
+                    "AZOS version 25R2.04 or higher; disabling grouping options"
+                )
+                enable_auto_grouping = None  # pyright: ignore[reportAssignmentType]
+                add_to_group = None
+
+        match mode:
+            case "straight-through-paths":
+                kwargs.setdefault("end_with_detector", False)
+            case "via-ray-database":
+                kwargs.setdefault("zrd_file", "default")
+                kwargs.setdefault("ray_filter", None)
+                kwargs.setdefault("relative_min_flux", 0.0)
+                kwargs.setdefault("sort_by", "TotalEndingFlux")
+            case _:
+                raise ValueError(
+                    f"Invalid mode '{mode}' for sequence generator tool; must be "
+                    "'straight-through-paths' or 'via-ray-database'"
+                )
+
+        with cls.open_sequence_generator(opsys, mode=mode) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                clear_existing=clear_existing,
+                enable_auto_grouping=enable_auto_grouping,
+                add_to_group=add_to_group,
+                **kwargs,
+            )
+
 
 class NscSystemTools(SystemTools[NscSystem]):
     """An interface through which to open and run non-sequential mode tools on a specific system."""
@@ -216,6 +868,308 @@ class NscSystemTools(SystemTools[NscSystem]):
     def __init__(self, opsys: NscSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    def open_3d_layout_export(self) -> Nsc3DViewExportTool:
+        """Open a new NSC 3D Layout Export tool.
+
+        Returns
+        -------
+        tool : :class:`.Nsc3DViewExportTool`
+            The newly instantiated tool object.
+        """
+        return Nsc3DViewExportTool(self.opsys)
+
+    def run_3d_layout_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+    ) -> Nsc3DViewExportOutput:
+        """Execute a new non-sequential 3D view export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str
+            The ZRD file to use for the 3D view export.
+
+            Default: None
+
+        ray_filter : str
+            The setting for the ray filter in the 3D view export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the 3D view export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the 3D view export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the 3D view export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the 3D view export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the 3D view export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the 3D view export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: -30
+
+        Returns
+        -------
+        out : :class:`.Nsc3DViewExportOutput`
+            The output of the 3D layout export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        return NscTools.run_3d_layout_export(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            use_polarization=use_polarization,
+            fletch_rays=fletch_rays,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+            split_nsc_rays=split_nsc_rays,
+            scatter_nsc_rays=scatter_nsc_rays,
+            camera_elev=camera_elev,
+            camera_azim=camera_azim,
+            camera_roll=camera_roll,
+        )
+
+    def open_shaded_model_export(self) -> NscShadedModelExportTool:
+        """Open a new NSC Shaded Model Export tool.
+
+        Returns
+        -------
+        tool : :class:`.NscShadedModelExportTool`
+            The newly instantiated tool object.
+        """
+        return NscShadedModelExportTool(self.opsys)
+
+    def run_shaded_model_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        zrd_file: Path | str | None = None,
+        ray_filter: str | None = None,
+        use_polarization: bool = False,
+        fletch_rays: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: _TY_NSC_RAYS_COLOR_BY = "segment",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: _TY_OPACITY_TYPE = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+    ) -> NscShadedModelExportOutput:
+        """Execute a new non-sequential shaded model export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported shaded model image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        zrd_file : Path | str
+            The ZRD file to use for the shaded model export.
+
+            Default: None
+
+        ray_filter : str
+            The setting for the ray filter in the shaded model export.
+
+            Default: None
+
+        use_polarization : bool
+            Whether to use polarization in the shaded model export.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the shaded model export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the shaded model export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the shaded model export.
+
+            Default: "standard"
+
+        color_rays_by : {"source", "wave number", "wavelength", "segment"}
+            The setting for coloring rays by source, wave number, wavelength, or segment in the shaded model export.
+
+            Default: "segment"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: -30
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: "50%"
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: "50%"
+
+        Returns
+        -------
+        out : :class:`.NscShadedModelExportOutput`
+            The output of the shaded model export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        return NscTools.run_shaded_model_export(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            use_polarization=use_polarization,
+            fletch_rays=fletch_rays,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+            split_nsc_rays=split_nsc_rays,
+            scatter_nsc_rays=scatter_nsc_rays,
+            camera_elev=camera_elev,
+            camera_azim=camera_azim,
+            camera_roll=camera_roll,
+            opacity=opacity,
+            brightness=brightness,
+        )
 
     def open_nsc_ray_trace(self):
         """Open a new NSC Ray Trace tool.
@@ -227,12 +1181,83 @@ class NscSystemTools(SystemTools[NscSystem]):
         """
         return NscTools.open_nsc_ray_trace(self.opsys)
 
+    # fmt: off
+    @overload
     def run_nsc_ray_trace(
         self,
         name: str | None = None,
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput: ...
+    @overload # noqa: E301
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: ZRDFileOption | Literal[True],
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput: ...
+    @overload # noqa: E301
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: SourceFileOption,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceSourceOutput: ...
+    @overload # noqa: E301
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    @overload # noqa: E301
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
         ignore_err: bool = True,
@@ -241,7 +1266,25 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ):
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    # fmt: on
+
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -256,6 +1299,12 @@ class NscSystemTools(SystemTools[NscSystem]):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        generate_sequences : bool | "auto-grouped"
+            Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
+            the ray trace results. If set to "auto-grouped", then generated sequences will be automatically grouped.
+
+            Default: False
 
         num_cores : int | "auto"
             Number of CPU cores to use for the ray trace.
@@ -316,42 +1365,7 @@ class NscSystemTools(SystemTools[NscSystem]):
             name=name,
             show_progress=show_progress,
             clear_detectors=clear_detectors,
-            num_cores=num_cores,
-            use_pol=use_pol,
-            ignore_err=ignore_err,
-            split_rays=split_rays,
-            scatter_rays=scatter_rays,
-            rayfile=rayfile,
-            pathfile=pathfile,
-            ray_filter=ray_filter,
-        )
-
-    def run_nsc_ray_trace_zrd(
-        self,
-        name: str | None = None,
-        *,
-        show_progress: bool | Literal["auto"] = "auto",
-        clear_detectors: bool = True,
-        num_cores: int | Literal["auto"] = "auto",
-        use_pol: bool = False,
-        ignore_err: bool = True,
-        split_rays: bool = False,
-        scatter_rays: bool = False,
-        rayfile: ZRDFileOption = ZRDFileOption(),
-        pathfile: str | bool = False,
-        ray_filter: str | None = None,
-    ) -> NscRayTraceZRDOutput:
-        """Execute a NSC Ray Trace with the specified settings, generating a ZRD file of the rays.
-
-        This is a convenience method for running a NSC Ray Trace and producing a ZRD file, returning
-        a :class:`.NscRayTraceZRDOutput` object which can improve type deductions. See the underlying
-        :meth:`.NscTools.run_nsc_ray_trace_zrd` for parameter details.
-        """
-        return NscTools.run_nsc_ray_trace_zrd(
-            self.opsys,
-            name=name,
-            show_progress=show_progress,
-            clear_detectors=clear_detectors,
+            generate_sequences=generate_sequences,
             num_cores=num_cores,
             use_pol=use_pol,
             ignore_err=ignore_err,
@@ -371,3 +1385,140 @@ class NscSystemTools(SystemTools[NscSystem]):
             The newly instantiated tool object.
         """
         return NscTools.open_zrd_reader(self.opsys)
+
+    # fmt: off
+    @overload
+    def open_sequence_generator(self, *, mode: Literal["straight-through-paths"]) -> NscSequenceGeneratorStraightThroughPathsTool: ... # noqa: E501
+    @overload
+    def open_sequence_generator(self, *, mode: Literal["via-ray-database"]) -> NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    @overload
+    def open_sequence_generator(self, *, mode: Literal["straight-through-paths", "via-ray-database"]) -> NscSequenceGeneratorStraightThroughPathsTool | NscSequenceGeneratorViaRayDatabaseTool: ... # noqa: E501
+    # fmt: on
+
+    def open_sequence_generator(
+        self,
+        *,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+    ):
+        """Open a new NSC Sequence Generator tool.
+
+        Parameters
+        ----------
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        Returns
+        -------
+        tool : :class:`.NscSequenceGeneratorStraightThroughPathsTool` |
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`
+            The newly instantiated tool object.
+        """
+        return NscTools.open_sequence_generator(self.opsys, mode=mode)
+
+    # fmt: off
+    @overload
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        end_with_detector: bool = False,
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["via-ray-database"],
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        zrd_file: str | Path = "default",
+        ray_filter: str | None = None,
+        relative_min_flux: float = 0.0,
+        sort_by: _Ty_SortByType = "TotalEndingFlux",
+    ) -> NscSequenceGenerationOutput: ...
+    @overload # noqa: E301
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"],
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ) -> NscSequenceGenerationOutput: ...
+    # fmt: on
+
+    def run_sequence_generator(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        mode: Literal["straight-through-paths", "via-ray-database"] = "straight-through-paths",
+        clear_existing: bool = True,
+        enable_auto_grouping: bool = True,
+        add_to_group: str | None = None,
+        **kwargs,
+    ):
+        """Execute a new sequence generation tool with the specified settings.
+
+        Parameters
+        ----------
+        mode : {"straight-through-paths", "via-ray-database"}
+            The mode for the sequence generator tool to open, which determines the method by which sequences are
+            generated.
+
+            Default: "straight-through-paths"
+
+        show_progress : bool
+            Whether to display a progress bar of the sequence generation tool progress.
+
+            Default: False
+
+        clear_existing : bool
+            Whether to clear existing sequences and groups before generation.
+
+            Default: True
+
+        enable_auto_grouping : bool | None
+            Whether to automatically group the generated sequences.
+
+            Default: True
+
+        add_to_group : str | None
+            The name of an existing group to add generated sequences to. If the specified group does not
+            exist, a new group with the specified name will be created and the generated sequences will be
+            added to it.
+
+            Default: None
+
+        kwargs : Keyword Arguments
+            Additional keyword arguments for generation, such as ZRD reading settings for the
+            :class:`.NscSequenceGeneratorViaRayDatabaseTool`. See individual tool classes for supported
+            additional settings.
+
+        Returns
+        -------
+        out : :class:`.NscSequenceGenerationOutput`
+            The output of the sequence generation execution.
+        """
+        return NscTools.run_sequence_generator(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            mode=mode,
+            clear_existing=clear_existing,
+            enable_auto_grouping=enable_auto_grouping,
+            add_to_group=add_to_group,
+            **kwargs,
+        )

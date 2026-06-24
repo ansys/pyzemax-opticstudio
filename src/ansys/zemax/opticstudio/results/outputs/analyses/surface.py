@@ -3,7 +3,7 @@
 from abc import abstractmethod
 from dataclasses import dataclass
 import math
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, cast, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -27,9 +27,11 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
     from mpl_toolkits.mplot3d import Axes3D
     from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
 
 def _convert_option_name(value: str):
@@ -161,9 +163,9 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         return Quantity(self.__z.copy(), self.units_z)
 
     @property
-    def z_masked(self) -> np.ma.MaskedArray:
+    def z_masked(self) -> DoubleArrayQuantityTy:
         """The surface data, with NaNs masked, as a :class:`numpy.ma.MaskedArray`."""
-        return np.ma.masked_invalid(self.__z.copy())
+        return Quantity(np.ma.masked_invalid(self.__z.copy()), self.units_z)
 
     @property
     def xlabel(self) -> str:
@@ -288,7 +290,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         show: bool = True,
         plot_type: Literal["image", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         **_,
     ) -> tuple["Figure", "Axes"]: ...
 
@@ -301,7 +303,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         show: bool = True,
         plot_type: Literal["surface"] = "surface",
         log: bool = False,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         **_,
     ) -> tuple["Figure", "Axes3D"]: ...
 
@@ -314,32 +316,58 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         show: bool = True,
         plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
         log: bool = False,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         **_,
     ):
         """Plot the surface phase map output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
         plot_type : Literal["image", "surface", "contour", "contourf"]
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
 
-        log : bool,
-            Whether to use a log-scale on the z-axis.
+        log : bool
+            Whether to apply a logarithmic normalization to the data values before plotting.
 
             Default: False
 
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
 
@@ -363,51 +391,62 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         self,
         plotter: Optional["Plotter"] = None,
         title: str | bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         show_edges: bool = False,
         show_scalar_bar: bool = True,
         lighting: bool = True,
         off_screen: bool = False,
         show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
-    ):
+    ) -> "Plotter":
         """Plot the PSF results as a 3D surface using PyVista.
 
         Parameters
         ----------
-        plotter : :class:`pyvista.Plotter` | None, optional
+        plotter : :class:`pyvista.Plotter` | None
             An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
             will be created.
 
             Default: None
 
-        cmap : str | None, optional
-            Name of a Matplotlib or PyVista colormap to use.
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
 
-            Default: None, such that PyVista's default colormap is used.
+            Default: True, such that the default title is used.
 
-        show_edges : bool, optional
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        show_edges : bool
             Whether to show the mesh edges.
 
             Default: False
 
-        show_scalar_bar : bool, optional
+        show_scalar_bar : bool
             Whether to display the scalar bar (colorbar).
 
             Default: True
 
-        lighting : bool, optional
+        lighting : bool
             Whether to enable lighting on the surface.
 
             Default: True
 
-        show : bool, optional
+        off_screen : bool
+            Whether to create the plotter in off-screen mode.
+
+            Default: False
+
+        show : bool
             Whether to display the plotter window. Set to ``False`` if you want to
             further customise the plotter before displaying.
 
             Default: True
 
-        **kwargs
+        kwargs : Keyword Arguments
             Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
 
         Returns
@@ -577,23 +616,53 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
     ) -> tuple["Figure", "Axes"]:
         """Plot the cross section output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
-        cmap : str | :class:`matplotlib.colors.Colormap`
-            Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual wavelength data traces.
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        plot_type : Literal["image", "surface", "contour", "contourf"]
+            Type of plot to display.
+
+            Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
+        log : bool
+            Whether to apply a logarithmic normalization to the data values before plotting.
+
+            Default: False
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
-        tight_autoscale : bool
-            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
 
-            Default: True
+        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
 
@@ -1015,7 +1084,7 @@ class SurfaceCurvatureOutput(BaseSurfaceOutput[SurfaceCurvatureExecMetadata]):
     @property
     def units_z(self) -> PlainUnit:
         """Units of the surface curvature data."""
-        return 1 / self.metadata.lens_units
+        return self.metadata.lens_units**-1
 
 
 ##### Surface Curvature Cross #####
@@ -1101,7 +1170,7 @@ class SurfaceCurvatureCrossOutput(BaseCrossOutput[SurfaceCurvatureCrossExecMetad
     @property
     def units_y(self) -> PlainUnit:
         """Units of the surface curvature data."""
-        return 1 / self.metadata.lens_units
+        return self.metadata.lens_units**-1
 
 
 ##### Surface Phase #####
@@ -1273,7 +1342,7 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput[SurfacePhaseSlopeExecMetadata]):
     @property
     def units_z(self) -> PlainUnit:
         """Units of the computed phase slope data."""
-        return 1 / self.metadata.lens_units
+        return self.metadata.lens_units**-1
 
 
 ##### Surface Phase Slope Cross #####
@@ -1342,4 +1411,4 @@ class SurfacePhaseSlopeCrossOutput(BaseCrossOutput[SurfacePhaseSlopeCrossExecMet
     @property
     def units_y(self) -> PlainUnit:
         """Units of the computed phase slope data."""
-        return 1 / self.metadata.lens_units
+        return self.metadata.lens_units**-1

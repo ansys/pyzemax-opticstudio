@@ -102,7 +102,7 @@ class SourceEllipseObject(SourceObject[SourceEllipseObjectData]):
         "y_half_width": _ParameterInfo(HalfWidthParameter, "TheData.YHalfWidthCell", axis="y"),
         "min_x_half_width": _ParameterInfo(MinHalfWidthParameter, "TheData.MinXHalfWidthCell", axis="x"),
         "min_y_half_width": _ParameterInfo(MinHalfWidthParameter, "TheData.MinYHalfWidthCell", axis="y"),
-        "source_distance": _ParameterInfo(SourceDistanceParameter, "TheData.SourceDistanceCell"),
+        "distance": _ParameterInfo(SourceDistanceParameter, "TheData.SourceDistanceCell"),
         "cosine_exp": _ParameterInfo(CosineExponentParameter, "TheData.CosineExponentCell"),
         "gauss_x": _ParameterInfo(GaussDistributionParameter, "TheData.GaussGXCell", axis="x"),
         "gauss_y": _ParameterInfo(GaussDistributionParameter, "TheData.GaussGYCell", axis="y"),
@@ -125,11 +125,11 @@ class SourceEllipseObject(SourceObject[SourceEllipseObjectData]):
     @property
     def distance(self) -> SourceDistanceParameter:
         """Distance along local z-axis from apparent source point to source object."""
-        return self._source_distance
+        return self._distance
 
     @distance.setter
     def distance(self, value: ConvertableToRealScalarQuantityTy):
-        self._source_distance.value = value
+        self._distance.value = value
 
     @property
     def gauss_x(self) -> GaussDistributionParameter:

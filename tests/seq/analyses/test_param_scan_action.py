@@ -2,6 +2,8 @@
 
 import logging
 
+from PIL import Image
+import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
@@ -71,3 +73,58 @@ def test_param_scan_action_generate_plot_image(double_gauss_sys, analysis_name, 
             assert tpath.is_file()
 
     assert_max_log_level(caplog.records, logging.WARNING)
+
+
+@pytest.mark.parametrize(
+    "analysis_name_settings",
+    (
+        "wavefront_map",
+        "fft_psf",
+        "huygens_psf",
+        ("surface_sag", {"surf": 1}),
+    ),
+)
+def test_param_scan_action_generate_pvplot_gif(double_gauss_sys, analysis_name_settings, tmp_path, caplog):
+    opsys = double_gauss_sys
+
+    try:
+        analysis_name, settings = analysis_name_settings
+    except ValueError:
+        analysis_name = analysis_name_settings
+        settings = {}
+
+    N = 11
+    with getattr(opsys.analyses, f"open_{analysis_name}")() as an:
+        an.settings(**settings)
+        out = zmx.parameter.actions.scan_param_delta_analysis(
+            an,
+            opsys.front_surface.radius,
+            "100 um",
+            num=N,
+            show_progress=False,
+        )
+
+        assert isinstance(out, AnalysisParamScanSolution)
+        assert len(out.outputs) == N
+
+        tpath = tmp_path / f"{analysis_name}_scan.gif"
+        assert out.pvgif(tpath, show=False) == tpath
+        assert tpath.is_file()
+
+        # Verify each frame of the gif is different from the previous one (to
+        # ensure that the pvgif method is actually generating a multi-frame
+        # gif corresponding to the parameter scan)
+
+        with Image.open(tpath) as img:
+            n_frames = getattr(img, "n_frames", 1)
+            assert n_frames == N, f"Expected {N} frames, got {n_frames}"
+
+            prev_frame = None
+            for i in range(n_frames):
+                img.seek(i)
+                current_frame = np.array(img.convert("RGBA"))
+                if prev_frame is not None:
+                    assert not np.array_equal(current_frame, prev_frame), f"Frame {i} is identical to frame {i - 1}"
+                prev_frame = current_frame
+
+    assert_max_log_level(caplog.records, logging.INFO)

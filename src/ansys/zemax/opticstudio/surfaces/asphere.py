@@ -436,6 +436,167 @@ class EvenAsphere(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, EvenAsphere
 
 
 @dataclass(init=False, frozen=True)
+class AlternateEvenAsphereData(SurfaceData):
+    """Data associated with an Alternate Even Aspheric lens surface."""
+
+    a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+
+    _surf_type = SurfaceType.AlternateEven
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "a1": "Alpha 1 (r²)",
+        "a2": "Alpha 2 (r⁴)",
+        "a3": "Alpha 3 (r⁶)",
+        "a4": "Alpha 4 (r⁸)",
+        "a5": "Alpha 5 (r¹⁰)",
+        "a6": "Alpha 6 (r¹²)",
+        "a7": "Alpha 7 (r¹⁴)",
+        "a8": "Alpha 8 (r¹⁶)",
+    }
+
+    def __init__(
+        self,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        a1: ConvertableToRealScalarQuantityTy = 0.0,
+        a2: ConvertableToRealScalarQuantityTy = 0.0,
+        a3: ConvertableToRealScalarQuantityTy = 0.0,
+        a4: ConvertableToRealScalarQuantityTy = 0.0,
+        a5: ConvertableToRealScalarQuantityTy = 0.0,
+        a6: ConvertableToRealScalarQuantityTy = 0.0,
+        a7: ConvertableToRealScalarQuantityTy = 0.0,
+        a8: ConvertableToRealScalarQuantityTy = 0.0,
+    ):
+        """Construct the even aspheric surface data."""
+        super().__init__(
+            chip_zone=chip_zone,
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            mech_sdia=mech_sdia,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+        )
+        object.__setattr__(self, "a1", to_quantity(a1, get_lens_units() ** -1))
+        object.__setattr__(self, "a2", to_quantity(a2, get_lens_units() ** -3))
+        object.__setattr__(self, "a3", to_quantity(a3, get_lens_units() ** -5))
+        object.__setattr__(self, "a4", to_quantity(a4, get_lens_units() ** -7))
+        object.__setattr__(self, "a5", to_quantity(a5, get_lens_units() ** -9))
+        object.__setattr__(self, "a6", to_quantity(a6, get_lens_units() ** -11))
+        object.__setattr__(self, "a7", to_quantity(a7, get_lens_units() ** -13))
+        object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -15))
+
+
+class AlternateEvenAsphere(_BaseEvenAsphere[SurfaceRadialPowerCoeffParameter, AlternateEvenAsphereData]):
+    """A sequential alternate even aspheric surface type."""
+
+    data_class_type = AlternateEvenAsphereData
+
+    _api_data_name = "ISurfaceAlternateEven"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "a1": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 2, radial_order=2),
+        "a2": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 4, radial_order=4),
+        "a3": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 6, radial_order=6),
+        "a4": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 8, radial_order=8),
+        "a5": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 10, radial_order=10),
+        "a6": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 12, radial_order=12),
+        "a7": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 14, radial_order=14),
+        "a8": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthEvenOrderTermCell", 16, radial_order=16),
+    }
+
+    @property
+    def a1(self) -> SurfaceRadialPowerCoeffParameter:
+        """First aspheric coefficient, for :math:`r^2` term."""
+        return self._a1
+
+    @a1.setter
+    def a1(self, value: ConvertableToRealScalarQuantityTy):
+        self._a1.value = value
+
+    @property
+    def a2(self) -> SurfaceRadialPowerCoeffParameter:
+        """Second aspheric coefficient, for :math:`r^4` term."""
+        return self._a2
+
+    @a2.setter
+    def a2(self, value: ConvertableToRealScalarQuantityTy):
+        self._a2.value = value
+
+    @property
+    def a3(self) -> SurfaceRadialPowerCoeffParameter:
+        """Third aspheric coefficient, for :math:`r^6` term."""
+        return self._a3
+
+    @a3.setter
+    def a3(self, value: ConvertableToRealScalarQuantityTy):
+        self._a3.value = value
+
+    @property
+    def a4(self) -> SurfaceRadialPowerCoeffParameter:
+        """Fourth aspheric coefficient, for :math:`r^8` term."""
+        return self._a4
+
+    @a4.setter
+    def a4(self, value: ConvertableToRealScalarQuantityTy):
+        self._a4.value = value
+
+    @property
+    def a5(self) -> SurfaceRadialPowerCoeffParameter:
+        """Fifth aspheric coefficient, for :math:`r^10` term."""
+        return self._a5
+
+    @a5.setter
+    def a5(self, value: ConvertableToRealScalarQuantityTy):
+        self._a5.value = value
+
+    @property
+    def a6(self) -> SurfaceRadialPowerCoeffParameter:
+        """Sixth aspheric coefficient, for :math:`r^12` term."""
+        return self._a6
+
+    @a6.setter
+    def a6(self, value: ConvertableToRealScalarQuantityTy):
+        self._a6.value = value
+
+    @property
+    def a7(self) -> SurfaceRadialPowerCoeffParameter:
+        """Seventh aspheric coefficient, for :math:`r^14` term."""
+        return self._a7
+
+    @a7.setter
+    def a7(self, value: ConvertableToRealScalarQuantityTy):
+        self._a7.value = value
+
+    @property
+    def a8(self) -> SurfaceRadialPowerCoeffParameter:
+        """Eighth aspheric coefficient, for :math:`r^16` term."""
+        return self._a8
+
+    @a8.setter
+    def a8(self, value: ConvertableToRealScalarQuantityTy):
+        self._a8.value = value
+
+
+@dataclass(init=False, frozen=True)
 class FresnelSurfaceData(SurfaceData):
     """Data associated with a Fresnel lens surface."""
 
@@ -928,6 +1089,167 @@ class OddAsphere(_BaseOddAsphere[SurfaceRadialPowerCoeffParameter, OddAsphereDat
     data_class_type = OddAsphereData
 
     _api_data_name = "ISurfaceOddAsphere"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        "a1": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 1, radial_order=1),
+        "a2": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 2, radial_order=2),
+        "a3": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 3, radial_order=3),
+        "a4": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 4, radial_order=4),
+        "a5": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 5, radial_order=5),
+        "a6": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 6, radial_order=6),
+        "a7": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 7, radial_order=7),
+        "a8": _ParameterInfo(SurfaceRadialPowerCoeffParameter, "TheData.NthOrderTermCell", 8, radial_order=8),
+    }
+
+    @property
+    def a1(self) -> SurfaceRadialPowerCoeffParameter:
+        """First aspheric coefficient, for :math:`r^1` term."""
+        return self._a1
+
+    @a1.setter
+    def a1(self, value: ConvertableToRealScalarQuantityTy):
+        self._a1.value = value
+
+    @property
+    def a2(self) -> SurfaceRadialPowerCoeffParameter:
+        """Second aspheric coefficient, for :math:`r^2` term."""
+        return self._a2
+
+    @a2.setter
+    def a2(self, value: ConvertableToRealScalarQuantityTy):
+        self._a2.value = value
+
+    @property
+    def a3(self) -> SurfaceRadialPowerCoeffParameter:
+        """Third aspheric coefficient, for :math:`r^3` term."""
+        return self._a3
+
+    @a3.setter
+    def a3(self, value: ConvertableToRealScalarQuantityTy):
+        self._a3.value = value
+
+    @property
+    def a4(self) -> SurfaceRadialPowerCoeffParameter:
+        """Fourth aspheric coefficient, for :math:`r^4` term."""
+        return self._a4
+
+    @a4.setter
+    def a4(self, value: ConvertableToRealScalarQuantityTy):
+        self._a4.value = value
+
+    @property
+    def a5(self) -> SurfaceRadialPowerCoeffParameter:
+        """Fifth aspheric coefficient, for :math:`r^5` term."""
+        return self._a5
+
+    @a5.setter
+    def a5(self, value: ConvertableToRealScalarQuantityTy):
+        self._a5.value = value
+
+    @property
+    def a6(self) -> SurfaceRadialPowerCoeffParameter:
+        """Sixth aspheric coefficient, for :math:`r^6` term."""
+        return self._a6
+
+    @a6.setter
+    def a6(self, value: ConvertableToRealScalarQuantityTy):
+        self._a6.value = value
+
+    @property
+    def a7(self) -> SurfaceRadialPowerCoeffParameter:
+        """Seventh aspheric coefficient, for :math:`r^7` term."""
+        return self._a7
+
+    @a7.setter
+    def a7(self, value: ConvertableToRealScalarQuantityTy):
+        self._a7.value = value
+
+    @property
+    def a8(self) -> SurfaceRadialPowerCoeffParameter:
+        """Eighth aspheric coefficient, for :math:`r^8` term."""
+        return self._a8
+
+    @a8.setter
+    def a8(self, value: ConvertableToRealScalarQuantityTy):
+        self._a8.value = value
+
+
+@dataclass(init=False, frozen=True)
+class AlternateOddAsphereData(SurfaceData):
+    """Data associated with an Alternate Odd Aspheric lens surface."""
+
+    a1: RealQuantityTy = Quantity(0.0)
+    a2: RealQuantityTy = Quantity(0.0, "mm**-1")
+    a3: RealQuantityTy = Quantity(0.0, "mm**-2")
+    a4: RealQuantityTy = Quantity(0.0, "mm**-3")
+    a5: RealQuantityTy = Quantity(0.0, "mm**-4")
+    a6: RealQuantityTy = Quantity(0.0, "mm**-5")
+    a7: RealQuantityTy = Quantity(0.0, "mm**-6")
+    a8: RealQuantityTy = Quantity(0.0, "mm**-7")
+
+    _surf_type = SurfaceType.AlternateOdd
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        "a1": "Alpha 1 (r¹)",
+        "a2": "Alpha 2 (r²)",
+        "a3": "Alpha 3 (r³)",
+        "a4": "Alpha 4 (r⁴)",
+        "a5": "Alpha 5 (r⁵)",
+        "a6": "Alpha 6 (r⁶)",
+        "a7": "Alpha 7 (r⁷)",
+        "a8": "Alpha 8 (r⁸)",
+    }
+
+    def __init__(
+        self,
+        chip_zone: ConvertableToRealScalarQuantityTy = 0.0,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        mech_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        a1: ConvertableToRealScalarQuantityTy = 0.0,
+        a2: ConvertableToRealScalarQuantityTy = 0.0,
+        a3: ConvertableToRealScalarQuantityTy = 0.0,
+        a4: ConvertableToRealScalarQuantityTy = 0.0,
+        a5: ConvertableToRealScalarQuantityTy = 0.0,
+        a6: ConvertableToRealScalarQuantityTy = 0.0,
+        a7: ConvertableToRealScalarQuantityTy = 0.0,
+        a8: ConvertableToRealScalarQuantityTy = 0.0,
+    ):
+        """Construct the odd aspheric surface data."""
+        super().__init__(
+            chip_zone=chip_zone,
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            mech_sdia=mech_sdia,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+        )
+        object.__setattr__(self, "a1", dimensionless_quantity(a1))
+        object.__setattr__(self, "a2", to_quantity(a2, get_lens_units() ** -1))
+        object.__setattr__(self, "a3", to_quantity(a3, get_lens_units() ** -2))
+        object.__setattr__(self, "a4", to_quantity(a4, get_lens_units() ** -3))
+        object.__setattr__(self, "a5", to_quantity(a5, get_lens_units() ** -4))
+        object.__setattr__(self, "a6", to_quantity(a6, get_lens_units() ** -5))
+        object.__setattr__(self, "a7", to_quantity(a7, get_lens_units() ** -6))
+        object.__setattr__(self, "a8", to_quantity(a8, get_lens_units() ** -7))
+
+
+class AlternateOddAsphere(_BaseOddAsphere[SurfaceRadialPowerCoeffParameter, AlternateOddAsphereData]):
+    """A sequential alternate odd aspheric surface type."""
+
+    data_class_type = AlternateOddAsphereData
+
+    _api_data_name = "ISurfaceAlternateOdd"
 
     _param_metadata = {
         **Surface._param_metadata,

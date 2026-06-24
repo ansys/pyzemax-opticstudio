@@ -2,13 +2,13 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="147.12547mm"
-   height="31.132589mm"
-   viewBox="0 0 147.12547 31.132589"
+   width="137.78044mm"
+   height="31.429729mm"
+   viewBox="0 0 137.78043 31.42973"
    version="1.1"
    id="svg5"
    sodipodi:docname="pyzos_logo_light.svg"
-   inkscape:version="1.2.2 (732a01da63, 2022-12-09)"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -25,10 +25,10 @@
      inkscape:document-units="mm"
      showgrid="false"
      inkscape:zoom="2.5247522"
-     inkscape:cx="182.59218"
-     inkscape:cy="25.349022"
+     inkscape:cx="182.79022"
+     inkscape:cy="24.754905"
      inkscape:window-width="2560"
-     inkscape:window-height="1377"
+     inkscape:window-height="1369"
      inkscape:window-x="1912"
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
@@ -39,7 +39,7 @@
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
      id="layer1"
-     transform="translate(-48.490538,-13.1871)">
+     transform="translate(-48.466896,-13.084473)">
     <text
        xml:space="preserve"
        style="font-size:16.9333px;font-family:sans-serif;-inkscape-font-specification:sans-serif;text-align:center;text-anchor:middle;fill:none;stroke:#eb9900;stroke-width:1.5;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
@@ -60,37 +60,37 @@
            id="g6127">
           <text
              xml:space="preserve"
-             style="font-size:14.2611px;font-family:sans-serif;-inkscape-font-specification:sans-serif;text-align:center;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:0.084219;stroke-linejoin:bevel;stroke-opacity:1"
+             style="font-size:14.2611px;font-family:sans-serif;-inkscape-font-specification:sans-serif;text-align:center;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.427902;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
              x="55.464165"
              y="61.565392"
              id="text113"><tspan
                sodipodi:role="line"
                id="tspan111"
-               style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:0.084219;stroke-opacity:1"
+               style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'Microsoft Sans Serif';-inkscape-font-specification:'Microsoft Sans Serif';fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.427902;stroke-dasharray:none;stroke-opacity:1"
                x="55.464165"
                y="61.565392">Py</tspan></text>
           <path
-             style="fill:none;stroke:#ffffff;stroke-width:1.17907;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
-             d="m 63.955976,51.752679 h 7.846686"
+             style="fill:none;stroke:#ffffff;stroke-width:1.28371;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
+             d="m 64.182407,51.752679 h 7.846686"
              id="path223" />
           <path
-             style="fill:none;stroke:#ffffff;stroke-width:1.17907;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
-             d="m 63.955976,61.111521 h 7.846686"
+             style="fill:none;stroke:#ffffff;stroke-width:1.28371;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
+             d="m 64.182407,61.111521 h 7.846686"
              id="path956" />
           <path
              style="fill:#e6b700;fill-opacity:1;stroke:none;stroke-width:1.26329;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
-             d="m 64.041853,60.164522 h 1.921646 l 5.753286,-7.464844 h -1.873047 z"
+             d="m 64.268284,60.164522 h 1.921646 l 5.753286,-7.464844 h -1.873047 z"
              id="path1542" />
           <text
              xml:space="preserve"
-             style="font-size:14.2611px;font-family:sans-serif;-inkscape-font-specification:sans-serif;text-align:center;text-anchor:middle;fill:#000000;stroke:#000000;stroke-width:0.084219;stroke-linejoin:bevel"
-             x="91.261047"
+             style="font-size:14.2611px;font-family:sans-serif;-inkscape-font-specification:sans-serif;text-align:center;text-anchor:middle;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.427902;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1"
+             x="89.902451"
              y="61.565392"
              id="text2374"><tspan
                sodipodi:role="line"
                id="tspan2372"
-               style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:0.084219;stroke-opacity:1"
-               x="91.261047"
+               style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'Microsoft Sans Serif';-inkscape-font-specification:'Microsoft Sans Serif';fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.427902;stroke-dasharray:none;stroke-opacity:1"
+               x="89.902451"
                y="61.565392">emax</tspan></text>
         </g>
       </g>

@@ -1,4 +1,10 @@
 """Non-sequential detector object wrappers and tools."""
 
 from .base import DetectorObject
-from .rectangle import DetectorRectangleObject, DetectorRectangleObjectData
+from .polar import DetectorPolarObject, DetectorPolarObjectData
+from .rectangle import (
+    DetectorColorObject,
+    DetectorColorObjectData,
+    DetectorRectangleObject,
+    DetectorRectangleObjectData,
+)

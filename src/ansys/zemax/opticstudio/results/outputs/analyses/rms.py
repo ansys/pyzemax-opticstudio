@@ -1,7 +1,7 @@
 """RMS output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, cast
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, cast
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -19,6 +19,7 @@ from .generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 
@@ -181,7 +182,24 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         self._y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: Field | str) -> DoubleArrayQuantityTy:
-        """Get RMS data array by field object or identifying name."""
+        """Get RMS data array by field object or identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Field` | str
+            This can be: a field object or the name of a field, or "diff_lim"
+            for diffraction limited data (if held).
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array containing the relevant data, as outlined above.
+
+        Raises
+        ------
+        KeyError
+            If `key` is a string that does not correspond to any valid entry in the output.
+        """
         if not isinstance(key, (Field, str)):
             raise TypeError("Expected key to be a Field object or a string.")
 
@@ -229,8 +247,8 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | None
-            The array(s) containing the relevant data, as outlined above. If the output does
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
         try:
@@ -294,20 +312,38 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", "Axes"]:
         """Plot the RMS output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
             to plot the individual wavelength data traces.
 
@@ -317,6 +353,14 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         import matplotlib.pyplot as plt
@@ -400,7 +444,27 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         self.__y: StructArrayQuantityTy = Quantity(y, self.units_y)
 
     def __getitem__(self, key: Wavelength | str) -> DoubleArrayQuantityTy:
-        """Get RMS data array by wavelength object or identifying name."""
+        """Get RMS data array by wavelength object or identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Wavelength` | str
+            This can be: a wavelength object, the name of a wavelength, "diff_lim"
+            for diffraction limited data (if held), or "poly" for poly-chromatic
+            data (if applicable).
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array containing the relevant data, as outlined above.
+
+        Raises
+        ------
+        KeyError
+            If `key` is a string that does not correspond to any valid entry in the output.
+        TypeError
+            If `key` is not a :class:`.Wavelength` object or a string.
+        """
         if not isinstance(key, (Wavelength, str)):
             raise TypeError("Expected key to be a Wavelength object or a string.")
 
@@ -504,7 +568,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | None
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
             The array containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
@@ -610,20 +674,38 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
         header: str | bool = True,
         title: str | bool = True,
         show: bool = True,
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", "Axes"]:
         """Plot the RMS vs Field output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
             to plot the individual wavelength data traces.
 
@@ -633,6 +715,14 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         import matplotlib.pyplot as plt

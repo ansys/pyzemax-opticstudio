@@ -2,23 +2,28 @@
 
 import math
 
+from pint.facets.plain import PlainQuantity
+
 from .. import Unit
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import to_quantity
 from .base import IntegerParameter, QuantityParameter
+from .solvers.base import CommonParameterSolver
 
 
-class GratingFrequencyParameter(QuantityParameter):
+class GratingFrequencyParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A grating frequency type parameter."""
 
     _name = "Grating Frequency"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(Unit("1/um"), *args, **kwargs)
 
 
-class GratingSpacingAuxParameter(QuantityParameter):
+class GratingSpacingAuxParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A grating spacing auxiliary type parameter.
 
     This is effectively the reciprocal of a :class:`.GratingFrequencyParameter`, in which
@@ -28,6 +33,8 @@ class GratingSpacingAuxParameter(QuantityParameter):
 
     _name = "Grating Spacing"
     _linked_name = "Grating Frequency"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -42,7 +49,9 @@ class GratingSpacingAuxParameter(QuantityParameter):
         return 1.0 / qv if qv != 0.0 else to_quantity(math.inf, self._get_units() ** -1)
 
 
-class DiffractionOrderParameter(IntegerParameter):
+class DiffractionOrderParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A diffraction order type parameter."""
 
     _name = "Diffraction Order"
+
+    _solver_class_type = CommonParameterSolver[int]

@@ -1,10 +1,12 @@
 """Base surface type and associated logic."""
 
 import abc
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, cast, overload
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, ClassVar, Generator, Literal, Optional, Union, cast, overload
 import warnings
 
 import numpy as np
@@ -18,7 +20,7 @@ from ..env import logdetail
 from ..parameter.base import _ParameterInfo
 from ..parameter.coating import CoatingParameter
 from ..parameter.material import MaterialParameter
-from ..parameter.radius import ConicParameter, CurvatureAuxParameter, RadiusOfCurvParameter
+from ..parameter.radius import ConicParameter, SeqCurvatureAuxParameter, SeqRadiusOfCurvParameter
 from ..parameter.sdia import ChipZoneParameter, ClearSDIAParameter, MechSDIAParameter
 from ..parameter.tce import TCEParameter
 from ..parameter.thickness import ThicknessParameter
@@ -32,11 +34,11 @@ from ..utilities._type_aliases import (
     RealValueOrQuantityTy,
 )
 from ..utilities.math import curv_from_radius, radius_from_curv
-from ..utilities.misc import classproperty
+from ..utilities.misc import has_path
 from ..utilities.net import get_zosapi_symbol
-from ..utilities.plotting import auto_plot_output_2D_data, auto_process_figure, get_fig_ax
+from ..utilities.plotting import auto_plot_pv_mesh_data, auto_process_plotter
 from ..utilities.strings import indent, quoted
-from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
+from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity, value_magnitude
 from .apertures import (
     BaseApertureSettings,
     CircularApertureSettings,
@@ -53,19 +55,36 @@ from .apertures import (
 )
 
 if TYPE_CHECKING:
-    from matplotlib.axes import Axes
-    from matplotlib.figure import Figure
-    from mpl_toolkits.mplot3d import Axes3D
+    from matplotlib.colors import Colormap
+    from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
+    from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..opsys.seq import SeqSystem
-    from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, FresnelSurface, OddAsphere, QTypeAsphere
+    from .abcd import ABCDSurface
+    from .asphere import (
+        AlternateEvenAsphere,
+        AlternateOddAsphere,
+        EvenAsphere,
+        ExtendedEvenAsphere,
+        ExtendedOddAsphere,
+        FresnelSurface,
+        OddAsphere,
+        QTypeAsphere,
+    )
+    from .atmospheric import AtmosphericSurface
     from .blackbox import BlackBoxSurface
     from .coordbrk import CoordinateBreak
     from .geometries import TiltedSurface
     from .grating import DiffractionGratingSurface
+    from .gridsag import GridSagSurface
+    from .irregular import IrregularSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
-    from .polynomial import PolynomialSurface
+    from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
+    from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
+    from .spline import CubicSpline, ExtendedCubicSpline
     from .standard import BiconicSurface, Standard
+    from .zernike import ZernikeStandardSag
 
 logger = logging.getLogger(__name__)
 
@@ -85,7 +104,7 @@ class SurfaceData(ComponentData, abc.ABC):
     chip_zone: RealQuantityTy = Quantity(0.0, "mm")
     tce: RealQuantityTy = Quantity(0.0, "1/MK")
 
-    _surf_type: ClassVar[SurfaceType] = SurfaceType.Standard
+    _surf_type: ClassVar[Optional[SurfaceType]] = None
 
     _name_formatter = {
         **ComponentData._name_formatter,
@@ -99,6 +118,8 @@ class SurfaceData(ComponentData, abc.ABC):
         **ComponentData._value_formatter,
         "coating": lambda v: quoted(v) if v and v.casefold() != "none" else None,
     }
+
+    _auxiliary_properties = ComponentData._auxiliary_properties + ("curv",)
 
     def __init__(
         self,
@@ -134,10 +155,10 @@ class SurfaceData(ComponentData, abc.ABC):
         object.__setattr__(self, "chip_zone", lens_quantity(chip_zone))
         object.__setattr__(self, "tce", to_quantity(tce, "1/MK"))
 
-    @classproperty
-    def surf_type(cls) -> SurfaceType:
+    @property
+    def surf_type(self) -> SurfaceType:
         """Retrieve the :class:`.SurfaceType` literal."""
-        return cls._surf_type
+        return self._surf_type or getattr(self, "data_type")
 
     @property
     def description(self) -> str:
@@ -163,16 +184,16 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     _param_metadata = {
         **Component._param_metadata,
-        "chip_zone": _ParameterInfo(ChipZoneParameter, "ChipZoneCell"),
-        "clear_sdia": _ParameterInfo(ClearSDIAParameter, "SemiDiameterCell"),
-        "coating": _ParameterInfo(CoatingParameter, "CoatingCell"),
-        "conic": _ParameterInfo(ConicParameter, "ConicCell"),
-        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
-        "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
-        "radius": _ParameterInfo(RadiusOfCurvParameter, "RadiusCell"),
-        "curv": _ParameterInfo(CurvatureAuxParameter, "RadiusCell"),
-        "tce": _ParameterInfo(TCEParameter, "TCECell"),
+        "radius": _ParameterInfo(SeqRadiusOfCurvParameter, "RadiusCell"),
+        "curv": _ParameterInfo(SeqCurvatureAuxParameter, "RadiusCell"),
         "thickness": _ParameterInfo(ThicknessParameter, "ThicknessCell"),
+        "material": _ParameterInfo(MaterialParameter, "MaterialCell"),
+        "coating": _ParameterInfo(CoatingParameter, "CoatingCell"),
+        "clear_sdia": _ParameterInfo(ClearSDIAParameter, "SemiDiameterCell"),
+        "chip_zone": _ParameterInfo(ChipZoneParameter, "ChipZoneCell"),
+        "conic": _ParameterInfo(ConicParameter, "ConicCell"),
+        "mech_sdia": _ParameterInfo(MechSDIAParameter, "MechanicalSemiDiameterCell"),
+        "tce": _ParameterInfo(TCEParameter, "TCECell"),
     }
 
     def __init__(self, Row, owner):
@@ -192,6 +213,45 @@ class Surface(Component[T_SurfData], abc.ABC):
         else:
             aper_str = ""
         return base_str + aper_str
+
+    def _on_add(self):
+        """Perform necessary operations after the component is added to the system."""
+        super()._on_add()
+        try:
+            if avail_import_files := list(self.get_available_import_files()):
+                logdetail(
+                    logger,
+                    "Surface '%s' has the following available import files in directory '%s': %s",
+                    self.name,
+                    self.default_import_directory,
+                    ", ".join(quoted(str(file.name)) for file in avail_import_files),
+                )
+        except Exception as e:
+            logger.warning(
+                "Failed to retrieve available import files for surface '%s' after adding it to the system! "
+                "Error was: %s",
+                self.name,
+                e,
+            )
+
+    def _on_type_change(self):
+        """Perform necessary operations after the component type is changed."""
+        super()._on_type_change()
+        try:
+            if avail_import_files := list(self.get_available_import_files()):
+                logdetail(
+                    logger,
+                    "Surface '%s' has the following available import files in directory '%s': %s",
+                    self.name,
+                    self.default_import_directory,
+                    ", ".join(quoted(str(file.name)) for file in avail_import_files),
+                )
+        except Exception as e:
+            logger.warning(
+                "Failed to retrieve available import files for surface '%s' after changing its type! " "Error was: %s",
+                self.name,
+                e,
+            )
 
     @property
     def _special_str(self):
@@ -298,7 +358,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         self._conic.value = value
 
     @property
-    def curv(self) -> CurvatureAuxParameter:
+    def curv(self) -> SeqCurvatureAuxParameter:
         """Curvature (reciprocal of radius of curvature) of the surface.
 
         .. note::
@@ -323,6 +383,11 @@ class Surface(Component[T_SurfData], abc.ABC):
     def data_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
         return SurfaceType(int(self.TheLDERow.Type))
+
+    @property
+    def default_import_directory(self) -> Path:
+        """The default directory from which import files will be listed for this surface."""
+        return Path(str(self.TheLDERow.ImportData.DefaultImportDirectory))
 
     @property
     def disable_clear_sdia_margins(self) -> bool:
@@ -440,7 +505,7 @@ class Surface(Component[T_SurfData], abc.ABC):
         return super().opsys  # pyright: ignore[reportReturnType]
 
     @property
-    def radius(self) -> RadiusOfCurvParameter:
+    def radius(self) -> SeqRadiusOfCurvParameter:
         """Radius of curvature of the surface."""
         return self._radius
 
@@ -479,11 +544,19 @@ class Surface(Component[T_SurfData], abc.ABC):
         """
         return self.TheRow
 
+    # fmt: off
+    @overload
+    def _std_sag(self, x: RealFlexTy | str, y: RealFlexTy | str, return_xy: Literal[True]) -> tuple[RealQuantityMaybeArrayTy, RealQuantityMaybeArrayTy, RealQuantityMaybeArrayTy]: ... # noqa: E501
+    @overload
+    def _std_sag(self, x: RealFlexTy | str, y: RealFlexTy | str, return_xy: Literal[False] = False) -> RealQuantityMaybeArrayTy: ... # noqa: E501
+    # fmt: on
+
     def _std_sag(
         self,
         x: RealFlexTy | str,
         y: RealFlexTy | str,
-    ) -> RealQuantityMaybeArrayTy:
+        return_xy: bool = False,
+    ):
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
@@ -491,6 +564,13 @@ class Surface(Component[T_SurfData], abc.ABC):
         R = float(self.radius)
         k = float(self.conic)
         z = r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2)))
+
+        if return_xy:
+            return (
+                cast(RealQuantityMaybeArrayTy, lens_quantity(x, opsys=opsys)),
+                cast(RealQuantityMaybeArrayTy, lens_quantity(y, opsys=opsys)),
+                cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys)),
+            )
         return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))
 
     def _std_sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
@@ -503,41 +583,57 @@ class Surface(Component[T_SurfData], abc.ABC):
                     aper = aperture.infer_as(SurfaceApertureType.CircularAperture)
                     rmin = float(aper.min_radius)
                     rmax = float(aper.max_radius)
-                    R2 = X**2 + Y**2
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    R2 = (X - dx) ** 2 + (Y - dy) ** 2
                     aper_mask = (R2 >= rmin**2) & (R2 <= rmax**2)
                 case SurfaceApertureType.CircularObscuration:
                     aper = aperture.infer_as(SurfaceApertureType.CircularObscuration)
                     rmin = float(aper.min_radius)
                     rmax = float(aper.max_radius)
-                    R2 = X**2 + Y**2
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    R2 = (X - dx) ** 2 + (Y - dy) ** 2
                     aper_mask = (R2 <= rmin**2) | (R2 >= rmax**2)
                 case SurfaceApertureType.EllipticalAperture:
                     aper = aperture.infer_as(SurfaceApertureType.EllipticalAperture)
                     hx = float(aper.half_width_x)
                     hy = float(aper.half_width_y)
-                    aper_mask = (X / hx) ** 2 + (Y / hy) ** 2 <= 1
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (X - dx) ** 2 / hx**2 + (Y - dy) ** 2 / hy**2 <= 1
                 case SurfaceApertureType.EllipticalObscuration:
                     aper = aperture.infer_as(SurfaceApertureType.EllipticalObscuration)
                     hx = float(aper.half_width_x)
                     hy = float(aper.half_width_y)
-                    aper_mask = (X / hx) ** 2 + (Y / hy) ** 2 >= 1
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (X - dx) ** 2 / hx**2 + (Y - dy) ** 2 / hy**2 >= 1
                 case SurfaceApertureType.RectangularAperture:
                     aper = aperture.infer_as(SurfaceApertureType.RectangularAperture)
                     hwx = float(aper.half_width_x)
                     hwy = float(aper.half_width_y)
-                    aper_mask = (np.abs(X) <= hwx) & (np.abs(Y) <= hwy)
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (np.abs(X - dx) <= hwx) & (np.abs(Y - dy) <= hwy)
                 case SurfaceApertureType.RectangularObscuration:
                     aper = aperture.infer_as(SurfaceApertureType.RectangularObscuration)
                     hwx = float(aper.half_width_x)
                     hwy = float(aper.half_width_y)
-                    aper_mask = (np.abs(X) >= hwx) | (np.abs(Y) >= hwy)
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    aper_mask = (np.abs(X - dx) >= hwx) | (np.abs(Y - dy) >= hwy)
                 case SurfaceApertureType.Spider:
                     aper = aperture.infer_as(SurfaceApertureType.Spider)
                     w_arm = float(aper.arm_width)
                     num_arms = int(aper.num_arms)
-                    theta = np.arctan2(Y, X)
+                    dx = float(aper.decenter_x)
+                    dy = float(aper.decenter_y)
+                    theta = np.arctan2(Y - dy, X - dx)
                     phi = np.pi / num_arms
-                    aper_mask = np.abs(np.mod(theta, 2 * phi) - phi) >= np.arctan2(w_arm, 2 * np.hypot(X, Y))
+                    aper_mask = np.abs(np.mod(theta, 2 * phi) - phi) >= np.arctan2(w_arm, 2 * np.hypot(X - dx, Y - dy))
+                case SurfaceApertureType.FloatingAperture:
+                    pass
                 case _:
                     logger.warning(
                         "Aperture type '%s', on surface '%s', is not currently supported for sag mask generation. "
@@ -553,6 +649,10 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     # fmt: off
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -561,11 +661,19 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> "AlternateEvenAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> "AlternateOddAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
@@ -573,15 +681,29 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.GridSag, "GridSag"]) -> "GridSagSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> "MuellerMatrixSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
+    @overload
+    def infer_as(self, surf_type: "_Ty_ProxySurfaceTypes") -> "ProxySurface": ...
     # fmt: on
 
     def infer_as(self, surf_type: SurfaceType | str):  # pyright: ignore[reportInconsistentOverload]
@@ -608,6 +730,10 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     # fmt: off
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -616,11 +742,19 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> "AlternateEvenAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> "AlternateOddAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
@@ -628,15 +762,29 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.GridSag, "GridSag"]) -> "GridSagSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> "MuellerMatrixSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
+    @overload
+    def change_type(self, new_type: "_Ty_ProxySurfaceTypes") -> "ProxySurface": ...
     @overload
     def change_type(self, new_type: SurfaceType | str) -> "Surface": ...
     # fmt: on
@@ -659,9 +807,19 @@ class Surface(Component[T_SurfData], abc.ABC):
         Returns
         -------
         surface : :class:`.Surface`
-            This surface object (`self`).
+            This surface object, with the type changed to the new surface type.
+
+        Raises
+        ------
+        RuntimeError
+            If the underlying LDE row fails to change to the new surface type for any reason.
+
+        See Also
+        --------
+        :meth:`.Surface.temp_change_type`
+             For changing the surface type temporarily within a context managed block.
         """
-        from .tools import get_surface_class
+        from ._mapper import get_surface_class
 
         if isinstance(new_type, str):
             new_type = SurfaceType[new_type]
@@ -672,14 +830,134 @@ class Surface(Component[T_SurfData], abc.ABC):
         else:
             Row = self.TheLDERow
             if Row.ChangeType(Row.GetSurfaceTypeSettings(type(Row.Type)(new_type.value))):
+                old_param_names = set(self._param_metadata.keys())
                 self.__class__ = get_surface_class(new_type)  # pyright: ignore[reportAttributeAccessIssue]
-                self._init_params()
+                self._init_params(old_param_names=old_param_names)
                 logdetail(logger, "Changed type of surface '%s' from %s -> %s", self.name, old_type.name, new_type.name)
                 self._on_type_change()
             else:
                 raise RuntimeError(f"Failed to change surface '{self.name}' to type {new_type.name}!")
 
         return self
+
+    # fmt: off
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> Generator["ABCDSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> Generator["AtmosphericSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Biconic, "Biconic"]) -> Generator["BiconicSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.BlackBoxLens, "BlackBoxLens"]) -> Generator["BlackBoxSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> Generator["CubicSpline", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> Generator["ExtendedCubicSpline", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> Generator["AlternateEvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> Generator["ExtendedEvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> Generator["OddAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> Generator["AlternateOddAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> Generator["ExtendedOddAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> Generator["FresnelSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> Generator["ZernikeStandardSag", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.GridSag, "GridSag"]) -> Generator["GridSagSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Irregular, "Irregular"]) -> Generator["IrregularSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> Generator["JonesMatrixSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> Generator["MuellerMatrixSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> Generator["PolynomialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> Generator["ExtendedPolynomialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal["_Ty_ProxySurfaceTypes"]) -> Generator["ProxySurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: SurfaceType | str) -> Generator["Surface", None, None]: ... # noqa: E501
+    # fmt: on
+
+    @contextmanager
+    def temp_change_type(self, new_type: SurfaceType | str):
+        """Temporarily change the surface type of this surface within a context manager.
+
+        Parameters
+        ----------
+        new_type : :class:`.SurfaceType` | str
+            The surface type to temporarily change to.
+
+        Yields
+        ------
+        surface : :class:`.Surface`
+            This surface object, with the type temporarily changed to the new surface type.
+
+        See Also
+        --------
+        :meth:`.Surface.change_type`
+             For changing the surface type.
+        """
+        orig_type = self.surf_type
+        orig_data = self.getdata()
+        try:
+            yield self.change_type(new_type)
+        finally:
+            self.change_type(orig_type)
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", category=UserWarning)
+                self.setdata(orig_data)
 
     # fmt: off
     @overload
@@ -760,7 +1038,7 @@ class Surface(Component[T_SurfData], abc.ABC):
             The new aperture type to apply to this surface. If ``None`` or ``"None"``, any existing aperture on the
             surface will be removed.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments to set on the aperture settings after changing the aperture type. The
             available keyword arguments will depend on the aperture type being applied. For example, if applying a
             circular aperture type, the available keyword arguments will be ``min_radius``, ``max_radius``,
@@ -772,6 +1050,13 @@ class Surface(Component[T_SurfData], abc.ABC):
         aperture_settings : :class:`.BaseApertureSettings` | None
             The aperture settings object for this surface after changing the aperture type, or ``None`` if no aperture
             is present on the surface.
+
+        Raises
+        ------
+        RuntimeError
+            If the aperture type fails to change for any reason, or if the aperture type cannot be changed due to an
+            existing aperture pickup dependency. In the latter case, clear the aperture pickup first, via
+            ``surf.aperture_pickup_from = None``, before changing the aperture type.
         """
         if isinstance(new_type, str):
             if new_type.casefold() == "none":
@@ -835,8 +1120,8 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     def flatten(self):
         """Flatten the surface, setting the :attr:`.Surface.radius` to infinite."""
-        for param in self.get_params():
-            if isinstance(param, RadiusOfCurvParameter):
+        for param in self.iter_params():
+            if isinstance(param, SeqRadiusOfCurvParameter):
                 param.value = math.inf
 
     def ignore(self):
@@ -845,6 +1130,101 @@ class Surface(Component[T_SurfData], abc.ABC):
             warnings.warn(f"Surface {self.name} is already being ignored")
         else:
             self.TheLDERow.TypeData.IgnoreSurface = True
+
+    def get_available_import_files(self, directory: Path | None = None) -> Generator[Path, None, None]:
+        """Get the available filenames for import for this surface, if any.
+
+        Parameters
+        ----------
+        directory : Path | None
+            An optional directory to filter the available import files by. If provided, only available
+            import files within this directory will be yielded. If ``None``, then the default import
+            file directory for this surface type will be used.
+
+        Yields
+        ------
+        filename : Path
+            The path to an available import file for this surface. The specific files available will depend
+            on the surface type.
+        """
+        ImportData = self.TheLDERow.ImportData
+        if directory is None:
+            directory = Path(str(ImportData.DefaultImportDirectory))
+
+        if not directory.is_dir():
+            raise ValueError(f"Provided directory '{directory}' does not exist or is not a directory!")
+
+        for file in ImportData.GetImportFiles(str(directory)):
+            yield Path(file)
+
+    def import_data_file(self, filename: Path | str):
+        """Import surface data from a file.
+
+        The specific file formats supported will depend on the surface type. Use
+        :meth:`.Surface.get_available_import_files` to query the available import files for this surface.
+
+        Parameters
+        ----------
+        filename : Path | str
+            The path to the file to import. If a string is provided that does not contain any path components, it
+            will be treated as a filename within the :attr:`.Surface.default_import_directory`.
+
+        Raises
+        ------
+        ValueError
+            If the provided filename does not exist or is not a file, or if the provided file is not in the list of
+            available import files for this surface.
+        """
+        ImportData = self.TheLDERow.ImportData
+        filename = Path(filename)
+        if not has_path(filename):
+            filename = Path(str(ImportData.DefaultImportDirectory)) / filename
+
+        if not filename.is_file():
+            raise ValueError(f"Provided filename '{filename}' does not exist or is not a file!")
+
+        available_files = list(self.get_available_import_files(filename.parent))
+        if filename not in available_files:
+            raise ValueError(
+                f"Provided filename '{filename}' is not in the list of available import files for this surface! "
+                f"Available files are: {', '.join(quoted(str(file)) for file in available_files)}"
+            )
+
+        if bool(ImportData.ImportDataFile(str(filename))):
+            logdetail(logger, "Successfully imported data from file '%s' to surface '%s'", filename, self.name)
+        else:
+            raise RuntimeError(f"Failed to import data from file '{filename}' to surface '{self.name}'!")
+
+    def copy_import_data_from(self, other: Union["Surface", int, str]):
+        """Copy import data settings from another surface.
+
+        Parameters
+        ----------
+        other : :class:`.Surface` | int | str
+            The surface to copy the import data settings from, specified as a surface object or a
+            surface index or name.
+
+        Raises
+        ------
+        KeyError
+            If a surface with the specified index or name does not exist in the system.
+        RuntimeError
+            If copying the import data settings fails for any reason.
+        """
+        if isinstance(other, (int, str)):
+            other = self.opsys[other]
+
+        if bool(self.TheLDERow.ImportData.CopyImportDataFrom(other.TheLDERow.ImportData)):
+            logdetail(
+                logger,
+                "Successfully copied import data settings from surface '%s' to surface '%s'",
+                other.name,
+                self.name,
+            )
+        else:
+            raise RuntimeError(
+                f"Failed to copy import data settings from surface '{other.name}' to surface '{self.name}'!"
+            )
 
     def auto_set_composite_off_axis_transforms(self):
         """Automatically set the composite surface off-axis tilt and decenter."""
@@ -900,127 +1280,122 @@ class Surface(Component[T_SurfData], abc.ABC):
         else:
             self.TheLDERow.IsStop = False
 
-    @overload
-    def plot_sag(  # pyright: ignore[reportOverlappingOverload]
-        self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
-        title: str | bool = True,
-        nx: int = 257,
-        ny: int = 257,
-        offset: ConvertableToRealScalarQuantityTy = 0.0,
-        plot_type: Literal["image", "contour", "contourf"] = "image",
-        cmap: str | None = None,
-        show: bool = True,
-        **surface_kwargs,
-    ) -> tuple["Figure", "Axes"]: ...
-
-    @overload
+    @auto_process_plotter()
     def plot_sag(
         self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
-        title: str | bool = True,
+        plotter: Optional["Plotter"] = None,
         nx: int = 257,
         ny: int = 257,
         offset: ConvertableToRealScalarQuantityTy = 0.0,
-        plot_type: Literal["surface"] = "surface",
-        cmap: str | None = None,
-        show: bool = True,
-        **surface_kwargs,
-    ) -> tuple["Figure", "Axes3D"]: ...
-
-    @auto_process_figure()
-    def plot_sag(
-        self,
-        fig: Optional["Figure"] = None,
-        header: str | bool = True,
         title: str | bool = True,
-        nx: int = 257,
-        ny: int = 257,
-        offset: ConvertableToRealScalarQuantityTy = 0.0,
-        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
-        cmap: str | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        show_edges: bool = False,
+        show_scalar_bar: bool = True,
+        lighting: bool = True,
+        off_screen: bool = False,
         show: bool = True,
-        **surface_kwargs,
-    ):
-        """Plot the sag profile of the surface.
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
+        **kwargs,
+    ) -> "Plotter":
+        """Plot the sag profile of the surface using PyVista.
 
         Parameters
         ----------
-        fig : :class:`matplotlib.figure.Figure` | None, optional
-            Figure to plot on. If ``None``, a new figure will be created.
+        plotter : :class:`pyvista.Plotter` | None
+            An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
+            will be created.
 
-        header : str | bool, optional
-            Header to set on the figure. If ``True``, a default header will be used.
+            Default: None
 
-        title : str | bool, optional
-            Title to set on the figure. If ``True``, a default title will be used.
+        nx, ny : int
+            Resolution of the sag map grid in x and y directions, respectively.
 
-        nx : int, optional
-            Number of points in the x-direction for the sag profile.
+            Default: (257, 257)
 
-            Default: 257
-
-        ny : int, optional
-            Number of points in the y-direction for the sag profile.
-
-            Default: 257
-
-        offset : :class:`pint.Quantity` | float, optional
-            Offset to add to the sag values, useful for visualizing thickness between surfaces.
-
-            This will be automatically converted to the lens units of the associated optical system.
+        offset : :class:`pint.Quantity` | float | str
+            An offset to apply to the sag values, as a quantity in lens units or a value that can be converted to
+            such a quantity.
 
             Default: 0.0
 
-        plot_type : Literal["image", "surface", "contour", "contourf"], optional
-            Type of plot to create.
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
 
-        cmap : str, optional
-            Colormap to use for the plot.
+            Default: True, such that the default title is used.
 
-        show : bool, optional
-            Whether to show the plot.
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
 
-        **surface_kwargs
-            Additional keyword arguments to pass to ``plot_surface`` function.
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        show_edges : bool
+            Whether to show the mesh edges.
+
+            Default: False
+
+        show_scalar_bar : bool
+            Whether to display the scalar bar (colorbar).
+
+            Default: True
+
+        lighting : bool
+            Whether to enable lighting on the surface.
+
+            Default: True
+
+        off_screen : bool
+            Whether to create the plotter in off-screen mode.
+
+            Default: False
+
+        show : bool
+            Whether to display the plotter window. Set to ``False`` if you want to
+            further customise the plotter before displaying.
+
+            Default: True
+
+        kwargs : Keyword Arguments
+            Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+        Returns
+        -------
+        plotter : :class:`pyvista.Plotter`
+            The PyVista plotter object.
         """
-        from matplotlib.axes import Axes
+        import pyvista as pv
 
-        fig, ax = get_fig_ax(fig)
-        assert isinstance(ax, Axes)
+        if plotter is None:
+            plotter = pv.Plotter(off_screen=off_screen)
 
         X, Y, Z = self.sag_map(nx, ny, return_xy_grid=True)
         if offset != 0.0:
             Z += lens_quantity(offset, opsys=self.opsys)
-        extent = [X.m.min(), X.m.max(), Y.m.min(), Y.m.max()]
-        ax, _ = auto_plot_output_2D_data(
+
+        plotter = auto_plot_pv_mesh_data(
             {
-                "z": Z.m.T,
-                "extent": extent,
+                "z": Z.m,
                 "mesh": (X.m, Y.m),
-                "xmin": extent[0],
-                "xmax": extent[1],
-                "ymin": extent[2],
-                "ymax": extent[3],
                 "zlabel": f"Sag [{Z.u}]",
             },
-            ax,
-            plot_type=plot_type,
+            plotter,
             cmap=cmap,
-            **surface_kwargs,
+            show_edges=show_edges,
+            show_scalar_bar=show_scalar_bar,
+            lighting=lighting,
+            **kwargs,
         )
-
-        ax.set_xlabel(f"X [{X.u}]")
-        ax.set_ylabel(f"Y [{Y.u}]")
+        plotter.show_grid(
+            xtitle=f"X [{X.u}]",
+            ytitle=f"Y [{Y.u}]",
+            ztitle=f"Sag [{Z.u}]",
+        )  # pyright: ignore[reportCallIssue]
 
         if title == True:
             title = f"Sag Profile of Surface '{self.name}' ({self.data_type.name})"
         if title:
-            ax.set_title(title)
+            plotter.add_title(title, font_size=10)
 
-        return fig, ax
+        return plotter
 
     def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
         """Sag of the surface, as measured from the vertex along the local z-axis.
@@ -1074,7 +1449,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Returns
         -------
-        Z : :class:`pint.Quantity`
+        Z : :class:`pint.Quantity`[:class:`numpy.ndarray`]
             A quantity with a :class:`numpy.ndarray` magnitude of shape ``(nx, ny)``, in lens units.
         """
         if nx <= 0 or ny <= 0:
@@ -1129,3 +1504,71 @@ class Surface(Component[T_SurfData], abc.ABC):
                 self.opsys._auto_check_status("StructuralChanges")
             else:
                 raise RuntimeError(f"Failed to set surface '{self.name}' as the stop surface!")
+
+
+@dataclass(init=False, frozen=True)
+class ProxySurfaceData(SurfaceData):
+    """Data associated with a not-yet-implemented surface class."""
+
+    data_type: SurfaceType
+    proxy_data: dict[str, Any] = field(default_factory=dict)
+
+    def __init__(self, data_type: SurfaceType, proxy_data: dict[str, Any], **kwargs):
+        """Initialize the proxy surface data."""
+        super().__init__(**kwargs)
+        object.__setattr__(self, "data_type", data_type)
+        object.__setattr__(self, "proxy_data", proxy_data)
+
+
+class ProxySurface(Surface[ProxySurfaceData]):
+    """A proxy surface class for surfaces that are not yet implemented.
+
+    This allows for the creation of surface objects for all surface types, even if a specific surface class has not
+    yet been implemented for a given surface type. The proxy surface will have limited functionality, but can be
+    used for basic operations such as changing surface types and accessing common properties.
+    """
+
+    data_class_type = ProxySurfaceData
+
+    def __getattr__(self, name: str):
+        """Redirect attribute access to the underlying data."""
+        if name == "TheData":
+            return super().__getattribute__(name)
+        TheData = self.TheData
+        if hasattr(TheData, name):
+            return getattr(TheData, name)
+        raise AttributeError(f"'{self.__class__.__name__}' object data has no attribute '{name}'")
+
+    def __setattr__(self, key, value):
+        """Redirect attribute access to the underlying data."""
+        if not key.startswith("_") and hasattr(self.TheData, key):
+            setattr(self.TheData, key, value_magnitude(value))
+            logdetail(logger, "Set attribute '%s' on data of proxy surface '%s' to: %s", key, self.name, value)
+        else:
+            return super().__setattr__(key, value)
+
+    def _skip_setdata_member(self, name: str) -> bool:
+        return super()._skip_setdata_member(name) or name == "data_type"
+
+    @property
+    def proxy_data(self) -> dict[str, Any]:
+        """Dictionary of proxy data specific to this surface type."""
+        exclude = ("Type", "Row", "IsValid", "Id")
+        TheData = self.TheData
+        return {
+            key: getattr(TheData, key)
+            for key in dir(TheData)
+            if key[0].isupper() and "Cell" not in key and not callable(getattr(TheData, key)) and key not in exclude
+        }
+
+    @proxy_data.setter
+    def proxy_data(self, new_proxy_data: dict[str, Any]):
+        TheData = self.TheData
+        for key, value in new_proxy_data.items():
+            if hasattr(TheData, key):
+                setattr(TheData, key, value_magnitude(value))
+                logdetail(logger, "Set proxy data attribute '%s' on surface '%s' to: %s", key, self.name, value)
+            else:
+                warnings.warn(
+                    f"Proxy data for surface type {self.data_type} has no attribute '{key}', ignoring this item."
+                )

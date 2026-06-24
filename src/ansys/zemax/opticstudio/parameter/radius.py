@@ -2,20 +2,26 @@
 
 from typing import Literal
 
+from pint.facets.plain import PlainQuantity
+
+from ..enums.parameters import ParameterCategory
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.refs import get_owning_opsys
 from ..utilities.units import get_lens_units
-from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter
+from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter, T_SolverType
+from .solvers.base import CommonParameterSolver
+from .solvers.curvature import SeqCurvatureParameterSolver
 
 
-# TODO (sjr) Define the available solve types for this class
-class RadiusOfCurvParameter(LensQuantityParameter):
+class RadiusOfCurvParameter(LensQuantityParameter[T_SolverType]):
     """A radius of curvature type parameter."""
 
     _name = "Radius"
 
-    _default_cmap = "coolwarm"
+    _category = ParameterCategory.Curvature
+
+    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -30,7 +36,19 @@ class RadiusOfCurvParameter(LensQuantityParameter):
         return self.__axis
 
 
-class CurvatureAuxParameter(QuantityParameter):
+class SeqRadiusOfCurvParameter(RadiusOfCurvParameter[SeqCurvatureParameterSolver]):
+    """A radius of curvature parameter on a sequential surface."""
+
+    _solver_class_type = SeqCurvatureParameterSolver
+
+
+class NscRadiusOfCurvParameter(RadiusOfCurvParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A radius of curvature parameter on a non-sequential surface."""
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
     """A curvature type parameter.
 
     This is effectively the reciprocal of a :class:`.RadiusOfCurvParameter`, in which
@@ -41,7 +59,9 @@ class CurvatureAuxParameter(QuantityParameter):
     _name = "Curvature"
     _linked_name = "Radius"
 
-    _default_cmap = "coolwarm"
+    _category = ParameterCategory.Curvature
+
+    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -62,10 +82,24 @@ class CurvatureAuxParameter(QuantityParameter):
         return radius_from_curv(super()._default_validator(name, value), opsys=get_owning_opsys(self))
 
 
-class OpticalPowerParameter(QuantityParameter):
+class SeqCurvatureAuxParameter(CurvatureAuxParameter[SeqCurvatureParameterSolver]):
+    """A curvature parameter on a sequential surface."""
+
+    _solver_class_type = SeqCurvatureParameterSolver
+
+
+class NscCurvatureAuxParameter(CurvatureAuxParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A curvature parameter on a non-sequential surface."""
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class OpticalPowerParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """An optical power type parameter."""
 
     _name = "Optical Power"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -80,13 +114,16 @@ class OpticalPowerParameter(QuantityParameter):
         return self.__axis
 
 
-# TODO (sjr) Define the available solve types for this class
-class ConicParameter(DimensionlessFloatParameter):
+class ConicParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A conic constant type parameter."""
 
     _name = "Conic"
 
-    _default_cmap = "PiYG"
+    _category = ParameterCategory.SurfaceProfile
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""

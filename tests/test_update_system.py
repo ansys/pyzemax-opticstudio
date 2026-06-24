@@ -8,7 +8,7 @@ import pytest
     [
         ("Sequential/Objectives/Doublet.zmx", "seq"),
         ("Sequential/Objectives/Even Asphere.zmx", "seq"),
-        ("NSC_Data1.zmx", "nsc"),
+        ("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx", "nsc"),
     ],
 )
 def test_get_current_system_status(zos_conn, sample, caplog):
@@ -28,7 +28,7 @@ def test_get_current_system_status(zos_conn, sample, caplog):
     [
         ("Sequential/Objectives/Doublet.zmx", "seq"),
         ("Sequential/Objectives/Even Asphere.zmx", "seq"),
-        ("NSC_Data1.zmx", "nsc"),
+        ("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx", "nsc"),
     ],
 )
 def test_update_system_get_status(zos_conn, sample, caplog):

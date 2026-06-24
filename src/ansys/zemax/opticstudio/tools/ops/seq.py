@@ -1,14 +1,30 @@
 """Sequential tool launchers and executors."""
 
 from functools import reduce
-from typing import Literal
+import logging
+from pathlib import Path
+from typing import Literal, overload
 
+from ...env import temp_log_level
 from ...opsys import SeqSystem
-from ...parameter.radius import RadiusOfCurvParameter
+from ...parameter.radius import SeqRadiusOfCurvParameter
 from ...parameter.thickness import ThicknessParameter
+from ...results.outputs.tools.seq_ray_trace import FullSequentialRayPathResults
 from ...surfaces import Surface
-from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ...sysdata.field import Field
+from ...sysdata.wavelength import Wavelength
+from ...utilities._type_aliases import (
+    ComplexMaybeArrayTy,
+    ConvertableToRealScalarQuantityTy,
+    RealFlexTy,
+    RealMaybeArrayTy,
+)
+from ...utilities.misc import timed_op
+from ...utilities.refs import resolve_opsys
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
+from ..layout_export_common import _TY_LINE_THICK_TYPE
+from ..seq_3dview_export import Seq3DViewExportOutput, Seq3DViewExportTool
+from ..seq_layout_export_common import _TY_RAY_PATTERN_TYPE
 from ..seq_quick_adjust import (
     SeqQuickAdjustOutput,
     SeqQuickAdjustTool,
@@ -19,11 +35,620 @@ from ..seq_quick_focus import (
     SeqQuickFocusTool,
 )
 from ..seq_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
+from ..seq_ray_trace import (
+    BatchRayInterceptDataBasic,
+    BatchRayInterceptDataPolarized,
+    BatchRayTraceDirectPolarized,
+    BatchRayTraceDirectUnpolarized,
+    BatchRayTracePupilPolarized,
+    BatchRayTracePupilUnpolarized,
+    BatchRayTraceResults,
+)
+from ..seq_shaded_model_export import _TY_OPACITY_TYPE, SeqShadedModelExportOutput, SeqShadedModelExportTool
+from ..seq_xsection_export import SeqCrossSectionExportOutput, SeqCrossSectionExportTool
 from .base import SystemTools, Tools
+
+logger = logging.getLogger(__name__)
 
 
 class SeqTools(Tools):
     """An interface through which to open and run sequential mode tools on any open system."""
+
+    @staticmethod
+    def open_cross_section_export(opsys: SeqSystem | str | None = None) -> SeqCrossSectionExportTool:
+        """Open a new sequential cross-section export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.SeqCrossSectionExportTool`
+            The newly instantiated sequential cross-section export tool object.
+        """
+        return SeqCrossSectionExportTool(opsys)
+
+    @classmethod
+    def run_cross_section_export(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "primary",
+        field: Field | int | str | Literal["all"] = "all",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        only_marginal_chief: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+    ) -> SeqCrossSectionExportOutput:
+        """Execute a new sequential cross-section export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the cross section export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "primary"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        fletch_rays : bool
+            Whether to fletch rays in the cross section export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the cross section export.
+
+            Default: False
+
+        only_marginal_chief : bool
+            Whether to include only marginal and chief rays in the cross section export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the cross section export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the cross section export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the cross section export.
+
+            Default: "fields"
+
+        Returns
+        -------
+        out : :class:`.SeqCrossSectionExportOutput`
+            The output of the cross section export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        with cls.open_cross_section_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                start_surf=start_surf,
+                end_surf=end_surf,
+                num_rays=num_rays,
+                wave=wave,
+                field=field,
+                fletch_rays=fletch_rays,
+                delete_vignetted=delete_vignetted,
+                only_marginal_chief=only_marginal_chief,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+            )
+
+    @staticmethod
+    def open_3d_layout_export(opsys: SeqSystem | str | None = None) -> Seq3DViewExportTool:
+        """Open a new sequential 3D layout export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.Seq3DViewExportTool`
+            The newly instantiated sequential 3D view export tool object.
+        """
+        return Seq3DViewExportTool(opsys)
+
+    @classmethod
+    def run_3d_layout_export(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "primary",
+        field: Field | int | str | Literal["all"] = "all",
+        ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
+        hide_faces: bool = False,
+        hide_edges: bool = False,
+        hide_xbars: bool = False,
+        draw_paraxial_pupils: bool = False,
+        draw_real_entrance_pupils: bool | Literal[4, 8, 16, 32] = False,
+        draw_real_exit_pupils: bool | Literal[4, 8, 16, 32] = False,
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+    ) -> Seq3DViewExportOutput:
+        """Execute a new sequential 3D view export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the 3D view export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the 3D view export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the 3D view export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "primary"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the 3D view export.
+
+            Default: "xy-fan"
+
+        hide_faces : bool
+            Whether lens faces are hidden in the 3D view export.
+
+            Default: False
+
+        hide_edges : bool
+            Whether lens edges are hidden in the 3D view export.
+
+            Default: False
+
+        hide_xbars : bool
+            Whether x-bars are hidden in the 3D view export.
+
+            Default: False
+
+        draw_paraxial_pupils : bool
+            Whether paraxial pupils are drawn in the 3D view export.
+
+            Default: False
+
+        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: False
+
+        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the 3D view export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the 3D view export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the 3D view export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the 3D view export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the 3D view export.
+
+            Default: "fields"
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: -30
+
+        Returns
+        -------
+        out : :class:`.Seq3DViewExportOutput`
+            The output of the 3D view export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        with cls.open_3d_layout_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                start_surf=start_surf,
+                end_surf=end_surf,
+                num_rays=num_rays,
+                wave=wave,
+                field=field,
+                ray_pattern=ray_pattern,
+                hide_faces=hide_faces,
+                hide_edges=hide_edges,
+                hide_xbars=hide_xbars,
+                draw_paraxial_pupils=draw_paraxial_pupils,
+                draw_real_entrance_pupils=draw_real_entrance_pupils,
+                draw_real_exit_pupils=draw_real_exit_pupils,
+                fletch_rays=fletch_rays,
+                delete_vignetted=delete_vignetted,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+                split_nsc_rays=split_nsc_rays,
+                scatter_nsc_rays=scatter_nsc_rays,
+                camera_elev=camera_elev,
+                camera_azim=camera_azim,
+                camera_roll=camera_roll,
+            )
+
+    @staticmethod
+    def open_shaded_model_export(opsys: SeqSystem | str | None = None) -> SeqShadedModelExportTool:
+        """Open a new sequential shaded model export tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.SeqShadedModelExportTool`
+            The newly instantiated sequential shaded model export tool object.
+        """
+        return SeqShadedModelExportTool(opsys)
+
+    @classmethod
+    def run_shaded_model_export(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "primary",
+        field: Field | int | str | Literal["all"] = "all",
+        ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        angular_segments: Literal[8, 16, 32, 64, 128] = 32,
+        radial_segments: Literal[8, 16, 32, 64, 128] = 16,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: _TY_OPACITY_TYPE = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+        draw_section: ConvertableToRealScalarQuantityTy = "100%",
+    ) -> SeqShadedModelExportOutput:
+        """Execute a new sequential shaded model export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the cross section export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "primary"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the shaded model export.
+
+            Default: "xy-fan"
+
+        fletch_rays : bool
+            Whether to fletch rays in the shaded model export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the shaded model export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the shaded model export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the shaded model export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the shaded model export.
+
+            Default: "fields"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        angular_segments : Literal[8, 16, 32, 64, 128]
+            The number of angular segments for the shaded model export.
+
+            Default: 32
+
+        radial_segments : Literal[8, 16, 32, 64, 128]
+            The number of radial segments for the shaded model export.
+
+            Default: 16
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: -30
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: "50%"
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: "50%"
+
+        draw_section : float | int | :class:`pint.Quantity`
+            The draw section setting for the shaded model export.
+
+            Default: "100%"
+
+        Returns
+        -------
+        out : :class:`.SeqShadedModelExportOutput`
+            The output of the shaded model export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        with cls.open_shaded_model_export(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                start_surf=start_surf,
+                end_surf=end_surf,
+                num_rays=num_rays,
+                wave=wave,
+                field=field,
+                ray_pattern=ray_pattern,
+                fletch_rays=fletch_rays,
+                delete_vignetted=delete_vignetted,
+                surf_line_thickness=surf_line_thickness,
+                ray_line_thickness=ray_line_thickness,
+                color_rays_by=color_rays_by,
+                split_nsc_rays=split_nsc_rays,
+                scatter_nsc_rays=scatter_nsc_rays,
+                angular_segments=angular_segments,
+                radial_segments=radial_segments,
+                camera_elev=camera_elev,
+                camera_azim=camera_azim,
+                camera_roll=camera_roll,
+                opacity=opacity,
+                brightness=brightness,
+                draw_section=draw_section,
+            )
 
     @staticmethod
     def open_convert_to_nsc(opsys: SeqSystem | str | None = None) -> ConvertToNSCTool:
@@ -174,7 +799,7 @@ class SeqTools(Tools):
         *,
         show_progress: bool = False,
         parameter: (
-            RadiusOfCurvParameter | ThicknessParameter
+            SeqRadiusOfCurvParameter | ThicknessParameter
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | int | str = "image",
@@ -195,7 +820,7 @@ class SeqTools(Tools):
 
             Default: False
 
-        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+        parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
             Default: "opsys.front_surface.radius", which evaluates to the radius of curvature
@@ -312,6 +937,366 @@ class SeqTools(Tools):
                 use_centroid=use_centroid,
             )
 
+    # fmt: off
+    @overload
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: Literal[True],
+        polarization: Literal[False],
+    ) -> BatchRayTracePupilUnpolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: Literal[True],
+        polarization: Literal[True],
+    ) -> BatchRayTracePupilPolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: Literal[False],
+        polarization: Literal[False],
+    ) -> BatchRayTraceDirectUnpolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: Literal[False],
+        polarization: Literal[True],
+    ) -> BatchRayTraceDirectPolarized: ...
+    @overload # noqa: E301
+    @staticmethod
+    def open_batch_ray_trace(
+        opsys: SeqSystem | str | None = None,
+        *,
+        pupil: bool,
+        polarization: bool,
+    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized | BatchRayTracePupilPolarized | BatchRayTraceDirectPolarized: ... # noqa: E501
+    # fmt: on
+
+    @staticmethod
+    def open_batch_ray_trace(opsys: SeqSystem | str | None = None, *, pupil: bool = True, polarization: bool = False):
+        """Open a new sequential batch ray trace tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.BatchRayTrace`
+            The newly instantiated sequential batch ray trace tool object.
+        """
+        if pupil:
+            if polarization:
+                return BatchRayTracePupilPolarized(opsys)
+            else:
+                return BatchRayTracePupilUnpolarized(opsys)
+        else:
+            if polarization:
+                return BatchRayTraceDirectPolarized(opsys)
+            else:
+                return BatchRayTraceDirectUnpolarized(opsys)
+
+    # fmt: off
+    @overload
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+        ex: ComplexMaybeArrayTy | None = None,
+        ey: ComplexMaybeArrayTy | None = None,
+        ez: ComplexMaybeArrayTy | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool,
+        polarization: bool,
+        **kwargs,
+    ) -> BatchRayTraceResults: ...
+    # fmt: on
+
+    @classmethod
+    def run_batch_ray_trace(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ):
+        """Execute a new sequential batch ray trace with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        pupil : bool
+            Whether to perform a pupil ray trace (True) or a direct ray trace (False).
+
+            Default: True
+
+        polarization : bool
+            Whether to perform a polarized ray trace.
+
+            Default: False
+
+        **kwargs
+            Additional keyword arguments to be passed to the underlying tool's run method.
+
+        Returns
+        -------
+        out : :class:`.BatchRayTraceResults`
+            The results from the execution of the batch ray trace tool.
+        """
+        kwargs.setdefault("ray_trace_type", "real")
+        kwargs.setdefault("wave", "all")
+        kwargs.setdefault("end_surf", "image")
+
+        if pupil:
+            if kwargs.get("hx") is not None and kwargs.get("hy") is not None:
+                kwargs.setdefault("field", -1)
+            else:
+                kwargs.setdefault("field", 1)
+            kwargs.setdefault("hx", None)
+            kwargs.setdefault("hy", None)
+            kwargs.setdefault("px", 0.0)
+            kwargs.setdefault("py", 0.0)
+        else:
+            kwargs.setdefault("start_surf", "object")
+            kwargs.setdefault("x", 0.0)
+            kwargs.setdefault("y", 0.0)
+            kwargs.setdefault("z", 0.0)
+            kwargs.setdefault("l", 0.0)
+            kwargs.setdefault("m", 0.0)
+            kwargs.setdefault("n", 1.0)
+
+        if polarization:
+            kwargs.setdefault("jx", None)
+            kwargs.setdefault("jy", None)
+            kwargs.setdefault("ex", None)
+            kwargs.setdefault("ey", None)
+            kwargs.setdefault("ez", None)
+
+        with cls.open_batch_ray_trace(opsys, pupil=pupil, polarization=polarization) as tool:
+            return tool.run(name=name, show_progress=show_progress, **kwargs)
+
+    @classmethod
+    def run_full_sequential_ray_path(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        end_surf: Surface | int | str = "image",
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ) -> FullSequentialRayPathResults:
+        """Build stitched full ray paths by tracing from the start surface through ``end_surf``.
+
+        This convenience method runs the batch ray trace tool repeatedly, once per
+        requested destination surface, then stitches the resulting intercept points
+        into a single ZRD-like ray container that is compatible with PyVista ray
+        overlay helpers.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str | None
+            Optical system on which to run. If None, uses the current primary system.
+
+        show_progress : bool
+            Whether to show progress for each underlying batch run.
+
+        end_surf : :class:`.Surface` | int | str
+            Final surface in the stitched path (inclusive). Tracing starts at
+            the object surface for pupil traces, or at ``start_surf`` (from
+            ``kwargs``) for direct traces.
+
+        pupil : bool
+            Whether to use normalized pupil batch tracing settings.
+
+        polarization : bool
+            Whether to use polarized batch tracing.
+
+        **kwargs
+            Additional keyword arguments forwarded to :meth:`run_batch_ray_trace`.
+
+        Returns
+        -------
+        out : :class:`.FullSequentialRayPathResults`
+            Stitched full-ray-path results.
+        """
+        seq_opsys = resolve_opsys(opsys).infer_as("seq")
+
+        resolved_end_surf = seq_opsys[end_surf] if isinstance(end_surf, (int, str)) else end_surf
+        end_num = int(resolved_end_surf.number)
+
+        run_kwargs = dict(kwargs)
+        if not pupil:
+            start_surf = run_kwargs.get("start_surf", "object")
+            start_surf = seq_opsys[start_surf] if isinstance(start_surf, (int, str)) else start_surf
+            start_num = int(start_surf.number)
+            if start_num >= end_num:
+                raise ValueError(
+                    f"For direct ray stitching, start_surf ({start_surf.number}) must be before "
+                    f"end_surf ({resolved_end_surf.number})."
+                )
+            run_kwargs["start_surf"] = start_surf
+        else:
+            start_num = int(seq_opsys.object_surface.number)
+            if start_num >= end_num:
+                raise ValueError(
+                    f"For pupil ray stitching, end_surf ({resolved_end_surf.number}) must be after "
+                    f"the object surface ({start_num})."
+                )
+
+        resolved_surfaces = tuple(seq_opsys[i] for i in range(start_num, end_num + 1))
+        surface_nums = tuple(int(s.number) for s in resolved_surfaces)
+
+        logger.info(
+            "Running %d batch ray traces up to surface %s...",
+            len(resolved_surfaces) - 1,
+            resolved_end_surf.description,
+        )
+
+        def _delegate_batch_ray_traces():
+            per_surface_results: dict[int, BatchRayTraceResults] = {}
+            with temp_log_level("WARNING"):
+                for trace_end_surf in resolved_surfaces[1:]:
+                    out = cls.run_batch_ray_trace(
+                        opsys=seq_opsys,
+                        name=None,
+                        show_progress=show_progress,
+                        pupil=pupil,
+                        polarization=polarization,
+                        end_surf=trace_end_surf,
+                        **run_kwargs,
+                    )
+                    per_surface_results[int(trace_end_surf.number)] = out
+            return per_surface_results
+
+        dur, results = timed_op(_delegate_batch_ray_traces)
+        logger.info(f"Finished executing batch ray traces in {dur:.3f~#P}.")
+
+        logger.info("Stitching batch ray trace results into full ray paths...")
+        dur, full_results = timed_op(
+            FullSequentialRayPathResults.from_batch_results,
+            surfaces=surface_nums,
+            per_surface_results=results,
+            opsys=seq_opsys,
+            name=name,
+        )
+        logger.info(f"Finished processing full ray path results in {dur:.3f~#P}.")
+        return full_results
+
 
 class SeqSystemTools(SystemTools[SeqSystem]):
     """An interface through which to open and run sequential mode tools on a specific system."""
@@ -319,6 +1304,566 @@ class SeqSystemTools(SystemTools[SeqSystem]):
     def __init__(self, opsys: SeqSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    def open_cross_section_export(self) -> SeqCrossSectionExportTool:
+        """Open a new sequential cross-section export tool.
+
+        Returns
+        -------
+        tool : :class:`.SeqCrossSectionExportTool`
+            The newly instantiated sequential cross-section export tool object.
+        """
+        return SeqCrossSectionExportTool(self.opsys)
+
+    def run_cross_section_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "primary",
+        field: Field | int | str | Literal["all"] = "all",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        only_marginal_chief: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+    ) -> SeqCrossSectionExportOutput:
+        """Execute a new sequential cross-section export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the cross section export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "primary"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        fletch_rays : bool
+            Whether to fletch rays in the cross section export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the cross section export.
+
+            Default: False
+
+        only_marginal_chief : bool
+            Whether to include only marginal and chief rays in the cross section export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the cross section export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the cross section export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the cross section export.
+
+            Default: "fields"
+
+        Returns
+        -------
+        out : :class:`.SeqCrossSectionExportOutput`
+            The output of the cross section export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        return SeqTools.run_cross_section_export(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            start_surf=start_surf,
+            end_surf=end_surf,
+            num_rays=num_rays,
+            wave=wave,
+            field=field,
+            fletch_rays=fletch_rays,
+            delete_vignetted=delete_vignetted,
+            only_marginal_chief=only_marginal_chief,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+        )
+
+    def open_3d_layout_export(self) -> Seq3DViewExportTool:
+        """Open a new sequential 3D layout export tool.
+
+        Returns
+        -------
+        tool : :class:`.Seq3DViewExportTool`
+            The newly instantiated sequential 3D view export tool object.
+        """
+        return Seq3DViewExportTool(self.opsys)
+
+    def run_3d_layout_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "primary",
+        field: Field | int | str | Literal["all"] = "all",
+        ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
+        hide_faces: bool = False,
+        hide_edges: bool = False,
+        hide_xbars: bool = False,
+        draw_paraxial_pupils: bool = False,
+        draw_real_entrance_pupils: bool | Literal[4, 8, 16, 32] = False,
+        draw_real_exit_pupils: bool | Literal[4, 8, 16, 32] = False,
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+    ) -> Seq3DViewExportOutput:
+        """Execute a new sequential 3D view export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported 3D view image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the 3D view export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the 3D view export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the 3D view export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "primary"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the 3D view export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the 3D view export.
+
+            Default: "xy-fan"
+
+        hide_faces : bool
+            Whether lens faces are hidden in the 3D view export.
+
+            Default: False
+
+        hide_edges : bool
+            Whether lens edges are hidden in the 3D view export.
+
+            Default: False
+
+        hide_xbars : bool
+            Whether x-bars are hidden in the 3D view export.
+
+            Default: False
+
+        draw_paraxial_pupils : bool
+            Whether paraxial pupils are drawn in the 3D view export.
+
+            Default: False
+
+        draw_real_entrance_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real entrance pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: False
+
+        draw_real_exit_pupils : bool | Literal[4, 8, 16, 32]
+            Whether real exit pupils are drawn in the 3D view export, and if so, how they are sampled.
+
+            Default: False
+
+        fletch_rays : bool
+            Whether to fletch rays in the 3D view export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the 3D view export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the 3D view export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the 3D view export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the 3D view export.
+
+            Default: "fields"
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the 3D view export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the 3D view export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the 3D view export.
+
+            Default: -30
+
+        Returns
+        -------
+        out : :class:`.Seq3DViewExportOutput`
+            The output of the 3D view export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        return SeqTools.run_3d_layout_export(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            start_surf=start_surf,
+            end_surf=end_surf,
+            num_rays=num_rays,
+            wave=wave,
+            field=field,
+            ray_pattern=ray_pattern,
+            hide_faces=hide_faces,
+            hide_edges=hide_edges,
+            hide_xbars=hide_xbars,
+            draw_paraxial_pupils=draw_paraxial_pupils,
+            draw_real_entrance_pupils=draw_real_entrance_pupils,
+            draw_real_exit_pupils=draw_real_exit_pupils,
+            fletch_rays=fletch_rays,
+            delete_vignetted=delete_vignetted,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+            split_nsc_rays=split_nsc_rays,
+            scatter_nsc_rays=scatter_nsc_rays,
+            camera_elev=camera_elev,
+            camera_azim=camera_azim,
+            camera_roll=camera_roll,
+        )
+
+    def open_shaded_model_export(self) -> SeqShadedModelExportTool:
+        """Open a new sequential shaded model export tool.
+
+        Returns
+        -------
+        tool : :class:`.SeqShadedModelExportTool`
+            The newly instantiated sequential shaded model export tool object.
+        """
+        return SeqShadedModelExportTool(self.opsys)
+
+    def run_shaded_model_export(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        xpixels: int = 1920,
+        ypixels: int = 1080,
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        num_rays: int = 7,
+        wave: Wavelength | int | str | Literal["all"] = "primary",
+        field: Field | int | str | Literal["all"] = "all",
+        ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
+        fletch_rays: bool = False,
+        delete_vignetted: bool = False,
+        surf_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        ray_line_thickness: _TY_LINE_THICK_TYPE = "standard",
+        color_rays_by: Literal["fields", "wavelength"] = "fields",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        angular_segments: Literal[8, 16, 32, 64, 128] = 32,
+        radial_segments: Literal[8, 16, 32, 64, 128] = 16,
+        camera_elev: ConvertableToRealScalarQuantityTy = 45,
+        camera_azim: ConvertableToRealScalarQuantityTy = 35,
+        camera_roll: ConvertableToRealScalarQuantityTy = -30,
+        opacity: _TY_OPACITY_TYPE = "50%",
+        brightness: ConvertableToRealScalarQuantityTy = "50%",
+        draw_section: ConvertableToRealScalarQuantityTy = "100%",
+    ) -> SeqShadedModelExportOutput:
+        """Execute a new sequential shaded model export tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            The output file path for the exported cross section image. Can be an absolute or relative path. If a string
+            is provided and is "default" (case-insensitive), the output file will be set to the same name and location
+            as the currently loaded optical system file, but with a .png extension.
+
+            Default: "default"
+
+        xpixels : int
+            The number of pixels in the x-direction for the exported image.
+
+            Default: 1920
+
+        ypixels : int
+            The number of pixels in the y-direction for the exported image.
+
+            Default: 1080
+
+        start_surf : :class:`.Surface` | int | str
+            The starting surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "object"
+
+        end_surf : :class:`.Surface` | int | str
+            The ending surface for the cross section export. Can be given as a surface object, surface number,
+            or surface name.
+
+            Default: "image"
+
+        num_rays : int
+            The number of rays, per field and wavelength, to use for the cross section export.
+
+            Default: 7
+
+        wave : :class:`.Wavelength` | int | str | Literal["all"]
+            The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
+            or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
+
+            Default: "primary"
+
+        field : :class:`.Field` | int | str | Literal["all"]
+            The field to use for the cross section export. Can be given as a field object, field number, or field name.
+            If "all" (case-insensitive) is given, rays for all fields will be included.
+
+            Default: "all"
+
+        ray_pattern : {"xy-fan", "x-fan", "y-fan", "ring", "list", "random", "grid", "solid-ring"}
+            The pattern to use for the rays in the shaded model export.
+
+            Default: "xy-fan"
+
+        fletch_rays : bool
+            Whether to fletch rays in the shaded model export.
+
+            Default: False
+
+        delete_vignetted : bool
+            Whether to delete vignetted rays in the shaded model export.
+
+            Default: False
+
+        surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The surface line thickness for the shaded model export.
+
+            Default: "standard"
+
+        ray_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
+            The ray line thickness for the shaded model export.
+
+            Default: "standard"
+
+        color_rays_by : {"fields", "wavelength"}
+            The setting for coloring rays by fields or wavelength in the shaded model export.
+
+            Default: "fields"
+
+        split_nsc_rays : bool
+            Whether to split non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        scatter_nsc_rays : bool
+            Whether to scatter non-sequential component rays in the shaded model export.
+
+            Default: False
+
+        angular_segments : Literal[8, 16, 32, 64, 128]
+            The number of angular segments for the shaded model export.
+
+            Default: 32
+
+        radial_segments : Literal[8, 16, 32, 64, 128]
+            The number of radial segments for the shaded model export.
+
+            Default: 16
+
+        camera_elev : float | int | :class:`pint.Quantity`
+            The camera elevation angle in degrees for the shaded model export.
+
+            Default: 45
+
+        camera_azim : float | int | :class:`pint.Quantity`
+            The camera azimuth angle in degrees for the shaded model export.
+
+            Default: 35
+
+        camera_roll : float | int | :class:`pint.Quantity`
+            The camera roll angle in degrees for the shaded model export.
+
+            Default: -30
+
+        opacity : {"ignore", "consider", "50%"}
+            The opacity setting for the shaded model export.
+
+            Default: "50%"
+
+        brightness : float | int | :class:`pint.Quantity`
+            The brightness setting for the shaded model export.
+
+            Default: "50%"
+
+        draw_section : float | int | :class:`pint.Quantity`
+            The draw section setting for the shaded model export.
+
+            Default: "100%"
+
+        Returns
+        -------
+        out : :class:`.SeqShadedModelExportOutput`
+            The output of the shaded model export execution, including metadata and utility methods for handling the
+            exported image file.
+        """
+        return SeqTools.run_shaded_model_export(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            start_surf=start_surf,
+            end_surf=end_surf,
+            num_rays=num_rays,
+            wave=wave,
+            field=field,
+            ray_pattern=ray_pattern,
+            fletch_rays=fletch_rays,
+            delete_vignetted=delete_vignetted,
+            surf_line_thickness=surf_line_thickness,
+            ray_line_thickness=ray_line_thickness,
+            color_rays_by=color_rays_by,
+            split_nsc_rays=split_nsc_rays,
+            scatter_nsc_rays=scatter_nsc_rays,
+            angular_segments=angular_segments,
+            radial_segments=radial_segments,
+            camera_elev=camera_elev,
+            camera_azim=camera_azim,
+            camera_roll=camera_roll,
+            opacity=opacity,
+            brightness=brightness,
+            draw_section=draw_section,
+        )
 
     def open_convert_to_nsc(self) -> ConvertToNSCTool:
         """Open a new sequential convert to NSC tool.
@@ -443,7 +1988,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         *,
         show_progress: bool = False,
         parameter: (
-            RadiusOfCurvParameter | ThicknessParameter
+            SeqRadiusOfCurvParameter | ThicknessParameter
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
         evaluation_surface: Surface | int | str = "image",
@@ -457,7 +2002,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: False
 
-        parameter : :class:`.RadiusOfCurvParameter` | :class:`.ThicknessParameter`
+        parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
             Default: "opsys.front_surface.radius", which evaluates to the radius of curvature
@@ -550,4 +2095,217 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             show_progress=show_progress,
             criterion=criterion,
             use_centroid=use_centroid,
+        )
+
+    # fmt: off
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: Literal[True],
+        polarization: Literal[False],
+    ) -> BatchRayTracePupilUnpolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: Literal[True],
+        polarization: Literal[True],
+    ) -> BatchRayTracePupilPolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: Literal[False],
+        polarization: Literal[False],
+    ) -> BatchRayTraceDirectUnpolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: Literal[False],
+        polarization: Literal[True],
+    ) -> BatchRayTraceDirectPolarized: ...
+    @overload # noqa: E301
+    def open_batch_ray_trace(
+        self,
+        *,
+        pupil: bool,
+        polarization: bool,
+    ) -> BatchRayTracePupilUnpolarized | BatchRayTraceDirectUnpolarized | BatchRayTracePupilPolarized | BatchRayTraceDirectPolarized: ... # noqa: E501
+    # fmt: on
+
+    def open_batch_ray_trace(self, *, pupil: bool = True, polarization: bool = False):
+        """Open a new sequential batch ray trace tool.
+
+        Returns
+        -------
+        tool : :class:`.BatchRayTrace`
+            The newly instantiated sequential batch ray trace tool object.
+        """
+        return SeqTools.open_batch_ray_trace(self.opsys, pupil=pupil, polarization=polarization)
+
+    # fmt: off
+    @overload
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[True],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        end_surf: Surface | int | str = "image",
+        field: Field | int | str = 1,
+        hx: RealMaybeArrayTy | None = None,
+        hy: RealMaybeArrayTy | None = None,
+        px: RealMaybeArrayTy = 0.0,
+        py: RealMaybeArrayTy = 0.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+        ex: ComplexMaybeArrayTy | None = None,
+        ey: ComplexMaybeArrayTy | None = None,
+        ez: ComplexMaybeArrayTy | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[False],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataBasic]: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: Literal[False],
+        polarization: Literal[True],
+        ray_trace_type: Literal["real", "paraxial"] = "real",
+        wave: Wavelength | int | str = "all",
+        start_surf: Surface | int | str = "object",
+        end_surf: Surface | int | str = "image",
+        x: RealFlexTy = 0.0,
+        y: RealFlexTy = 0.0,
+        z: RealFlexTy = 0.0,
+        l: RealMaybeArrayTy = 0.0,
+        m: RealMaybeArrayTy = 0.0,
+        n: RealMaybeArrayTy = 1.0,
+        jx: complex | float | None = None,
+        jy: complex | float | None = None,
+    ) -> BatchRayTraceResults[BatchRayInterceptDataPolarized]: ...
+    @overload # noqa: E301
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool,
+        polarization: bool,
+        **kwargs,
+    ) -> BatchRayTraceResults: ...
+    # fmt: on
+
+    def run_batch_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ):
+        """Execute a new sequential batch ray trace with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        show_progress : bool
+            Whether to display a progress bar of the progress.
+
+            Default: False
+
+        pupil : bool
+            Whether to perform a pupil ray trace (True) or a direct ray trace (False).
+
+            Default: True
+
+        polarization : bool
+            Whether to perform a polarized ray trace.
+
+            Default: False
+
+        **kwargs
+            Additional keyword arguments to be passed to the underlying tool's run method.
+
+        Returns
+        -------
+        out : :class:`.BatchRayTraceResults`
+            The results from the execution of the batch ray trace tool.
+        """
+        return SeqTools.run_batch_ray_trace(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            pupil=pupil,
+            polarization=polarization,
+            **kwargs,
+        )
+
+    def run_full_sequential_ray_path(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        end_surf: Surface | int | str = "image",
+        pupil: bool = True,
+        polarization: bool = False,
+        **kwargs,
+    ) -> FullSequentialRayPathResults:
+        """Build stitched full ray paths by tracing from the start surface through ``end_surf``."""
+        return SeqTools.run_full_sequential_ray_path(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            end_surf=end_surf,
+            pupil=pupil,
+            polarization=polarization,
+            **kwargs,
         )

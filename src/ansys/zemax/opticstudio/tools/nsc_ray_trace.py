@@ -347,18 +347,18 @@ class NscRayTraceTool(Tool):
                     show_progress = total_rays >= int(1e6)
 
                 logger.info(
-                    "%d total rays will be traced from the following sources:\n\t- %s",
+                    "%d total rays will be traced from the following sources:\n  - %s",
                     total_rays,
-                    "\n\t- ".join(
+                    "\n  - ".join(
                         f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays" for src in sources
                     ),
                 )
             else:
-                show_progress = False
-                logger.error("All source(s) have zero analysis rays. The ray trace operation will do nothing.")
+                msg = f"All source(s) in system '{self.opsys.name}' have zero analysis rays. Cannot perform ray trace."
+                raise RuntimeError(msg)
         else:
-            show_progress = False
-            logger.error("No sources defined in the system. The ray trace operation will do nothing.")
+            msg = f"No sources defined in system '{self.opsys.name}'. Cannot perform ray trace."
+            raise RuntimeError(msg)
 
         base_meta = self._base_run(
             show_progress=show_progress,
@@ -407,9 +407,9 @@ class NscRayTraceTool(Tool):
             return NscRayTraceZRDOutput(meta, self.opsys, name=name)
 
         if proj_dir := self.opsys.project_directory:
-            source_files_path = proj_dir / "Objects/Sources/Source Files"
+            source_files_path = proj_dir / "Objects" / "Sources" / "Source Files"
         else:
-            source_files_path = Path(get_zos().TheApplication.ObjectsDir) / "Sources/Source Files"
+            source_files_path = Path(get_zos().TheApplication.ObjectsDir) / "Sources" / "Source Files"
         filename = stg_rayfile.filename
         filename = filename.removeprefix(f"{SourceFileOption.extract_object_num(filename)}-")
         source_file = source_files_path / filename

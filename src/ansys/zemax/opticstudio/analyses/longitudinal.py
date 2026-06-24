@@ -27,11 +27,9 @@ class LongitudinalAberrationAnalysis(Analysis[LongitudinalAberrationOutput]):
         out : :class:`LongitudinalAberrationOutput`
             An object containing the results from the analysis execution.
         """
-        from ..opsys.seq import SeqSystem
-
         TheResults, base_meta = self._base_run(show_progress=show_progress)
 
-        opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
+        opsys = self.opsys.infer_as("seq")
         lens_units = opsys.lens_units
         meta = LongitudinalAberrationExecMetadata(
             **base_meta.asdict(),

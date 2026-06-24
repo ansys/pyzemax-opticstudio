@@ -3,8 +3,12 @@
 """Spot diagram analysis classes."""
 
 from contextlib import contextmanager
+import logging
 from typing import Iterable, Literal
 
+import numpy as np
+
+from .. import Unit
 from .._setting_info import (
     _FIELD_SETTING_INFO,
     _SURF_SETTING_INFO,
@@ -12,13 +16,16 @@ from .._setting_info import (
     _SettingInfo,
 )
 from ..enums.analyses import AnalysisType
+from ..env import tighten_log_level
 from ..results.outputs.analyses.spot import StandardSpotExecMetadata, StandardSpotOutput
 from ..surfaces import Surface
 from ..sysdata.field import Field
 from ..sysdata.wavelength import Wavelength
 from ..task import ConfigSettingsView, Task
-from ..utilities.misc import filter_none_to_dict
+from ..utilities.misc import filter_none_to_dict, timed_op
 from .analysis import Analysis
+
+logger = logging.getLogger(__name__)
 
 _TY_PATTERN = Literal["square", "hexapolar", "dithered"]
 _TY_REFER_TO = Literal["chief", "centroid", "middle", "vertex"]
@@ -220,12 +227,12 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
             Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.ray_density` is used.
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.pattern` is used.
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: None, such that the current value as given by :attr:`.StandardSpotAnalysis.refer_to` is used.
@@ -251,8 +258,6 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
         out : :class:`.StandardSpotOutput`
             An object containing the results from the analysis execution.
         """
-        from ..opsys.seq import SeqSystem
-
         TheResults, base_meta = self._base_run(
             show_progress=show_progress,
             **filter_none_to_dict(
@@ -273,7 +278,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
         stg_field: Field | Literal["all"] = settings_cache["field"]
         stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
 
-        opsys: SeqSystem = self.opsys  # type: ignore[assignment]
+        opsys = self.opsys.infer_as("seq")
         meta = StandardSpotExecMetadata(
             **base_meta.asdict(),
             surf_info=stg_surf.get_basic_info(),
@@ -290,9 +295,59 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
             refer_to=settings_cache["refer_to"],
             used_dir_cosines=settings_cache["use_direction_cosines"],
             used_pol=settings_cache["use_pol"],
-            spatial_units=opsys.lens_units,
+            spatial_units=Unit("um"),
+            lens_units=opsys.lens_units,
         )
-        return StandardSpotOutput(TheResults, meta, name=name)
+
+        logger.info(
+            "In the underlying ZOS-API, the spot analysis does not directly provide ray data, so a batch ray "
+            "trace is being automatically executed in order to pass these data onto the results output object "
+            "for user access."
+        )
+
+        def _delegate_batch_ray_trace():
+            with tighten_log_level("WARNING"):
+                stg_ray_density: int = settings_cache["ray_density"]
+                stg_pattern: _TY_PATTERN = settings_cache["pattern"]
+                match stg_pattern:
+                    case "dithered":
+                        num_rays = stg_ray_density**2
+                        r = np.random.rand(num_rays)
+                        theta = 2 * np.pi * np.random.rand(num_rays)
+                        px = r * np.cos(theta)
+                        py = r * np.sin(theta)
+                    case "square":
+                        px, py = np.mgrid[-1 : 1 : stg_ray_density * 1j, -1 : 1 : stg_ray_density * 1j]
+                        px = px.flatten()
+                        py = py.flatten()
+                    case "hexapolar":
+                        num_rings = stg_ray_density
+                        rings = np.arange(1, num_rings + 1)
+                        rays_per_ring = 6 * rings
+                        radii = rings / num_rings
+                        angles = np.concatenate([np.linspace(0, 2 * np.pi, n, endpoint=False) for n in rays_per_ring])
+                        repeated_radii = np.repeat(radii, rays_per_ring)
+                        px = repeated_radii * np.cos(angles)
+                        py = repeated_radii * np.sin(angles)
+
+                return {
+                    field_name: opsys.tools.run_batch_ray_trace(
+                        pupil=True,
+                        polarization=meta.used_pol,
+                        wave=stg_wave,
+                        field=field_name,
+                        end_surf=stg_surf,
+                        px=px,
+                        py=py,
+                    )
+                    for field_name in meta.fields
+                }
+
+        dur, trace_results = timed_op(_delegate_batch_ray_trace)
+        logger.info(f"Finished executing batch ray trace for spot analysis in {dur:.3f~#P}.")
+        object.__setattr__(meta, "exec_time", meta.exec_time + dur)
+
+        return StandardSpotOutput(TheResults, meta, batch_trace_results=trace_results, name=name)
 
     def settings(
         self,
@@ -341,12 +396,12 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: None, meaning this setting will not updated.
@@ -434,12 +489,12 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
 
             Default: None, meaning this setting will not updated.
 
-        pattern : Literal["square", "hexapolar", "dithered"]
+        pattern : {"square", "hexapolar", "dithered"}
             The pattern of rays as they appear in a pupil plane.
 
             Default: None, meaning this setting will not updated.
 
-        refer_to : Literal["chief", "centroid", "middle", "vertex"]
+        refer_to : {"chief", "centroid", "middle", "vertex"}
             The reference point for the calculations.
 
             Default: None, meaning this setting will not updated.

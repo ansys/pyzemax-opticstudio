@@ -10,7 +10,7 @@ import math
 import numbers
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, Iterator, Literal, Optional, Type, cast, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Generator, Generic, Iterator, Literal, Optional, Type, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -25,13 +25,22 @@ from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
+from ..enums.parameters import ParameterSolveType
 from ..enums.surfaces import SurfaceType
-from ..env import _TRACE_LOG_LEVEL, action_system_status_log_verbosity, are_nyi_warnings_enabled, logdetail, logtrace
+from ..enums.tools import ToolType
+from ..env import (
+    _TRACE_LOG_LEVEL,
+    action_system_status_log_verbosity,
+    are_nyi_warnings_enabled,
+    logdetail,
+    logtrace,
+    tighten_log_level,
+)
+from ..nsc_objects._mapper import get_nsc_object_class
 from ..nsc_objects.nscobj import NscObjectData
-from ..nsc_objects.tools import get_nsc_object_class
 from ..parameter.base import Parameter
+from ..surfaces._mapper import get_surface_class
 from ..surfaces.surface import SurfaceData
-from ..surfaces.tools import get_surface_class
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import SystemWavelengths, Wavelength
 from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy
@@ -43,6 +52,8 @@ from ..utilities.units import lens_quantity, value_magnitude
 if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
 
+    from ..analyses.analysis import Analysis
+    from ..tools.tool import Tool
     from .nsc import NscSystem
     from .seq import SeqSystem
 
@@ -91,7 +102,26 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         self._init_data()
 
     def __getitem__(self, key: str | int) -> T_Component:
-        """Access a component by its name or comment string."""
+        """Access a component by its name or comment string.
+
+        Parameters
+        ----------
+        key : str | int
+            The name, comment, or index of the component to access.
+
+        Returns
+        -------
+        comp : :class:`.Component`
+            The component object.
+
+        Raises
+        ------
+        KeyError
+            If no component with the given name or comment exists, or if an integer key is out of range.
+
+        TypeError
+            If the key is not a string or integer.
+        """
         if isinstance(key, str):
             if special := self._reserved_comp_names.get(key.casefold()):
                 return getattr(self, special)
@@ -99,7 +129,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             try:
                 return next(c for c in self if c.name == key or c.comment == key)
             except StopIteration:
-                raise KeyError()
+                raise KeyError(f"No component with name or comment '{key}' found in system '{self.name}'")
 
         try:
             key = int(key)
@@ -304,6 +334,34 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         if self.TheSystem.IsProjectDirectory:
             return self.filepath.parent
 
+    def convert_to_project_directory(self, folder_path: Path):
+        """Convert the system to project directory mode, using the given folder as the project directory.
+
+        Parameters
+        ----------
+        folder_path : Path
+            The path to the folder to use as the project directory. If the folder is not already a
+            directory, it will be created. If the system is already in project directory mode, an
+            error will be raised.
+
+        Raises
+        ------
+        RuntimeError
+            If the conversion to project directory mode fails.
+        """
+        if self.project_directory:
+            raise RuntimeError(
+                f"System '{self.name}' is already in project directory mode, "
+                f"with project directory: {quoted(self.project_directory)}"
+            )
+
+        folder_path.mkdir(parents=True, exist_ok=True)
+
+        if not self.TheSystem.ConvertToProjectDirectory(str(folder_path)):
+            raise RuntimeError(
+                f"Failed to convert system '{self.name}' to project directory mode using folder: {folder_path}"
+            )
+
     @property
     def system_data(self) -> T_SysData:
         """Get the wrapped system explorer data."""
@@ -449,7 +507,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        mode : Literal["seq", "nsc"]
+        mode : {"seq", "nsc"}
             The mode to infer this system as.
 
         Returns
@@ -486,8 +544,31 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         logger.info("System '%s' has no current warning or error status messages.", self.name)
         return None
 
+    def clear_variable_params(self):
+        """Clear all variable parameters in the system, clearing their solvers.
+
+        Returns
+        -------
+        num : int
+            The number of variable parameters cleared.
+        """
+        num_cleared = 0
+        with tighten_log_level("WARNING"):
+            for param in self.iter_variable_params():
+                param.solver.clear()
+                num_cleared += 1
+        logger.info("Cleared %d variable parameters in system '%s'.", num_cleared, self.name)
+        return num_cleared
+
     def close(self):
-        """Close the system."""
+        """Close the system.
+
+        Raises
+        ------
+        RuntimeError
+            If an attempt is made to close the primary system, or if the call to the
+            underlying ZOS-API method signals a failure.
+        """
         from ..launcher import get_zos
 
         if self.is_primary:
@@ -516,12 +597,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         rot : :class:`numpy.ndarray`
             The 3x3 rotation matrix.
 
-        off : :class:`pint.Quantity`
+        off : :class:`pint.Quantity`[:class:`~numpy.ndarray`]
             The 3x1 offset vector as a Quantity.
 
         Raises
         ------
-        ex_r : RuntimeError
+        RuntimeError
             If the call to the underlying global matrix ZOS-API method signals a failure.
         """
         comp = self[key]
@@ -547,12 +628,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         .. code:: python
 
-            opsys = zos.primary_system
             comp = next((comp for comp in opsys if predicate(comp)), None)
 
         Parameters
         ----------
-        predicate : Callable[[Component], bool]
+        predicate : Callable[[:class:`.Component`], bool]
             A unary predicate, taking a single :class:`.Component` instance and returning
             a bool value.
 
@@ -563,8 +643,19 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Raises
         ------
-        ex_t : TypeError
+        TypeError
             If the given `predicate` is not a callable object.
+
+        Examples
+        --------
+        Find the first component which has a material applied to it:
+        >>> opsys.find(lambda comp: comp.has_material)
+
+        Find the first surface in a sequential system which is non-flat and not the OBJECT surface:
+        >>> opsys.find(lambda surf: not surf.is_flat and not surf.is_object)
+
+        Find the first object in a non-sequential system which has a reference object:
+        >>> opsys.find(lambda obj: obj.ref_object is not None)
         """
         if not callable(predicate):
             raise TypeError("The predicate must be a unary function taking Component and returning bool")
@@ -579,7 +670,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        key : str | int | Callable[[Component], bool]
+        key : str | int | Callable[[:class:`.Component`], bool]
             The alias name, component number, component comment, or a unary predicate. If the latter
             is used, the function call will be equivalent to :meth:`.SeqSystem.find`.
 
@@ -595,12 +686,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         except:
             return None
 
-    def get_open_analyses(self, analysis_type: AnalysisType | None = None):
+    def get_open_analyses(self, analysis_type: AnalysisType | None = None) -> list["Analysis"]:
         """Get a list of all open analyses for this optical system.
 
         Parameters
         ----------
-        analysis_type : AnalysisType | None
+        analysis_type : :class:`.AnalysisType` | None
             If given, only open analyses of this type will be returned.
 
             Default: None
@@ -617,25 +708,88 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             analyses = [a for a in analyses if a.analysis_type == analysis_type]
         return analyses
 
+    def get_open_tools(self, tool_type: ToolType | None = None) -> list["Tool"]:
+        """Get a list of all open tools for this optical system.
+
+        Parameters
+        ----------
+        tool_type : ToolType | None
+            If given, only open tools of this type will be returned.
+
+            Default: None
+
+        Returns
+        -------
+        open_tools : list[:class:`.Tool`]
+            A list of all open tools for this optical system.
+        """
+        from ..launcher import get_zos
+
+        tools = get_zos().get_open_tools().get(self.name, [])
+        if tool_type is not None:
+            tools = [t for t in tools if t.tool_type == tool_type]
+        return tools
+
+    def iter_params(self) -> Generator[Parameter, None, None]:
+        """Iterate over all parameters associated with this system.
+
+        Yields
+        ------
+        param : :class:`.Parameter`
+            Each parameter associated with this system, including those from all components,
+            wavelengths, and fields (if in sequential mode).
+
+        Examples
+        --------
+        Retrieve all parameters of category curvature in a system:
+        >>> [p for p in opsys.iter_params() if p.category == zmx.ParameterCategory.Curvature]
+
+        Set all thickness parameters in a sequential system as Variable through their solvers:
+        >>> for param in opsys.iter_params():
+        ...     if param.category == zmx.ParameterCategory.Thickness and param.can_be_variable:
+        ...         param.solver.solve("variable")
+        """
+        for comp in self:
+            yield from comp.iter_params()
+        for wave in self.wavelengths:
+            yield from wave.iter_params()
+        if self.is_seq:
+            assert isinstance(self.system_data, SeqSystemData)
+            for field in self.system_data.fields:
+                yield from field.iter_params()
+
+    def iter_variable_params(self) -> Generator[Parameter, None, None]:
+        """Iterate over all parameters which are currently set as variable in their solvers.
+
+        Yields
+        ------
+        param : :class:`.Parameter`
+            Each variable parameter associated with this system.
+        """
+        for param in self.iter_params():
+            if param.is_variable:
+                yield param
+
     def get_params(self) -> tuple[Parameter, ...]:
         """Get all parameters associated with this system.
 
         Returns
         -------
-        params : tuple[Parameter, ...]
+        params : tuple[:class:`.Parameter`, ...]
             A tuple of all parameters associated with this system, including those from all components,
             wavelengths, and fields (if in sequential mode).
         """
-        params: list[Parameter] = []
-        for comp in self:
-            params.extend(comp.get_params())
-        for wave in self.wavelengths:
-            params.extend(wave.get_params())
-        if self.is_seq:
-            assert isinstance(self.system_data, SeqSystemData)
-            for field in self.system_data.fields:
-                params.extend(field.get_params())
-        return tuple(params)
+        return tuple(self.iter_params())
+
+    def get_variable_params(self) -> tuple[Parameter, ...]:
+        """Get all parameters associated with this system which are currently set as variable in their solvers.
+
+        Returns
+        -------
+        params : tuple[:class:`.Parameter`, ...]
+            A tuple of all variable parameters associated with this system.
+        """
+        return tuple(self.iter_variable_params())
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
@@ -644,7 +798,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        key : str | int | Callable[[Wavelength], bool]
+        key : str | int | Callable[[:class:`.Wavelength`], bool]
             The alias name, wave number, or a unary predicate. If the latter is used, this
             function must take a single :class:`.Wavelength` instance and return a bool - the
             result is such that the first wavelength for which this predicate is true is returned.
@@ -731,7 +885,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        mode : Literal["nsc", "seq"] | None
+        mode : {"nsc", "seq"} | None
             If given, the mode to reset the system to. If ``"nsc"``, the system
             will be reset to non-sequential mode, if ``"seq"``, it will be reset
             to sequential mode. If ``None``, the system will be reset to its
@@ -782,6 +936,10 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             filename = Path(filename).with_suffix(".zmx").resolve()
             if filename.is_file():
                 logger.warning("File '%s' already exists, this will be overwritten.", filename)
+            else:
+                if not filename.parent.is_dir():
+                    logger.warning("Directory '%s' does not exist, it will be created.", filename.parent)
+                    filename.parent.mkdir(parents=True, exist_ok=True)
             func = lambda: self.TheSystem.SaveAs(str(filename))
             mtime = 0.0
         else:
@@ -789,13 +947,32 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             func = lambda: self.TheSystem.Save()
             mtime = os.path.getmtime(filename)
 
-        logger.info("Saving the system '%s' to the file: %s", self.name, filename)
+        logger.info("Saving the system '%s' to the file: '%s'", self.name, filename)
         dur, _ = timed_op(func)
         mtime_end = os.path.getmtime(filename)
         if mtime_end > mtime:
             logger.info(f"Save completed in {dur:.3f~#P}")
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
+
+    def set_all_params_variable(self):
+        """Set all parameters as variable via their solvers, if they can be set as variable.
+
+        The solve type of any parameters which cannot be set as variable will be left unchanged.
+
+        Returns
+        -------
+        num : int
+            The number of parameters successfully set as variable.
+        """
+        num_set = 0
+        with tighten_log_level("WARNING"):
+            for param in self.iter_params():
+                if param.can_be_variable:
+                    param.solver.solve(ParameterSolveType.Variable)
+                    num_set += 1
+        logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)
+        return num_set
 
     @contextmanager
     def temp_params(self):
@@ -839,7 +1016,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 Z2 = lens.sag_map(257, 257)
         """
         self.__temp_params_changed = set()
-        initial_param_values: dict[Parameter, ParameterValueTy] = {p: p.value for p in self.get_params()}
+        initial_param_values: dict[Parameter, ParameterValueTy] = {p: p.value for p in self.iter_params()}
         try:
             yield
         finally:
@@ -888,7 +1065,17 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         double_fmt: str = ".5g",
         **kwargs,
     ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
+        from matplotlib.colors import LinearSegmentedColormap
         import matplotlib.pyplot as plt
+
+        try:
+            # Need to import colorcet to register the cet_* colormaps with matplotlib,
+            # which are used as default colormaps for numeric parameters.
+            # This is an optional dependency, so if it's not installed we can just skip
+            # it and the default colormaps will not be available.
+            import colorcet  # noqa: F401 — registers cet_* colormaps with matplotlib
+        except ImportError:
+            pass
 
         def _format_rich_table_header(header: str, value: Any) -> str:
             if isinstance(value, Quantity) and value.units != Unit(""):
@@ -896,14 +1083,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             return header
 
         kwargs.setdefault("box", _rich_Box.SIMPLE)
-        kwargs.setdefault("leading", 1)
 
         tables: dict[SurfaceType | NscObjectType | str, _rich_Table] = {}
 
         var_limits: dict[str, tuple[float, float]] = {}
         if enable_cmaps:
             for comp in self:
-                for pname, param in comp.get_params_dict().items():
+                for pname, param in comp.get_params_dict(shallow=True).items():
                     if not param.is_enabled or not param.is_numeric:
                         continue
 
@@ -957,6 +1143,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 return _rich_Text(value.name)
             if isinstance(value, bool):
                 return _rich_Text("Yes" if value else "No", style="green" if value else "red")
+            if isinstance(value, complex):
+                return _rich_Text(f"{value.real:{double_fmt}} + {value.imag:{double_fmt}}j")
             if isinstance(value, (Quantity, numbers.Number)):
                 val = float(value_magnitude(value))  # type: ignore
                 if math.isinf(val):
@@ -968,7 +1156,23 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                     if max_v > min_v:
                         norm_v = (val - min_v) / (max_v - min_v)
 
-                        cmap = plt.get_cmap(param.default_cmap)
+                        try:
+                            full_cmap = plt.get_cmap(param.default_cmap)
+                        except ValueError:
+                            full_cmap = plt.get_cmap()
+                            logger.warning(
+                                "Colormap '%s' specified for parameter '%s' is not recognized by matplotlib, "
+                                "falling back to default colormap instead.",
+                                param.default_cmap,
+                                param.name,
+                            )
+                        # Truncate the colormap to avoid very light or dark colors
+                        # which may be hard to read on the table
+                        cmap = LinearSegmentedColormap.from_list(
+                            f"norm_{param.default_cmap}",
+                            full_cmap(np.linspace(0.1, 0.9, full_cmap.N)),
+                        )
+
                         r, g, b = cmap(norm_v, bytes=True)[:3]
                         style = f"rgb({r},{g},{b})"
                 return _rich_Text(f"{val:{double_fmt}}", style=style)
@@ -1076,6 +1280,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 continue
 
             detail_data_fields = comp_data.only_class_fields()
+            if not detail_data_fields:
+                continue
+
             table = tables.get(comp_type)
             if table is None:
                 table = _rich_Table(title=f"{comp_type.name} data in '{self.name}'", **kwargs)

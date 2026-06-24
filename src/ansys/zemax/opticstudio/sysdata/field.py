@@ -29,6 +29,7 @@ from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQua
 from ..utilities.misc import PrintableBase, classproperty
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.refs import get_owning_opsys
+from ..utilities.strings import indent
 from ..utilities.units import to_quantity
 
 if TYPE_CHECKING:
@@ -222,7 +223,25 @@ class SystemFields(PrintableBase):
         self._refresh_container()
 
     def __getitem__(self, key: str | int) -> Field:
-        """Access a field by its number, or aliased name."""
+        """Access a field by its number, or aliased name.
+
+        Parameters
+        ----------
+        key : str | int
+            The field number (1-indexed), or the field alias name.
+
+        Returns
+        -------
+        field : :class:`.Field`
+            The field object corresponding to `key`.
+
+        Raises
+        ------
+        KeyError
+            If `key` is not a valid field number or alias name.
+        TypeError
+            If `key` is not a string or integer.
+        """
         if isinstance(key, str):
             try:
                 return next(f for f in self if f.name == key)
@@ -255,9 +274,9 @@ class SystemFields(PrintableBase):
     def __str__(self):
         """Make a string representation of all the field data."""
         s = f"""Field data, {self.num} fields
-Field Type    : {self.field_type.name}
-Normalization : {self.norm.name}\n\n"""
-        return s + "\n\n".join(str(field) for field in self)
+    Field Type    : {self.field_type.name}
+    Normalization : {self.norm.name}\n\n"""
+        return s + "\n\n".join(indent(str(field)) for field in self)
 
     def _ipython_key_completions_(self):
         return tuple(f.name for f in self)
@@ -471,6 +490,11 @@ Normalization : {self.norm.name}\n\n"""
 
             Default: 1.0
 
+        vdx, vdy, vcx, vcy, van, tan : float
+            Optional vignetting factors.
+
+            Default: 0.0 for each
+
         key : str, optional
             Optional alias / key to assign to the field.
 
@@ -573,7 +597,7 @@ Normalization : {self.norm.name}\n\n"""
 
         Parameters
         ----------
-        predicate : Callable[[Field], bool]
+        predicate : Callable[[:class:`.Field`], bool]
             A unary predicate, taking a single :class:`.Field` instance and returning
             a bool value.
 
@@ -595,7 +619,7 @@ Normalization : {self.norm.name}\n\n"""
 
         Parameters
         ----------
-        key : str | int | Callable[[Field], bool]
+        key : str | int | Callable[[:class:`.Field`], bool]
             The alias name, field number, or a unary predicate. If the latter is used, the
             function call will be equivalent to :meth:`.SystemFields.find`.
 
@@ -643,6 +667,11 @@ Normalization : {self.norm.name}\n\n"""
 
             Default: 1.0
 
+        vdx, vdy, vcx, vcy, van, tan : float
+            Optional vignetting factors.
+
+            Default: 0.0 for each
+
         key : str, optional
             Optional alias / key to assign to the field.
 
@@ -689,12 +718,13 @@ Normalization : {self.norm.name}\n\n"""
 
         return field
 
-    def make_equal_area(self, num: int, maximum: float) -> bool:
+    def make_equal_area(self, num: int, maximum: ConvertableToRealScalarQuantityTy) -> bool:
         """Replace the existing system fields with new fields spread over an equal area."""
         if num < 1:
             raise ValueError("num argument must be a positive integer")
 
-        success = bool(self.TheFields.MakeEqualAreaFields(num, maximum))
+        max_quantity = float(to_quantity(maximum, self.units).m)
+        success = bool(self.TheFields.MakeEqualAreaFields(num, max_quantity))
         if success:
             opsys = get_owning_opsys(self)
             self._refresh_container()

@@ -48,6 +48,7 @@ class _SurfaceSettingInfo(_SettingInfo):
     def __init__(self, name: str, linked_flag: str | None = None):
         super().__init__(
             name=name,
+            needs_special_setter="Surface",
             validator=self._validate_surf,
             converter=self._convert_surf,
             linked_flag=linked_flag,
@@ -82,6 +83,7 @@ class _FieldSettingInfo(_SettingInfo):
     def __init__(self, name: str, linked_flag: str | None = None, allow_all: bool = True):
         super().__init__(
             name=name,
+            needs_special_setter="Field",
             validator=self._validate_field,
             converter=self._convert_field,
             linked_flag=linked_flag,
@@ -117,6 +119,7 @@ class _WavelengthSettingInfo(_SettingInfo):
     def __init__(self, name: str, linked_flag: str | None = None, allow_all: bool = True):
         super().__init__(
             name=name,
+            needs_special_setter="Wavelength",
             validator=self._validate_wave,
             converter=self._convert_wave,
             linked_flag=linked_flag,
@@ -129,7 +132,7 @@ class _WavelengthSettingInfo(_SettingInfo):
             if isinstance(wave, str) and wave.casefold() == "all":
                 if not self.__allow_all:
                     raise ValueError("Only a single wavelength can be specified, 'all' is not allowed here.")
-                return wave
+                return "all"
             return opsys.system_data.wavelengths[wave]  # pyright: ignore[reportArgumentType]
         if isinstance(wave, Wavelength):
             if get_owning_opsys(wave) is not opsys:

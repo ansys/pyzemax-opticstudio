@@ -3,10 +3,14 @@
 import math
 from typing import Literal
 
+from pint.facets.plain import PlainQuantity
+
 from .. import Unit
+from ..enums.parameters import ParameterCategory
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import dimensionless_quantity
 from .base import DimensionlessFloatParameter, LensQuantityParameter, QuantityParameter
+from .solvers.base import CommonParameterSolver
 
 
 # TODO (sjr) Define the available solve types for this class
@@ -15,7 +19,9 @@ class DecenterParameter(LensQuantityParameter):
 
     _name = "Dec"
 
-    _default_cmap = "coolwarm"
+    _category = ParameterCategory.Decenter
+
+    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -29,10 +35,14 @@ class DecenterParameter(LensQuantityParameter):
         return self.__axis
 
 
-class PositionParameter(LensQuantityParameter):
+class PositionParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A coordinate position type parameter."""
 
     _name = ""
+
+    _category = ParameterCategory.Position
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, axis: Literal["x", "y", "z"], number: int | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -54,13 +64,18 @@ class PositionParameter(LensQuantityParameter):
         return self.__number
 
 
-# TODO (sjr) Define the available solve types for this class
-class TiltParameter(QuantityParameter):
+# TODO (sjr) May need a separate tilt parameter class for sequential coordinate breaks, as the
+#            available solve types may differ quite a bit.
+class TiltParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A tilt angle type parameter."""
 
     _name = "Tilt"
 
-    _default_cmap = "coolwarm"
+    _category = ParameterCategory.TiltAngle
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -74,10 +89,12 @@ class TiltParameter(QuantityParameter):
         return self.__axis
 
 
-class TransverseAngleParameter(QuantityParameter):
+class TransverseAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A transverse angle type parameter."""
 
     _name = "Angle"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -103,12 +120,26 @@ class MaxTransverseAngleParameter(TransverseAngleParameter):
     _name = "Max. Angle"
 
 
-class TangentAngleParameter(DimensionlessFloatParameter):
+class MaxPolarAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A maximum polar angle type parameter."""
+
+    _name = "Max. Polar Angle"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(Unit("degrees"), *args, **kwargs)
+
+
+class TangentAngleParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A tangent of an angle type parameter."""
 
     _name = "Tan \u03b8"
 
-    _default_cmap = "coolwarm"
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -122,13 +153,15 @@ class TangentAngleParameter(DimensionlessFloatParameter):
         return self.__axis
 
 
-class AngleFromTangentAuxParameter(QuantityParameter):
+class AngleFromTangentAuxParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """An angle from tangent type parameter."""
 
     _name = "Angle"
     _linked_name = "Tan \u03b8"
 
-    _default_cmap = "coolwarm"
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
