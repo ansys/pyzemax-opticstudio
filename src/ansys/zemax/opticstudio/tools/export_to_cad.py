@@ -871,8 +871,8 @@ class ExportToCADTool(Tool):
         )
 
         settings_kwargs = filter_none_to_dict(
-            output_file=output_file,
             file_type=file_type,
+            output_file=output_file,
             first_comp=first_comp,
             last_comp=last_comp,
             num_rays=num_rays,
@@ -978,8 +978,8 @@ class ExportToCADTool(Tool):
         return super().settings(
             lock=lock,
             **filter_none_to_dict(
-                output_file=output_file,
                 file_type=file_type,
+                output_file=output_file,
                 first_comp=first_comp,
                 last_comp=last_comp,
                 num_rays=num_rays,
@@ -1056,8 +1056,8 @@ class ExportToCADTool(Tool):
         with super().temp_settings(
             lock=lock,
             **filter_none_to_dict(
-                output_file=output_file,
                 file_type=file_type,
+                output_file=output_file,
                 first_comp=first_comp,
                 last_comp=last_comp,
                 num_rays=num_rays,

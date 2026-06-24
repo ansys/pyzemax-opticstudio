@@ -8,6 +8,7 @@ import weakref
 
 from ..._typing import TypeVar
 from ...enums.tools import ToolType
+from ...nsc_objects import NscObject
 from ...opsys import NscSystem, SeqSystem
 from ...surfaces import Surface
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
@@ -170,8 +171,8 @@ class Tools:
         file_type: Literal["step", "iges", "sat", "stl"] = "step",
         configuration_mode: Literal["current", "single", "all-by-file", "all-by-layer", "all-at-once"] = "current",
         configuration: int | None = None,
-        first_comp: Surface | int | str | Literal["auto"] = "auto",
-        last_comp: Surface | int | str | Literal["auto"] = "auto",
+        first_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        last_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
         wavelength: int | Literal["all"] = "all",
         field: int | Literal["all"] = "all",
         num_rays: int = 32,
@@ -876,8 +877,8 @@ class SystemTools(Generic[T_SystemType]):
         file_type: Literal["step", "iges", "sat", "stl"] = "step",
         configuration_mode: Literal["current", "single", "all-by-file", "all-by-layer", "all-at-once"] = "current",
         configuration: int | None = None,
-        first_comp: Surface | int | str | Literal["auto"] = "auto",
-        last_comp: Surface | int | str | Literal["auto"] = "auto",
+        first_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        last_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
         wavelength: int | Literal["all"] = "all",
         field: int | Literal["all"] = "all",
         num_rays: int = 32,
