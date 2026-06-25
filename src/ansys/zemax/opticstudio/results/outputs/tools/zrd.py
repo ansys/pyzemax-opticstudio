@@ -658,7 +658,9 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
         grp.append(arr)
         return len(grp)
 
-    def read(self, block_size: ConvertableToRealScalarQuantityTy) -> _Ty_StructuredZRDRayData:
+    def read(
+        self, block_size: ConvertableToRealScalarQuantityTy, show_progress: bool = True
+    ) -> _Ty_StructuredZRDRayData:
         """Read at most `block_size` rays / bytes from the ZRD file.
 
         There are two possible modes of this method:
@@ -725,6 +727,11 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
             Either the number of rays (specified as an integer) to read, or
             a :class:`pint.Quantity` (or str that converts to a quantity)
             with units of memory size (kB, MB, bits, etc.).
+
+        show_progress : bool
+            Whether to show a progress bar during reading.
+
+            Default: True
 
         Returns
         -------
@@ -793,7 +800,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
             )
 
             num_segs_read = 0
-            with Progress(transient=True) as bar:
+            with Progress(transient=True, disable=not show_progress) as bar:
                 if not self.num_rays_read and block_size_bytes >= file_size_bytes:
                     task_descr = f"Reading all rays from file: '{self.metadata.zrd_file}'"
                 else:
@@ -844,7 +851,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
             )
 
             num_segs_read = 0
-            with Progress(transient=True) as bar:
+            with Progress(transient=True, disable=not show_progress) as bar:
                 task = bar.add_task(
                     f"Reading rays [{initial_num_read + 1}, {initial_num_read + block_size}] "
                     f"from ZRD file: '{self.metadata.zrd_file}'",
@@ -906,7 +913,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
         return arrcls(arr, num_segs_per_ray, wavelengths, self.__units_map.copy())
 
-    def read_all(self) -> _Ty_StructuredZRDRayData:
+    def read_all(self, show_progress: bool = True) -> _Ty_StructuredZRDRayData:
         """Read all the rays from the ZRD file into a :class:`.StructuredMultiRayCollection` instance.
 
         .. warning::
@@ -917,9 +924,16 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
             Consider using :meth:`.ZRDResultsReader.read` instead for very large files, where you
             can specify the number of rays or amount of memory to read per call to this method.
 
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to show a progress bar during reading.
+
+            Default: True
+
         Returns
         -------
         data : :class:`.StructuredMultiRayCollection`
             An object containing all the ray data.
         """
-        return self.read(Quantity(self.metadata.zrd_file.stat().st_size, "byte"))
+        return self.read(Quantity(self.metadata.zrd_file.stat().st_size, "byte"), show_progress=show_progress)

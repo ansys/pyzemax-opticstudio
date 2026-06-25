@@ -243,8 +243,8 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
             plt.show()
 
         """
-        with self.open_zrd(show_progress) as zrd_handler:
-            return zrd_handler.read_all()
+        with self.open_zrd() as zrd_handler:
+            return zrd_handler.read_all(show_progress=show_progress)
 
 
 @dataclass(frozen=True, eq=False)
