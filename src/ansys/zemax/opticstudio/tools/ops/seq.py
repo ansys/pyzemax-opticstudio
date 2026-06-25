@@ -22,6 +22,12 @@ from ...utilities._type_aliases import (
 from ...utilities.misc import timed_op
 from ...utilities.refs import resolve_opsys
 from ..convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION, ConvertToNscOutput, ConvertToNSCTool
+from ..export_to_speos_lens_system import (
+    _TY_SAMPLE_SIZE,
+    _TY_SENSOR_SIZE,
+    ExportToSpeosLensSystemOutput,
+    ExportToSpeosLensSystemTool,
+)
 from ..layout_export_common import _TY_LINE_THICK_TYPE
 from ..seq_3dview_export import Seq3DViewExportOutput, Seq3DViewExportTool
 from ..seq_layout_export_common import _TY_RAY_PATTERN_TYPE
@@ -669,6 +675,128 @@ class SeqTools(Tools):
             The newly instantiated sequential convert to NSC tool object.
         """
         return ConvertToNSCTool(opsys)
+
+    @staticmethod
+    def open_export_to_speos_lens_system(
+        opsys: SeqSystem | str | None = None,
+    ) -> ExportToSpeosLensSystemTool:
+        """Open a new Export to Speos Lens System tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.ExportToSpeosLensSystemTool`
+            The newly instantiated Export to Speos Lens System tool object.
+        """
+        return ExportToSpeosLensSystemTool(opsys)
+
+    @classmethod
+    def run_export_to_speos_lens_system(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        sensor_width: _TY_SENSOR_SIZE = "auto",
+        sensor_height: _TY_SENSOR_SIZE = "auto",
+        skip_system_reversal: bool = False,
+        assume_radial_symmetry: bool = True,
+        sample_points: int = 10,
+        x_sampling: int = 64,
+        y_sampling: int = 64,
+        sample_size: _TY_SAMPLE_SIZE = "64x64",
+        configuration: int = 0,
+    ) -> ExportToSpeosLensSystemOutput:
+        r"""Execute a new Export to Speos Lens System tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            Output .OPTDistortion file path. If "default", uses the current lens file path/name
+            with .OPTDistortion extension.
+
+            Default: "default"
+
+        sensor_width : float | int | Quantity | "auto"
+            Sensor width. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: "auto"
+
+        sensor_height : float | int | Quantity | "auto"
+            Sensor height. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: "auto"
+
+        skip_system_reversal : bool
+            If True, do not attempt automatic system reversal.
+
+            Default: False
+
+        assume_radial_symmetry : bool
+            If True, use radial sensor sampling for axially symmetric systems.
+
+            Default: True
+
+        sample_points : int
+            Number of radial sample points in image space.
+
+            Default: 10
+
+        x_sampling : int
+            Number of sample points along X at the sensor.
+
+            Default: 64
+
+        y_sampling : int
+            Number of sample points along Y at the sensor.
+
+            Default: 64
+
+        sample_size : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+        "4096x4096", "8192x8192", "16384x16384"}
+            Ray sampling grid used to compute transferred parameters.
+
+            Default: "64x64"
+
+        configuration : int
+            Configuration index to export. Use 0 for current configuration.
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.ExportToSpeosLensSystemOutput`
+            The output of the Export to Speos Lens System execution.
+        """
+        with cls.open_export_to_speos_lens_system(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                sensor_width=sensor_width,
+                sensor_height=sensor_height,
+                skip_system_reversal=skip_system_reversal,
+                assume_radial_symmetry=assume_radial_symmetry,
+                sample_points=sample_points,
+                x_sampling=x_sampling,
+                y_sampling=y_sampling,
+                sample_size=sample_size,
+                configuration=configuration,
+            )
 
     @classmethod
     def run_convert_to_nsc(
@@ -1863,6 +1991,114 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             opacity=opacity,
             brightness=brightness,
             draw_section=draw_section,
+        )
+
+    def open_export_to_speos_lens_system(self) -> ExportToSpeosLensSystemTool:
+        """Open a new Export to Speos Lens System tool.
+
+        Returns
+        -------
+        tool : :class:`.ExportToSpeosLensSystemTool`
+            The newly instantiated Export to Speos Lens System tool object.
+        """
+        return ExportToSpeosLensSystemTool(self.opsys)
+
+    def run_export_to_speos_lens_system(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        sensor_width: _TY_SENSOR_SIZE = "auto",
+        sensor_height: _TY_SENSOR_SIZE = "auto",
+        skip_system_reversal: bool = False,
+        assume_radial_symmetry: bool = True,
+        sample_points: int = 10,
+        x_sampling: int = 64,
+        y_sampling: int = 64,
+        sample_size: _TY_SAMPLE_SIZE = "64x64",
+        configuration: int = 0,
+    ) -> ExportToSpeosLensSystemOutput:
+        r"""Execute a new Export to Speos Lens System tool with the specified settings.
+
+        Parameters
+        ----------
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        output_file : Path | str
+            Output .OPTDistortion file path. If "default", uses the current lens file path/name
+            with .OPTDistortion extension.
+
+            Default: "default"
+
+        sensor_width : float | int | Quantity | "auto"
+            Sensor width. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: "auto"
+
+        sensor_height : float | int | Quantity | "auto"
+            Sensor height. If "auto", this uses :math:`\sqrt{2} \times \text{semi\_diam\_image}`.
+
+            Default: "auto"
+
+        skip_system_reversal : bool
+            If True, do not attempt automatic system reversal.
+
+            Default: False
+
+        assume_radial_symmetry : bool
+            If True, use radial sensor sampling for axially symmetric systems.
+
+            Default: True
+
+        sample_points : int
+            Number of radial sample points in image space.
+
+            Default: 10
+
+        x_sampling : int
+            Number of sample points along X at the sensor.
+
+            Default: 64
+
+        y_sampling : int
+            Number of sample points along Y at the sensor.
+
+            Default: 64
+
+        sample_size : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+        "4096x4096", "8192x8192", "16384x16384"}
+            Ray sampling grid used to compute transferred parameters.
+
+            Default: "64x64"
+
+        configuration : int
+            Configuration index to export. Use 0 for current configuration.
+
+            Default: 0
+
+        Returns
+        -------
+        out : :class:`.ExportToSpeosLensSystemOutput`
+            The output of the Export to Speos Lens System execution.
+        """
+        return SeqTools.run_export_to_speos_lens_system(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            sensor_width=sensor_width,
+            sensor_height=sensor_height,
+            skip_system_reversal=skip_system_reversal,
+            assume_radial_symmetry=assume_radial_symmetry,
+            sample_points=sample_points,
+            x_sampling=x_sampling,
+            y_sampling=y_sampling,
+            sample_size=sample_size,
+            configuration=configuration,
         )
 
     def open_convert_to_nsc(self) -> ConvertToNSCTool:

@@ -8,8 +8,13 @@ import weakref
 
 from ..._typing import TypeVar
 from ...enums.tools import ToolType
+from ...nsc_objects import NscObject
 from ...opsys import NscSystem, SeqSystem
+from ...surfaces import Surface
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...utilities.net import raise_if_owner_destroyed
+from ..export_to_cad import ExportToCADOutput, ExportToCADTool
+from ..export_to_speos_whitebox import ExportToSpeosWhiteboxOutput, ExportToSpeosWhiteboxTool
 from ..file_manager import FileManager, ProjectToFileConverter
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
 from ..tool import Tool
@@ -42,6 +47,11 @@ class Tools:
         ToolType.RestoreProject: ("zprj.RestoreZPRJTool", "zprj_restorer"),
         ToolType.FileManager: ("file_manager.FileManager", "file_manager"),
         ToolType.ProjectToFileConverter: ("file_manager.ProjectToFileConverter", "project_to_file_converter"),
+        ToolType.ExportCAD: ("export_to_cad.ExportToCADTool", "export_to_cad"),
+        ToolType.ExportToSpeosWhitebox: (
+            "export_to_speos_whitebox.ExportToSpeosWhiteboxTool",
+            "export_to_speos_whitebox",
+        ),
     }
 
     @classmethod
@@ -129,6 +139,144 @@ class Tools:
         """
         with cls.open(tool_type, opsys=opsys) as tool:
             return tool.run(**kwargs)
+
+    @staticmethod
+    def open_export_to_cad(opsys: T_SystemType | str | None = None) -> ExportToCADTool:
+        """Open a new Export CAD tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.ExportToCADTool`
+            The newly instantiated tool object.
+        """
+        return ExportToCADTool(opsys)
+
+    @classmethod
+    def run_export_to_cad(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        file_type: Literal["step", "iges", "sat", "stl"] = "step",
+        configuration_mode: Literal["current", "single", "all-by-file", "all-by-layer", "all-at-once"] = "current",
+        configuration: int | None = None,
+        first_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        last_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        wavelength: int | Literal["all"] = "all",
+        field: int | Literal["all"] = "all",
+        num_rays: int = 32,
+        ray_pattern: Literal[
+            "xy-fan",
+            "x-fan",
+            "y-fan",
+            "ring",
+            "list",
+            "random",
+            "grid",
+            "solid-ring",
+            "solid-beam",
+        ] = "xy-fan",
+        ray_layer: int = 1,
+        lens_layer: int = 0,
+        delete_vignetted: bool = True,
+        surfaces_as_solids: bool = True,
+        export_dummy_surfaces: bool = False,
+        dummy_thickness: ConvertableToRealScalarQuantityTy = 1.0,
+        spline_segments: int = 32,
+        tolerance: ConvertableToRealScalarQuantityTy = 1e-4,
+        angular_tolerance: Literal["low", "medium", "high", "presentation"] = "medium",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        use_polarization: bool = False,
+        ray_filter: str = "",
+        auto_name_faces: bool = False,
+        file_version: str = "current",
+        export_ray_footprint: bool = False,
+        ray_footprint_layer: int = 0,
+        export_chief_ray: bool = False,
+    ) -> ExportToCADOutput:
+        """Execute a new Export CAD tool with the specified settings."""
+        with cls.open_export_to_cad(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+                file_type=file_type,
+                configuration_mode=configuration_mode,
+                configuration=configuration,
+                first_comp=first_comp,
+                last_comp=last_comp,
+                wavelength=wavelength,
+                field=field,
+                num_rays=num_rays,
+                ray_pattern=ray_pattern,
+                ray_layer=ray_layer,
+                lens_layer=lens_layer,
+                delete_vignetted=delete_vignetted,
+                surfaces_as_solids=surfaces_as_solids,
+                export_dummy_surfaces=export_dummy_surfaces,
+                dummy_thickness=dummy_thickness,
+                spline_segments=spline_segments,
+                tolerance=tolerance,
+                angular_tolerance=angular_tolerance,
+                split_nsc_rays=split_nsc_rays,
+                scatter_nsc_rays=scatter_nsc_rays,
+                use_polarization=use_polarization,
+                ray_filter=ray_filter,
+                auto_name_faces=auto_name_faces,
+                file_version=file_version,
+                export_ray_footprint=export_ray_footprint,
+                ray_footprint_layer=ray_footprint_layer,
+                export_chief_ray=export_chief_ray,
+            )
+
+    @staticmethod
+    def open_export_to_speos_whitebox(opsys: T_SystemType | str | None = None) -> ExportToSpeosWhiteboxTool:
+        """Open a new Export to Speos Whitebox tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.ExportToSpeosWhiteboxTool`
+            The newly instantiated tool object.
+        """
+        return ExportToSpeosWhiteboxTool(opsys)
+
+    @classmethod
+    def run_export_to_speos_whitebox(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+    ) -> ExportToSpeosWhiteboxOutput:
+        """Execute a new Export to Speos Whitebox tool with the specified settings."""
+        with cls.open_export_to_speos_whitebox(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                output_file=output_file,
+            )
 
     @staticmethod
     def open_file_manager(opsys: T_SystemType | str | None = None):
@@ -715,6 +863,108 @@ class SystemTools(Generic[T_SystemType]):
             Settings to pass to the tool before execution.
         """
         return Tools.run(tool_type, opsys=self.opsys, **kwargs)
+
+    def open_export_to_cad(self) -> ExportToCADTool:
+        """Open a new Export CAD tool."""
+        return Tools.open_export_to_cad(self.opsys)
+
+    def run_export_to_cad(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+        file_type: Literal["step", "iges", "sat", "stl"] = "step",
+        configuration_mode: Literal["current", "single", "all-by-file", "all-by-layer", "all-at-once"] = "current",
+        configuration: int | None = None,
+        first_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        last_comp: Surface | NscObject | int | str | Literal["auto"] = "auto",
+        wavelength: int | Literal["all"] = "all",
+        field: int | Literal["all"] = "all",
+        num_rays: int = 32,
+        ray_pattern: Literal[
+            "xy-fan",
+            "x-fan",
+            "y-fan",
+            "ring",
+            "list",
+            "random",
+            "grid",
+            "solid-ring",
+            "solid-beam",
+        ] = "xy-fan",
+        ray_layer: int = 1,
+        lens_layer: int = 0,
+        delete_vignetted: bool = True,
+        surfaces_as_solids: bool = True,
+        export_dummy_surfaces: bool = False,
+        dummy_thickness: ConvertableToRealScalarQuantityTy = 1.0,
+        spline_segments: int = 32,
+        tolerance: ConvertableToRealScalarQuantityTy = 1e-4,
+        angular_tolerance: Literal["low", "medium", "high", "presentation"] = "medium",
+        split_nsc_rays: bool = False,
+        scatter_nsc_rays: bool = False,
+        use_polarization: bool = False,
+        ray_filter: str = "",
+        auto_name_faces: bool = False,
+        file_version: str = "current",
+        export_ray_footprint: bool = False,
+        ray_footprint_layer: int = 0,
+        export_chief_ray: bool = False,
+    ) -> ExportToCADOutput:
+        """Execute the Export CAD tool with the specified settings."""
+        return Tools.run_export_to_cad(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+            file_type=file_type,
+            configuration_mode=configuration_mode,
+            configuration=configuration,
+            first_comp=first_comp,
+            last_comp=last_comp,
+            wavelength=wavelength,
+            field=field,
+            num_rays=num_rays,
+            ray_pattern=ray_pattern,
+            ray_layer=ray_layer,
+            lens_layer=lens_layer,
+            delete_vignetted=delete_vignetted,
+            surfaces_as_solids=surfaces_as_solids,
+            export_dummy_surfaces=export_dummy_surfaces,
+            dummy_thickness=dummy_thickness,
+            spline_segments=spline_segments,
+            tolerance=tolerance,
+            angular_tolerance=angular_tolerance,
+            split_nsc_rays=split_nsc_rays,
+            scatter_nsc_rays=scatter_nsc_rays,
+            use_polarization=use_polarization,
+            ray_filter=ray_filter,
+            auto_name_faces=auto_name_faces,
+            file_version=file_version,
+            export_ray_footprint=export_ray_footprint,
+            ray_footprint_layer=ray_footprint_layer,
+            export_chief_ray=export_chief_ray,
+        )
+
+    def open_export_to_speos_whitebox(self) -> ExportToSpeosWhiteboxTool:
+        """Open a new Export to Speos Whitebox tool."""
+        return Tools.open_export_to_speos_whitebox(self.opsys)
+
+    def run_export_to_speos_whitebox(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        output_file: Path | str = "default",
+    ) -> ExportToSpeosWhiteboxOutput:
+        """Execute the Export to Speos Whitebox tool with the specified settings."""
+        return Tools.run_export_to_speos_whitebox(
+            opsys=self.opsys,
+            name=name,
+            show_progress=show_progress,
+            output_file=output_file,
+        )
 
     def open_zar_creator(self):
         """Open a new Zemax Archive Creator tool.
