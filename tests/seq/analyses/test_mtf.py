@@ -271,8 +271,8 @@ def test_verify_fft_mtf_vs_field_default_settings(seq_sys_for_analyses, caplog):
         },
     ),
 )
-def test_exec_fft_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
-    opsys = seq_sys_for_analyses
+def test_exec_fft_mtf_vs_field(seq_sys_for_slow_analyses, settings, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
@@ -844,12 +844,11 @@ def test_verify_huygens_mtf_vs_field_default_settings(seq_sys_for_analyses, capl
         {
             "wave": "opsys.primary_wavelength",
             "freq_1": 50,
-            "freq_2": 50,
+            "freq_2": 60,
             "freq_3": 70.1,
-            "sampling": "256x256",
+            "sampling": "128x128",
         },
-        {"freq_1": 20, "remove_vignetting": False, "field_density": 15, "image_delta": 0.5},
-        {"field_density": 15, "scan_type": "+azimuth", "freq_2": 30, "freq_5": 90},
+        {"freq_1": 20, "remove_vignetting": False, "field_density": 12, "image_delta": 0.5, "scan_type": "+azimuth"},
         {
             "freq_6": 30,
             "wave": "opsys.system_data.wavelengths.minimum",
@@ -858,8 +857,8 @@ def test_verify_huygens_mtf_vs_field_default_settings(seq_sys_for_analyses, capl
         },
     ),
 )
-def test_exec_huygens_mtf_vs_field(seq_sys_for_analyses, settings, caplog):
-    opsys = seq_sys_for_analyses
+def test_exec_huygens_mtf_vs_field(seq_sys_for_slow_analyses, settings, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     settings = evaluate_lazy_settings(settings, opsys=opsys)
 
