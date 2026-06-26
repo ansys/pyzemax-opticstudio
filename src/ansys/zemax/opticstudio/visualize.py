@@ -115,7 +115,9 @@ def draw_design_files(
             raise ValueError("max_designs must be a positive integer.")
         seq_samples = seq_samples[:max_designs]
 
-    ncols = len(seq_samples) // nrows
+    if nrows < 1:
+        raise ValueError("nrows must be a positive integer.")
+    ncols = (len(seq_samples) + nrows - 1) // nrows
     pl = pv.Plotter(shape=(nrows, ncols))
     logger.info(f"Designs will be drawn in a grid layout of {nrows} rows and {ncols} columns.")
 
@@ -188,7 +190,7 @@ def static_draw_design_files(
         The mode in which to export the design file images.
 
         Note that if "cross-section" is specified, and any design files are non-sequential, the function will
-        automaticallyswitch to "3d layout" mode for those designs, as cross-section images are not supported for
+        automatically switch to "3d layout" mode for those designs, as cross-section images are not supported for
         non-sequential systems.
 
     file_pattern : str, optional
@@ -251,7 +253,9 @@ def static_draw_design_files(
             raise ValueError("max_designs must be a positive integer.")
         seq_samples = seq_samples[:max_designs]
 
-    ncols = len(seq_samples) // nrows
+    if nrows < 1:
+        raise ValueError("nrows must be a positive integer.")
+    ncols = (len(seq_samples) + nrows - 1) // nrows
     fig, axes = get_fig_ax(nrows=nrows, ncols=ncols, squeeze=False)
     logger.info(f"Designs will be drawn in a grid layout of {nrows} rows and {ncols} columns.")
 
@@ -288,9 +292,13 @@ def static_draw_design_files(
                     progress.advance(task)
 
     if header is True:
-        existing_header = fig.get_suptitle()
-        existing_header = existing_header[: existing_header.find("\n")] if existing_header else ""
-        fig.suptitle(f"{existing_header}\n{len(seq_samples)} designs from {target_dir}")
+        existing_header = (fig.get_suptitle() or "").split("\n", 1)[0]
+        header_text = (
+            f"{existing_header}\n{len(seq_samples)} designs from {target_dir}"
+            if existing_header
+            else f"{len(seq_samples)} designs from {target_dir}"
+        )
+        fig.suptitle(header_text)
     elif isinstance(header, str):
         fig.suptitle(header)
 

@@ -2528,7 +2528,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                         draw_section=kwargs.get("draw_section", "100%"),
                     )
 
-            if title == True:
+            if title is True:
                 title = self.title or f"Layout of '{self.filepath.name}'"
             fig, ax = out.plot(fig=fig, invert=invert, show=show, title=title)
             out.delete_image_file()

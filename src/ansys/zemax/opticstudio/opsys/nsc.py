@@ -1215,7 +1215,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                         brightness=kwargs.pop("brightness", "50%"),
                     )
 
-            if title == True:
+            if title is True:
                 title = self.title or f"Layout of '{self.filepath.name}'"
             fig, ax = out.plot(fig=fig, invert=invert, show=show, title=title)
             out.delete_image_file()
