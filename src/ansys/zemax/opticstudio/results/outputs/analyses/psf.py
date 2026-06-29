@@ -489,54 +489,6 @@ class FftPsfOutput(BasePsfOutput[FftPsfExecMetadata]):
         -------
         interp : :class:`scipy.interpolate.RegularGridInterpolator`
             The grid interpolator object constructed from the PSF data.
-
-        Examples
-        --------
-        Run a FFT-PSF analysis on the widest angle field of a lens system, then construct
-        a regular-grid interpolator on the resulting data:
-
-        .. jupyter-execute::
-
-            import ansys.zemax.opticstudio as zmx
-            import matplotlib.pyplot as plt
-            import numpy as np
-
-            with zmx.launch_zos() as zos:
-                zos.load_sample("Sequential/Objectives/Wide angle lens 210 degree field.zmx")
-                opsys: zmx.typing.SeqSystem = zos.primary_system
-
-                # Execute FFT-PSF analysis for widest angle field
-                out = opsys.analyses.run_fft_psf(field=opsys.system_data.fields.maximum_mag)
-
-                fig, (ax_raw, ax_interp) = plt.subplots(ncols=2)
-
-                fig.sca(ax_raw)
-                out.plot(fig=fig, show=False)
-
-                # Define a new coordinate grid with 2x resolution in both x and y
-                X_new, Y_new = np.mgrid[
-                    out.xmin.m : out.xmax.m: (out.nx * 2) * 1j,
-                    out.ymin.m : out.ymax.m: (out.ny * 2) * 1j
-                ]
-
-                # Construct a regular-grid interpolator on the PSF data...
-                interp = out.make_grid_interp()
-
-                # ... and evaluate this interpolator at the new grid points
-                Z_new = interp((X_new, Y_new), method="cubic")
-
-                surf = ax_interp.imshow(Z_new, extent=out.extent.m, origin="lower")
-                zmx.utilities.plotting.make_scaled_colorbar(
-                    ax_interp, surf, label=out.zlabel + " (interpolated)"
-                )
-
-                ax_interp.set_xlabel(out.xlabel)
-                ax_interp.set_ylabel(out.ylabel)
-                ax_interp.set_title("FFT-PSF Cubic-Interpolated")
-
-                fig.set_size_inches(1.5 * fig.get_size_inches())
-                fig.tight_layout()
-                fig.subplots_adjust(left=0.15, wspace=0.5)
         """
         return super().make_grid_interp(**kwargs)
 

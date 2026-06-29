@@ -9,7 +9,11 @@ Running analyses
     :hide-output:
 
     import ansys.zemax.opticstudio as zmx
-    zmx.auto_configure(pyvista_jupyter_backend="html")
+    zmx.auto_configure(
+        plot_style=None,
+        pyvista_theme=None,
+        pyvista_jupyter_backend="html"
+    )
 
     import matplotlib.pyplot as plt
     import numpy as np
@@ -39,9 +43,29 @@ method, which can be called to quickly visualize the results.
 FFT-MTF
 ~~~~~~~
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys.analyses.run_fft_mtf(sampling="256x256").plot();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_fft_mtf(sampling="256x256").plot();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_fft_mtf(sampling="256x256").plot();
 
 .. hint::
 
@@ -56,9 +80,29 @@ FFT-MTF
 Lateral color
 ~~~~~~~~~~~~~
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys.analyses.run_lateral_color(all_waves=True).plot();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_lateral_color(all_waves=True).plot();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_lateral_color(all_waves=True).plot();
 
 Field curvature and distortion
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,9 +112,29 @@ The colors of traces in automated plots are typically sampled from the colormap 
 assigned according to the order of the data series in the results. A different colormap can be specified easily via this argument,
 for example using the "isolum" colormap from the `Colorcet colormap collection <https://colorcet.holoviz.org/user_guide/Continuous.html>`_:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys.analyses.run_field_curvature_and_distortion().plot(cmap="cet_isolum");
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_field_curvature_and_distortion().plot(cmap="cet_isolum");
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_field_curvature_and_distortion().plot(cmap="cet_isolum");
 
 Single ray trace
 ~~~~~~~~~~~~~~~~
@@ -80,9 +144,29 @@ the type of plot generated. For example, the single ray trace analysis has a `pl
 you to specify which ray trace attributes to plot on the x and y axes; the z and y coordinates
 are specified here, resulting in a plot of the ray height over the optical axis.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys.analyses.run_single_ray_trace(hx=0.4, hy=0.7, use_global=True).plot(plot_type=("z", "y"));
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_single_ray_trace(hx=0.4, hy=0.7, use_global=True).plot(plot_type=("z", "y"));
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_single_ray_trace(hx=0.4, hy=0.7, use_global=True).plot(plot_type=("z", "y"));
 
 Wavefront map
 ~~~~~~~~~~~~~
@@ -92,19 +176,60 @@ a :class:`.Field` object can be used to specify the field for a wavefront map an
 the convenience property :attr:`.SystemFields.maximum_mag` specifies the field with the
 maximum magnitude in the system.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    # The default wavelength is automatically set to the primary wavelength for this analysis
-    opsys.analyses.run_wavefront_map(field=opsys.fields.maximum_mag).plot();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        # The default wavelength is automatically set to the primary wavelength for this analysis
+        opsys.analyses.run_wavefront_map(field=opsys.fields.maximum_mag).plot();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # The default wavelength is automatically set to the primary wavelength for this analysis
+        opsys.analyses.run_wavefront_map(field=opsys.fields.maximum_mag).plot();
 
 Analysis output classes which store 2D data, such as the wavefront map, also typically have a
 built-in method for visualizing these data as an interactive 3D surface plot using PyVista. These
 methods return the underlying PyVista plotter object, allowing you to further customize the
 plot as needed with the full capability of PyVista.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys.analyses.run_wavefront_map().pvplot();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_wavefront_map().pvplot();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys.analyses.run_wavefront_map().pvplot();
 
 Huygens PSF
 ~~~~~~~~~~~
@@ -115,21 +240,53 @@ other arbitrary data; customize the figure layout and formatting as needed. For 
 fields in the system and plots the results of a Huygens PSF analysis for each field onto a shared figure with multiple
 subplots.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    # Create a figure with a subplot for each field in the system. Note that we can use len(opsys.fields) here
-    # as the underlying SystemFields class supports __len__ and __getitem__ for native iteration and indexing
-    fig, axes = plt.subplots(nrows=1, ncols=len(opsys.fields), figsize=(18, 8))
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    with zmx.temp_log_level("INFO"):  # avoid DETAIL level noise from multiple analysis executions
-        for ax, field in zip(axes, opsys.fields):
-            # Run the analysis for each field. Again, note that the field object is directly
-            # accepted as an argument to this method.
-            out = opsys.analyses.run_huygens_psf(field=field)
+        zmx.env.use_light_theme()
 
-            fig.sca(ax)  # set the current axis to the subplot we want to plot on
-            out.plot(fig=fig, cmap="cet_fire", show=False)
-    fig.tight_layout()
+    .. jupyter-execute::
+
+        # Create a figure with a subplot for each field in the system. Note that we can use len(opsys.fields) here
+        # as the underlying SystemFields class supports __len__ and __getitem__ for native iteration and indexing
+        fig, axes = plt.subplots(nrows=1, ncols=len(opsys.fields), figsize=(18, 8))
+
+        with zmx.temp_log_level("INFO"):  # avoid DETAIL level noise from multiple analysis executions
+            for ax, field in zip(axes, opsys.fields):
+                # Run the analysis for each field. Again, note that the field object is directly
+                # accepted as an argument to this method.
+                out = opsys.analyses.run_huygens_psf(field=field)
+
+                fig.sca(ax)  # set the current axis to the subplot we want to plot on
+                out.plot(fig=fig, cmap="cet_fire", show=False)
+        fig.tight_layout()
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # Create a figure with a subplot for each field in the system. Note that we can use len(opsys.fields) here
+        # as the underlying SystemFields class supports __len__ and __getitem__ for native iteration and indexing
+        fig, axes = plt.subplots(nrows=1, ncols=len(opsys.fields), figsize=(18, 8))
+
+        with zmx.temp_log_level("INFO"):  # avoid DETAIL level noise from multiple analysis executions
+            for ax, field in zip(axes, opsys.fields):
+                # Run the analysis for each field. Again, note that the field object is directly
+                # accepted as an argument to this method.
+                out = opsys.analyses.run_huygens_psf(field=field)
+
+                fig.sca(ax)  # set the current axis to the subplot we want to plot on
+                out.plot(fig=fig, cmap="cet_fire", show=False)
+        fig.tight_layout()
 
 Spot diagram
 ~~~~~~~~~~~~
@@ -140,10 +297,31 @@ example, the spot diagram analysis does not serialize the ray data in the ZOS-AP
 these data and make them available as attributes on the results object. This allows you to easily plot the spot diagram data with the built-in plot method,
 or to access the underlying ray data directly for custom plotting or analysis; just like any other PyZemax analysis which does serialize its results data.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    out = opsys.analyses.run_standard_spot(pattern="hexapolar", ray_density=32)
-    out.plot(cmap="cet_CET_R2", markersize=3);
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        out = opsys.analyses.run_standard_spot(pattern="hexapolar", ray_density=32)
+        out.plot(cmap="cet_CET_R2", markersize=3);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        out = opsys.analyses.run_standard_spot(pattern="hexapolar", ray_density=32)
+        out.plot(cmap="cet_CET_R2", markersize=3);
 
 One can also easily obtain a "matrix" spot diagram, for each field and wavelength combination, by setting the `split` argument of the :meth:`.StandardSpotOutput.plot`
 method to "field + wave" or "wave + field." This automatically creates a subplot for each field/wavelength combination and plots the corresponding spot diagram in
@@ -151,9 +329,29 @@ each subplot. The default value for `split` is "field," which creates a subplot 
 same subplot (with different colors for each wavelength). The "wave + field" option creates the same subplots as "field + wave," but with the order of the subplots
 swapped such that wavelength varies along rows and fields vary along columns, rather than vice versa.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    out.plot(cmap="cet_CET_R2", markersize=3, split="field + wave");
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        out.plot(cmap="cet_CET_R2", markersize=3, split="field + wave");
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        out.plot(cmap="cet_CET_R2", markersize=3, split="field + wave");
 
 Accessing results data
 ----------------------
@@ -183,37 +381,85 @@ structure, please refer to the corresponding page in the API reference (:mod:`an
 FFT-MTF
 ~~~~~~~
 
-.. jupyter-execute::
+.. container:: only-light
 
-    # Create an alias for the on-axis field for demonstration
-    opsys.fields[1].name = "on-axis"
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    out = opsys.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
+        zmx.env.use_light_theme()
 
-    # Any output class which stores structured array data will expose
-    # a keys method for accessing the different data series by name
-    print("Available entries in structured results data:", out.keys())
+    .. jupyter-execute::
 
-    # We can use the Field alias assigned earlier as a key to the output
-    # class, such that the tangential and sagittal data arrays for this
-    # field are returned, respectively
-    onax_mtf_tan, onax_mtf_sag = out["on-axis"]
+        # Create an alias for the on-axis field for demonstration
+        opsys.fields[1].name = "on-axis"
 
-    # Or we can just as easily use Field objects themselves as keys,
-    # resulting in the same data as above in this case
-    onax_mtf_tan, onax_mtf_sag = out[opsys.fields[1]]
-    onax_mtf_tan, onax_mtf_sag = out[opsys.fields.minimum_mag]
+        out = opsys.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
 
-    # Now we can easily create our own plots with the retrieved data if desired. Here
-    # we plot the on-axis MTF averaged over tangential and sagittal against the spatial
-    # frequency on a log-log scale. Note the use of .m on the data here, as these data are
-    # stored as Pint Quantity array with units, and we just need the magnitude for plotting.
+        # Any output class which stores structured array data will expose
+        # a keys method for accessing the different data series by name
+        print("Available entries in structured results data:", out.keys())
 
-    plt.loglog(out.x.m, 0.5 * (onax_mtf_tan.m + onax_mtf_sag.m))
-    plt.xlabel(out.xlabel)
-    plt.ylabel(out.ylabel)
-    plt.title("On-axis MTF averaged over tangential and sagittal")
-    plt.autoscale(tight=True)
+        # We can use the Field alias assigned earlier as a key to the output
+        # class, such that the tangential and sagittal data arrays for this
+        # field are returned, respectively
+        onax_mtf_tan, onax_mtf_sag = out["on-axis"]
+
+        # Or we can just as easily use Field objects themselves as keys,
+        # resulting in the same data as above in this case
+        onax_mtf_tan, onax_mtf_sag = out[opsys.fields[1]]
+        onax_mtf_tan, onax_mtf_sag = out[opsys.fields.minimum_mag]
+
+        # Now we can easily create our own plots with the retrieved data if desired. Here
+        # we plot the on-axis MTF averaged over tangential and sagittal against the spatial
+        # frequency on a log-log scale. Note the use of .m on the data here, as these data are
+        # stored as Pint Quantity array with units, and we just need the magnitude for plotting.
+
+        plt.loglog(out.x.m, 0.5 * (onax_mtf_tan.m + onax_mtf_sag.m))
+        plt.xlabel(out.xlabel)
+        plt.ylabel(out.ylabel)
+        plt.title("On-axis MTF averaged over tangential and sagittal")
+        plt.autoscale(tight=True)
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # Create an alias for the on-axis field for demonstration
+        opsys.fields[1].name = "on-axis"
+
+        out = opsys.analyses.run_fft_mtf(wave=opsys.primary_wavelength)
+
+        # Any output class which stores structured array data will expose
+        # a keys method for accessing the different data series by name
+        print("Available entries in structured results data:", out.keys())
+
+        # We can use the Field alias assigned earlier as a key to the output
+        # class, such that the tangential and sagittal data arrays for this
+        # field are returned, respectively
+        onax_mtf_tan, onax_mtf_sag = out["on-axis"]
+
+        # Or we can just as easily use Field objects themselves as keys,
+        # resulting in the same data as above in this case
+        onax_mtf_tan, onax_mtf_sag = out[opsys.fields[1]]
+        onax_mtf_tan, onax_mtf_sag = out[opsys.fields.minimum_mag]
+
+        # Now we can easily create our own plots with the retrieved data if desired. Here
+        # we plot the on-axis MTF averaged over tangential and sagittal against the spatial
+        # frequency on a log-log scale. Note the use of .m on the data here, as these data are
+        # stored as Pint Quantity array with units, and we just need the magnitude for plotting.
+
+        plt.loglog(out.x.m, 0.5 * (onax_mtf_tan.m + onax_mtf_sag.m))
+        plt.xlabel(out.xlabel)
+        plt.ylabel(out.ylabel)
+        plt.title("On-axis MTF averaged over tangential and sagittal")
+        plt.autoscale(tight=True)
 
 .. jupyter-execute::
 
@@ -270,6 +516,99 @@ the ray trace data in different ways, and tabulating these data.
     # can produce a richly formatted table of these data with a simple tabulate method call.
     out.real_ray_data.tabulate();
 
+RMS wavefront spline construction
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Where appropriate, the results objects returned by analysis run methods have built-in methods for constructing B-splines
+or grid interpolators from the results data. This allows you to easily construct a spline from the results data and evaluate
+it at any point within the range of the original data, or even compute derivatives of the spline. For example, the RMS vs. Field
+analysis returns a structured array of RMS values for each field angle, and we can construct a B-spline (via SciPy, returning a
+:class:`scipy.interpolate.BSpline` object) from these data and evaluate it at a finer grid of field angles to obtain a smooth curve.
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        # Run a RMS vs. Field analysis with default settings
+        out = opsys.analyses.run_rms_field()
+
+        x = out.x
+        y = out[opsys.primary_wavelength]  # get RMS data for primary wavelength
+
+        fig, (ax, ax_d) = plt.subplots(nrows=2, sharex=True, figsize=(8, 6))
+
+        ax.plot(x.m, y.m, 'o', label="Data")  # using .m as x, y are Quantity objects
+
+        # Define new x space (the field angles) with 10x as many points
+        x_new = np.linspace(x.min(), x.max(), x.size * 10)
+
+        # Construct the B-spline for data at the primary wavelength...
+        y_spl = out.make_spline(opsys.primary_wavelength)
+
+        # ... and evaluate the spline at these points
+        y_new = y_spl(x_new.m)  # again using .m as x_new will also be a Quantity
+
+        ax.plot(x_new.m, y_new, '-', label="B-spline")
+        ax.legend()
+        ax.set_ylabel(out.ylabel)
+
+        # Can also easily compute derivatives from spline
+        dy_new = y_spl(x_new.m, nu=1)  # 1st derivative
+
+        ax_d.plot(x_new.m, dy_new, '--', label="1st derivative")
+        ax_d.legend()
+        ax_d.set_ylabel(f"dRMS {out.metadata.data_type.capitalize()}/dField [Waves/deg]")
+        ax_d.set_xlabel(out.xlabel)
+        plt.autoscale(tight=True);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # Run a RMS vs. Field analysis with default settings
+        out = opsys.analyses.run_rms_field()
+
+        x = out.x
+        y = out[opsys.primary_wavelength]  # get RMS data for primary wavelength
+
+        fig, (ax, ax_d) = plt.subplots(nrows=2, sharex=True, figsize=(8, 6))
+
+        ax.plot(x.m, y.m, 'o', label="Data")  # using .m as x, y are Quantity objects
+
+        # Define new x space (the field angles) with 10x as many points
+        x_new = np.linspace(x.min(), x.max(), x.size * 10)
+
+        # Construct the B-spline for data at the primary wavelength...
+        y_spl = out.make_spline(opsys.primary_wavelength)
+
+        # ... and evaluate the spline at these points
+        y_new = y_spl(x_new.m)  # again using .m as x_new will also be a Quantity
+
+        ax.plot(x_new.m, y_new, '-', label="B-spline")
+        ax.legend()
+        ax.set_ylabel(out.ylabel)
+
+        # Can also easily compute derivatives from spline
+        dy_new = y_spl(x_new.m, nu=1)  # 1st derivative
+
+        ax_d.plot(x_new.m, dy_new, '--', label="1st derivative")
+        ax_d.legend()
+        ax_d.set_ylabel(f"dRMS {out.metadata.data_type.capitalize()}/dField [Waves/deg]")
+        ax_d.set_xlabel(out.xlabel)
+        plt.autoscale(tight=True);
+
 Managing analysis lifetimes with context managers
 -------------------------------------------------
 
@@ -286,34 +625,79 @@ accidentally leaving it open.
 An example of this in action is shown below, where an FFT-MTF analysis is opened, some settings are configured on the analysis object, it is run, and then
 some settings are changed and it is run again, all without having to manually manage the analysis lifetime.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    with opsys.analyses.open_fft_mtf() as an:
-        # The analysis is now open, and we have access to the analysis object via the variable `an`
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-        # We can set any settings we want on the analysis object before running it; here we set
-        # the wavelength to be the primary wavelength, and the sampling to be 256x256. These settings
-        # will be used when we run the analysis below, and will remain set until we change them (either
-        # by setting them again, or by passing different settings as arguments to the run method, which will
-        # temporarily override the settings on the analysis object for that run).
-        an.settings(wave=opsys.primary_wavelength, sampling="256x256")
+        zmx.env.use_light_theme()
 
-        # (Aside: we can also set the settings directly via the analysis object itself, as these are implemented
-        #         as properties which proxy to the underlying settings, so the following lines would have the same
-        #         effect as the an.settings call above)
-        # an.wave = opsys.primary_wavelength
-        # an.sampling = "256x256"
+    .. jupyter-execute::
 
-        # Now we can run the analysis with these settings, and extract the results as usual
-        out = an.run()
-        out.plot(cmap="cet_bwy");
+        with opsys.analyses.open_fft_mtf() as an:
+            # The analysis is now open, and we have access to the analysis object via the variable `an`
 
-        # We can also change some settings and run it again without having to reopen the
-        # analysis; here we change response type to be "square" and run it again
-        out2 = an.run(mtf_type="square")
-        out2.plot(cmap="cet_bwy");
+            # We can set any settings we want on the analysis object before running it; here we set
+            # the wavelength to be the primary wavelength, and the sampling to be 256x256. These settings
+            # will be used when we run the analysis below, and will remain set until we change them (either
+            # by setting them again, or by passing different settings as arguments to the run method, which will
+            # temporarily override the settings on the analysis object for that run).
+            an.settings(wave=opsys.primary_wavelength, sampling="256x256")
 
-    # After exiting the with block, the analysis is automatically closed
+            # (Aside: we can also set the settings directly via the analysis object itself, as these are implemented
+            #         as properties which proxy to the underlying settings, so the following lines would have the same
+            #         effect as the an.settings call above)
+            # an.wave = opsys.primary_wavelength
+            # an.sampling = "256x256"
+
+            # Now we can run the analysis with these settings, and extract the results as usual
+            out = an.run()
+            out.plot(cmap="cet_bky");
+
+            # We can also change some settings and run it again without having to reopen the
+            # analysis; here we change response type to be "square" and run it again
+            out2 = an.run(mtf_type="square")
+            out2.plot(cmap="cet_bky");
+
+        # After exiting the with block, the analysis is automatically closed
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_fft_mtf() as an:
+            # The analysis is now open, and we have access to the analysis object via the variable `an`
+
+            # We can set any settings we want on the analysis object before running it; here we set
+            # the wavelength to be the primary wavelength, and the sampling to be 256x256. These settings
+            # will be used when we run the analysis below, and will remain set until we change them (either
+            # by setting them again, or by passing different settings as arguments to the run method, which will
+            # temporarily override the settings on the analysis object for that run).
+            an.settings(wave=opsys.primary_wavelength, sampling="256x256")
+
+            # (Aside: we can also set the settings directly via the analysis object itself, as these are implemented
+            #         as properties which proxy to the underlying settings, so the following lines would have the same
+            #         effect as the an.settings call above)
+            # an.wave = opsys.primary_wavelength
+            # an.sampling = "256x256"
+
+            # Now we can run the analysis with these settings, and extract the results as usual
+            out = an.run()
+            out.plot(cmap="cet_bwy");
+
+            # We can also change some settings and run it again without having to reopen the
+            # analysis; here we change response type to be "square" and run it again
+            out2 = an.run(mtf_type="square")
+            out2.plot(cmap="cet_bwy");
+
+        # After exiting the with block, the analysis is automatically closed
 
 Analysis results over parameter scans
 -------------------------------------
@@ -326,69 +710,212 @@ reset back to its original value.
 
 Several examples of this in action are shown below.
 
-.. jupyter-execute::
+RMS spot size over a scan of surface thickness
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    with opsys.analyses.open_rms_field() as an:
-        an.settings(wave=opsys.primary_wavelength, data_type="spot")
+.. container:: only-light
 
-        # Find the surface with largest curvature magnitude
-        largest_curv_surf = max(opsys, key=lambda s: abs(s.curv.value))
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-        # Scan the thickness of this surface, deviated from its current value by
-        # +/- 100 microns, and analyze the resulting changes in the RMS spot size
-        out = zmx.parameter.actions.scan_param_delta_analysis(
-            an,
-            largest_curv_surf.thickness,
-            "100 um",
-            num=51,
-        )
-        out.plot();
+        zmx.env.use_light_theme()
 
-.. jupyter-execute::
+    .. jupyter-execute::
 
-    with opsys.analyses.open_fft_tfm() as an:
-        an.field = opsys.fields.maximum_y  # analyze the field with largest Y value
+        with opsys.analyses.open_rms_field() as an:
+            an.settings(wave=opsys.primary_wavelength, data_type="spot")
 
-        asph = opsys.front_surface.change_type("EvenAspheric")
-        # Here we scan the r^4 aspheric coefficient of the front surface over a range of values,
-        # and analyze the resulting changes in the Through Focus MTF for the maximum Y field
-        out = zmx.parameter.actions.scan_param_analysis(
-            an,
-            asph.a2,  # could also use asph.radial_power(4) here equivalently
-            5e-9, 6e-8,
-            num=21,
-        )
-        out.plot();
+            # Find the surface with largest curvature magnitude
+            largest_curv_surf = max(opsys, key=lambda s: abs(s.curv.value))
 
-.. jupyter-execute::
+            # Scan the thickness of this surface, deviated from its current value by
+            # +/- 100 microns, and analyze the resulting changes in the RMS spot size
+            out = zmx.parameter.actions.scan_param_delta_analysis(
+                an,
+                largest_curv_surf.thickness,
+                "100 um",
+                num=51,
+            )
+            out.plot();
 
-    with opsys.analyses.open_field_curvature_and_distortion() as an:
-        an.wave = opsys.primary_wavelength
+.. container:: only-dark
 
-        # Scan the wavelength from 400 nm to 700 nm
-        out = zmx.parameter.actions.scan_param_analysis(
-            an,
-            opsys.primary_wavelength.wavelength,
-            "400 nm", "700 nm",
-            num=50,
-        )
-        fig, _ = out.plot()
-        width, height = fig.get_size_inches()
-        fig.set_size_inches(width * 1.2, height)
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-.. jupyter-execute::
+        zmx.env.use_dark_theme()
 
-    with opsys.analyses.open_chromatic_focal_shift() as an:
-        # Run the analysis whilst scanning over...
-        out = zmx.parameter.actions.scan_param_delta_analysis(
-            an,
-            # ... the radius of curvature of the front surface...
-            opsys.front_surface.radius,
-            # ... deviated +/- 800 microns from its initial value...
-            "800 um",
-            num=199,
-        )
-        out.plot();
+    .. jupyter-execute::
+
+        with opsys.analyses.open_rms_field() as an:
+            an.settings(wave=opsys.primary_wavelength, data_type="spot")
+
+            # Find the surface with largest curvature magnitude
+            largest_curv_surf = max(opsys, key=lambda s: abs(s.curv.value))
+
+            # Scan the thickness of this surface, deviated from its current value by
+            # +/- 100 microns, and analyze the resulting changes in the RMS spot size
+            out = zmx.parameter.actions.scan_param_delta_analysis(
+                an,
+                largest_curv_surf.thickness,
+                "100 um",
+                num=51,
+            )
+            out.plot();
+
+Through-focus MTF over a scan of :math:`r^4` aspheric coefficient
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_fft_tfm() as an:
+            an.field = opsys.fields.maximum_y  # analyze the field with largest Y value
+
+            asph = opsys.front_surface.change_type("EvenAspheric")
+            # Here we scan the r^4 aspheric coefficient of the front surface over a range of values,
+            # and analyze the resulting changes in the Through Focus MTF for the maximum Y field
+            out = zmx.parameter.actions.scan_param_analysis(
+                an,
+                asph.a2,  # could also use asph.radial_power(4) here equivalently
+                5e-9, 6e-8,
+                num=21,
+            )
+            out.plot();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_fft_tfm() as an:
+            an.field = opsys.fields.maximum_y  # analyze the field with largest Y value
+
+            asph = opsys.front_surface.change_type("EvenAspheric")
+            # Here we scan the r^4 aspheric coefficient of the front surface over a range of values,
+            # and analyze the resulting changes in the Through Focus MTF for the maximum Y field
+            out = zmx.parameter.actions.scan_param_analysis(
+                an,
+                asph.a2,  # could also use asph.radial_power(4) here equivalently
+                5e-9, 6e-8,
+                num=21,
+            )
+            out.plot();
+
+Field curvature and distortion over visible wavelength range
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_field_curvature_and_distortion() as an:
+            an.wave = opsys.primary_wavelength
+
+            # Scan the wavelength from 400 nm to 700 nm
+            out = zmx.parameter.actions.scan_param_analysis(
+                an,
+                opsys.primary_wavelength.wavelength,
+                "400 nm", "700 nm",
+                num=50,
+            )
+            fig, _ = out.plot()
+            width, height = fig.get_size_inches()
+            fig.set_size_inches(width * 1.2, height)
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_field_curvature_and_distortion() as an:
+            an.wave = opsys.primary_wavelength
+
+            # Scan the wavelength from 400 nm to 700 nm
+            out = zmx.parameter.actions.scan_param_analysis(
+                an,
+                opsys.primary_wavelength.wavelength,
+                "400 nm", "700 nm",
+                num=50,
+            )
+            fig, _ = out.plot()
+            width, height = fig.get_size_inches()
+            fig.set_size_inches(width * 1.2, height)
+
+Chromatic focal shift over a scan of front surface radius of curvature
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_chromatic_focal_shift() as an:
+            # Run the analysis whilst scanning over...
+            out = zmx.parameter.actions.scan_param_delta_analysis(
+                an,
+                # ... the radius of curvature of the front surface...
+                opsys.front_surface.radius,
+                # ... deviated +/- 800 microns from its initial value...
+                "800 um",
+                num=199,
+            )
+            out.plot();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_chromatic_focal_shift() as an:
+            # Run the analysis whilst scanning over...
+            out = zmx.parameter.actions.scan_param_delta_analysis(
+                an,
+                # ... the radius of curvature of the front surface...
+                opsys.front_surface.radius,
+                # ... deviated +/- 800 microns from its initial value...
+                "800 um",
+                num=199,
+            )
+            out.plot();
+
+Wavefront error map versus field angle
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code:: python
 
@@ -405,36 +932,101 @@ Several examples of this in action are shown below.
         # wavefront map over the scan
         out.pvgif(show=True)
 
-.. jupyter-execute::
-    :hide-code:
+.. container:: only-light
 
-    from IPython.display import display, IFrame
-    from pathlib import Path
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    out_gif = Path("source/_static/pyvista/wavefront_map_anim.gif")
-    out_gif.parent.mkdir(parents=True, exist_ok=True)
+        zmx.env.use_light_theme()
 
-    with opsys.analyses.open_wavefront_map() as an:
-        out = zmx.parameter.actions.scan_param_analysis(
-            an,
-            opsys.fields[1].y,
-            0, 10,
-            num=25,
-        )
-        out.pvgif(out_gif)
+    .. jupyter-execute::
+        :hide-code:
 
-    display(IFrame(src="../_static/pyvista/wavefront_map_anim.gif", width="100%", height=800))
+        from IPython.display import display, IFrame
+        from pathlib import Path
+
+        out_gif = Path("source/_static/pyvista/wavefront_map_anim_light.gif")
+        out_gif.parent.mkdir(parents=True, exist_ok=True)
+
+        with opsys.analyses.open_wavefront_map() as an:
+            out = zmx.parameter.actions.scan_param_analysis(
+                an,
+                opsys.fields[1].y,
+                0, 10,
+                num=25,
+            )
+            out.pvgif(out_gif)
+
+        display(IFrame(src="../_static/pyvista/wavefront_map_anim_light.gif", width="100%", height=800))
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+
+        from IPython.display import display, IFrame
+        from pathlib import Path
+
+        out_gif = Path("source/_static/pyvista/wavefront_map_anim_dark.gif")
+        out_gif.parent.mkdir(parents=True, exist_ok=True)
+
+        with opsys.analyses.open_wavefront_map() as an:
+            out = zmx.parameter.actions.scan_param_analysis(
+                an,
+                opsys.fields[1].y,
+                0, 10,
+                num=25,
+            )
+            out.pvgif(out_gif)
+
+        display(IFrame(src="../_static/pyvista/wavefront_map_anim_dark.gif", width="100%", height=800))
+
+Cycling through discrete parameter values
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Non-numeric parameters can also be scanned via the cycle param action functions, which cycle through an
 iterable of discrete values for a given parameter. For example, the following cycles through different glass materials
 for the front surface and analyzes the resulting changes in the OPD fan.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    with opsys.analyses.open_opd_fan() as an:
-        out = zmx.parameter.actions.cycle_param_analysis(
-            an,
-            opsys.front_surface.material,
-            ["SK2", "F3", "F5", "FN11"],
-        )
-        out.plot();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_opd_fan() as an:
+            out = zmx.parameter.actions.cycle_param_analysis(
+                an,
+                opsys.front_surface.material,
+                ["SK2", "F3", "F5", "FN11"],
+            )
+            out.plot();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        with opsys.analyses.open_opd_fan() as an:
+            out = zmx.parameter.actions.cycle_param_analysis(
+                an,
+                opsys.front_surface.material,
+                ["SK2", "F3", "F5", "FN11"],
+            )
+            out.plot();

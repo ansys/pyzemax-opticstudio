@@ -14,8 +14,13 @@ helper methods for safely editing and exploring model data.
     :hide-output:
 
     import ansys.zemax.opticstudio as zmx
-    zmx.auto_configure(pyvista_jupyter_backend="html")
+    zmx.auto_configure(
+        plot_style=None,
+        pyvista_theme=None,
+        pyvista_jupyter_backend="html"
+    )
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     zos = zmx.launch_zos()
@@ -39,9 +44,29 @@ The :meth:`.SeqSystem.static_draw` method provides a quick way to generate a fix
 * ``"3d layout"`` draws a 3D layout of the system, showing surface shapes and ray paths, using the 3D Layout exporter
 * ``"shaded model"`` draws a 3D layout of the system, showing surface shapes and ray paths, using the Shaded Model exporter
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys.static_draw(mode="cross-section", surf_line_thickness="thick", fletch_rays=True);
 
 Container-style access and iteration
 ------------------------------------
@@ -119,22 +144,55 @@ Temporary parameter edits with automatic rollback
 The :meth:`.OpticalSystem.temp_params` context manager is one of the most useful
 tools for exploratory work. Any changed parameter values are restored on scope exit.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    # Use temp_log_level to temporarily change the log level within a scope. Here we change it
-    # to INFO (from the default DETAIL) to suppress some noise in the output.
-    with zmx.temp_log_level("INFO"):
-        opsys.analyses.run_standard_spot(field=1).plot();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    # Enter a scope for performing temporary parameter edits...
-    with opsys.temp_params():
-        opsys.front_surface.radius.value *= 0.99
-        opsys.last_surface.thickness.value *= 1.005
+        zmx.env.use_light_theme()
 
+    .. jupyter-execute::
+
+        # Use temp_log_level to temporarily change the log level within a scope. Here we change it
+        # to INFO (from the default DETAIL) to suppress some noise in the output.
         with zmx.temp_log_level("INFO"):
             opsys.analyses.run_standard_spot(field=1).plot();
 
-    # ... which have been automatically rolled back on scope exit
+        # Enter a scope for performing temporary parameter edits...
+        with opsys.temp_params():
+            opsys.front_surface.radius.value *= 0.99
+            opsys.last_surface.thickness.value *= 1.005
+
+            with zmx.temp_log_level("INFO"):
+                opsys.analyses.run_standard_spot(field=1).plot();
+
+        # ... which have been automatically rolled back on scope exit
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # Use temp_log_level to temporarily change the log level within a scope. Here we change it
+        # to INFO (from the default DETAIL) to suppress some noise in the output.
+        with zmx.temp_log_level("INFO"):
+            opsys.analyses.run_standard_spot(field=1).plot();
+
+        # Enter a scope for performing temporary parameter edits...
+        with opsys.temp_params():
+            opsys.front_surface.radius.value *= 0.99
+            opsys.last_surface.thickness.value *= 1.005
+
+            with zmx.temp_log_level("INFO"):
+                opsys.analyses.run_standard_spot(field=1).plot();
+
+        # ... which have been automatically rolled back on scope exit
 
 Working with surface types
 --------------------------
@@ -142,23 +200,57 @@ Working with surface types
 Surfaces can be converted between types with :meth:`.Surface.change_type`, and can
 also be changed temporarily with :meth:`.Surface.temp_change_type`.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    pv_plotter = opsys.front_surface.plot_sag(cmap="Blues_r",show=False)
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    # Enter a temporary scope in which the front surface is changed to an Even Aspheric. The original
-    # surface type and parameters will be automatically restored on scope exit.
-    with opsys.front_surface.temp_change_type("EvenAspheric") as asph:
-        # Aspheric-specific coefficients become available in this scope (i.e., when using an
-        # editor / IDE which supports type inference, you will get autocompletion for these
-        # properties within this block)
-        asph.a2 = 2e-4
-        asph.a3 = 1e-6
-        asph.a4 = -4e-9
+        zmx.env.use_light_theme()
 
-        opsys.tabulate(strip_zero_columns=True)
+    .. jupyter-execute::
 
-        opsys.front_surface.plot_sag(plotter=pv_plotter, cmap="Reds_r")
+        pv_plotter = opsys.front_surface.plot_sag(cmap="Blues_r",show=False)
+
+        # Enter a temporary scope in which the front surface is changed to an Even Aspheric. The original
+        # surface type and parameters will be automatically restored on scope exit.
+        with opsys.front_surface.temp_change_type("EvenAspheric") as asph:
+            # Aspheric-specific coefficients become available in this scope (i.e., when using an
+            # editor / IDE which supports type inference, you will get autocompletion for these
+            # properties within this block)
+            asph.a2 = 2e-4
+            asph.a3 = 1e-6
+            asph.a4 = -4e-9
+
+            opsys.tabulate(strip_zero_columns=True)
+
+            opsys.front_surface.plot_sag(plotter=pv_plotter, cmap="Reds_r")
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        pv_plotter = opsys.front_surface.plot_sag(cmap="Blues_r",show=False)
+
+        # Enter a temporary scope in which the front surface is changed to an Even Aspheric. The original
+        # surface type and parameters will be automatically restored on scope exit.
+        with opsys.front_surface.temp_change_type("EvenAspheric") as asph:
+            # Aspheric-specific coefficients become available in this scope (i.e., when using an
+            # editor / IDE which supports type inference, you will get autocompletion for these
+            # properties within this block)
+            asph.a2 = 2e-4
+            asph.a3 = 1e-6
+            asph.a4 = -4e-9
+
+            opsys.tabulate(strip_zero_columns=True)
+
+            opsys.front_surface.plot_sag(plotter=pv_plotter, cmap="Reds_r")
 
 Editing system structure
 ------------------------
@@ -166,26 +258,63 @@ Editing system structure
 For structural edits (append/insert/remove), using a temporary system copy keeps your
 original system unchanged while you prototype changes.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    with opsys.make_copy("sandbox") as sandbox:
-        # Insert a new surface modelling an offset obscuration placed
-        # halfway between the STOP and last surface.
-        sandbox.stop_surface.thickness.value *= 0.5
-        sandbox.insert(
-            sandbox.stop_surface.number + 1,
-            key="obscuration",
-            thickness=sandbox.stop_surface.thickness.value,
-            clear_sdia=sandbox.stop_surface.clear_sdia.value,
-        ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-        sandbox.print()
-        sandbox.static_draw(
-            "3d layout",
-            num_rays=65,
-            camera_azim=0, camera_elev=0, camera_roll=0,
-            title="Sandbox system with obscuration defect",
-        )
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        with opsys.make_copy("sandbox") as sandbox:
+            # Insert a new surface modelling an offset obscuration placed
+            # halfway between the STOP and last surface.
+            sandbox.stop_surface.thickness.value *= 0.5
+            sandbox.insert(
+                sandbox.stop_surface.number + 1,
+                key="obscuration",
+                thickness=sandbox.stop_surface.thickness.value,
+                clear_sdia=sandbox.stop_surface.clear_sdia.value,
+            ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
+
+            sandbox.print()
+            sandbox.static_draw(
+                "3d layout",
+                num_rays=65,
+                camera_azim=0, camera_elev=0, camera_roll=0,
+                title="Sandbox system with obscuration defect",
+            )
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        with opsys.make_copy("sandbox") as sandbox:
+            # Insert a new surface modelling an offset obscuration placed
+            # halfway between the STOP and last surface.
+            sandbox.stop_surface.thickness.value *= 0.5
+            sandbox.insert(
+                sandbox.stop_surface.number + 1,
+                key="obscuration",
+                thickness=sandbox.stop_surface.thickness.value,
+                clear_sdia=sandbox.stop_surface.clear_sdia.value,
+            ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
+
+            sandbox.print()
+            sandbox.static_draw(
+                "3d layout",
+                num_rays=65,
+                camera_azim=0, camera_elev=0, camera_roll=0,
+                title="Sandbox system with obscuration defect",
+            )
 
 Building systems declaratively with construction specs
 ------------------------------------------------------
@@ -208,36 +337,59 @@ Building a simple telephoto system
 
 Here is a complete example building a simple telephoto system from scratch using construction specs:
 
-.. jupyter-execute::
+    .. jupyter-execute::
 
-    # Create a new empty sequential system
-    tpsys = zos.make_new_system("seq", "Telephoto System")
+        # Create a new empty sequential system
+        tpsys = zos.make_new_system("seq", "Telephoto System")
 
-    tpsys.aperture_type = "EntrancePupilDiameter"
-    tpsys.aperture_value = "10 mm"
+        tpsys.aperture_type = "EntrancePupilDiameter"
+        tpsys.aperture_value = "10 mm"
 
-    # Build the system using declarative specs
-    tpsys.construct(
-        zmx.seqspecs.Gap("100 mm"),  # Object to front lens
-        zmx.seqspecs.SingletLensElement(
-            front=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="12.5 mm"),
-            back=zmx.surfaces.StandardData(radius="-50 mm", clear_sdia="12.5 mm"),
-            material="N-BK7",
-            center_thickness="5 mm",
-            stop_surface="front",
-        ),
-        zmx.seqspecs.Gap("25 mm"),  # Gap between elements
-        zmx.seqspecs.SingletLensElement(
-            front=zmx.surfaces.StandardData(radius="100 mm", clear_sdia="8 mm"),
-            back=zmx.surfaces.StandardData(radius="-100 mm", clear_sdia="8 mm"),
-            material="N-SF11",
-            center_thickness="8 mm",
-        ),
-        zmx.seqspecs.Gap("7.5 cm"),  # Back focal length
-    )
+        # Build the system using declarative specs
+        tpsys.construct(
+            zmx.seqspecs.Gap("100 mm"),  # Object to front lens
+            zmx.seqspecs.SingletLensElement(
+                front=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="12.5 mm"),
+                back=zmx.surfaces.StandardData(radius="-50 mm", clear_sdia="12.5 mm"),
+                material="N-BK7",
+                center_thickness="5 mm",
+                stop_surface="front",
+            ),
+            zmx.seqspecs.Gap("25 mm"),  # Gap between elements
+            zmx.seqspecs.SingletLensElement(
+                front=zmx.surfaces.StandardData(radius="100 mm", clear_sdia="8 mm"),
+                back=zmx.surfaces.StandardData(radius="-100 mm", clear_sdia="8 mm"),
+                material="N-SF11",
+                center_thickness="8 mm",
+            ),
+            zmx.seqspecs.Gap("7.5 cm"),  # Back focal length
+        )
 
-    tpsys.tabulate(strip_zero_columns=True)
-    tpsys.draw();
+        tpsys.tabulate(strip_zero_columns=True)
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        tpsys.draw();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        tpsys.draw();
 
 Adding cemented doublet elements
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -309,4 +461,27 @@ we also use the :class:`.FlatStopElement` spec to embed a STOP surface in the sy
     tpsys.tools.run_quick_focus() # Run a quick focus to set the image surface position
 
     tpsys.tabulate(strip_zero_columns=True)
-    tpsys.draw(ray_color_by="field", mark_ray_intercepts=True);
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        tpsys.draw(ray_color_by="field", mark_ray_intercepts=True);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        tpsys.draw(ray_color_by="field", mark_ray_intercepts=True);

@@ -28,6 +28,7 @@ _SESSION = _ZOSSession()
 from . import (
     analyses,
     enums,
+    env,
     nsc_objects,
     parameter,
     results,

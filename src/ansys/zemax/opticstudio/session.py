@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import platform
 from types import ModuleType
-from typing import Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, Optional, cast
 import warnings
 
 from packaging.version import Version
@@ -23,6 +23,9 @@ from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
 from .versioning import AZOSVersion, get_unsupported_opticstudio_version_warning, is_supported_opticstudio_version
 from .zos import ZOS
+
+if TYPE_CHECKING:
+    from pyvista.jupyter import JupyterBackendOptions
 
 # NOTE (sjr) This file must not eagerly import any modules which themselves
 #            eagerly import the SESSION singleton instantiated in __init__.py
@@ -86,6 +89,7 @@ class _ZOSSession:
 
         self.system_status_log_verbosity = ActionSystemStatusLogVerbosity.Off
         self.enable_not_yet_impl_log_warnings = True
+        self.pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = None
 
     @suppress_remoting_exception
     def __del__(self):

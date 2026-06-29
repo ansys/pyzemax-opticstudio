@@ -2599,11 +2599,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             def _row_styler(surf: Surface) -> str:
                 if surf.is_object:
-                    return "bold on grey23"
+                    return "bold"
                 elif surf.is_image:
-                    return "bold on grey27"
+                    return "bold"
                 elif surf.is_stop:
-                    return "italic on grey46"
+                    return "italic"
                 return ""
 
             row_styler = _row_styler

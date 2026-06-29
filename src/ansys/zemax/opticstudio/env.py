@@ -144,6 +144,36 @@ def get_windows_theme() -> Literal["light", "dark"] | None:
     return "light"
 
 
+def use_light_theme():
+    """Set the visualization theme to a light theme for both matplotlib and PyVista."""
+    import matplotlib.pyplot as plt
+    import pyvista as pv
+
+    from . import _SESSION
+    from .utilities.plotting import load_style_sheet
+
+    plt.style.use("default")  # reset to default matplotlib style
+    load_style_sheet("pyzemax-default")
+    pv.set_plot_theme("default")
+    if _SESSION.pyvista_jupyter_backend is not None:
+        pv.set_jupyter_backend(_SESSION.pyvista_jupyter_backend)
+
+
+def use_dark_theme():
+    """Set the visualization theme to a dark theme for both matplotlib and PyVista."""
+    import matplotlib.pyplot as plt
+    import pyvista as pv
+
+    from . import _SESSION
+    from .utilities.plotting import load_style_sheet
+
+    plt.style.use("dark_background")  # reset to default matplotlib dark style
+    load_style_sheet("pyzemax-dark")
+    pv.set_plot_theme("dark")
+    if _SESSION.pyvista_jupyter_backend is not None:
+        pv.set_jupyter_backend(_SESSION.pyvista_jupyter_backend)
+
+
 class SkipRenderableFilter(logging.Filter):
     """Logging filter to skip log records with a 'renderable' attribute set to True."""
 
@@ -527,6 +557,7 @@ def configure(
         import pyvista as pv
 
         pv.set_jupyter_backend(pyvista_jupyter_backend)
+        _SESSION.pyvista_jupyter_backend = pyvista_jupyter_backend
         LOGGER.info("Set PyVista Jupyter backend to '%s'.", pyvista_jupyter_backend)
 
     _SESSION.enable_not_yet_impl_log_warnings = not log_disable_nyi_warnings

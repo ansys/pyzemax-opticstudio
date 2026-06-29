@@ -226,56 +226,6 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         -------
         interp : :class:`scipy.interpolate.RegularGridInterpolator`
             The grid interpolator object constructed from the wavefront error data.
-
-        Examples
-        --------
-        Run a surface phase analysis, then construct a regular-grid interpolator on the resulting data:
-
-        .. jupyter-execute::
-
-            import ansys.zemax.opticstudio as zmx
-            import matplotlib.pyplot as plt
-            import numpy as np
-
-            with zmx.launch_zos() as zos:
-                opsys = zos.load_sample("Sequential/Diffractive components/Achromatic singlet.zmx")
-
-                # Execute Surface Phase analysis with very low sampling
-                out = zos.analyses.seq.run_surface_phase(surf=opsys.image_surface.number - 1, sampling="33x33")
-
-                fig, (ax_raw, ax_interp) = plt.subplots(ncols=2)
-
-                fig.sca(ax_raw)
-                out.plot(fig=fig, show=False)
-
-                # Define a new coordinate grid with 8x resolution in both x and y
-                X_new, Y_new = np.mgrid[
-                    out.xmin : out.xmax: (out.nx * 8) * 1j,
-                    out.ymin : out.ymax: (out.ny * 8) * 1j
-                ]
-
-                # Construct a regular-grid interpolator on the surface phase data...
-                interp = out.make_grid_interp()
-
-                # ... and evaluate this interpolator at the new grid points
-                Z_new = interp((X_new, Y_new), method="cubic")
-
-                # Ensure any data outside of the surface extent remain as NaNs
-                r_max = max(abs(out.xmin.m), abs(out.xmax.m), abs(out.ymin.m), abs(out.ymax.m))
-                Z_new[X_new**2 + Y_new**2 > r_max**2] = np.nan
-
-                surf = ax_interp.imshow(Z_new, extent=out.extent.m, origin="lower")
-                zmx.utilities.plotting.make_scaled_colorbar(
-                    ax_interp, surf, label=out.zlabel + " (interpolated)"
-                )
-
-                ax_interp.set_xlabel(out.xlabel)
-                ax_interp.set_ylabel(out.ylabel)
-                ax_interp.set_title("Wavefront Error Cubic-Interpolated")
-
-                fig.set_size_inches(1.5 * fig.get_size_inches())
-                fig.tight_layout()
-                fig.subplots_adjust(left=0.15, wspace=0.5)
         """
         from scipy.interpolate import RegularGridInterpolator
 

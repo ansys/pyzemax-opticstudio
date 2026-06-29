@@ -204,6 +204,8 @@ As a more concrete example of how to use the underlying ZOS-API interfaces direc
         NumberToSave=20,
     )
 
+.. code:: python
+
     # Load one of the generated Monte Carlo files as a new system
     with zos.load_new_system(tolerance_dir / "MC_T0001.zmx", name="MC1") as opsys_tol:
         # Plot the MTF of the nominal and toleranced systems side-by-side for comparison
@@ -218,3 +220,55 @@ As a more concrete example of how to use the underlying ZOS-API interfaces direc
         opsys_tol.analyses.run_fft_mtf(max_freq=300).plot(
             fig=fig, cmap="cet_isolum", title="Toleranced System - MC Run 1"
         )
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+
+        # Load one of the generated Monte Carlo files as a new system
+        with zos.load_new_system(tolerance_dir / "MC_T0001.zmx", name="MC1a") as opsys_tol:
+            # Plot the MTF of the nominal and toleranced systems side-by-side for comparison
+            fig, (ax_nominal, ax_tol) = plt.subplots(1, 2, figsize=(10, 5), constrained_layout=True)
+
+            fig.sca(ax_nominal)
+            opsys.analyses.run_fft_mtf(max_freq=300).plot(
+                fig=fig, cmap="cet_isolum", title="Nominal System", show=False
+            )
+
+            fig.sca(ax_tol)
+            opsys_tol.analyses.run_fft_mtf(max_freq=300).plot(
+                fig=fig, cmap="cet_isolum", title="Toleranced System - MC Run 1"
+            )
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+
+        # Load one of the generated Monte Carlo files as a new system
+        with zos.load_new_system(tolerance_dir / "MC_T0001.zmx", name="MC1b") as opsys_tol:
+            # Plot the MTF of the nominal and toleranced systems side-by-side for comparison
+            fig, (ax_nominal, ax_tol) = plt.subplots(1, 2, figsize=(10, 5), constrained_layout=True)
+
+            fig.sca(ax_nominal)
+            opsys.analyses.run_fft_mtf(max_freq=300).plot(
+                fig=fig, cmap="cet_isolum", title="Nominal System", show=False
+            )
+
+            fig.sca(ax_tol)
+            opsys_tol.analyses.run_fft_mtf(max_freq=300).plot(
+                fig=fig, cmap="cet_isolum", title="Toleranced System - MC Run 1"
+            )

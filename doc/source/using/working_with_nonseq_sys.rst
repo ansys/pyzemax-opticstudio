@@ -14,8 +14,13 @@ helper methods for safely editing and exploring model data.
     :hide-output:
 
     import ansys.zemax.opticstudio as zmx
-    zmx.auto_configure()
+    zmx.auto_configure(
+        plot_style=None,
+        pyvista_theme=None,
+        pyvista_jupyter_backend="html"
+    )
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     zos = zmx.launch_zos()
@@ -38,6 +43,26 @@ The :meth:`.NscSystem.static_draw` method provides a quick way to generate a fix
 * ``"3d layout"`` draws a 3D layout of the system, showing objects and ray paths, using the 3D Layout exporter
 * ``"shaded model"`` draws a 3D layout of the system, showing objects and ray paths, using the Shaded Model exporter
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys.static_draw(mode="3d layout", fletch_rays=True);
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys.static_draw(mode="3d layout", fletch_rays=True);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys.static_draw(mode="3d layout", fletch_rays=True);

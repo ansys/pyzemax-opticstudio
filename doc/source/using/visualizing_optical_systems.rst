@@ -12,8 +12,13 @@ system layouts, ray paths, and surface shapes using built-in methods that export
     :hide-output:
 
     import ansys.zemax.opticstudio as zmx
-    zmx.auto_configure(pyvista_jupyter_backend="html")
+    zmx.auto_configure(
+        plot_style=None,
+        pyvista_theme=None,
+        pyvista_jupyter_backend="html"
+    )
 
+    import matplotlib.pyplot as plt
     import numpy as np
 
     zos = zmx.launch_zos()
@@ -39,9 +44,29 @@ The simplest way to visualize the system is to use the :meth:`.SeqSystem.draw` m
 the shaded model triangles from Zemax and creates an interactive PyVista plot of the system layout. The default
 rays are generated using a "hexapolar" pattern with 6 rings and 6 rays per ring, for each field at the primary wavelength.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw();
 
 Coloring lens meshes by surface
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -51,9 +76,29 @@ to ``"surface"``. This assigns a different color to each surface in the system, 
 colormap if none is provided). A colormap, ``ray_cmap``, can also be specified for the rays, which are colored according to the
 ``ray_color_by`` parameter (default is ``"segment"``).
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw(color_by="surface", cmap="cividis", ray_cmap="cividis_r");
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(color_by="surface", cmap="cividis", ray_cmap="cividis_r");
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(color_by="surface", cmap="cividis", ray_cmap="cividis_r");
 
 Specify ray patterns
 ~~~~~~~~~~~~~~~~~~~~
@@ -65,45 +110,143 @@ create an instance of the desired ray trace options class and pass it to the ``r
 
 For example, to generate a square grid of rays with 17 rays per side, use the :class:`.SeqDrawGridRayTraceOptions` class as follows:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw(rays=zmx.SeqDrawGridRayTraceOptions(num_rays_per_axis=17));
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(rays=zmx.SeqDrawGridRayTraceOptions(num_rays_per_axis=17));
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(rays=zmx.SeqDrawGridRayTraceOptions(num_rays_per_axis=17));
 
 An XY-fan pattern for only the widest angle field:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw(rays=zmx.SeqDrawXYFanRayTraceOptions(field=seq_sys.fields.maximum_mag));
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(rays=zmx.SeqDrawXYFanRayTraceOptions(field=seq_sys.fields.maximum_mag));
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(rays=zmx.SeqDrawXYFanRayTraceOptions(field=seq_sys.fields.maximum_mag));
 
 An hexapolar pattern with 10 rings and 8 rays per ring, in paraxial ray tracing mode for only the on-axis field:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw(
-        rays=zmx.SeqDrawHexapolarRayTraceOptions(
-            num_rings=10, rays_per_ring=8,
-            field=seq_sys.fields[1],
-            ray_trace_type="paraxial",
-        )
-    );
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(
+            rays=zmx.SeqDrawHexapolarRayTraceOptions(
+                num_rings=10, rays_per_ring=8,
+                field=seq_sys.fields[1],
+                ray_trace_type="paraxial",
+            )
+        );
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(
+            rays=zmx.SeqDrawHexapolarRayTraceOptions(
+                num_rings=10, rays_per_ring=8,
+                field=seq_sys.fields[1],
+                ray_trace_type="paraxial",
+            )
+        );
 
 A list of implicit rays defined by normalized pupil coordinates (``px``, ``py``) for each field in the system, with ray coloring by field:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw(
-        rays=zmx.SeqDrawListRayTraceOptions(
-            pupilxy=np.array([
-                [0, 0],
-                [0.5, 0],
-                [0, 0.5],
-                [-0.5, 0],
-                [0, -0.5],
-            ])
-        ),
-        ray_color_by="field",
-        ray_cmap="cet_CET_CBTD1",
-    );
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(
+            rays=zmx.SeqDrawListRayTraceOptions(
+                pupilxy=np.array([
+                    [0, 0],
+                    [0.5, 0],
+                    [0, 0.5],
+                    [-0.5, 0],
+                    [0, -0.5],
+                ])
+            ),
+            ray_color_by="field",
+            ray_cmap="cet_CET_CBTD1",
+        );
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(
+            rays=zmx.SeqDrawListRayTraceOptions(
+                pupilxy=np.array([
+                    [0, 0],
+                    [0.5, 0],
+                    [0, 0.5],
+                    [-0.5, 0],
+                    [0, -0.5],
+                ])
+            ),
+            ray_color_by="field",
+            ray_cmap="cet_CET_CBTD1",
+        );
 
 Marking ray intercept points
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -112,18 +255,63 @@ By default, ray paths are drawn as lines between ray start and end points. To vi
 set the ``mark_ray_intercepts`` parameter to ``True`` or ``"only"``. The former draws both ray paths and intercept points,
 while the latter draws only the intercept points.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw(mark_ray_intercepts=True, rays=zmx.SeqDrawGridRayTraceOptions(field=seq_sys.fields[1]));
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-.. jupyter-execute::
+        zmx.env.use_light_theme()
 
-    seq_sys.draw(
-        mark_ray_intercepts="only",
-        rays=zmx.SeqDrawHexapolarRayTraceOptions(num_rings=10),
-        ray_color_by="field",
-        ray_cmap="cet_isolum",
-    );
+    .. jupyter-execute::
+
+        seq_sys.draw(mark_ray_intercepts=True, rays=zmx.SeqDrawGridRayTraceOptions(field=seq_sys.fields[1]));
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(mark_ray_intercepts=True, rays=zmx.SeqDrawGridRayTraceOptions(field=seq_sys.fields[1]));
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(
+            mark_ray_intercepts="only",
+            rays=zmx.SeqDrawHexapolarRayTraceOptions(num_rings=10),
+            ray_color_by="field",
+            ray_cmap="cet_isolum",
+        );
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(
+            mark_ray_intercepts="only",
+            rays=zmx.SeqDrawHexapolarRayTraceOptions(num_rings=10),
+            ray_color_by="field",
+            ray_cmap="cet_isolum",
+        );
 
 Highlight mesh triangles
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -131,9 +319,29 @@ Highlight mesh triangles
 To visualize the actual mesh triangles exported by the Shaded Model Triangle Export, the ``show_edges`` parameter can be set to ``True``. Setting
 ``rays=None`` shows only the geometry without any ray paths.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys.draw(show_edges=True, rays=None);
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(show_edges=True, rays=None);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(show_edges=True, rays=None);
 
 Overlaying custom rays
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -153,7 +361,29 @@ system layout:
         px=px, py=py, pupil=True,
     )
 
-    seq_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
 
 Drawing non-sequential systems
 ------------------------------
@@ -173,9 +403,29 @@ Again, the simplest way to visualize the system is to use the :meth:`.NscSystem.
 triangles from Zemax and creates an interactive PyVista plot of the system layout. The default rays are generated using a NSC Ray Trace
 where each source emits a number of rays defined by its number of layout rays property.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    nsc_sys.draw();
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        nsc_sys.draw(show_ray_read_progress=False);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        nsc_sys.draw(show_ray_read_progress=False);
 
 Defining the ray trace
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -193,16 +443,49 @@ Rays are colored by source, and ray intercepts are marked on the surfaces.
     stop_obj = nsc_sys.find_type("StopElliptical")
     assert stop_obj is not None, "No STOP object found in the system"
 
-    nsc_sys.draw(
-        rays=zmx.NscDrawRayTraceOptions(
-            num_rays_per_source=20,
-            enable_splitting=True,
-            ray_filter=f"H{stop_obj.number}.1",
-        ),
-        ray_color_by="source",
-        ray_cmap="cet_isolum",
-        mark_ray_intercepts=True,
-    );
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        nsc_sys.draw(
+            rays=zmx.NscDrawRayTraceOptions(
+                num_rays_per_source=20,
+                enable_splitting=True,
+                ray_filter=f"H{stop_obj.number}.1",
+            ),
+            ray_color_by="source",
+            ray_cmap="cet_isolum",
+            mark_ray_intercepts=True,
+            show_ray_read_progress=False,
+        );
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        nsc_sys.draw(
+            rays=zmx.NscDrawRayTraceOptions(
+                num_rays_per_source=20,
+                enable_splitting=True,
+                ray_filter=f"H{stop_obj.number}.1",
+            ),
+            ray_color_by="source",
+            ray_cmap="cet_isolum",
+            mark_ray_intercepts=True,
+            show_ray_read_progress=False,
+        );
 
 A more complex example is shown below, performing an initial ray trace and using the Sequence Selector tool to generate
 sequences and sequence groups, then using those groups to filter rays for visualization:
@@ -230,32 +513,51 @@ sequences and sequence groups, then using those groups to filter rays for visual
 
         nsc_sys.tools.run_nsc_ray_trace(split_rays=True, generate_sequences="auto-grouped")
 
-    # Finally, visualize the system layout with rays filtered according to a combination of two
-    # sequence group conditions: rays which have 3 ghost reflections, and which hit any side face of
-    # the system geometry
-    nsc_sys.draw(
-        rays=zmx.NscDrawRayTraceOptions(
-            num_rays_per_source=24,
-            enable_splitting=True,
-            ray_filter="GhostOrder3 & HitAnySideFace",
-        ),
-        ray_cmap="Purples",
-        mark_ray_intercepts=True,
-    );
+.. container:: only-light
 
-.. jupyter-execute::
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    # Another visualization using groups generated by the Sequence Selector, this time showing ray intercepts
-    # for rays which undergo 2 ghost reflections from the first source in the system
-    nsc_sys.draw(
-        rays=zmx.NscDrawRayTraceOptions(
-            num_rays_per_source=36,
-            enable_splitting=True,
-            ray_filter="GhostsFromSource1 & GhostOrder2",
-        ),
-        ray_cmap="cet_rainbow",
-        mark_ray_intercepts="only",
-    );
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        # Finally, visualize second order ghosts as a full system "footprint" diagram using
+        # the GhostOrder2 group which was automatically generated by the Sequence Selector
+        nsc_sys.draw(
+            rays=zmx.NscDrawRayTraceOptions(
+                num_rays_per_source=1000,
+                enable_splitting=True,
+                ray_filter="GhostOrder2",
+            ),
+            mark_ray_intercepts="only",
+            ray_color_by="source",
+            show_ray_read_progress=False,
+        );
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # Finally, visualize second order ghosts as a full system "footprint" diagram using
+        # the GhostOrder2 group which was automatically generated by the Sequence Selector
+        nsc_sys.draw(
+            rays=zmx.NscDrawRayTraceOptions(
+                num_rays_per_source=1000,
+                enable_splitting=True,
+                ray_filter="GhostOrder2",
+            ),
+            mark_ray_intercepts="only",
+            ray_color_by="source",
+            show_ray_read_progress=False,
+        );
 
 Overlaying custom rays
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -265,9 +567,29 @@ a number of formats. Most ray data objects returned by PyZemax ray tracing tools
 sequential or non-sequential system layouts. For example, the random set of rays traced for the sequential system earlier can be
 overlaid on the non-sequential system layout:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    nsc_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        nsc_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        nsc_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
 
 Visualizing multiple designs
 ----------------------------
@@ -285,20 +607,51 @@ As an example, the following code displays the static images of all the "Wide an
 
     objectives_dir = zos.samples_dir / "Sequential" / "Objectives"
 
-    zmx.visualize.static_draw_design_files(
-        objectives_dir,
-        "cross-section", # type of layout export to generate for each design drawing
-        file_pattern="Wide angle*.zmx", # file pattern to match lens files within the given directory
-        nrows=1,
-        # By default, titler is set to a function which returns the design number and associated merit function value. Here we just
-        # set it to None to use the title string of each design instead.
-        titler=None,
-    );
+.. container:: only-light
 
-And the code below displays the interactive plots. Note that keyword arguments are forwarded to the :meth:`.NscSystem.draw` or :meth:`.SeqSystem.draw` methods,
-so you can customize the ray trace and visualization options.
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-.. jupyter-execute::
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        zmx.visualize.static_draw_design_files(
+            objectives_dir,
+            "cross-section", # type of layout export to generate for each design drawing
+            file_pattern="Wide angle*.zmx", # file pattern to match lens files within the given directory
+            nrows=1,
+            # By default, titler is set to a function which returns the design number and associated merit function value. Here we just
+            # set it to None to use the title string of each design instead.
+            titler=None,
+        );
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        zmx.visualize.static_draw_design_files(
+            objectives_dir,
+            "cross-section", # type of layout export to generate for each design drawing
+            file_pattern="Wide angle*.zmx", # file pattern to match lens files within the given directory
+            nrows=1,
+            # By default, titler is set to a function which returns the design number and associated merit function value. Here we just
+            # set it to None to use the title string of each design instead.
+            titler=None,
+        );
+
+And the code below can be used to display the interactive plots. Note that keyword arguments are forwarded to the :meth:`.NscSystem.draw` or
+:meth:`.SeqSystem.draw` methods, so you can customize the ray trace and visualization options. The output is not rendered here, to avoid
+overwhelming the page resources with multiple interactive plots.
+
+.. code:: python
 
     zmx.visualize.draw_design_files(
         objectives_dir,
