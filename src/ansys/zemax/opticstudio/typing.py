@@ -20,7 +20,7 @@ from .nsc_objects.sources.point import SourcePointObject
 from .nsc_objects.sources.volume import SourceVolumeEllipseObject
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
-from .opsys import NscSystem, SeqSystem
+from .opsys import NscSystem, OpticalSystem, SeqSystem
 from .results.outputs.analyses.fans import (
     OpticalPathFanOutput,
     PupilAberrationFanOutput,

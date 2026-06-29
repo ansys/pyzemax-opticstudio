@@ -2284,6 +2284,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         color_rays_by: Literal["fields", "wavelength"] = "fields",
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
     ) -> tuple["Figure", "Axes"]: ...
     @overload # noqa: E301
@@ -2526,6 +2527,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                         brightness=kwargs.get("brightness", "50%"),
                         draw_section=kwargs.get("draw_section", "100%"),
                     )
+
+            if title is True:
+                title = self.title or f"Layout of '{self.filepath.name}'"
             fig, ax = out.plot(fig=fig, invert=invert, show=show, title=title)
             out.delete_image_file()
 

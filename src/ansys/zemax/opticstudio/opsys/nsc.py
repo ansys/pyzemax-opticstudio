@@ -741,6 +741,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         ray_split_on_level_reset: bool = True,
         ray_max: int | None = None,
         mark_ray_intercepts: bool | Literal["only"] = False,
+        show_ray_read_progress: bool = True,
         show_edges: bool = False,
         smooth_shading: bool = True,
         show_scalar_bar: bool = False,
@@ -861,6 +862,13 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
             Default: False
 
+        show_ray_read_progress : bool
+            Whether to show a progress bar when reading rays from a ZRD file. This is only applicable when the
+            `rays` parameter is a string or Path to a ZRD file, or when `rays` is a :class:`NscDrawRayTraceOptions`
+            object or ``True`` which performs an automatic ray trace to obtain rays for visualization.
+
+            Default: True
+
         show_edges : bool
             Whether to show edges.
 
@@ -935,10 +943,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                             ray_filter=rays.ray_filter,
                         )
                         if ray_max is None:
-                            rays = trace_out.read_all_rays()
+                            rays = trace_out.read_all_rays(show_progress=show_ray_read_progress)
                         else:
                             with trace_out.open_zrd() as reader:
-                                rays = reader.read(ray_max)
+                                rays = reader.read(ray_max, show_progress=show_ray_read_progress)
                         trace_out.delete_zrd()
                     else:
                         rays = None
@@ -947,7 +955,11 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 zrd_file = Path(rays)
                 with self.tools.open_zrd_reader() as reader:
                     results = reader.run(zrd_file=zrd_file)
-                    rays = results.read_all() if ray_max is None else results.read(ray_max)
+                    rays = (
+                        results.read_all(show_progress=show_ray_read_progress)
+                        if ray_max is None
+                        else results.read(ray_max, show_progress=show_ray_read_progress)
+                    )
 
             if rays is False:
                 rays = None
@@ -1002,6 +1014,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
     ) -> tuple["Figure", "Axes"]: ...
     @overload # noqa: E301
@@ -1027,6 +1040,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         brightness: ConvertableToRealScalarQuantityTy = "50%",
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
     ) -> tuple["Figure", "Axes"]: ...
     # fmt: on
@@ -1051,6 +1065,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         camera_roll: ConvertableToRealScalarQuantityTy = -30,
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
         **kwargs,
     ) -> tuple["Figure", "Axes"]:
@@ -1199,7 +1214,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                         opacity=kwargs.pop("opacity", "50%"),
                         brightness=kwargs.pop("brightness", "50%"),
                     )
-            fig, ax = out.plot(fig=fig, invert=invert, show=show)
+
+            if title is True:
+                title = self.title or f"Layout of '{self.filepath.name}'"
+            fig, ax = out.plot(fig=fig, invert=invert, show=show, title=title)
             out.delete_image_file()
 
         if save_path is not None:

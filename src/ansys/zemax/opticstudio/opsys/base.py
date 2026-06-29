@@ -522,6 +522,19 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """Append a new component to the end of the optical system."""
         pass
 
+    def calculate_merit_function(self) -> float:
+        """Calculate the merit function value for the system.
+
+        Returns
+        -------
+        mf_value : float
+            The merit function value for the system.
+        """
+        with tighten_log_level("WARNING"):
+            with self.tools.open(ToolType.MeritFunctionCalculator) as mftool:
+                mftool.run()
+                return float(mftool.TheTool.MeritFunctionCalculation)
+
     def check_current_status(self) -> str | None:
         """Check the current status of the optical system.
 
