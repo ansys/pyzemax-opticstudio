@@ -516,6 +516,8 @@ the ray trace data in different ways, and tabulating these data.
     # can produce a richly formatted table of these data with a simple tabulate method call.
     out.real_ray_data.tabulate();
 
+.. vale off
+
 RMS wavefront spline construction
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -524,6 +526,8 @@ or grid interpolators from the results data. This allows you to easily construct
 it at any point within the range of the original data, or even compute derivatives of the spline. For example, the RMS vs. Field
 analysis returns a structured array of RMS values for each field angle, and we can construct a B-spline (via SciPy, returning a
 :class:`scipy.interpolate.BSpline` object) from these data and evaluate it at a finer grid of field angles to obtain a smooth curve.
+
+.. vale on
 
 .. container:: only-light
 
