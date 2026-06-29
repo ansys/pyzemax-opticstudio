@@ -329,19 +329,25 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
 
     @value.setter
     def value(self, value: RealValueOrQuantityTy | str):
+        pname = self.linked_name or self.name
         if self.has_active_solver:
-            aux_info = f" (via auxiliary '{self.linked_name}')" if self.linked_name else ""
             msg = (
-                f"Cannot set value of parameter '{self.name}'{aux_info} to {value} while it has an "
+                f"Cannot set value of parameter '{self.name}' to {value} while it has an "
                 f"active solver. Please clear the solver before setting the value."
             )
             logger.error(msg)
             raise RuntimeError(msg)
 
-        curr_value = self.value
+        curr_value = self._validate_value(self.value) if self.is_auxiliary else self.value
         validated_value = self._validate_value(value)
         if validated_value == curr_value:
-            logtrace(logger, "Parameter '%s' value set to same value: %s, no change made.", self.name, validated_value)
+            logtrace(
+                logger,
+                "Parameter '%s'%s value set to same value: %s, no change made.",
+                pname,
+                f" (via auxiliary '{self.name}')" if self.is_auxiliary else "",
+                validated_value,
+            )
             return
 
         self.unsafe_set_value(validated_value)
@@ -355,8 +361,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         if not was_updated:
             logger.warning(
                 "Failed to set parameter '%s'%s to value: %s. Current value is: %s",
-                self.name,
-                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+                pname,
+                f" (via auxiliary '{self.name}')" if self.is_auxiliary else "",
                 validated_value,
                 new_value,
             )
@@ -366,8 +372,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             logdetail(
                 logger,
                 "Set parameter '%s'%s to value: %s",
-                self.name,
-                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+                pname,
+                f" (via auxiliary '{self.name}')" if self.is_auxiliary else "",
                 (
                     f"{validated_value:~P}"
                     if isinstance(validated_value, Quantity)
