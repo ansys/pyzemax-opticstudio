@@ -769,8 +769,12 @@ RMS spot size over a scan of surface thickness
             )
             out.plot();
 
+.. vale off
+
 Through-focus MTF over a scan of :math:`r^4` aspheric coefficient
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. vale on
 
 .. container:: only-light
 
