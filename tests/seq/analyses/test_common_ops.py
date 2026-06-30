@@ -37,6 +37,12 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
             },
         ),
         (
+            "seidel_coefficients",
+            {
+                "wave": "opsys.wavelengths.minimum",
+            },
+        ),
+        (
             "standard_spot",
             {
                 "surf": "opsys.stop_surface",
@@ -330,6 +336,7 @@ def test_phase_analysis_export_import_settings_json(
     "analysis_name",
     (
         "single_ray_trace",
+        "seidel_coefficients",
         "standard_spot",
         "opd_fan",
         "pupil_aberration_fan",
@@ -454,6 +461,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
     "analysis_name",
     (
         "single_ray_trace",
+        "seidel_coefficients",
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
@@ -517,6 +525,8 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "single_ray_trace",
         ("single_ray_trace", {"plot_type": ("z", "n")}),
         ("single_ray_trace", {"plot_type": ("surf", "angle")}),
+        "seidel_coefficients",
+        ("seidel_coefficients", {"plot_type": "longitudinal"}),
         "standard_spot",
         ("standard_spot", {"split": None}),
         ("standard_spot", {"split": "field + wave"}),

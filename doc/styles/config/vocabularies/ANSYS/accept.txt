@@ -22,6 +22,7 @@ paraxial
 plot_type
 Pythonic
 PyZemax
+Seidel
 subclassing
 tolerancing
 Zemax

@@ -288,6 +288,45 @@ subplots.
                 out.plot(fig=fig, cmap="cet_fire", show=False)
         fig.tight_layout()
 
+Seidel coefficients
+~~~~~~~~~~~~~~~~~~~
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        out = opsys.analyses.run_seidel_coefficients()
+
+        fig_s, _ = out.plot()  # default plot_type is "seidel"
+        fig_s.set_size_inches(10, 8)
+
+        fig_t, _ = out.plot(plot_type="transverse")
+        fig_t.set_size_inches(10, 8)
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        out = opsys.analyses.run_seidel_coefficients()
+
+        fig_s, _ = out.plot()  # default plot_type is "seidel"
+        fig_s.set_size_inches(10, 8)
+
+        fig_t, _ = out.plot(plot_type="transverse")
+        fig_t.set_size_inches(10, 8)
+
 Spot diagram
 ~~~~~~~~~~~~
 

@@ -60,6 +60,7 @@ from ..rms import (
     RmsWavelengthAnalysis,
     RmsWavelengthOutput,
 )
+from ..seidel import SeidelCoefficientsAnalysis, SeidelCoefficientsOutput
 from ..seqsrt import SingleRayTraceAnalysis, SingleRayTraceOutput
 from ..seqsrt import _TY_RAY_TRACE_TYPE as _TY_SINGLE_RAY_TRACE_TYPE
 from ..spot import StandardSpotAnalysis, StandardSpotOutput
@@ -205,6 +206,60 @@ class SeqAnalyses(Analyses):
                 px=px,
                 py=py,
             )
+
+    ##### Seidel Coefficients #####
+
+    @staticmethod
+    def open_seidel_coefficients(opsys: SeqSystem | str | None = None) -> SeidelCoefficientsAnalysis:
+        """Open a new Seidel coefficients analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SeidelCoefficientsAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeidelCoefficientsAnalysis(opsys)
+
+    @classmethod
+    def run_seidel_coefficients(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "primary",
+    ) -> SeidelCoefficientsOutput:
+        """Execute a new Seidel coefficients analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use for the calculation.
+
+            Default: "primary", such that the primary wavelength setting is used.
+
+        Returns
+        -------
+        out : :class:`.SeidelCoefficientsOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_seidel_coefficients(opsys) as an:
+            return an.run(name=name, wave=wave)
 
     ##### Spot #####
 
@@ -4185,6 +4240,40 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             px=px,
             py=py,
         )
+
+    ##### Seidel Coefficients #####
+
+    def open_seidel_coefficients(self) -> SeidelCoefficientsAnalysis:
+        """Open a new Seidel coefficients analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SeidelCoefficientsAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_seidel_coefficients(self.opsys)
+
+    def run_seidel_coefficients(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "primary",
+    ) -> SeidelCoefficientsOutput:
+        """Execute a new Seidel coefficients analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use for the calculation.
+
+            Default: "primary", such that the primary wavelength setting is used.
+
+        Returns
+        -------
+        out : :class:`.SeidelCoefficientsOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_seidel_coefficients(self.opsys, name=name, wave=wave)
 
     ##### Spot #####
 

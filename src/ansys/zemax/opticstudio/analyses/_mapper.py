@@ -21,6 +21,7 @@ from .nscsurf import NscSurfaceSagAnalysis
 from .psf import FftPsfAnalysis, HuygensPsfAnalysis
 from .ri import RelativeIlluminationAnalysis
 from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
+from .seidel import SeidelCoefficientsAnalysis
 from .seqsrt import SingleRayTraceAnalysis
 from .spot import StandardSpotAnalysis
 from .surface import (
@@ -87,6 +88,8 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return RmsWavelengthAnalysis
         case AnalysisType.RayTrace:
             return SingleRayTraceAnalysis
+        case AnalysisType.SeidelCoefficients | AnalysisType.SeidelDiagram:
+            return SeidelCoefficientsAnalysis
         case AnalysisType.StandardSpot:
             return StandardSpotAnalysis
         case AnalysisType.SurfaceCurvature:
