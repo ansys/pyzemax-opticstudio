@@ -1200,6 +1200,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         base_table.add_column("#", justify="right", no_wrap=True, overflow=overflow)
         base_table.add_column("Name", justify="right", no_wrap=True, overflow=overflow)
         base_table.add_column("Type", overflow=overflow)
+        if not self.is_seq and not _skip_column("ref_object"):
+            base_table.add_column("Ref Object", overflow=overflow)
+
         dummy_comp_data = next(iter(self)).getdata()
         for field in base_data_fields:
             if _skip_column(field.name):
@@ -1265,6 +1268,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 comp.name,
             ]
             base_row_values = common_row_values + [comp_type.name]
+            if not self.is_seq and not _skip_column("ref_object"):
+                if ref_obj := comp.ref_object:
+                    base_row_values.append(ref_obj.name if ref_obj.has_alias else str(ref_obj.number))
+                else:
+                    base_row_values.append("-")
             comp_data = comp.getdata()
             for field in base_data_fields:
                 if _skip_column(field.name):
