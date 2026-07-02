@@ -64,6 +64,8 @@ from ..rms import (
     _TY_RAY_DENS_RA,
     _TY_WAVE_DENS,
     RmsFieldAnalysis,
+    RmsFieldMapAnalysis,
+    RmsFieldMapOutput,
     RmsFieldOutput,
     RmsFocusAnalysis,
     RmsFocusOutput,
@@ -2924,6 +2926,163 @@ class SeqAnalyses(Analyses):
                 method=method,
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
+            )
+
+    @staticmethod
+    def open_rms_field_map(opsys: SeqSystem | str | None = None) -> RmsFieldMapAnalysis:
+        """Open a new RMS vs Field Map analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFieldMapAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RmsFieldMapAnalysis(opsys)
+
+    @classmethod
+    def run_rms_field_map(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        ref_field: Field | int | str = 1,
+        surf: Surface | int | str = "image",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        x_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 33,
+        y_field_sampling: int = 33,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+        remove_vign: bool = True,
+    ) -> RmsFieldMapOutput:
+        """Execute a new RMS vs Field Map analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that polychromatic calculations are performed.
+
+        ref_field : :class:`.Field` | int | str
+            Field number to be used as the reference field in the calculation. This can be a
+            :class:`.Field` instance, an integer corresponding to the field number, or a string
+            corresponding to a field alias / name.
+
+            Default: 1, meaning the first field will be used as the reference.
+
+        surf : :class:`.Surface` | int | str
+            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
+            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", meaning the image surface will be used.
+
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        x_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the X direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        y_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the Y direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        x_field_sampling : int
+            Number of field samples in the X direction.
+
+            Default: 33
+
+        y_field_sampling : int
+            Number of field samples in the Y direction.
+
+            Default: 33
+
+        refer_to : {"chief", "centroid"}
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : {"gauss_quad", "rect_array"}
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RmsFieldMapOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_rms_field_map(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                ref_field=ref_field,
+                surf=surf,
+                data_type=data_type,
+                ray_density=ray_density,
+                x_field_size=x_field_size if x_field_size != "auto" else None,
+                y_field_size=y_field_size if y_field_size != "auto" else None,
+                x_field_sampling=x_field_sampling,
+                y_field_sampling=y_field_sampling,
+                refer_to=refer_to,
+                method=method,
+                show_diff_lim=show_diff_lim,
+                use_pol=use_pol,
+                remove_vign=remove_vign,
             )
 
     ##### Wavefront #####
@@ -6624,6 +6783,144 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             method=method,
             show_diff_lim=show_diff_lim,
             use_pol=use_pol,
+        )
+
+    def open_rms_field_map(self) -> RmsFieldMapAnalysis:
+        """Open a new RMS vs Field Map analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFieldMapAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_rms_field_map(self.opsys)
+
+    def run_rms_field_map(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        ref_field: Field | int | str = 1,
+        surf: Surface | int | str = "image",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        x_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 33,
+        y_field_sampling: int = 33,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+        remove_vign: bool = True,
+    ) -> RmsFieldMapOutput:
+        """Execute a new RMS vs Field Map analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that polychromatic calculations are performed.
+
+        ref_field : :class:`.Field` | int | str
+            Field number to be used as the reference field in the calculation. This can be a
+            :class:`.Field` instance, an integer corresponding to the field number, or a string
+            corresponding to a field alias / name.
+
+            Default: 1, meaning the first field will be used as the reference.
+
+        surf : :class:`.Surface` | int | str
+            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
+            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", meaning the image surface will be used.
+
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        x_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the X direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        y_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the Y direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        x_field_sampling : int
+            Number of field samples in the X direction.
+
+            Default: 33
+
+        y_field_sampling : int
+            Number of field samples in the Y direction.
+
+            Default: 33
+
+        refer_to : {"chief", "centroid"}
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : {"gauss_quad", "rect_array"}
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RmsFieldMapOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_rms_field_map(
+            self.opsys,
+            name=name,
+            wave=wave,
+            ref_field=ref_field,
+            surf=surf,
+            data_type=data_type,
+            ray_density=ray_density,
+            x_field_size=x_field_size,
+            y_field_size=y_field_size,
+            x_field_sampling=x_field_sampling,
+            y_field_sampling=y_field_sampling,
+            refer_to=refer_to,
+            method=method,
+            show_diff_lim=show_diff_lim,
+            use_pol=use_pol,
+            remove_vign=remove_vign,
         )
 
     ##### Wavefront #####

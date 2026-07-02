@@ -162,6 +162,12 @@ def _convert_lensquantity(value, opsys, *_):
     return lens_quantity(value, opsys)
 
 
+def _validate_natural_number(value, *_):
+    if not isinstance(value, numbers.Integral) or value <= 0:
+        raise ValueError(f"Invalid value ({value}) for setting, must be a positive integer.")
+    return value
+
+
 def _validate_num_cores(value, *_):
     if isinstance(value, str) and value.casefold() == "auto":
         return os.cpu_count()

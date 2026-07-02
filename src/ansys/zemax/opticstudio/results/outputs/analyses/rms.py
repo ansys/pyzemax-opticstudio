@@ -1,7 +1,7 @@
 """RMS output classes."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, cast
+from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, cast, overload
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -11,8 +11,15 @@ from ...._typing import TypeVar
 from ....enums.analyses import AnalysisType
 from ....sysdata.field import Field, FieldData
 from ....sysdata.wavelength import Wavelength, WavelengthData
-from ....utilities._type_aliases import DoubleArrayQuantityTy, StructArrayQuantityTy
-from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
+from ....utilities._type_aliases import DoubleArrayQuantityTy, RealQuantityTy, StructArrayQuantityTy
+from ....utilities.plotting import (
+    auto_plot_output_2D_data,
+    auto_plot_pv_mesh_data,
+    auto_process_figure,
+    auto_process_plotter,
+    get_fig_ax,
+    has_dark_background,
+)
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -21,6 +28,9 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
+    from mpl_toolkits.mplot3d import Axes3D
+    from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
 
 @dataclass(frozen=True, eq=False)
@@ -795,7 +805,7 @@ class RmsFocusOutput(BaseRmsFieldKeyOutput[RmsFocusExecMetadata]):
 
     @property
     def is_polychromatic(self) -> bool:
-        """Whether the output represents polychromatic MTF data."""
+        """Whether the output represents polychromatic RMS data."""
         return len(self.metadata.waves) > 1
 
     @property
@@ -807,3 +817,411 @@ class RmsFocusOutput(BaseRmsFieldKeyOutput[RmsFocusExecMetadata]):
     def units_x(self) -> PlainUnit:
         """Units of the x (defocus) data."""
         return self.metadata.defocus_units
+
+
+##### RMS vs Field Map #####
+
+
+@dataclass(frozen=True, eq=False)
+class RmsFieldMapExecMetadata(BaseExecMetadata):
+    """Metadata for RMS vs Field Map analysis executions."""
+
+    waves: dict[str, WavelengthData]
+    ref_field: dict[str, FieldData]
+    data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+    refer_to: Literal["chief", "centroid"]
+    used_pol: bool
+    field_units: PlainUnit
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "waves": "Wavelengths",
+        "ref_field": "Reference Field",
+        "refer_to": "Reference",
+        "used_pol": "Polarization",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "data_type": lambda v: v.capitalize(),
+        "refer_to": lambda v: v.capitalize(),
+    }
+
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("data_type", "field_units")
+
+
+class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
+    """Results class for RMS vs Field Map analysis executions."""
+
+    def __init__(
+        self,
+        TheResults,
+        metadata: RmsFieldMapExecMetadata,
+        *args,
+        **kwargs,
+    ):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.RMSFieldMap, metadata, *args, **kwargs)
+
+        assert len(self.TheResults.DataGrids) == 1
+        Grid = self.TheResults.DataGrids[0]
+
+        self._dx: RealQuantityTy = Quantity(float(Grid.Dx), self.units_x)
+        self._dy: RealQuantityTy = Quantity(float(Grid.Dy), self.units_y)
+        self._nx: int = int(Grid.Nx)
+        self._ny: int = int(Grid.Ny)
+        self._xmin: RealQuantityTy = Quantity(float(Grid.MinX), self.units_x)
+        self._xmax: RealQuantityTy = cast(RealQuantityTy, self._xmin + (self.nx - 1) * self.dx)
+        self._ymin: RealQuantityTy = Quantity(float(Grid.MinY), self.units_y)
+        self._ymax: RealQuantityTy = cast(RealQuantityTy, self._ymin + (self.ny - 1) * self.dy)
+        self._z: DoubleArrayQuantityTy = Quantity(np.array(Grid.Values), self.units_z)
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this RMS vs Field Map output represents."""
+        dt = self.metadata.data_type.capitalize()
+        return f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic RMS {dt} versus Field"
+
+    @property
+    def is_polychromatic(self) -> bool:
+        """Whether the output represents polychromatic RMS data."""
+        return len(self.metadata.waves) > 1
+
+    @property
+    def dx(self) -> RealQuantityTy:
+        """Grid spacing in x-direction."""
+        return self._dx
+
+    @property
+    def dy(self) -> RealQuantityTy:
+        """Grid spacing in y-direction."""
+        return self._dy
+
+    @property
+    def extent(self) -> DoubleArrayQuantityTy:
+        """Extent of the grid as a quantity-wrapped :class:`numpy.ndarray`.
+
+        Effectively equivalent to: ``[xmin, xmax, ymin, ymax]``.
+        """
+        return Quantity(np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.units_x)
+
+    @property
+    def grid(self) -> DoubleArrayQuantityTy:
+        """An alias to :attr:`.FftPsfOutput.mesh`."""
+        return self.mesh
+
+    @property
+    def mesh(self) -> DoubleArrayQuantityTy:
+        """A mesh-grid of the underlying grid data coordinates."""
+        return Quantity(
+            np.mgrid[self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j],
+            self.units_x,
+        )
+
+    @property
+    def nx(self) -> int:
+        """Number of elements along x-direction."""
+        return self._nx
+
+    @property
+    def ny(self) -> int:
+        """Number of elements along y-direction."""
+        return self._ny
+
+    @property
+    def shape(self) -> tuple[int, int]:
+        """Resolution of the grid, equivalent to ``(nx, ny)``."""
+        return self.nx, self.ny
+
+    @property
+    def x(self) -> DoubleArrayQuantityTy:
+        """The x-position values of the grid coordinates."""
+        return Quantity(np.linspace(self.xmin.m, self.xmax.m, self.nx), self.units_x)
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The y-position values of the grid coordinates."""
+        return Quantity(np.linspace(self.ymin.m, self.ymax.m, self.ny), self.units_y)
+
+    @property
+    def z(self) -> DoubleArrayQuantityTy:
+        """The RMS data as a quantity-wrapped 2D :class:`numpy.ndarray`."""
+        return self._z
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return f"X-Field [{self.units_x:~P}]"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return f"Y-Field [{self.units_y:~P}]"
+
+    @property
+    def zlabel(self) -> str:
+        """Label for the z-axis."""
+        if self.metadata.data_type == "wavefront":
+            units = " [Waves]"
+        elif self.metadata.data_type == "strehl":
+            units = ""
+        else:
+            units = f" [{self.units_z:~P}]"
+        return f"RMS {self.metadata.data_type.capitalize()}" + units
+
+    @property
+    def xmin(self) -> RealQuantityTy:
+        """Smallest grid coordinate along x-axis."""
+        return self._xmin
+
+    @property
+    def xmax(self) -> RealQuantityTy:
+        """Largest grid coordinate along x-axis."""
+        return self._xmax
+
+    @property
+    def ymin(self) -> RealQuantityTy:
+        """Smallest grid coordinate along y-axis."""
+        return self._ymin
+
+    @property
+    def ymax(self) -> RealQuantityTy:
+        """Largest grid coordinate along y-axis."""
+        return self._ymax
+
+    @property
+    def units_x(self) -> PlainUnit:
+        """Units of the x coordinate data."""
+        return self.metadata.field_units
+
+    @property
+    def units_y(self) -> PlainUnit:
+        """Units of the y coordinate data."""
+        return self.metadata.field_units
+
+    @property
+    def units_z(self) -> PlainUnit:
+        """Units of the computed RMS data."""
+        match self.metadata.data_type:
+            case "wavefront" | "strehl":
+                return Unit("")  # dimensionless
+            case "spot" | "xspot" | "yspot":
+                return Unit("um")
+
+    @requires_package("scipy", opt_group="sci-extra")
+    def make_grid_interp(self, **kwargs):
+        """Construct an interpolator on the PSF grid space.
+
+        Parameters
+        ----------
+        kwargs : Keyword Arguments
+            Optional arguments to forward to :class:`scipy.interpolate.RegularGridInterpolator`.
+
+        Returns
+        -------
+        interp : :class:`scipy.interpolate.RegularGridInterpolator`
+            The grid interpolator object constructed from the PSF data.
+        """
+        from scipy.interpolate import RegularGridInterpolator
+
+        return RegularGridInterpolator([self.x.m, self.y.m], self.z.m, **kwargs)
+
+    @overload
+    def plot(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        log: bool = False,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        **_,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["surface"] = "surface",
+        log: bool = False,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        **_,
+    ) -> tuple["Figure", "Axes3D"]: ...
+
+    @auto_process_figure()
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+        log: bool = False,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        **_,
+    ):
+        """Plot the RMS output results on a single figure.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        plot_type : Literal["image", "surface", "contour", "contourf"]
+            Type of plot to display.
+
+            Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
+
+        log : bool
+            Whether to apply a logarithmic normalization to the data values before plotting.
+
+            Default: False
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes` | :class:`mpl_toolkits.mplot3d.Axes3D`
+            The corresponding axes object(s).
+        """
+        from matplotlib.axes import Axes
+
+        fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
+
+        ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
+
+        return fig, ax
+
+    @auto_process_plotter()
+    def pvplot(
+        self,
+        plotter: Optional["Plotter"] = None,
+        title: str | bool = True,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        show_edges: bool = False,
+        show_scalar_bar: bool = True,
+        lighting: bool = True,
+        off_screen: bool = False,
+        show: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
+        **kwargs,
+    ) -> "Plotter":
+        """Plot the RMS results as a 3D surface using PyVista.
+
+        Parameters
+        ----------
+        plotter : :class:`pyvista.Plotter` | None
+            An existing PyVista plotter to add the mesh to. If ``None``, a new plotter
+            will be created.
+
+            Default: None
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        show_edges : bool
+            Whether to show the mesh edges.
+
+            Default: False
+
+        show_scalar_bar : bool
+            Whether to display the scalar bar (colorbar).
+
+            Default: True
+
+        lighting : bool
+            Whether to enable lighting on the surface.
+
+            Default: True
+
+        off_screen : bool
+            Whether to create the plotter in off-screen mode.
+
+            Default: False
+
+        show : bool
+            Whether to display the plotter window. Set to ``False`` if you want to
+            further customise the plotter before displaying.
+
+            Default: True
+
+        kwargs : Keyword Arguments
+            Additional keyword arguments passed to :meth:`pyvista.Plotter.add_mesh`.
+
+        Returns
+        -------
+        plotter : :class:`pyvista.Plotter`
+            The PyVista plotter object.
+        """
+        import pyvista as pv
+
+        if plotter is None:
+            plotter = pv.Plotter(off_screen=off_screen)
+
+        plotter = auto_plot_pv_mesh_data(
+            self,
+            plotter,
+            cmap=cmap,
+            show_edges=show_edges,
+            show_scalar_bar=show_scalar_bar,
+            lighting=lighting,
+            **kwargs,
+        )
+        plotter.show_grid(
+            xtitle=self.xlabel,
+            ytitle=self.ylabel,
+            ztitle=self.zlabel,
+        )  # pyright: ignore[reportCallIssue]
+
+        if title == True:
+            title = self.title
+        if title:
+            plotter.add_title(title, font_size=10)
+
+        return plotter

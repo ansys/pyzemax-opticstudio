@@ -248,6 +248,17 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
             },
         ),
         (
+            "rms_field_map",
+            {
+                "data_type": "spot",
+                "x_field_size": 10,
+                "y_field_size": 10,
+                "x_field_sampling": 11,
+                "y_field_sampling": 11,
+                "ref_field": "opsys.system_data.fields.maximum_mag",
+            },
+        ),
+        (
             "wavefront_map",
             {
                 "field": 1,
@@ -367,6 +378,7 @@ def test_phase_analysis_export_import_settings_json(
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         "surface_sag",
         "surface_sag_cross",
@@ -446,6 +458,7 @@ def test_mtf_vs_field_analysis_output_metadata_str(seq_sys_for_analyses, analysi
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         "surface_sag",
         "surface_sag_cross",
@@ -493,6 +506,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         "surface_sag",
         "surface_sag_cross",
@@ -575,6 +589,7 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         ("wavefront_map", {"plot_type": "contour"}),
         "relative_illumination",
@@ -609,6 +624,7 @@ def test_analysis_output_generate_plot_image(seq_sys_for_analyses, analysis_name
         "surface_curvature",
         "surface_phase",
         "surface_slope",
+        "rms_field_map",
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))

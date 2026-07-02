@@ -82,6 +82,7 @@ def test_param_scan_action_generate_plot_image(double_gauss_sys, analysis_name, 
         "fft_psf",
         "huygens_psf",
         ("surface_sag", {"surf": 1}),
+        "rms_field_map",
     ),
 )
 def test_param_scan_action_generate_pvplot_gif(double_gauss_sys, analysis_name_settings, tmp_path, caplog):

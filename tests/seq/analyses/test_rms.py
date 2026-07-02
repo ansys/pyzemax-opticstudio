@@ -296,3 +296,64 @@ def test_exec_rms_spline_output(seq_sys_for_analyses, rms_analysis, caplog):
         assert_array_almost_equal(y_spl_test, y.m)
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_verify_rms_field_map_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_rms_field_map() as an:
+        assert an.is_open
+
+        assert an.wave == "all"
+        assert an.data_type == "wavefront"
+        assert an.ray_density == 10
+        assert an.x_field_sampling == 20
+        assert an.y_field_sampling == 20
+        assert an.refer_to == "centroid"
+        assert an.method == "gauss_quad"
+        assert not an.use_pol
+        assert an.remove_vign is True
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {"ref_field": "opsys.system_data.fields.maximum_mag", "use_pol": True},
+        {"wave": "opsys.primary_wavelength", "ray_density": 14},
+        {"x_field_sampling": 33, "y_field_sampling": 33, "remove_vign": False},
+        {"data_type": "spot", "refer_to": "chief"},
+    ),
+)
+def test_exec_rms_field_map(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
+
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
+    out = opsys.analyses.run_rms_field_map(**settings)
+
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
+    assert out.metadata.data_type == settings.get("data_type", "wavefront")
+    assert out.units_x == opsys.fields.units
+    assert out.units_y == opsys.fields.units
+    match settings.get("data_type", "wavefront"):
+        case "wavefront" | "strehl":
+            assert out.units_z.dimensionless
+        case "spot" | "xspot" | "yspot":
+            assert out.units_z == zmx.Unit("um")
+
+    assert len(out.metadata.ref_field) == 1
+    field_data = tuple(out.metadata.ref_field.values())[0]
+
+    zq = out.z
+    assert zq.units == out.units_z
+    z = zq.m
+    assert z.shape == out.shape
+    if field_data.x.m == 0 and field_data.y.m == 0:
+        assert_no_nan_or_inf(z)
+
+    assert_max_log_level(caplog.records, logging.INFO)
