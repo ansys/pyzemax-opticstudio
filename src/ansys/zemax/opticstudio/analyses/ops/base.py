@@ -51,6 +51,7 @@ class Analyses:
         AnalysisType.GeometricMtfvsField: ("mtf.GeometricMtfVsFieldAnalysis", "geometric_mtf_vs_field"),
         AnalysisType.GeometricThroughFocusMtf: ("mtf.GeometricThroughFocusMtfAnalysis", "geometric_tfm"),
         AnalysisType.FftPsf: ("psf.FftPsfAnalysis", "fft_psf"),
+        AnalysisType.FftPsfLineEdgeSpread: ("psf.FftPsfLineEdgeSpreadAnalysis", "fft_psf_line_edge_spread"),
         AnalysisType.RMSField: ("rms.RmsFieldAnalysis", "rms_field"),
         AnalysisType.RMSFocus: ("rms.RmsFocusAnalysis", "rms_focus"),
         AnalysisType.RMSLambdaDiagram: ("rms.RmsWavelengthAnalysis", "rms_wavelength"),

@@ -521,3 +521,243 @@ class HuygensPsfOutput(BasePsfOutput[HuygensPsfExecMetadata]):
         """A brief description of what this FFT PSF output represents."""
         pre = "Normalized " if self.metadata.normalized else "Unnormalized "
         return pre + f"{'poly' if self.is_polychromatic else 'mono'}chromatic Diffraction PSF"
+
+
+##### FFT-PSF Line/Edge Spread #####
+
+
+@dataclass(frozen=True, eq=False)
+class FftPsfLineEdgeSpreadExecMetadata(BaseExecMetadata):
+    """FFT-PSF line/edge spread analysis execution metadata."""
+
+    field: dict[str, FieldData]
+    waves: dict[str, WavelengthData]
+    spread: Literal["line", "edge"]
+    psf_type: Literal[
+        "x-intensity",
+        "x-phase",
+        "x-real",
+        "x-imag",
+        "y-intensity",
+        "y-phase",
+        "y-real",
+        "y-imag",
+    ]
+    used_pol: bool
+    use_coherence: bool
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "waves": "Wavelengths",
+        "spread": "Spread",
+        "psf_type": "Type",
+        "used_pol": "Polarization",
+        "use_coherence": "Coherent PSF",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "spread": lambda v: str(v).capitalize(),
+        "psf_type": lambda v: str(v).replace("-", " ").title(),
+    }
+
+    _exclude_from_title: ClassVar[tuple[str, ...]] = ("spread",)
+
+
+class FftPsfLineEdgeSpreadOutput(AnalysisOutput[FftPsfLineEdgeSpreadExecMetadata]):
+    """Analysis results class for FFT-PSF line/edge spread executions."""
+
+    def __init__(self, TheResults, metadata: FftPsfLineEdgeSpreadExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            AnalysisType.FftPsfLineEdgeSpread,
+            metadata,
+            *args,
+            **kwargs,
+        )
+
+        assert len(self.TheResults.DataSeries) == 1
+        series = self.TheResults.DataSeries[0]
+
+        self._x: DoubleArrayQuantityTy = Quantity(np.array(series.XData.Data), self.units_x)
+        num_points = self._x.m.size
+
+        assert series.YData.Rows == num_points
+        assert series.YData.Cols == 1
+
+        ydata = np.array(series.YData.Data)
+        self._y: DoubleArrayQuantityTy = Quantity(ydata[:, 0], self.units_y)
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this FFT PSF line/edge spread output represents."""
+        spread = self.metadata.spread.capitalize()
+        chroma = "Poly" if self.is_polychromatic else "Mono"
+        return f"{chroma}chromatic FFT-PSF {spread} Spread"
+
+    @property
+    def is_polychromatic(self) -> bool:
+        """Whether the output represents polychromatic spread data."""
+        return len(self.metadata.waves) > 1
+
+    @property
+    def x(self) -> DoubleArrayQuantityTy:
+        """Position values for the spread function."""
+        return self._x.copy()  # pyright: ignore[reportAttributeAccessIssue]
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """Spread function values."""
+        return self._y.copy()  # pyright: ignore[reportAttributeAccessIssue]
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        axis = self.metadata.psf_type[0].upper()
+        return f"{axis} position [{self.units_x:~P}]"
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        spread = self.metadata.spread.capitalize()
+        if self.metadata.psf_type in ("x-intensity", "y-intensity"):
+            prefix = "Relative Irradiance"
+        elif self.metadata.psf_type in ("x-real", "y-real"):
+            prefix = "Irradiance Real Part"
+        elif self.metadata.psf_type in ("x-imag", "y-imag"):
+            prefix = "Irradiance Imaginary Part"
+        elif self.metadata.psf_type in ("x-phase", "y-phase"):
+            return f"{spread} Spread Phase [{self.units_y:~P}]"
+        else:
+            raise ValueError(f"Unexpected PSF type: {self.metadata.psf_type}")
+        return f"{spread} Spread {prefix}"
+
+    @property
+    def units_x(self) -> PlainUnit:
+        """Units of the x coordinate data."""
+        return Unit("um")
+
+    @property
+    def units_y(self) -> PlainUnit:
+        """Units of the computed spread data."""
+        if self.metadata.psf_type.endswith("phase"):
+            return Unit("degrees")
+        return Unit("")
+
+    @property
+    def labels(self) -> list[str]:
+        """A list of labels for each result series."""
+        own_label = f" [{self.name}]" if self.name else ""
+        return [self.ylabel + own_label]
+
+    def _pre_cycle_or_scan_plot_hook(self, param_name: str):
+        fig, ax = get_fig_ax()
+        ax = fig.gca()
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+        return fig
+
+    def __cycle_or_scan_plot_hook_base(self, fig: "Figure", color: tuple[float, float, float, float]):
+        ax = fig.gca()
+        ax.plot(self.x.m, self.y.m, color=color)
+
+    def _cycle_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamCycleSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    def _scan_solution_plot_hook(self, fig: "Figure", color: tuple[float, float, float, float]):
+        """Plot hook method used by :class:`AnalysisParamScanSolution` for automated plotting."""
+        self.__cycle_or_scan_plot_hook_base(fig, color)
+
+    @auto_process_figure()
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        tight_autoscale: bool = True,
+        logy: bool = False,
+        **_,
+    ) -> tuple["Figure", "Axes"]:
+        """Plot the FFT PSF line/edge spread results on a single figure.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This is sampled to choose
+            the plotted line color.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        logy : bool
+            Whether to use a log-scale on the y-axis.
+
+            Default: False
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
+        """
+        from matplotlib.axes import Axes
+        import matplotlib.pyplot as plt
+
+        fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
+
+        plot_func = ax.plot
+        if logy:
+            plot_func = ax.semilogy
+
+        color = None
+        if cmap is not None:
+            color = plt.get_cmap(cmap)(0)
+
+        plot_func(self.x.m, self.y.m, color=color, label=self.labels[0])
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+        ax.legend()
+
+        if title == True:
+            title = self.title
+        if title:
+            ax.set_title(title)
+
+        ax.autoscale(enable=True, axis="both", tight=tight_autoscale)
+
+        return fig, ax

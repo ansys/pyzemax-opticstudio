@@ -18,7 +18,7 @@ from .mtf import (
     HuygensThroughFocusAnalysis,
 )
 from .nscsurf import NscSurfaceSagAnalysis
-from .psf import FftPsfAnalysis, HuygensPsfAnalysis
+from .psf import FftPsfAnalysis, FftPsfLineEdgeSpreadAnalysis, HuygensPsfAnalysis
 from .ri import RelativeIlluminationAnalysis
 from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
 from .seidel import SeidelCoefficientsAnalysis
@@ -50,6 +50,8 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return FftMtfVsFieldAnalysis
         case AnalysisType.FftPsf:
             return FftPsfAnalysis
+        case AnalysisType.FftPsfLineEdgeSpread:
+            return FftPsfLineEdgeSpreadAnalysis
         case AnalysisType.GeometricMtf:
             return GeometricMtfAnalysis
         case AnalysisType.GeometricThroughFocusMtf:

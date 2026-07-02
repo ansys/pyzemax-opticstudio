@@ -42,7 +42,17 @@ from ..mtf import (
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
 from ..mtf import _TY_SCAN_TYPE as _TY_MTF_SCAN_TYPE
 from ..mtf import _TY_SCAN_TYPE_THEODOLITE as _TY_MTF_SCAN_TYPE_THEODOLITE
-from ..psf import FftPsfAnalysis, FftPsfOutput, HuygensPsfAnalysis, HuygensPsfOutput
+from ..psf import (
+    FftPsfAnalysis,
+    FftPsfLineEdgeSpreadAnalysis,
+    FftPsfLineEdgeSpreadOutput,
+    FftPsfOutput,
+    HuygensPsfAnalysis,
+    HuygensPsfOutput,
+)
+from ..psf import (
+    _TY_AX_PSF_TYPE,
+)
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
 from ..ri import RelativeIlluminationAnalysis, RelativeIlluminationOutput
 from ..ri import _TY_SCAN_TYPE as _TY_RI_SCAN_TYPE
@@ -2249,6 +2259,165 @@ class SeqAnalyses(Analyses):
                 image_delta=image_delta,
                 use_pol=use_pol,
                 normalize=normalize,
+            )
+
+    @staticmethod
+    def open_fft_psf_line_edge_spread(opsys: SeqSystem | str | None = None) -> FftPsfLineEdgeSpreadAnalysis:
+        """Open a new FFT-PSF line edge spread analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.FftPsfLineEdgeSpreadAnalysis`
+            The newly instantiated analysis object.
+        """
+        return FftPsfLineEdgeSpreadAnalysis(opsys)
+
+    @classmethod
+    def run_fft_psf_line_edge_spread(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        spread: Literal["line", "edge"] = "line",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line edge spread analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        spread : {"line", "edge"}
+            Whether to compute the line spread function or edge spread function.
+
+            Default: "line"
+
+        psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+            Type of data computed.
+
+            Default: "x-intensity"
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: "64x64"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        use_coherence : bool
+            Whether coherent PSF is used in the calculation.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.FftPsfLineEdgeSpreadOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_fft_psf_line_edge_spread(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                spread=spread,
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
+            )
+
+    @classmethod
+    def run_fft_psf_line_spread(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter and return value descriptions.
+        """
+        with cls.open_fft_psf_line_edge_spread(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                spread="line",
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
+            )
+
+    @classmethod
+    def run_fft_psf_edge_spread(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF edge spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter and return value descriptions.
+        """
+        with cls.open_fft_psf_line_edge_spread(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                spread="edge",
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
             )
 
     @staticmethod
@@ -5891,6 +6060,140 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             image_delta=image_delta,
             use_pol=use_pol,
             normalize=normalize,
+        )
+
+    def open_fft_psf_line_edge_spread(self) -> FftPsfLineEdgeSpreadAnalysis:
+        """Open a new FFT-PSF line edge spread analysis.
+
+        Returns
+        -------
+        analysis : :class:`.FftPsfLineEdgeSpreadAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_fft_psf_line_edge_spread(self.opsys)
+
+    def run_fft_psf_line_edge_spread(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        spread: Literal["line", "edge"] = "line",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line edge spread analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        spread : {"line", "edge"}
+            Whether to compute the line spread function or edge spread function.
+
+            Default: "line"
+
+        psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+            Type of data computed.
+
+            Default: "x-intensity"
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: "64x64"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        use_coherence : bool
+            Whether coherent PSF is used in the calculation.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.FftPsfLineEdgeSpreadOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_fft_psf_line_edge_spread(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            spread=spread,
+            psf_type=psf_type,
+            sampling=sampling,
+            use_pol=use_pol,
+            use_coherence=use_coherence,
+        )
+
+    def run_fft_psf_line_spread(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter descriptions.
+        """
+        return SeqAnalyses.run_fft_psf_line_spread(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            psf_type=psf_type,
+            sampling=sampling,
+            use_pol=use_pol,
+            use_coherence=use_coherence,
+        )
+
+    def run_fft_psf_edge_spread(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF edge spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter descriptions.
+        """
+        return SeqAnalyses.run_fft_psf_edge_spread(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            psf_type=psf_type,
+            sampling=sampling,
+            use_pol=use_pol,
+            use_coherence=use_coherence,
         )
 
     def open_huygens_psf(self) -> HuygensPsfAnalysis:
