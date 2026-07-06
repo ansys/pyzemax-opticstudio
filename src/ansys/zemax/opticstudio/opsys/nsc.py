@@ -145,6 +145,14 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         return sum(1 for obj in self if obj.is_detector)
 
     @property
+    def stop_object(self) -> Optional[Union["StopEllipticalObject", "StopRectangularObject"]]:
+        """The first stop object in the system, if any."""
+        for obj in self:
+            if obj.is_stop_object:
+                return cast(Union["StopEllipticalObject", "StopRectangularObject"], obj)
+        return None
+
+    @property
     def system_data(self) -> NscSystemData:
         """Get the wrapped system explorer data."""
         return super().system_data
