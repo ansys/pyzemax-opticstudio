@@ -5,6 +5,7 @@ from .analysis import Analysis
 from .color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
 from .fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from .fieldcur import FieldCurvatureAndDistortionAnalysis
+from .image_simulation import ImageSimulationAnalysis
 from .longitudinal import LongitudinalAberrationAnalysis
 from .mtf import (
     FftMtfAnalysis,
@@ -116,6 +117,8 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return SurfaceSlopeCrossAnalysis
         case AnalysisType.WavefrontMap:
             return WavefrontMapAnalysis
+        case AnalysisType.ImageSimulation:
+            return ImageSimulationAnalysis
         case AnalysisType.RelativeIllumination:
             return RelativeIlluminationAnalysis
         case _:

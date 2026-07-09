@@ -56,6 +56,7 @@ class Analyses:
         AnalysisType.RMSFocus: ("rms.RmsFocusAnalysis", "rms_focus"),
         AnalysisType.RMSLambdaDiagram: ("rms.RmsWavelengthAnalysis", "rms_wavelength"),
         AnalysisType.RayTrace: ("seqsrt.SingleRayTraceAnalysis", "single_ray_trace"),
+        AnalysisType.ImageSimulation: ("image_simulation.ImageSimulationAnalysis", "image_simulation"),
         AnalysisType.RelativeIllumination: ("ri.RelativeIlluminationAnalysis", "relative_illumination"),
         AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),

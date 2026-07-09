@@ -1,5 +1,6 @@
 """Sequential analysis launchers and executors."""
 
+from pathlib import Path
 from typing import Literal
 
 from ...opsys import SeqSystem
@@ -21,6 +22,13 @@ from ..fieldcur import (
     FieldCurvatureAndDistortionAnalysis,
     FieldCurvatureAndDistortionOutput,
 )
+from ..image_simulation import ImageSimulationAnalysis, ImageSimulationOutput
+from ..image_simulation import _TY_ABERRATIONS as _TY_IMAGE_SIMULATION_ABERRATIONS
+from ..image_simulation import _TY_FLIP as _TY_IMAGE_SIMULATION_FLIP
+from ..image_simulation import _TY_IS_SAMPLING as _TY_IMAGE_SIMULATION_IS_SAMPLING
+from ..image_simulation import _TY_REFERENCE as _TY_IMAGE_SIMULATION_REFERENCE
+from ..image_simulation import _TY_ROTATION as _TY_IMAGE_SIMULATION_ROTATION
+from ..image_simulation import _TY_SAMPLING as _TY_IMAGE_SIMULATION_SAMPLING
 from ..longitudinal import LongitudinalAberrationAnalysis, LongitudinalAberrationOutput
 from ..mtf import (
     FftMtfAnalysis,
@@ -4477,6 +4485,233 @@ class SeqAnalyses(Analyses):
                 remove_vignetting=remove_vignetting,
             )
 
+    @staticmethod
+    def open_image_simulation(opsys: SeqSystem | str | None = None) -> ImageSimulationAnalysis:
+        """Open a new Image Simulation analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        analysis : :class:`.ImageSimulationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return ImageSimulationAnalysis(opsys)
+
+    @classmethod
+    def run_image_simulation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        cache_image_data: bool = True,
+        input_file: str | Path = "GRID_OF_LINES.BMP",
+        wavelength: Wavelength | int | str = "rgb",
+        field: Field | int | str = 1,
+        field_height: ConvertableToRealScalarQuantityTy = "auto",
+        flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
+        rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
+        oversampling: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        guard_band: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        pupil_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        image_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        aberrations: _TY_IMAGE_SIMULATION_ABERRATIONS = "geometric",
+        psf_x_points: int = 3,
+        psf_y_points: int = 3,
+        use_polarization: bool = False,
+        apply_fixed_apertures: bool = True,
+        use_relative_illumination: bool = True,
+        reference: _TY_IMAGE_SIMULATION_REFERENCE = "chief_ray",
+        flip_image: _TY_IMAGE_SIMULATION_FLIP = "none",
+        pixel_size: ConvertableToRealScalarQuantityTy = 0.0,
+        xpixels: int = 0,
+        ypixels: int = 0,
+        suppress_frame: bool = False,
+        output_file: Path | str = "temp",
+    ) -> ImageSimulationOutput:
+        """Execute a new Image Simulation analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will default to the primary system as
+            given by :attr:`.ZOS.primary_system`.
+
+            Default: None.
+
+        name : str | None
+            Optional name to assign to the returned output object.
+
+            Default: None.
+
+        cache_image_data : bool
+            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            from the output file each time it is accessed.
+
+            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
+            be deleted after the analysis is complete.
+
+        input_file : str | pathlib.Path
+            Input image file name or path.
+
+            Default: ``"GRID_OF_LINES.BMP"``.
+
+        wavelength : :class:`.Wavelength` | int | str
+            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
+            object.
+
+            Default: ``"rgb"``.
+
+        field : :class:`.Field` | int | str
+            Field to use in the calculation.
+
+            Default: 1.
+
+        field_height : float | int | str | :class:`.Quantity`
+            Field height for the source image, interpreted in the system field units when no units are supplied. Use
+            ``"auto"`` to keep the current OpticStudio default for the opened analysis.
+
+            Default: ``"auto"``.
+
+        flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the source image.
+
+            Default: ``"none"``.
+
+        rotation_source : {0, 90, 180, 270}
+            Source image rotation in degrees.
+
+            Default: 0.
+
+        oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image oversampling factor.
+
+            Default: ``"none"``.
+
+        guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image guard-band factor.
+
+            Default: ``"none"``.
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of ray grid used to sample the pupil.
+
+            Default: ``"32x32"``.
+
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution used to sample the image.
+
+            Default: ``"32x32"``.
+
+        aberrations : {"none", "geometric", "diffraction"}
+            Aberration model used in the calculation.
+
+            Default: ``"geometric"``.
+
+        psf_x_points : int
+            Number of PSF points in the x direction.
+
+            Default: 3.
+
+        psf_y_points : int
+            Number of PSF points in the y direction.
+
+            Default: 3.
+
+        use_polarization : bool
+            Whether polarization is considered in the calculation.
+
+            Default: False.
+
+        apply_fixed_apertures : bool
+            Whether fixed apertures are applied in the calculation.
+
+            Default: True.
+
+        use_relative_illumination : bool
+            Whether relative illumination is applied in the calculation.
+
+            Default: True.
+
+        reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
+            Reference point for the calculation.
+
+            Default: ``"chief_ray"``.
+
+        flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the simulated image.
+
+            Default: ``"none"``.
+
+        pixel_size : float
+            Image pixel size.
+
+            Default: 0.0, such that this is determined automatically.
+
+        xpixels : int
+            Number of pixels in the x direction.
+
+            Default: 0, which will fallback to the number of x pixels in the input image file.
+
+        ypixels : int
+            Number of pixels in the y direction.
+
+            Default: 0, which will fallback to the number of y pixels in the input image file.
+
+        suppress_frame : bool
+            Whether to suppress the image frame.
+
+            Default: False.
+
+        output_file : pathlib.Path | str
+            Final output image file path.
+
+            Use:
+
+            - ``"default"`` to save the image to the default output file path based on current project file name.
+            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            is deleted.
+
+            Default: ``"temp"``.
+
+        Returns
+        -------
+        out : :class:`.ImageSimulationOutput`
+            Output object containing the generated image file path and image data.
+        """
+        with cls.open_image_simulation(opsys) as an:
+            return an.run(
+                name=name,
+                cache_image_data=cache_image_data,
+                input_file=input_file,
+                wavelength=wavelength,
+                field=field,
+                field_height=None if field_height == "auto" else field_height,
+                flip_source=flip_source,
+                rotation_source=rotation_source,
+                oversampling=oversampling,
+                guard_band=guard_band,
+                pupil_sampling=pupil_sampling,
+                image_sampling=image_sampling,
+                aberrations=aberrations,
+                psf_x_points=psf_x_points,
+                psf_y_points=psf_y_points,
+                use_polarization=use_polarization,
+                apply_fixed_apertures=apply_fixed_apertures,
+                use_relative_illumination=use_relative_illumination,
+                reference=reference,
+                flip_image=flip_image,
+                pixel_size=pixel_size,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                suppress_frame=suppress_frame,
+                output_file=output_file,
+            )
+
 
 class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
     """An interface through which to open and run sequential mode analyses on a specific system."""
@@ -8091,4 +8326,216 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             field_density=field_density,
             used_pol=used_pol,
             remove_vignetting=remove_vignetting,
+        )
+
+    def open_image_simulation(self) -> ImageSimulationAnalysis:
+        """Open a new Image Simulation analysis.
+
+        Returns
+        -------
+        analysis : :class:`.ImageSimulationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_image_simulation(self.opsys)
+
+    def run_image_simulation(
+        self,
+        name: str | None = None,
+        *,
+        cache_image_data: bool = True,
+        input_file: str | Path = "GRID_OF_LINES.BMP",
+        wavelength: Wavelength | int | str = "rgb",
+        field: Field | int | str = 1,
+        field_height: ConvertableToRealScalarQuantityTy = "auto",
+        flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
+        rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
+        oversampling: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        guard_band: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        pupil_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        image_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        aberrations: _TY_IMAGE_SIMULATION_ABERRATIONS = "geometric",
+        psf_x_points: int = 3,
+        psf_y_points: int = 3,
+        use_polarization: bool = False,
+        apply_fixed_apertures: bool = True,
+        use_relative_illumination: bool = True,
+        reference: _TY_IMAGE_SIMULATION_REFERENCE = "chief_ray",
+        flip_image: _TY_IMAGE_SIMULATION_FLIP = "none",
+        pixel_size: ConvertableToRealScalarQuantityTy = 0.0,
+        xpixels: int = 0,
+        ypixels: int = 0,
+        suppress_frame: bool = False,
+        output_file: Path | str = "temp",
+    ) -> ImageSimulationOutput:
+        """Execute a new Image Simulation analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Optional name to assign to the returned output object.
+
+            Default: None.
+
+        cache_image_data : bool
+            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            from the output file each time it is accessed.
+
+            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
+            be deleted after the analysis is complete.
+
+        input_file : str | pathlib.Path
+            Input image file name or path.
+
+            Default: ``"GRID_OF_LINES.BMP"``.
+
+        wavelength : :class:`.Wavelength` | int | str
+            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
+            object.
+
+            Default: ``"rgb"``.
+
+        field : :class:`.Field` | int | str
+            Field to use in the calculation.
+
+            Default: 1.
+
+        field_height : float | int | str | :class:`.Quantity`
+            Field height for the source image, interpreted in the system field units when no units are supplied. Use
+            ``"auto"`` to keep the current OpticStudio default for the opened analysis.
+
+            Default: ``"auto"``.
+
+        flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the source image.
+
+            Default: ``"none"``.
+
+        rotation_source : {0, 90, 180, 270}
+            Source image rotation in degrees.
+
+            Default: 0.
+
+        oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image oversampling factor.
+
+            Default: ``"none"``.
+
+        guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image guard-band factor.
+
+            Default: ``"none"``.
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of ray grid used to sample the pupil.
+
+            Default: ``"32x32"``.
+
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution used to sample the image.
+
+            Default: ``"32x32"``.
+
+        aberrations : {"none", "geometric", "diffraction"}
+            Aberration model used in the calculation.
+
+            Default: ``"geometric"``.
+
+        psf_x_points : int
+            Number of PSF points in the x direction.
+
+            Default: 3.
+
+        psf_y_points : int
+            Number of PSF points in the y direction.
+
+            Default: 3.
+
+        use_polarization : bool
+            Whether polarization is considered in the calculation.
+
+            Default: False.
+
+        apply_fixed_apertures : bool
+            Whether fixed apertures are applied in the calculation.
+
+            Default: True.
+
+        use_relative_illumination : bool
+            Whether relative illumination is applied in the calculation.
+
+            Default: True.
+
+        reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
+            Reference point for the calculation.
+
+            Default: ``"chief_ray"``.
+
+        flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the simulated image.
+
+            Default: ``"none"``.
+
+        pixel_size : float
+            Image pixel size.
+
+            Default: 0.0, such that this is determined automatically.
+
+        xpixels : int
+            Number of pixels in the x direction.
+
+            Default: 0, which will fallback to the number of x pixels in the input image file.
+
+        ypixels : int
+            Number of pixels in the y direction.
+
+            Default: 0, which will fallback to the number of y pixels in the input image file.
+
+        suppress_frame : bool
+            Whether to suppress the image frame.
+
+            Default: False.
+
+        output_file : pathlib.Path | str
+            Final output image file path.
+
+            Use:
+
+            - ``"default"`` to save the image to the default output file path based on current project file name.
+            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            is deleted.
+
+            Default: ``"temp"``.
+
+        Returns
+        -------
+        out : :class:`.ImageSimulationOutput`
+            Output object containing the generated image file path and image data.
+        """
+        return SeqAnalyses.run_image_simulation(
+            self.opsys,
+            name=name,
+            cache_image_data=cache_image_data,
+            input_file=input_file,
+            wavelength=wavelength,
+            field=field,
+            field_height=field_height,
+            flip_source=flip_source,
+            rotation_source=rotation_source,
+            oversampling=oversampling,
+            guard_band=guard_band,
+            pupil_sampling=pupil_sampling,
+            image_sampling=image_sampling,
+            aberrations=aberrations,
+            psf_x_points=psf_x_points,
+            psf_y_points=psf_y_points,
+            use_polarization=use_polarization,
+            apply_fixed_apertures=apply_fixed_apertures,
+            use_relative_illumination=use_relative_illumination,
+            reference=reference,
+            flip_image=flip_image,
+            pixel_size=pixel_size,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            suppress_frame=suppress_frame,
+            output_file=output_file,
         )

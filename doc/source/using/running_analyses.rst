@@ -392,6 +392,19 @@ swapped such that wavelength varies along rows and fields vary along columns, ra
 
         out.plot(cmap="cet_CET_R2", markersize=3, split="field + wave");
 
+Image simulation
+~~~~~~~~~~~~~~~~
+
+.. jupyter-execute::
+    :hide-code:
+    :hide-output:
+
+    zmx.env.use_dark_theme()
+
+.. jupyter-execute::
+
+    opsys.analyses.run_image_simulation(input_file="Chart_Speos.png").plot();
+
 Accessing results data
 ----------------------
 

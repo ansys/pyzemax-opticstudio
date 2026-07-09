@@ -399,6 +399,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         return SeqSystemAnalyses(self)
 
     @property
+    def is_afocal(self) -> bool:
+        """Whether the system is in afocal imaging mode."""
+        return self.system_data.is_afocal
+
+    @property
     def is_seq(self) -> Literal[True]:
         """Whether the system is in sequential mode."""
         return True
