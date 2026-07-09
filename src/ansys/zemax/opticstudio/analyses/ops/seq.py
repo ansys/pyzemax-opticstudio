@@ -10,6 +10,13 @@ from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealValueOrQuantityTy
 from ..color import ChromaticFocalShiftAnalysis, ChromaticFocalShiftOutput, LateralColorAnalysis, LateralColorOutput
 from ..fans import (
+    _TY_FFA_ABERRATION_TYPE,
+    _TY_FFA_DECOMPOSITION,
+    _TY_FFA_DISPLAY,
+    _TY_FFA_FIELD_SHAPE,
+    _TY_FFA_PUPIL_SAMPLING,
+    FullFieldAberrationAnalysis,
+    FullFieldAberrationOutput,
     OpticalPathFanAnalysis,
     OpticalPathFanOutput,
     PupilAberrationFanAnalysis,
@@ -583,6 +590,74 @@ class SeqAnalyses(Analyses):
                 num_rays=num_rays,
                 vignette_pupil=vignette_pupil,
                 check_aper=check_aper,
+            )
+
+    @staticmethod
+    def open_full_field_aberration(opsys: SeqSystem | str | None = None) -> FullFieldAberrationAnalysis:
+        """Open a new Full Field Aberration analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        analysis : :class:`.FullFieldAberrationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return FullFieldAberrationAnalysis(opsys)
+
+    @classmethod
+    def run_full_field_aberration(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
+        x_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 11,
+        y_field_sampling: int = 11,
+        pupil_sampling: _TY_FFA_PUPIL_SAMPLING = "32x32",
+        display: _TY_FFA_DISPLAY = "absolute",
+        decomposition: _TY_FFA_DECOMPOSITION = "zernike_terms",
+        maximum_term: int = 37,
+        aberration_type: _TY_FFA_ABERRATION_TYPE = "defocus",
+        aberration_number: int = 0,
+    ) -> FullFieldAberrationOutput:
+        """Execute a new Full Field Aberration analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        out : :class:`.FullFieldAberrationOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_full_field_aberration(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                field_shape=field_shape,
+                x_field_width=None if x_field_width == "auto" else x_field_width,
+                y_field_width=None if y_field_width == "auto" else y_field_width,
+                x_field_sampling=x_field_sampling,
+                y_field_sampling=y_field_sampling,
+                pupil_sampling=pupil_sampling,
+                display=display,
+                decomposition=decomposition,
+                maximum_term=maximum_term,
+                aberration_type=aberration_type,
+                aberration_number=aberration_number,
             )
 
     @staticmethod
@@ -5083,6 +5158,59 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             num_rays=num_rays,
             vignette_pupil=vignette_pupil,
             check_aper=check_aper,
+        )
+
+    def open_full_field_aberration(self) -> FullFieldAberrationAnalysis:
+        """Open a new Full Field Aberration analysis.
+
+        Returns
+        -------
+        analysis : :class:`.FullFieldAberrationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_full_field_aberration(self.opsys)
+
+    def run_full_field_aberration(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
+        x_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 11,
+        y_field_sampling: int = 11,
+        pupil_sampling: _TY_FFA_PUPIL_SAMPLING = "32x32",
+        display: _TY_FFA_DISPLAY = "absolute",
+        decomposition: _TY_FFA_DECOMPOSITION = "zernike_terms",
+        maximum_term: int = 37,
+        aberration_type: _TY_FFA_ABERRATION_TYPE = "defocus",
+        aberration_number: int = 0,
+    ) -> FullFieldAberrationOutput:
+        """Execute the Full Field Aberration analysis with the specified settings.
+
+        Returns
+        -------
+        out : :class:`.FullFieldAberrationOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_full_field_aberration(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            field_shape=field_shape,
+            x_field_width=x_field_width,
+            y_field_width=y_field_width,
+            x_field_sampling=x_field_sampling,
+            y_field_sampling=y_field_sampling,
+            pupil_sampling=pupil_sampling,
+            display=display,
+            decomposition=decomposition,
+            maximum_term=maximum_term,
+            aberration_type=aberration_type,
+            aberration_number=aberration_number,
         )
 
     def open_ray_fan(self) -> RayFanAnalysis:

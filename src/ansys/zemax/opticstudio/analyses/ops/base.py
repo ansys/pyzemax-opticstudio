@@ -27,6 +27,7 @@ class Analyses:
             "fans.PupilAberrationFanAnalysis",
             "pupil_aberration_fan",
         ),
+        AnalysisType.FullFieldAberration: ("fans.FullFieldAberrationAnalysis", "full_field_aberration"),
         AnalysisType.RayFan: ("fans.RayFanAnalysis", "ray_fan"),
         AnalysisType.FieldCurvatureAndDistortion: (
             "fieldcur.FieldCurvatureAndDistortionAnalysis",

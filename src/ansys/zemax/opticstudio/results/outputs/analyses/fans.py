@@ -7,6 +7,7 @@ import math
 from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Sequence, Union, cast, overload
 
 import numpy as np
+from pint.facets.plain import PlainUnit
 
 from .... import Quantity, Unit
 from ...._typing import TypeVar
@@ -17,10 +18,18 @@ from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import (
     DoubleArrayQuantityTy,
     DoubleArrayTy,
+    RealQuantityTy,
     StructArrayQuantityTy,
 )
 from ....utilities.misc import is_iterable
-from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
+from ....utilities.plotting import (
+    auto_plot_output_2D_data,
+    auto_plot_pv_mesh_data,
+    auto_process_figure,
+    auto_process_plotter,
+    get_fig_ax,
+    has_dark_background,
+)
 from ....utilities.reqs import requires_package
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -29,6 +38,8 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
+    from pyvista import Plotter
+    from pyvista.jupyter import JupyterBackendOptions
 
 logger = logging.getLogger(__name__)
 
@@ -646,3 +657,377 @@ class RayFanOutput(BaseFanOutput[RayFanExecMetadata]):
     def units_y(self) -> Unit:
         """Units of the y data."""
         return Unit("um")
+
+
+##### Full Field Aberration #####
+
+
+@dataclass(frozen=True, eq=False)
+class FullFieldAberrationExecMetadata(BaseExecMetadata):
+    """Full Field Aberration analysis execution metadata."""
+
+    field: dict[str, FieldData]
+    wave: dict[str, WavelengthData]
+    field_shape: str
+    display: str
+    aberration_type: str | None
+    aberration_number: int | None
+    field_units: PlainUnit
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "wave": "Wavelength",
+        "field_shape": "Field Shape",
+        "aberration_type": "Aberration Type",
+        "aberration_number": "Aberration Number",
+    }
+
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
+        "field",
+        "field_shape",
+        "field_units",
+        "aberration_type",
+        "aberration_number",
+    )
+
+    _exclude_from_auto_str = ("field_units",)
+
+
+class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata]):
+    """Analysis results class for Full Field Aberration analysis executions."""
+
+    __xlabel = "X-Field"
+    __ylabel = "Y-Field"
+    __zlabel = "Aberration"
+
+    def __init__(self, TheResults, metadata: FullFieldAberrationExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, AnalysisType.FullFieldAberration, metadata, *args, **kwargs)
+
+        Grids = tuple(self.TheResults.DataGrids)
+        if len(Grids) == 0:
+            raise RuntimeError("Full Field Aberration output did not contain any data grids.")
+
+        self.__components = self._component_labels(len(Grids))
+        self.__active_component: str | None = None
+
+        Grid = Grids[0]
+
+        self.__dx: RealQuantityTy = Quantity(float(Grid.Dx), self.units_x)
+        self.__dy: RealQuantityTy = Quantity(float(Grid.Dy), self.units_y)
+        self.__nx = int(Grid.Nx)
+        self.__ny = int(Grid.Ny)
+        self.__xmin: RealQuantityTy = Quantity(float(Grid.MinX), self.units_x)
+        self.__xmax: RealQuantityTy = cast(RealQuantityTy, self.__xmin + (self.nx - 1) * self.dx)
+        self.__ymin: RealQuantityTy = Quantity(float(Grid.MinY), self.units_y)
+        self.__ymax: RealQuantityTy = cast(RealQuantityTy, self.__ymin + (self.ny - 1) * self.dy)
+        self.__z_by_component: dict[str, DoubleArrayTy] = {}
+
+        for component, Grid in zip(self.__components, Grids):
+            assert int(Grid.Nx) == self.nx
+            assert int(Grid.Ny) == self.ny
+            assert np.isclose(float(Grid.Dx), self.dx.m)
+            assert np.isclose(float(Grid.Dy), self.dy.m)
+            assert np.isclose(float(Grid.MinX), self.xmin.m)
+            assert np.isclose(float(Grid.MinY), self.ymin.m)
+            self.__z_by_component[component] = np.array(Grid.Values)
+
+    def __setstate__(self, state):
+        """Restore the state of the object."""
+        super().__setstate__(state)
+
+        if isinstance(self.__components, list):
+            self.__components = tuple(self.__components)
+
+    @staticmethod
+    def _component_labels(num_grids: int) -> tuple[str, ...]:
+        if num_grids == 1:
+            return ("value",)
+        if num_grids == 2:
+            return ("magnitude", "angle")
+        return tuple(f"component_{i + 1}" for i in range(num_grids))
+
+    def _resolve_component(self, component: str | int | None = None) -> str:
+        if component is None:
+            return self.__active_component or self.components[0]
+
+        if isinstance(component, int):
+            return self.components[component]
+
+        if component not in self.__z_by_component:
+            raise KeyError(
+                f"No Full Field Aberration component named '{component}'. Expected one of: {self.components}"
+            )
+
+        return component
+
+    @property
+    def description(self) -> str:
+        """A brief description of the output."""
+        abtype_str = self.metadata.aberration_type or f"Zernike {self.metadata.aberration_number}"
+        return f"Full Field Aberration ({abtype_str}) " f"versus Field Coordinates ({self.metadata.field_shape})"
+
+    @property
+    def dx(self) -> RealQuantityTy:
+        """Field grid spacing in x-direction."""
+        return self.__dx
+
+    @property
+    def dy(self) -> RealQuantityTy:
+        """Field grid spacing in y-direction."""
+        return self.__dy
+
+    @property
+    def components(self) -> tuple[str, ...]:
+        """Names of the data grid components contained in this output."""
+        return self.__components
+
+    @property
+    def extent(self) -> DoubleArrayQuantityTy:
+        """Extent of the field grid as a :class:`numpy.ndarray`."""
+        return Quantity(np.array([self.xmin.m, self.xmax.m, self.ymin.m, self.ymax.m]), self.metadata.field_units)
+
+    @property
+    def grid(self) -> DoubleArrayQuantityTy:
+        """An alias to :attr:`.FullFieldAberrationOutput.mesh`."""
+        return self.mesh
+
+    @property
+    def mesh(self) -> DoubleArrayQuantityTy:
+        """A mesh-grid of the underlying field grid data coordinates."""
+        return Quantity(
+            np.mgrid[self.xmin.m : self.xmax.m : self.nx * 1j, self.ymin.m : self.ymax.m : self.ny * 1j],
+            self.metadata.field_units,
+        )
+
+    @property
+    def nx(self) -> int:
+        """Number of elements along x-direction."""
+        return self.__nx
+
+    @property
+    def ny(self) -> int:
+        """Number of elements along y-direction."""
+        return self.__ny
+
+    @property
+    def shape(self) -> tuple[int, int]:
+        """Resolution of the field grid, equivalent to ``(nx, ny)``."""
+        return self.nx, self.ny
+
+    @property
+    def x(self) -> DoubleArrayQuantityTy:
+        """The x-field values of the grid."""
+        return Quantity(np.linspace(self.xmin.m, self.xmax.m, self.nx), self.units_x)
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The y-field values of the grid."""
+        return Quantity(np.linspace(self.ymin.m, self.ymax.m, self.ny), self.units_y)
+
+    @property
+    def z(self) -> DoubleArrayTy:
+        """The primary full field aberration data as a 2D :class:`numpy.ndarray`."""
+        return self.get()
+
+    @property
+    def all_z(self) -> dict[str, DoubleArrayTy]:
+        """All full field aberration data components as 2D :class:`numpy.ndarray` objects."""
+        return self.__z_by_component.copy()
+
+    @property
+    def magnitude(self) -> DoubleArrayTy:
+        """The magnitude component for vector-valued aberration outputs."""
+        return self.get("magnitude")
+
+    @property
+    def angle(self) -> DoubleArrayTy:
+        """The angle component for vector-valued aberration outputs."""
+        return self.get("angle")
+
+    @property
+    def z_masked(self) -> np.ma.MaskedArray:
+        """The aberration data, with NaNs masked, as a :class:`numpy.ma.MaskedArray`."""
+        return np.ma.masked_invalid(self.z)
+
+    @property
+    def xlabel(self) -> str:
+        """Label for the x-axis."""
+        return self.__xlabel
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return self.__ylabel
+
+    @property
+    def zlabel(self) -> str:
+        """Label for the z-axis."""
+        component = self._resolve_component()
+        if component != "value":
+            return f"{self.__zlabel} {component.replace('_', ' ').title()}"
+        return self.__zlabel
+
+    @property
+    def xmin(self) -> RealQuantityTy:
+        """Smallest field grid coordinate along x-axis."""
+        return self.__xmin
+
+    @property
+    def xmax(self) -> RealQuantityTy:
+        """Largest field grid coordinate along x-axis."""
+        return self.__xmax
+
+    @property
+    def ymin(self) -> RealQuantityTy:
+        """Smallest field grid coordinate along y-axis."""
+        return self.__ymin
+
+    @property
+    def ymax(self) -> RealQuantityTy:
+        """Largest field grid coordinate along y-axis."""
+        return self.__ymax
+
+    @property
+    def units_x(self) -> PlainUnit:
+        """Units of the x-axis data."""
+        return self.metadata.field_units
+
+    @property
+    def units_y(self) -> PlainUnit:
+        """Units of the y-axis data."""
+        return self.metadata.field_units
+
+    @property
+    def units_z(self) -> PlainUnit:
+        """Units of the computed aberration data."""
+        return Unit("")
+
+    def get(self, component: str | int | None = None) -> DoubleArrayTy:
+        """Get the aberration data for a named component."""
+        return self.__z_by_component[self._resolve_component(component)]
+
+    @requires_package("scipy", opt_group="sci-extra")
+    def make_grid_interp(self, component: str | int | None = None, **kwargs):
+        """Construct an interpolator on the full-field aberration grid space."""
+        from scipy.interpolate import RegularGridInterpolator
+
+        z = np.ma.masked_invalid(self.get(component)).filled(0)
+        return RegularGridInterpolator([self.x.m, self.y.m], z, **kwargs)
+
+    @overload
+    def plot(  # pyright: ignore[reportOverlappingOverload]
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "contour", "contourf"] = "image",
+        component: str | int | None = None,
+        log: bool = False,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        **_,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @overload
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["surface"] = "surface",
+        component: str | int | None = None,
+        log: bool = False,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        **_,
+    ) -> tuple["Figure", "Axes"]: ...
+
+    @auto_process_figure()
+    def plot(
+        self,
+        fig: Optional["Figure"] = None,
+        header: str | bool = True,
+        title: str | bool = True,
+        show: bool = True,
+        plot_type: Literal["image", "surface", "contour", "contourf"] = "image",
+        component: str | int | None = None,
+        log: bool = False,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        **_,
+    ):
+        """Plot the Full Field Aberration output results on a single figure."""
+        from matplotlib.axes import Axes
+
+        fig, ax = get_fig_ax(fig)
+        assert isinstance(ax, Axes)
+
+        previous_component = self.__active_component
+        active_component = self._resolve_component(component)
+        self.__active_component = active_component
+        try:
+            ax, _ = auto_plot_output_2D_data(self, ax, plot_type=plot_type, log=log, cmap=cmap)
+            zlabel = self.zlabel
+        finally:
+            self.__active_component = previous_component
+
+        ax.set_xlabel(self.xlabel)
+        ax.set_ylabel(self.ylabel)
+
+        if title == True:
+            title = self.title if len(self.components) == 1 else f"{self.title} - {zlabel}"
+        if title:
+            ax.set_title(title)
+
+        return fig, ax
+
+    @auto_process_plotter()
+    def pvplot(
+        self,
+        plotter: Optional["Plotter"] = None,
+        title: str | bool = True,
+        component: str | int | None = None,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        show_edges: bool = False,
+        show_scalar_bar: bool = True,
+        lighting: bool = True,
+        off_screen: bool = False,
+        show: bool = True,
+        add_logo: bool = True,
+        jupyter_backend: Optional["JupyterBackendOptions"] = None,
+        **kwargs,
+    ) -> "Plotter":
+        """Plot the Full Field Aberration results as a 3D surface using PyVista."""
+        import pyvista as pv
+
+        if plotter is None:
+            plotter = pv.Plotter(off_screen=off_screen)
+
+        previous_component = self.__active_component
+        active_component = self._resolve_component(component)
+        self.__active_component = active_component
+        try:
+            plotter = auto_plot_pv_mesh_data(
+                self,
+                plotter,
+                cmap=cmap,
+                show_edges=show_edges,
+                show_scalar_bar=show_scalar_bar,
+                lighting=lighting,
+                **kwargs,
+            )
+            zlabel = self.zlabel
+            plotter.show_grid(
+                xtitle=self.xlabel,
+                ytitle=self.ylabel,
+                ztitle=zlabel,
+            )  # pyright: ignore[reportCallIssue]
+        finally:
+            self.__active_component = previous_component
+
+        if title == True:
+            title = self.title if len(self.components) == 1 else f"{self.title} - {zlabel}"
+        if title:
+            plotter.add_title(title, font_size=10)
+
+        return plotter

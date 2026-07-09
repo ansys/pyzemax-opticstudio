@@ -99,10 +99,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
             if len(sstate) != len(ostate):
                 return False
 
-            for (ks, vs), (ko, vo) in zip(sstate.items(), ostate.items()):
-                if ks != ko:
-                    return False
-
+            def _check_values_match(vs, vo):
                 if type(vs) != type(vo):
                     return False
 
@@ -120,7 +117,27 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
                     if is_iterable(vals_equal):
                         vals_equal = np.array(vals_equal).flatten().all()
 
-                if not vals_equal:
+                return vals_equal
+
+            for (ks, vs), (ko, vo) in zip(sstate.items(), ostate.items()):
+                if ks != ko:
+                    return False
+
+                if type(vs) != type(vo):
+                    return False
+
+                if isinstance(vs, dict):
+                    if len(vs) != len(vo):
+                        return False
+
+                    for (ksub, vsub), (kosub, vosub) in zip(vs.items(), vo.items()):
+                        if ksub != kosub:
+                            return False
+                        if not _check_values_match(vsub, vosub):
+                            return False
+                    continue
+
+                if not _check_values_match(vs, vo):
                     return False
 
             return True

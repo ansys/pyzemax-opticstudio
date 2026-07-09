@@ -100,6 +100,88 @@ def test_verify_pupil_fan_default_settings(seq_sys_for_analyses, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
 
+def test_verify_full_field_aberration_default_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_full_field_aberration() as an:
+        assert an.is_open
+
+        assert an.field == opsys.system_data.fields[1]
+        assert an.wave == opsys.primary_wavelength
+        assert an.field_shape in ("rectangular", "elliptical")
+        assert an.x_field_width > 0
+        assert an.y_field_width > 0
+        assert an.x_field_sampling > 0
+        assert an.y_field_sampling > 0
+        assert an.pupil_sampling == "32x32"
+        assert an.display in ("absolute", "relative", "average")
+        assert an.decomposition == "zernike_terms"
+        assert an.maximum_term > 0
+        assert an.aberration_type in ("defocus", "primary_astigmatism", "primary_coma", "specified_term")
+        assert an.aberration_number >= 0
+
+    assert not an.is_open
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_exec_full_field_aberration(seq_sys_for_slow_analyses, caplog):
+    opsys = seq_sys_for_slow_analyses
+
+    settings = {
+        "x_field_sampling": 3,
+        "y_field_sampling": 3,
+        "pupil_sampling": "32x32",
+        "display": "absolute",
+        "aberration_number": 5,
+    }
+
+    out = opsys.analyses.run_full_field_aberration(**settings)
+
+    assert isinstance(out, zmx.typing.FullFieldAberrationOutput)
+    assert out.analysis_type == zmx.AnalysisType.FullFieldAberration
+    assert out.z.shape == out.shape
+    assert out.nx > 0
+    assert out.ny > 0
+    assert np.isfinite(out.z).any()
+    assert not np.isinf(out.z).any()
+    assert out.metadata.aberration_type is None
+    assert out.metadata.aberration_number == 5
+
+    generic_out = opsys.analyses.run(zmx.AnalysisType.FullFieldAberration, **settings)
+    assert isinstance(generic_out, zmx.typing.FullFieldAberrationOutput)
+
+    assert_max_log_level(caplog.records, logging.WARNING)
+
+
+@pytest.mark.parametrize("aberration_type", ("primary_astigmatism", "primary_coma"))
+def test_exec_full_field_aberration_vector_components(seq_sys_for_slow_analyses, aberration_type, caplog):
+    opsys = seq_sys_for_slow_analyses
+
+    out = opsys.analyses.run_full_field_aberration(
+        x_field_sampling=3,
+        y_field_sampling=3,
+        pupil_sampling="32x32",
+        display="absolute",
+        aberration_type=aberration_type,
+    )
+
+    assert isinstance(out, zmx.typing.FullFieldAberrationOutput)
+    assert out.components == ("magnitude", "angle")
+    assert out.z.shape == out.shape
+    assert out.magnitude.shape == out.shape
+    assert out.angle.shape == out.shape
+    assert out.get("magnitude") is out.magnitude
+    assert out.get("angle") is out.angle
+    assert set(out.all_z) == {"magnitude", "angle"}
+    assert np.isfinite(out.magnitude).any()
+    assert np.isfinite(out.angle).any()
+    assert not np.isinf(out.magnitude).any()
+    assert not np.isinf(out.angle).any()
+
+    assert_max_log_level(caplog.records, logging.WARNING)
+
+
 @pytest.mark.parametrize(
     "settings",
     (

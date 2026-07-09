@@ -3,7 +3,7 @@
 from ..enums.analyses import AnalysisType
 from .analysis import Analysis
 from .color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
-from .fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
+from .fans import FullFieldAberrationAnalysis, OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from .fieldcur import FieldCurvatureAndDistortionAnalysis
 from .image_simulation import ImageSimulationAnalysis
 from .longitudinal import LongitudinalAberrationAnalysis
@@ -69,6 +69,8 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return HuygensPsfAnalysis
         case AnalysisType.FieldCurvatureAndDistortion:
             return FieldCurvatureAndDistortionAnalysis
+        case AnalysisType.FullFieldAberration:
+            return FullFieldAberrationAnalysis
         case AnalysisType.LateralColor:
             return LateralColorAnalysis
         case AnalysisType.FocalShiftDiagram:
