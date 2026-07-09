@@ -315,19 +315,23 @@ class _ZOSSession:
         if not program_files:
             raise RuntimeError("Could not locate Program Files directory!")
 
-        versions = {
-            ver: path
-            for ver, path in sorted(
-                (
-                    (AZOSVersion(sd.name), sd)
-                    for sd in Path(program_files).iterdir()
-                    if sd.is_dir() and sd.name.casefold().startswith("ansys zemax opticstudio")
-                ),
-                # sort versions in descending order
-                key=lambda x: x[0],
-                reverse=True,
-            )
-        }
+        version_list: list[tuple[AZOSVersion, Path]] = []
+        for sd in Path(program_files).iterdir():
+            if not sd.is_dir() or not sd.name.casefold().startswith("ansys zemax opticstudio"):
+                continue
+
+            try:
+                version_list.append((AZOSVersion(sd.name), sd))
+            except ValueError:
+                logger.warning(
+                    "Could not parse version from directory name '%s'; skipping this directory in version detection. "
+                    "To use this version, you will need to specify the full path, e.g.:  zmx.launch_zos('%s')",
+                    sd.name,
+                    sd.as_posix(),
+                )
+        version_list.sort(key=lambda x: x[0], reverse=True)  # sort versions in descending order
+
+        versions = {ver: path for ver, path in version_list}
         match only:
             case "stable":
                 return {v: p for v, p in versions.items() if v.is_stable}
