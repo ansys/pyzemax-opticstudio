@@ -11,6 +11,7 @@
 
 **Quick Links**:
 `Installation <using/installation.html>`_ |
+`Quick Reference <quickref.html>`_ |
 `Source Code <https://github.com/ansys-internal/pyzemax-opticstudio>`_ |
 `Issue Tracker <https://github.com/ansys-internal/pyzemax-opticstudio/issues>`_
 
@@ -81,6 +82,7 @@ Key features:
 
    using/index
    examples/index
+   quickref
    api/index
    contributing/index
    changelog
