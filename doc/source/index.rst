@@ -1,5 +1,7 @@
 .. pyzemax documentation master file
 
+.. title:: PyZemax Documentation
+
 .. image:: _static/pyzos_logo_light.svg
    :align: center
    :class: only-dark
@@ -25,7 +27,7 @@ Key features:
 * **Easy to use**: Simple one-liner function calls to connect to AZOS. No more boilerplate. Intuitive design reflecting underlying API with Pythonic patterns.
 * **Compact**: Minimize code duplication. Use well-tested features. Fewer user-code bugs.
 * **Intuitive to code**: Extensive auto-complete and documentation. Integration with IPython for enhanced usage in, for example, Jupyter Notebooks. Typing support for static analysis.
-* **Interoperability**: Results stored via `NumPy <https://numpy.org/>`_. Automated plots with `matplotlib <https://matplotlib.org/>`_. Units support through `Pint <https://pint.readthedocs.io/en/stable/index.html>`_. Expand analysis via `SciPy <https://scipy.org/>`_.
+* **Interoperability**: Results stored via `NumPy <https://numpy.org/>`_. Automated plots with `matplotlib <https://matplotlib.org/>`_ and `PyVista <https://docs.pyvista.org/>`_. Units support through `Pint <https://pint.readthedocs.io/en/stable/index.html>`_. Expand analysis via `SciPy <https://scipy.org/>`_.
 * **Automated resource management**: Extensive context-manager methods. No need to worry about manually closing objects / resetting values.
 * **Smart references**: Automatic maintenance of object references when inserting and removing editor rows. Enables more complicated workflows with no added user complexity.
 * **Informative error handling**: Complete error messages. Built-in logging support.

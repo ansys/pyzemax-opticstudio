@@ -8,15 +8,11 @@ version = "0.1.dev0"
 description = "A Python wrapper for the .NET based Ansys Zemax OpticStudio API"
 license = "MIT"
 license-files = [ "LICENSE" ]
-# TODO (sjr) change this to "ANSYS, Inc. <pyansys.core@ansys.com>" if / when folding
-#            the project into PyAnsys scope
 authors = [
-    {name = "Samuel Rowlinson", email = "samuel.rowlinson@ansys.com"},
+    {name = "Ansys, Inc.", email = "pyansys.core@ansys.com"},
 ]
-# TODO (sjr) change this to "ANSYS, Inc. <pyansys.core@ansys.com>" if / when folding
-#            the project into PyAnsys scope
 maintainers = [
-    {name = "Samuel Rowlinson", email = "samuel.rowlinson@ansys.com"},
+    {name = "Ansys, Inc.", email = "pyansys.core@ansys.com"},
 ]
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
@@ -109,7 +105,7 @@ show_missing = true
 
 [tool.codespell]
 skip = "./requirements,./examples,*.lock,*.toml,*.txt"
-ignore-words-list = "nce,nd,zar,udo,TAST"
+ignore-words = "ignore_words.txt"
 
 [tool.pydocstyle]
 ignore-decorators = "overload"
