@@ -865,6 +865,87 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
 
+    def add_fold_mirror(
+        self,
+        surf: Surface | str | int,
+        tilt_about: Literal["x", "y"],
+        reflect_angle: ConvertableToRealScalarQuantityTy,
+    ):
+        """Make the specified surface a fold mirror.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | str | int
+            The surface to be made a fold mirror. This should be a dummy surface already located at the
+            desired fold position in the system. The surface can be specified by its object, name, or number.
+
+        tilt_about : Literal["x", "y"]
+            The axis about which the mirror is tilted.
+
+        reflect_angle : ConvertableToRealScalarQuantityTy
+            The angle between the incident and reflected beam.
+        """
+        if isinstance(surf, Surface):
+            surf = surf.number
+        else:
+            surf = self[surf].number
+
+        match tilt_about:
+            case "x":
+                tilt = get_zosapi_symbol("Editors.LDE.TiltType.XTilt")
+            case "y":
+                tilt = get_zosapi_symbol("Editors.LDE.TiltType.YTilt")
+            case _:
+                raise ValueError(f"Invalid tilt axis '{tilt_about}'. Must be 'x' or 'y'.")
+
+        angle = to_quantity(reflect_angle, "deg")
+
+        status = self.LDE.RunTool_AddFoldMirror(surf, tilt, angle.m)
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Add Fold Mirror tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(
+            f"Added a fold mirror at surface {surf}, in system '{self.name}', "
+            f"tilted about {tilt_about} with reflection angle {angle:~P}"
+        )
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Add Fold Mirror "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
+
+    def remove_fold_mirror(self, surf: Surface | str | int):
+        """Remove the fold mirror from the system.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | str | int
+            The surface to remove the fold mirror from. The surface can be specified by its object, name, or number.
+        """
+        if isinstance(surf, Surface):
+            surf = surf.number
+        else:
+            surf = self[surf].number
+
+        status = self.LDE.RunTool_DeleteFoldMirror(surf)
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Delete Fold Mirror tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(f"Removed fold mirror from surface {surf}, in system '{self.name}'")
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Delete Fold Mirror "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
+
     def apply_coating(self, coating_name: str | None) -> list[Surface]:
         """Apply a coating to all surfaces with air-glass boundaries in the system.
 
@@ -1572,6 +1653,39 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         return created
 
+    def make_double_pass(self, mirror_surf: Surface | str | int):
+        """Make the system a double-pass system by adding a mirror at the specified surface.
+
+        Parameters
+        ----------
+        mirror_surf : :class:`.Surface` | str | int
+            The surface to place the mirror at. Can be specified as a surface object, a key, or an index.
+
+        Raises
+        ------
+        RuntimeError
+            If the execution of the Make Double Pass tool failed.
+        """
+        if isinstance(mirror_surf, Surface):
+            mirror_surf = mirror_surf.number
+        else:
+            mirror_surf = self[mirror_surf].number
+
+        dur, status = timed_op(lambda: self.LDE.RunTool_MakeDoublePass(mirror_surf))
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Make Double Pass tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(f"System '{self.name}' made double-pass at surface index {mirror_surf} in {dur:.3f~#P}")
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Make Double Pass "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
+
     def make_focal(self, focal_length: ConvertableToRealScalarQuantityTy):
         """Scale the lens system to the desired focal length.
 
@@ -1882,6 +1996,46 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def replace_vignetting_with_apertures(self):
         """Switches off vignetting factors for all fields and places apertures on surfaces."""
         self.LDE.RunTool_ReplaceVignettingWithApertures()
+
+    def reverse_elements(self, first: Surface | str | int, last: Surface | str | int):
+        """Reverse the order of a range of surfaces in the system.
+
+        Parameters
+        ----------
+        first : :class:`.Surface` | str | int
+            First surface in range to reverse.
+
+        last : :class:`.Surface` | str | int
+            Last surface in range to reverse.
+
+        Raises
+        ------
+        RuntimeError
+            If the execution of the Reverse Elements tool failed.
+        """
+        if isinstance(first, Surface):
+            first = first.number
+        else:
+            first = self[first].number
+        if isinstance(last, Surface):
+            last = last.number
+        else:
+            last = self[last].number
+
+        dur, status = timed_op(lambda: self.LDE.RunTool_ReverseElements(first, last))
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Reverse Elements tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(f"Reversed surfaces {first} to {last} in system '{self.name}' in {dur:.3f~#P}")
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Reverse Elements "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
 
     def transform_elements(
         self,

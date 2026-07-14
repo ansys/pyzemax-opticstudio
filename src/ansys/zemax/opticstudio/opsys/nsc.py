@@ -43,7 +43,7 @@ from ..nsc_objects.sources import SourceObject, SourceObjectData
 from ..sysdata import NscSystemData
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.data import BaseFrozenData
-from ..utilities.net import make_dotnet_list, raise_if_disconnected, raise_if_owner_destroyed
+from ..utilities.net import get_zosapi_symbol, make_dotnet_list, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.reqs import requires_zos
 from ..utilities.units import lens_quantity, to_quantity
 from .base import OpticalSystem
@@ -679,6 +679,73 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         obj = wrap_nsc_object(NCERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
         logger.info("Inserted a new %s object at index %d of system '%s'", obj_type.name, index, self.name)
         return self._insert_component(obj, key=key)
+
+    def modify_reference_objects(
+        self,
+        first: NscObject | str | int,
+        last: NscObject | str | int,
+        reference: NscObject | str | int = 0,
+    ):
+        """Modify the reference objects for a range of NSC objects in the system.
+
+        This updates the :attr:`.NscObject.ref_object` attribute for all objects in the range from `first` to `last`
+        (inclusive) to point to the specified `reference` object. The position and rotation of each of these objects
+        will be modified to retain their current position and orientation relative to the new reference object.
+
+        Parameters
+        ----------
+        first : :class:`.NscObject` | str | int
+            The first object in the range to modify. Can be an object, its name, or its number.
+
+        last : :class:`.NscObject` | str | int
+            The last object in the range to modify. Can be an object, its name, or its number.
+
+        reference : :class:`.NscObject` | str | int
+            The reference object to set for the range of objects. Can be an object, its name, or its number.
+
+            Default: 0, such that the objects will be referenced to the global coordinate system.
+
+        Raises
+        ------
+        ValueError
+            If `first` is greater than `last`, or if `reference` is greater than or equal to `first`.
+        RuntimeError
+            If the reference objects could not be modified via the underlying ZOS-API.
+        """
+        if isinstance(first, NscObject):
+            first = first.number
+        else:
+            first = self[first].number
+        if isinstance(last, NscObject):
+            last = last.number
+        else:
+            last = self[last].number
+
+        if first > last:
+            raise ValueError(f"First object number ({first}) must be less than or equal to last object number ({last})")
+
+        if isinstance(reference, NscObject):
+            reference = reference.number
+        else:
+            if reference != 0:
+                reference = self[reference].number
+            reference = int(reference)
+
+        if reference >= first:
+            raise ValueError(f"Reference object number ({reference}) must be less than first object number ({first})")
+
+        status = self.NCE.ModifyReferenceObjects(first, last, reference)
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of ModifyReferenceObjects tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(
+            "Modified reference objects for system '%s' from object %d to %d with %s",
+            self.name,
+            first,
+            last,
+            f"reference object {reference}" if reference else "global coordinate reference",
+        )
 
     def reload_all(self) -> int:
         """Reload all NSC objects in the system which depend on external data file(s).
