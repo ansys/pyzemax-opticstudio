@@ -46,7 +46,7 @@ _TY_KNOWN_FOLDERS = Literal[
     "Macros",
     "MeritFunction",
     "Miscellaneous",
-    "ObjectsApertures2",
+    "ObjectsApertures",
     "ObjectsCadFiles",
     "ObjectsCreoParametricFiles",
     "ObjectsGridFiles",
