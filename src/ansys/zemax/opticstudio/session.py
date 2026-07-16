@@ -32,6 +32,7 @@ from types import ModuleType
 from typing import TYPE_CHECKING, Any, Literal, Optional, cast
 import warnings
 
+from ansys.tools.common.path import get_available_ansys_installations
 from packaging.version import Version
 
 from . import __version__
@@ -337,20 +338,48 @@ class _ZOSSession:
         if not program_files:
             raise RuntimeError("Could not locate Program Files directory!")
 
-        version_list: list[tuple[AZOSVersion, Path]] = []
-        for sd in Path(program_files).iterdir():
-            if not sd.is_dir() or not sd.name.casefold().startswith("ansys zemax opticstudio"):
-                continue
-
+        def _parse_version(folder: Path, ver_name: str | None = None) -> tuple[AZOSVersion, Path] | None:
             try:
-                version_list.append((AZOSVersion(sd.name), sd))
+                return AZOSVersion(ver_name or folder.name), folder
             except ValueError:
                 logger.warning(
                     "Could not parse version from directory name '%s'; skipping this directory in version detection. "
                     "To use this version, you will need to specify the full path, e.g.:  zmx.launch_zos('%s')",
-                    sd.name,
-                    sd.as_posix(),
+                    folder.name,
+                    folder.as_posix(),
                 )
+                return None
+
+        version_list: list[tuple[AZOSVersion, Path]] = []
+        for sd in Path(program_files).iterdir():
+            if not sd.is_dir():
+                continue
+
+            # Check for standalone OpticStudio installations
+            if sd.name.casefold().startswith("ansys zemax opticstudio"):
+                if parsed := _parse_version(sd):
+                    version_list.append(parsed)
+
+        # Check for OpticStudio versions installed via automated installer
+        try:
+            for vnum, path in get_available_ansys_installations().items():
+                zos_path = Path(path) / "Zemax OpticStudio"
+                if vnum <= 0 or not zos_path.is_dir():
+                    continue
+
+                # Note: Auto-installer version directory names do not include service pack information,
+                #       so we cannot parse that here. We simply have to make do without this for the
+                #       version discovery - however the actual version will be determined later on when
+                #       the ZOS object is created, using the app version info. We *could* use a library
+                #       like win32api to get the version info from the OpticStudio.exe file, but this
+                #       would introduce a dependency on pywin32, which I would prefer to avoid for now.
+                epoch, major = divmod(vnum, 10)
+                version_name = f"Ansys Zemax OpticStudio {epoch} R{major}"
+                if parsed := _parse_version(zos_path, version_name):
+                    version_list.append(parsed)
+        except Exception as e:
+            logger.warning("Could not detect OpticStudio versions installed via the Ansys automated installer: %s", e)
+
         version_list.sort(key=lambda x: x[0], reverse=True)  # sort versions in descending order
 
         versions = {ver: path for ver, path in version_list}

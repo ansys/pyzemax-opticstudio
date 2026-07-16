@@ -30,6 +30,7 @@ from pathlib import Path
 import sys
 from typing import TYPE_CHECKING, Any, Literal, Optional
 
+import ansys.tools.common.report as pyansys_report
 from rich.console import Console
 from rich.default_styles import DEFAULT_STYLES
 from rich.logging import RichHandler
@@ -585,6 +586,11 @@ def configure(
     _SESSION.enable_not_yet_impl_log_warnings = not log_disable_nyi_warnings
 
     LOGGER.debug("%s", _SESSION)
+    try:
+        if LOGGER.isEnabledFor(logging.DEBUG):
+            LOGGER.debug("%s", pyansys_report.Report())
+    except Exception as e:
+        LOGGER.warning("Failed to generate PyAnsys environment report: %s", e)
 
 
 def are_nyi_warnings_enabled(value: bool | None = None) -> bool:
