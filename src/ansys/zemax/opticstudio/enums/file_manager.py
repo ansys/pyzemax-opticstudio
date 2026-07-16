@@ -105,7 +105,7 @@ class KnownFolder(Enum):
     Macros = auto()
     MeritFunction = auto()
     Miscellaneous = auto()
-    ObjectsApertures2 = auto()
+    ObjectsApertures = auto()
     ObjectsCadFiles = auto()
     ObjectsCreoParametricFiles = auto()
     ObjectsGridFiles = auto()
@@ -191,7 +191,7 @@ class KnownFolder(Enum):
                 return "/MeritFunction"
             case KnownFolder.Miscellaneous:
                 return "/Miscellaneous"
-            case KnownFolder.ObjectsApertures2:
+            case KnownFolder.ObjectsApertures:
                 return "/Objects/Apertures"
             case KnownFolder.ObjectsCadFiles:
                 return "/Objects/CAD Files"
