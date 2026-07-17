@@ -32,7 +32,20 @@ import math
 import numbers
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Generator, Generic, Iterator, Literal, Optional, Type, cast, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ClassVar,
+    Generator,
+    Generic,
+    Iterator,
+    Literal,
+    Optional,
+    Sequence,
+    Type,
+    cast,
+    overload,
+)
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -47,7 +60,7 @@ from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
-from ..enums.parameters import ParameterSolveType
+from ..enums.parameters import ParameterCategory, ParameterSolveType
 from ..enums.surfaces import SurfaceType
 from ..enums.tools import ToolType
 from ..env import (
@@ -75,6 +88,9 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
 
     from ..analyses.analysis import Analysis
+    from ..analyses.ops.base import SystemAnalyses
+    from ..tools.ops.base import SystemTools
+    from ..tools.optimize.local import _TY_OPT_ALG_TYPE, _TY_OPT_CYCLES_TYPE, LocalOptimizationOutput
     from ..tools.tool import Tool
     from .nsc import NscSystem
     from .seq import SeqSystem
@@ -253,7 +269,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def analyses(self) -> Any:
+    def analyses(self) -> "SystemAnalyses":
         """An interface to open and run analyses on the optical system."""
         pass
 
@@ -391,7 +407,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def tools(self) -> Any:
+    def tools(self) -> "SystemTools":
         """An interface to open and run tools on the optical system."""
         pass
 
@@ -793,8 +809,14 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             for field in self.system_data.fields:
                 yield from field.iter_params()
 
-    def iter_variable_params(self) -> Generator[Parameter, None, None]:
+    def iter_variable_params(self, include_auxiliary: bool = False) -> Generator[Parameter, None, None]:
         """Iterate over all parameters which are currently set as variable in their solvers.
+
+        Parameters
+        ----------
+        include_auxiliary : bool
+            If True, then auxiliary parameters will be included in the iteration. Otherwise, only
+            non-auxiliary variable parameters will be yielded.
 
         Yields
         ------
@@ -802,7 +824,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             Each variable parameter associated with this system.
         """
         for param in self.iter_params():
-            if param.is_variable:
+            if param.is_variable and (include_auxiliary or not param.is_auxiliary):
                 yield param
 
     def get_params(self) -> tuple[Parameter, ...]:
@@ -816,15 +838,21 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """
         return tuple(self.iter_params())
 
-    def get_variable_params(self) -> tuple[Parameter, ...]:
+    def get_variable_params(self, include_auxiliary: bool = False) -> tuple[Parameter, ...]:
         """Get all parameters associated with this system which are currently set as variable in their solvers.
+
+        Parameters
+        ----------
+        include_auxiliary : bool
+            If True, then auxiliary parameters will be included in the iteration. Otherwise, only
+            non-auxiliary variable parameters will be yielded.
 
         Returns
         -------
         params : tuple[:class:`.Parameter`, ...]
             A tuple of all variable parameters associated with this system.
         """
-        return tuple(self.iter_variable_params())
+        return tuple(self.iter_variable_params(include_auxiliary=include_auxiliary))
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
@@ -900,6 +928,50 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         memo = {"custom_copy_name": name}
         copy_sys = deepcopy(self, memo)  # pyright: ignore[reportArgumentType]
         return copy_sys
+
+    def optimize(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        cycles: "_TY_OPT_CYCLES_TYPE" = "auto",
+        num_cores: int | Literal["auto"] = "auto",
+        show_variable_changes: bool = True,
+    ) -> "LocalOptimizationOutput":
+        """Optimize the optical system with a local optimization algorithm.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
+            The number of optimization cycles to perform.
+
+            Default: "auto"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        show_variable_changes : bool
+            If True, then the changes in variable parameters will be tabulated and printed to the console
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.LocalOptimizationOutput`
+            The output of the local optimization execution.
+        """
+        out = self.tools.run_local_optimization(algorithm=algorithm, cycles=cycles, num_cores=num_cores)
+        if show_variable_changes:
+            out.tabulate()
+        return out
 
     @abc.abstractmethod
     def remove(self, comp: T_Component | str | int) -> T_CompData:
@@ -990,20 +1062,41 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
 
-    def set_all_params_variable(self):
+    def set_all_params_variable(
+        self,
+        exclude_comps: Sequence[T_Component] | T_Component | None = None,
+        exclude_categories: Sequence[ParameterCategory] | ParameterCategory | None = None,
+    ) -> int:
         """Set all parameters as variable via their solvers, if they can be set as variable.
 
         The solve type of any parameters which cannot be set as variable will be left unchanged.
+
+        Parameters
+        ----------
+        exclude_comps : Sequence[:class:`.Component`] | :class:`.Component` | None
+            If given, any parameters associated with these components will be excluded from being set as variable.
+
+        exclude_categories : Sequence[:class:`.ParameterCategory`] | :class:`.ParameterCategory` | None
+            If given, any parameters of these categories will be excluded from being set as variable.
 
         Returns
         -------
         num : int
             The number of parameters successfully set as variable.
         """
+        if not isinstance(exclude_comps, Sequence):
+            exclude_comps = (exclude_comps,) if exclude_comps is not None else ()
+        if not isinstance(exclude_categories, Sequence):
+            exclude_categories = (exclude_categories,) if exclude_categories is not None else ()
+
         num_set = 0
         with tighten_log_level("WARNING"):
             for param in self.iter_params():
-                if param.can_be_variable:
+                if (
+                    param.can_be_variable
+                    and param.owner not in exclude_comps
+                    and param.category not in exclude_categories
+                ):
                     param.solver.solve(ParameterSolveType.Variable)
                     num_set += 1
         logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)

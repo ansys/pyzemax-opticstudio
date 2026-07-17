@@ -985,7 +985,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         for surf, prev_coat in zip(self, prev_coatings):
             if surf.coating.value != prev_coat:
                 changed_surfs.append(surf)
-                self._mark_param_changed(surf.coating)
+                surf.coating._mark_changed(check_status=False)
 
         if changed_surfs:
             if coating_name == "None":
@@ -1001,6 +1001,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                     self.name,
                     ", ".join(quoted(surf.name) for surf in changed_surfs),
                 )
+            self._auto_check_status(severity="MajorValueChanges")
+
         return changed_surfs
 
     def remove_coatings(self) -> list[Surface]:

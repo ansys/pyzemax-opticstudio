@@ -403,10 +403,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
                 ),
             )
 
-        self.owner._mark_param_changed(self)
-        opsys = get_owning_opsys(self)
-        opsys._mark_param_changed(self)
-        opsys._auto_check_status(severity=self._value_severity)
+        self._mark_changed()
 
     @property
     def solver(self) -> T_SolverType:
@@ -449,6 +446,13 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
                     setattr(cell_proxy, self._static_cell_proxy_attr, value)
                 else:
                     cell_proxy = value
+
+    def _mark_changed(self, check_status: bool = True):
+        self.owner._mark_param_changed(self)
+        opsys = get_owning_opsys(self)
+        opsys._mark_param_changed(self)
+        if check_status:
+            opsys._auto_check_status(severity=self._value_severity)
 
     def _reset_cell_handle(self):
         if cell_name := self.__api_cell_name:

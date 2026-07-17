@@ -1,0 +1,223 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: MIT
+#
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+"""Result classes for Local Optimization tool executions."""
+
+from dataclasses import dataclass
+import math
+from typing import TYPE_CHECKING, Optional, Union
+
+import rich
+from rich import box as _rich_Box
+from rich.table import Table as _rich_Table
+from rich.text import Text as _rich_Text
+
+from ..... import Unit
+from .....enums.parameters import ParameterCategory
+from .....enums.tools import ToolType
+from .....utilities._type_aliases import ParameterValueTy
+from .....utilities.strings import quoted
+from .....utilities.units import value_magnitude
+from ...base import BaseExecMetadata
+from ..generic import ToolOutput
+
+if TYPE_CHECKING:
+    from matplotlib.colors import Colormap
+    from rich.console import OverflowMethod as _rich_OverflowMethod
+
+    from .....parameter import Parameter
+
+
+@dataclass(frozen=True, eq=False)
+class LocalOptimizationExecMetadata(BaseExecMetadata):
+    """Local optimization execution metadata."""
+
+    initial_merit_function: float
+    final_merit_function: float
+    algorithm: str
+    cycles: str
+    num_targets: int
+    num_variables: int
+
+    _name_formatter = {
+        **BaseExecMetadata._name_formatter,
+        "num_targets": "Number of Targets",
+        "num_variables": "Number of Variables",
+    }
+
+    _value_formatter = {
+        **BaseExecMetadata._value_formatter,
+        "algorithm": lambda v: quoted(v.title()),
+        "cycles": quoted,
+    }
+
+
+class LocalOptimizationOutput(ToolOutput[LocalOptimizationExecMetadata]):
+    """Results from the execution of :meth:`.LocalOptimizationTool.run`."""
+
+    def __init__(
+        self,
+        metadata: LocalOptimizationExecMetadata,
+        variables: dict["Parameter", tuple[ParameterValueTy, ParameterValueTy]],
+        *args,
+        **kwargs,
+    ):
+        """Construct the output."""
+        super().__init__(ToolType.LocalOptimization, metadata, *args, **kwargs)
+        self.__variables = variables
+
+    @property
+    def description(self) -> str:
+        """Brief description of the output."""
+        return "Local Optimization Execution"
+
+    @property
+    def improvement_factor(self) -> float:
+        """Get the improvement factor of the merit function."""
+        return self.metadata.initial_merit_function / self.metadata.final_merit_function
+
+    @property
+    def variables(self) -> dict["Parameter", tuple[ParameterValueTy, ParameterValueTy]]:
+        """Get the variables and their initial and final values."""
+        return self.__variables
+
+    def tabulate(
+        self,
+        apply_cmap: Optional[Union[str, "Colormap"]] = "cet_bkr",
+        overflow: "_rich_OverflowMethod" = "fold",
+        show: bool = True,
+        double_fmt: str = ".5g",
+        **kwargs,
+    ) -> dict[ParameterCategory, _rich_Table]:
+        """Create rich tables showing changes in variable values due to local optimization.
+
+        Parameters
+        ----------
+        apply_cmap : str or dict, optional
+            Colormap to apply for showing percentage change in variable values. Set to
+            None to disable colormap application.
+
+            Default: "cet_bkr"
+
+        overflow : str, optional
+            The overflow handling method for each table column.
+
+            Default: "fold"
+
+        show : bool, optional
+            Whether to display the table(s) immediately.
+
+            Default: True
+
+        double_fmt : str, optional
+            Format string for floating-point values.
+
+            Default: ".5g"
+
+        **kwargs : dict, optional
+            Additional keyword arguments passed to the table constructor.
+
+        Returns
+        -------
+        tables : dict[:class:`.ParameterCategory`, :class:`rich.table.Table`]
+            The rich table objects, grouped by parameter category.
+        """
+
+        def _get_parameter_unit(parameter: "Parameter"):
+            get_units = getattr(parameter, "_get_units", None)
+            if get_units is None:
+                return Unit("")
+            return get_units()
+
+        def _format_parameter_name(parameter: "Parameter", unit) -> str:
+            if unit == Unit(""):
+                return parameter.name
+            return f"{parameter.name} [{unit:~P}]"
+
+        def _format_value_cell(value: ParameterValueTy) -> str:
+            vm = value_magnitude(value)
+            if isinstance(vm, str):
+                return vm
+            return f"{vm:{double_fmt}}"
+
+        variables = [(parameter, values) for parameter, values in self.variables.items()]
+
+        rows: list[tuple[ParameterCategory, "Parameter", ParameterValueTy, ParameterValueTy, Unit, float | None]] = []
+        for parameter, (initial_value, final_value) in variables:
+            initial_vm = value_magnitude(initial_value)
+            final_vm = value_magnitude(final_value)
+            pct_change = None
+            if not isinstance(initial_vm, str) and not isinstance(final_vm, str) and initial_vm != 0:
+                candidate_pct_change = 100 * (final_vm - initial_vm) / initial_vm
+                if math.isfinite(candidate_pct_change):
+                    pct_change = candidate_pct_change
+
+            rows.append(
+                (parameter.category, parameter, initial_value, final_value, _get_parameter_unit(parameter), pct_change)
+            )
+
+        max_abs_pct_change = max((abs(pct_change) for *_, pct_change in rows if pct_change), default=0)
+
+        cmap = None
+        if apply_cmap is not None and max_abs_pct_change > 0:
+            import matplotlib.pyplot as plt
+
+            try:
+                import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
+            except ImportError:
+                pass
+
+            cmap = plt.get_cmap(apply_cmap) if isinstance(apply_cmap, str) else apply_cmap
+
+        def _row_style(pct_change: float | None) -> str:
+            if cmap is None or pct_change is None or pct_change == 0:
+                return ""
+
+            norm_change = pct_change / max_abs_pct_change
+            r, g, b = cmap(0.5 + 0.4 * norm_change, bytes=True)[:3]
+            return f"on rgb({r},{g},{b})"
+
+        kwargs.setdefault("box", _rich_Box.SIMPLE)
+
+        tables: dict[ParameterCategory, _rich_Table] = {}
+        for category, parameter, initial_value, final_value, unit, pct_change in rows:
+            if category not in tables:
+                table = _rich_Table(title=f"Changes in {category.name} variables", **kwargs)
+                table.add_column("Parameter name", overflow=overflow)
+                table.add_column("Initial value", justify="right", overflow=overflow)
+                table.add_column("Final value", justify="right", overflow=overflow)
+                table.add_column("Change (%)", justify="right", overflow=overflow)
+                tables[category] = table
+
+            tables[category].add_row(
+                _rich_Text(_format_parameter_name(parameter, unit)),
+                _rich_Text(_format_value_cell(initial_value)),
+                _rich_Text(_format_value_cell(final_value)),
+                _rich_Text("" if pct_change is None else f"{pct_change:{double_fmt}}"),
+                style=_row_style(pct_change),
+            )
+
+        if show:
+            for table in tables.values():
+                rich.print(table)
+
+        return tables

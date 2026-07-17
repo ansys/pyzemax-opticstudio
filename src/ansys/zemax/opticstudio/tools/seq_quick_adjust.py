@@ -220,6 +220,8 @@ class SeqQuickAdjustTool(Tool):
             **filter_none_to_dict(parameter=parameter, criterion=criterion, evaluation_surface=evaluation_surface),
         )
         final_pvalue = param.value if param is not None else self.parameter.value
+        if initial_pvalue != final_pvalue:
+            param._mark_changed()
 
         logger.info(f"Quick Adjust adjusted {param.name} from {initial_pvalue:~#P} to {final_pvalue:~#P}")
 

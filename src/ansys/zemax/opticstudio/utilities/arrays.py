@@ -138,6 +138,11 @@ def rich_tabulate_array(
         table.add_column(_format_rich_table_header(name, col), justify="right", overflow=overflow)
 
         if apply_cmap is not None:
+            try:
+                import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
+            except ImportError:
+                pass
+
             col = value_magnitude(col)
             finite_col = col[np.isfinite(col)]
             if finite_col.size > 0:

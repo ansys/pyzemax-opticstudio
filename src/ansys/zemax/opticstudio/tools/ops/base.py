@@ -38,6 +38,7 @@ from ...utilities.net import raise_if_owner_destroyed
 from ..export_to_cad import ExportToCADOutput, ExportToCADTool
 from ..export_to_speos_whitebox import ExportToSpeosWhiteboxOutput, ExportToSpeosWhiteboxTool
 from ..file_manager import FileManager, ProjectToFileConverter
+from ..optimize.local import _TY_OPT_ALG_TYPE, _TY_OPT_CYCLES_TYPE, LocalOptimizationOutput, LocalOptimizationTool
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
@@ -74,6 +75,7 @@ class Tools:
             "export_to_speos_whitebox.ExportToSpeosWhiteboxTool",
             "export_to_speos_whitebox",
         ),
+        ToolType.LocalOptimization: ("optimize.local.LocalOptimizationTool", "local_optimization"),
     }
 
     @classmethod
@@ -822,6 +824,86 @@ class Tools:
                 object_number=object_number,
             )
 
+    @staticmethod
+    def open_local_optimization(opsys: T_SystemType | str | None = None) -> LocalOptimizationTool:
+        """Open a new Local Optimization tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.LocalOptimizationTool`
+            The newly instantiated Local Optimization tool object.
+        """
+        return LocalOptimizationTool(opsys)
+
+    @classmethod
+    def run_local_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        cycles: _TY_OPT_CYCLES_TYPE | int = "auto",
+        num_cores: int | Literal["auto"] = "auto",
+    ) -> LocalOptimizationOutput:
+        """Execute a new Local Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
+            The number of optimization cycles to perform.
+
+            Default: "auto"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        Returns
+        -------
+        out : :class:`.LocalOptimizationOutput`
+            The output of the local optimization execution.
+        """
+        with cls.open_local_optimization(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                algorithm=algorithm,
+                cycles=cycles,
+                num_cores=num_cores,
+            )
+
 
 class SystemTools(Generic[T_SystemType]):
     """An interface through which to open and run tools on a specific optical system."""
@@ -1393,4 +1475,65 @@ class SystemTools(Generic[T_SystemType]):
             start_surface=start_surface,
             end_surface=end_surface,
             object_number=object_number,
+        )
+
+    def open_local_optimization(self) -> LocalOptimizationTool:
+        """Open a new Local Optimization tool.
+
+        Returns
+        -------
+        tool : :class:`.LocalOptimizationTool`
+            The newly instantiated Local Optimization tool object.
+        """
+        return Tools.open_local_optimization(self.opsys)
+
+    def run_local_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        cycles: _TY_OPT_CYCLES_TYPE | int = "auto",
+        num_cores: int | Literal["auto"] = "auto",
+    ) -> LocalOptimizationOutput:
+        """Execute a new Local Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
+            The number of optimization cycles to perform.
+
+            Default: "auto"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        Returns
+        -------
+        out : :class:`.LocalOptimizationOutput`
+            The output of the local optimization execution.
+        """
+        return Tools.run_local_optimization(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            algorithm=algorithm,
+            cycles=cycles,
+            num_cores=num_cores,
         )
