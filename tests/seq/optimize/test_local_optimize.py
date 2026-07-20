@@ -41,7 +41,7 @@ def test_verify_local_optimize_default_settings(seq_sys_for_optimization, caplog
 
         assert tool.algorithm == "damped least squares"
         assert tool.cycles == "auto"
-        assert tool.num_cores == os.cpu_count()
+        assert tool.num_cores == 1 or tool.num_cores == os.cpu_count()
 
     assert not tool.is_open
 

@@ -202,7 +202,9 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         self.__validators: list[_Ty_Param_Validator] = validators
 
         self.__solver: Optional[T_SolverType] = (
-            cast(T_SolverType, self._solver_class_type(self)) if self._solver_class_type is not None else None
+            cast(T_SolverType, self._solver_class_type(self))
+            if self._solver_class_type is not None and not self.is_auxiliary
+            else None
         )
 
         self.__enabled = enabled
@@ -409,7 +411,13 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
     def solver(self) -> T_SolverType:
         """The solver associated with this parameter, if applicable."""
         if self.__solver is None:
-            raise AttributeError(f"Parameter '{self.name}' does not have an associated solver.")
+            msg = f"Parameter '{self.name}' does not have an associated solver."
+            if self.is_auxiliary:
+                msg += (
+                    f" Solvers cannot currently be applied to auxiliary parameters - please use the linked "
+                    f"primary parameter '{self.linked_name}' instead to modify the solve type."
+                )
+            raise AttributeError(msg)
         return self.__solver
 
     @property

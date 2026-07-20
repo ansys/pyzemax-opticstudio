@@ -60,6 +60,12 @@ def test_default_state_param_solvers(default_seq_sys, caplog):
     opsys = default_seq_sys
 
     for param in opsys.iter_params():
+        if param.is_auxiliary:
+            assert not param.is_solvable
+            with pytest.raises(AttributeError, match="does not have an associated solver"):
+                _ = param.solver
+            continue
+
         if param.category == zmx.ParameterCategory.Curvature:
             assert param.is_solvable
             assert isinstance(param.solver, SeqCurvatureParameterSolver)
@@ -126,7 +132,7 @@ def test_set_all_params_as_variable(double_gauss_sys, caplog):
     "data",
     (
         {"target": (10, "radius"), "ref": (2, "radius")},
-        {"target": (5, "curv"), "ref": (2, "thickness"), "scale": 0.1},
+        {"target": (5, "radius"), "ref": (2, "thickness"), "scale": 0.1},
         {"target": (11, "thickness"), "ref": (10, "thickness"), "scale": 10, "offset": 3},
         {"target": (8, "material"), "ref": (1, "material")},
         {"target": (9, "clear_sdia"), "ref": (8, "clear_sdia"), "scale": 1.1},
@@ -241,11 +247,10 @@ def test_solve_invalid_surface_pickup_data_type_mismatch(double_gauss_sys, caplo
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.parametrize("pname", ("radius", "curv"))
-def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, pname, caplog):
+def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, caplog):
     opsys = double_gauss_sys
 
-    param = getattr(opsys.last_surface, pname)
+    param = opsys.last_surface.radius
     orig_solve_type = param.solver.solve_type
     orig_value = param.value
     assert param.is_solvable
@@ -254,10 +259,7 @@ def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, pname
         assert solve_settings.angle.value == zmx.Quantity(-0.15, "deg")
 
         assert param.solver.solve_type == zmx.ParameterSolveType.MarginalRayAngle
-        if pname == "radius":
-            assert result.new_value < orig_value
-        else:
-            assert result.new_value > orig_value
+        assert result.new_value < orig_value
         assert result.old_value == orig_value
         assert param.value == result.new_value
 

@@ -809,14 +809,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             for field in self.system_data.fields:
                 yield from field.iter_params()
 
-    def iter_variable_params(self, include_auxiliary: bool = False) -> Generator[Parameter, None, None]:
+    def iter_variable_params(self) -> Generator[Parameter, None, None]:
         """Iterate over all parameters which are currently set as variable in their solvers.
-
-        Parameters
-        ----------
-        include_auxiliary : bool
-            If True, then auxiliary parameters will be included in the iteration. Otherwise, only
-            non-auxiliary variable parameters will be yielded.
 
         Yields
         ------
@@ -824,7 +818,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             Each variable parameter associated with this system.
         """
         for param in self.iter_params():
-            if param.is_variable and (include_auxiliary or not param.is_auxiliary):
+            if param.is_variable:
                 yield param
 
     def get_params(self) -> tuple[Parameter, ...]:
@@ -838,21 +832,15 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         """
         return tuple(self.iter_params())
 
-    def get_variable_params(self, include_auxiliary: bool = False) -> tuple[Parameter, ...]:
+    def get_variable_params(self) -> tuple[Parameter, ...]:
         """Get all parameters associated with this system which are currently set as variable in their solvers.
-
-        Parameters
-        ----------
-        include_auxiliary : bool
-            If True, then auxiliary parameters will be included in the iteration. Otherwise, only
-            non-auxiliary variable parameters will be yielded.
 
         Returns
         -------
         params : tuple[:class:`.Parameter`, ...]
             A tuple of all variable parameters associated with this system.
         """
-        return tuple(self.iter_variable_params(include_auxiliary=include_auxiliary))
+        return tuple(self.iter_variable_params())
 
     def get_wavelength(self, key: str | int | Callable[[Wavelength], bool]) -> Wavelength | None:
         """Get the :class:`.Wavelength` object pointed to by key.
