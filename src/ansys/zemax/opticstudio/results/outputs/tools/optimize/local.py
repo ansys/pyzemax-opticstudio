@@ -175,10 +175,13 @@ class LocalOptimizationOutput(ToolOutput[LocalOptimizationExecMetadata]):
                 (parameter.category, parameter, initial_value, final_value, _get_parameter_unit(parameter), pct_change)
             )
 
-        max_abs_pct_change = max((abs(pct_change) for *_, pct_change in rows if pct_change), default=0)
+        max_abs_pct_change: dict[ParameterCategory, float] = {}
+        for category, *_, pct_change in rows:
+            if pct_change:
+                max_abs_pct_change[category] = max(max_abs_pct_change.get(category, 0), abs(pct_change))
 
         cmap = None
-        if apply_cmap is not None and max_abs_pct_change > 0:
+        if apply_cmap is not None and any(max_abs_pct_change.values()):
             import matplotlib.pyplot as plt
 
             try:
@@ -188,11 +191,12 @@ class LocalOptimizationOutput(ToolOutput[LocalOptimizationExecMetadata]):
 
             cmap = plt.get_cmap(apply_cmap) if isinstance(apply_cmap, str) else apply_cmap
 
-        def _row_style(pct_change: float | None) -> str:
-            if cmap is None or pct_change is None or pct_change == 0:
+        def _row_style(category: ParameterCategory, pct_change: float | None) -> str:
+            category_max_abs_pct_change = max_abs_pct_change.get(category, 0)
+            if cmap is None or pct_change is None or pct_change == 0 or category_max_abs_pct_change == 0:
                 return ""
 
-            norm_change = pct_change / max_abs_pct_change
+            norm_change = pct_change / category_max_abs_pct_change
             r, g, b = cmap(0.5 + 0.4 * norm_change, bytes=True)[:3]
             return f"on rgb({r},{g},{b})"
 
@@ -213,7 +217,7 @@ class LocalOptimizationOutput(ToolOutput[LocalOptimizationExecMetadata]):
                 _rich_Text(_format_value_cell(initial_value)),
                 _rich_Text(_format_value_cell(final_value)),
                 _rich_Text("" if pct_change is None else f"{pct_change:{double_fmt}}"),
-                style=_row_style(pct_change),
+                style=_row_style(category, pct_change),
             )
 
         if show:

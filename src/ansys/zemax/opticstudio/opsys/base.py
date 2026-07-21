@@ -78,7 +78,12 @@ from ..surfaces._mapper import get_surface_class
 from ..surfaces.surface import SurfaceData
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import SystemWavelengths, Wavelength
-from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    ParameterValueTy,
+)
 from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
 from ..utilities.strings import indent, quoted
@@ -90,7 +95,7 @@ if TYPE_CHECKING:
     from ..analyses.analysis import Analysis
     from ..analyses.ops.base import SystemAnalyses
     from ..tools.ops.base import SystemTools
-    from ..tools.optimize.local import _TY_OPT_ALG_TYPE, _TY_OPT_CYCLES_TYPE, LocalOptimizationOutput
+    from ..tools.optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationOutput
     from ..tools.tool import Tool
     from .nsc import NscSystem
     from .seq import SeqSystem
@@ -917,13 +922,34 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         copy_sys = deepcopy(self, memo)  # pyright: ignore[reportArgumentType]
         return copy_sys
 
+    # fmt: off
+    @overload
+    def optimize(
+        self,
+        *,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
+        num_cores: int | Literal["auto"] = ...,
+        show_variable_changes: bool = ...,
+    ) -> LocalOptimizationOutput: ...
+    @overload  # noqa: E301
+    def optimize(
+        self,
+        *,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        duration: ConvertableToRealScalarQuantityTy = ...,
+        num_cores: int | Literal["auto"] = ...,
+        show_variable_changes: bool = ...,
+    ) -> LocalOptimizationOutput: ...
+    # fmt: on
+
     def optimize(
         self,
         *,
         algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
-        cycles: "_TY_OPT_CYCLES_TYPE" = "auto",
         num_cores: int | Literal["auto"] = "auto",
         show_variable_changes: bool = True,
+        **kwargs,
     ) -> "LocalOptimizationOutput":
         """Optimize the optical system with a local optimization algorithm.
 
@@ -938,6 +964,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             The number of optimization cycles to perform.
 
             Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+            are given, then ``cycles`` will be ignored.
+
+            Default: None
 
         num_cores : int | "auto"
             The number of CPU cores to use for the optimization. If "auto", then the tool
@@ -956,7 +989,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         out : :class:`.LocalOptimizationOutput`
             The output of the local optimization execution.
         """
-        out = self.tools.run_local_optimization(algorithm=algorithm, cycles=cycles, num_cores=num_cores)
+        out = self.tools.run_local_optimization(algorithm=algorithm, num_cores=num_cores, **kwargs)
         if show_variable_changes:
             out.tabulate()
         return out
@@ -1052,6 +1085,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     def set_all_params_variable(
         self,
+        clear_existing: bool = False,
         exclude_comps: Sequence[T_Component] | T_Component | None = None,
         exclude_categories: Sequence[ParameterCategory] | ParameterCategory | None = None,
     ) -> int:
@@ -1061,6 +1095,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
+        clear_existing : bool
+            If True, any existing variable parameters will be cleared before setting parameters as variable.
+
+            Default: False
+
         exclude_comps : Sequence[:class:`.Component`] | :class:`.Component` | None
             If given, any parameters associated with these components will be excluded from being set as variable.
 
@@ -1076,6 +1115,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             exclude_comps = (exclude_comps,) if exclude_comps is not None else ()
         if not isinstance(exclude_categories, Sequence):
             exclude_categories = (exclude_categories,) if exclude_categories is not None else ()
+
+        if clear_existing:
+            self.clear_variable_params()
 
         num_set = 0
         with tighten_log_level("WARNING"):

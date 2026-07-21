@@ -25,7 +25,7 @@
 import importlib
 import logging
 from pathlib import Path
-from typing import Generic, Literal, cast
+from typing import Generic, Literal, cast, overload
 import weakref
 
 from ..._typing import TypeVar
@@ -38,7 +38,7 @@ from ...utilities.net import raise_if_owner_destroyed
 from ..export_to_cad import ExportToCADOutput, ExportToCADTool
 from ..export_to_speos_whitebox import ExportToSpeosWhiteboxOutput, ExportToSpeosWhiteboxTool
 from ..file_manager import FileManager, ProjectToFileConverter
-from ..optimize.local import _TY_OPT_ALG_TYPE, _TY_OPT_CYCLES_TYPE, LocalOptimizationOutput, LocalOptimizationTool
+from ..optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationOutput, LocalOptimizationTool
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
@@ -844,6 +844,33 @@ class Tools:
         """
         return LocalOptimizationTool(opsys)
 
+    # fmt: off
+    @overload
+    @classmethod
+    def run_local_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_local_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        duration: ConvertableToRealScalarQuantityTy = ...,
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    # fmt: on
+
     @classmethod
     def run_local_optimization(
         cls,
@@ -852,8 +879,8 @@ class Tools:
         *,
         show_progress: bool = False,
         algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
-        cycles: _TY_OPT_CYCLES_TYPE | int = "auto",
         num_cores: int | Literal["auto"] = "auto",
+        **kwargs,
     ) -> LocalOptimizationOutput:
         """Execute a new Local Optimization tool with the specified settings.
 
@@ -886,6 +913,13 @@ class Tools:
 
             Default: "auto"
 
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+            are given, then ``cycles`` will be ignored.
+
+            Default: None
+
         num_cores : int | "auto"
             The number of CPU cores to use for the optimization. If "auto", then the tool
             will automatically determine the optimal number of cores to use.
@@ -900,7 +934,8 @@ class Tools:
                 name=name,
                 show_progress=show_progress,
                 algorithm=algorithm,
-                cycles=cycles,
+                cycles=kwargs.get("cycles", "auto") if "duration" not in kwargs else "inf",
+                duration=kwargs.get("duration"),
                 num_cores=num_cores,
             )
 
@@ -1487,14 +1522,37 @@ class SystemTools(Generic[T_SystemType]):
         """
         return Tools.open_local_optimization(self.opsys)
 
+    # fmt: off
+    @overload
+    def run_local_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    @overload  # noqa: E301
+    def run_local_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        duration: ConvertableToRealScalarQuantityTy = ...,
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    # fmt: on
+
     def run_local_optimization(
         self,
         name: str | None = None,
         *,
         show_progress: bool = False,
         algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
-        cycles: _TY_OPT_CYCLES_TYPE | int = "auto",
         num_cores: int | Literal["auto"] = "auto",
+        **kwargs,
     ) -> LocalOptimizationOutput:
         """Execute a new Local Optimization tool with the specified settings.
 
@@ -1520,6 +1578,13 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: "auto"
 
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+            are given, then ``cycles`` will be ignored.
+
+            Default: None
+
         num_cores : int | "auto"
             The number of CPU cores to use for the optimization. If "auto", then the tool
             will automatically determine the optimal number of cores to use.
@@ -1534,6 +1599,6 @@ class SystemTools(Generic[T_SystemType]):
             name=name,
             show_progress=show_progress,
             algorithm=algorithm,
-            cycles=cycles,
             num_cores=num_cores,
+            **kwargs,
         )

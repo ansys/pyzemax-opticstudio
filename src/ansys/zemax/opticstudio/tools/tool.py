@@ -36,8 +36,11 @@ from ..results.outputs.base import BaseExecMetadata
 from ..results.outputs.tools import ToolOutput
 from ..task import Task
 from ..utilities import net
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..utilities.misc import timed_op
+from ..utilities.net import get_zosapi_symbol
 from ..utilities.strings import indent
+from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +96,7 @@ class Tool(Task):
             self.settings_view._cleanup()
             self._is_open = False
 
-    def _base_run(self, show_progress: bool, **kwargs):
+    def _base_run(self, show_progress: bool, **kwargs) -> BaseExecMetadata:
         from ..launcher import get_zos
 
         opsys_name = self.opsys.name
@@ -140,6 +143,73 @@ class Tool(Task):
                     f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed "
                     f"with message: {self.TheTool.ErrorMessage}"
                 )
+
+            if status := self.TheTool.Status:
+                logger.warning(
+                    "%s tool execution, on system '%s', resulted in the message:\n\t%s",
+                    self.name,
+                    opsys_name,
+                    status,
+                )
+
+        self.opsys._auto_check_status(severity=self._action_severity)
+
+        zos = get_zos()
+        return BaseExecMetadata(
+            zos_version=zos.version,
+            zos_license=zos.license_type.name,
+            lens_file=self.opsys.filepath,
+            system_title=self.opsys.title,
+            system_author=self.opsys.author,
+            system_descr=self.opsys.description,
+            exec_time=dur,
+        )
+
+    def _base_run_with_timeout(
+        self,
+        timeout: ConvertableToRealScalarQuantityTy,
+        expect_finite_completion: bool = True,
+        **kwargs,
+    ) -> BaseExecMetadata:
+        from ..launcher import get_zos
+
+        qtimeout = to_quantity(timeout, "s")
+        if qtimeout.m <= 0:
+            raise ValueError(f"Timeout must be a positive quantity, got {qtimeout:~#P}")
+
+        opsys_name = self.opsys.name
+        with self.temp_settings(lock=True, **kwargs):
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(
+                    f"Running a {self.name} on system '{opsys_name}', with a timeout of {qtimeout:.3f~#P}, "
+                    f"and the following settings:\n{indent(self.settings_view)}",
+                )
+            else:
+                logger.info(f"Running a {self.name} on system '{opsys_name}', with a timeout of {qtimeout:.3f~#P}")
+
+            self._cache_settings()
+
+            dur, rstat = timed_op(lambda: self.TheTool.RunAndWaitWithTimeout(qtimeout.m))
+            if rstat == get_zosapi_symbol("Tools.RunStatus.Completed"):
+                logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
+            elif rstat == get_zosapi_symbol("Tools.RunStatus.FailedToStart"):
+                msg = f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed to start!"
+                if errmsg := str(self.TheTool.ErrorMessage):
+                    msg += f" Message: {errmsg}"
+                raise RuntimeError(msg)
+            elif rstat == get_zosapi_symbol("Tools.RunStatus.TimedOut"):
+                if expect_finite_completion:
+                    logger.warning(
+                        f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', "
+                        f"timed out after {qtimeout:.3f~#P}."
+                    )
+                else:
+                    logger.info(
+                        f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', "
+                        f"ran for {qtimeout:.3f~#P} before being stopped due to specified timeout."
+                    )
+            self.TheTool.Cancel()
+            self.TheTool.WaitForCompletion()
 
             if status := self.TheTool.Status:
                 logger.warning(

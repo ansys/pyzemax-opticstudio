@@ -27,6 +27,8 @@ import os
 
 import pytest
 
+import ansys.zemax.opticstudio as zmx
+
 from ...utils import (
     assert_max_log_level,
     evaluate_lazy_settings,
@@ -54,6 +56,7 @@ def test_verify_local_optimize_default_settings(seq_sys_for_optimization, caplog
         {},
         {"algorithm": "orthogonal descent", "cycles": 10, "num_cores": 4},
         {"cycles": "5", "num_cores": 1},
+        {"duration": "0.03 min"},
     ),
 )
 def test_exec_local_optimize(seq_sys_for_optimization, settings, caplog):
@@ -76,6 +79,10 @@ def test_exec_local_optimize(seq_sys_for_optimization, settings, caplog):
 
         var_tables = out.tabulate(show=False)
         assert set(var_tables.keys()) == var_categories
+
+        if timeout := settings.get("duration"):
+            qtimeout = zmx.Quantity(timeout)
+            assert 0.9 * qtimeout <= out.metadata.exec_time <= 1.1 * qtimeout
 
     assert pytest.approx(opsys.calculate_merit_function()) == out.metadata.initial_merit_function
 

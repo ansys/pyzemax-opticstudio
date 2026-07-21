@@ -35,6 +35,7 @@ from ...results.outputs.tools.optimize.local import (
     LocalOptimizationOutput,
 )
 from ...task import SettingsView, Task
+from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...utilities.misc import filter_none_to_dict
 from ..tool import Tool
 
@@ -175,6 +176,7 @@ class LocalOptimizationTool(Tool):
         algorithm: _TY_OPT_ALG_TYPE | None = None,
         cycles: _TY_OPT_CYCLES_TYPE | int | None = None,
         num_cores: int | Literal["auto"] | None = None,
+        duration: ConvertableToRealScalarQuantityTy | None = None,
         **_,
     ) -> LocalOptimizationOutput:
         """Execute the local optimization with the specified settings.
@@ -209,18 +211,27 @@ class LocalOptimizationTool(Tool):
         if num_variables == 0:
             raise RuntimeError("Local optimization cannot be run as there are no variables defined in the system.")
 
-        if (cycles is not None and cycles == "inf") or (cycles is None and self.cycles == "inf"):
-            raise NotImplementedError()
+        specified_settings = filter_none_to_dict(algorithm=algorithm, cycles=cycles, num_cores=num_cores)
+        if duration is not None and specified_settings.get("cycles", self.cycles) != "inf":
+            logger.warning(
+                "The 'duration' argument is only applicable when 'cycles' is set to 'inf'. "
+                "Since 'cycles' is not set to 'inf', the 'duration' argument will be ignored."
+            )
+        if duration is None and specified_settings.get("cycles", self.cycles) == "inf":
+            raise ValueError(
+                "The 'duration' argument must be specified when 'cycles' is set to 'inf'. "
+                "Please provide a positive duration value."
+            )
 
         variables = self.opsys.get_variable_params()
         variable_values = {v: (v.value, v.value) for v in variables}
 
         initial_mf = float(self.TheTool.InitialMeritFunction)
 
-        base_meta = self._base_run(
-            show_progress=show_progress,
-            **filter_none_to_dict(algorithm=algorithm, cycles=cycles, num_cores=num_cores),
-        )
+        if duration is None:
+            base_meta = self._base_run(show_progress=show_progress, **specified_settings)
+        else:
+            base_meta = self._base_run_with_timeout(duration, expect_finite_completion=False, **specified_settings)
 
         final_mf = float(self.TheTool.CurrentMeritFunction)
         logger.info(
