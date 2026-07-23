@@ -231,7 +231,9 @@ class LocalOptimizationTool(Tool):
         if duration is None:
             base_meta = self._base_run(show_progress=show_progress, **specified_settings)
         else:
-            base_meta = self._base_run_with_timeout(duration, expect_finite_completion=False, **specified_settings)
+            base_meta = self._base_run_with_timeout(
+                duration, show_progress=show_progress, expect_finite_completion=False, **specified_settings
+            )
 
         final_mf = float(self.TheTool.CurrentMeritFunction)
         logger.info(

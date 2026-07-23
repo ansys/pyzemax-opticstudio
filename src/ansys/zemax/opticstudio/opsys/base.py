@@ -95,6 +95,8 @@ if TYPE_CHECKING:
     from ..analyses.analysis import Analysis
     from ..analyses.ops.base import SystemAnalyses
     from ..tools.ops.base import SystemTools
+    from ..tools.optimize.global_search import _TY_FILTERING_LEVEL, GlobalSearchOptimizationOutput
+    from ..tools.optimize.hammer import HammerOptimizationOutput
     from ..tools.optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationOutput
     from ..tools.tool import Tool
     from .nsc import NscSystem
@@ -992,6 +994,126 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         out = self.tools.run_local_optimization(algorithm=algorithm, num_cores=num_cores, **kwargs)
         if show_variable_changes:
             out.tabulate()
+        return out
+
+    def hammer(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        duration: ConvertableToRealScalarQuantityTy = "10 s",
+        show_variable_changes: bool = True,
+    ) -> "HammerOptimizationOutput":
+        """Execute a hammer optimization on the optical system.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "10 s"
+
+        show_variable_changes : bool
+            If True, then the changes in variable parameters will be tabulated and printed to the console
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.HammerOptimizationOutput`
+            The output of the hammer optimization execution.
+        """
+        out = self.tools.run_hammer_optimization(algorithm=algorithm, num_cores=num_cores, duration=duration)
+        if show_variable_changes:
+            out.tabulate()
+        return out
+
+    def global_search(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        num_designs: int = 10,
+        filtering: "_TY_FILTERING_LEVEL" = "medium",
+        duration: ConvertableToRealScalarQuantityTy = "1 min",
+        load_best_design: bool = True,
+        show_designs_summary: bool | int = True,
+    ) -> "GlobalSearchOptimizationOutput":
+        """Execute a global search optimization on the optical system.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        num_designs : int
+            The number of designs to save during the global search.
+
+            Default: 10
+
+        filtering : {"off", "low", "medium", "high", "very high"}
+            The filtering level to use during the global search.
+
+            Default: "medium"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "1 min"
+
+        load_best_design : bool
+            Whether to load the best design found during the optimization into the optical system
+            after the optimization is complete.
+
+            Default: True
+
+        show_designs_summary : bool | int
+            If True, then a summary of all the designs found during the global search will be tabulated
+            and printed to the console after the optimization is complete. If an integer is provided,
+            then a summary of that many designs will be tabulated and printed.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.GlobalSearchOptimizationOutput`
+            The output of the global search optimization execution.
+        """
+        out = self.tools.run_global_optimization(
+            algorithm=algorithm,
+            num_cores=num_cores,
+            num_designs=num_designs,
+            duration=duration,
+            filtering=filtering,
+            load_best_design=load_best_design,
+        )
+        if show_designs_summary:
+            num_designs = len(out) if show_designs_summary is True else min(show_designs_summary, len(out))
+            if num_designs > 0:
+                logger.info(f"Producing summary of {num_designs} designs saved during global search optimization:")
+                out.process(num=num_designs).tabulate()
         return out
 
     @abc.abstractmethod

@@ -24,7 +24,7 @@
 
 from dataclasses import dataclass
 import math
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Literal, Optional, Union
 
 import rich
 from rich import box as _rich_Box
@@ -32,6 +32,7 @@ from rich.table import Table as _rich_Table
 from rich.text import Text as _rich_Text
 
 from ..... import Unit
+from ....._typing import TypeVar
 from .....enums.parameters import ParameterCategory
 from .....enums.tools import ToolType
 from .....utilities._type_aliases import ParameterValueTy
@@ -48,13 +49,12 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, eq=False)
-class LocalOptimizationExecMetadata(BaseExecMetadata):
-    """Local optimization execution metadata."""
+class BaseLocalOptimizationExecMetadata(BaseExecMetadata):
+    """Local type optimization execution metadata."""
 
     initial_merit_function: float
     final_merit_function: float
     algorithm: str
-    cycles: str
     num_targets: int
     num_variables: int
 
@@ -67,28 +67,26 @@ class LocalOptimizationExecMetadata(BaseExecMetadata):
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
         "algorithm": lambda v: quoted(v.title()),
-        "cycles": quoted,
     }
 
 
-class LocalOptimizationOutput(ToolOutput[LocalOptimizationExecMetadata]):
+T_LocalOptExecMetadata = TypeVar("T_LocalOptExecMetadata", bound=BaseLocalOptimizationExecMetadata)
+
+
+class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
     """Results from the execution of :meth:`.LocalOptimizationTool.run`."""
 
     def __init__(
         self,
-        metadata: LocalOptimizationExecMetadata,
+        tool_type: Literal[ToolType.LocalOptimization, ToolType.HammerOptimization],
+        metadata: T_LocalOptExecMetadata,
         variables: dict["Parameter", tuple[ParameterValueTy, ParameterValueTy]],
         *args,
         **kwargs,
     ):
         """Construct the output."""
-        super().__init__(ToolType.LocalOptimization, metadata, *args, **kwargs)
+        super().__init__(tool_type, metadata, *args, **kwargs)
         self.__variables = variables
-
-    @property
-    def description(self) -> str:
-        """Brief description of the output."""
-        return "Local Optimization Execution"
 
     @property
     def improvement_factor(self) -> float:
@@ -225,3 +223,65 @@ class LocalOptimizationOutput(ToolOutput[LocalOptimizationExecMetadata]):
                 rich.print(table)
 
         return tables
+
+
+@dataclass(frozen=True, eq=False)
+class LocalOptimizationExecMetadata(BaseLocalOptimizationExecMetadata):
+    """Local optimization execution metadata."""
+
+    cycles: str
+
+    _value_formatter = {
+        **BaseLocalOptimizationExecMetadata._value_formatter,
+        "cycles": quoted,
+    }
+
+
+class LocalOptimizationOutput(BaseLocalOptimizationOutput[LocalOptimizationExecMetadata]):
+    """Results from the execution of :meth:`.LocalOptimizationTool.run`."""
+
+    def __init__(
+        self,
+        metadata: LocalOptimizationExecMetadata,
+        variables: dict["Parameter", tuple[ParameterValueTy, ParameterValueTy]],
+        *args,
+        **kwargs,
+    ):
+        """Construct the output."""
+        super().__init__(ToolType.LocalOptimization, metadata, variables=variables, *args, **kwargs)
+
+    @property
+    def description(self) -> str:
+        """Brief description of the output."""
+        return "Local Optimization Execution"
+
+
+@dataclass(frozen=True, eq=False)
+class HammerOptimizationExecMetadata(BaseLocalOptimizationExecMetadata):
+    """Hammer optimization execution metadata."""
+
+    num_systems_evaluated: int
+
+    _name_formatter = {
+        **BaseLocalOptimizationExecMetadata._name_formatter,
+        "num_systems_evaluated": "Systems Evaluated",
+    }
+
+
+class HammerOptimizationOutput(BaseLocalOptimizationOutput[HammerOptimizationExecMetadata]):
+    """Results from the execution of :meth:`.HammerOptimizationTool.run`."""
+
+    def __init__(
+        self,
+        metadata: HammerOptimizationExecMetadata,
+        variables: dict["Parameter", tuple[ParameterValueTy, ParameterValueTy]],
+        *args,
+        **kwargs,
+    ):
+        """Construct the output."""
+        super().__init__(ToolType.HammerOptimization, metadata, variables=variables, *args, **kwargs)
+
+    @property
+    def description(self) -> str:
+        """Brief description of the output."""
+        return "Hammer Optimization Execution"

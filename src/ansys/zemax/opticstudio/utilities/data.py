@@ -40,8 +40,28 @@ class BaseFrozenData(PrintableBase):
 
     _name_formatter: ClassVar[dict[str, str]] = {}
     _value_formatter: ClassVar[dict[str, str | Callable[[Any], str | Any | None]]] = {}
+    _short_value_formatter: ClassVar[dict[str, str | Callable[[Any], str | Any | None]]] = {}
 
     _exclude_from_auto_str: ClassVar[tuple[str, ...]] = ()
+
+    def __post_init__(self):
+        """Post-init to set up the instance."""
+        object.__setattr__(self, "_use_compact_str", False)  # add a flag to allow switching to compact str
+
+    def toggle_compact_str(self, use_compact: bool | None = None):
+        """Toggle the use of compact string formatting for this instance.
+
+        Parameters
+        ----------
+        use_compact : bool | None
+            Whether to use compact string formatting. If None, the current state is toggled.
+
+            Default: None
+        """
+        if use_compact is None:
+            use_compact = not getattr(self, "_use_compact_str", False)
+
+        object.__setattr__(self, "_use_compact_str", use_compact)
 
     def __str__(self) -> str:
         """Make a string representation of the execution meta-data."""
@@ -207,6 +227,12 @@ class BaseFrozenData(PrintableBase):
             The formatted value.
         """
         value = getattr(self, name)
+        if getattr(self, "_use_compact_str", False) and (fmt := self._short_value_formatter.get(name)):
+            if callable(fmt):
+                return str(fmt(value))
+            else:
+                return f"{value:{fmt}}"
+
         if fmt := self._value_formatter.get(name):
             if callable(fmt):
                 return str(fmt(value))

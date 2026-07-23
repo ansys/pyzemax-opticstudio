@@ -53,6 +53,14 @@ from .utilities.strings import get_longest, indent, quoted
 logger = logging.getLogger(__name__)
 
 
+class UnsupportedAttributeError(AttributeError):
+    """An error raised when an attribute is not supported by the current object."""
+
+    def __init__(self, msg: str, *args, **kwargs):
+        """Construct the error."""
+        super().__init__(msg, *args, **kwargs)
+
+
 class SettingsView(PrintableBase):
     """View of the settings of a task object."""
 
@@ -176,7 +184,7 @@ class SettingsView(PrintableBase):
                     msg += " and "
             if info.min_license:
                 msg += f"a {info.min_license.name} license or greater."
-            raise AttributeError(msg)
+            raise UnsupportedAttributeError(msg)
 
         if com_name not in self.__COMNames:
             raise AttributeError(f"No setting named '{name}' exists!")
@@ -242,7 +250,7 @@ class SettingsView(PrintableBase):
                     msg += " and "
             if info.min_license:
                 msg += f"a {info.min_license.name} license or greater."
-            raise AttributeError(msg)
+            raise UnsupportedAttributeError(msg)
 
         # Run the validation function, associated with the setting, on the given value
         if info.validator:
@@ -749,8 +757,19 @@ class SettingsView(PrintableBase):
 
             try:
                 setattr(self, name, value)
+            except UnsupportedAttributeError as ex:
+                logger.error(
+                    "Ignoring arg '%s', in %s, because: %s",
+                    name,
+                    self.owner.name,
+                    ex,
+                )
             except AttributeError:
-                logger.error("Ignoring arg '%s' as this does not correspond to any setting.", name)
+                logger.error(
+                    "Ignoring arg '%s', in %s, as this does not correspond to any setting.",
+                    name,
+                    self.owner.name,
+                )
 
         if not self.__has_interface and self.__delay_cfg_reload:
             self.__reload_tmp_cfg()

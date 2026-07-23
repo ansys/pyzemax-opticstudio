@@ -31,6 +31,7 @@ from rich.progress import Progress
 
 from .env import tighten_log_level
 from .opsys.nsc import NscSystem
+from .utilities.misc import random_system_name
 from .utilities.plotting import get_fig_ax
 
 if TYPE_CHECKING:
@@ -144,7 +145,7 @@ def draw_design_files(
     logger.info(f"Designs will be drawn in a grid layout of {nrows} rows and {ncols} columns.")
 
     with tighten_log_level("WARNING"):
-        with zos.make_new_system("seq", "__pyzemax_internal_tmp_visualization__") as tmpsys:
+        with zos.make_new_system("seq", random_system_name()) as tmpsys:
             with Progress(transient=True) as progress:
                 task = progress.add_task("Drawing designs...", total=len(seq_samples))
 
@@ -282,7 +283,7 @@ def static_draw_design_files(
     logger.info(f"Designs will be drawn in a grid layout of {nrows} rows and {ncols} columns.")
 
     with tighten_log_level("WARNING"):
-        with zos.make_new_system("seq", "__pyzemax_internal_tmp_static_visualization__") as tmpsys:
+        with zos.make_new_system("seq", random_system_name()) as tmpsys:
             with Progress(transient=True) as progress:
                 task = progress.add_task("Drawing design images...", total=len(seq_samples))
 

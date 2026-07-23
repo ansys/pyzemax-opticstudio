@@ -149,11 +149,20 @@ class SeqFirstOrderData(BaseFrozenData):
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
-        "efl": "Estimated Focal Length",
-        "parax_wfnum": "Paraxial Working f#",
-        "real_wfnum": "Real Working f#",
+        "efl": "Effective Focal Length",
+        "parax_wfnum": "Paraxial Working f/#",
+        "real_wfnum": "Real Working f/#",
         "parax_im_height": "Paraxial Image Height",
         "parax_magnif": "Paraxial Magnification",
+    }
+
+    _short_value_formatter = {
+        **BaseFrozenData._short_value_formatter,
+        "efl": ".5f~P",
+        "parax_wfnum": ".5f",
+        "real_wfnum": ".5f",
+        "parax_im_height": ".5f~P",
+        "parax_magnif": ".5f",
     }
 
 
