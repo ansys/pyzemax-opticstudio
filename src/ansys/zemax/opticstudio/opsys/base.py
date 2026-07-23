@@ -929,7 +929,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def optimize(
         self,
         *,
-        algorithm: _TY_OPT_ALG_TYPE = ...,
+        algorithm: "_TY_OPT_ALG_TYPE" = ...,
         cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
         num_cores: int | Literal["auto"] = ...,
         show_variable_changes: bool = ...,
@@ -938,7 +938,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def optimize(
         self,
         *,
-        algorithm: _TY_OPT_ALG_TYPE = ...,
+        algorithm: "_TY_OPT_ALG_TYPE" = ...,
         duration: ConvertableToRealScalarQuantityTy = ...,
         num_cores: int | Literal["auto"] = ...,
         show_variable_changes: bool = ...,
