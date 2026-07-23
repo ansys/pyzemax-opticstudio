@@ -1003,6 +1003,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         num_cores: int | Literal["auto"] = "auto",
         duration: ConvertableToRealScalarQuantityTy = "10 s",
         show_variable_changes: bool = True,
+        show_progress: bool = True,
     ) -> "HammerOptimizationOutput":
         """Execute a hammer optimization on the optical system.
 
@@ -1036,7 +1037,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         out : :class:`.HammerOptimizationOutput`
             The output of the hammer optimization execution.
         """
-        out = self.tools.run_hammer_optimization(algorithm=algorithm, num_cores=num_cores, duration=duration)
+        out = self.tools.run_hammer_optimization(
+            algorithm=algorithm, num_cores=num_cores, duration=duration, show_progress=show_progress
+        )
         if show_variable_changes:
             out.tabulate()
         return out
@@ -1051,6 +1054,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         duration: ConvertableToRealScalarQuantityTy = "1 min",
         load_best_design: bool = True,
         show_designs_summary: bool | int = True,
+        show_progress: bool = True,
     ) -> "GlobalSearchOptimizationOutput":
         """Execute a global search optimization on the optical system.
 
@@ -1108,6 +1112,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             duration=duration,
             filtering=filtering,
             load_best_design=load_best_design,
+            show_progress=show_progress,
         )
         if show_designs_summary:
             num_designs = len(out) if show_designs_summary is True else min(show_designs_summary, len(out))

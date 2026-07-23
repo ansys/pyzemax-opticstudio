@@ -50,6 +50,7 @@ As an example, the following code displays the static images of all the "Wide an
             # By default, titler is set to a function which returns the design number and associated merit function value. Here we just
             # set it to None to use the title string of each design instead.
             titler=None,
+            show_progress=False,
         );
 
 .. container:: only-dark
@@ -70,23 +71,89 @@ As an example, the following code displays the static images of all the "Wide an
             # By default, titler is set to a function which returns the design number and associated merit function value. Here we just
             # set it to None to use the title string of each design instead.
             titler=None,
+            show_progress=False,
         );
 
-And the code below can be used to display the interactive plots. Note that keyword arguments are forwarded to the :meth:`.NscSystem.draw` or
-:meth:`.SeqSystem.draw` methods, so you can customize the ray trace and visualization options. The output is not rendered here, to avoid
-overwhelming the page resources with multiple interactive plots.
+Via global search optimization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The above functions are leveraged in the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` and
+:meth:`.GlobalSearchDesignCandidatesViewer.compare_design_images` methods of the :class:`.GlobalSearchDesignCandidatesViewer` class,
+which is returned by both :meth:`.OpticalSystem.global_search` and :func:`.view_global_search_design_candidates`. These provide
+a convenient way to visualize and compare multiple designs generated during a global search optimization.
+
+The following example demonstrates this for a cell phone camera lens design, starting from a parallel plates design form. First,
+a global search is executed with the default settings, and then the top 4 generated candidates are visualized and compared using
+the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` method. By default, the ``link_views`` argument is set to ``True``,
+which links the camera views of all the design models together, allowing for synchronized rotation and zooming. Setting this to
+``False`` will allow for independent camera views for each design model.
+
+.. jupyter-execute::
+    :hide-code:
+    :hide-output:
+
+    zmx.env.use_dark_theme()
 
 .. code:: python
 
-    zmx.visualize.draw_design_files(
-        objectives_dir,
-        file_pattern="Wide angle*.zmx", # file pattern to match lens files within the given directory
-        nrows=1,
-        link_views=False,
+    opsys = zos.load("CellPhoneStart.zmx")
+
+.. jupyter-execute::
+    :hide-code:
+    :hide-output:
+
+    # Load the cell phone camera lens design form
+    opsys = zos.load("source/_static/lenses/CellPhoneStart.zmx")
+    opsys.convert_semi_diameters("floating")
+
+.. jupyter-execute::
+
+    # Run a global search optimization for 4 minutes (note: in a real workflow you would
+    # typically want to run for a much longer duration to generate better candidates)
+    out_global = opsys.global_search(duration="4 min", show_progress=False)
+
+    # Visualize and compare the design models of the top 4 generated candidates
+    out_global.compare_design_models(
+        max_designs=4,
+        # Note that keyword arguments are forwarded to the NscSystem.draw or SeqSystem.draw methods
+        rays=zmx.SeqDrawXYFanRayTraceOptions(),
         ray_color_by="field",
+        show_progress=False,
     );
 
-The ``draw_design_files`` function also has a ``link_views`` parameter, which defaults to ``True``. When enabled, this links the camera views of all subplots, so
-that rotating or zooming in one subplot will apply the same transformation to all other subplots. This can be useful for comparing designs from the same viewpoint.
-In this case we set ``link_views`` to ``False`` so that each subplot can be transformed independently, as each design here represents a fundamentally different
-system topology.
+Note that, by default, :meth:`.OpticalSystem.global_search` also produces a table summarizing the generated candidate designs.
+
+The code below also demonstrates the use of the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_images` method,
+which compares the static design images of the top 6 generated candidates.
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        out_global.compare_design_images("cross-section", max_designs=6, show_progress=False);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        out_global.compare_design_images("cross-section", max_designs=6, show_progress=False);
+
+.. jupyter-execute::
+    :hide-code:
+    :hide-output:
+
+    for design_file in out_global.design_paths:
+        if design_file.exists():
+            design_file.unlink()

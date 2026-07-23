@@ -362,6 +362,7 @@ class GlobalSearchDesignCandidatesViewer:
         nrows: int = 2,
         custom_titler: Callable[[int, "OpticalSystem"], str] | None = None,
         show: bool = True,
+        show_progress: bool = True,
     ) -> "Figure":
         """Compare the images of designs saved during the global search optimization.
 
@@ -422,6 +423,7 @@ class GlobalSearchDesignCandidatesViewer:
             titler=custom_titler,
             header="Global Search Optimization Designs",
             show=show,
+            show_progress=show_progress,
         )
 
     def compare_design_models(
@@ -431,6 +433,7 @@ class GlobalSearchDesignCandidatesViewer:
         custom_titler: Callable[[int, "OpticalSystem"], str] | None = None,
         link_views: bool = True,
         show: bool = True,
+        show_progress: bool = True,
         **kwargs,
     ) -> "Plotter":
         """Compare the 3D models of designs saved during the global search optimization.
@@ -500,6 +503,7 @@ class GlobalSearchDesignCandidatesViewer:
             link_views=link_views,
             file_pattern=f"GLOPT_{self._instance_id:0>4d}_*.zmx",
             show=show,
+            show_progress=show_progress,
             **kwargs,
         )
 
