@@ -933,7 +933,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
         num_cores: int | Literal["auto"] = ...,
         show_variable_changes: bool = ...,
-    ) -> LocalOptimizationOutput: ...
+    ) -> "LocalOptimizationOutput": ...
     @overload  # noqa: E301
     def optimize(
         self,
@@ -942,7 +942,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         duration: ConvertableToRealScalarQuantityTy = ...,
         num_cores: int | Literal["auto"] = ...,
         show_variable_changes: bool = ...,
-    ) -> LocalOptimizationOutput: ...
+    ) -> "LocalOptimizationOutput": ...
     # fmt: on
 
     def optimize(
