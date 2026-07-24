@@ -217,6 +217,7 @@ class LocalOptimizationTool(Tool):
                 "The 'duration' argument is only applicable when 'cycles' is set to 'inf'. "
                 "Since 'cycles' is not set to 'inf', the 'duration' argument will be ignored."
             )
+            duration = None
         if duration is None and specified_settings.get("cycles", self.cycles) == "inf":
             raise ValueError(
                 "The 'duration' argument must be specified when 'cycles' is set to 'inf'. "
