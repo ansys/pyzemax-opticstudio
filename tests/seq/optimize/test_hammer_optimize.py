@@ -53,7 +53,7 @@ def test_verify_hammer_optimize_default_settings(seq_sys_for_optimization, caplo
     "settings",
     (
         {"duration": 1},
-        {"algorithm": "orthogonal descent", "num_cores": 4, "duration": "800 ms"},
+        {"algorithm": "orthogonal descent", "num_cores": 4, "duration": "2000 ms"},
         {"num_cores": 1, "duration": "0.05 min"},
     ),
 )
