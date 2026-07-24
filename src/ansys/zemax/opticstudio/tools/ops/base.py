@@ -80,6 +80,7 @@ class Tools:
         ),
         ToolType.LocalOptimization: ("optimize.local.LocalOptimizationTool", "local_optimization"),
         ToolType.HammerOptimization: ("optimize.hammer.HammerOptimizationTool", "hammer_optimization"),
+        ToolType.GlobalOptimization: ("optimize.global_search.GlobalSearchOptimizationTool", "global_optimization"),
     }
 
     @classmethod
