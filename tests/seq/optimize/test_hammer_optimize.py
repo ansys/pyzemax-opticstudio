@@ -86,6 +86,10 @@ def test_exec_hammer_optimize(seq_sys_for_optimization, settings, caplog):
 
     assert_max_log_level(caplog.records, logging.INFO)
 
+    poss_zda_file = opsys.filepath.with_suffix(".ZDA")
+    if poss_zda_file.exists():
+        poss_zda_file.unlink()
+
 
 def test_exec_hammer_optimize_via_opsys(seq_sys_for_optimization, caplog):
     opsys = seq_sys_for_optimization
@@ -110,3 +114,7 @@ def test_exec_hammer_optimize_via_opsys(seq_sys_for_optimization, caplog):
     assert pytest.approx(opsys.calculate_merit_function()) == out.metadata.initial_merit_function
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+    poss_zda_file = opsys.filepath.with_suffix(".ZDA")
+    if poss_zda_file.exists():
+        poss_zda_file.unlink()

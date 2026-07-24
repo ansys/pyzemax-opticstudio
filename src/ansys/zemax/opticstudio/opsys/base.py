@@ -1176,7 +1176,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         return self
 
-    def save(self, filename: str | Path | None = None):
+    def save(self, filename: str | Path | None = None) -> Path:
         """Save the current system.
 
         Parameters
@@ -1186,6 +1186,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             to.
 
             Default: None, such that the current :attr:`.OpticalSystem.filepath` will be used.
+
+        Returns
+        -------
+        path : Path
+            The path to the file the system was saved to.
         """
         if filename:
             filename = Path(filename).with_suffix(".zmx").resolve()
@@ -1209,6 +1214,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             logger.info(f"Save completed in {dur:.3f~#P}")
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
+
+        return filename
 
     def set_all_params_variable(
         self,

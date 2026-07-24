@@ -1112,9 +1112,13 @@ class Tools:
         out : :class:`.GlobalSearchOptimizationOutput`
             The output of the global search optimization execution.
         """
+        orig_filepath: Path | None = None
         with cls.open_global_optimization(opsys) as tool:
             opsys_ = tool.opsys
-            orig_filepath = opsys_.filepath
+            if not load_best_design:
+                with tighten_log_level("WARNING"):
+                    orig_filepath = opsys_.save()
+
             out = tool.run(
                 name=name,
                 show_progress=show_progress,
@@ -1125,7 +1129,7 @@ class Tools:
                 duration=duration,
             )
 
-        if not load_best_design:
+        if not load_best_design and orig_filepath is not None:
             from ...launcher import get_zos
 
             with tighten_log_level("WARNING"):

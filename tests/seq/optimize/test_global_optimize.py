@@ -109,6 +109,10 @@ def test_exec_global_optimize(seq_sys_for_optimization, settings, caplog):
         if design_file.exists():
             design_file.unlink()
 
+    poss_zda_file = opsys.filepath.with_suffix(".ZDA")
+    if poss_zda_file.exists():
+        poss_zda_file.unlink()
+
 
 def test_exec_global_optimize_via_opsys(seq_sys_for_optimization, caplog):
     opsys = seq_sys_for_optimization
@@ -138,3 +142,7 @@ def test_exec_global_optimize_via_opsys(seq_sys_for_optimization, caplog):
     for design_file in out.design_paths:
         if design_file.exists():
             design_file.unlink()
+
+    poss_zda_file = opsys.filepath.with_suffix(".ZDA")
+    if poss_zda_file.exists():
+        poss_zda_file.unlink()
