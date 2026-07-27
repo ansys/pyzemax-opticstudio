@@ -161,6 +161,9 @@ class SeqQuickFocusTool(Tool):
         )
 
         final_bfl = rear_thickness.value
+        if initial_bfl != final_bfl:
+            rear_thickness._mark_changed()
+
         logger.info(f"Quick Focus adjusted back surface thickness from {initial_bfl:~#P} to {final_bfl:~#P}.")
         settings_cache = self.get_last_settings()
         meta = SeqQuickFocusExecMetadata(

@@ -149,11 +149,20 @@ class SeqFirstOrderData(BaseFrozenData):
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
-        "efl": "Estimated Focal Length",
-        "parax_wfnum": "Paraxial Working f#",
-        "real_wfnum": "Real Working f#",
+        "efl": "Effective Focal Length",
+        "parax_wfnum": "Paraxial Working f/#",
+        "real_wfnum": "Real Working f/#",
         "parax_im_height": "Paraxial Image Height",
         "parax_magnif": "Paraxial Magnification",
+    }
+
+    _short_value_formatter = {
+        **BaseFrozenData._short_value_formatter,
+        "efl": ".5f~P",
+        "parax_wfnum": ".5f",
+        "real_wfnum": ".5f",
+        "parax_im_height": ".5f~P",
+        "parax_magnif": ".5f",
     }
 
 
@@ -985,7 +994,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         for surf, prev_coat in zip(self, prev_coatings):
             if surf.coating.value != prev_coat:
                 changed_surfs.append(surf)
-                self._mark_param_changed(surf.coating)
+                surf.coating._mark_changed(check_status=False)
 
         if changed_surfs:
             if coating_name == "None":
@@ -1001,6 +1010,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                     self.name,
                     ", ".join(quoted(surf.name) for surf in changed_surfs),
                 )
+            self._auto_check_status(severity="MajorValueChanges")
+
         return changed_surfs
 
     def remove_coatings(self) -> list[Surface]:

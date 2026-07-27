@@ -31,6 +31,7 @@ from rich.progress import Progress
 
 from .env import tighten_log_level
 from .opsys.nsc import NscSystem
+from .utilities.misc import random_system_name
 from .utilities.plotting import get_fig_ax
 
 if TYPE_CHECKING:
@@ -58,6 +59,7 @@ def draw_design_files(
     on_load_callback: Callable[[int, "OpticalSystem"], None] | None = None,
     link_views: bool = True,
     show: bool = True,
+    show_progress: bool = True,
     **kwargs,
 ) -> "Plotter":
     """Draw a sequence of OpticStudio design files, loaded from a specified directory, in a grid layout.
@@ -144,8 +146,8 @@ def draw_design_files(
     logger.info(f"Designs will be drawn in a grid layout of {nrows} rows and {ncols} columns.")
 
     with tighten_log_level("WARNING"):
-        with zos.make_new_system("seq", "__pyzemax_internal_tmp_visualization__") as tmpsys:
-            with Progress(transient=True) as progress:
+        with zos.make_new_system("seq", random_system_name()) as tmpsys:
+            with Progress(transient=True, disable=not show_progress) as progress:
                 task = progress.add_task("Drawing designs...", total=len(seq_samples))
 
                 for i, sample in enumerate(seq_samples):
@@ -172,7 +174,8 @@ def draw_design_files(
                         **sys_kwargs,
                     )
 
-                    progress.advance(task)
+                    if show_progress:
+                        progress.advance(task)
 
     if link_views:
         pl.link_views()
@@ -193,6 +196,7 @@ def static_draw_design_files(
     on_load_callback: Callable[[int, "OpticalSystem"], None] | None = None,
     header: str | bool = True,
     show: bool = True,
+    show_progress: bool = True,
     **kwargs,
 ) -> "Figure":
     """Draw a sequence of OpticStudio design file images, loaded from a specified directory, in a grid layout.
@@ -282,8 +286,8 @@ def static_draw_design_files(
     logger.info(f"Designs will be drawn in a grid layout of {nrows} rows and {ncols} columns.")
 
     with tighten_log_level("WARNING"):
-        with zos.make_new_system("seq", "__pyzemax_internal_tmp_static_visualization__") as tmpsys:
-            with Progress(transient=True) as progress:
+        with zos.make_new_system("seq", random_system_name()) as tmpsys:
+            with Progress(transient=True, disable=not show_progress) as progress:
                 task = progress.add_task("Drawing design images...", total=len(seq_samples))
 
                 for i, sample in enumerate(seq_samples):
@@ -311,7 +315,8 @@ def static_draw_design_files(
                             **kwargs,
                         )
 
-                    progress.advance(task)
+                    if show_progress:
+                        progress.advance(task)
 
     if header is True:
         existing_header = (fig.get_suptitle() or "").split("\n", 1)[0]

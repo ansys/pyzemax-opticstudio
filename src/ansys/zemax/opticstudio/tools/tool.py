@@ -24,6 +24,7 @@
 
 from functools import reduce
 import logging
+from threading import Event, Thread
 import time
 from typing import ClassVar
 
@@ -36,8 +37,11 @@ from ..results.outputs.base import BaseExecMetadata
 from ..results.outputs.tools import ToolOutput
 from ..task import Task
 from ..utilities import net
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import timed_op
+from ..utilities.net import get_zosapi_symbol
 from ..utilities.strings import indent
+from ..utilities.units import to_quantity
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +97,66 @@ class Tool(Task):
             self.settings_view._cleanup()
             self._is_open = False
 
-    def _base_run(self, show_progress: bool, **kwargs):
+    def _run_with_timeout_progress(self, timeout: RealQuantityTy) -> tuple[RealQuantityTy, object]:
+        start_time = time.time()
+        execution_complete = Event()
+        duration: RealQuantityTy | None = None
+        rstat: object | None = None
+        error: BaseException | None = None
+
+        def run_tool():
+            nonlocal duration, error, rstat
+
+            try:
+                rstat = self.TheTool.RunAndWaitWithTimeout(timeout.m)
+            except BaseException as exc:
+                error = exc
+            finally:
+                duration = Quantity(time.time() - start_time, "s")
+                execution_complete.set()
+
+        def show_countdown():
+            with Progress(transient=True) as bar:
+                prog_task = bar.add_task(f"Running {self.tool_type.name}", total=timeout.m)
+
+                while True:
+                    elapsed = min(time.time() - start_time, timeout.m)
+                    bar.update(
+                        prog_task,
+                        completed=elapsed,
+                        description=f"Running {self.tool_type.name}",
+                        refresh=True,
+                    )
+
+                    if execution_complete.wait(0.5) or elapsed >= timeout.m:
+                        break
+
+                elapsed = min(time.time() - start_time, timeout.m)
+                bar.update(
+                    prog_task,
+                    completed=elapsed,
+                    description=f"Running {self.tool_type.name}",
+                    refresh=True,
+                )
+
+        tool_thread = Thread(target=run_tool, name=f"{self.tool_type.name}-tool-runner")
+        progress_thread = Thread(target=show_countdown, name=f"{self.tool_type.name}-progress")
+
+        tool_thread.start()
+        progress_thread.start()
+
+        tool_thread.join()
+        progress_thread.join()
+
+        if error is not None:
+            raise error
+
+        if duration is None or rstat is None:
+            raise RuntimeError(f"Execution of {self.tool_type.name} tool did not return a valid timeout status.")
+
+        return duration, rstat
+
+    def _base_run(self, show_progress: bool, **kwargs) -> BaseExecMetadata:
         from ..launcher import get_zos
 
         opsys_name = self.opsys.name
@@ -133,13 +196,85 @@ class Tool(Task):
                 dur = Quantity(end_time - start_time, "s")
             else:
                 dur, success = timed_op(lambda: self.TheTool.RunAndWaitForCompletion())
-                logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
 
             if not success:
                 raise RuntimeError(
                     f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed "
                     f"with message: {self.TheTool.ErrorMessage}"
                 )
+
+            logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
+            if status := self.TheTool.Status:
+                logger.warning(
+                    "%s tool execution, on system '%s', resulted in the message:\n\t%s",
+                    self.name,
+                    opsys_name,
+                    status,
+                )
+
+        self.opsys._auto_check_status(severity=self._action_severity)
+
+        zos = get_zos()
+        return BaseExecMetadata(
+            zos_version=zos.version,
+            zos_license=zos.license_type.name,
+            lens_file=self.opsys.filepath,
+            system_title=self.opsys.title,
+            system_author=self.opsys.author,
+            system_descr=self.opsys.description,
+            exec_time=dur,
+        )
+
+    def _base_run_with_timeout(
+        self,
+        timeout: ConvertableToRealScalarQuantityTy,
+        show_progress: bool,
+        expect_finite_completion: bool = True,
+        **kwargs,
+    ) -> BaseExecMetadata:
+        from ..launcher import get_zos
+
+        qtimeout = to_quantity(timeout, "s")
+        if qtimeout.m <= 0:
+            raise ValueError(f"Timeout must be a positive quantity, got {qtimeout:~#P}")
+
+        opsys_name = self.opsys.name
+        with self.temp_settings(lock=True, **kwargs):
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(
+                    f"Running a {self.name} on system '{opsys_name}', with a timeout of {qtimeout:.3f~#P}, "
+                    f"and the following settings:\n{indent(self.settings_view)}",
+                )
+            else:
+                logger.info(f"Running a {self.name} on system '{opsys_name}', with a timeout of {qtimeout:.3f~#P}")
+
+            self._cache_settings()
+
+            if show_progress:
+                dur, rstat = self._run_with_timeout_progress(qtimeout)
+            else:
+                dur, rstat = timed_op(lambda: self.TheTool.RunAndWaitWithTimeout(qtimeout.m))
+
+            if rstat == get_zosapi_symbol("Tools.RunStatus.Completed"):
+                logger.info(f"{self.tool_type.name} on system '{opsys_name}' completed in {dur:.3f~#P}")
+            elif rstat == get_zosapi_symbol("Tools.RunStatus.FailedToStart"):
+                msg = f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', failed to start!"
+                if errmsg := str(self.TheTool.ErrorMessage):
+                    msg += f" Message: {errmsg}"
+                raise RuntimeError(msg)
+            elif rstat == get_zosapi_symbol("Tools.RunStatus.TimedOut"):
+                if expect_finite_completion:
+                    logger.warning(
+                        f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', "
+                        f"timed out after {qtimeout:.3f~#P}."
+                    )
+                else:
+                    logger.info(
+                        f"Execution of {self.tool_type.name} tool, on system '{opsys_name}', "
+                        f"ran for {qtimeout:.3f~#P} before being stopped due to specified timeout."
+                    )
+            self.TheTool.Cancel()
+            self.TheTool.WaitForCompletion()
 
             if status := self.TheTool.Status:
                 logger.warning(

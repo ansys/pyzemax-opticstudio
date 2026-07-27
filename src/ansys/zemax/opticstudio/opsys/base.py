@@ -32,7 +32,20 @@ import math
 import numbers
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Generator, Generic, Iterator, Literal, Optional, Type, cast, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ClassVar,
+    Generator,
+    Generic,
+    Iterator,
+    Literal,
+    Optional,
+    Sequence,
+    Type,
+    cast,
+    overload,
+)
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -47,7 +60,7 @@ from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
-from ..enums.parameters import ParameterSolveType
+from ..enums.parameters import ParameterCategory, ParameterSolveType
 from ..enums.surfaces import SurfaceType
 from ..enums.tools import ToolType
 from ..env import (
@@ -65,7 +78,12 @@ from ..surfaces._mapper import get_surface_class
 from ..surfaces.surface import SurfaceData
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import SystemWavelengths, Wavelength
-from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    ParameterValueTy,
+)
 from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
 from ..utilities.strings import indent, quoted
@@ -75,6 +93,11 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
 
     from ..analyses.analysis import Analysis
+    from ..analyses.ops.base import SystemAnalyses
+    from ..tools.ops.base import SystemTools
+    from ..tools.optimize.global_search import _TY_FILTERING_LEVEL, GlobalSearchOptimizationOutput
+    from ..tools.optimize.hammer import HammerOptimizationOutput
+    from ..tools.optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationOutput
     from ..tools.tool import Tool
     from .nsc import NscSystem
     from .seq import SeqSystem
@@ -253,7 +276,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def analyses(self) -> Any:
+    def analyses(self) -> "SystemAnalyses":
         """An interface to open and run analyses on the optical system."""
         pass
 
@@ -391,7 +414,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def tools(self) -> Any:
+    def tools(self) -> "SystemTools":
         """An interface to open and run tools on the optical system."""
         pass
 
@@ -901,6 +924,210 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         copy_sys = deepcopy(self, memo)  # pyright: ignore[reportArgumentType]
         return copy_sys
 
+    # fmt: off
+    @overload
+    def optimize(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = ...,
+        cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
+        num_cores: int | Literal["auto"] = ...,
+        show_variable_changes: bool = ...,
+    ) -> "LocalOptimizationOutput": ...
+    @overload  # noqa: E301
+    def optimize(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = ...,
+        duration: ConvertableToRealScalarQuantityTy = ...,
+        num_cores: int | Literal["auto"] = ...,
+        show_variable_changes: bool = ...,
+    ) -> "LocalOptimizationOutput": ...
+    # fmt: on
+
+    def optimize(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        show_variable_changes: bool = True,
+        **kwargs,
+    ) -> "LocalOptimizationOutput":
+        """Optimize the optical system with a local optimization algorithm.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
+            The number of optimization cycles to perform.
+
+            Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+            are given, then ``cycles`` will be ignored.
+
+            Default: None
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        show_variable_changes : bool
+            If True, then the changes in variable parameters will be tabulated and printed to the console
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.LocalOptimizationOutput`
+            The output of the local optimization execution.
+        """
+        out = self.tools.run_local_optimization(algorithm=algorithm, num_cores=num_cores, **kwargs)
+        if show_variable_changes:
+            out.tabulate()
+        return out
+
+    def hammer(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        duration: ConvertableToRealScalarQuantityTy = "10 s",
+        show_variable_changes: bool = True,
+        show_progress: bool = True,
+    ) -> "HammerOptimizationOutput":
+        """Execute a hammer optimization on the optical system.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "10 s"
+
+        show_variable_changes : bool
+            If True, then the changes in variable parameters will be tabulated and printed to the console
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.HammerOptimizationOutput`
+            The output of the hammer optimization execution.
+        """
+        out = self.tools.run_hammer_optimization(
+            algorithm=algorithm, num_cores=num_cores, duration=duration, show_progress=show_progress
+        )
+        if show_variable_changes:
+            out.tabulate()
+        return out
+
+    def global_search(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        num_designs: int = 10,
+        filtering: "_TY_FILTERING_LEVEL" = "medium",
+        to_folder: Path | str = "default",
+        duration: ConvertableToRealScalarQuantityTy = "1 min",
+        load_best_design: bool = True,
+        show_designs_summary: bool | int = True,
+        show_progress: bool = True,
+    ) -> "GlobalSearchOptimizationOutput":
+        """Execute a global search optimization on the optical system.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        num_designs : int
+            The number of designs to save during the global search.
+
+            Default: 10
+
+        filtering : {"off", "low", "medium", "high", "very high"}
+            The filtering level to use during the global search.
+
+            Default: "medium"
+
+        to_folder : Path | str
+            The folder to save the generated designs to.
+
+            Default: "default", such that the designs will be saved to the same folder as the lens file.
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "1 min"
+
+        load_best_design : bool
+            Whether to load the best design found during the optimization into the optical system
+            after the optimization is complete.
+
+            Default: True
+
+        show_designs_summary : bool | int
+            If True, then a summary of all the designs found during the global search will be tabulated
+            and printed to the console after the optimization is complete. If an integer is provided,
+            then a summary of that many designs will be tabulated and printed.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.GlobalSearchOptimizationOutput`
+            The output of the global search optimization execution.
+        """
+        out = self.tools.run_global_optimization(
+            algorithm=algorithm,
+            num_cores=num_cores,
+            num_designs=num_designs,
+            duration=duration,
+            filtering=filtering,
+            to_folder=to_folder,
+            load_best_design=load_best_design,
+            show_progress=show_progress,
+        )
+        if show_designs_summary:
+            num_designs = len(out) if show_designs_summary is True else min(show_designs_summary, len(out))
+            if num_designs > 0:
+                logger.info(f"Producing summary of {num_designs} designs saved during global search optimization:")
+                out.process(num=num_designs).tabulate()
+        return out
+
     @abc.abstractmethod
     def remove(self, comp: T_Component | str | int) -> T_CompData:
         """Remove a component from the optical system."""
@@ -956,7 +1183,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         return self
 
-    def save(self, filename: str | Path | None = None):
+    def save(self, filename: str | Path | None = None) -> Path:
         """Save the current system.
 
         Parameters
@@ -966,6 +1193,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             to.
 
             Default: None, such that the current :attr:`.OpticalSystem.filepath` will be used.
+
+        Returns
+        -------
+        path : Path
+            The path to the file the system was saved to.
         """
         if filename:
             filename = Path(filename).with_suffix(".zmx").resolve()
@@ -990,20 +1222,52 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
 
-    def set_all_params_variable(self):
+        return filename
+
+    def set_all_params_variable(
+        self,
+        clear_existing: bool = False,
+        exclude_comps: Sequence[T_Component] | T_Component | None = None,
+        exclude_categories: Sequence[ParameterCategory] | ParameterCategory | None = None,
+    ) -> int:
         """Set all parameters as variable via their solvers, if they can be set as variable.
 
         The solve type of any parameters which cannot be set as variable will be left unchanged.
+
+        Parameters
+        ----------
+        clear_existing : bool
+            If True, any existing variable parameters will be cleared before setting parameters as variable.
+
+            Default: False
+
+        exclude_comps : Sequence[:class:`.Component`] | :class:`.Component` | None
+            If given, any parameters associated with these components will be excluded from being set as variable.
+
+        exclude_categories : Sequence[:class:`.ParameterCategory`] | :class:`.ParameterCategory` | None
+            If given, any parameters of these categories will be excluded from being set as variable.
 
         Returns
         -------
         num : int
             The number of parameters successfully set as variable.
         """
+        if not isinstance(exclude_comps, Sequence):
+            exclude_comps = (exclude_comps,) if exclude_comps is not None else ()
+        if not isinstance(exclude_categories, Sequence):
+            exclude_categories = (exclude_categories,) if exclude_categories is not None else ()
+
+        if clear_existing:
+            self.clear_variable_params()
+
         num_set = 0
         with tighten_log_level("WARNING"):
             for param in self.iter_params():
-                if param.can_be_variable:
+                if (
+                    param.can_be_variable
+                    and param.owner not in exclude_comps
+                    and param.category not in exclude_categories
+                ):
                     param.solver.solve(ParameterSolveType.Variable)
                     num_set += 1
         logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)

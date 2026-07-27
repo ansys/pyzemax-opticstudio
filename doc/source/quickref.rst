@@ -194,6 +194,32 @@ CAD and external exports
 | Export to Speos Whitebox     | :meth:`.run_export_to_speos_whitebox`      | :class:`.ExportToSpeosWhiteboxTool`    | :class:`.ExportToSpeosWhiteboxOutput`   |
 +------------------------------+--------------------------------------------+----------------------------------------+-----------------------------------------+
 
+Optimization
+~~~~~~~~~~~~
+
++---------------------+---------------------------------------------------+----------------------------------------+------------------------------------------+
+| **Tool**            | **Executor**                                      | **Tool class**                         | **Output class**                         |
++=====================+===================================================+========================================+==========================================+
+| Local Optimization  | Recommended: :meth:`.OpticalSystem.optimize`      | :class:`.LocalOptimizationTool`        | :class:`.LocalOptimizationOutput`        |
++---------------------+---------------------------------------------------+----------------------------------------+------------------------------------------+
+| Hammer Optimization | Recommended: :meth:`.OpticalSystem.hammer`        | :class:`.HammerOptimizationTool`       | :class:`.HammerOptimizationOutput`       |
++---------------------+---------------------------------------------------+----------------------------------------+------------------------------------------+
+| Global Optimization | Recommended: :meth:`.OpticalSystem.global_search` | :class:`.GlobalSearchOptimizationTool` | :class:`.GlobalSearchOptimizationOutput` |
++---------------------+---------------------------------------------------+----------------------------------------+------------------------------------------+
+
+For example, to run a local optimization with default settings followed by a hammer optimization for 5 minutes:
+
+.. code:: python
+
+    opsys = zos.primary_system
+    out_local = opsys.optimize()
+    out_hammer = opsys.hammer(duration="5 min")
+
+.. hint::
+
+    To access a convenient "viewer" interface for designs saved during a previous global search optimization, use the
+    :func:`.view_global_search_design_candidates` function, which returns a :class:`.GlobalSearchDesignCandidatesViewer` object.
+
 Tools (sequential)
 ------------------
 

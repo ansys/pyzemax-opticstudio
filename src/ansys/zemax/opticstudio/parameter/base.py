@@ -202,7 +202,9 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         self.__validators: list[_Ty_Param_Validator] = validators
 
         self.__solver: Optional[T_SolverType] = (
-            cast(T_SolverType, self._solver_class_type(self)) if self._solver_class_type is not None else None
+            cast(T_SolverType, self._solver_class_type(self))
+            if self._solver_class_type is not None and not self.is_auxiliary
+            else None
         )
 
         self.__enabled = enabled
@@ -403,16 +405,19 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
                 ),
             )
 
-        self.owner._mark_param_changed(self)
-        opsys = get_owning_opsys(self)
-        opsys._mark_param_changed(self)
-        opsys._auto_check_status(severity=self._value_severity)
+        self._mark_changed()
 
     @property
     def solver(self) -> T_SolverType:
         """The solver associated with this parameter, if applicable."""
         if self.__solver is None:
-            raise AttributeError(f"Parameter '{self.name}' does not have an associated solver.")
+            msg = f"Parameter '{self.name}' does not have an associated solver."
+            if self.is_auxiliary:
+                msg += (
+                    f" Solvers cannot currently be applied to auxiliary parameters - please use the linked "
+                    f"primary parameter '{self.linked_name}' instead to modify the solve type."
+                )
+            raise AttributeError(msg)
         return self.__solver
 
     @property
@@ -449,6 +454,13 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
                     setattr(cell_proxy, self._static_cell_proxy_attr, value)
                 else:
                     cell_proxy = value
+
+    def _mark_changed(self, check_status: bool = True):
+        self.owner._mark_param_changed(self)
+        opsys = get_owning_opsys(self)
+        opsys._mark_param_changed(self)
+        if check_status:
+            opsys._auto_check_status(severity=self._value_severity)
 
     def _reset_cell_handle(self):
         if cell_name := self.__api_cell_name:

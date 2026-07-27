@@ -32,6 +32,7 @@ import sys
 import time
 from typing import IO, TYPE_CHECKING, Any, Literal, Optional
 from typing import TypeVar as _TypeVar
+import uuid
 
 import rich
 
@@ -253,6 +254,17 @@ def has_path(file: str | Path) -> bool:
     """
     head, _ = os.path.split(file)
     return head != ""
+
+
+def random_system_name() -> str:
+    """Generate a random system name.
+
+    Returns
+    -------
+    name : str
+        A random system name.
+    """
+    return f"__pyzemax_internal_tmp{uuid.uuid4().hex[:8]}__"
 
 
 T_FuncReturn = TypeVar("T_FuncReturn")

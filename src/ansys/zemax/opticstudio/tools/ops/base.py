@@ -25,11 +25,12 @@
 import importlib
 import logging
 from pathlib import Path
-from typing import Generic, Literal, cast
+from typing import Generic, Literal, cast, overload
 import weakref
 
 from ..._typing import TypeVar
 from ...enums.tools import ToolType
+from ...env import tighten_log_level
 from ...nsc_objects import NscObject
 from ...opsys import NscSystem, SeqSystem
 from ...surfaces import Surface
@@ -38,6 +39,9 @@ from ...utilities.net import raise_if_owner_destroyed
 from ..export_to_cad import ExportToCADOutput, ExportToCADTool
 from ..export_to_speos_whitebox import ExportToSpeosWhiteboxOutput, ExportToSpeosWhiteboxTool
 from ..file_manager import FileManager, ProjectToFileConverter
+from ..optimize.global_search import _TY_FILTERING_LEVEL, GlobalSearchOptimizationOutput, GlobalSearchOptimizationTool
+from ..optimize.hammer import HammerOptimizationOutput, HammerOptimizationTool
+from ..optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationOutput, LocalOptimizationTool
 from ..shaded_model_visualization_export import ShadedModelVisualizationExportOutput, ShadedModelVisualizationExportTool
 from ..tool import Tool
 from ..zar import CreateZARTool, RestoreZARTool
@@ -74,6 +78,9 @@ class Tools:
             "export_to_speos_whitebox.ExportToSpeosWhiteboxTool",
             "export_to_speos_whitebox",
         ),
+        ToolType.LocalOptimization: ("optimize.local.LocalOptimizationTool", "local_optimization"),
+        ToolType.HammerOptimization: ("optimize.hammer.HammerOptimizationTool", "hammer_optimization"),
+        ToolType.GlobalOptimization: ("optimize.global_search.GlobalSearchOptimizationTool", "global_optimization"),
     }
 
     @classmethod
@@ -822,6 +829,327 @@ class Tools:
                 object_number=object_number,
             )
 
+    @staticmethod
+    def open_local_optimization(opsys: T_SystemType | str | None = None) -> LocalOptimizationTool:
+        """Open a new Local Optimization tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.LocalOptimizationTool`
+            The newly instantiated Local Optimization tool object.
+        """
+        return LocalOptimizationTool(opsys)
+
+    # fmt: off
+    @overload
+    @classmethod
+    def run_local_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    @overload  # noqa: E301
+    @classmethod
+    def run_local_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        duration: ConvertableToRealScalarQuantityTy = ...,
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    # fmt: on
+
+    @classmethod
+    def run_local_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        **kwargs,
+    ) -> LocalOptimizationOutput:
+        """Execute a new Local Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
+            The number of optimization cycles to perform.
+
+            Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+            are given, then ``cycles`` will be ignored.
+
+            Default: None
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        Returns
+        -------
+        out : :class:`.LocalOptimizationOutput`
+            The output of the local optimization execution.
+        """
+        with cls.open_local_optimization(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                algorithm=algorithm,
+                cycles=kwargs.get("cycles", "auto") if "duration" not in kwargs else "inf",
+                duration=kwargs.get("duration"),
+                num_cores=num_cores,
+            )
+
+    @staticmethod
+    def open_hammer_optimization(opsys: T_SystemType | str | None = None) -> HammerOptimizationTool:
+        """Open a new Hammer Optimization tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.HammerOptimizationTool`
+            The newly instantiated Hammer Optimization tool object.
+        """
+        return HammerOptimizationTool(opsys)
+
+    @classmethod
+    def run_hammer_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        duration: ConvertableToRealScalarQuantityTy = "10 s",
+    ) -> HammerOptimizationOutput:
+        """Execute a new Hammer Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "10 s"
+
+        Returns
+        -------
+        out : :class:`.HammerOptimizationOutput`
+            The output of the hammer optimization execution.
+        """
+        with cls.open_hammer_optimization(opsys) as tool:
+            return tool.run(
+                name=name, show_progress=show_progress, algorithm=algorithm, num_cores=num_cores, duration=duration
+            )
+
+    @staticmethod
+    def open_global_optimization(opsys: T_SystemType | str | None = None) -> GlobalSearchOptimizationTool:
+        """Open a new Global Search Optimization tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        tool : :class:`.GlobalSearchOptimizationTool`
+            The newly instantiated Global Search Optimization tool object.
+        """
+        return GlobalSearchOptimizationTool(opsys)
+
+    @classmethod
+    def run_global_optimization(
+        cls,
+        opsys: T_SystemType | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = True,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        num_designs: int = 10,
+        filtering: _TY_FILTERING_LEVEL = "medium",
+        to_folder: Path | str = "default",
+        duration: ConvertableToRealScalarQuantityTy = "1 min",
+        load_best_design: bool = True,
+    ) -> GlobalSearchOptimizationOutput:
+        """Execute a new Global Search Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        num_designs : int
+            The number of designs to generate during the global search optimization.
+
+            Default: 10
+
+        filtering : {"off", "low", "medium", "high", "very high"}
+            The level of filtering to apply to the generated designs during the global search optimization.
+
+            Default: "medium"
+
+        to_folder : Path | str
+            The folder to save the generated designs to.
+
+            Default: "default", such that the designs will be saved to the same folder as the lens file.
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "1 min"
+
+        load_best_design : bool
+            Whether to load the best design found during the optimization into the optical system
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.GlobalSearchOptimizationOutput`
+            The output of the global search optimization execution.
+        """
+        orig_filepath: Path | None = None
+        with cls.open_global_optimization(opsys) as tool:
+            opsys_ = tool.opsys
+            if not load_best_design:
+                with tighten_log_level("WARNING"):
+                    orig_filepath = opsys_.save()
+
+            out = tool.run(
+                name=name,
+                show_progress=show_progress,
+                algorithm=algorithm,
+                num_cores=num_cores,
+                num_designs=num_designs,
+                filtering=filtering,
+                to_folder=to_folder,
+                duration=duration,
+            )
+
+        if not load_best_design and orig_filepath is not None:
+            from ...launcher import get_zos
+
+            with tighten_log_level("WARNING"):
+                get_zos().load(orig_filepath, opsys=opsys_)
+        else:
+            logger.info(
+                "Loaded best design into system '%s' after global optimization, new filepath: '%s'",
+                opsys_.name,
+                opsys_.filepath,
+            )
+
+        return out
+
 
 class SystemTools(Generic[T_SystemType]):
     """An interface through which to open and run tools on a specific optical system."""
@@ -1393,4 +1721,248 @@ class SystemTools(Generic[T_SystemType]):
             start_surface=start_surface,
             end_surface=end_surface,
             object_number=object_number,
+        )
+
+    def open_local_optimization(self) -> LocalOptimizationTool:
+        """Open a new Local Optimization tool.
+
+        Returns
+        -------
+        tool : :class:`.LocalOptimizationTool`
+            The newly instantiated Local Optimization tool object.
+        """
+        return Tools.open_local_optimization(self.opsys)
+
+    # fmt: off
+    @overload
+    def run_local_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    @overload  # noqa: E301
+    def run_local_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = ...,
+        algorithm: _TY_OPT_ALG_TYPE = ...,
+        duration: ConvertableToRealScalarQuantityTy = ...,
+        num_cores: int | Literal["auto"] = ...,
+    ) -> LocalOptimizationOutput: ...
+    # fmt: on
+
+    def run_local_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        **kwargs,
+    ) -> LocalOptimizationOutput:
+        """Execute a new Local Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
+            The number of optimization cycles to perform.
+
+            Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+            are given, then ``cycles`` will be ignored.
+
+            Default: None
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        Returns
+        -------
+        out : :class:`.LocalOptimizationOutput`
+            The output of the local optimization execution.
+        """
+        return Tools.run_local_optimization(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            algorithm=algorithm,
+            num_cores=num_cores,
+            **kwargs,
+        )
+
+    def open_hammer_optimization(self) -> HammerOptimizationTool:
+        """Open a new Hammer Optimization tool.
+
+        Returns
+        -------
+        tool : :class:`.HammerOptimizationTool`
+            The newly instantiated Hammer Optimization tool object.
+        """
+        return Tools.open_hammer_optimization(self.opsys)
+
+    def run_hammer_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        duration: ConvertableToRealScalarQuantityTy = "10 s",
+    ) -> HammerOptimizationOutput:
+        """Execute a new Hammer Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: False
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "10 s"
+
+        Returns
+        -------
+        out : :class:`.HammerOptimizationOutput`
+            The output of the hammer optimization execution.
+        """
+        return Tools.run_hammer_optimization(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            algorithm=algorithm,
+            num_cores=num_cores,
+            duration=duration,
+        )
+
+    def open_global_optimization(self) -> GlobalSearchOptimizationTool:
+        """Open a new Global Search Optimization tool.
+
+        Returns
+        -------
+        tool : :class:`.GlobalSearchOptimizationTool`
+            The newly instantiated Global Search Optimization tool object.
+        """
+        return Tools.open_global_optimization(self.opsys)
+
+    def run_global_optimization(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = True,
+        algorithm: _TY_OPT_ALG_TYPE = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        num_designs: int = 10,
+        filtering: _TY_FILTERING_LEVEL = "medium",
+        to_folder: Path | str = "default",
+        duration: ConvertableToRealScalarQuantityTy = "1 min",
+        load_best_design: bool = True,
+    ) -> GlobalSearchOptimizationOutput:
+        """Execute a new Global Search Optimization tool with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Optional name to assign to the output object.
+
+            Default: None
+
+        show_progress : bool
+            Whether to display a progress bar during execution.
+
+            Default: True
+
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+        num_designs : int
+            The number of designs to generate during the global search optimization.
+
+            Default: 10
+
+        filtering : {"off", "low", "medium", "high", "very high"}
+            The level of filtering to apply to the generated designs during the global search optimization.
+
+            Default: "medium"
+
+        to_folder : Path | str
+            The folder to save the generated designs to.
+
+            Default: "default", such that the designs will be saved to the same folder as the lens file.
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "1 min"
+
+        load_best_design : bool
+            Whether to load the best design found during the optimization into the optical system
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.GlobalSearchOptimizationOutput`
+            The output of the global search optimization execution.
+        """
+        return Tools.run_global_optimization(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            algorithm=algorithm,
+            num_cores=num_cores,
+            num_designs=num_designs,
+            filtering=filtering,
+            to_folder=to_folder,
+            duration=duration,
+            load_best_design=load_best_design,
         )

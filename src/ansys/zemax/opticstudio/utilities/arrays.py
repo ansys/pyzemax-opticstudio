@@ -65,6 +65,7 @@ def check_arrays_match(x: AnyArrayTy, y: AnyArrayTy) -> bool:
 def rich_tabulate_array(
     arr: StructArrayTy,
     title: Optional[str] = None,
+    column_name_overrides: Optional[dict[str, str]] = None,
     apply_cmap: Optional[str | dict[str, str]] = "cet_CET_CBD1",
     overflow: "_rich_OverflowMethod" = "fold",
     show: bool = True,
@@ -129,15 +130,27 @@ def rich_tabulate_array(
 
     kwargs.setdefault("box", _rich_Box.SIMPLE)
 
+    if column_name_overrides is None:
+        column_name_overrides = {}
+
     table = _rich_Table(title=title, **kwargs)
     columns: dict[str, RealArrayTy | RealArrayQuantityTy] = {}
     var_limits: dict[str, tuple[float, float]] = {}
     for name in names:
         col = arr[name]
         columns[name] = col
-        table.add_column(_format_rich_table_header(name, col), justify="right", overflow=overflow)
+        table.add_column(
+            _format_rich_table_header(column_name_overrides.get(name, name), col),
+            justify="right",
+            overflow=overflow,
+        )
 
         if apply_cmap is not None:
+            try:
+                import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
+            except ImportError:
+                pass
+
             col = value_magnitude(col)
             finite_col = col[np.isfinite(col)]
             if finite_col.size > 0:

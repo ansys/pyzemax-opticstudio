@@ -56,6 +56,7 @@ class ZOSApplicationMetadata(BaseFrozenData):
 
     zos_version: AZOSVersion
     zos_license: LicenseType
+    instance_id: int
     is_subscription: bool
     expiration_date: date
     program_dir: Path
@@ -65,6 +66,7 @@ class ZOSApplicationMetadata(BaseFrozenData):
         **BaseFrozenData._name_formatter,
         "zos_version": "Version",
         "zos_license": "License Status",
+        "instance_id": "Instance ID",
         "is_subscription": "Is Subscription License",
         "program_dir": "Program Directory",
         "data_dir": "Data Directory",
@@ -74,6 +76,7 @@ class ZOSApplicationMetadata(BaseFrozenData):
         **BaseFrozenData._value_formatter,
         "zos_version": lambda v: str(v.info),
         "zos_license": lambda v: v.name.replace("Edition", " Edition"),
+        "instance_id": lambda v: f"{v:0>4d}",
         "is_subscription": lambda v: v,
         "program_dir": quoted,
         "data_dir": quoted,
@@ -101,6 +104,7 @@ class ZOS(PrintableBase):
         self.__meta = ZOSApplicationMetadata(
             zos_version=AZOSVersion(version_str),
             zos_license=self.license_type,
+            instance_id=int(App.OpticStudioInstance) - 1,
             is_subscription=self.is_subscription_license,
             expiration_date=date(App.ExpirationYear, App.ExpirationMonth, App.ExpirationDay),
             program_dir=Path(App.ProgramDir),
