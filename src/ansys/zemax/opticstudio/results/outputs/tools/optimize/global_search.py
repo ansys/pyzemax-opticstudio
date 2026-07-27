@@ -24,6 +24,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass, fields
+import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Generator, Literal, Union, overload
 
@@ -60,6 +61,10 @@ if TYPE_CHECKING:
     from .....opsys.nsc import NscSystem
     from .....opsys.seq import SeqSystem
     from .....parameter import Parameter
+
+logger = logging.getLogger(__name__)
+
+_TY_FILTERING_LEVEL = Literal["off", "low", "medium", "high", "very high"]
 
 
 @dataclass(frozen=True, eq=False)
@@ -168,12 +173,36 @@ class GlobalSearchDesignCandidatesViewer:
     comparing design images and models.
     """
 
-    def __init__(self, folder: Path, instance_id: int, min_design: int = 1, max_design: int | None = None):
+    def __init__(
+        self,
+        folder: Path,
+        instance_id: int,
+        filtering_level: _TY_FILTERING_LEVEL | None = None,
+        min_design: int = 1,
+        max_design: int | None = None,
+    ):
         """Construct the viewer."""
         self._folder = folder
         self._instance_id = instance_id
 
-        files = sorted(self._folder.glob(f"GLOPT_{self._instance_id:0>4d}_*.zmx"))
+        if filtering_level is not None:
+            from .....tools.optimize.global_search import GlobalSearchOptimizationTool
+
+            if not GlobalSearchOptimizationTool._setting_metadata["filtering"].is_supported:
+                logger.warning(
+                    "Filtering level is not supported in this version of OpticStudio. Ignoring "
+                    "the provided filtering level."
+                )
+                filtering_level = None
+        self._filtering_level: _TY_FILTERING_LEVEL | None = filtering_level
+
+        if self.filtering_level is None:
+            self._pattern = f"GLOPT_{self._instance_id:0>4d}_*.zmx"
+        else:
+            levels = ["off", "low", "medium", "high", "very high"]
+            self._pattern = f"GLOPT_L{levels.index(self.filtering_level)}_{self._instance_id:0>4d}_*.zmx"
+
+        files = sorted(self._folder.glob(self._pattern))
         self._design_files = files[min_design - 1 : max_design if max_design is not None else len(files)]
 
     def __iter__(self) -> Generator[Union["SeqSystem", "NscSystem"], None, None]:
@@ -193,6 +222,11 @@ class GlobalSearchDesignCandidatesViewer:
     def design_paths(self) -> list[Path]:
         """Get the paths of the designs saved during the global search optimization."""
         return self._design_files
+
+    @property
+    def filtering_level(self) -> _TY_FILTERING_LEVEL | None:
+        """Get the filtering level used during the global search optimization."""
+        return self._filtering_level
 
     @property
     def num_designs(self) -> int:
@@ -417,8 +451,8 @@ class GlobalSearchDesignCandidatesViewer:
         return static_draw_design_files(
             self._folder,
             mode=mode,
-            file_pattern=f"GLOPT_{self._instance_id:0>4d}_*.zmx",
-            max_designs=max_designs,
+            file_pattern=self._pattern,
+            max_designs=min(max_designs, self.num_designs),
             nrows=nrows,
             titler=custom_titler,
             header="Global Search Optimization Designs",
@@ -497,11 +531,11 @@ class GlobalSearchDesignCandidatesViewer:
 
         return draw_design_files(
             self._folder,
-            max_designs=max_designs,
+            max_designs=min(max_designs, self.num_designs),
             nrows=nrows,
             titler=custom_titler,
             link_views=link_views,
-            file_pattern=f"GLOPT_{self._instance_id:0>4d}_*.zmx",
+            file_pattern=self._pattern,
             show=show,
             show_progress=show_progress,
             **kwargs,
@@ -514,11 +548,11 @@ class GlobalSearchOptimizationExecMetadata(BaseExecMetadata):
 
     num_designs_saved: int
     designs_path: Path
+    filtering_level: _TY_FILTERING_LEVEL | None
     initial_merit_function: float
     local_algorithm: str
     num_targets: int
     num_variables: int
-    num_cycles_completed: int
     num_systems_evaluated: int
 
     _name_formatter = {
@@ -526,13 +560,13 @@ class GlobalSearchOptimizationExecMetadata(BaseExecMetadata):
         "num_targets": "Number of Targets",
         "num_variables": "Number of Variables",
         "num_designs_saved": "Designs Saved",
-        "num_cycles_completed": "Cycles Completed",
         "num_systems_evaluated": "Systems Evaluated",
     }
 
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
         "designs_path": quoted,
+        "filtering_level": lambda v: quoted(v.title()) if v is not None else None,
         "local_algorithm": lambda v: quoted(v.title()),
     }
 
@@ -555,7 +589,13 @@ class GlobalSearchOptimizationOutput(
         from .....launcher import get_zos
 
         ToolOutput.__init__(self, ToolType.GlobalOptimization, metadata, *args, **kwargs)
-        GlobalSearchDesignCandidatesViewer.__init__(self, metadata.designs_path, get_zos().metadata.instance_id)
+        GlobalSearchDesignCandidatesViewer.__init__(
+            self,
+            metadata.designs_path,
+            instance_id=get_zos().metadata.instance_id,
+            filtering_level=metadata.filtering_level,
+            max_design=metadata.num_designs_saved,
+        )
         self.__variables = variables
         self.__design_merits: DoubleArrayTy = np.asarray(design_merits, dtype=float)
 

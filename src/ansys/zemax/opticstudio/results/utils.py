@@ -24,12 +24,13 @@
 
 from pathlib import Path
 
-from .outputs.tools.optimize.global_search import GlobalSearchDesignCandidatesViewer
+from .outputs.tools.optimize.global_search import _TY_FILTERING_LEVEL, GlobalSearchDesignCandidatesViewer
 
 
 def view_global_search_design_candidates(
     folder: str | Path,
     instance_id: int | None = None,
+    filtering_level: _TY_FILTERING_LEVEL | None = "medium",
     min_design: int = 1,
     max_design: int | None = None,
 ) -> GlobalSearchDesignCandidatesViewer:
@@ -93,4 +94,6 @@ def view_global_search_design_candidates(
 
         instance_id = get_zos().metadata.instance_id
 
-    return GlobalSearchDesignCandidatesViewer(Path(folder), instance_id, min_design=min_design, max_design=max_design)
+    return GlobalSearchDesignCandidatesViewer(
+        Path(folder), instance_id, filtering_level=filtering_level, min_design=min_design, max_design=max_design
+    )

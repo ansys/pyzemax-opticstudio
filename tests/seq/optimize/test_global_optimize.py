@@ -100,7 +100,7 @@ def test_exec_global_optimize(seq_sys_for_optimization, settings, caplog):
         assert_max_log_level(caplog.records, logging.INFO)
     else:
         assert_max_log_level(caplog.records, logging.ERROR)
-        assert_count_log_level(caplog.records, logging.ERROR, 1)
+        assert_count_log_level(caplog.records, logging.ERROR, 2)
 
     if settings.get("load_best_design", True):
         zmx.get_zos().load(orig_filepath, opsys=opsys)
@@ -135,7 +135,7 @@ def test_exec_global_optimize_via_opsys(seq_sys_for_optimization, caplog):
         assert_max_log_level(caplog.records, logging.INFO)
     else:
         assert_max_log_level(caplog.records, logging.ERROR)
-        assert_count_log_level(caplog.records, logging.ERROR, 1)
+        assert_count_log_level(caplog.records, logging.ERROR, 2)
 
     zmx.get_zos().load(orig_filepath, opsys=opsys)
 

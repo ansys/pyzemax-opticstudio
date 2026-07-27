@@ -1052,6 +1052,7 @@ class Tools:
         num_cores: int | Literal["auto"] = "auto",
         num_designs: int = 10,
         filtering: _TY_FILTERING_LEVEL = "medium",
+        to_folder: Path | str = "default",
         duration: ConvertableToRealScalarQuantityTy = "1 min",
         load_best_design: bool = True,
     ) -> GlobalSearchOptimizationOutput:
@@ -1095,6 +1096,11 @@ class Tools:
 
             Default: "medium"
 
+        to_folder : Path | str
+            The folder to save the generated designs to.
+
+            Default: "default", such that the designs will be saved to the same folder as the lens file.
+
         duration : ConvertableToRealScalarQuantityTy
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
@@ -1126,6 +1132,7 @@ class Tools:
                 num_cores=num_cores,
                 num_designs=num_designs,
                 filtering=filtering,
+                to_folder=to_folder,
                 duration=duration,
             )
 
@@ -1888,6 +1895,7 @@ class SystemTools(Generic[T_SystemType]):
         num_cores: int | Literal["auto"] = "auto",
         num_designs: int = 10,
         filtering: _TY_FILTERING_LEVEL = "medium",
+        to_folder: Path | str = "default",
         duration: ConvertableToRealScalarQuantityTy = "1 min",
         load_best_design: bool = True,
     ) -> GlobalSearchOptimizationOutput:
@@ -1924,6 +1932,11 @@ class SystemTools(Generic[T_SystemType]):
 
             Default: "medium"
 
+        to_folder : Path | str
+            The folder to save the generated designs to.
+
+            Default: "default", such that the designs will be saved to the same folder as the lens file.
+
         duration : ConvertableToRealScalarQuantityTy
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
@@ -1949,6 +1962,7 @@ class SystemTools(Generic[T_SystemType]):
             num_cores=num_cores,
             num_designs=num_designs,
             filtering=filtering,
+            to_folder=to_folder,
             duration=duration,
             load_best_design=load_best_design,
         )
