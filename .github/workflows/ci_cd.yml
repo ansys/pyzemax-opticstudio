@@ -96,6 +96,27 @@ jobs:
           auditing-level: 'high'
           trust-ansys-actions: true
 
+  lightweight-smoke-tests:
+    name: Build and Lightweight Smoke tests
+    runs-on: ${{ matrix.os }}
+    needs: [style]
+    strategy:
+      fail-fast: false
+      matrix:
+        # Include ubuntu-latest once a ZOS-API wrapper is available for Linux
+        os: [windows-latest]
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+    permissions:
+      contents: read
+    steps:
+      - name: Build wheelhouse and perform smoke test
+        uses: ansys/actions/build-wheelhouse@7d55ff0b9f67c77dae50a286d711ee1ae27b0a25 # v10.2.12
+        with:
+          library-name: ${{ env.PACKAGE_NAME }}
+          operating-system: ${{ matrix.os }}
+          python-version: ${{ matrix.python-version }}
+          whitelist-license-check: 'cmocean colorcet pywinpty'
+
   smoke-tests:
     name: Build and Smoke tests
     runs-on: ${{ matrix.os }}
@@ -117,6 +138,7 @@ jobs:
           library-name: ${{ env.PACKAGE_NAME }}
           operating-system: ${{ matrix.os }}
           python-version: ${{ matrix.python-version }}
+          target: 'all'
           whitelist-license-check: 'cmocean colorcet pywinpty'
 
   # Uncomment once a ZOS-API wrapper is available for Linux

@@ -86,14 +86,15 @@ def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
     return img
 
 
-@requires_package("matplotlib", opt_group="graphics", feature_name="automated plotting")
 def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bool = True):
     """Decorate automated plotting functions."""
-    import matplotlib.pyplot as plt
 
     def decorator(plot_func):
+        @requires_package("matplotlib", opt_group="graphics", feature_name="automated plotting")
         @wraps(plot_func)
         def wrapper(self, *args, **kwargs):
+            import matplotlib.pyplot as plt
+
             fig, ax = plot_func(self, *args, **kwargs)
             add_logo_ = kwargs.pop("add_logo", add_logo)
             if add_logo_:
@@ -116,7 +117,6 @@ def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bo
     return decorator
 
 
-@requires_package("pyvista", opt_group="graphics", feature_name="3D visualization")
 def auto_process_plotter(
     show: bool = True, add_logo: bool = True, jupyter_backend: Optional["JupyterBackendOptions"] = None
 ):
@@ -146,6 +146,7 @@ def auto_process_plotter(
     """
 
     def decorator(plot_func):
+        @requires_package("pyvista", opt_group="graphics", feature_name="3D visualization")
         @wraps(plot_func)
         def wrapper(self, *args, **kwargs):
             plotter: "Plotter" = plot_func(self, *args, **kwargs)
