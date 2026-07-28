@@ -329,7 +329,7 @@ class BaseFanOutput(AnalysisOutput[T_FanExecMetaData]):
         """Retrieve the entry names of the structured array :attr:`BaseFanOutput.y`."""
         return self._y.m.dtype.names or ()
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: tuple[Field | str, Wavelength | str] | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
@@ -929,7 +929,7 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         """Get the aberration data for a named component."""
         return self.__z_by_component[self._resolve_component(component)]
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, component: str | int | None = None, **kwargs):
         """Construct an interpolator on the full-field aberration grid space."""
         from scipy.interpolate import RegularGridInterpolator

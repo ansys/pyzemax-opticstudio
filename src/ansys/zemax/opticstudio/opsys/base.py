@@ -86,6 +86,7 @@ from ..utilities._type_aliases import (
 )
 from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
+from ..utilities.plotting import _init_graphics_for_rich_tabulation
 from ..utilities.strings import indent, quoted
 from ..utilities.units import lens_quantity, value_magnitude
 
@@ -1364,17 +1365,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         double_fmt: str = ".5g",
         **kwargs,
     ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
-        from matplotlib.colors import LinearSegmentedColormap
-        import matplotlib.pyplot as plt
-
-        try:
-            # Need to import colorcet to register the cet_* colormaps with matplotlib,
-            # which are used as default colormaps for numeric parameters.
-            # This is an optional dependency, so if it's not installed we can just skip
-            # it and the default colormaps will not be available.
-            import colorcet  # noqa: F401 — registers cet_* colormaps with matplotlib
-        except ImportError:
-            pass
+        if enable_cmaps:
+            enable_cmaps = _init_graphics_for_rich_tabulation()
 
         def _format_rich_table_header(header: str, value: Any) -> str:
             if isinstance(value, Quantity) and value.units != Unit(""):
@@ -1450,7 +1442,10 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                     return _rich_Text("\u221e")  # infinity symbol
 
                 style = ""
-                if param is not None and name in var_limits:
+                if enable_cmaps and param is not None and name in var_limits:
+                    from matplotlib.colors import LinearSegmentedColormap
+                    import matplotlib.pyplot as plt
+
                     min_v, max_v = var_limits[name]
                     if max_v > min_v:
                         norm_v = (val - min_v) / (max_v - min_v)

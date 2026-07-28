@@ -359,7 +359,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         """Retrieve the entry names of the structured array :attr:`.BaseMtfOutput.y`."""
         return self._y.m.dtype.names or ()
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: Field | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
@@ -815,7 +815,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         """Retrieve the entry names of the structured array :attr:`.BaseThroughFocusMtfOutput.y`."""
         return self._y.m.dtype.names or ()
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: Field | str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
@@ -1289,7 +1289,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         """Retrieve the entry names of the structured array :attr:`.BaseMtfVsFieldOutput.y`."""
         return self._y.m.dtype.names or ()
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: str, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 

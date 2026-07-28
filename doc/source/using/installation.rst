@@ -31,14 +31,15 @@ install the latest release version of PyZemax.
 
     pyzemax-env\Scripts\activate.bat
 
-3. Install PyZemax::
-
-    pip install ansys-zemax-opticstudio
-
-   To install all optional dependencies, run::
+3. Install PyZemax, for the best experience include all optional dependencies via::
 
     pip install ansys-zemax-opticstudio[all]
 
+   This will install the dependencies from the optional groups (graphics, jupyter, and scientific) in addition to the core
+   dependencies of PyZemax, providing a complete installation with maximum functionality. In most cases this is recommended,
+   however, if you want to install only the core dependencies (for example, in a limited environment), then run::
+
+    pip install ansys-zemax-opticstudio
 
 Development version
 -------------------
@@ -71,11 +72,11 @@ Development version
 
     pip install -e .
 
-   This will install all the dependencies of PyZemax and the package itself
+   This will install all the core dependencies of PyZemax and the package itself
    in editable mode (meaning if you make changes to your local source code,
    then these are automatically used without needing to re-install the package).
 
-   To also install optional dependency groups for testing, documentation, and
+   To also install optional dependency groups including testing, documentation, and
    development, run::
 
     pip install -e ".[all-dev]"

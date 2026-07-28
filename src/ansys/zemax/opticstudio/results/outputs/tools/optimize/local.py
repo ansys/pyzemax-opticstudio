@@ -23,6 +23,7 @@
 """Result classes for Local Optimization tool executions."""
 
 from dataclasses import dataclass
+import logging
 import math
 from typing import TYPE_CHECKING, Literal, Optional, Union
 
@@ -36,6 +37,7 @@ from ....._typing import TypeVar
 from .....enums.parameters import ParameterCategory
 from .....enums.tools import ToolType
 from .....utilities._type_aliases import ParameterValueTy
+from .....utilities.plotting import _init_graphics_for_rich_tabulation
 from .....utilities.strings import quoted
 from .....utilities.units import value_magnitude
 from ...base import BaseExecMetadata
@@ -46,6 +48,8 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
 
     from .....parameter import Parameter
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, eq=False)
@@ -139,6 +143,9 @@ class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
         tables : dict[:class:`.ParameterCategory`, :class:`rich.table.Table`]
             The rich table objects, grouped by parameter category.
         """
+        if apply_cmap is not None:
+            if not _init_graphics_for_rich_tabulation():
+                apply_cmap = None
 
         def _get_parameter_unit(parameter: "Parameter"):
             get_units = getattr(parameter, "_get_units", None)
@@ -183,11 +190,13 @@ class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
             import matplotlib.pyplot as plt
 
             try:
-                import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
-            except ImportError:
-                pass
-
-            cmap = plt.get_cmap(apply_cmap) if isinstance(apply_cmap, str) else apply_cmap
+                cmap = plt.get_cmap(apply_cmap) if isinstance(apply_cmap, str) else apply_cmap
+            except ValueError:
+                cmap = plt.get_cmap()
+                logger.warning(
+                    "Colormap '%s' is not recognized by matplotlib, falling back to default colormap instead.",
+                    apply_cmap,
+                )
 
         def _row_style(category: ParameterCategory, pct_change: float | None) -> str:
             category_max_abs_pct_change = max_abs_pct_change.get(category, 0)

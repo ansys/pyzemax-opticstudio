@@ -238,7 +238,7 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
             case _:
                 return Unit("")  # dimensionless
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the PSF grid space.
 

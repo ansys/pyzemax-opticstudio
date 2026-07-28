@@ -117,7 +117,7 @@ These instructions are intended for users who are familiar with Git and Python, 
     pip install -e .
     ```
 
-    This will install all the dependencies of PyZemax and the package itself in editable mode (meaning
+    This will install all the core dependencies of PyZemax and the package itself in editable mode (meaning
     if you make changes to your local source code, then these will automatically be used without needing
     to re-install the package).
 
@@ -142,7 +142,7 @@ If this package is approved, and made available to end-users, then it will be ad
 simply run:
 
 ```bash
-pip install ansys-zemax-opticstudio
+pip install ansys-zemax-opticstudio[all]
 ```
 
 to install it. The process of building and uploading the package to PyPI will be automated via GitHub Actions (see
@@ -164,9 +164,8 @@ zmx.auto_configure()
 
 to configure some useful run-time environment defaults. This will set up stream-based logging
 for the package (streaming to stdout by default), setting the log-level to INFO (which can
-be changed via the `log_level` argument to this function). It also selects the "pyzemax-default"
-matplotlib style sheet to use for plotting; this is a file included in the assets of PyZemax. One
-could also set `plot_style="pyzemax-dark"` to use a dark-theme for plotting instead.
+be changed via the `log_level` argument to this function). It also automatically sets the plotting
+theme based on the current Windows theme (light or dark).
 
 If you prefer to carefully customize the logging and plotting configuration yourself, then you
 can also use `zmx.configure()` with the relevant arguments (this function does not do any

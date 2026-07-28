@@ -28,21 +28,34 @@ classifiers = [
 ]
 dependencies = [
     "ansys-tools-common>=0.4.0",
+    "packaging>=25.0",
     "numpy>=2.0.0,<3.0.0",
-    "matplotlib>=3.7.1,<4.0.0",
     "pythonnet>=3.1.0,<4.0.0",
     "pint>=0.24.4,<1.0.0",
     "rich>=13.8.0,<14.0.0",
-    "pyvista[all]>=0.47.1,<1.0.0",
     "typing_extensions>=4.9,<5.0; python_version < '3.12'",
-    "trame-jupyter-extension>=2.1.4",
-    "colorcet>=3.2.1",
 ]
 
 [project.optional-dependencies]
-all = ["ansys-zemax-opticstudio[sci-extra]"]
+all = ["ansys-zemax-opticstudio[graphics,jupyter,scientific]"]
 all-dev = ["ansys-zemax-opticstudio[all,doc,tests,build,dev]"]
-sci-extra = ["scipy>=1.14.1,<2.0.0"]
+
+graphics = [
+    "matplotlib>=3.7.1,<4.0.0",
+    "colorcet>=3.2.1",
+    "pyvista[all]>=0.47.1,<1.0.0",
+]
+
+jupyter = [
+    "ansys-zemax-opticstudio[graphics]",
+    "jupyterlab>=4.0.0",
+    "ipykernel>=7.0.0",
+    "ipywidgets>=8.0.0",
+    "notebook>=7.0.0",
+    "trame-jupyter-extension>=2.1.4",
+]
+
+scientific = ["scipy>=1.14.1,<2.0.0"]
 
 # Optional documentation dependencies
 doc = [
@@ -67,12 +80,7 @@ build = [
 ]
 
 # Optional dev requirements
-dev = [
-    "jupyter>=1.0.0,<2.0.0",
-    "ipykernel>=6.23.2,<7.0.0",
-    "pre-commit>=3.3.3,<4.0.0",
-    "ipympl>=0.9.8,<1.0.0",
-]
+dev = ["pre-commit>=3.3.3,<4.0.0"]
 
 [project.urls]
 Homepage = "https://github.com/ansys-internal/pyzemax-opticstudio"
@@ -85,7 +93,7 @@ Changelog = "https://opticstudio.zemax.docs.pyansys.com/version/stable/changelog
 name = "ansys.zemax.opticstudio"
 
 [tool.flit.sdist]
-include = ["src/ansys/zemax/opticstudio/_assets/*"]
+include = ["src/ansys/zemax/opticstudio/_assets/*", "src/ansys/zemax/opticstudio/py.typed"]
 
 
 [tool.black]

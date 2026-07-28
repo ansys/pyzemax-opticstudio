@@ -33,6 +33,7 @@ from .env import tighten_log_level
 from .opsys.nsc import NscSystem
 from .utilities.misc import random_system_name
 from .utilities.plotting import get_fig_ax
+from .utilities.reqs import requires_package
 
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
@@ -49,6 +50,7 @@ def _default_titler(i: int, opsys: "OpticalSystem") -> str:
     return f"Design {i+1}: {mf_value:.5g}"
 
 
+@requires_package("pyvista", opt_group="graphics")
 def draw_design_files(
     directory: Path | str,
     *,
@@ -185,6 +187,7 @@ def draw_design_files(
     return pl
 
 
+@requires_package("matplotlib", opt_group="graphics")
 def static_draw_design_files(
     directory: Path | str,
     mode: Literal["cross-section", "3d layout", "shaded model"],

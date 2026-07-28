@@ -326,4 +326,19 @@ Sequences
 
 Access to the underlying sequences is provided via the :attr:`.NscSystem.sequences` property, which returns a :class:`.NscSequenceList` object.
 
+.. hint::
+
+    Sequences can be automatically generated immediately after a NSC ray trace by setting the ``generate_sequences`` argument to ``True`` in a
+    call to :meth:`.run_nsc_ray_trace`. Or, going even further, sequences can be generated and grouped automatically by setting the
+    ``generate_sequences`` argument to the special value ``"auto-grouped"``.
+
+    For example:
+
+    .. code:: python
+
+        opsys = zos.primary_system
+        # Execute a ray trace with splitting enabled, then automatically generate
+        # and group sequences based on the ray trace results
+        out_trace = opsys.tools.run_nsc_ray_trace(split_rays=True, generate_sequences="auto-grouped")
+
 .. vale on

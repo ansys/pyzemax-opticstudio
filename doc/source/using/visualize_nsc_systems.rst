@@ -9,8 +9,7 @@ Drawing non-sequential systems
 
     import ansys.zemax.opticstudio as zmx
     zmx.auto_configure(
-        plot_style=None,
-        pyvista_theme="dark",
+        theme=None,
         pyvista_jupyter_backend="html"
     )
 

@@ -38,6 +38,7 @@ from ...utilities.data import BaseFrozenData
 from ...utilities.json import dump_with_metadata as _json_dump
 from ...utilities.json import load as _json_load
 from ...utilities.misc import PrintableBase, is_iterable
+from ...utilities.reqs import requires_package
 from ...utilities.strings import indent, quoted
 from ...versioning import AZOSVersion
 
@@ -285,6 +286,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         logger.info("Successfully saved %s to: '%s'", type(self).__name__, filename)
 
+    @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
         """Save the resulting figure from a :meth:`.Output.plot` call to `filename`.
 
@@ -315,6 +317,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
             logger.info("Saved %s figure to: '%s'", type(self).__name__, Path(filename).resolve())
             plt.close(fig)
 
+    @requires_package("pyvista", opt_group="graphics")
     def save_pvplot(self, filepath: str | Path, **kwargs):
         """Save a PyVista plot of the wavefront map results to a file.
 

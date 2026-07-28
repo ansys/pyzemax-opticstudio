@@ -22,6 +22,7 @@
 
 """Numerical array utility functions."""
 
+import logging
 from typing import TYPE_CHECKING, Any, Optional
 
 import numpy as np
@@ -32,10 +33,13 @@ from rich.text import Text as _rich_Text
 
 from .. import Quantity, Unit
 from ._type_aliases import AnyArrayTy, RealArrayQuantityTy, RealArrayTy, StructArrayTy
+from .plotting import _init_graphics_for_rich_tabulation
 from .units import value_magnitude
 
 if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
+
+logger = logging.getLogger(__name__)
 
 
 def check_arrays_match(x: AnyArrayTy, y: AnyArrayTy) -> bool:
@@ -113,8 +117,9 @@ def rich_tabulate_array(
     table : :class:`rich.table.Table`
         The generated rich table object.
     """
-    from matplotlib.colors import LinearSegmentedColormap
-    import matplotlib.pyplot as plt
+    if apply_cmap is not None:
+        if not _init_graphics_for_rich_tabulation():
+            apply_cmap = None
 
     def _format_rich_table_header(header: str, value: Any) -> str:
         from .data import _default_name_format
@@ -164,12 +169,25 @@ def rich_tabulate_array(
 
             style = ""
             if apply_cmap is not None and name in var_limits:
+                from matplotlib.colors import LinearSegmentedColormap
+                import matplotlib.pyplot as plt
+
                 vmin, vmax = var_limits[name]
                 if np.isfinite(vm) and vmin < vmax:
                     if isinstance(apply_cmap, str):
-                        full_cmap = plt.get_cmap(apply_cmap)
+                        cmap_name = apply_cmap
                     else:
-                        full_cmap = plt.get_cmap(apply_cmap.get(name, "cet_CET_CBD1"))
+                        cmap_name = apply_cmap.get(name, "cet_CET_CBD1")
+
+                    try:
+                        full_cmap = plt.get_cmap(cmap_name)
+                    except ValueError:
+                        full_cmap = plt.get_cmap()
+                        logger.warning(
+                            "Colormap '%s' is not recognized by matplotlib, falling "
+                            "back to default colormap instead.",
+                            cmap_name,
+                        )
 
                     cmap = LinearSegmentedColormap.from_list(
                         f"{full_cmap.name}_trunc",
