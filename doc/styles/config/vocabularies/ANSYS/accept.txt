@@ -13,6 +13,8 @@ hexapolar
 Huygens PSF
 IPython
 iterable
+jupyter
+Jupyter
 lookups
 Matplotlib
 matplotlib

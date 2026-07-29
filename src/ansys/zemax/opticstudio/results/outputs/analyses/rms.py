@@ -138,7 +138,7 @@ class BaseRmsOutput(AnalysisOutput[T_RmsExecMetaData]):
             case "spot" | "xspot" | "yspot":
                 return Unit("um")
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key, **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 
@@ -1030,7 +1030,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
             case "spot" | "xspot" | "yspot":
                 return Unit("um")
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the PSF grid space.
 

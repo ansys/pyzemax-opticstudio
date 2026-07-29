@@ -474,10 +474,10 @@ class GlobalSearchDesignCandidatesViewer:
 
         .. note::
 
-            This function will typically be much slower than :func:`static_draw_design_files`, as it will render
+            This function will typically be much slower than :meth:`.compare_design_images`, as it will render
             the full 3D layout of each design using PyVista - providing fully interactive 3D visualizations at the
             cost of performance. If you only need quick static images of the designs, consider using
-            :func:`static_draw_design_files` instead.
+            :meth:`.compare_design_images` instead.
 
         Parameters
         ----------

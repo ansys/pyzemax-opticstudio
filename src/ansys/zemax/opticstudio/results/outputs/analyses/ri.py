@@ -273,7 +273,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
         """Retrieve the entry names of the structured array :attr:`.RelativeIlluminationOutput.y`."""
         return self._y.m.dtype.names or ()
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_spline(self, key: Literal["ri", "effective_fnum"], **kwargs):
         """Construct an interpolating B-spline for the results corresponding to `key`.
 

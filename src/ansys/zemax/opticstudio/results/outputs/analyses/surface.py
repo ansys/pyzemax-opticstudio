@@ -235,7 +235,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         """Units of the z axis data."""
         raise NotImplementedError("The property units_z is not implemented because it is a base class.")
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolating map grid space for the results.
 

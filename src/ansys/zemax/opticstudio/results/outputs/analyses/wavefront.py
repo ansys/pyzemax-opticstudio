@@ -235,7 +235,7 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
         """Units of the computed wavefront error data (dimensionless)."""
         return Unit("")  # dimensionless
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the wavefront map grid space.
 

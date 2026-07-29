@@ -25,15 +25,18 @@
 from functools import wraps
 import importlib
 import logging
+from typing import TYPE_CHECKING, Optional
 
-from ..enums.conn import LicenseType
 from ..utilities.strings import quoted
 from ..versioning import AZOSVersion
+
+if TYPE_CHECKING:
+    from ..enums.conn import LicenseType
 
 logger = logging.getLogger(__name__)
 
 
-def requires_package(pkg_name: str, opt_group: str | None = None):
+def requires_package(pkg_name: str, opt_group: str | None = None, feature_name: str | None = None):
     """Check if `pkg_name` is installed in the current environment.
 
     Parameters
@@ -44,17 +47,27 @@ def requires_package(pkg_name: str, opt_group: str | None = None):
     opt_group : str
         Name of the optional group that the package belongs to as
         defined in the ansys-zemax-opticstudio package dependencies.
+
+    feature_name : str
+        Name of the feature.
+
+        Default: None, such that the decorated function name is used in the error message instead.
     """
 
     def decorator(function):
         @wraps(function)
-        def wrapper(self, *args, **kwargs):
+        def wrapper(*args, **kwargs):
             try:
                 importlib.import_module(pkg_name)
-                return function(self, *args, **kwargs)
+                return function(*args, **kwargs)
             except ModuleNotFoundError:
+                if feature_name is not None:
+                    feature_str = f"the {feature_name} feature"
+                else:
+                    feature_str = f"the {function.__name__} method"
+
                 msg = (
-                    f"To use the method '{function.__name__}', "
+                    f"To use {feature_str}, "
                     f"the package '{pkg_name}' is required.\n"
                     f"Install '{pkg_name}' with:\n"
                     f"    pip install {pkg_name.replace('.', '-')}"
@@ -74,7 +87,7 @@ def requires_package(pkg_name: str, opt_group: str | None = None):
     return decorator
 
 
-def requires_zos(version: str | None = None, license: LicenseType | None = None, feature_name: str | None = None):
+def requires_zos(version: str | None = None, license: Optional["LicenseType"] = None, feature_name: str | None = None):
     """Check if AZOS application instance version and license level are satisfied.
 
     Parameters
@@ -97,14 +110,14 @@ def requires_zos(version: str | None = None, license: LicenseType | None = None,
 
     def decorator(function):
         @wraps(function)
-        def wrapper(self, *args, **kwargs):
+        def wrapper(*args, **kwargs):
             if version:
-                requires_zos_version(version=version, feature_name=feature_name)(lambda self: None)(self)
+                requires_zos_version(version=version, feature_name=feature_name)(lambda: None)()
 
             if license:
-                requires_zos_license(license=license, feature_name=feature_name)(lambda self: None)(self)
+                requires_zos_license(license=license, feature_name=feature_name)(lambda: None)()
 
-            return function(self, *args, **kwargs)
+            return function(*args, **kwargs)
 
         return wrapper
 
@@ -128,12 +141,12 @@ def requires_zos_version(version: str, feature_name: str | None = None):
 
     def decorator(function):
         @wraps(function)
-        def wrapper(self, *args, **kwargs):
+        def wrapper(*args, **kwargs):
             from ..launcher import get_zos
 
             actual_ver = get_zos().version
             if actual_ver >= req_version:
-                return function(self, *args, **kwargs)
+                return function(*args, **kwargs)
 
             msg = "To use "
             if feature_name:
@@ -153,12 +166,12 @@ def requires_zos_version(version: str, feature_name: str | None = None):
     return decorator
 
 
-def requires_zos_license(license: LicenseType, feature_name: str | None = None):
+def requires_zos_license(license: "LicenseType", feature_name: str | None = None):
     """Check if AZOS license level is sufficient.
 
     Parameters
     ----------
-    license : str
+    license : "LicenseType"
         Required OpticStudio license level.
 
     feature_name : str
@@ -169,12 +182,12 @@ def requires_zos_license(license: LicenseType, feature_name: str | None = None):
 
     def decorator(function):
         @wraps(function)
-        def wrapper(self, *args, **kwargs):
+        def wrapper(*args, **kwargs):
             from ..launcher import get_zos
 
             curr_license = get_zos().license_type
             if curr_license.is_sufficient_for(license):
-                return function(self, *args, **kwargs)
+                return function(*args, **kwargs)
 
             msg = "To use "
             if feature_name:
@@ -212,12 +225,12 @@ def deprecated_from_zos_version(version: str, feature_name: str | None = None):
 
     def decorator(function):
         @wraps(function)
-        def wrapper(self, *args, **kwargs):
+        def wrapper(*args, **kwargs):
             from ..launcher import get_zos
 
             actual_ver = get_zos().version
             if actual_ver < dep_version:
-                return function(self, *args, **kwargs)
+                return function(*args, **kwargs)
 
             if feature_name:
                 msg = "The feature " + quoted(feature_name)
@@ -261,13 +274,13 @@ def unavailable_in_zos_version(*args: str, feature_name: str | None = None, reas
 
     def decorator(function):
         @wraps(function)
-        def wrapper(self, *args, **kwargs):
+        def wrapper(*args, **kwargs):
             from .. import where_zos_versions
             from ..launcher import get_zos
 
             actual_ver = get_zos().version
             if actual_ver not in unavail_versions:
-                return function(self, *args, **kwargs)
+                return function(*args, **kwargs)
 
             if feature_name:
                 msg = "The feature " + quoted(feature_name)

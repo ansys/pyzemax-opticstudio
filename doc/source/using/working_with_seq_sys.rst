@@ -15,8 +15,7 @@ helper methods for safely editing and exploring model data.
 
     import ansys.zemax.opticstudio as zmx
     zmx.auto_configure(
-        plot_style=None,
-        pyvista_theme=None,
+        theme=None,
         pyvista_jupyter_backend="html"
     )
 
