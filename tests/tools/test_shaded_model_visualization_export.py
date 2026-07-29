@@ -379,6 +379,8 @@ class TestShadedModelVisualizationOutput:
             title=False,
             color="tomato",
             color_by=None,
+            add_logo=False,
+            show=False,
         )
 
         assert plotter is not None
@@ -431,6 +433,8 @@ class TestShadedModelVisualizationOutput:
             title=False,
             rays=_make_synthetic_basic_segments(),
             mark_ray_intercepts="only",
+            add_logo=False,
+            show=False,
         )
 
         assert plotter is not None
