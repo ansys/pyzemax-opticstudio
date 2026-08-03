@@ -103,7 +103,7 @@ if TYPE_CHECKING:
     from .irregular import IrregularSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
     from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
-    from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
+    from .polynomial import ExtendedPolynomialSurface, GeneralizedFresnelSurface, PolynomialSurface
     from .spline import CubicSpline, ExtendedCubicSpline
     from .standard import BiconicSurface, Standard
     from .zernike import ZernikeStandardSag
@@ -723,6 +723,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> "GeneralizedFresnelSurface": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
     def infer_as(self, surf_type: "_Ty_ProxySurfaceTypes") -> "ProxySurface": ...
@@ -803,6 +805,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> "GeneralizedFresnelSurface": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
@@ -941,6 +945,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> Generator["ExtendedPolynomialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> Generator["GeneralizedFresnelSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501

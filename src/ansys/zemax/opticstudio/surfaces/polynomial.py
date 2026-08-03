@@ -35,6 +35,7 @@ from ..parameter.asphere_coeff import (
     NormalizedExtendedSurfacePolynomialCoeffParameter,
     NumPolynomialTermsParameter,
     SurfacePolynomialCoeffParameter,
+    SurfaceRadialPowerCoeffParameter,
 )
 from ..parameter.base import _ParameterInfo
 from ..utilities._type_aliases import (
@@ -376,69 +377,53 @@ class PolynomialSurface(Surface[PolynomialSurfaceData]):
             coeff_param.value = 0.0
 
 
-def _format_ext_poly_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
-    s = ""
-    num_terms = coeffs.m.size
+def _iter_ext_poly_terms(num_terms: int):
     term_index = 1
     for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
         for order_x in range(power, -1, -1):
             order_y = power - order_x
             if term_index > num_terms:
-                break
+                return
 
-            coeff = coeffs[term_index - 1]  # pyright: ignore[reportIndexIssue]
-            if coeff.m != 0:
-                if order_y == 0:
-                    if order_x == 1:
-                        s += f"A(x) = {coeff:~P}, "
-                    else:
-                        s += f"A(x{power_superscript(order_x)}) = {coeff:~P}, "
-                elif order_x == 0:
-                    if order_y == 1:
-                        s += f"A(y) = {coeff:~P}, "
-                    else:
-                        s += f"A(y{power_superscript(order_y)}) = {coeff:~P}, "
-                else:
-                    x_part = f"x{power_superscript(order_x)}" if order_x > 1 else "x"
-                    y_part = f"y{power_superscript(order_y)}" if order_y > 1 else "y"
-                    s += f"A({x_part}{y_part}) = {coeff:~P}, "
+            yield term_index, order_x, order_y
             term_index += 1
 
-            if term_index > num_terms:
-                break
+
+def _format_ext_poly_term_header(order_x: int, order_y: int) -> str:
+    if order_y == 0:
+        if order_x == 1:
+            return "A(x)"
+        return f"A(x{power_superscript(order_x)})"
+    elif order_x == 0:
+        if order_y == 1:
+            return "A(y)"
+        return f"A(y{power_superscript(order_y)})"
+    else:
+        x_part = "x" if order_x == 1 else f"x{power_superscript(order_x)}"
+        y_part = "y" if order_y == 1 else f"y{power_superscript(order_y)}"
+        return f"A({x_part}{y_part})"
+
+
+def _format_ext_poly_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
+    s = ""
+    for term_index, order_x, order_y in _iter_ext_poly_terms(coeffs.m.size):
+        coeff = coeffs[term_index - 1]  # pyright: ignore[reportIndexIssue]
+        if coeff.m != 0:
+            s += f"{_format_ext_poly_term_header(order_x, order_y)} = {coeff:~P}, "
     return s.strip(", ") if s else "All coefficients are zero."
 
 
 def _split_ext_poly_coeff_columns(coeffs: DoubleArrayQuantityTy) -> tuple[tuple[str, str], ...]:
     columns: list[tuple[str, str]] = []
-    num_terms = coeffs.m.size
-    term_index = 1
-    for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
-        for order_x in range(power, -1, -1):
-            order_y = power - order_x
-            if term_index > num_terms:
-                break
+    for term_index, order_x, order_y in _iter_ext_poly_terms(coeffs.m.size):
+        columns.append((f"a{term_index}", _format_ext_poly_term_header(order_x, order_y)))
+    return tuple(columns)
 
-            pname = f"a{term_index}"
-            if order_y == 0:
-                if order_x == 1:
-                    header = "A(x)"
-                else:
-                    header = f"A(x{power_superscript(order_x)})"
-            elif order_x == 0:
-                if order_y == 1:
-                    header = "A(y)"
-                else:
-                    header = f"A(y{power_superscript(order_y)})"
-            else:
-                x_part = "x" if order_x == 1 else f"x{power_superscript(order_x)}"
-                y_part = "y" if order_y == 1 else f"y{power_superscript(order_y)}"
-                header = f"A({x_part}{y_part})"
-            columns.append((pname, header))
-            term_index += 1
 
-            if term_index > num_terms:
-                break
+def _split_generalized_fresnel_coeff_columns(coeffs: DoubleArrayQuantityTy) -> tuple[tuple[str, str], ...]:
+    columns: list[tuple[str, str]] = []
+    for term_index, order_x, order_y in _iter_ext_poly_terms(coeffs.m.size):
+        columns.append((f"p{term_index}", _format_ext_poly_term_header(order_x, order_y)))
     return tuple(columns)
 
 
@@ -485,7 +470,7 @@ class ExtendedPolynomialSurfaceData(SurfaceData):
 
     _split_field_table_columns = {
         **SurfaceData._split_field_table_columns,
-        "coeffs": _split_ext_poly_coeff_columns,
+        "coeffs": _split_generalized_fresnel_coeff_columns,
     }
 
     _exclude_from_auto_str = (
@@ -540,24 +525,13 @@ class ExtendedPolynomialSurface(Surface[ExtendedPolynomialSurfaceData]):
 
     def _reset_dynamic_param_metadata(self):
         super()._reset_dynamic_param_metadata()
-        num_terms = self.num_terms.value
-        term_index = 1
-        for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
-            for order_x in range(power, -1, -1):
-                order_y = power - order_x
-                if term_index > num_terms:
-                    break
-
-                self._dynamic_param_metadata[f"a{term_index}"] = _ParameterInfo(
-                    NormalizedExtendedSurfacePolynomialCoeffParameter,
-                    f"TheData.X{order_x}Y{order_y}Cell",
-                    order_x=order_x,
-                    order_y=order_y,
-                )
-
-                term_index += 1
-                if term_index > num_terms:
-                    break
+        for term_index, order_x, order_y in _iter_ext_poly_terms(self.num_terms.value):
+            self._dynamic_param_metadata[f"a{term_index}"] = _ParameterInfo(
+                NormalizedExtendedSurfacePolynomialCoeffParameter,
+                f"TheData.X{order_x}Y{order_y}Cell",
+                order_x=order_x,
+                order_y=order_y,
+            )
 
     @property
     def coeffs(self) -> AnyArrayTy:
@@ -674,18 +648,292 @@ class ExtendedPolynomialSurface(Surface[ExtendedPolynomialSurfaceData]):
         y = lens_quantity(y, opsys=opsys).m
 
         z = super()._std_sag(x, y).m
-        term_index = 1
-        for power in range(1, int(math.ceil(math.sqrt(2 * self.num_terms.value + 1))) + 1):
-            for order_x in range(power, -1, -1):
-                order_y = power - order_x
-                if term_index > self.num_terms.value:
-                    break
+        for term_index, order_x, order_y in _iter_ext_poly_terms(self.num_terms.value):
+            coeff = getattr(self, f"_a{term_index}").value.m
+            z += coeff * x**order_x * y**order_y
 
-                coeff = getattr(self, f"_a{term_index}").value.m
-                z += coeff * x**order_x * y**order_y
+        return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))
 
-                term_index += 1
-                if term_index > self.num_terms.value:
-                    break
 
+_GENERALIZED_FRESNEL_SUBSTRATE_METADATA = {
+    f"a{i}": _ParameterInfo(
+        SurfaceRadialPowerCoeffParameter,
+        "TheData.NthEvenOrderTermCell",
+        2 * i,
+        radial_order=2 * i,
+    )
+    for i in range(1, 9)
+}
+
+
+@dataclass(init=False, frozen=True)
+class GeneralizedFresnelSurfaceData(SurfaceData):
+    """Data associated with a Generalized Fresnel lens surface."""
+
+    a1: RealQuantityTy = Quantity(0.0, "mm**-1")
+    a2: RealQuantityTy = Quantity(0.0, "mm**-3")
+    a3: RealQuantityTy = Quantity(0.0, "mm**-5")
+    a4: RealQuantityTy = Quantity(0.0, "mm**-7")
+    a5: RealQuantityTy = Quantity(0.0, "mm**-9")
+    a6: RealQuantityTy = Quantity(0.0, "mm**-11")
+    a7: RealQuantityTy = Quantity(0.0, "mm**-13")
+    a8: RealQuantityTy = Quantity(0.0, "mm**-15")
+    norm_radius: RealQuantityTy = Quantity(100.0, "mm")
+    coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+
+    _surf_type = SurfaceType.GeneralizedFresnel
+
+    _name_formatter = {
+        **SurfaceData._name_formatter,
+        **{f"a{i}": f"Alpha {i} (r{power_superscript(2 * i)})" for i in range(1, 9)},
+        "norm_radius": "Normalization Radius",
+        "coeffs": "Coefficients",
+    }
+
+    _value_formatter = {
+        **SurfaceData._value_formatter,
+        "coeffs": _format_ext_poly_coeffs,
+    }
+
+    _split_field_table_columns = {
+        **SurfaceData._split_field_table_columns,
+        "coeffs": _split_ext_poly_coeff_columns,
+    }
+
+    _exclude_from_auto_str = (
+        "chip_zone",
+        "mech_sdia",
+    )
+
+    def __init__(
+        self,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        a1: ConvertableToRealScalarQuantityTy = 0.0,
+        a2: ConvertableToRealScalarQuantityTy = 0.0,
+        a3: ConvertableToRealScalarQuantityTy = 0.0,
+        a4: ConvertableToRealScalarQuantityTy = 0.0,
+        a5: ConvertableToRealScalarQuantityTy = 0.0,
+        a6: ConvertableToRealScalarQuantityTy = 0.0,
+        a7: ConvertableToRealScalarQuantityTy = 0.0,
+        a8: ConvertableToRealScalarQuantityTy = 0.0,
+        norm_radius: ConvertableToRealScalarQuantityTy = 100.0,
+        coeffs: Ty_Coeffs | None = None,
+    ):
+        """Construct the generalized Fresnel surface data."""
+        super().__init__(
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+        )
+        for i, coeff in enumerate((a1, a2, a3, a4, a5, a6, a7, a8), start=1):
+            object.__setattr__(self, f"a{i}", to_quantity(coeff, get_lens_units() ** (1 - 2 * i)))
+        object.__setattr__(self, "norm_radius", lens_quantity(norm_radius))
+        if coeffs is None:
+            coeffs = lens_quantity(np.array([]))
+        object.__setattr__(self, "coeffs", _parse_ext_poly_coeffs(coeffs))
+
+
+class GeneralizedFresnelSurface(Surface[GeneralizedFresnelSurfaceData]):
+    """A sequential Generalized Fresnel surface type."""
+
+    data_class_type = GeneralizedFresnelSurfaceData
+
+    _api_data_name = "ISurfaceGeneralizedFresnel"
+
+    _param_metadata = {
+        **Surface._param_metadata,
+        **_GENERALIZED_FRESNEL_SUBSTRATE_METADATA,
+        "norm_radius": _ParameterInfo(NormalizationRadiusParameter, "TheData.NormRadiusCell"),
+        "num_terms": _ParameterInfo(NumPolynomialTermsParameter, "TheData.NumberOfTermsCell", max_terms=230),
+    }
+
+    def _reset_dynamic_param_metadata(self):
+        super()._reset_dynamic_param_metadata()
+        for term_index, order_x, order_y in _iter_ext_poly_terms(self.num_terms.value):
+            self._dynamic_param_metadata[f"p{term_index}"] = _ParameterInfo(
+                NormalizedExtendedSurfacePolynomialCoeffParameter,
+                f"TheData.X{order_x}Y{order_y}Cell",
+                order_x=order_x,
+                order_y=order_y,
+            )
+
+    @property
+    def coeffs(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of polynomial coefficients, ordered by increasing polynomial order."""
+        return np.array([getattr(self, f"_p{i}") for i in range(1, self.num_terms.value + 1)])
+
+    @coeffs.setter
+    def coeffs(self, value: Ty_Coeffs):
+        qv = _parse_ext_poly_coeffs(value, miss_key_fill_value=math.nan, opsys=self.opsys)
+
+        if int(self.num_terms) < qv.m.size:
+            self.num_terms = qv.m.size
+
+        for i in range(1, min(self.num_terms.value, qv.m.size) + 1):
+            if not math.isnan(qv.m[i - 1]):
+                getattr(self, f"_p{i}").value = qv.m[i - 1]
+
+    @property
+    def has_nonzero_terms(self) -> np.bool_:
+        """Whether any substrate or polynomial terms are non-zero."""
+        return np.any(self.get_substrate_coeff_values() != 0) or np.any(self.get_coeff_values() != 0)
+
+    @property
+    def norm_radius(self) -> NormalizationRadiusParameter:
+        """Normalization radius parameter."""
+        return self._norm_radius
+
+    @norm_radius.setter
+    def norm_radius(self, value: ConvertableToRealScalarQuantityTy):
+        self._norm_radius.value = value
+
+    @property
+    def num_terms(self) -> NumPolynomialTermsParameter:
+        """Number of polynomial terms parameter."""
+        return self._num_terms
+
+    @num_terms.setter
+    def num_terms(self, value: int):
+        old_value = self.num_terms.value
+        self._num_terms.value = value
+        if old_value != value:
+            self._init_params()
+
+    @property
+    def max_order(self) -> int:
+        """Maximum polynomial order currently supported by the surface."""
+        return int(math.ceil(math.sqrt(2 * self.num_terms.value + 1)) - 1)
+
+    @max_order.setter
+    def max_order(self, value: int):
+        if value < 1:
+            raise ValueError("Maximum order must be at least 1.")
+        self.num_terms = value * (value + 1) // 2
+
+    @property
+    def a1(self) -> SurfaceRadialPowerCoeffParameter:
+        """First substrate coefficient, for :math:`r^2` term."""
+        return self._a1
+
+    @a1.setter
+    def a1(self, value: ConvertableToRealScalarQuantityTy):
+        self._a1.value = value
+
+    @property
+    def a2(self) -> SurfaceRadialPowerCoeffParameter:
+        """Second substrate coefficient, for :math:`r^4` term."""
+        return self._a2
+
+    @a2.setter
+    def a2(self, value: ConvertableToRealScalarQuantityTy):
+        self._a2.value = value
+
+    @property
+    def a3(self) -> SurfaceRadialPowerCoeffParameter:
+        """Third substrate coefficient, for :math:`r^6` term."""
+        return self._a3
+
+    @a3.setter
+    def a3(self, value: ConvertableToRealScalarQuantityTy):
+        self._a3.value = value
+
+    @property
+    def a4(self) -> SurfaceRadialPowerCoeffParameter:
+        """Fourth substrate coefficient, for :math:`r^8` term."""
+        return self._a4
+
+    @a4.setter
+    def a4(self, value: ConvertableToRealScalarQuantityTy):
+        self._a4.value = value
+
+    @property
+    def a5(self) -> SurfaceRadialPowerCoeffParameter:
+        """Fifth substrate coefficient, for :math:`r^10` term."""
+        return self._a5
+
+    @a5.setter
+    def a5(self, value: ConvertableToRealScalarQuantityTy):
+        self._a5.value = value
+
+    @property
+    def a6(self) -> SurfaceRadialPowerCoeffParameter:
+        """Sixth substrate coefficient, for :math:`r^12` term."""
+        return self._a6
+
+    @a6.setter
+    def a6(self, value: ConvertableToRealScalarQuantityTy):
+        self._a6.value = value
+
+    @property
+    def a7(self) -> SurfaceRadialPowerCoeffParameter:
+        """Seventh substrate coefficient, for :math:`r^14` term."""
+        return self._a7
+
+    @a7.setter
+    def a7(self, value: ConvertableToRealScalarQuantityTy):
+        self._a7.value = value
+
+    @property
+    def a8(self) -> SurfaceRadialPowerCoeffParameter:
+        """Eighth substrate coefficient, for :math:`r^16` term."""
+        return self._a8
+
+    @a8.setter
+    def a8(self, value: ConvertableToRealScalarQuantityTy):
+        self._a8.value = value
+
+    def get_substrate_coeff_values(self) -> DoubleArrayTy:
+        """Make a :class:`numpy.ndarray` of current substrate coefficient values."""
+        return np.array([float(getattr(self, f"_a{i}")) for i in range(1, 9)], dtype=np.float64)
+
+    def get_coeff_values(self) -> DoubleArrayTy:
+        """Make a :class:`numpy.ndarray` of current polynomial coefficient values."""
+        return np.array([float(getattr(self, f"_p{i}")) for i in range(1, self.num_terms.value + 1)])
+
+    def power(self, nx: int, ny: int) -> NormalizedExtendedSurfacePolynomialCoeffParameter:
+        """Get the polynomial coefficient parameter for the specified powers in x and y."""
+        if nx < 0 or ny < 0:
+            raise ValueError("Powers must be non-negative.")
+        power = nx + ny
+        if power == 0:
+            raise ValueError("At least one of nx or ny must be greater than zero.")
+        term_index = power * (power + 1) // 2 + ny
+        if term_index > self.num_terms.value:
+            raise ValueError(
+                f"Requested powers correspond to term index {term_index}, which exceeds "
+                f"the number of terms ({self.num_terms.value})."
+            )
+        return getattr(self, f"_p{term_index}")
+
+    def sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
+        """Boolean mask indicating valid sag points within the generalized Fresnel substrate aperture.
+
+        See :meth:`.Surface.sag_mask` for parameter and return object details.
+        """
+        return self._std_sag_mask(nx, ny)
+
+    def sag(self, x: RealFlexTy | str, y: RealFlexTy | str) -> RealQuantityMaybeArrayTy:
+        """Sag of the generalized Fresnel substrate, as measured from the vertex along the local z-axis.
+
+        See :meth:`.Surface.sag` for parameter and return object details.
+        """
+        opsys = self.opsys
+        x = lens_quantity(x, opsys=opsys).m
+        y = lens_quantity(y, opsys=opsys).m
+        r2 = x**2 + y**2
+
+        z = super()._std_sag(x, y).m
+        for i, coeff in enumerate(self.get_substrate_coeff_values(), start=1):
+            if coeff != 0:
+                z += coeff * r2**i
         return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))

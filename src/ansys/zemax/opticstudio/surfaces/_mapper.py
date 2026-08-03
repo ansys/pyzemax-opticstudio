@@ -46,7 +46,7 @@ from .gridsag import GridSagSurface
 from .irregular import IrregularSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
-from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
+from .polynomial import ExtendedPolynomialSurface, GeneralizedFresnelSurface, PolynomialSurface
 from .spline import CubicSpline, ExtendedCubicSpline
 from .standard import BiconicSurface, Standard
 from .surface import ProxySurface
@@ -108,6 +108,8 @@ def get_surface_class(surf_type: SurfaceType):
             return PolynomialSurface
         case SurfaceType.ExtendedPolynomial:
             return ExtendedPolynomialSurface
+        case SurfaceType.GeneralizedFresnel:
+            return GeneralizedFresnelSurface
         case SurfaceType.Tilted:
             return TiltedSurface
         case SurfaceType.CoordinateBreak:

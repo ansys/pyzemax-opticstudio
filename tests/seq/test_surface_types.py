@@ -75,6 +75,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.ExtendedOddAsphereData, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.Fresnel, zmx.typing.FresnelSurface),
         (zmx.surfaces.FresnelSurfaceData, zmx.typing.FresnelSurface),
+        (zmx.SurfaceType.GeneralizedFresnel, zmx.typing.GeneralizedFresnelSurface),
+        (zmx.surfaces.GeneralizedFresnelSurfaceData, zmx.typing.GeneralizedFresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
         (zmx.surfaces.QTypeAsphereData, zmx.typing.QTypeAsphere),
         (zmx.SurfaceType.ZernikeStandardSag, zmx.typing.ZernikeStandardSag),
