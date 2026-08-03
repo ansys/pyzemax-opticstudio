@@ -6,7 +6,7 @@ Installation
 Pre-requisites
 --------------
 
-In order to use PyZemax, install the following on your local machine:
+To use PyZemax, install the following on your local machine:
 
 - A Python version: ``>= 3.10``, ``< 3.15``
 - Ansys Zemax OpticStudio with a license that supports ZOS-API usage
