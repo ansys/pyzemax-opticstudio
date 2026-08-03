@@ -160,9 +160,31 @@ Example: sequential tolerancing
 As a more concrete example of how to use the underlying ZOS-API interfaces directly, whilst still working within a PyZemax workflow, here is a translation of
 (an improved version of) the Example 14 ZOS-API script shipped with OpticStudio:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
+
+.. jupyter-execute::
 
     # Set up Tolerance Wizard and run it
     tWiz = opsys.TheSystem.TDE.SEQToleranceWizard

@@ -65,8 +65,6 @@ class SurfaceRadialPowerCoeffParameter(QuantityParameter[CommonParameterSolver[P
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "cet_CET_CBD1"
-
     def __init__(self, radial_order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         # Asphere coefficients must have units <lens_units>^{1 - n} where
@@ -91,8 +89,6 @@ class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter[CommonPar
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "cet_CET_CBD1"
-
     def __init__(self, radial_order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
@@ -114,8 +110,6 @@ class ZernikeStandardCoefficientParameter(LensQuantityParameter[CommonParameterS
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "cet_CET_CBD1"
-
     def __init__(self, term: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
@@ -136,8 +130,6 @@ class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[Pl
     _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBD1"
 
     def __init__(self, axis: Literal["x", "y"], order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -167,8 +159,6 @@ class NormalizedExtendedSurfacePolynomialCoeffParameter(
     _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBD1"
 
     def __init__(self, order_x: int, order_y: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""

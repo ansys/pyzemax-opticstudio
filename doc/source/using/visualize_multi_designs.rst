@@ -105,11 +105,45 @@ which links the camera views of all the design models together, allowing for syn
     opsys = zos.load("source/_static/lenses/CellPhoneStart.zmx")
     opsys.convert_semi_diameters("floating")
 
+.. code:: python
+
+    out_global = opsys.global_search(duration="4 min")
+
 .. jupyter-execute::
+    :hide-code:
 
     # Run a global search optimization for 4 minutes (note: in a real workflow you would
     # typically want to run for a much longer duration to generate better candidates)
-    out_global = opsys.global_search(duration="4 min", show_progress=False)
+    out_global = opsys.global_search(duration="4 min", show_progress=False, show_designs_summary=False)
+    designs_data = out_global.process(show_progress=False)
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+
+        designs_data.tabulate();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+
+        designs_data.tabulate();
+
+.. jupyter-execute::
 
     # Visualize and compare the design models of the top 4 generated candidates
     out_global.compare_design_models(

@@ -67,6 +67,7 @@ from ..env import (
     _TRACE_LOG_LEVEL,
     action_system_status_log_verbosity,
     are_nyi_warnings_enabled,
+    get_current_theme,
     logdetail,
     logtrace,
     tighten_log_level,
@@ -322,6 +323,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def filepath(self) -> Path:
         """Path to the current file associated with the optical system."""
         return Path(self.TheSystem.SystemFile)
+
+    @property
+    def has_unsaved_changes(self) -> bool:
+        """Whether the system has unsaved changes."""
+        return bool(self.TheSystem.NeedsSave)
 
     @property
     @abc.abstractmethod
@@ -1367,6 +1373,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
         if enable_cmaps:
             enable_cmaps = _init_graphics_for_rich_tabulation()
+        curr_theme = get_current_theme(default="dark")
 
         def _format_rich_table_header(header: str, value: Any) -> str:
             if isinstance(value, Quantity) and value.units != Unit(""):
@@ -1450,20 +1457,21 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                     if max_v > min_v:
                         norm_v = (val - min_v) / (max_v - min_v)
 
+                        default_cmap = param.default_cmap_dark if curr_theme == "dark" else param.default_cmap_light
                         try:
-                            full_cmap = plt.get_cmap(param.default_cmap)
+                            full_cmap = plt.get_cmap(default_cmap)
                         except ValueError:
                             full_cmap = plt.get_cmap()
                             logger.warning(
                                 "Colormap '%s' specified for parameter '%s' is not recognized by matplotlib, "
                                 "falling back to default colormap instead.",
-                                param.default_cmap,
+                                default_cmap,
                                 param.name,
                             )
                         # Truncate the colormap to avoid very light or dark colors
                         # which may be hard to read on the table
                         cmap = LinearSegmentedColormap.from_list(
-                            f"norm_{param.default_cmap}",
+                            f"norm_{default_cmap}",
                             full_cmap(np.linspace(0.1, 0.9, full_cmap.N)),
                         )
 

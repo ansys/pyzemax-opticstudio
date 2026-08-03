@@ -110,6 +110,7 @@ class _ZOSSession:
             pyzemax_version=Version(__version__),
         )
 
+        self.theme: Optional[Literal["dark", "light"]] = None
         self.system_status_log_verbosity = ActionSystemStatusLogVerbosity.Off
         self.enable_not_yet_impl_log_warnings = True
         self.pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = None

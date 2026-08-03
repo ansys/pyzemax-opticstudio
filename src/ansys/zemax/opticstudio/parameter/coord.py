@@ -43,8 +43,6 @@ class DecenterParameter(LensQuantityParameter):
 
     _category = ParameterCategory.Decenter
 
-    _default_cmap = "cet_CET_CBTD1"
-
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
@@ -96,8 +94,6 @@ class TiltParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]
     _category = ParameterCategory.TiltAngle
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y", "z"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -161,8 +157,6 @@ class TangentAngleParameter(DimensionlessFloatParameter[CommonParameterSolver[Pl
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "cet_CET_CBTD1"
-
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
@@ -182,8 +176,6 @@ class AngleFromTangentAuxParameter(QuantityParameter[CommonParameterSolver[Plain
     _linked_name = "Tan \u03b8"
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
         """Construct from the underlying editor cell object."""

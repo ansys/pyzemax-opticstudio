@@ -88,15 +88,41 @@ from the Samples folder. By default, these load the file into the primary optica
 given by :attr:`.ZOS.primary_system`, but you can load into any open optical system if you are working
 with multiple system instances.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    # Load the Cooke Triplet sample file
-    zos.load_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    # Note: both Posix and Windows style paths can be used
-    # zos.load_sample("Sequential\\Objectives\\Cooke 40 degree field.zmx")
+        zmx.env.use_light_theme()
 
-    opsys = zos.primary_system
+    .. jupyter-execute::
+
+        # Load the Cooke Triplet sample file
+        zos.load_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
+
+        # Note: both Posix and Windows style paths can be used
+        # zos.load_sample("Sequential\\Objectives\\Cooke 40 degree field.zmx")
+
+        opsys = zos.primary_system
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # Load the Cooke Triplet sample file
+        zos.load_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
+
+        # Note: both Posix and Windows style paths can be used
+        # zos.load_sample("Sequential\\Objectives\\Cooke 40 degree field.zmx")
+
+        opsys = zos.primary_system
 
 When using the :meth:`.ZOS.load` method, if an absolute path is not given, the path is treated as
 relative to the current working directory (that is, where the Python kernel was launched from). If you are

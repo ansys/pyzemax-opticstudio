@@ -33,7 +33,6 @@ import numpy as np
 from .. import Quantity
 from ..env import get_windows_theme, is_jupyter
 from ..utilities._type_aliases import AnyArrayTy
-from .misc import is_path_like
 from .reqs import requires_package
 
 if TYPE_CHECKING:
@@ -1165,8 +1164,6 @@ def load_style_sheet(style: str | dict[str, Any] | Path):
                 break
 
     plt.style.use(style)
-    if isinstance(style, (str, Path)):
-        logger.info("Using matplotlib style: '%s'", Path(style).name if is_path_like(style) else style)
 
 
 def make_scaled_colorbar(

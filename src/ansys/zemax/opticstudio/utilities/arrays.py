@@ -32,6 +32,7 @@ from rich.table import Table as _rich_Table
 from rich.text import Text as _rich_Text
 
 from .. import Quantity, Unit
+from ..env import get_current_theme
 from ._type_aliases import AnyArrayTy, RealArrayQuantityTy, RealArrayTy, StructArrayTy
 from .plotting import _init_graphics_for_rich_tabulation
 from .units import value_magnitude
@@ -70,7 +71,7 @@ def rich_tabulate_array(
     arr: StructArrayTy,
     title: Optional[str] = None,
     column_name_overrides: Optional[dict[str, str]] = None,
-    apply_cmap: Optional[str | dict[str, str]] = "cet_CET_CBD1",
+    apply_cmap: Optional[str | dict[str, str]] = "auto",
     overflow: "_rich_OverflowMethod" = "fold",
     show: bool = True,
     double_fmt: str = ".5g",
@@ -92,7 +93,7 @@ def rich_tabulate_array(
         Colormap to apply to numeric columns. Can be a single colormap name or a dictionary
         mapping column names to colormap names.
 
-        Default: "cet_CET_CBD1"
+        Default: "auto", which uses a default colormap based on the current theme.
 
     overflow : str, optional
         The overflow handling method for each table column.
@@ -120,6 +121,9 @@ def rich_tabulate_array(
     if apply_cmap is not None:
         if not _init_graphics_for_rich_tabulation():
             apply_cmap = None
+    default_cmap = "cet_cwr" if get_current_theme(default="dark") == "dark" else "cet_bkr"
+    if apply_cmap == "auto":
+        apply_cmap = default_cmap
 
     def _format_rich_table_header(header: str, value: Any) -> str:
         from .data import _default_name_format
@@ -151,11 +155,6 @@ def rich_tabulate_array(
         )
 
         if apply_cmap is not None:
-            try:
-                import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
-            except ImportError:
-                pass
-
             col = value_magnitude(col)
             finite_col = col[np.isfinite(col)]
             if finite_col.size > 0:

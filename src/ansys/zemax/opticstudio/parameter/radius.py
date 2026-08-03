@@ -43,8 +43,6 @@ class RadiusOfCurvParameter(LensQuantityParameter[T_SolverType]):
 
     _category = ParameterCategory.Curvature
 
-    _default_cmap = "cet_CET_CBTD1"
-
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
@@ -82,8 +80,6 @@ class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
     _linked_name = "Radius"
 
     _category = ParameterCategory.Curvature
-
-    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -144,8 +140,6 @@ class ConicParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuan
     _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""

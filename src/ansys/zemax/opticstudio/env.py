@@ -45,6 +45,8 @@ from .utilities.reqs import requires_package
 if TYPE_CHECKING:
     from pyvista.jupyter import JupyterBackendOptions
 
+logger = logging.getLogger(__name__)
+
 _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity | _Ty_ActionSystemStatusLogVerbosity
 
 _TY_LOG_LEVELS = Literal["TRACE", "DEBUG", "DETAIL", "INFO", "WARN", "WARNING", "ERROR", "CRITICAL", "FATAL"]
@@ -166,6 +168,26 @@ def get_windows_theme() -> Literal["light", "dark"] | None:
     return "light"
 
 
+def get_current_theme(default: Optional[Literal["light", "dark"]] = None) -> Literal["light", "dark"] | None:
+    """Get the current theme for PyZemax, if set.
+
+    Parameters
+    ----------
+    default : {"light", "dark"} | None
+        The default value to return if the current theme is not set.
+
+        Default: None
+
+    Returns
+    -------
+    theme : {"light", "dark"} | None
+        The current theme for PyZemax, or the default value if not set.
+    """
+    from . import _SESSION
+
+    return _SESSION.theme or default
+
+
 @requires_package("pyvista", opt_group="graphics")
 @requires_package("matplotlib", opt_group="graphics")
 def use_light_theme():
@@ -179,8 +201,11 @@ def use_light_theme():
     plt.style.use("default")  # reset to default matplotlib style
     load_style_sheet("pyzemax-default")
     pv.set_plot_theme("default")
+    _SESSION.theme = "light"
     if _SESSION.pyvista_jupyter_backend is not None:
         pv.set_jupyter_backend(_SESSION.pyvista_jupyter_backend)
+
+    logger.info("Set PyZemax visualization theme to 'light' mode.")
 
 
 @requires_package("pyvista", opt_group="graphics")
@@ -196,8 +221,11 @@ def use_dark_theme():
     plt.style.use("dark_background")  # reset to default matplotlib dark style
     load_style_sheet("pyzemax-dark")
     pv.set_plot_theme("dark")
+    _SESSION.theme = "dark"
     if _SESSION.pyvista_jupyter_backend is not None:
         pv.set_jupyter_backend(_SESSION.pyvista_jupyter_backend)
+
+    logger.info("Set PyZemax visualization theme to 'dark' mode.")
 
 
 class SkipRenderableFilter(logging.Filter):
@@ -557,6 +585,7 @@ def configure(
 
         if theme == "auto":
             theme = get_windows_theme()
+            LOGGER.debug("Auto-detected Windows theme: %s", theme)
         match theme:
             case None:
                 pass

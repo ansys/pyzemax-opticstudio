@@ -28,9 +28,29 @@ allowing easy access to the data and automatic plotting where applicable.
 
 For the examples on this page, the following Double Gauss sample system is loaded:
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys = zos.load_seq_sample("Sequential/Objectives/Double Gauss 28 Degree Field.zmx")
 
 One-liner execution and plotting
 --------------------------------
@@ -562,10 +582,35 @@ the ray trace data in different ways, and tabulating these data.
     # Run a single ray trace on the maximum Y angle field
     out = opsys.analyses.run_single_ray_trace(field=opsys.fields.maximum_y)
 
-    # The ray trace data is stored as a structured array, with each row representing a surface intersection
-    # along the ray path and columns representing different attributes of the ray at each intersection. We
-    # can produce a richly formatted table of these data with a simple tabulate method call.
-    out.real_ray_data.tabulate();
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        # The ray trace data is stored as a structured array, with each row representing a surface intersection
+        # along the ray path and columns representing different attributes of the ray at each intersection. We
+        # can produce a richly formatted table of these data with a simple tabulate method call.
+        out.real_ray_data.tabulate();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        # The ray trace data is stored as a structured array, with each row representing a surface intersection
+        # along the ray path and columns representing different attributes of the ray at each intersection. We
+        # can produce a richly formatted table of these data with a simple tabulate method call.
+        out.real_ray_data.tabulate();
 
 .. vale off
 

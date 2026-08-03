@@ -24,9 +24,29 @@ helper methods for safely editing and exploring model data.
 
     zos = zmx.launch_zos()
 
-.. jupyter-execute::
+.. container:: only-light
 
-    opsys = zos.load_seq_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        opsys = zos.load_seq_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        opsys = zos.load_seq_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
 
 Drawing the system layout
 -------------------------
@@ -278,7 +298,6 @@ original system unchanged while you prototype changes.
                 clear_sdia=sandbox.stop_surface.clear_sdia.value,
             ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
 
-            sandbox.print()
             sandbox.static_draw(
                 "3d layout",
                 num_rays=65,
@@ -307,7 +326,6 @@ original system unchanged while you prototype changes.
                 clear_sdia=sandbox.stop_surface.clear_sdia.value,
             ).change_aperture_type("CircularObscuration", max_radius=0.5, decenter_y=2)
 
-            sandbox.print()
             sandbox.static_draw(
                 "3d layout",
                 num_rays=65,
@@ -336,35 +354,33 @@ Building a simple telephoto system
 
 Here is a complete example building a simple telephoto system from scratch using construction specs:
 
-    .. jupyter-execute::
+.. jupyter-execute::
 
-        # Create a new empty sequential system
-        tpsys = zos.make_new_system("seq", "Telephoto System")
+    # Create a new empty sequential system
+    tpsys = zos.make_new_system("seq", "Telephoto System")
 
-        tpsys.aperture_type = "EntrancePupilDiameter"
-        tpsys.aperture_value = "10 mm"
+    tpsys.aperture_type = "EntrancePupilDiameter"
+    tpsys.aperture_value = "10 mm"
 
-        # Build the system using declarative specs
-        tpsys.construct(
-            zmx.seqspecs.Gap("100 mm"),  # Object to front lens
-            zmx.seqspecs.SingletLensElement(
-                front=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="12.5 mm"),
-                back=zmx.surfaces.StandardData(radius="-50 mm", clear_sdia="12.5 mm"),
-                material="N-BK7",
-                center_thickness="5 mm",
-                stop_surface="front",
-            ),
-            zmx.seqspecs.Gap("25 mm"),  # Gap between elements
-            zmx.seqspecs.SingletLensElement(
-                front=zmx.surfaces.StandardData(radius="100 mm", clear_sdia="8 mm"),
-                back=zmx.surfaces.StandardData(radius="-100 mm", clear_sdia="8 mm"),
-                material="N-SF11",
-                center_thickness="8 mm",
-            ),
-            zmx.seqspecs.Gap("7.5 cm"),  # Back focal length
-        )
-
-        tpsys.tabulate(strip_zero_columns=True)
+    # Build the system using declarative specs
+    tpsys.construct(
+        zmx.seqspecs.Gap("100 mm"),  # Object to front lens
+        zmx.seqspecs.SingletLensElement(
+            front=zmx.surfaces.StandardData(radius="50 mm", clear_sdia="12.5 mm"),
+            back=zmx.surfaces.StandardData(radius="-50 mm", clear_sdia="12.5 mm"),
+            material="N-BK7",
+            center_thickness="5 mm",
+            stop_surface="front",
+        ),
+        zmx.seqspecs.Gap("25 mm"),  # Gap between elements
+        zmx.seqspecs.SingletLensElement(
+            front=zmx.surfaces.StandardData(radius="100 mm", clear_sdia="8 mm"),
+            back=zmx.surfaces.StandardData(radius="-100 mm", clear_sdia="8 mm"),
+            material="N-SF11",
+            center_thickness="8 mm",
+        ),
+        zmx.seqspecs.Gap("7.5 cm"),  # Back focal length
+    );
 
 .. container:: only-light
 
@@ -376,6 +392,7 @@ Here is a complete example building a simple telephoto system from scratch using
 
     .. jupyter-execute::
 
+        tpsys.tabulate(strip_zero_columns=True)
         tpsys.draw();
 
 .. container:: only-dark
@@ -388,6 +405,7 @@ Here is a complete example building a simple telephoto system from scratch using
 
     .. jupyter-execute::
 
+        tpsys.tabulate(strip_zero_columns=True)
         tpsys.draw();
 
 Adding cemented doublet elements
@@ -412,9 +430,31 @@ The :class:`.DoubletLensElement` spec lets you construct multi-surface cemented 
         ),
         zmx.seqspecs.Gap("25 mm"),
         zmx.seqspecs.Gap("100 mm"),  # Image distance
-    )
+    );
 
-    multi_element_sys.tabulate(strip_zero_columns=True);
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+
+        multi_element_sys.tabulate(strip_zero_columns=True);
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        multi_element_sys.tabulate(strip_zero_columns=True);
 
 Appending and inserting without clearing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -457,9 +497,7 @@ we also use the :class:`.FlatStopElement` spec to embed a STOP surface in the sy
     tpsys.fields.make_equal_area(3, "10 deg") # Make 3 fields with equal area over a 10 degree field of view
     tpsys.wavelengths.select_preset("FdC_Visible") # Select the FdC visible wavelength set
 
-    tpsys.tools.run_quick_focus() # Run a quick focus to set the image surface position
-
-    tpsys.tabulate(strip_zero_columns=True)
+    tpsys.tools.run_quick_focus(); # Run a quick focus to set the image surface position
 
 .. container:: only-light
 
@@ -471,6 +509,7 @@ we also use the :class:`.FlatStopElement` spec to embed a STOP surface in the sy
 
     .. jupyter-execute::
 
+        tpsys.tabulate(strip_zero_columns=True)
         tpsys.draw(ray_color_by="field", mark_ray_intercepts=True);
 
 .. container:: only-dark
@@ -483,4 +522,5 @@ we also use the :class:`.FlatStopElement` spec to embed a STOP surface in the sy
 
     .. jupyter-execute::
 
+        tpsys.tabulate(strip_zero_columns=True)
         tpsys.draw(ray_color_by="field", mark_ray_intercepts=True);

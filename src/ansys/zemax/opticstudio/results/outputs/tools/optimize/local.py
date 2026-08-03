@@ -36,6 +36,7 @@ from ..... import Unit
 from ....._typing import TypeVar
 from .....enums.parameters import ParameterCategory
 from .....enums.tools import ToolType
+from .....env import get_current_theme
 from .....utilities._type_aliases import ParameterValueTy
 from .....utilities.plotting import _init_graphics_for_rich_tabulation
 from .....utilities.strings import quoted
@@ -104,7 +105,7 @@ class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
 
     def tabulate(
         self,
-        apply_cmap: Optional[Union[str, "Colormap"]] = "cet_bkr",
+        apply_cmap: Optional[Union[str, "Colormap"]] = "auto",
         overflow: "_rich_OverflowMethod" = "fold",
         show: bool = True,
         double_fmt: str = ".5g",
@@ -118,7 +119,7 @@ class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
             Colormap to apply for showing percentage change in variable values. Set to
             None to disable colormap application.
 
-            Default: "cet_bkr"
+            Default: "auto"
 
         overflow : str, optional
             The overflow handling method for each table column.
@@ -146,6 +147,9 @@ class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
         if apply_cmap is not None:
             if not _init_graphics_for_rich_tabulation():
                 apply_cmap = None
+        default_cmap = "cet_bkr" if get_current_theme(default="dark") == "dark" else "cet_cwr"
+        if apply_cmap == "auto":
+            apply_cmap = default_cmap
 
         def _get_parameter_unit(parameter: "Parameter"):
             get_units = getattr(parameter, "_get_units", None)

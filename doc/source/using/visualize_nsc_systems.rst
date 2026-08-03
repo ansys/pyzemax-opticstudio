@@ -38,8 +38,43 @@ The examples on this page use an extreme Wide Angle lens system, which is first 
             px=px, py=py, pupil=True,
         )
 
+.. code:: python
+
     stop_mech_sdia = seq_sys.stop_surface.mech_sdia.value
-    nsc_sys = seq_sys.tools.run_convert_to_nsc(stop_mech_hwidth=stop_mech_sdia * 1.1).opsys
+    nsc_sys = seq_sys.convert_to_nsc(stop_mech_hwidth=stop_mech_sdia * 1.1)
+
+.. jupyter-execute::
+    :hide-code:
+
+    with zmx.temp_log_level("INFO"):
+        stop_mech_sdia = seq_sys.stop_surface.mech_sdia.value
+        nsc_sys = seq_sys.convert_to_nsc(stop_mech_hwidth=stop_mech_sdia * 1.1)
+
+.. container:: only-light
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_light_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+
+        nsc_sys.tabulate();
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+        :hide-code:
+
+        nsc_sys.tabulate();
 
 To better represent a realistic system, the individual detectors in the non-sequential system are now combined into a single large detector,
 and the other detectors are removed.

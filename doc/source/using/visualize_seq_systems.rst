@@ -20,14 +20,37 @@ Drawing sequential systems
 
 The examples on this page use a Wide Angle lens system with a 100 degree field of view.
 
-.. jupyter-execute::
+.. container:: only-light
 
-    seq_sys = zos.load_seq_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
 
-    # Convert any surfaces which do not have apertures already defined to Floating apertures so that
-    # the batch ray traces required for visualization correctly take account of ray vignetting
-    seq_sys.convert_semi_diameters("floating");
+        zmx.env.use_light_theme()
 
+    .. jupyter-execute::
+
+        seq_sys = zos.load_seq_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
+
+        # Convert any surfaces which do not have apertures already defined to Floating apertures so that
+        # the batch ray traces required for visualization correctly take account of ray vignetting
+        seq_sys.convert_semi_diameters("floating");
+
+.. container:: only-dark
+
+    .. jupyter-execute::
+        :hide-code:
+        :hide-output:
+
+        zmx.env.use_dark_theme()
+
+    .. jupyter-execute::
+
+        seq_sys = zos.load_seq_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
+
+        # Convert any surfaces which do not have apertures already defined to Floating apertures so that
+        # the batch ray traces required for visualization correctly take account of ray vignetting
+        seq_sys.convert_semi_diameters("floating");
 
 With sensible defaults
 ~~~~~~~~~~~~~~~~~~~~~~

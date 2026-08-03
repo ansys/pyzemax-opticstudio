@@ -144,7 +144,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
 
     _solver_class_type: ClassVar[Optional[Type[BaseParameterSolver]]] = None
 
-    _default_cmap: ClassVar[str] = "cet_CET_CBD2"
+    _default_cmap_dark: ClassVar[str] = "cet_cwr"
+    _default_cmap_light: ClassVar[str] = "cet_bkr"
 
     def __init__(
         self,
@@ -235,9 +236,14 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         return cls._category
 
     @classproperty
-    def default_cmap(cls) -> str:
-        """Get the default colormap name for the parameter."""
-        return cls._default_cmap
+    def default_cmap_dark(cls) -> str:
+        """Get the default dark mode colormap name for the parameter."""
+        return cls._default_cmap_dark
+
+    @classproperty
+    def default_cmap_light(cls) -> str:
+        """Get the default light mode colormap name for the parameter."""
+        return cls._default_cmap_light
 
     @property
     def data_type(self) -> ParameterDataType:
