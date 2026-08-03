@@ -38,6 +38,7 @@ from ..parameter.asphere_coeff import (
     SurfaceRadialPowerCoeffParameter,
 )
 from ..parameter.base import _ParameterInfo
+from ..parameter.radius import ConicParameter, CurvatureParameter
 from ..utilities._type_aliases import (
     AnyArrayTy,
     BooleanArrayTy,
@@ -784,6 +785,219 @@ def _format_even_asphere_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
         if alpha != 0:
             s += f"a(p{even_power_superscript(i + 1)}) = {alpha:~P}, "
     return s.strip(", ") if s else "All coefficients are zero."
+
+
+@dataclass(init=False, frozen=True)
+class ExtendedFresnelSurfaceData(FresnelSurfaceData):
+    """Data associated with an Extended Fresnel lens surface."""
+
+    num_facet_terms: int = 0
+    facet_curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    facet_conic: RealQuantityTy = Quantity(0.0)
+    facet_coeffs: DoubleArrayQuantityTy = Quantity(np.array([]), "mm")
+
+    _surf_type = SurfaceType.ExtendedFresnel
+
+    _name_formatter = {
+        **FresnelSurfaceData._name_formatter,
+        "num_facet_terms": "Number of Facet Terms",
+        "facet_curv": "Facet Curvature",
+        "facet_conic": "Facet Conic",
+        "facet_coeffs": "Facet Coefficients",
+    }
+
+    _value_formatter = {
+        **FresnelSurfaceData._value_formatter,
+        "facet_coeffs": _format_even_asphere_coeffs,
+    }
+
+    _split_field_table_columns = {
+        **FresnelSurfaceData._split_field_table_columns,
+        "facet_coeffs": lambda v: tuple((f"f{i + 1}", f"f(p{even_power_superscript(i + 1)})") for i in range(v.m.size)),
+    }
+
+    def __init__(
+        self,
+        clear_sdia: ConvertableToRealScalarQuantityTy = 0.0,
+        coating: str = "",
+        conic: RealValueOrQuantityTy = 0.0,
+        material: str = "",
+        radius: ConvertableToRealScalarQuantityTy = math.inf,
+        tce: ConvertableToRealScalarQuantityTy = 0.0,
+        thickness: ConvertableToRealScalarQuantityTy = 0.0,
+        a1: ConvertableToRealScalarQuantityTy = 0.0,
+        a2: ConvertableToRealScalarQuantityTy = 0.0,
+        a3: ConvertableToRealScalarQuantityTy = 0.0,
+        a4: ConvertableToRealScalarQuantityTy = 0.0,
+        a5: ConvertableToRealScalarQuantityTy = 0.0,
+        a6: ConvertableToRealScalarQuantityTy = 0.0,
+        a7: ConvertableToRealScalarQuantityTy = 0.0,
+        a8: ConvertableToRealScalarQuantityTy = 0.0,
+        num_facet_terms: int = 0,
+        facet_curv: ConvertableToRealScalarQuantityTy = 0.0,
+        facet_conic: RealValueOrQuantityTy = 0.0,
+        facet_coeffs: Ty_Coeffs | None = None,
+    ):
+        """Construct the extended Fresnel surface data."""
+        super().__init__(
+            clear_sdia=clear_sdia,
+            coating=coating,
+            conic=conic,
+            material=material,
+            radius=radius,
+            tce=tce,
+            thickness=thickness,
+            a1=a1,
+            a2=a2,
+            a3=a3,
+            a4=a4,
+            a5=a5,
+            a6=a6,
+            a7=a7,
+            a8=a8,
+        )
+        if facet_coeffs is None:
+            facet_coeffs = lens_quantity(np.zeros(num_facet_terms))
+        parsed_facet_coeffs = _parse_even_asph_coeffs(facet_coeffs, max_order=16, min_terms=num_facet_terms)
+        object.__setattr__(self, "num_facet_terms", parsed_facet_coeffs.m.size)
+        object.__setattr__(self, "facet_curv", to_quantity(facet_curv, get_lens_units() ** -1))
+        object.__setattr__(self, "facet_conic", dimensionless_quantity(facet_conic))
+        object.__setattr__(self, "facet_coeffs", parsed_facet_coeffs)
+
+
+class ExtendedFresnelSurface(FresnelSurface):
+    """A sequential Extended Fresnel surface type."""
+
+    data_class_type = ExtendedFresnelSurfaceData
+
+    _api_data_name = "ISurfaceExtendedFresnel"
+
+    _param_metadata = {
+        **FresnelSurface._param_metadata,
+        "num_facet_terms": _ParameterInfo(NumPolynomialTermsParameter, "TheData.NumberOfTermsCell", max_terms=8),
+        "facet_curv": _ParameterInfo(CurvatureParameter, "TheData.CurvatureCell"),
+        "facet_conic": _ParameterInfo(ConicParameter, "TheData.ConicCell"),
+    }
+
+    def _reset_dynamic_param_metadata(self):
+        super()._reset_dynamic_param_metadata()
+        for n in range(1, self.num_facet_terms.value + 1):
+            self._dynamic_param_metadata[f"f{n}"] = _ParameterInfo(
+                SurfaceRadialPowerCoeffParameter,
+                "TheData.Coeff_R_NthEvenPowerCell",
+                2 * n,
+                radial_order=2 * n,
+            )
+
+    @property
+    def num_facet_terms(self) -> NumPolynomialTermsParameter:
+        """Number of facet polynomial terms parameter."""
+        return self._num_facet_terms
+
+    @num_facet_terms.setter
+    def num_facet_terms(self, value: int):
+        old_value = self.num_facet_terms.value
+        self._num_facet_terms.value = value
+        if old_value != value:
+            self._init_params()
+
+    @property
+    def facet_curv(self) -> CurvatureParameter:
+        """Facet curvature parameter."""
+        return self._facet_curv
+
+    @facet_curv.setter
+    def facet_curv(self, value: ConvertableToRealScalarQuantityTy):
+        self._facet_curv.value = value
+
+    @property
+    def facet_conic(self) -> ConicParameter:
+        """Facet conic constant parameter."""
+        return self._facet_conic
+
+    @facet_conic.setter
+    def facet_conic(self, value: RealValueOrQuantityTy):
+        self._facet_conic.value = value
+
+    @property
+    def facet_coeffs(self) -> AnyArrayTy:
+        """A :class:`numpy.ndarray` of references to each facet polynomial coefficient."""
+        return np.array([getattr(self, f"_f{n}") for n in range(1, self.num_facet_terms.value + 1)])
+
+    @facet_coeffs.setter
+    def facet_coeffs(self, values: Ty_Coeffs):
+        qv = _parse_even_asph_coeffs(
+            values,
+            max_order=16,
+            miss_key_fill_value=math.nan,
+            opsys=self.opsys,
+        )
+
+        if int(self.num_facet_terms) < qv.m.size:
+            self.num_facet_terms = qv.m.size
+
+        for n in range(1, min(self.num_facet_terms.value, qv.m.size) + 1):
+            if not math.isnan(qv.m[n - 1]):
+                getattr(self, f"_f{n}").value = qv.m[n - 1]
+
+    @property
+    def has_nonzero_terms(self) -> np.bool_:
+        """Whether any substrate or facet polynomial terms are non-zero."""
+        return np.any(self.get_coeff_values() != 0) or np.any(self.get_facet_coeff_values() != 0)
+
+    def facet_alpha(
+        self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
+    ) -> SurfaceRadialPowerCoeffParameter:
+        """Get or set the facet coefficient parameter for the `n`-th term."""
+        if n < 1 or n > self.num_facet_terms.value:
+            raise ValueError(f"Facet coefficient index must be between 1 and {self.num_facet_terms.value}.")
+        coeff_param = getattr(self, f"_f{n}")
+        if value is not None:
+            coeff_param.value = value
+        return coeff_param
+
+    def facet_radial_power(
+        self, n: int, value: ConvertableToRealScalarQuantityTy | None = None
+    ) -> SurfaceRadialPowerCoeffParameter:
+        """Get or set the facet coefficient parameter for the :math:`r^n` term."""
+        if n % 2 != 0:
+            raise ValueError("Radial power must be an even integer for Extended Fresnel facet coefficients.")
+        if n < 0:
+            raise ValueError("Radial power must be a non-negative integer.")
+        return self.facet_alpha(n // 2, value=value)
+
+    def get_facet_coeff_values(self) -> DoubleArrayTy:
+        """Make a :class:`numpy.ndarray` of the current values of each facet polynomial term."""
+        return np.array([float(getattr(self, f"_f{n}")) for n in range(1, self.num_facet_terms.value + 1)])
+
+    def getdata(self) -> ExtendedFresnelSurfaceData:
+        """Get a frozen copy of the data associated with the surface."""
+        return ExtendedFresnelSurfaceData(
+            clear_sdia=self.clear_sdia.value,
+            coating=self.coating.value,
+            conic=self.conic.value,
+            material=self.material.value,
+            radius=self.radius.value,
+            tce=self.tce.value,
+            thickness=self.thickness.value,
+            a1=self.a1.value,
+            a2=self.a2.value,
+            a3=self.a3.value,
+            a4=self.a4.value,
+            a5=self.a5.value,
+            a6=self.a6.value,
+            a7=self.a7.value,
+            a8=self.a8.value,
+            num_facet_terms=self.num_facet_terms.value,
+            facet_curv=self.facet_curv.value,
+            facet_conic=self.facet_conic.value,
+            facet_coeffs=self.get_facet_coeff_values(),
+        )
+
+    def zero_facet_coeffs(self):
+        """Set all facet polynomial coefficients to zero."""
+        for coeff_param in self.facet_coeffs:
+            coeff_param.value = 0
 
 
 @dataclass(init=False, frozen=True)

@@ -74,6 +74,7 @@ from .surfaces.asphere import (
     AlternateOddAsphere,
     EvenAsphere,
     ExtendedEvenAsphere,
+    ExtendedFresnelSurface,
     ExtendedOddAsphere,
     FresnelSurface,
     OddAsphere,

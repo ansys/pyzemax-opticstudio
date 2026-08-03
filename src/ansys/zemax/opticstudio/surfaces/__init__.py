@@ -37,6 +37,7 @@ from .asphere import (
     AlternateOddAsphereData,
     EvenAsphereData,
     ExtendedEvenAsphereData,
+    ExtendedFresnelSurfaceData,
     ExtendedOddAsphereData,
     FresnelSurfaceData,
     OddAsphereData,

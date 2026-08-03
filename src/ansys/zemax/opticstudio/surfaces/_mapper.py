@@ -32,6 +32,7 @@ from .asphere import (
     AlternateOddAsphere,
     EvenAsphere,
     ExtendedEvenAsphere,
+    ExtendedFresnelSurface,
     ExtendedOddAsphere,
     FresnelSurface,
     OddAsphere,
@@ -86,6 +87,8 @@ def get_surface_class(surf_type: SurfaceType):
             return ExtendedOddAsphere
         case SurfaceType.Fresnel:
             return FresnelSurface
+        case SurfaceType.ExtendedFresnel:
+            return ExtendedFresnelSurface
         case SurfaceType.QTypeAsphere:
             return QTypeAsphere
         case SurfaceType.ZernikeStandardSag:

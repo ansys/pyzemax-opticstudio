@@ -89,6 +89,7 @@ if TYPE_CHECKING:
         AlternateOddAsphere,
         EvenAsphere,
         ExtendedEvenAsphere,
+        ExtendedFresnelSurface,
         ExtendedOddAsphere,
         FresnelSurface,
         OddAsphere,
@@ -701,6 +702,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> "ExtendedFresnelSurface": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
@@ -783,6 +786,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> "ExtendedFresnelSurface": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
@@ -912,6 +917,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> Generator["FresnelSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> Generator["ExtendedFresnelSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501

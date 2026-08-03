@@ -75,6 +75,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.ExtendedOddAsphereData, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.Fresnel, zmx.typing.FresnelSurface),
         (zmx.surfaces.FresnelSurfaceData, zmx.typing.FresnelSurface),
+        (zmx.SurfaceType.ExtendedFresnel, zmx.typing.ExtendedFresnelSurface),
+        (zmx.surfaces.ExtendedFresnelSurfaceData, zmx.typing.ExtendedFresnelSurface),
         (zmx.SurfaceType.GeneralizedFresnel, zmx.typing.GeneralizedFresnelSurface),
         (zmx.surfaces.GeneralizedFresnelSurfaceData, zmx.typing.GeneralizedFresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
@@ -209,6 +211,34 @@ def test_surface_type_objects(default_seq_sys, type_info, tmp_path):
             expected_path = tmp_path / f"{surf_type.name}_sag.png"
             pl.show(screenshot=expected_path)
             assert expected_path.is_file()
+
+
+def test_extended_fresnel_facet_data_roundtrip(default_seq_sys):
+    facet_coeffs = np.array([1e-3, 0.0, 2e-9])
+    data = zmx.surfaces.ExtendedFresnelSurfaceData(
+        a1=1e-4,
+        num_facet_terms=3,
+        facet_curv=0.02,
+        facet_conic=-0.25,
+        facet_coeffs=facet_coeffs,
+    )
+
+    surf = default_seq_sys.insert(1, data=data)
+
+    assert isinstance(surf, zmx.typing.ExtendedFresnelSurface)
+    assert len(surf.coeffs) == 8
+    assert len(surf.facet_coeffs) == 3
+    assert surf.a1.value.m == pytest.approx(1e-4)
+    assert surf.facet_curv.value.m == pytest.approx(0.02)
+    assert surf.facet_conic.value.m == pytest.approx(-0.25)
+    np.testing.assert_allclose(surf.get_facet_coeff_values(), facet_coeffs)
+
+    roundtrip = surf.getdata()
+
+    assert roundtrip.num_facet_terms == 3
+    assert roundtrip.facet_curv.m == pytest.approx(0.02)
+    assert roundtrip.facet_conic.m == pytest.approx(-0.25)
+    np.testing.assert_allclose(roundtrip.facet_coeffs.m, facet_coeffs)
 
 
 def test_abcd_surface_matrix_helpers(default_seq_sys):

@@ -140,7 +140,6 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.EllipticalGrating1, "EllipticalGrating1",
     SurfaceType.EllipticalGrating2, "EllipticalGrating2",
     SurfaceType.ExtendedToroidalGrating, "ExtendedToroidalGrating",
-    SurfaceType.ExtendedFresnel, "ExtendedFresnel",
     SurfaceType.Gradient1, "Gradient1",
     SurfaceType.Gradient2, "Gradient2",
     SurfaceType.Gradient3, "Gradient3",

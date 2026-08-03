@@ -112,6 +112,28 @@ class NscCurvatureAuxParameter(CurvatureAuxParameter[CommonParameterSolver[Plain
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
+class CurvatureParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A non-auxiliary curvature type parameter."""
+
+    _name = "Curvature"
+
+    _category = ParameterCategory.Curvature
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(lambda: get_lens_units(get_owning_opsys(self)) ** -1, *args, **kwargs)
+        self.__axis: Literal["x", "y"] | None = axis
+        if self.axis is not None:
+            self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"] | None:
+        """The axis this curvature applies to, if applicable."""
+        return self.__axis
+
+
 class OpticalPowerParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """An optical power type parameter."""
 
