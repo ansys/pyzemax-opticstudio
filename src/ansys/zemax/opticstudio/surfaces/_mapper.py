@@ -32,22 +32,21 @@ from .asphere import (
     AlternateOddAsphere,
     EvenAsphere,
     ExtendedEvenAsphere,
-    ExtendedFresnelSurface,
     ExtendedOddAsphere,
-    FresnelSurface,
     OddAsphere,
     QTypeAsphere,
 )
 from .atmospheric import AtmosphericSurface
 from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
+from .fresnel import ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
 from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
 from .gridsag import GridSagSurface
 from .irregular import IrregularSurface
 from .paraxial import ParaxialSurface, ParaxialXYSurface
 from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
-from .polynomial import ExtendedPolynomialSurface, GeneralizedFresnelSurface, PolynomialSurface
+from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .spline import CubicSpline, ExtendedCubicSpline
 from .standard import BiconicSurface, Standard
 from .surface import ProxySurface

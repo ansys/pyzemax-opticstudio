@@ -85,12 +85,8 @@ if TYPE_CHECKING:
         EvenAsphereData,
         ExtendedEvenAsphere,
         ExtendedEvenAsphereData,
-        ExtendedFresnelSurface,
-        ExtendedFresnelSurfaceData,
         ExtendedOddAsphere,
         ExtendedOddAsphereData,
-        FresnelSurface,
-        FresnelSurfaceData,
         OddAsphere,
         OddAsphereData,
         QTypeAsphere,
@@ -99,6 +95,14 @@ if TYPE_CHECKING:
     from ..surfaces.atmospheric import AtmosphericData, AtmosphericSurface
     from ..surfaces.blackbox import BlackBoxSurface, BlackBoxSurfaceData
     from ..surfaces.coordbrk import CoordinateBreak, CoordinateBreakData
+    from ..surfaces.fresnel import (
+        ExtendedFresnelSurface,
+        ExtendedFresnelSurfaceData,
+        FresnelSurface,
+        FresnelSurfaceData,
+        GeneralizedFresnelSurface,
+        GeneralizedFresnelSurfaceData,
+    )
     from ..surfaces.geometries import TiltedSurface, TiltedSurfaceData
     from ..surfaces.grating import DiffractionGratingData, DiffractionGratingSurface
     from ..surfaces.gridsag import GridSagData, GridSagSurface
@@ -113,8 +117,6 @@ if TYPE_CHECKING:
     from ..surfaces.polynomial import (
         ExtendedPolynomialSurface,
         ExtendedPolynomialSurfaceData,
-        GeneralizedFresnelSurface,
-        GeneralizedFresnelSurfaceData,
         PolynomialSurface,
         PolynomialSurfaceData,
     )

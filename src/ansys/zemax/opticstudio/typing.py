@@ -74,22 +74,21 @@ from .surfaces.asphere import (
     AlternateOddAsphere,
     EvenAsphere,
     ExtendedEvenAsphere,
-    ExtendedFresnelSurface,
     ExtendedOddAsphere,
-    FresnelSurface,
     OddAsphere,
     QTypeAsphere,
 )
 from .surfaces.atmospheric import AtmosphericSurface
 from .surfaces.blackbox import BlackBoxSurface
 from .surfaces.coordbrk import CoordinateBreak
+from .surfaces.fresnel import ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
 from .surfaces.geometries import TiltedSurface
 from .surfaces.grating import DiffractionGratingSurface
 from .surfaces.gridsag import GridSagSurface
 from .surfaces.irregular import IrregularSurface
 from .surfaces.paraxial import ParaxialSurface, ParaxialXYSurface
 from .surfaces.polarizers import JonesMatrixSurface, MuellerMatrixSurface
-from .surfaces.polynomial import ExtendedPolynomialSurface, GeneralizedFresnelSurface, PolynomialSurface
+from .surfaces.polynomial import ExtendedPolynomialSurface, PolynomialSurface
 from .surfaces.spline import CubicSpline, ExtendedCubicSpline
 from .surfaces.standard import BiconicSurface, Standard
 from .surfaces.surface import Surface

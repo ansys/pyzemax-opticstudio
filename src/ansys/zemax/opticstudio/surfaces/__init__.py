@@ -37,15 +37,19 @@ from .asphere import (
     AlternateOddAsphereData,
     EvenAsphereData,
     ExtendedEvenAsphereData,
-    ExtendedFresnelSurfaceData,
     ExtendedOddAsphereData,
-    FresnelSurfaceData,
     OddAsphereData,
     QTypeAsphereData,
 )
 from .atmospheric import AtmosphericData, AtmosphericSurface
 from .blackbox import BlackBoxSurface, BlackBoxSurfaceData
 from .coordbrk import CoordinateBreakData
+from .fresnel import (
+    ExtendedFresnelSurfaceData,
+    FresnelSurfaceData,
+    GeneralizedFresnelSurface,
+    GeneralizedFresnelSurfaceData,
+)
 from .geometries import TiltedSurfaceData
 from .grating import DiffractionGratingData
 from .gridsag import GridSagData, GridSagSurface
@@ -54,8 +58,6 @@ from .paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYS
 from .polarizers import JonesMatrixSurface, JonesMatrixSurfaceData, MuellerMatrixSurface, MuellerMatrixSurfaceData
 from .polynomial import (
     ExtendedPolynomialSurfaceData,
-    GeneralizedFresnelSurface,
-    GeneralizedFresnelSurfaceData,
     PolynomialSurfaceData,
 )
 from .spline import CubicSpline, CubicSplineData, ExtendedCubicSpline, ExtendedCubicSplineData
