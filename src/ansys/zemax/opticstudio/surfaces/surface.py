@@ -96,7 +96,7 @@ if TYPE_CHECKING:
     from .atmospheric import AtmosphericSurface
     from .blackbox import BlackBoxSurface
     from .coordbrk import CoordinateBreak
-    from .fresnel import ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
+    from .fresnel import CylinderFresnelSurface, ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
     from .geometries import TiltedSurface
     from .grating import DiffractionGratingSurface
     from .gridsag import GridSagSurface
@@ -703,6 +703,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> "ExtendedFresnelSurface": ... # noqa: E501
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> "CylinderFresnelSurface": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
@@ -787,6 +789,8 @@ class Surface(Component[T_SurfData], abc.ABC):
     def change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> "ExtendedFresnelSurface": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> "CylinderFresnelSurface": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
@@ -919,6 +923,9 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> Generator["ExtendedFresnelSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> Generator["CylinderFresnelSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501

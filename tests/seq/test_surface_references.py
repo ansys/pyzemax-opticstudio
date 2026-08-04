@@ -138,6 +138,7 @@ def test_remove_surface_check_references(default_seq_sys):
         (zmx.SurfaceType.ExtendedOddAsphere, zmx.typing.ExtendedOddAsphere),
         (zmx.SurfaceType.Fresnel, zmx.typing.FresnelSurface),
         (zmx.SurfaceType.ExtendedFresnel, zmx.typing.ExtendedFresnelSurface),
+        (zmx.SurfaceType.CylinderFresnel, zmx.typing.CylinderFresnelSurface),
         (zmx.SurfaceType.GeneralizedFresnel, zmx.typing.GeneralizedFresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
         (zmx.SurfaceType.ZernikeStandardSag, zmx.typing.ZernikeStandardSag),

@@ -81,7 +81,7 @@ from .surfaces.asphere import (
 from .surfaces.atmospheric import AtmosphericSurface
 from .surfaces.blackbox import BlackBoxSurface
 from .surfaces.coordbrk import CoordinateBreak
-from .surfaces.fresnel import ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
+from .surfaces.fresnel import CylinderFresnelSurface, ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
 from .surfaces.geometries import TiltedSurface
 from .surfaces.grating import DiffractionGratingSurface
 from .surfaces.gridsag import GridSagSurface

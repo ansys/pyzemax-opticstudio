@@ -77,6 +77,8 @@ def reset_to_default(zos_conn, default_seq_sys):
         (zmx.surfaces.FresnelSurfaceData, zmx.typing.FresnelSurface),
         (zmx.SurfaceType.ExtendedFresnel, zmx.typing.ExtendedFresnelSurface),
         (zmx.surfaces.ExtendedFresnelSurfaceData, zmx.typing.ExtendedFresnelSurface),
+        (zmx.SurfaceType.CylinderFresnel, zmx.typing.CylinderFresnelSurface),
+        (zmx.surfaces.CylinderFresnelSurfaceData, zmx.typing.CylinderFresnelSurface),
         (zmx.SurfaceType.GeneralizedFresnel, zmx.typing.GeneralizedFresnelSurface),
         (zmx.surfaces.GeneralizedFresnelSurfaceData, zmx.typing.GeneralizedFresnelSurface),
         (zmx.SurfaceType.QTypeAsphere, zmx.typing.QTypeAsphere),
@@ -232,6 +234,43 @@ def test_extended_fresnel_facet_data_roundtrip(default_seq_sys):
     assert surf.facet_curv.value.m == pytest.approx(0.02)
     assert surf.facet_conic.value.m == pytest.approx(-0.25)
     np.testing.assert_allclose(surf.get_facet_coeff_values(), facet_coeffs)
+
+    roundtrip = surf.getdata()
+
+    assert roundtrip.num_facet_terms == 3
+    assert roundtrip.facet_curv.m == pytest.approx(0.02)
+    assert roundtrip.facet_conic.m == pytest.approx(-0.25)
+    np.testing.assert_allclose(roundtrip.facet_coeffs.m, facet_coeffs)
+
+
+def test_fresnel_surface_data_classes_inherit_surface_data_directly():
+    assert zmx.surfaces.ExtendedFresnelSurfaceData.__bases__ == (zmx.surfaces.SurfaceData,)
+    assert zmx.surfaces.CylinderFresnelSurfaceData.__bases__ == (zmx.surfaces.SurfaceData,)
+
+
+def test_cylinder_fresnel_facet_data_roundtrip_and_sag(default_seq_sys):
+    facet_coeffs = np.array([1e-3, 0.0, 2e-9])
+    data = zmx.surfaces.CylinderFresnelSurfaceData(
+        a1=1e-4,
+        num_facet_terms=3,
+        facet_curv=0.02,
+        facet_conic=-0.25,
+        facet_coeffs=facet_coeffs,
+    )
+
+    surf = default_seq_sys.insert(1, data=data)
+
+    assert isinstance(surf, zmx.typing.CylinderFresnelSurface)
+    assert len(surf.coeffs) == 8
+    assert len(surf.facet_coeffs) == 3
+    assert surf.a1.value.m == pytest.approx(1e-4)
+    assert surf.facet_curv.value.m == pytest.approx(0.02)
+    assert surf.facet_conic.value.m == pytest.approx(-0.25)
+    np.testing.assert_allclose(surf.get_facet_coeff_values(), facet_coeffs)
+
+    y = 2.0
+    assert surf.sag(0.0, y).m == pytest.approx(1e-4 * y**2)
+    assert surf.sag(0.0, y).m == pytest.approx(surf.sag(5.0, y).m)
 
     roundtrip = surf.getdata()
 

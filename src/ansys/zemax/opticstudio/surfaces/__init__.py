@@ -45,6 +45,8 @@ from .atmospheric import AtmosphericData, AtmosphericSurface
 from .blackbox import BlackBoxSurface, BlackBoxSurfaceData
 from .coordbrk import CoordinateBreakData
 from .fresnel import (
+    CylinderFresnelSurface,
+    CylinderFresnelSurfaceData,
     ExtendedFresnelSurfaceData,
     FresnelSurfaceData,
     GeneralizedFresnelSurface,
