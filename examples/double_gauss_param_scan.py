@@ -143,9 +143,9 @@ with zmx.launch_zos() as zos:
 # Plot each of the solutions...
 out_conic.plot(show=False)
 out_radius.plot(show=False)
-out_thick.plot(show=False)
+out_thick.plot(show=False, cmap="cet_cwr")
 out_mat.plot(show=False)
-out_wave.plot(show=False)
+out_wave.plot(show=False, cmap="cet_rainbow")
 out_cfs.plot(show=False)
 
 # ... and show all figures at once.

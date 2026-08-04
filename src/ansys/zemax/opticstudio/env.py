@@ -499,6 +499,7 @@ def configure(
         Default: False
     """
     from . import _SESSION
+    from .utilities.plotting import register_cet_colormaps
 
     if log_level is not None:
         LOGGER.setLevel(log_level)
@@ -610,6 +611,13 @@ def configure(
                 "\n    pip install ansys-zemax-opticstudio[graphics]",
                 pyvista_jupyter_backend,
             )
+
+    if not register_cet_colormaps():
+        LOGGER.warning(
+            "Failed to register colorcet colormaps for visualizations because colorcet is not installed."
+            "\n\nTo install the graphical dependency packages for PyZemax, run:"
+            "\n    pip install ansys-zemax-opticstudio[graphics]"
+        )
 
     _SESSION.enable_not_yet_impl_log_warnings = not log_disable_nyi_warnings
 

@@ -894,7 +894,8 @@ Through-focus MTF over a scan of :math:`r^4` aspheric coefficient
                 5e-9, 6e-8,
                 num=21,
             )
-            out.plot();
+            # As always, the colormap can be customized as desired
+            out.plot(cmap="cet_gouldian");
 
 .. container:: only-dark
 
@@ -918,7 +919,8 @@ Through-focus MTF over a scan of :math:`r^4` aspheric coefficient
                 5e-9, 6e-8,
                 num=21,
             )
-            out.plot();
+            # As always, the colormap can be customized as desired
+            out.plot(cmap="cet_CET_L19");
 
 Field curvature and distortion over visible wavelength range
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -943,7 +945,7 @@ Field curvature and distortion over visible wavelength range
                 "400 nm", "700 nm",
                 num=50,
             )
-            fig, _ = out.plot()
+            fig, _ = out.plot(cmap="cet_rainbow")
             width, height = fig.get_size_inches()
             fig.set_size_inches(width * 1.2, height)
 
@@ -967,7 +969,7 @@ Field curvature and distortion over visible wavelength range
                 "400 nm", "700 nm",
                 num=50,
             )
-            fig, _ = out.plot()
+            fig, _ = out.plot(cmap="cet_rainbow")
             width, height = fig.get_size_inches()
             fig.set_size_inches(width * 1.2, height)
 
@@ -994,7 +996,7 @@ Chromatic focal shift over a scan of front surface radius of curvature
                 "800 um",
                 num=199,
             )
-            out.plot();
+            out.plot(cmap="cet_bkr");
 
 .. container:: only-dark
 
@@ -1016,7 +1018,7 @@ Chromatic focal shift over a scan of front surface radius of curvature
                 "800 um",
                 num=199,
             )
-            out.plot();
+            out.plot(cmap="cet_cwr");
 
 Wavefront error map versus field angle
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

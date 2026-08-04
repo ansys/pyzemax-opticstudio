@@ -26,7 +26,7 @@ from collections import defaultdict
 from itertools import chain
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Generic, Iterable, overload
+from typing import TYPE_CHECKING, Any, Generic, Iterable, Optional, Union, overload
 
 from .._typing import TypeVar
 from ..env import is_jupyter
@@ -41,6 +41,7 @@ from .outputs.analyses.generic import AnalysisOutput
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
 logger = logging.getLogger(__name__)
@@ -533,11 +534,22 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         plt.close(fig)
 
     @auto_process_figure()
-    def plot(self, show: bool = True, **kwargs) -> tuple["Figure", list["Axes"]]:
+    def plot(
+        self,
+        cmap: Optional[Union[str, "Colormap"]] = None,
+        show: bool = True,
+        **kwargs,
+    ) -> tuple["Figure", list["Axes"]]:
         """Plot the results for each output produced by the parameter scan.
 
         Parameters
         ----------
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual parameter scan results in a gradient of colors.
+
+            Default: None, such that a default colormap is chosen based on the scan type (delta or absolute).
+
         show : bool
             Whether to display the resulting figure. This argument is effectively ignored when
             in an IPython environment such as a Jupyter Notebook, as plots will automatically
@@ -580,11 +592,6 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
             fig, _ = get_fig_ax(**kwargs)
         assert isinstance(fig, Figure)
 
-        if self.was_delta_scan:  # Use diverging colormap for delta scans
-            cmap_name = "seismic"
-        else:
-            cmap_name = "viridis"
-
         outputs = self.outputs
         dummy_output = next(out for out in outputs if out is not None)
         cmap_labels: list[str] | None = getattr(dummy_output, "labels", None)
@@ -607,7 +614,10 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
                 quoted(self.name, '"'),
             )
         label = cmap_labels[0]
-        cmap = plt.get_cmap(cmap_name, self.num_points)
+
+        if cmap is None:
+            cmap = "seismic" if self.was_delta_scan else plt.get_cmap()
+        cmap = plt.get_cmap(cmap, self.num_points)
 
         for i, output in enumerate(self.outputs):
             if output is not None:

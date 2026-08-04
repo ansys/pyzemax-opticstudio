@@ -1197,6 +1197,19 @@ def replace_with_3d_ax(ax: "Axes") -> "Axes3D":
     return fig.add_subplot(row, col, start + 1, projection="3d")
 
 
+def register_cet_colormaps():
+    """Register the colorcet colormaps necessary for visualizations."""
+    try:
+        # Need to import colorcet to register the cet_* colormaps with matplotlib,
+        # which are used as default colormaps for numeric parameters.
+        # This is an optional dependency, so if it's not installed we can just skip
+        # it and the default colormaps will not be available.
+        import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
+    except ImportError:
+        return False
+    return True
+
+
 def _init_graphics_for_rich_tabulation() -> bool:
     try:
         import matplotlib  # noqa: F401
@@ -1209,14 +1222,7 @@ def _init_graphics_for_rich_tabulation() -> bool:
         )
         return False
 
-    try:
-        # Need to import colorcet to register the cet_* colormaps with matplotlib,
-        # which are used as default colormaps for numeric parameters.
-        # This is an optional dependency, so if it's not installed we can just skip
-        # it and the default colormaps will not be available.
-        import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
-    except ImportError:
-        pass
+    register_cet_colormaps()
 
     return True
 
