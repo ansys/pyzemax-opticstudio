@@ -42,6 +42,7 @@ class RadiusOfCurvParameter(LensQuantityParameter[T_SolverType]):
     _name = "Radius"
 
     _category = ParameterCategory.Curvature
+    _cmap_cutoffs = (0.0,)
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -80,6 +81,7 @@ class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
     _linked_name = "Radius"
 
     _category = ParameterCategory.Curvature
+    _cmap_cutoffs = (0.0,)
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""

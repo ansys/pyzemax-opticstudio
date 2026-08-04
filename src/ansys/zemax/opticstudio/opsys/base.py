@@ -112,6 +112,41 @@ T_CompData = TypeVar("T_CompData", bound=ComponentData)
 T_SysData = TypeVar("T_SysData", SeqSystemData, NscSystemData)
 
 
+def _normalize_cmap_value(
+    value: float, min_value: float, max_value: float, cutoffs: tuple[float, ...] = ()
+) -> float | None:
+    if not math.isfinite(value):
+        return None
+
+    cutoffs = tuple(sorted(set(cutoff for cutoff in cutoffs if math.isfinite(cutoff))))
+    if not cutoffs:
+        if max_value <= min_value:
+            return None
+        return min(max((value - min_value) / (max_value - min_value), 0.0), 1.0)
+
+    segment_count = len(cutoffs) + 1
+    for index, cutoff in enumerate(cutoffs):
+        if value == cutoff:
+            return (index + 1) / segment_count
+        if value < cutoff:
+            segment_index = index
+            segment_min = min_value if index == 0 else cutoffs[index - 1]
+            segment_max = cutoff
+            break
+    else:
+        segment_index = len(cutoffs)
+        segment_min = cutoffs[-1]
+        segment_max = max_value
+
+    segment_start = segment_index / segment_count
+    segment_end = (segment_index + 1) / segment_count
+    if segment_max <= segment_min:
+        return segment_start
+
+    norm = segment_start + ((value - segment_min) / (segment_max - segment_min)) * (segment_end - segment_start)
+    return min(max(norm, 0.0), 1.0)
+
+
 class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, PrintableBase):
     """Abstract base class for optical systems."""
 
@@ -1454,8 +1489,8 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                     import matplotlib.pyplot as plt
 
                     min_v, max_v = var_limits[name]
-                    if max_v > min_v:
-                        norm_v = (val - min_v) / (max_v - min_v)
+                    norm_v = _normalize_cmap_value(val, min_v, max_v, param.cmap_cutoffs)
+                    if norm_v is not None:
 
                         default_cmap = param.default_cmap_dark if curr_theme == "dark" else param.default_cmap_light
                         try:

@@ -146,6 +146,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
 
     _default_cmap_dark: ClassVar[str] = "cet_cwr"
     _default_cmap_light: ClassVar[str] = "cet_bkr"
+    _cmap_cutoffs: ClassVar[tuple[float, ...]] = ()
 
     def __init__(
         self,
@@ -244,6 +245,11 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
     def default_cmap_light(cls) -> str:
         """Get the default light mode colormap name for the parameter."""
         return cls._default_cmap_light
+
+    @classproperty
+    def cmap_cutoffs(cls) -> tuple[float, ...]:
+        """Get the colormap cutoff values for this parameter."""
+        return cls._cmap_cutoffs
 
     @property
     def data_type(self) -> ParameterDataType:

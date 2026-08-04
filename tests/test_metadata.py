@@ -23,7 +23,15 @@
 """Test package metadata."""
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.parameter.base import Parameter
+from ansys.zemax.opticstudio.parameter.radius import CurvatureAuxParameter, RadiusOfCurvParameter
 
 
 def test_pkg_version():
     assert zmx.__version__ == "0.1.dev0"
+
+
+def test_parameter_cmap_cutoffs():
+    assert Parameter.cmap_cutoffs == ()
+    assert RadiusOfCurvParameter.cmap_cutoffs == (0.0,)
+    assert CurvatureAuxParameter.cmap_cutoffs == (0.0,)

@@ -28,6 +28,7 @@ import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.opsys.base import _normalize_cmap_value
 
 from ..utils import assert_max_log_level
 
@@ -37,6 +38,28 @@ def double_gauss_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
     opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
     yield opsys_
+
+
+@pytest.mark.parametrize(
+    ("value", "min_value", "max_value", "cutoffs", "expected"),
+    (
+        (0.0, 0.0, 4.0, (), 0.0),
+        (2.0, 0.0, 4.0, (), 0.5),
+        (-4.0, -4.0, 4.0, (0.0,), 0.0),
+        (-2.0, -4.0, 4.0, (0.0,), 0.25),
+        (0.0, -4.0, 4.0, (0.0,), 0.5),
+        (2.0, -4.0, 4.0, (0.0,), 0.75),
+        (2.0, 1.0, 4.0, (0.0,), 0.75),
+        (-2.0, -4.0, -1.0, (0.0,), 0.25),
+        (0.0, 0.0, 0.0, (0.0,), 0.5),
+    ),
+)
+def test_normalize_cmap_value(value, min_value, max_value, cutoffs, expected):
+    assert _normalize_cmap_value(value, min_value, max_value, cutoffs) == pytest.approx(expected)
+
+
+def test_normalize_cmap_value_degenerate_without_cutoffs():
+    assert _normalize_cmap_value(0.0, 0.0, 0.0) is None
 
 
 @pytest.mark.parametrize(
