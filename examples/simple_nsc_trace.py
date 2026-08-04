@@ -43,7 +43,7 @@ with zmx.launch_zos() as zos:
     # Load a sequential wide angle lens sample file...
     zos.load_sample("Sequential/Objectives/Wide angle lens 100 degree field.zmx")
     # ... then convert this to a non-sequential system
-    opsys = zos.primary_system.infer_as("seq").tools.run_convert_to_nsc().opsys
+    opsys = zos.primary_system.infer_as("seq").convert_to_nsc()
 
     # Set each Source object to emit 1000 rays
     for source in opsys.filter_sources():

@@ -43,7 +43,7 @@ with zmx.launch_zos() as zos:
 
     # First convert the system to NSC, specifying a sensible mechanical stop extent
     stop_extent = 1.1 * seq_sys.stop_surface.mech_sdia.value
-    nsc_sys = seq_sys.tools.run_convert_to_nsc(stop_mech_hwidth=stop_extent).opsys
+    nsc_sys = seq_sys.convert_to_nsc(stop_mech_hwidth=stop_extent)
 
     # Then combine the detectors into a single large detector
     detectors = list(nsc_sys.filter_type("DetectorRectangle"))
