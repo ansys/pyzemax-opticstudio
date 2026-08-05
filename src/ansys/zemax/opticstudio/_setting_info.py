@@ -27,6 +27,7 @@ import os
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from .enums.conn import LicenseType
+from .exceptions import UnsupportedAttributeError
 from .opsys import NscSystem, SeqSystem
 from .surfaces import Surface
 from .sysdata.field import Field
@@ -51,7 +52,9 @@ class _SettingInfo:
     linked_flag: str | None = None  # Name of a flag-like setting this links to
     callback: Callable[[Any, "SettingsView"], bool] | None = None  # Optional callback to run after validation
     min_version: AZOSVersion | None = None  # Minimum version required for this setting
+    max_version: AZOSVersion | None = None  # Maximum version required for this setting
     min_license: LicenseType | None = None  # Minimum license required for this setting
+    replaced_by: tuple[str, str] | None = None  # Name of the setting that replaces this one, if applicable
 
     @property
     def is_supported(self) -> bool:
@@ -59,9 +62,36 @@ class _SettingInfo:
         from .launcher import get_zos
 
         zos = get_zos()
-        return (self.min_version is None or zos.version >= self.min_version) and (
-            self.min_license is None or zos.license_type.is_sufficient_for(self.min_license)
+        return (
+            (self.min_version is None or zos.version >= self.min_version)
+            and (self.max_version is None or zos.version <= self.max_version)
+            and (self.min_license is None or zos.license_type.is_sufficient_for(self.min_license))
         )
+
+    def raise_if_unsupported(self, name: str):
+        if not self.is_supported:
+            msg = f"The setting '{name}' (ZOS-API name: '{self.name}') requires: "
+            if self.min_version:
+                msg += f"{self.min_version}"
+                if self.max_version:
+                    msg += f" to {self.max_version}"
+                else:
+                    msg += " or greater"
+                if self.min_license:
+                    msg += " and "
+            elif self.max_version:
+                msg += f"{self.max_version} or less"
+                if self.min_license:
+                    msg += " and "
+            if self.min_license:
+                msg += f"a {self.min_license.name} license or greater."
+
+            if self.replaced_by:
+                rname, rcom_name = self.replaced_by
+                msg += f" This setting has been replaced by '{rname}' (ZOS-API name: '{rcom_name}')"
+                if self.max_version:
+                    msg += f" in versions after {self.max_version}"
+            raise UnsupportedAttributeError(msg)
 
 
 class _SurfaceSettingInfo(_SettingInfo):

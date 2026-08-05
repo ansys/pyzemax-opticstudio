@@ -321,6 +321,10 @@ def static_draw_design_files(
                     if show_progress:
                         progress.advance(task)
 
+    axes = axes.flatten()  # type: ignore
+    for ax in axes[len(seq_samples) :]:
+        ax.axis("off")
+
     if header is True:
         existing_header = (fig.get_suptitle() or "").split("\n", 1)[0]
         header_text = (

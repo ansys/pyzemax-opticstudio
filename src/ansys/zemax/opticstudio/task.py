@@ -36,6 +36,7 @@ from ._setting_info import _SettingInfo
 from ._typing import Self
 from .component import Component
 from .env import _DETAIL_LOG_LEVEL, logdetail, logtrace, temp_log_level
+from .exceptions import UnsupportedAttributeError
 from .opsys.nsc import NscSystem
 from .opsys.seq import SeqSystem
 from .results import Output
@@ -51,14 +52,6 @@ from .utilities.refs import get_owning_opsys, resolve_opsys
 from .utilities.strings import get_longest, indent, quoted
 
 logger = logging.getLogger(__name__)
-
-
-class UnsupportedAttributeError(AttributeError):
-    """An error raised when an attribute is not supported by the current object."""
-
-    def __init__(self, msg: str, *args, **kwargs):
-        """Construct the error."""
-        super().__init__(msg, *args, **kwargs)
 
 
 class SettingsView(PrintableBase):
@@ -176,15 +169,7 @@ class SettingsView(PrintableBase):
 
         info = task._setting_metadata.get(name, _SettingInfo(name))
         com_name = info.name
-        if not info.is_supported:
-            msg = f"The setting '{name}' (ZOS-API name: '{com_name}') requires: "
-            if info.min_version:
-                msg += f"{info.min_version} or greater"
-                if info.min_license:
-                    msg += " and "
-            if info.min_license:
-                msg += f"a {info.min_license.name} license or greater."
-            raise UnsupportedAttributeError(msg)
+        info.raise_if_unsupported(name)
 
         if com_name not in self.__COMNames:
             raise AttributeError(f"No setting named '{name}' exists!")
@@ -242,15 +227,7 @@ class SettingsView(PrintableBase):
 
         info = task._setting_metadata.get(name, _SettingInfo(name))
         com_name = info.name
-        if not info.is_supported:
-            msg = f"The setting '{name}' (ZOS-API name: '{com_name}') requires: "
-            if info.min_version:
-                msg += f"{info.min_version} or greater"
-                if info.min_license:
-                    msg += " and "
-            if info.min_license:
-                msg += f"a {info.min_license.name} license or greater."
-            raise UnsupportedAttributeError(msg)
+        info.raise_if_unsupported(name)
 
         # Run the validation function, associated with the setting, on the given value
         if info.validator:
