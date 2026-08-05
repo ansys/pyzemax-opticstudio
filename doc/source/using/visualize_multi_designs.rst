@@ -95,26 +95,24 @@ which links the camera views of all the design models together, allowing for syn
 
 .. code:: python
 
+    # Load the cell phone camera lens design form
     opsys = zos.load("CellPhoneStart.zmx")
+
+    # Run a global search optimization for 10 minutes (note: in a real workflow you would
+    # typically want to run for a much longer duration to generate better candidates)
+    out_global = opsys.global_search(duration="10 min")
 
 .. jupyter-execute::
     :hide-code:
     :hide-output:
 
-    # Load the cell phone camera lens design form
     opsys = zos.load("source/_static/lenses/CellPhoneStart.zmx")
     opsys.convert_semi_diameters("floating")
-
-.. code:: python
-
-    out_global = opsys.global_search(duration="4 min")
 
 .. jupyter-execute::
     :hide-code:
 
-    # Run a global search optimization for 4 minutes (note: in a real workflow you would
-    # typically want to run for a much longer duration to generate better candidates)
-    out_global = opsys.global_search(duration="4 min", show_progress=False, show_designs_summary=False)
+    out_global = opsys.global_search(duration="10 min", show_progress=False, show_designs_summary=False)
     designs_data = out_global.process(show_progress=False)
 
 .. container:: only-light

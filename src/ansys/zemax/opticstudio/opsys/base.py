@@ -1093,7 +1093,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         num_cores: int | Literal["auto"] = "auto",
         num_designs: int = 10,
         filtering: "_TY_FILTERING_LEVEL" = "medium",
-        to_folder: Path | str = "default",
+        output_path: Path | str = "default",
         duration: ConvertableToRealScalarQuantityTy = "1 min",
         load_best_design: bool = True,
         show_designs_summary: bool | int = True,
@@ -1124,7 +1124,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
             Default: "medium"
 
-        to_folder : Path | str
+        output_path : Path | str
             The folder to save the generated designs to.
 
             Default: "default", such that the designs will be saved to the same folder as the lens file.
@@ -1159,7 +1159,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             num_designs=num_designs,
             duration=duration,
             filtering=filtering,
-            to_folder=to_folder,
+            output_path=output_path,
             load_best_design=load_best_design,
             show_progress=show_progress,
         )

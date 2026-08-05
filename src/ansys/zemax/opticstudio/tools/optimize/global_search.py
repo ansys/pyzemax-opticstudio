@@ -117,8 +117,8 @@ class GlobalSearchOptimizationTool(Tool):
             converter=_convert_filtering,
             min_version=AZOSVersion("27 R1"),
         ),
-        "to_folder": _SettingInfo(
-            "ToFolder",
+        "output_path": _SettingInfo(
+            "OutputPath",
             validator=_validate_to_folder,
             converter=_convert_to_folder,
             min_version=AZOSVersion("27 R1"),
@@ -183,29 +183,30 @@ class GlobalSearchOptimizationTool(Tool):
         self.settings_view.filtering = value
 
     @property
-    def to_folder(self) -> Path:
+    def output_path(self) -> Path:
         """The folder where the generated candidate designs will be saved."""
-        return self.settings_view.to_folder
+        return self.settings_view.output_path
 
-    @to_folder.setter
-    def to_folder(self, value: Path | str):
-        self.settings_view.to_folder = value
+    @output_path.setter
+    def output_path(self, value: Path | str):
+        self.settings_view.output_path = value
 
     def _check_existing_design_files(
         self,
-        to_folder: Path | str | None = None,
+        output_path: Path | str | None = None,
         filtering_level: _TY_FILTERING_LEVEL | None = None,
         num_to_save: int | None = None,
     ) -> bool:
         from ...launcher import get_zos
 
-        if self._setting_metadata["to_folder"].is_supported:
-            requested_to_folder = to_folder if to_folder is not None else self.to_folder
+        if self._setting_metadata["output_path"].is_supported:
+            requested_to_folder = output_path if output_path is not None else self.output_path
         else:
             requested_to_folder = self.opsys.filepath.parent
 
         instance_id = get_zos().metadata.instance_id
-        if filtering_level is not None:
+        if self._setting_metadata["filtering"].is_supported:
+            filtering_level = filtering_level if filtering_level is not None else self.filtering
             levels = ["off", "low", "medium", "high", "very high"]
             pattern = f"GLOPT_L{levels.index(filtering_level)}_{instance_id:0>4d}_*.zmx"
         else:
@@ -234,6 +235,14 @@ class GlobalSearchOptimizationTool(Tool):
                     num_to_save,
                     len(existing_design_files) - num_to_save,
                 )
+        else:
+            logger.info(
+                "Design files, with name format '%s', from %d to %d will be saved to: '%s'",
+                pattern,
+                1,
+                num_to_save,
+                requested_to_folder,
+            )
 
     @Task._wraps_run
     def run(
@@ -245,7 +254,7 @@ class GlobalSearchOptimizationTool(Tool):
         num_cores: int | Literal["auto"] | None = None,
         num_designs: int | None = None,
         filtering: _TY_FILTERING_LEVEL | None = None,
-        to_folder: Path | str | None = None,
+        output_path: Path | str | None = None,
         duration: ConvertableToRealScalarQuantityTy = "1 min",
         **_,
     ) -> GlobalSearchOptimizationOutput:
@@ -272,7 +281,7 @@ class GlobalSearchOptimizationTool(Tool):
             The filtering level used to filter out similar designs during the global search optimization. If not
             provided, the current setting will be used.
 
-        to_folder : Path or str, optional
+        output_path : Path or str, optional
             The folder where the generated candidate designs will be saved. If not provided, the current setting
             will be used.
 
@@ -306,7 +315,7 @@ class GlobalSearchOptimizationTool(Tool):
 
         initial_mf = float(self.TheTool.InitialMeritFunction)
 
-        self._check_existing_design_files(to_folder=to_folder, filtering_level=filtering, num_to_save=num_designs)
+        self._check_existing_design_files(output_path=output_path, filtering_level=filtering, num_to_save=num_designs)
 
         base_meta = self._base_run_with_timeout(
             duration,
@@ -317,7 +326,7 @@ class GlobalSearchOptimizationTool(Tool):
                 num_cores=num_cores,
                 num_designs=num_designs,
                 filtering=filtering,
-                to_folder=to_folder,
+                output_path=output_path,
             ),
         )
 
@@ -334,8 +343,8 @@ class GlobalSearchOptimizationTool(Tool):
         stg_num_designs: int = settings_cache["num_designs"]
         design_merits = np.array([float(self.TheTool.CurrentMeritFunction(i + 1)) for i in range(stg_num_designs)])
 
-        if self._setting_metadata["to_folder"].is_supported:
-            designs_path = Path(settings_cache["to_folder"])
+        if self._setting_metadata["output_path"].is_supported:
+            designs_path = Path(settings_cache["output_path"])
         else:
             designs_path = self.opsys.filepath.parent
 
@@ -359,7 +368,7 @@ class GlobalSearchOptimizationTool(Tool):
         num_cores: int | Literal["auto"] | None = None,
         num_designs: int | None = None,
         filtering: _TY_FILTERING_LEVEL | None = None,
-        to_folder: Path | str | None = None,
+        output_path: Path | str | None = None,
         **_,
     ) -> SettingsView:
         """Get a settings view for the global search optimization tool.
@@ -383,7 +392,7 @@ class GlobalSearchOptimizationTool(Tool):
         filtering : {"off", "low", "medium", "high", "very high"}, optional
             The filtering level to set in the settings view.
 
-        to_folder : Path or str, optional
+        output_path : Path or str, optional
             The folder where the generated candidate designs will be saved.
 
         Returns
@@ -398,7 +407,7 @@ class GlobalSearchOptimizationTool(Tool):
                 num_cores=num_cores,
                 num_designs=num_designs,
                 filtering=filtering,
-                to_folder=to_folder,
+                output_path=output_path,
             ),
         )
 
@@ -410,7 +419,7 @@ class GlobalSearchOptimizationTool(Tool):
         num_cores: int | Literal["auto"] | None = None,
         num_designs: int | None = None,
         filtering: _TY_FILTERING_LEVEL | None = None,
-        to_folder: Path | str | None = None,
+        output_path: Path | str | None = None,
         **_,
     ):
         """Use temporary settings in a context-managed scope.
@@ -434,7 +443,7 @@ class GlobalSearchOptimizationTool(Tool):
         filtering : {"off", "low", "medium", "high", "very high"}, optional
             The filtering level to set in the settings view.
 
-        to_folder : Path or str, optional
+        output_path : Path or str, optional
             The folder where the generated candidate designs will be saved.
         """
         with super().temp_settings(
@@ -444,7 +453,7 @@ class GlobalSearchOptimizationTool(Tool):
                 num_cores=num_cores,
                 num_designs=num_designs,
                 filtering=filtering,
-                to_folder=to_folder,
+                output_path=output_path,
             ),
         ) as settings_view:
             yield settings_view
