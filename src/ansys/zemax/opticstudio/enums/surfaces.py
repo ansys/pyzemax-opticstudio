@@ -49,8 +49,7 @@ class SurfaceType(VersionedEnum):
     Conjugate = auto()
     CoordinateBreak = auto()
     CubicSpline = auto()
-    CylinderFrensel = auto()
-    CylinderFresnel = CylinderFrensel
+    CylinderFresnel = auto()
     Data = auto()
     DiffractionGrating = auto()
     EllipticalGrating1 = auto()
@@ -135,13 +134,10 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.BirefringentOut, "BirefringentOut",
     SurfaceType.ChebyShv, "ChebyShv",
     SurfaceType.Conjugate, "Conjugate",
-    SurfaceType.CylinderFrensel, "CylinderFrensel",
     SurfaceType.Data, "Data",
     SurfaceType.EllipticalGrating1, "EllipticalGrating1",
     SurfaceType.EllipticalGrating2, "EllipticalGrating2",
     SurfaceType.ExtendedToroidalGrating, "ExtendedToroidalGrating",
-    SurfaceType.ExtendedFresnel, "ExtendedFresnel",
-    SurfaceType.GeneralizedFresnel, "GeneralizedFresnel",
     SurfaceType.Gradient1, "Gradient1",
     SurfaceType.Gradient2, "Gradient2",
     SurfaceType.Gradient3, "Gradient3",

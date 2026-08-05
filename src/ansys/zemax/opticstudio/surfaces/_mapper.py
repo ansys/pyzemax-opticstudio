@@ -33,13 +33,13 @@ from .asphere import (
     EvenAsphere,
     ExtendedEvenAsphere,
     ExtendedOddAsphere,
-    FresnelSurface,
     OddAsphere,
     QTypeAsphere,
 )
 from .atmospheric import AtmosphericSurface
 from .blackbox import BlackBoxSurface
 from .coordbrk import CoordinateBreak
+from .fresnel import CylinderFresnelSurface, ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
 from .geometries import TiltedSurface
 from .grating import DiffractionGratingSurface
 from .gridsag import GridSagSurface
@@ -86,6 +86,10 @@ def get_surface_class(surf_type: SurfaceType):
             return ExtendedOddAsphere
         case SurfaceType.Fresnel:
             return FresnelSurface
+        case SurfaceType.ExtendedFresnel:
+            return ExtendedFresnelSurface
+        case SurfaceType.CylinderFresnel:
+            return CylinderFresnelSurface
         case SurfaceType.QTypeAsphere:
             return QTypeAsphere
         case SurfaceType.ZernikeStandardSag:
@@ -108,6 +112,8 @@ def get_surface_class(surf_type: SurfaceType):
             return PolynomialSurface
         case SurfaceType.ExtendedPolynomial:
             return ExtendedPolynomialSurface
+        case SurfaceType.GeneralizedFresnel:
+            return GeneralizedFresnelSurface
         case SurfaceType.Tilted:
             return TiltedSurface
         case SurfaceType.CoordinateBreak:
