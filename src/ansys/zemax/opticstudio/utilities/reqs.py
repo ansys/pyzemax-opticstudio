@@ -87,6 +87,40 @@ def requires_package(pkg_name: str, opt_group: str | None = None, feature_name: 
     return decorator
 
 
+def suggest_package(pkg_name: str, reason: str | None = None):
+    """Suggest that `pkg_name` is installed in the current environment.
+
+    Parameters
+    ----------
+    pkg_name : str
+        Name of the package.
+
+    reason : str
+        Optional reason to give for why the package is suggested.
+
+        Default: None
+    """
+
+    def decorator(function):
+        @wraps(function)
+        def wrapper(*args, **kwargs):
+            try:
+                importlib.import_module(pkg_name)
+            except ModuleNotFoundError:
+                from ..env import logdetail
+
+                msg = f"Hint: Consider installing the package '{pkg_name}'."
+                if reason:
+                    msg += f" {reason}"
+                logdetail(logger, msg)
+
+            return function(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
 def requires_zos(version: str | None = None, license: Optional["LicenseType"] = None, feature_name: str | None = None):
     """Check if AZOS application instance version and license level are satisfied.
 
