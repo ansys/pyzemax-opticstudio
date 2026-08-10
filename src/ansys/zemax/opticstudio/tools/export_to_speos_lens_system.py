@@ -40,6 +40,7 @@ from ..results.outputs.tools.export_to_speos_lens_system import (
 from ..task import SettingsView, Task
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.misc import filter_none_to_dict
+from ..utilities.reqs import suggest_package
 from ..utilities.units import to_quantity
 from .tool import Tool
 
@@ -158,6 +159,10 @@ class ExportToSpeosLensSystemTool(Tool):
 
     _only_enabled_for = "seq"
 
+    @suggest_package(
+        "ansys-speos-core",
+        reason="This may enable more streamlined workflows when using both OpticStudio and Speos together via Python.",
+    )
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.ExportToSpeosLensSystem, opsys=opsys)

@@ -34,6 +34,7 @@ from ..results.outputs.tools.export_to_speos_whitebox import (
     ExportToSpeosWhiteboxOutput,
 )
 from ..task import Task
+from ..utilities.reqs import suggest_package
 from .tool import Tool
 
 logger = logging.getLogger(__name__)
@@ -42,6 +43,10 @@ logger = logging.getLogger(__name__)
 class ExportToSpeosWhiteboxTool(Tool):
     """A wrapper around the OpticStudio Export to Speos Whitebox tool."""
 
+    @suggest_package(
+        "ansys-speos-core",
+        reason="This may enable more streamlined workflows when using both OpticStudio and Speos together via Python.",
+    )
     def __init__(self, opsys=None):
         """Construct the tool."""
         super().__init__(ToolType.ExportToSpeosWhitebox, opsys=opsys)
