@@ -335,6 +335,8 @@ class SettingsView(PrintableBase):
                         match info.needs_special_setter:
                             case "Surface":
                                 self.__set_surface(com_name, Settings, opsys, value)
+                            case "NscObject":
+                                self.__set_nsc_object(com_name, Settings, opsys, value)
                             case "Detector":
                                 self.__set_detector(com_name, Settings, opsys, value)
                             case "Field":
@@ -411,12 +413,41 @@ class SettingsView(PrintableBase):
                 SurfaceSettings.SetSurfaceNumber(value.number)
             else:
                 SurfaceSettings = value.number
+                setattr(TheSettings, TheName, value.number)
         else:
             logtrace(logger, "Setting '%s' with integer value: %s", TheName, int(value))
             if is_special_type:
                 SurfaceSettings.SetSurfaceNumber(int(value))
             else:
                 SurfaceSettings = int(value)
+                setattr(TheSettings, TheName, int(value))
+
+    def __set_nsc_object(self, TheName, TheSettings, opsys, value):
+        ObjectSettings = getattr(TheSettings, TheName)
+        # Note: There is no IAS_NscObject interface in the ZOS-API currently, but if one is added in the
+        #       future then replace below with:
+        # is_special_type = isinstance(ObjectSettings, get_zosapi_symbol("Analysis.Settings.IAS_NscObject"))
+        is_special_type = False
+        if isinstance(value, str):
+            value = opsys[value]
+        if isinstance(value, Component):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(
+                    f"NSC object {value} is associated with a different optical " "system to the analysis!"
+                )
+            logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
+            if is_special_type:
+                ObjectSettings.SetObjectNumber(value.number)
+            else:
+                ObjectSettings = value.number
+                setattr(TheSettings, TheName, value.number)
+        else:
+            logtrace(logger, "Setting '%s' with integer value: %s", TheName, int(value))
+            if is_special_type:
+                ObjectSettings.SetObjectNumber(int(value))
+            else:
+                ObjectSettings = int(value)
+                setattr(TheSettings, TheName, int(value))
 
     def __set_detector(self, TheName, TheSettings, opsys, value):
         # TODO (sjr) Complete once Detector class implemented

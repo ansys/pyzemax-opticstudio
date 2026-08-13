@@ -174,6 +174,19 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         return NscObjectType(int(self.TheNCERow.Type))
 
     @property
+    def faces(self) -> list[str]:
+        """The list of faces of the object."""
+        # TODO (sjr) Change this to return some kind of Face object instead of just the names, once a Face object type
+        #            is implemented. This should then provide convenience methods and properties for accessing and
+        #            modifying the face data (e.g., coatings, scattering). With the correct design, we may also be able
+        #            to change the interface for analyses which takes object, face (e.g., NSC Surface Sag) to instead
+        #            just take a "surface" argument which could then be a Face object directly (getting converted to the
+        #            appropriate object and face number internally).
+        if csdata := self.TheRow.CoatScatterData:
+            return [str(csdata.GetFaceData(i).FaceName) for i in range(csdata.NumberOfFaces)]
+        return []
+
+    @property
     def has_material(self) -> bool:
         """Whether a material has been applied to the object."""
         return bool(self.material)

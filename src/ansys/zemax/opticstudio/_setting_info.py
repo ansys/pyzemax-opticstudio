@@ -24,16 +24,19 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import numbers
 import os
+import re
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from .enums.conn import LicenseType
 from .exceptions import UnsupportedAttributeError
+from .nsc_objects import NscObject
 from .opsys import NscSystem, SeqSystem
 from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
 from .utilities.net import get_zosapi_symbol
 from .utilities.refs import get_owning_opsys
+from .utilities.strings import suggest_matches
 from .utilities.units import lens_quantity
 from .versioning import AZOSVersion
 
@@ -46,7 +49,7 @@ class _SettingInfo:
     """Meta-data and validation / conversion functions for underlying setting."""
 
     name: str  # Name of the setting in the ZOS-API
-    needs_special_setter: Literal["Surface", "Detector", "Field", "Wavelength"] | None = None
+    needs_special_setter: Literal["Surface", "NscObject", "Detector", "Field", "Wavelength"] | None = None
     validator: Callable[[Any, SeqSystem | NscSystem, "SettingsView"], Any] | None = None
     converter: Callable[[Any, SeqSystem | NscSystem, "SettingsView"], Any] | None = None
     linked_flag: str | None = None  # Name of a flag-like setting this links to
@@ -127,6 +130,84 @@ class _SurfaceSettingInfo(_SettingInfo):
             surf_num = int(surf)
 
         return opsys[surf_num] if surf_num > 0 else opsys.image_surface
+
+
+class _NscObjectSettingInfo(_SettingInfo):
+    """Meta-data and validation / conversion functions for NSC object setting."""
+
+    def __init__(self, name: str, linked_flag: str | None = None):
+        super().__init__(
+            name=name,
+            needs_special_setter="NscObject",
+            validator=self._validate_nsc_object,
+            converter=self._convert_nsc_object,
+            linked_flag=linked_flag,
+        )
+
+    @staticmethod
+    def _validate_nsc_object(obj, opsys_, *_) -> NscObject:
+        opsys: NscSystem = opsys_
+        if isinstance(obj, (str, numbers.Integral)):
+            return opsys[obj]  # pyright: ignore[reportArgumentType]
+        if isinstance(obj, NscObject):
+            if get_owning_opsys(obj) is not opsys:
+                raise ValueError(f"NSC object {obj} is associated with a different optical system than the task!")
+            return obj
+
+        raise TypeError(f"Invalid type ({type(obj)}) for obj argument.")
+
+    @staticmethod
+    def _convert_nsc_object(obj, opsys_, *_):
+        opsys: NscSystem = cast(NscSystem, opsys_)
+        obj_num = int(obj)
+
+        return opsys[obj_num]
+
+
+class _NscObjectFaceSettingInfo(_SettingInfo):
+    """Meta-data and validation / conversion functions for NSC object face setting."""
+
+    def __init__(self, name: str, linked_flag: str | None = None):
+        super().__init__(
+            name=name,
+            validator=self._validate_nsc_object_face,
+            converter=self._convert_nsc_object_face,
+            linked_flag=linked_flag,
+        )
+
+    @staticmethod
+    def _validate_nsc_object_face(obj, _, sview) -> int:
+        nsc_obj = getattr(sview, "obj", None)
+        if not isinstance(nsc_obj, NscObject):
+            return int(obj)  # If no NSC object is set, just return the integer value
+
+        if isinstance(obj, str):
+            for i, face in enumerate(nsc_obj.faces):
+                if re.search(re.escape(obj), face, re.IGNORECASE):
+                    return i
+
+            msg = f"Face '{obj}' not found for NSC object {nsc_obj.description}."
+            if close_matches := suggest_matches(obj, nsc_obj.faces):
+                msg += " " + close_matches
+            msg += "\n\nAvailable faces are: " + "; ".join(nsc_obj.faces)
+            raise ValueError(msg)
+        if isinstance(obj, numbers.Integral):
+            if 0 <= int(obj) < len(nsc_obj.faces):
+                return int(obj)
+            raise ValueError(
+                f"Face index {obj} is out of range ([0, {len(nsc_obj.faces) - 1}]) "
+                f"for NSC object {nsc_obj.description}."
+            )
+
+        raise TypeError(f"Invalid type ({type(obj)}) for obj argument.")
+
+    @staticmethod
+    def _convert_nsc_object_face(face, _, sview) -> str:
+        nsc_obj = getattr(sview, "obj", None)
+        if not isinstance(nsc_obj, NscObject):
+            return str(face)  # If no NSC object is set, just return the string value
+
+        return nsc_obj.faces[int(face)] if 0 <= int(face) < len(nsc_obj.faces) else str(face)
 
 
 class _FieldSettingInfo(_SettingInfo):
