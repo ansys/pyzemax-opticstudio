@@ -23,5 +23,5 @@
 """Pythonic enums corresponding to ZOS-API equivalents."""
 
 from . import analyses, apertures, detectors, surfaces
-from .nscobjects import NscObjectType
+from .nscobjects import FaceIsType, NscObjectType, ObjectScatteringTypes
 from .surfaces import SurfaceType

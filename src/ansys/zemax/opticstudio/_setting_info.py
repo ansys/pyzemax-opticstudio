@@ -24,19 +24,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import numbers
 import os
-import re
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from .enums.conn import LicenseType
 from .exceptions import UnsupportedAttributeError
-from .nsc_objects import NscObject
+from .nsc_objects import NscObject, NscObjectFace
 from .opsys import NscSystem, SeqSystem
 from .surfaces import Surface
 from .sysdata.field import Field
 from .sysdata.wavelength import Wavelength
 from .utilities.net import get_zosapi_symbol
 from .utilities.refs import get_owning_opsys
-from .utilities.strings import suggest_matches
 from .utilities.units import lens_quantity
 from .versioning import AZOSVersion
 
@@ -179,30 +177,17 @@ class _NscObjectFaceSettingInfo(_SettingInfo):
     def _validate_nsc_object_face(obj, _, sview) -> int:
         nsc_obj = getattr(sview, "obj", None)
         if not isinstance(nsc_obj, NscObject):
+            if isinstance(obj, NscObjectFace):
+                return obj.face_number
             return int(obj)  # If no NSC object is set, just return the integer value
 
-        if isinstance(obj, str):
-            for i, face in enumerate(nsc_obj.faces):
-                if re.search(re.escape(obj), face, re.IGNORECASE):
-                    return i
-
-            msg = f"Face '{obj}' not found for NSC object {nsc_obj.description}."
-            if close_matches := suggest_matches(obj, nsc_obj.faces):
-                msg += " " + close_matches
-            msg += "\n\nAvailable faces are: " + "; ".join(nsc_obj.faces)
-            raise ValueError(msg)
-        if isinstance(obj, numbers.Integral):
-            if 0 <= int(obj) < len(nsc_obj.faces):
-                return int(obj)
-            raise ValueError(
-                f"Face index {obj} is out of range ([0, {len(nsc_obj.faces) - 1}]) "
-                f"for NSC object {nsc_obj.description}."
-            )
-
-        raise TypeError(f"Invalid type ({type(obj)}) for obj argument.")
+        try:
+            return nsc_obj.faces.index(obj)
+        except KeyError as ex:
+            raise ValueError(ex.args[0]) from None
 
     @staticmethod
-    def _convert_nsc_object_face(face, _, sview) -> str:
+    def _convert_nsc_object_face(face, _, sview) -> NscObjectFace | str:
         nsc_obj = getattr(sview, "obj", None)
         if not isinstance(nsc_obj, NscObject):
             return str(face)  # If no NSC object is set, just return the string value

@@ -157,7 +157,25 @@ Surface
 Analyses (non-sequential)
 -------------------------
 
+To use the executor methods listed below, simply call the method via the :attr:`.NscSystem.analyses` interface. For example, to run a NSC surface sag analysis:
 
+.. code:: python
+
+    opsys = zos.primary_system
+    out_sag = opsys.analyses.run_nsc_surface_sag()
+
+See :ref:`running_analyses` for examples of how to work with analyses in PyZemax.
+
+Surface
+~~~~~~~
+
++----------------------------------+----------------------------------------+------------------------------------------------+----------------------------------------+
+| **Analysis**                     | **Executor**                           | **Analysis class**                             | **Output class**                       |
++==================================+========================================+================================================+========================================+
+| NSC Surface Sag                  | :meth:`.run_nsc_surface_sag`           | :class:`.NscSurfaceSagAnalysis`                | :class:`.NscSurfaceSagOutput`          |
++----------------------------------+----------------------------------------+------------------------------------------------+----------------------------------------+
+| NSC Surface Sag Cross            | :meth:`.run_nsc_surface_sag_cross`     | :class:`.NscSurfaceSagCrossAnalysis`           | :class:`.NscSurfaceSagCrossOutput`     |
++----------------------------------+----------------------------------------+------------------------------------------------+----------------------------------------+
 
 Tools (common)
 --------------

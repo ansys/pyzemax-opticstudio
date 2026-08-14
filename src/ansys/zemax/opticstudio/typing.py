@@ -28,6 +28,7 @@ from .nsc_objects.detectors.rectangle import (
     DetectorColorObject,
     DetectorRectangleObject,
 )
+from .nsc_objects.faces import NscObjectFace, NscObjectFaces
 from .nsc_objects.nscobj import NscObject
 from .nsc_objects.nullobj import NullObject
 from .nsc_objects.plane_geometries import (

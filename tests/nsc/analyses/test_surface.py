@@ -39,6 +39,7 @@ def test_verify_nsc_surface_sag_default_settings(nsc_sys_for_analyses, caplog):
 
         assert isinstance(an.obj, zmx.typing.NscObject)
         assert not an.obj.is_source
+        assert isinstance(an.face, zmx.typing.NscObjectFace)
         assert an.face in an.obj.faces
         assert an.sampling == "65x65"
         assert an.offset.m == 0.0
@@ -90,6 +91,7 @@ def test_verify_nsc_surface_sag_cross_default_settings(nsc_sys_for_analyses, cap
 
         assert isinstance(an.obj, zmx.typing.NscObject)
         assert not an.obj.is_source
+        assert isinstance(an.face, zmx.typing.NscObjectFace)
         assert an.face in an.obj.faces
         assert an.sampling == "65x65"
         assert an.offset.m == 0.0
@@ -145,6 +147,10 @@ def test_nsc_surface_sag_setting_face(nsc_sys_for_analyses):
         an.face = 1
         assert an.face == stdlens.faces[1]
 
+        # Test setting the face directly
+        an.face = stdlens.faces[1]
+        assert an.face == stdlens.faces[1]
+
         # Test setting the face by name (case-insensitive)
         an.face = "back"
         assert an.face == stdlens.faces[2]
@@ -156,3 +162,24 @@ def test_nsc_surface_sag_setting_face(nsc_sys_for_analyses):
         # Test incorrect face name
         with pytest.raises(ValueError, match="Face 'nonexistent' not found for NSC object"):
             an.face = "nonexistent"
+
+
+def test_exec_nsc_surface_sag_surf_arg(nsc_sys_for_analyses):
+    opsys = nsc_sys_for_analyses
+
+    stdlens = opsys.find_type("StandardLens")
+    assert stdlens is not None
+    surf = stdlens.faces[2]
+
+    out = opsys.analyses.run_nsc_surface_sag(surf=surf, sampling="33x33")
+    assert out.metadata.face == surf.name
+    assert out.shape == (33, 33)
+
+    out = opsys.analyses.run_nsc_surface_sag_cross(surf=surf, sampling="33x33", mode="y")
+    assert out.metadata.face == surf.name
+    assert out.metadata.axis == "y"
+    assert out.y.m.shape == (33,)
+
+    with opsys.analyses.open_nsc_surface_sag() as an:
+        with pytest.raises(ValueError, match="Specify either surf, or obj and face"):
+            an.run(surf=surf, obj=stdlens, sampling="33x33")

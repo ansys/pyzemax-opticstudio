@@ -165,6 +165,26 @@ class NscObjectType(VersionedEnum):
         }
 
 
+class FaceIsType(VersionedEnum):
+    """Behavior for a non-sequential object face."""
+
+    ObjectDefault = 0
+    Reflective = 1
+    Absorbing = 2
+
+
+class ObjectScatteringTypes(VersionedEnum):
+    """Scatter models available for a non-sequential object face."""
+
+    Lambertian = 1
+    Gaussian = 2
+    ABg = 3
+    ABgFile = 4
+    BSDF = 5
+    ISScatterCatalog = 6
+    User = 7
+
+
 # fmt: off
 
 # TODO (sjr) Remove corresponding literals here when the NSC object class has been wrapped

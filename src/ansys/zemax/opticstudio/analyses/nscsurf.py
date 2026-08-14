@@ -35,7 +35,7 @@ from .._setting_info import (
     _validate_lensquantity,
 )
 from ..enums.analyses import AnalysisType
-from ..nsc_objects import NscObject
+from ..nsc_objects import NscObject, NscObjectFace
 from ..results.outputs.analyses.surface import (
     NscSurfaceSagCrossExecMetadata,
     NscSurfaceSagCrossOutput,
@@ -175,13 +175,31 @@ class BaseNscSurfaceSagAnalysis(Analysis[T_Out]):
         self.settings_view.obj = value
 
     @property
-    def face(self) -> str:
-        """Face name of selected :attr:`NscSurfaceSagAnalysis.obj`."""
+    def face(self) -> NscObjectFace:
+        """Selected face of :attr:`NscSurfaceSagAnalysis.obj`."""
         return self.settings_view.face
 
     @face.setter
-    def face(self, value: int | str):
+    def face(self, value: NscObjectFace | int | str):
         self.settings_view.face = value
+
+    @staticmethod
+    def _resolve_surf_argument(
+        surf: NscObjectFace | str | None,
+        obj: NscObject | int | str | None,
+        face: NscObjectFace | int | str | None,
+    ) -> tuple[NscObject | int | str | None, NscObjectFace | int | str | None]:
+        if surf is None:
+            return obj, face
+        if obj is not None or face is not None:
+            raise ValueError("Specify either surf, or obj and face, but not both.")
+        if isinstance(surf, str):
+            try:
+                obj, face = tuple(int(x.strip()) for x in surf.split("."))
+                return obj, face
+            except ValueError:
+                raise ValueError(f"Expected surf to be a string in the format 'objnum.facenum', got: {surf}")
+        return surf.owner, surf
 
     @property
     def sampling(self) -> _TY_SAMPLING:
@@ -318,8 +336,9 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
+        surf: NscObjectFace | str | None = None,
         obj: NscObject | int | str | None = None,
-        face: int | str | None = None,
+        face: NscObjectFace | int | str | None = None,
         sampling: _TY_SAMPLING | None = None,
         offset: ConvertableToRealScalarQuantityTy | None = None,
         width: ConvertableToRealScalarQuantityTy | None = None,
@@ -338,12 +357,20 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
         Parameters
         ----------
-        obj : int | str
+        surf : :class:`.NscObjectFace` | str | None
+            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
+            also be specified.
+
+            If given as a string, the expected format is "objnum.facenum", for example "3.1" for object 3, face 1.
+
+            Default: None.
+
+        obj : :class:`.NscObject` | int | str | None
             Object number.
 
             Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.obj` is used.
 
-        face : int | str
+        face : :class:`.NscObjectFace` | int | str | None
             Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
             object using a regular expression search with caseless matching - for example, if the object has a face
             named "1, Front Face" then `face="front"` will match this face.
@@ -427,6 +454,8 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
         out : :class:`.SurfaceSagOutput`
             An object containing the results from the analysis execution.
         """
+        obj, face = self._resolve_surf_argument(surf, obj, face)
+
         # always ensure that the ShowAs setting is set to Surface for this analysis
         self.TheSettings.ShowAs = get_zosapi_symbol("Analysis.Settings.NSCSurface.NSCSagShowAs.Surface")
         TheResults, base_meta = self._base_run(
@@ -451,12 +480,12 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
         settings_cache = self.get_last_settings()
         stg_obj: NscObject = settings_cache["obj"]
-        stg_face: str = settings_cache["face"]
+        stg_face: NscObjectFace = settings_cache["face"]
 
         meta = NscSurfaceSagExecMetadata(
             **base_meta.asdict(),
             surf_info=stg_obj.get_basic_info(),
-            face=stg_face,
+            face=stg_face.name,
             remove_option=settings_cache["remove"],
             criterion=settings_cache["bfs_option"],
             reversed=settings_cache["bfs_reverse"],
@@ -779,8 +808,9 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
         name: str | None = None,
         *,
         show_progress: bool = False,
+        surf: NscObjectFace | str | None = None,
         obj: NscObject | int | str | None = None,
-        face: int | str | None = None,
+        face: NscObjectFace | int | str | None = None,
         sampling: _TY_SAMPLING | None = None,
         mode: Literal["x", "y"] | None = None,
         offset: ConvertableToRealScalarQuantityTy | None = None,
@@ -800,12 +830,20 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
         Parameters
         ----------
-        obj : int
-            Object number.
+        surf : :class:`.NscObjectFace` | str | None
+            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
+            also be specified.
+
+            If given as a string, the expected format is "objnum.facenum", for example "3.1" for object 3, face 1.
+
+            Default: None.
+
+        obj : :class:`.NscObject` | int | str | None
+            Object number or name.
 
             Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.obj` is used.
 
-        face : int | str | None
+        face : :class:`.NscObjectFace` | int | str | None
             Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
             object using a regular expression search with caseless matching - for example, if the object has a face
             named "1, Front Face" then `face="front"` will match this face.
@@ -894,6 +932,8 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
         out : :class:`.NscSurfaceSagCrossOutput`
             An object containing the results from the analysis execution.
         """
+        obj, face = self._resolve_surf_argument(surf, obj, face)
+
         if mode is None and self.mode not in ("x", "y"):
             mode = "x"  # default to x if not specified and not set in settings
         TheResults, base_meta = self._base_run(
@@ -919,11 +959,12 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
         settings_cache = self.get_last_settings()
         stg_obj: NscObject = settings_cache["obj"]
+        stg_face: NscObjectFace = settings_cache["face"]
 
         meta = NscSurfaceSagCrossExecMetadata(
             **base_meta.asdict(),
             surf_info=stg_obj.get_basic_info(),
-            face=settings_cache["face"],
+            face=stg_face.name,
             axis=settings_cache["mode"],
             angle=settings_cache["rotation"],
             remove_option=settings_cache["remove"],

@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from ..opsys.nsc import NscSystem
     from .detectors.polar import DetectorPolarObject
     from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
+    from .faces import NscObjectFaces
     from .nullobj import NullObject
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
     from .sources.ellipse import SourceEllipseObject
@@ -174,17 +175,13 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         return NscObjectType(int(self.TheNCERow.Type))
 
     @property
-    def faces(self) -> list[str]:
-        """The list of faces of the object."""
-        # TODO (sjr) Change this to return some kind of Face object instead of just the names, once a Face object type
-        #            is implemented. This should then provide convenience methods and properties for accessing and
-        #            modifying the face data (e.g., coatings, scattering). With the correct design, we may also be able
-        #            to change the interface for analyses which takes object, face (e.g., NSC Surface Sag) to instead
-        #            just take a "surface" argument which could then be a Face object directly (getting converted to the
-        #            appropriate object and face number internally).
-        if csdata := self.TheRow.CoatScatterData:
-            return [str(csdata.GetFaceData(i).FaceName) for i in range(csdata.NumberOfFaces)]
-        return []
+    def faces(self) -> "NscObjectFaces":
+        """The faces of the object."""
+        from .faces import NscObjectFaces
+
+        if not hasattr(self, "_faces"):
+            self._faces = NscObjectFaces(self)
+        return self._faces
 
     @property
     def has_material(self) -> bool:
@@ -497,6 +494,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
                 self._init_params(old_param_names=old_param_names)
                 logdetail(logger, "Changed type of object '%s' from %s -> %s", self.name, old_type.name, new_type.name)
                 self._on_type_change()
+                if hasattr(self, "_faces"):
+                    self._faces.refresh()
             else:
                 raise RuntimeError(f"Failed to change object '{self.name}' to type {new_type.name}!")
 

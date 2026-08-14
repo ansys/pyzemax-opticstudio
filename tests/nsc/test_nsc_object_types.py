@@ -149,3 +149,31 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         assert obj.length_between_vertices(2, 3) == zmx.Quantity(math.sqrt(2), opsys.lens_units)
 
     assert_entries_in_data_str(str(obj), expect_cls.data_class_type)
+
+
+def test_nsc_object_faces(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.StandardLens)
+
+    assert isinstance(obj.faces, zmx.typing.NscObjectFaces)
+    assert len(obj.faces) > 0
+    assert obj.faces.names == tuple(face.name for face in obj.faces)
+
+    face = obj.faces[0]
+    assert isinstance(face, zmx.typing.NscObjectFace)
+    assert face.face_number == 0
+    assert face.number == 0
+    assert str(face) == face.name
+    assert face == face.name
+    assert face in obj.faces
+    assert face.name in obj.faces
+    assert obj.faces.index(face) == 0
+    assert obj.faces[face.name] is face
+    assert obj.faces[face.name.casefold()] is face
+
+    with pytest.raises(ValueError, match="Face index 999 is out of range"):
+        obj.faces[999]
+
+    with pytest.raises(KeyError, match="Face 'nonexistent' not found"):
+        obj.faces["nonexistent"]

@@ -24,7 +24,7 @@
 
 from typing import Literal
 
-from ...nsc_objects import NscObject
+from ...nsc_objects import NscObject, NscObjectFace
 from ...opsys import NscSystem
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis, NscSurfaceSagCrossAnalysis
@@ -57,8 +57,9 @@ class NscAnalyses(Analyses):
         opsys: NscSystem | str | None = None,
         name: str | None = None,
         *,
+        surf: NscObjectFace | None = None,
         obj: NscObject | int | str | None = None,
-        face: int | str | None = None,
+        face: NscObjectFace | int | str | None = None,
         sampling: _TY_SAMPLING = "129x129",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         width: ConvertableToRealScalarQuantityTy = 0.0,
@@ -89,7 +90,13 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        face : int | str | None
+        surf : :class:`.NscObjectFace`
+            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
+            also be specified.
+
+            Default: None
+
+        face : :class:`.NscObjectFace` | int | str | None
             Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
             object using a regular expression search with caseless matching - for example, if the object has a face
             named "1, Front Face" then `face="front"` will match this face.
@@ -181,6 +188,7 @@ class NscAnalyses(Analyses):
         with cls.open_nsc_surface_sag(opsys) as an:
             return an.run(
                 name=name,
+                surf=surf,
                 obj=obj,
                 face=face,
                 sampling=sampling,
@@ -220,8 +228,9 @@ class NscAnalyses(Analyses):
         opsys: NscSystem | str | None = None,
         name: str | None = None,
         *,
+        surf: NscObjectFace | None = None,
         obj: NscObject | int | str | None = None,
-        face: int | str | None = None,
+        face: NscObjectFace | int | str | None = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["x", "y"] = "x",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
@@ -253,7 +262,13 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        face : int | str | None
+        surf : :class:`.NscObjectFace`
+            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
+            also be specified.
+
+            Default: None
+
+        face : :class:`.NscObjectFace` | int | str | None
             Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
             object using a regular expression search with caseless matching - for example, if the object has a face
             named "1, Front Face" then `face="front"` will match this face.
@@ -344,6 +359,7 @@ class NscAnalyses(Analyses):
         with cls.open_nsc_surface_sag_cross(opsys) as an:
             return an.run(
                 name=name,
+                surf=surf,
                 obj=obj,
                 face=face,
                 sampling=sampling,
@@ -383,8 +399,9 @@ class NscSystemAnalyses(SystemAnalyses):
         self,
         name: str | None = None,
         *,
+        surf: NscObjectFace | None = None,
         obj: NscObject | int | str | None = None,
-        face: int | str | None = None,
+        face: NscObjectFace | int | str | None = None,
         sampling: _TY_SAMPLING = "129x129",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         width: ConvertableToRealScalarQuantityTy = 0.0,
@@ -408,7 +425,13 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None, such that the first valid NSC object in the system is used.
 
-        face : int | str | None
+        surf : :class:`.NscObjectFace`
+            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
+            also be specified.
+
+            Default: None
+
+        face : :class:`.NscObjectFace` | int | str | None
             Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
             object using a regular expression search with caseless matching - for example, if the object has a face
             named "1, Front Face" then `face="front"` will match this face.
@@ -500,6 +523,7 @@ class NscSystemAnalyses(SystemAnalyses):
         return NscAnalyses.run_nsc_surface_sag(
             self.opsys,
             name=name,
+            surf=surf,
             obj=obj,
             face=face,
             sampling=sampling,
@@ -530,8 +554,9 @@ class NscSystemAnalyses(SystemAnalyses):
         self,
         name: str | None = None,
         *,
+        surf: NscObjectFace | None = None,
         obj: NscObject | int | str | None = None,
-        face: int | str | None = None,
+        face: NscObjectFace | int | str | None = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["x", "y"] = "x",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
@@ -556,7 +581,13 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None
 
-        face : int | str | None
+        surf : :class:`.NscObjectFace`
+            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
+            also be specified.
+
+            Default: None
+
+        face : :class:`.NscObjectFace` | int | str | None
             Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
             object using a regular expression search with caseless matching - for example, if the object has a face
             named "1, Front Face" then `face="front"` will match this face.
@@ -645,7 +676,9 @@ class NscSystemAnalyses(SystemAnalyses):
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_nsc_surface_sag_cross(
+            self.opsys,
             name=name,
+            surf=surf,
             obj=obj,
             face=face,
             sampling=sampling,
