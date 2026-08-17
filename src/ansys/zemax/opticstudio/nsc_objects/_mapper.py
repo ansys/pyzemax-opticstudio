@@ -33,6 +33,7 @@ from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.ellipse import SourceEllipseObject
 from .sources.point import SourcePointObject
+from .sources.ray import SourceRayObject
 from .sources.volume import SourceVolumeEllipseObject
 from .standard import StandardLensObject, StandardSurfaceObject
 from .stops import StopEllipticalObject, StopRectangularObject
@@ -61,6 +62,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return SourceEllipseObject
         case NscObjectType.SourcePoint:
             return SourcePointObject
+        case NscObjectType.SourceRay:
+            return SourceRayObject
         case NscObjectType.SourceVolumeElliptical:
             return SourceVolumeEllipseObject
         case NscObjectType.StandardLens:

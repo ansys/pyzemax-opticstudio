@@ -34,6 +34,7 @@ from .base import (
     QuantityParameter,
 )
 from .solvers.base import CommonParameterSolver
+from .validation import _BoundsValidator
 
 
 class NumRaysParameter(IntegerParameter[CommonParameterSolver[int]]):
@@ -111,6 +112,26 @@ class GaussDistributionParameter(DimensionlessFloatParameter[CommonParameterSolv
     def axis(self) -> Literal["x", "y"]:
         """The axis, either 'x' or 'y'."""
         return self.__axis
+
+
+class DirectionCosineParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing a source ray direction cosine."""
+
+    _name = "Direction Cosine"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, cosine: Literal["l", "m", "n"], *args, **kwargs):
+        """Construct from the underlying cell object."""
+        kwargs.setdefault("validator", _BoundsValidator(-1.0, 1.0))
+        super().__init__(*args, **kwargs)
+        self.__cosine: Literal["l", "m", "n"] = cosine
+        self._name_suffix = f" {self.cosine}"
+
+    @property
+    def cosine(self) -> Literal["l", "m", "n"]:
+        """The direction cosine component, either 'l', 'm', or 'n'."""
+        return self.__cosine
 
 
 class ConeAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):

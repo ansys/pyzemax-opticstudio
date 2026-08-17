@@ -70,6 +70,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.StandardSurfaceObjectData, zmx.typing.StandardSurfaceObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
+        (zmx.NscObjectType.SourceRay, zmx.typing.SourceRayObject),
+        (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
@@ -149,6 +151,24 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         assert obj.length_between_vertices(2, 3) == zmx.Quantity(math.sqrt(2), opsys.lens_units)
 
     assert_entries_in_data_str(str(obj), expect_cls.data_class_type)
+
+
+def test_source_ray_random_seed_property(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceRay)
+
+    assert not isinstance(obj.random_seed, Parameter)
+    assert obj.random_seed is False
+
+    obj.random_seed = True
+    assert obj.random_seed is True
+
+    obj.random_seed = False
+    assert obj.random_seed is False
+
+    obj = opsys.append(data=zmx.nsc_objects.sources.SourceRayObjectData(random_seed=True))
+    assert obj.random_seed is True
 
 
 def test_nsc_object_faces(default_nsc_sys):
