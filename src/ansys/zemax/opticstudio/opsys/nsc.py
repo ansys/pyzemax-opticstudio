@@ -95,6 +95,7 @@ if TYPE_CHECKING:
     )
     from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
     from ..tools import NscSystemTools
+    from ..tools.arghelpers import ExplicitNscRays
 
 logger = logging.getLogger(__name__)
 
@@ -108,6 +109,32 @@ class NscDrawRayTraceOptions(BaseFrozenData):
     enable_splitting: bool = False
     enable_scattering: bool = False
     ray_filter: str | None = None
+
+
+@dataclass(frozen=True, init=False)
+class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
+    """Options for the automatic ray trace visualization in :meth:`.NscSystem.draw` when using explicit rays."""
+
+    explicit_rays: "ExplicitNscRays"
+
+    def __init__(
+        self,
+        explicit_rays: "ExplicitNscRays",
+        *,
+        use_polarization: bool = False,
+        enable_splitting: bool = False,
+        enable_scattering: bool = False,
+        ray_filter: str | None = None,
+    ):
+        """Initialize the options for ray trace visualization with explicit rays."""
+        super().__init__(
+            num_rays_per_source=0,  # switch off all other sources, since we are using explicit rays
+            use_polarization=use_polarization,
+            enable_splitting=enable_splitting,
+            enable_scattering=enable_scattering,
+            ray_filter=ray_filter,
+        )
+        object.__setattr__(self, "explicit_rays", explicit_rays)
 
 
 class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
@@ -1024,42 +1051,54 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 if rays is True:
                     rays = NscDrawRayTraceOptions()
 
-                # If rays are not given, perform an automatic ray trace (using the number of layout rays
-                # for each source) to obtain rays for visualization.
-                with self.temp_params():
-                    from ..tools.arghelpers import ZRDFileOption
+                if isinstance(rays, NscDrawExplicitRayTraceOptions):
+                    trace_out = self.tools.run_nsc_ray_trace(
+                        show_progress=False,
+                        explicit_rays=rays.explicit_rays,
+                        num_rays_per_source=rays.num_rays_per_source,
+                        use_pol=rays.use_polarization,
+                        split_rays=rays.enable_splitting,
+                        scatter_rays=rays.enable_scattering,
+                        ray_filter=rays.ray_filter,
+                    )
+                    rays = trace_out.rays
+                else:
+                    # If rays are not given, perform an automatic ray trace (using the number of layout rays
+                    # for each source) to obtain rays for visualization.
+                    with self.temp_params():
+                        from ..tools.arghelpers import ZRDFileOption
 
-                    for source in self.filter_sources():
-                        if rays.num_rays_per_source is not None:
-                            if isinstance(rays.num_rays_per_source, dict):
-                                source.num_analysis_rays = rays.num_rays_per_source.get(
-                                    source.name, rays.num_rays_per_source.get("*", source.num_layout_rays.value)
-                                )
+                        for source in self.filter_sources():
+                            if rays.num_rays_per_source is not None:
+                                if isinstance(rays.num_rays_per_source, dict):
+                                    source.num_analysis_rays = rays.num_rays_per_source.get(
+                                        source.name, rays.num_rays_per_source.get("*", source.num_layout_rays.value)
+                                    )
+                                else:
+                                    source.num_analysis_rays = rays.num_rays_per_source
                             else:
-                                source.num_analysis_rays = rays.num_rays_per_source
-                        else:
-                            source.num_analysis_rays = source.num_layout_rays.value
+                                source.num_analysis_rays = source.num_layout_rays.value
 
-                    if sum(source.num_analysis_rays.value for source in self.filter_sources()) > 0:
-                        with tempfile.NamedTemporaryFile(suffix=".zrd") as tmp_f:
-                            rayfile_name = Path(tmp_f.name).name
+                        if sum(source.num_analysis_rays.value for source in self.filter_sources()) > 0:
+                            with tempfile.NamedTemporaryFile(suffix=".zrd") as tmp_f:
+                                rayfile_name = Path(tmp_f.name).name
 
-                        trace_out = self.tools.run_nsc_ray_trace(
-                            show_progress=False,
-                            rayfile=ZRDFileOption(rayfile_name),
-                            use_pol=rays.use_polarization,
-                            split_rays=rays.enable_splitting,
-                            scatter_rays=rays.enable_scattering,
-                            ray_filter=rays.ray_filter,
-                        )
-                        if ray_max is None:
-                            rays = trace_out.read_all_rays(show_progress=show_ray_read_progress)
+                            trace_out = self.tools.run_nsc_ray_trace(
+                                show_progress=False,
+                                rayfile=ZRDFileOption(rayfile_name),
+                                use_pol=rays.use_polarization,
+                                split_rays=rays.enable_splitting,
+                                scatter_rays=rays.enable_scattering,
+                                ray_filter=rays.ray_filter,
+                            )
+                            if ray_max is None:
+                                rays = trace_out.read_all_rays(show_progress=show_ray_read_progress)
+                            else:
+                                with trace_out.open_zrd() as reader:
+                                    rays = reader.read(ray_max, show_progress=show_ray_read_progress)
+                            trace_out.delete_zrd()
                         else:
-                            with trace_out.open_zrd() as reader:
-                                rays = reader.read(ray_max, show_progress=show_ray_read_progress)
-                        trace_out.delete_zrd()
-                    else:
-                        rays = None
+                            rays = None
 
             if isinstance(rays, (str, Path)):
                 zrd_file = Path(rays)

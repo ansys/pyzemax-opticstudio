@@ -25,17 +25,23 @@
 import logging
 from pathlib import Path
 import tempfile
-from typing import Literal, overload
+from typing import Literal, Mapping, overload
 
 from ...enums.tools import ToolType
 from ...opsys import NscSystem
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...versioning import AZOSVersion
-from ..arghelpers import SourceFileOption, ZRDFileOption
+from ..arghelpers import ExplicitNscRays, SourceFileOption, ZRDFileOption
 from ..layout_export_common import _TY_LINE_THICK_TYPE
 from ..nsc_3dview_export import Nsc3DViewExportOutput, Nsc3DViewExportTool
 from ..nsc_layout_export_common import _TY_NSC_RAYS_COLOR_BY
-from ..nsc_ray_trace import NscRayTraceOutput, NscRayTraceSourceOutput, NscRayTraceTool, NscRayTraceZRDOutput
+from ..nsc_ray_trace import (
+    NscRayTraceExplicitRaysOutput,
+    NscRayTraceOutput,
+    NscRayTraceSourceOutput,
+    NscRayTraceTool,
+    NscRayTraceZRDOutput,
+)
 from ..nsc_sequence_selector import (
     NscSequenceGenerationOutput,
     NscSequenceGeneratorStraightThroughPathsTool,
@@ -422,6 +428,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -441,6 +449,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -460,6 +470,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -479,6 +491,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -498,6 +512,29 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceExplicitRaysOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -507,7 +544,7 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput: ...
     # fmt: on
 
     @classmethod
@@ -518,6 +555,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -527,7 +566,7 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -549,6 +588,16 @@ class NscTools(Tools):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        num_rays_per_source : int | Mapping[str, int] | None
+            Optional override for the number of rays to use per source object defined in the system. If given
+            as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
+            dict) then this is interpreted as the source name to number of rays for each source - any sources
+            left out from the mapping will default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
+            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+
+            Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
@@ -642,6 +691,8 @@ class NscTools(Tools):
                 name=name,
                 show_progress=show_progress,
                 clear_detectors=clear_detectors,
+                num_rays_per_source=num_rays_per_source,
+                explicit_rays=explicit_rays,
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,
@@ -665,6 +716,11 @@ class NscTools(Tools):
             )
             if delete_rayfile_after:
                 out.delete_zrd()
+
+        if isinstance(out, NscRayTraceExplicitRaysOutput):
+            out._read_rays()
+            if out._tmp_zrd.is_file():
+                out._tmp_zrd.unlink()
 
         return out
 
@@ -1211,6 +1267,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1228,6 +1286,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1245,6 +1305,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1262,6 +1324,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1279,6 +1343,27 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceExplicitRaysOutput: ...
+    @overload # noqa: E301
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1288,7 +1373,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput: ...
     # fmt: on
 
     def run_nsc_ray_trace(
@@ -1297,6 +1382,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1306,7 +1393,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -1321,6 +1408,16 @@ class NscSystemTools(SystemTools[NscSystem]):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        num_rays_per_source : int | Mapping[str, int] | None
+            Optional override for the number of rays to use per source object defined in the system. If given
+            as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
+            dict) then this is interpreted as the source name to number of rays for each source - any sources
+            left out from the mapping will default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
+            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+
+            Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
@@ -1387,6 +1484,8 @@ class NscSystemTools(SystemTools[NscSystem]):
             name=name,
             show_progress=show_progress,
             clear_detectors=clear_detectors,
+            num_rays_per_source=num_rays_per_source,
+            explicit_rays=explicit_rays,
             generate_sequences=generate_sequences,
             num_cores=num_cores,
             use_pol=use_pol,
