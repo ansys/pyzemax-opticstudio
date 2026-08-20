@@ -421,6 +421,8 @@ class NscRayTraceTool(Tool):
                         )
                     )
 
+            logger.info("%d explicit rays will be traced from temporary source ray object(s).", len(explicit_rays))
+
         restore_ray_values: dict["Parameter", int] | None = None
         if all_sources := tuple(self.opsys.filter_sources()):
             if num_rays_per_source is not None:
@@ -449,13 +451,18 @@ class NscRayTraceTool(Tool):
                 if show_progress == "auto":
                     show_progress = total_rays >= int(1e6)
 
-                logger.info(
-                    "%d total rays will be traced from the following sources:\n  - %s",
-                    total_rays,
-                    "\n  - ".join(
-                        f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays" for src in sources
-                    ),
+                implicit_sources = tuple(
+                    src for src in all_sources if src not in tmp_source_rays and src.num_analysis_rays.value > 0
                 )
+                if implicit_sources:
+                    logger.info(
+                        "%d total rays will be traced from the following sources:\n  - %s",
+                        total_rays,
+                        "\n  - ".join(
+                            f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays"
+                            for src in implicit_sources
+                        ),
+                    )
             else:
                 msg = f"All source(s) in system '{self.opsys.name}' have zero analysis rays. Cannot perform ray trace."
                 raise RuntimeError(msg)

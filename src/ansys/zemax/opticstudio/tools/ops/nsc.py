@@ -597,7 +597,15 @@ class NscTools(Tools):
             :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
             result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
 
+            Note that if `explicit_rays` is provided, then this argument will default to 0, such that all other
+            sources are switched off by default and only the explicitly provided rays will be traced.
+
             Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
+
+        explicit_rays : :class:`.ExplicitNscRays` | None
+            Optional ray starting coordinates and direction cosines to include in the ray trace.
+
+            Default: None
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
@@ -685,6 +693,9 @@ class NscTools(Tools):
                         "rayfile '%s' to store rays for sequence generation",
                         rayfile.filename,
                     )
+
+        if num_rays_per_source is None and explicit_rays is not None:
+            num_rays_per_source = 0  # switch off all other sources by default if explicit rays are provided
 
         with cls.open_nsc_ray_trace(opsys) as tool:
             out = tool.run(
@@ -1417,7 +1428,15 @@ class NscSystemTools(SystemTools[NscSystem]):
             :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
             result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
 
+            Note that if `explicit_rays` is provided, then this argument will default to 0, such that all other
+            sources are switched off by default and only the explicitly provided rays will be traced.
+
             Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
+
+        explicit_rays : :class:`.ExplicitNscRays` | None
+            Optional ray starting coordinates and direction cosines to include in the ray trace.
+
+            Default: None
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on

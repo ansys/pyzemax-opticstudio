@@ -22,6 +22,7 @@
 
 """Numerical array utility functions."""
 
+from enum import Enum
 import logging
 from typing import TYPE_CHECKING, Any, Optional
 
@@ -156,6 +157,11 @@ def rich_tabulate_array(
 
         if apply_cmap is not None:
             col = value_magnitude(col)
+            if col.dtype.kind not in ("i", "u", "f", "c"):
+                continue
+            if col.dtype.kind == "c":
+                col = np.abs(col)
+
             finite_col = col[np.isfinite(col)]
             if finite_col.size > 0:
                 var_limits[name] = (finite_col.min(), finite_col.max())
@@ -171,8 +177,13 @@ def rich_tabulate_array(
                 from matplotlib.colors import LinearSegmentedColormap
                 import matplotlib.pyplot as plt
 
+                if isinstance(vm, complex):
+                    vm_ = np.abs(vm)
+                else:
+                    vm_ = vm
+
                 vmin, vmax = var_limits[name]
-                if np.isfinite(vm) and vmin < vmax:
+                if np.isfinite(vm_) and vmin < vmax:
                     if isinstance(apply_cmap, str):
                         cmap_name = apply_cmap
                     else:
@@ -192,10 +203,16 @@ def rich_tabulate_array(
                         f"{full_cmap.name}_trunc",
                         full_cmap(np.linspace(0.1, 0.9, full_cmap.N)),
                     )
-                    norm_vm = (vm - vmin) / (vmax - vmin)
+                    norm_vm = (vm_ - vmin) / (vmax - vmin)
                     r, g, b = cmap(norm_vm, bytes=True)[:3]
                     style = f"rgb({r},{g},{b})"
-            row.append(_rich_Text(f"{vm:{double_fmt}}", style=style))
+
+            if isinstance(val, Enum):
+                row.append(_rich_Text(f"{val.name}", style=style))
+            elif isinstance(val, complex):
+                row.append(_rich_Text(f"{vm:{double_fmt}} + {val.imag:{double_fmt}}j", style=style))
+            else:
+                row.append(_rich_Text(f"{vm:{double_fmt}}", style=style))
         table.add_row(*row)
 
     if show:

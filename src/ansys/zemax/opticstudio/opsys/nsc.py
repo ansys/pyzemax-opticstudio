@@ -41,7 +41,7 @@ from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
 from ..nsc_objects.sources import SourceObject, SourceObjectData
 from ..sysdata import NscSystemData
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, DoubleArrayTy, RealQuantityTy
 from ..utilities.data import BaseFrozenData
 from ..utilities.net import get_zosapi_symbol, make_dotnet_list, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.reqs import requires_zos
@@ -119,7 +119,7 @@ class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
 
     def __init__(
         self,
-        explicit_rays: "ExplicitNscRays",
+        explicit_rays: Union["ExplicitNscRays", DoubleArrayTy],
         *,
         use_polarization: bool = False,
         enable_splitting: bool = False,
@@ -127,6 +127,8 @@ class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
         ray_filter: str | None = None,
     ):
         """Initialize the options for ray trace visualization with explicit rays."""
+        from ..tools.arghelpers import ExplicitNscRays
+
         super().__init__(
             num_rays_per_source=0,  # switch off all other sources, since we are using explicit rays
             use_polarization=use_polarization,
@@ -134,6 +136,9 @@ class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
             enable_scattering=enable_scattering,
             ray_filter=ray_filter,
         )
+
+        if not isinstance(explicit_rays, ExplicitNscRays):
+            explicit_rays = ExplicitNscRays.from_array(explicit_rays)
         object.__setattr__(self, "explicit_rays", explicit_rays)
 
 
