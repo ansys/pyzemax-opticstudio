@@ -605,6 +605,13 @@ class NscTools(Tools):
         explicit_rays : :class:`.ExplicitNscRays` | None
             Optional ray starting coordinates and direction cosines to include in the ray trace.
 
+            .. warning::
+
+                Use of this argument is recommended only for investigating a few specific rays, rather than for
+                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
+                from its own temporary source ray object which is created for the purpose of the ray trace, and so
+                performance will be significantly worse than using the standard source objects defined in the system.
+
             Default: None
 
         generate_sequences : bool | "auto-grouped"
@@ -1435,6 +1442,13 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         explicit_rays : :class:`.ExplicitNscRays` | None
             Optional ray starting coordinates and direction cosines to include in the ray trace.
+
+            .. warning::
+
+                Use of this argument is recommended only for investigating a few specific rays, rather than for
+                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
+                from its own temporary source ray object which is created for the purpose of the ray trace, and so
+                performance will be significantly worse than using the standard source objects defined in the system.
 
             Default: None
 

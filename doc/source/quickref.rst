@@ -166,6 +166,38 @@ To use the executor methods listed below, simply call the method via the :attr:`
 
 See :ref:`running_analyses` for examples of how to work with analyses in PyZemax.
 
+Spot, rays, and aberrations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
++-----------------------+--------------------------------------------------------------------+---------------------------+-----------------------------------------+
+| **Analysis**          | **Executor**                                                       | **Analysis class**        | **Output class**                        |
++=======================+====================================================================+===========================+=========================================+
+| NSC Single Ray Trace  | Use :meth:`.run_nsc_ray_trace` with ``explicit_rays`` argument set | :class:`.NscRayTraceTool` | :class:`.NscRayTraceExplicitRaysOutput` |
++-----------------------+--------------------------------------------------------------------+---------------------------+-----------------------------------------+
+
+.. hint::
+
+    The :class:`.NscRayTraceExplicitRaysOutput` object returned by :meth:`.run_nsc_ray_trace` with ``explicit_rays`` set contains a
+    :attr:`.NscRayTraceExplicitRaysOutput.rays` property that returns a :class:`.StructuredZRDFullRayData` object, which provides access to the
+    ray trace results in a structured format.
+
+    .. code:: python
+
+        opsys = zos.primary_system
+
+        # Run a single ray trace using an explicit ray start position and direction
+        out_trace = opsys.analyses.run_nsc_ray_trace(explicit_rays=zmx.ExplicitNscRays(x0=0, y0=0, z0=0, l0=0, m0=0, n0=1))
+        rays = out_trace.rays  # StructuredZRDFullRayData object
+        ray_data = rays[0]  # the StructuredZRDSegmentData containing all segment data for the traced ray
+
+        # Run a ray trace using an array of explicit rays
+        explicit_rays = np.zeros((10, 8))  # 10 rays, each with 8 values (x0, y0, z0, l0, m0, n0, wavenum, power)
+        # ... fill in explicit_rays with desired ray start positions, directions, wavenumbers, and powers ...
+        out_trace = opsys.analyses.run_nsc_ray_trace(explicit_rays=zmx.ExplicitNscRays.from_array(explicit_rays))
+        rays = out_trace.rays  # StructuredZRDFullRayData object
+        first_ray_data = rays[0]  # the StructuredZRDSegmentData containing all segment data for the first traced ray
+        first_3_rays = rays[:3] # a StructuredZRDSegmentData object containing segment data for the first 3 traced rays
+
 Surface
 ~~~~~~~
 

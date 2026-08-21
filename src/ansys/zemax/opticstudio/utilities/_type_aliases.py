@@ -47,7 +47,7 @@ RealArrayTy = DoubleArrayTy | FloatArrayTy | IntArrayTy
 
 ### Non-quantity type aliases ###
 
-RealMaybeArrayTy = float | FloatArrayTy | DoubleArrayTy
+RealMaybeArrayTy = float | int | FloatArrayTy | DoubleArrayTy | IntArrayTy
 ComplexMaybeArrayTy = complex | ComplexFloatArrayTy | ComplexArrayTy
 
 ### Structured NumPy array type aliases ###
