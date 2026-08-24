@@ -463,7 +463,7 @@ class FileManager(Tool):
 
         num_of_additional_files = self.TheTool.NumberOfFiles
         curr_additional_files_list = []
-        for i in range(1, num_of_additional_files+1):
+        for i in range(1, num_of_additional_files + 1):
             file = self.TheTool.GetFile(i)
             curr_additional_files_list.append(file)
 
