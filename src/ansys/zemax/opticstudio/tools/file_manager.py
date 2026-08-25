@@ -462,8 +462,12 @@ class FileManager(Tool):
         self.TheTool.RunAndWaitForCompletion()
 
         num_of_additional_files = self.TheTool.NumberOfFiles
-        for i in range(num_of_additional_files):
+        curr_additional_files_list = []
+        for i in range(1, num_of_additional_files + 1):
             file = self.TheTool.GetFile(i)
+            curr_additional_files_list.append(file)
+
+        for file in curr_additional_files_list:
             self.TheTool.RemoveAdditionalFile(file.KnownFolder, file.RelativePath, file.Name)
 
         for i in self.__additional_files:
