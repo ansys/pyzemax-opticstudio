@@ -344,6 +344,10 @@ class NscObjectFaces(PrintableBase):
         self._faces: list[NscObjectFace] = []
         self.refresh()
 
+    def __bool__(self) -> bool:
+        """Whether this container has any faces."""
+        return bool(self._faces)
+
     def __contains__(self, item: object) -> bool:
         """Check whether a face or face name exists in this container."""
         try:

@@ -168,6 +168,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             nominal += "\n" + indent(f"Local Rotation   : {self.local_rotation.tolist()}")
         if inside_obj := self.inside_object:
             nominal += "\n\n" + indent(f"Inside Object    : {inside_obj.description}")
+        if faces := self.faces:
+            nominal += "\n\n" + indent(f"Faces            : {'; '.join(f.name for f in faces)}")
         return nominal
 
     @property

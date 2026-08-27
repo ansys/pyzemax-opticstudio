@@ -24,6 +24,7 @@
 
 from dataclasses import dataclass
 import math
+from typing import TYPE_CHECKING
 
 from .. import Quantity
 from ..enums import NscObjectType
@@ -44,6 +45,9 @@ from ..utilities._type_aliases import (
 from ..utilities.math import curv_from_radius, radius_from_curv
 from ..utilities.units import dimensionless_quantity, get_lens_units, lens_quantity, to_quantity
 from .nscobj import NscObject, NscObjectData
+
+if TYPE_CHECKING:
+    from .faces import NscObjectFace
 
 
 @dataclass(init=False, frozen=True)
@@ -119,6 +123,11 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
         "max_aper": _ParameterInfo(MaxApertureParameter, "TheData.MaxApertureCell"),
         "min_aper": _ParameterInfo(MinApertureParameter, "TheData.MinApertureCell"),
     }
+
+    @property
+    def face(self) -> "NscObjectFace":
+        """The face of the standard surface."""
+        return self.faces[0]
 
     @property
     def conic(self) -> ConicParameter:
@@ -300,6 +309,21 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
         "back_clear_sdia": _ParameterInfo(ClearSDIAParameter, "TheData.Clear2Cell"),
         "back_mech_sdia": _ParameterInfo(MechSDIAParameter, "TheData.Edge2Cell"),
     }
+
+    @property
+    def front_face(self) -> "NscObjectFace":
+        """The front face of the standard lens."""
+        return self.faces[1]
+
+    @property
+    def back_face(self) -> "NscObjectFace":
+        """The back face of the standard lens."""
+        return self.faces[2]
+
+    @property
+    def side_face(self) -> "NscObjectFace":
+        """The side face of the standard lens."""
+        return self.faces[0]
 
     @property
     def front_clear_sdia(self) -> ClearSDIAParameter:

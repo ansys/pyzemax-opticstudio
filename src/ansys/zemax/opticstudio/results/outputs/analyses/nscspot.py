@@ -496,6 +496,7 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
                         show_airy_disk,
                         add_title=False,
                     )
+                ax.legend()
                 if title == True:
                     title = self.title + (
                         f"\nFlux-weighted GEO Spot: {self.weighted_geo_spot_size:.3f~P}"
@@ -591,6 +592,7 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
             markersize,
             show_reference,
             show_airy_disk=airy_disk_color,
+            label=not add_title,
         )
         if add_title:
             wave_data = self.metadata.waves[wave_name]

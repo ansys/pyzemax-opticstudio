@@ -459,9 +459,7 @@ class SettingsView(PrintableBase):
         is_special_type = isinstance(ObjectSettings, get_zosapi_symbol("Analysis.Settings.IAS_ObjectFace"))
         if isinstance(value, NscObjectFace):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(
-                    f"NSC object face {value} is associated with a different optical system to the analysis!"
-                )
+                raise ValueError(f"{value.description} is associated with a different optical system to the analysis!")
             if is_special_type:
                 if hasattr(TheSettings, "GetObjectFaceList") and callable(getattr(TheSettings, "GetObjectFaceList")):
                     logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
@@ -470,7 +468,7 @@ class SettingsView(PrintableBase):
                         ObjectSettings.SetObjectFaceNumber(face_name_list.index(value.element_str))
                     except ValueError:
                         raise ValueError(
-                            f"NSC object face {value} is not a valid face for the current analysis! Valid object-face "
+                            f"{value.description} is not a valid face for the current analysis! Valid object-face "
                             f"combinations are: {', '.join(face_name_list)}"
                         )
                 else:
@@ -482,7 +480,7 @@ class SettingsView(PrintableBase):
                     TheSettings.SetObjectFace(value.owner.number, value.number)
                 else:
                     raise RuntimeError(
-                        f"Cannot set NSC object face {value} on the current NSC object - unrecognized interface!"
+                        f"Cannot set {value.description} on the current NSC object - unrecognized interface!"
                     )
         else:
             raise NotImplementedError(f"Cannot set NSC object face with value of type {type(value)}!")
