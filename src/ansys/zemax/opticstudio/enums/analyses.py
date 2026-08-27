@@ -198,3 +198,5 @@ class AnalysisType(VersionedEnum):
     STARIndexVsTemp = auto()
     STARInspectFEA = auto()
     UserDefinedCOM = auto()
+    NEST = auto()
+    NSCSpotStandardNative = auto()

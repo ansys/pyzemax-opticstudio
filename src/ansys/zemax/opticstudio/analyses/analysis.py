@@ -156,7 +156,11 @@ class Analysis(Task, Generic[T_Out]):
             self._is_open = False
             logger.debug("Closed analysis '%s' on system '%s'.", self.name, self.opsys.name)
 
-    def _base_run(self, show_progress: bool = False, **kwargs):
+    def _pre_run_hook(self, **kwargs):
+        """Execute hook for subclasses to perform pre-run actions."""
+        pass
+
+    def _base_run(self, show_progress: bool = False, pre_run_hook_kwargs: dict | None = None, **kwargs):
         from ..launcher import get_zos
 
         zos = get_zos()
@@ -173,6 +177,7 @@ class Analysis(Task, Generic[T_Out]):
                 logger.info("Running a %s analysis on system '%s'", self.name, opsys_name)
 
             self._cache_settings()
+            self._pre_run_hook(**(pre_run_hook_kwargs or {}))
 
             if show_progress:
                 logger.warning(

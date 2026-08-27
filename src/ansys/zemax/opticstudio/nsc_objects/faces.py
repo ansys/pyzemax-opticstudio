@@ -72,6 +72,11 @@ class NscObjectFace(PrintableBase):
         return f"{self.owner.name} Face: {self.name}"
 
     @property
+    def element_str(self) -> str:
+        """A compact string representation of the face's owning object and face number."""
+        return f"{self.owner.number}.{self.face_number}"
+
+    @property
     def face_number(self) -> int:
         """The 0-based face number."""
         return self.__face_number

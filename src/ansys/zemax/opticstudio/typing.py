@@ -45,6 +45,7 @@ from .nsc_objects.sources.volume import SourceVolumeEllipseObject
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, OpticalSystem, SeqSystem
+from .opsys.nsc import NscSequence
 from .results.outputs.analyses.fans import (
     FullFieldAberrationOutput,
     OpticalPathFanOutput,
@@ -53,6 +54,7 @@ from .results.outputs.analyses.fans import (
 )
 from .results.outputs.analyses.image_simulation import ImageSimulationOutput
 from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput
+from .results.outputs.analyses.nscspot import NscSpotOutput
 from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
 from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
 from .results.outputs.analyses.spot import StandardSpotOutput

@@ -1660,6 +1660,13 @@ class NscSequence:
         return int(self._snapshot().TIROrder)
 
     @property
+    def requires_splitting(self) -> bool:
+        """Whether the sequence requires ray splitting to be enabled for correct ray tracing."""
+        return (
+            self.is_resolved and (self.ghost_order > 0 or self.num_diffractive_events > 0)
+        ) or self.num_diffractive_elements > 0
+
+    @property
     def are_all_elements_unique(self) -> bool:
         """Whether all sequence elements are unique."""
         return bool(self._snapshot().AreAllElementsUnique)

@@ -26,13 +26,153 @@ from typing import Literal
 
 from ...nsc_objects import NscObject, NscObjectFace
 from ...opsys import NscSystem
+from ...opsys.nsc import NscSequenceGroup
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..nscspot import (
+    _TY_OBJECT_FACE,
+    _TY_PATTERN,
+    _TY_REFER_TO,
+    _TY_SEQUENCE,
+    _TY_WAVELENGTH,
+    NscSpotAnalysis,
+    NscSpotOutput,
+)
 from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis, NscSurfaceSagCrossAnalysis
 from .base import Analyses, SystemAnalyses
 
 
 class NscAnalyses(Analyses):
     """An interface through which to open and run non-sequential mode analyses."""
+
+    @staticmethod
+    def open_nsc_spot(opsys: NscSystem | str | None = None) -> NscSpotAnalysis:
+        """Open a new NSC Spot analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem`
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NscSpotAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscSpotAnalysis(opsys)
+
+    @classmethod
+    def run_nsc_spot(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        surf: _TY_OBJECT_FACE = "auto",
+        group: NscSequenceGroup | str | int = 1,
+        sequence: _TY_SEQUENCE = "all",
+        wavelength: _TY_WAVELENGTH = "all",
+        ray_density: int = 500,
+        pattern: _TY_PATTERN = "dithered",
+        refer_to: _TY_REFER_TO = "centroid",
+        use_direction_cosines: bool = False,
+        use_pol: bool = False,
+        scatter_rays: bool = False,
+        split_rays: bool | Literal["auto"] = "auto",
+    ) -> NscSpotOutput:
+        """Execute a new NSC Spot analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        surf : :class:`.NscObjectFace` | str | int
+            Object face to analyse.
+
+            Default: "auto", such that the analysis will automatically select a suitable face.
+
+        group : :class:`.NscSequenceGroup` | str | int
+            The sequence group to use for the analysis. Can be given as an :class:`.NscSequenceGroup` instance,
+            an integer group number, or a string group name.
+
+            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+
+            Default: 1, such that the first sequence group (which will typically be the group with the highest
+            average flux if automatic grouping was applied) in the system is used.
+
+        sequence : :class:`.NscSequence` | str | int
+            The sequence to use for the analysis. Can be given as an :class:`.NscSequence` instance,
+            an integer sequence number, or a string sequence name.
+
+            Default: "all", such that all sequences in the group are used (or all sequences in the system
+            if group is "all").
+
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis. Can be given as a :class:`.Wavelength` instance,
+            an integer wavelength number, or a string wavelength name.
+
+            Default: "all", such that all wavelengths in the system are used.
+
+        ray_density : int
+            The number of rays to trace per source for the analysis.
+
+            Default: 500
+
+        pattern : str
+            The ray pattern to use for the analysis.
+
+            Default: "dithered"
+
+        refer_to : {"centroid", "middle", "vertex"}
+            The reference point to use for the analysis.
+
+            Default: "centroid"
+
+        use_direction_cosines : bool
+            Whether to use direction cosines for the analysis.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization for the analysis.
+
+            Default: False
+
+        scatter_rays : bool
+            Whether to scatter rays for the analysis.
+
+            Default: False
+
+        split_rays : bool | {"auto"}
+            Whether to split rays for the analysis. If "auto" is specified, then splitting
+            will be automatically enabled if the selected sequence(s) requires splitting.
+
+            Default: "auto"
+
+        Returns
+        -------
+        out : :class:`.NscSpotOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_nsc_spot(opsys) as an:
+            return an.run(
+                name=name,
+                surf=surf if surf != "auto" else None,
+                group=group if sequence == "all" else "all",
+                sequence=sequence,
+                wavelength=wavelength,
+                ray_density=ray_density,
+                pattern=pattern,
+                refer_to=refer_to,
+                use_direction_cosines=use_direction_cosines,
+                use_pol=use_pol,
+                scatter_rays=scatter_rays,
+                split_rays=split_rays,
+            )
 
     @staticmethod
     def open_nsc_surface_sag(opsys: NscSystem | str | None = None):
@@ -384,6 +524,120 @@ class NscSystemAnalyses(SystemAnalyses):
     def __init__(self, opsys: NscSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    def open_nsc_spot(self) -> NscSpotAnalysis:
+        """Open a new NSC Spot analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NscSpotAnalysis`
+            The newly instantiated analysis object.
+        """
+        return NscAnalyses.open_nsc_spot(self.opsys)
+
+    def run_nsc_spot(
+        self,
+        name: str | None = None,
+        *,
+        surf: _TY_OBJECT_FACE = "auto",
+        group: NscSequenceGroup | str | int = 1,
+        sequence: _TY_SEQUENCE = "all",
+        wavelength: _TY_WAVELENGTH = "all",
+        ray_density: int = 500,
+        pattern: _TY_PATTERN = "dithered",
+        refer_to: _TY_REFER_TO = "centroid",
+        use_direction_cosines: bool = False,
+        use_pol: bool = False,
+        scatter_rays: bool = False,
+        split_rays: bool | Literal["auto"] = "auto",
+    ) -> NscSpotOutput:
+        """Execute a new NSC Spot analysis with the specified settings.
+
+        Parameters
+        ----------
+        surf : :class:`.NscObjectFace` | str | int
+            Object face to analyse.
+
+            Default: "auto", such that the analysis will automatically select a suitable face.
+
+        group : :class:`.NscSequenceGroup` | str | int
+            The sequence group to use for the analysis. Can be given as an :class:`.NscSequenceGroup` instance,
+            an integer group number, or a string group name.
+
+            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+
+            Default: 1, such that the first sequence group (which will typically be the group with the highest
+            average flux if automatic grouping was applied) in the system is used.
+
+        sequence : :class:`.NscSequence` | str | int
+            The sequence to use for the analysis. Can be given as an :class:`.NscSequence` instance,
+            an integer sequence number, or a string sequence name.
+
+            Default: "all", such that all sequences in the group are used (or all sequences in the system
+            if group is "all").
+
+        wavelength : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis. Can be given as a :class:`.Wavelength` instance,
+            an integer wavelength number, or a string wavelength name.
+
+            Default: "all", such that all wavelengths in the system are used.
+
+        ray_density : int
+            The number of rays to trace per source for the analysis.
+
+            Default: 500
+
+        pattern : str
+            The ray pattern to use for the analysis.
+
+            Default: "dithered"
+
+        refer_to : {"centroid", "middle", "vertex"}
+            The reference point to use for the analysis.
+
+            Default: "centroid"
+
+        use_direction_cosines : bool
+            Whether to use direction cosines for the analysis.
+
+            Default: False
+
+        use_pol : bool
+            Whether to enable polarization for the analysis.
+
+            Default: False
+
+        scatter_rays : bool
+            Whether to scatter rays for the analysis.
+
+            Default: False
+
+        split_rays : bool | {"auto"}
+            Whether to split rays for the analysis. If "auto" is specified, then splitting
+            will be automatically enabled if the selected sequence(s) requires splitting.
+
+            Default: "auto"
+
+        Returns
+        -------
+        out : :class:`.NscSpotOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_nsc_spot(
+            self.opsys,
+            name=name,
+            surf=surf,
+            group=group,
+            sequence=sequence,
+            wavelength=wavelength,
+            ray_density=ray_density,
+            pattern=pattern,
+            refer_to=refer_to,
+            use_direction_cosines=use_direction_cosines,
+            use_pol=use_pol,
+            scatter_rays=scatter_rays,
+            split_rays=split_rays,
+        )
 
     def open_nsc_surface_sag(self):
         """Open a new NSC Surface Sag analysis.

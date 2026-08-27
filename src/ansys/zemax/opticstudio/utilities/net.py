@@ -183,6 +183,9 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
                 interface_name = "RTA_Wavelength"
         case AT.NSCSurfaceSag:
             namespace_name += ".NSCSurface"
+        case AT.NSCSpotStandardNative:
+            namespace_name += ".NSCSpot"
+            interface_name = "NSCSpot"
         case AT.DetectorViewer | AT.NSCSingleRayTrace:
             namespace_name += ".RayTracing"
         case AT.PhysicalOpticsPropagation:

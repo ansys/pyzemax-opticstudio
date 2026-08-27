@@ -37,7 +37,8 @@ from ._typing import Self
 from .component import Component
 from .env import _DETAIL_LOG_LEVEL, logdetail, logtrace, temp_log_level
 from .exceptions import UnsupportedAttributeError
-from .opsys.nsc import NscSystem
+from .nsc_objects.faces import NscObjectFace
+from .opsys.nsc import NscSequence, NscSequenceGroup, NscSystem
 from .opsys.seq import SeqSystem
 from .results import Output
 from .results.solution import OutputSolution
@@ -337,10 +338,16 @@ class SettingsView(PrintableBase):
                                 self.__set_surface(com_name, Settings, opsys, value)
                             case "NscObject":
                                 self.__set_nsc_object(com_name, Settings, opsys, value)
+                            case "NscObjectFace":
+                                self.__set_nsc_object_face(com_name, Settings, opsys, value)
                             case "Detector":
                                 self.__set_detector(com_name, Settings, opsys, value)
                             case "Field":
                                 self.__set_field(com_name, Settings, opsys, value)
+                            case "NscSequenceGroup":
+                                self.__set_nsc_sequence_group(com_name, Settings, opsys, value)
+                            case "NscSequence":
+                                self.__set_nsc_sequence(com_name, Settings, opsys, value)
                             case "Wavelength":
                                 self.__set_wavelength(com_name, Settings, opsys, value)
                         return
@@ -407,7 +414,7 @@ class SettingsView(PrintableBase):
             value = opsys[value]
         if isinstance(value, Component):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(f"Surface {value} is associated with a different optical " "system to the analysis!")
+                raise ValueError(f"Surface {value} is associated with a different optical system to the analysis!")
             logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 SurfaceSettings.SetSurfaceNumber(value.number)
@@ -432,9 +439,7 @@ class SettingsView(PrintableBase):
             value = opsys[value]
         if isinstance(value, Component):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(
-                    f"NSC object {value} is associated with a different optical " "system to the analysis!"
-                )
+                raise ValueError(f"NSC object {value} is associated with a different optical system to the analysis!")
             logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 ObjectSettings.SetObjectNumber(value.number)
@@ -448,6 +453,39 @@ class SettingsView(PrintableBase):
             else:
                 ObjectSettings = int(value)
                 setattr(TheSettings, TheName, int(value))
+
+    def __set_nsc_object_face(self, TheName, TheSettings, opsys, value):
+        ObjectSettings = getattr(TheSettings, TheName)
+        is_special_type = isinstance(ObjectSettings, get_zosapi_symbol("Analysis.Settings.IAS_ObjectFace"))
+        if isinstance(value, NscObjectFace):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(
+                    f"NSC object face {value} is associated with a different optical system to the analysis!"
+                )
+            if is_special_type:
+                if hasattr(TheSettings, "GetObjectFaceList") and callable(getattr(TheSettings, "GetObjectFaceList")):
+                    logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
+                    face_name_list = [str(s) for s in TheSettings.GetObjectFaceList()]
+                    try:
+                        ObjectSettings.SetObjectFaceNumber(face_name_list.index(value.element_str))
+                    except ValueError:
+                        raise ValueError(
+                            f"NSC object face {value} is not a valid face for the current analysis! Valid object-face "
+                            f"combinations are: {', '.join(face_name_list)}"
+                        )
+                else:
+                    is_special_type = False
+
+            if not is_special_type:
+                if hasattr(TheSettings, "SetObjectFace") and callable(getattr(TheSettings, "SetObjectFace")):
+                    logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
+                    TheSettings.SetObjectFace(value.owner.number, value.number)
+                else:
+                    raise RuntimeError(
+                        f"Cannot set NSC object face {value} on the current NSC object - unrecognized interface!"
+                    )
+        else:
+            raise NotImplementedError(f"Cannot set NSC object face with value of type {type(value)}!")
 
     def __set_detector(self, TheName, TheSettings, opsys, value):
         # TODO (sjr) Complete once Detector class implemented
@@ -485,7 +523,7 @@ class SettingsView(PrintableBase):
                 value = opsys.system_data.fields[value]
         if isinstance(value, Field):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(f"Field {value} is associated with a different optical " "system to the analysis!")
+                raise ValueError(f"Field {value} is associated with a different optical system to the analysis!")
             logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 FieldSettings.SetFieldNumber(value.number)
@@ -498,10 +536,98 @@ class SettingsView(PrintableBase):
             else:
                 FieldSettings = int(value)
 
+    def __set_nsc_sequence_group(self, TheName, TheSettings, opsys, value):
+        ObjectSettings = getattr(TheSettings, TheName)
+        is_special_type = isinstance(ObjectSettings, get_zosapi_symbol("Analysis.Settings.IAS_Group"))
+        if isinstance(value, str):
+            if value.casefold() == "all":
+                if is_special_type:
+                    ObjectSettings.UseAllGroups()
+                    return
+            else:
+                value = opsys.sequences.get_group(value)
+                if value is None:
+                    raise ValueError(f"NSC sequence group '{value}' does not exist in the current system!")
+        if isinstance(value, NscSequenceGroup):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(
+                    f"NSC sequence group {value} is associated with a different optical system to the analysis!"
+                )
+            if is_special_type:
+                if hasattr(TheSettings, "GetGroupList") and callable(getattr(TheSettings, "GetGroupList")):
+                    logtrace(logger, "Setting '%s' with value: %s", TheName, value.name)
+                    group_name_list = [str(s) for s in TheSettings.GetGroupList()]
+                    try:
+                        ObjectSettings.SetGroupNumber(group_name_list.index(value.name))
+                    except ValueError:
+                        raise ValueError(
+                            f"NSC sequence group {value} is not a valid group for the current analysis! Valid groups "
+                            f"are: {', '.join(group_name_list)}"
+                        )
+                else:
+                    is_special_type = False
+
+            if not is_special_type:
+                if hasattr(TheSettings, "SetGroup") and callable(getattr(TheSettings, "SetGroup")):
+                    logtrace(logger, "Setting '%s' with value: %s", TheName, value.name)
+                    TheSettings.SetGroup(value.name)
+                else:
+                    setattr(TheSettings, TheName, value.name)
+        else:
+            raise NotImplementedError(f"Cannot set NSC sequence group with value of type {type(value)}!")
+
+    def __set_nsc_sequence(self, TheName, TheSettings, opsys, value):
+        ObjectSettings = getattr(TheSettings, TheName)
+        is_special_type = isinstance(ObjectSettings, get_zosapi_symbol("Analysis.Settings.IAS_Sequence"))
+        if isinstance(value, str):
+            if value.casefold() == "all":
+                if is_special_type:
+                    ObjectSettings.UseAllSequences()
+                    return
+            else:
+                value = opsys.sequences.get(value)
+                if value is None:
+                    raise ValueError(f"NSC sequence '{value}' does not exist in the current system!")
+        if isinstance(value, NscSequence):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(f"NSC sequence {value} is associated with a different optical system to the analysis!")
+            if is_special_type:
+                if hasattr(TheSettings, "GetSequenceList") and callable(getattr(TheSettings, "GetSequenceList")):
+                    logtrace(logger, "Setting '%s' with value: %s", TheName, value.name)
+                    sequence_name_list = [str(s) for s in TheSettings.GetSequenceList()]
+                    try:
+                        ObjectSettings.SetSequenceNumber(sequence_name_list.index(value.name) + 1)
+                    except ValueError:
+                        raise ValueError(
+                            f"NSC sequence {value} is not a valid sequence for the current analysis! Valid sequences "
+                            f"are: {', '.join(sequence_name_list)}"
+                        )
+                else:
+                    is_special_type = False
+
+            if not is_special_type:
+                if hasattr(TheSettings, "SetSequence") and callable(getattr(TheSettings, "SetSequence")):
+                    logtrace(logger, "Setting '%s' with value: %s", TheName, value.name)
+                    TheSettings.SetSequence(value.name)
+                else:
+                    setattr(TheSettings, TheName, value.name)
+        else:
+            raise NotImplementedError(f"Cannot set NSC sequence with value of type {type(value)}!")
+
     def __set_wavelength(self, TheName, TheSettings, opsys, value):
         WaveSettings = getattr(TheSettings, TheName)
         is_special_type = isinstance(WaveSettings, get_zosapi_symbol("Analysis.Settings.IAS_Wavelength"))
         if isinstance(value, str):
+            if value.casefold() == "source":
+                if hasattr(TheSettings, "UseSourceWavelength") and callable(
+                    getattr(TheSettings, "UseSourceWavelength")
+                ):
+                    TheSettings.UseSourceWavelength()
+                    return
+                if is_special_type and hasattr(WaveSettings, "UseSourceWavelength"):
+                    WaveSettings.UseSourceWavelength()
+                    return
+                raise ValueError("The current analysis does not support source wavelength mode.")
             if value.casefold() == "all":
                 if is_special_type:
                     WaveSettings.UseAllWavelengths()
@@ -521,9 +647,7 @@ class SettingsView(PrintableBase):
                 value = opsys.system_data.wavelengths[value]
         if isinstance(value, Wavelength):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(
-                    f"Wavelength {value} is associated with a different optical " "system to the analysis!"
-                )
+                raise ValueError(f"Wavelength {value} is associated with a different optical system to the analysis!")
             logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 WaveSettings.SetWavelengthNumber(value.number)
@@ -648,7 +772,7 @@ class SettingsView(PrintableBase):
         else:
             # FIXME (sjr) This currently doesn't check for invalid names in args
             self.__locked.update((name for name in args))
-        logger.debug("Currently locked settings: %s", self.__locked)
+        logtrace(logger, "Currently locked settings: %s", self.__locked)
 
     def reset(self):
         """Reset the settings back to their default values."""
@@ -737,7 +861,7 @@ class SettingsView(PrintableBase):
                     self.__locked.remove(name)
                 except KeyError:
                     warnings.warn(f"Setting '{name}' is invalid, or is already unlocked.")
-        logger.debug("Currently locked settings: %s", self.__locked)
+        logtrace(logger, "Currently locked settings: %s", self.__locked)
 
     def update(self, lock: bool | str | Iterable[str] = False, **kwargs):
         """Update the settings values as specified via keyword arguments.
