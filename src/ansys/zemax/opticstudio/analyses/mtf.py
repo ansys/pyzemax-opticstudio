@@ -1364,7 +1364,7 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
         max_field_r = to_quantity(
-            max(math.hypot(float(fld.x.value), float(fld.y.value)) for fld in opsys.system_data.fields),
+            max(math.hypot(fld.x.value.m, fld.y.value.m) for fld in opsys.system_data.fields),
             opsys.system_data.fields.units,
         )
 
@@ -2486,7 +2486,7 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
         max_field_r = to_quantity(
-            max(math.hypot(float(fld.x.value), float(fld.y.value)) for fld in opsys.system_data.fields),
+            max(math.hypot(fld.x.value.m, fld.y.value.m) for fld in opsys.system_data.fields),
             opsys.system_data.fields.units,
         )
 
@@ -3268,7 +3268,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
         max_field_r = to_quantity(
-            max(math.hypot(float(fld.x.value), float(fld.y.value)) for fld in opsys.system_data.fields),
+            max(math.hypot(fld.x.value.m, fld.y.value.m) for fld in opsys.system_data.fields),
             opsys.system_data.fields.units,
         )
 
