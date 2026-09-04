@@ -9,10 +9,10 @@ description = "A Python wrapper for the .NET based Ansys Zemax OpticStudio API"
 license = "MIT"
 license-files = [ "LICENSE" ]
 authors = [
-    {name = "Ansys, Inc.", email = "pyansys.core@ansys.com"},
+    {name = "Synopsys, Inc. and ANSYS, Inc.", email = "pyansys-core@synopsys.com"},
 ]
 maintainers = [
-    {name = "Ansys, Inc.", email = "pyansys.core@ansys.com"},
+    {name = "Synopsys, Inc. and ANSYS, Inc.", email = "pyansys-core@synopsys.com"},
 ]
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
