@@ -26,6 +26,7 @@
 
 from contextlib import contextmanager
 import logging
+import math
 from typing import Iterable, Literal
 
 from .._setting_info import (
@@ -1362,6 +1363,10 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
 
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+        max_field_r = to_quantity(
+            max(math.hypot(float(fld.x.value), float(fld.y.value)) for fld in opsys.system_data.fields),
+            opsys.system_data.fields.units,
+        )
 
         if opsys.system_data.fields.norm == FieldNormType.Radial:
             field_normalization_type = "radial"
@@ -1389,6 +1394,7 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_density=settings_cache["field_density"],
             lens_units=opsys.system_data.units.lens_units,
             field_units=opsys.system_data.fields.units,
+            max_field_r=max_field_r,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
             field_normalization_type=field_normalization_type,
@@ -2479,6 +2485,10 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+        max_field_r = to_quantity(
+            max(math.hypot(float(fld.x.value), float(fld.y.value)) for fld in opsys.system_data.fields),
+            opsys.system_data.fields.units,
+        )
 
         if opsys.system_data.fields.norm == FieldNormType.Radial:
             field_normalization_type = "radial"
@@ -2506,6 +2516,7 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_density=settings_cache["field_density"],
             lens_units=opsys.system_data.units.lens_units,
             field_units=opsys.system_data.fields.units,
+            max_field_r=max_field_r,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
             field_normalization_type=field_normalization_type,
@@ -3256,6 +3267,10 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+        max_field_r = to_quantity(
+            max(math.hypot(float(fld.x.value), float(fld.y.value)) for fld in opsys.system_data.fields),
+            opsys.system_data.fields.units,
+        )
 
         if opsys.system_data.fields.norm == FieldNormType.Radial:
             field_normalization_type = "radial"
@@ -3285,6 +3300,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_units=opsys.system_data.fields.units,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
+            max_field_r=max_field_r,
             field_normalization_type=field_normalization_type,
             mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
             scattered_rays=settings_cache["scatter_rays"],
