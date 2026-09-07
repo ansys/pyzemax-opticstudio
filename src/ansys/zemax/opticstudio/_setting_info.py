@@ -135,13 +135,15 @@ class _SurfaceSettingInfo(_SettingInfo):
         return opsys[surf_num] if surf_num > 0 else opsys.image_surface
 
 
-class _NscObjectSettingInfo(_SettingInfo):
+class _BaseNscObjectSettingInfo(_SettingInfo):
     """Meta-data and validation / conversion functions for NSC object setting."""
 
-    def __init__(self, name: str, linked_flag: str | None = None):
+    def __init__(
+        self, name: str, needs_special_setter: Literal["NscObject", "Detector"], linked_flag: str | None = None
+    ):
         super().__init__(
             name=name,
-            needs_special_setter="NscObject",
+            needs_special_setter=needs_special_setter,
             validator=self._validate_nsc_object,
             converter=self._convert_nsc_object,
             linked_flag=linked_flag,
@@ -165,6 +167,45 @@ class _NscObjectSettingInfo(_SettingInfo):
     def _convert_nsc_object(obj, opsys_, *_):
         opsys: NscSystem = cast(NscSystem, opsys_)
         obj_num = int(obj)
+
+        return opsys[obj_num]
+
+
+class _NscObjectSettingInfo(_BaseNscObjectSettingInfo):
+    """Meta-data and validation / conversion functions for NSC object setting."""
+
+    def __init__(self, name: str, linked_flag: str | None = None):
+        super().__init__(
+            name=name,
+            needs_special_setter="NscObject",
+            linked_flag=linked_flag,
+        )
+
+
+class _NscDetectorSettingInfo(_BaseNscObjectSettingInfo):
+    """Meta-data and validation / conversion functions for NSC detector setting."""
+
+    def __init__(self, name: str, linked_flag: str | None = None):
+        super().__init__(
+            name=name,
+            needs_special_setter="Detector",
+            linked_flag=linked_flag,
+        )
+
+    @staticmethod
+    def _validate_nsc_object(obj, opsys_, *_) -> NscObject:
+        nsc_obj = _BaseNscObjectSettingInfo._validate_nsc_object(obj, opsys_)
+        if not nsc_obj.is_detector:
+            raise ValueError(f"NSC object, {nsc_obj.description}, is not a detector!")
+        return nsc_obj
+
+    @staticmethod
+    def _convert_nsc_object(obj, opsys_, *_):
+        opsys: NscSystem = cast(NscSystem, opsys_)
+        if isinstance(obj, get_zosapi_symbol("Analysis.Settings.IAS_Detector")):
+            obj_num = int(obj.GetDetectorNumber())
+        else:
+            obj_num = int(obj)
 
         return opsys[obj_num]
 

@@ -59,6 +59,13 @@ from ...utils import (
                 "mode": "y",
             },
         ),
+        (
+            "nsc_geometric_mtf",
+            {
+                "max_freq": 50,
+                "ray_filter": "SEQ1",
+            },
+        ),
     ),
 )
 def test_analysis_export_import_settings_json(nsc_sys_for_analyses, analysis_name_settings, tmp_path, caplog):
@@ -78,6 +85,7 @@ def test_analysis_export_import_settings_json(nsc_sys_for_analyses, analysis_nam
     (
         "nsc_surface_sag",
         "nsc_surface_sag_cross",
+        "nsc_geometric_mtf",
     ),
 )
 def test_analysis_output_metadata_str(nsc_sys_for_analyses, analysis_name, caplog):
@@ -95,6 +103,7 @@ def test_analysis_output_metadata_str(nsc_sys_for_analyses, analysis_name, caplo
     (
         "nsc_surface_sag",
         "nsc_surface_sag_cross",
+        "nsc_geometric_mtf",
     ),
 )
 @pytest.mark.parametrize("ext", (".json", ".pkl"))
@@ -112,6 +121,7 @@ def test_analysis_output_serialize(nsc_sys_for_analyses, analysis_name, ext, tmp
     (
         "nsc_surface_sag",
         "nsc_surface_sag_cross",
+        "nsc_geometric_mtf",
     ),
 )
 def test_analysis_output_retrieve_results_text(nsc_sys_for_analyses, analysis_name, caplog):
@@ -131,6 +141,7 @@ def test_analysis_output_retrieve_results_text(nsc_sys_for_analyses, analysis_na
         "nsc_surface_sag",
         ("nsc_surface_sag", {"plot_type": "contourf"}),
         "nsc_surface_sag_cross",
+        "nsc_geometric_mtf",
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))

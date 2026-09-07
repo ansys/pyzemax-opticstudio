@@ -22,12 +22,14 @@
 
 """Non-sequential analysis launchers and executors."""
 
+from pathlib import Path
 from typing import Literal
 
 from ...nsc_objects import NscObject, NscObjectFace
 from ...opsys import NscSystem
 from ...opsys.nsc import NscSequenceGroup
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
+from ..nscmtf import NscGeometricMtfAnalysis, NscGeometricMtfOutput
 from ..nscspot import (
     _TY_OBJECT_FACE,
     _TY_PATTERN,
@@ -43,6 +45,67 @@ from .base import Analyses, SystemAnalyses
 
 class NscAnalyses(Analyses):
     """An interface through which to open and run non-sequential mode analyses."""
+
+    @staticmethod
+    def open_nsc_geometric_mtf(opsys: NscSystem | str | None = None) -> NscGeometricMtfAnalysis:
+        """Open a new NSC Geometric MTF analysis."""
+        return NscGeometricMtfAnalysis(opsys)
+
+    @classmethod
+    def run_nsc_geometric_mtf(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        detector: NscObject | int | str = "auto",
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+    ) -> NscGeometricMtfOutput:
+        """Execute a new NSC Geometric MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        detector : :class:`NscObject` | int | str, optional
+            Detector to use in the calculation.
+
+            Default: "auto", such that the analysis will automatically select the appropriate detector.
+
+        zrd_file : str | Path | None, optional
+            ZRD ray database file to use.
+
+            Default: None, which uses the current detector data cached from the last ray trace execution.
+
+        ray_filter : str | None, optional
+            Ray filter to apply when reading the `zrd_file`.
+
+            Default: None
+
+        max_freq : ConvertableToRealScalarQuantityTy | None, optional
+            Maximum frequency for the analysis.
+
+            Default: None, such that the analysis determines a suitable maximum frequency automatically.
+
+        Returns
+        -------
+        out : :class:`NscGeometricMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_nsc_geometric_mtf(opsys) as an:
+            return an.run(
+                name=name,
+                detector=detector if detector != "auto" else None,
+                zrd_file=zrd_file,
+                ray_filter=ray_filter,
+                max_freq=max_freq,
+            )
 
     @staticmethod
     def open_nsc_spot(opsys: NscSystem | str | None = None) -> NscSpotAnalysis:
@@ -524,6 +587,57 @@ class NscSystemAnalyses(SystemAnalyses):
     def __init__(self, opsys: NscSystem):
         """Construct an interface instance for a specific optical system."""
         super().__init__(opsys)
+
+    def open_nsc_geometric_mtf(self) -> NscGeometricMtfAnalysis:
+        """Open a new NSC Geometric MTF analysis."""
+        return NscAnalyses.open_nsc_geometric_mtf(self.opsys)
+
+    def run_nsc_geometric_mtf(
+        self,
+        name: str | None = None,
+        *,
+        detector: NscObject | int | str = "auto",
+        zrd_file: str | Path | None = None,
+        ray_filter: str | None = None,
+        max_freq: ConvertableToRealScalarQuantityTy | None = None,
+    ) -> NscGeometricMtfOutput:
+        """Execute a new NSC Geometric MTF analysis with the specified settings.
+
+        Parameters
+        ----------
+        detector : :class:`NscObject` | int | str, optional
+            Detector to use in the calculation.
+
+            Default: "auto", such that the analysis will automatically select the appropriate detector.
+
+        zrd_file : str | Path | None, optional
+            ZRD ray database file to use.
+
+            Default: None, which uses the current detector data cached from the last ray trace execution.
+
+        ray_filter : str | None, optional
+            Ray filter to apply when reading the `zrd_file`.
+
+            Default: None
+
+        max_freq : ConvertableToRealScalarQuantityTy | None, optional
+            Maximum frequency for the analysis.
+
+            Default: None, such that the analysis determines a suitable maximum frequency automatically.
+
+        Returns
+        -------
+        out : :class:`NscGeometricMtfOutput`
+            An object containing the results from the analysis execution.
+        """
+        return NscAnalyses.run_nsc_geometric_mtf(
+            self.opsys,
+            name=name,
+            detector=detector,
+            zrd_file=zrd_file,
+            ray_filter=ray_filter,
+            max_freq=max_freq,
+        )
 
     def open_nsc_spot(self) -> NscSpotAnalysis:
         """Open a new NSC Spot analysis.

@@ -82,6 +82,7 @@ class Analyses:
         AnalysisType.ImageSimulation: ("image_simulation.ImageSimulationAnalysis", "image_simulation"),
         AnalysisType.RelativeIllumination: ("ri.RelativeIlluminationAnalysis", "relative_illumination"),
         AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
+        AnalysisType.NSCGeometricMtf: ("nscmtf.NscGeometricMtfAnalysis", "nsc_geometric_mtf"),
         AnalysisType.NSCSpotStandardNative: ("nscspot.NscSpotAnalysis", "nsc_spot"),
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
         AnalysisType.SurfaceSag: ("surface.SurfaceSagAnalysis", "surface_sag"),

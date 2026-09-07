@@ -38,6 +38,7 @@ from .component import Component
 from .env import _DETAIL_LOG_LEVEL, logdetail, logtrace, temp_log_level
 from .exceptions import UnsupportedAttributeError
 from .nsc_objects.faces import NscObjectFace
+from .nsc_objects.nscobj import NscObject
 from .opsys.nsc import NscSequence, NscSequenceGroup, NscSystem
 from .opsys.seq import SeqSystem
 from .results import Output
@@ -439,7 +440,9 @@ class SettingsView(PrintableBase):
             value = opsys[value]
         if isinstance(value, Component):
             if get_owning_opsys(value) is not opsys:
-                raise ValueError(f"NSC object {value} is associated with a different optical system to the analysis!")
+                raise ValueError(
+                    f"NSC object {value.description} is associated with a different optical system to the analysis!"
+                )
             logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
                 ObjectSettings.SetObjectNumber(value.number)
@@ -486,19 +489,33 @@ class SettingsView(PrintableBase):
             raise NotImplementedError(f"Cannot set NSC object face with value of type {type(value)}!")
 
     def __set_detector(self, TheName, TheSettings, opsys, value):
-        # TODO (sjr) Complete once Detector class implemented
         DetectorSettings = getattr(TheSettings, TheName)
         is_special_type = isinstance(DetectorSettings, get_zosapi_symbol("Analysis.Settings.IAS_Detector"))
-        if hasattr(value, "GetDetectorNumber"):  # this is a temporary workaround
+        if isinstance(value, str):
+            value = opsys[value]
+        if isinstance(value, NscObject):
+            if get_owning_opsys(value) is not opsys:
+                raise ValueError(
+                    f"NSC object {value.description} is associated with a different optical system to the analysis!"
+                )
+            if not value.is_detector:
+                raise ValueError(f"NSC object {value.description} is not a detector!")
+            logtrace(logger, "Setting '%s' with value: %s", TheName, value.description)
             if is_special_type:
-                DetectorSettings.SetDetectorNumber(value.GetDetectorNumber())
+                DetectorSettings.SetDetectorNumber(value.number)
             else:
-                DetectorSettings = value.GetDetectorNumber()
+                DetectorSettings = value.number
+                setattr(TheSettings, TheName, value.number)
         else:
+            if isinstance(value, get_zosapi_symbol("Analysis.Settings.IAS_Detector")):
+                value = int(value.GetDetectorNumber())
+
+            logtrace(logger, "Setting '%s' with integer value: %s", TheName, int(value))
             if is_special_type:
                 DetectorSettings.SetDetectorNumber(int(value))
             else:
                 DetectorSettings = int(value)
+                setattr(TheSettings, TheName, int(value))
 
     def __set_field(self, TheName, TheSettings, opsys, value):
         FieldSettings = getattr(TheSettings, TheName)

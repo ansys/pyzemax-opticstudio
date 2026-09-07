@@ -44,4 +44,8 @@ def nsc_sys_for_analyses(zos_conn, request):
         opsys = opsys.convert_to_nsc()
 
     opsys_: zmx.typing.NscSystem = opsys
+
+    # Some NSC analyses require a ray trace to function correctly.
+    opsys_.tools.run_nsc_ray_trace(num_rays_per_source=1000)
+
     yield opsys_

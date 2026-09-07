@@ -53,7 +53,7 @@ from .results.outputs.analyses.fans import (
     RayFanOutput,
 )
 from .results.outputs.analyses.image_simulation import ImageSimulationOutput
-from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput
+from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput, NscGeometricMtfOutput
 from .results.outputs.analyses.nscspot import NscSpotOutput
 from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
 from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
