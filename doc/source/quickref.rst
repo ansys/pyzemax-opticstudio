@@ -200,6 +200,15 @@ Spot, rays, and aberrations
         first_ray_data = rays[0]  # the StructuredZRDSegmentData containing all segment data for the first traced ray
         first_3_rays = rays[:3] # a StructuredZRDSegmentData object containing segment data for the first 3 traced rays
 
+MTF
+~~~
+
++------------------------------+-------------------------------------+------------------------------------------------+------------------------------------------+
+| **Analysis**                 | **Executor**                        | **Analysis class**                             | **Output class**                         |
++==============================+=====================================+================================================+==========================================+
+| NSC Geometric MTF            | :meth:`.run_nsc_geometric_mtf`      | :class:`.NscGeometricMtfAnalysis`              | :class:`.NscGeometricMtfOutput`          |
++------------------------------+-------------------------------------+------------------------------------------------+------------------------------------------+
+
 Surface
 ~~~~~~~
 
@@ -365,6 +374,15 @@ System visualization
 | Shaded Model Visualization   | Recommended: :meth:`.NscSystem.draw`                                      | :class:`.ShadedModelVisualizationExportTool`  | :class:`.ShadedModelVisualizationExportOutput` |
 | Export                       |                                                                           |                                               |                                                |
 +------------------------------+---------------------------------------------------------------------------+-----------------------------------------------+------------------------------------------------+
+
+Optimization
+~~~~~~~~~~~~
+
++---------------+------------------------------------------+-------------------------------+--------------------------------+
+| **Tool**      | **Executor**                             | **Tool class**                | **Output class**               |
++===============+==========================================+===============================+================================+
+| Quick Focus   | :meth:`.NscSystemTools.run_quick_focus`  | :class:`.NscQuickFocusTool`   | :class:`.NscQuickFocusOutput`  |
++---------------+------------------------------------------+-------------------------------+--------------------------------+
 
 Sequences
 ~~~~~~~~~

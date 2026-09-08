@@ -139,7 +139,19 @@ Rays are colored by source, and ray intercepts are marked on the surfaces.
         show_ray_read_progress=False,
     );
 
-A more complex example is shown below, performing an initial ray trace and using the Sequence Selector tool to generate
+The :class:`.NscDrawExplicitRayTraceOptions` class (which subclasses :class:`.NscDrawRayTraceOptions`) allows you to explicitly specify the exact rays to be traced in
+terms of starting positions and directions, as well as the wavelength number and power. Internally, this will result in temporary SourceRay objects being added to the
+system for the duration of the ray trace. An example of this is shown below:
+
+.. jupyter-execute::
+
+    # Visualize an explicitly defined ray starting at the origin and pointing in the (0, 0.25, 1) direction
+    nsc_sys.draw(
+        rays=zmx.NscDrawExplicitRayTraceOptions(zmx.ExplicitNscRays(x0=0, y0=0, z0=0, l0=0, m0=0.25, n0=1.0)),
+        show_ray_read_progress=False,
+    );
+
+A more complex non-sequential system drawing example is shown below, performing an initial ray trace and using the Sequence Selector tool to generate
 sequences and sequence groups, then using those groups to filter rays for visualization:
 
 .. jupyter-execute::
@@ -179,10 +191,7 @@ non-sequential system layout:
 
 .. jupyter-execute::
 
-    # Find the STOP object and its clear aperture extent
-    stop = nsc_sys.stop_object
-    assert stop is not None, "No stop object found in NSC system."
-    stop_clear_extent = max(stop.clear_sdia_x.value, stop.clear_sdia_y.value)
+    stop_clear_extent = max(stop_obj.clear_sdia_x.value, stop_obj.clear_sdia_y.value)
 
     # Execute a ray trace with 4000 rays per source, producing a default ZRD file
     trace_out = nsc_sys.tools.run_nsc_ray_trace(num_rays_per_source=4000, rayfile=True)
@@ -194,7 +203,7 @@ non-sequential system layout:
     marginal_rays = all_rays.rays_where(
         [
             # 1. Only rays which hit the STOP object on its "clear" face (passing through)
-            lambda d: (d.hit_obj == stop.number) & (d.hit_face == 0),
+            lambda d: (d.hit_obj == stop_obj.number) & (d.hit_face == 0),
             # 2. And, of those rays, only the ones which are outside of 99% of the clear aperture (i.e. "marginal rays")
             lambda d: np.sqrt(d.x.m**2 + d.y.m**2) > 0.99 * stop_clear_extent.m
         ]
