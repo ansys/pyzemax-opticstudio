@@ -657,6 +657,7 @@ class SettingsView(PrintableBase):
                         from .tools.seq_3dview_export import Seq3DViewExportTool
 
                         WaveSettings = -1 if isinstance(self.owner, Seq3DViewExportTool) else 0
+                        setattr(TheSettings, TheName, WaveSettings)
                 return
             else:
                 value = opsys.system_data.wavelengths[value]
@@ -668,12 +669,14 @@ class SettingsView(PrintableBase):
                 WaveSettings.SetWavelengthNumber(value.number)
             else:
                 WaveSettings = value.number
+                setattr(TheSettings, TheName, value.number)
         else:
             logtrace(logger, "Setting '%s' with integer value: %s", TheName, int(value))
             if is_special_type:
                 WaveSettings.SetWavelengthNumber(int(value))
             else:
                 WaveSettings = int(value)
+                setattr(TheSettings, TheName, int(value))
 
     def __reload_tmp_cfg(self):
         if self.owner._TheSettingsInterface.LoadFrom(str(self.__tmp_cfg_path)):

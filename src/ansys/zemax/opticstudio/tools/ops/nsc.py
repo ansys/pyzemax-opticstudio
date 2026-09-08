@@ -28,13 +28,23 @@ import tempfile
 from typing import Literal, Mapping, overload
 
 from ...enums.tools import ToolType
+from ...nsc_objects import NscObject
 from ...opsys import NscSystem
+from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...versioning import AZOSVersion
 from ..arghelpers import ExplicitNscRays, SourceFileOption, ZRDFileOption
 from ..layout_export_common import _TY_LINE_THICK_TYPE
 from ..nsc_3dview_export import Nsc3DViewExportOutput, Nsc3DViewExportTool
 from ..nsc_layout_export_common import _TY_NSC_RAYS_COLOR_BY
+from ..nsc_quick_focus import (
+    NscQuickFocusOutput,
+    NscQuickFocusTool,
+)
+from ..nsc_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
+from ..nsc_quick_focus import _TY_SAMPLING_TYPE as _TY_QF_SAMPLING_TYPE
+from ..nsc_quick_focus import _TY_SEQUENCE_TYPE as _TY_QF_SEQUENCE_TYPE
+from ..nsc_quick_focus import _TY_SNAP_TO_SEQUENCE_TYPE as _TY_QF_SNAP_TO_SEQUENCE_TYPE
 from ..nsc_ray_trace import (
     NscRayTraceExplicitRaysOutput,
     NscRayTraceOutput,
@@ -957,6 +967,106 @@ class NscTools(Tools):
                 **kwargs,
             )
 
+    @staticmethod
+    def open_quick_focus(opsys: NscSystem | str | None = None) -> NscQuickFocusTool:
+        """Open a new NSC quick focus tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will default to the primary system as
+            given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        tool : :class:`.NscQuickFocusTool`
+            The newly instantiated NSC quick focus tool object.
+        """
+        return NscQuickFocusTool(opsys)
+
+    @classmethod
+    def run_quick_focus(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        detector: NscObject | int | str | None = None,
+        sequence: _TY_QF_SEQUENCE_TYPE | None = None,
+        snap_to_sequence: _TY_QF_SNAP_TO_SEQUENCE_TYPE | None = None,
+        enable_first_ray_snapping: bool = False,
+        criterion: _TY_QF_CRITERION_TYPE = "spot",
+        wavelength: Wavelength | str | int | Literal["all"] = "all",
+        sampling: _TY_QF_SAMPLING_TYPE | str = 257,
+    ) -> NscQuickFocusOutput:
+        """Execute a new NSC quick focus tool with the specified settings.
+
+        Parameters
+        ----------
+        detector : :class:`NscObject` | int | str | None
+            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
+            integer (corresponding to the object number in the NCE), or the detector name as a str.
+
+            Default: None, such that the tool automatically selects the first suitable detector in the system.
+
+        sequence : str | None
+            The sequence, or sequence group, to use for the quick focus.
+
+            Default: None, such that the tool automatically selects the first suitable sequence group or sequence
+            for the selected detector.
+
+        snap_to_sequence : bool | None
+            Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
+            single sequence is selected, then this will automatically snap to that sequence.
+
+            Default: None, such that the tool automatically selects the appropriate sequence within the group.
+
+        enable_first_ray_snapping : bool
+            Whether to enable first ray snapping during the quick focus.
+
+            Default: False
+
+        criterion : {"spot", "xspot", "yspot"}
+            The optimization criterion.
+
+            Options are:
+
+            - "spot": Spot size radial (default)
+            - "xspot": Spot size X only
+            - "yspot": Spot size Y only
+
+            Default: "spot" (the radial spot size).
+
+        wavelength : :class:`Wavelength` | str | int
+            The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+
+            Default: "all", indicating all wavelengths will be used.
+
+        sampling : int | str
+            The sampling to use for the quick focus.
+
+            Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
+
+            Default: 257
+
+        Returns
+        -------
+        out : :class:`NscQuickFocusOutput`
+            The result of the quick focus operation.
+        """
+        with cls.open_quick_focus(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                detector=detector,
+                sequence=sequence,
+                snap_to_sequence=snap_to_sequence,
+                enable_first_ray_snapping=enable_first_ray_snapping,
+                criterion=criterion,
+                wavelength=wavelength,
+                sampling=sampling,
+            )
+
 
 class NscSystemTools(SystemTools[NscSystem]):
     """An interface through which to open and run non-sequential mode tools on a specific system."""
@@ -1675,4 +1785,95 @@ class NscSystemTools(SystemTools[NscSystem]):
             enable_auto_grouping=enable_auto_grouping,
             add_to_group=add_to_group,
             **kwargs,
+        )
+
+    def open_quick_focus(self) -> NscQuickFocusTool:
+        """Open a new NSC quick focus tool.
+
+        Returns
+        -------
+        tool : :class:`.NscQuickFocusTool`
+            The newly instantiated NSC quick focus tool object.
+        """
+        return NscQuickFocusTool(self.opsys)
+
+    def run_quick_focus(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        detector: NscObject | int | str | None = None,
+        sequence: _TY_QF_SEQUENCE_TYPE | None = None,
+        snap_to_sequence: _TY_QF_SNAP_TO_SEQUENCE_TYPE | None = None,
+        enable_first_ray_snapping: bool = False,
+        criterion: _TY_QF_CRITERION_TYPE = "spot",
+        wavelength: Wavelength | str | int | Literal["all"] = "all",
+        sampling: _TY_QF_SAMPLING_TYPE | str = 257,
+    ) -> NscQuickFocusOutput:
+        """Execute a new NSC quick focus tool with the specified settings.
+
+        Parameters
+        ----------
+        detector : :class:`NscObject` | int | str | None
+            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
+            integer (corresponding to the object number in the NCE), or the detector name as a str.
+
+            Default: None, such that the tool automatically selects the first suitable detector in the system.
+
+        sequence : str | None
+            The sequence, or sequence group, to use for the quick focus.
+
+            Default: None, such that the tool automatically selects the first suitable sequence group or sequence
+            for the selected detector.
+
+        snap_to_sequence : bool | None
+            Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
+            single sequence is selected, then this will automatically snap to that sequence.
+
+            Default: None, such that the tool automatically selects the appropriate sequence within the group.
+
+        enable_first_ray_snapping : bool
+            Whether to enable first ray snapping during the quick focus.
+
+            Default: False
+
+        criterion : {"spot", "xspot", "yspot"}
+            The optimization criterion.
+
+            Options are:
+
+            - "spot": Spot size radial (default)
+            - "xspot": Spot size X only
+            - "yspot": Spot size Y only
+
+            Default: "spot" (the radial spot size).
+
+        wavelength : :class:`Wavelength` | str | int
+            The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+
+            Default: "all", indicating all wavelengths will be used.
+
+        sampling : int | str
+            The sampling to use for the quick focus.
+
+            Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
+
+            Default: 257
+
+        Returns
+        -------
+        out : :class:`NscQuickFocusOutput`
+            The result of the quick focus operation.
+        """
+        return NscTools.run_quick_focus(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            detector=detector,
+            sequence=sequence,
+            snap_to_sequence=snap_to_sequence,
+            enable_first_ray_snapping=enable_first_ray_snapping,
+            criterion=criterion,
+            wavelength=wavelength,
+            sampling=sampling,
         )

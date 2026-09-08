@@ -1070,10 +1070,17 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 else:
                     # If rays are not given, perform an automatic ray trace (using the number of layout rays
                     # for each source) to obtain rays for visualization.
-                    with self.temp_params():
-                        from ..tools.arghelpers import ZRDFileOption
 
-                        for source in self.filter_sources():
+                    sources = list(self.filter_sources())
+                    # Note: we do this manually here instead of using self.temp_params() context as the
+                    #       caller may already be using that context when this function is called and
+                    #       the current implementation would interfere with that context.
+                    initial_source_rays = {
+                        source.num_analysis_rays: source.num_analysis_rays.value for source in sources
+                    }
+
+                    try:
+                        for source in sources:
                             if rays.num_rays_per_source is not None:
                                 if isinstance(rays.num_rays_per_source, dict):
                                     source.num_analysis_rays = rays.num_rays_per_source.get(
@@ -1084,7 +1091,9 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                             else:
                                 source.num_analysis_rays = source.num_layout_rays.value
 
-                        if sum(source.num_analysis_rays.value for source in self.filter_sources()) > 0:
+                        if sum(source.num_analysis_rays.value for source in sources) > 0:
+                            from ..tools.arghelpers import ZRDFileOption
+
                             with tempfile.NamedTemporaryFile(suffix=".zrd") as tmp_f:
                                 rayfile_name = Path(tmp_f.name).name
 
@@ -1104,6 +1113,9 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                             trace_out.delete_zrd()
                         else:
                             rays = None
+                    finally:
+                        for p, init_num_rays in initial_source_rays.items():
+                            p.value = init_num_rays
 
             if isinstance(rays, (str, Path)):
                 zrd_file = Path(rays)
