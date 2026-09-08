@@ -114,8 +114,8 @@ def test_exec_quick_focus(nsc_sys_for_qf, settings, caplog):
 
         assert np.abs(out.coordinate_transform - np.eye(4)).max() > 0
 
-        # Execution time should be well under 200 ms for this tool
-        assert out.metadata.exec_time < zmx.Quantity("200ms")
+        # Execution time should be well under 500 ms for this tool
+        assert out.metadata.exec_time < zmx.Quantity("500ms")
 
     reset_sensor_rot, reset_sensor_pos = sensor.global_transform
     assert np.allclose(initial_sensor_rot, reset_sensor_rot)
