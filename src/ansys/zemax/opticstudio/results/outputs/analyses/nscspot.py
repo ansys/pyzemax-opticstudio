@@ -601,12 +601,15 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
                 f"{sequence_name}; {wave_label}"
                 f"\nGEO Spot: {info.geo_spot_size:.3f~P}"
                 f"\nRMS Spot: {info.rms_spot_size:.3f~P}"
+                f"\nAiry Disk Radius: {info.airy_disk_radius:.3f~P}"
+                if info.airy_is_valid
+                else ""
             )
 
     def _scatter_or_quiver(
         self,
         ax,
-        info,
+        info: NscSpotResultInfo,
         wave_name,
         color,
         marker,
@@ -640,16 +643,17 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
                     alpha=0.5,
                 )
             if show_airy_disk and info.airy_is_valid:
+                adr = info.airy_disk_radius
                 ax.add_patch(
                     Circle(
                         (info.x_reference.m, info.y_reference.m),
-                        info.airy_disk_radius.to(self.metadata.lens_units).m,
+                        adr.to(self.metadata.lens_units).m,
                         fill=True,
                         color=show_airy_disk,
                         alpha=0.25,
                         linestyle="-",
                         linewidth=1,
-                        label=f"Airy Disk for {wave_label}" if plot_label else None,
+                        label=f"Airy Disk (r = {adr:.3f~P}) for {wave_label}" if plot_label else None,
                     )
                 )
         else:
