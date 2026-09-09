@@ -28,7 +28,7 @@ Steps:
 - Load the 210 degree field wide angle lens sample system
 - Convert the system to NSC, specifying a sensible mechanical stop extent
 - Combine the detectors into a single large detector
-- Run a ray trace with 100 rays per source and splitting enabled, and automatically
+- Run a ray trace with 250 rays per source and splitting enabled, and automatically
   generate sequences and groups based on the resulting ray paths
 - Draw the system using a ray trace with only second order ghosts filtered, and mark
   the ray intercepts at each surface with a dot colored by source
@@ -58,13 +58,9 @@ with zmx.launch_zos() as zos:
         else:
             nsc_sys.remove(det)
 
-    # Now run a ray trace with 100 rays per source and splitting enabled, and automatically
+    # Now run a ray trace with 250 rays per source and splitting enabled, and automatically
     # generate sequences and groups based on the resulting ray paths
-    with nsc_sys.temp_params():
-        for source in nsc_sys.filter_sources():
-            source.num_analysis_rays = 250
-
-        nsc_sys.tools.run_nsc_ray_trace(split_rays=True, generate_sequences="auto-grouped")
+    nsc_sys.tools.run_nsc_ray_trace(num_rays_per_source=250, split_rays=True, generate_sequences="auto-grouped")
 
     # Finally, draw the system using a ray trace with only second order ghosts filtered, and mark
     # the ray intercepts at each surface with a dot colored by source

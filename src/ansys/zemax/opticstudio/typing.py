@@ -28,6 +28,7 @@ from .nsc_objects.detectors.rectangle import (
     DetectorColorObject,
     DetectorRectangleObject,
 )
+from .nsc_objects.faces import NscObjectFace, NscObjectFaces
 from .nsc_objects.nscobj import NscObject
 from .nsc_objects.nullobj import NullObject
 from .nsc_objects.plane_geometries import (
@@ -39,10 +40,12 @@ from .nsc_objects.plane_geometries import (
 from .nsc_objects.sources.base import SourceObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
 from .nsc_objects.sources.point import SourcePointObject
+from .nsc_objects.sources.ray import SourceRayObject
 from .nsc_objects.sources.volume import SourceVolumeEllipseObject
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, OpticalSystem, SeqSystem
+from .opsys.nsc import NscSequence
 from .results.outputs.analyses.fans import (
     FullFieldAberrationOutput,
     OpticalPathFanOutput,
@@ -50,7 +53,8 @@ from .results.outputs.analyses.fans import (
     RayFanOutput,
 )
 from .results.outputs.analyses.image_simulation import ImageSimulationOutput
-from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput
+from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput, NscGeometricMtfOutput
+from .results.outputs.analyses.nscspot import NscSpotOutput
 from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
 from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
 from .results.outputs.analyses.spot import StandardSpotOutput
