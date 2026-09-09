@@ -56,13 +56,13 @@ Development version
 
             .. code:: bash
 
-                git clone git@github.com:ansys-internal/pyzemax-opticstudio.git
+                git clone git@github.com:ansys/pyzemax-opticstudio.git
 
         .. tab-item:: HTTPS
 
             .. code:: bash
 
-                git clone https://github.com/ansys-internal/pyzemax-opticstudio.git
+                git clone https://github.com/ansys/pyzemax-opticstudio.git
 
 2. Create a virtual environment within the project root::
 

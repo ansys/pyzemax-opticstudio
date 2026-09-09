@@ -265,7 +265,7 @@ def raise_if_owner_destroyed(owner_type_name: str, self_type_name: str):
             if owner is None:
                 raise RuntimeError(
                     f"The {owner_type_name} which owns this {self_type_name} has been deleted! "
-                    f"This may be a bug, open a report at: https://github.com/ansys-internal/pyzemax-opticstudio/issues"
+                    f"This may be a bug, open a report at: https://github.com/ansys/pyzemax-opticstudio/issues"
                 )
             return owner
 

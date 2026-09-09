@@ -52,7 +52,7 @@ These steps are intended for users who do not have much familiarity with Git and
 3. Clone this repository in the directory where you want your local copy to live. for example, via HTTPS:
 
    ```bash
-   git clone https://github.com/ansys-internal/pyzemax-opticstudio.git
+   git clone https://github.com/ansys/pyzemax-opticstudio.git
    ```
 
    Then change directory to this:
@@ -88,7 +88,7 @@ These instructions are intended for users who are familiar with Git and Python, 
 1. Clone this repository in the directory where you want your local copy to live. for example, via SSH:
 
    ```bash
-   git clone git@github.com:ansys-internal/pyzemax-opticstudio.git
+   git clone git@github.com:ansys/pyzemax-opticstudio.git
    ```
 
    Then change directory to this:
