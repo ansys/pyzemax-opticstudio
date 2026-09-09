@@ -140,7 +140,7 @@ Rays are colored by source, and ray intercepts are marked on the surfaces.
     );
 
 The :class:`.NscDrawExplicitRayTraceOptions` class (which subclasses :class:`.NscDrawRayTraceOptions`) allows you to explicitly specify the exact rays to be traced in
-terms of starting positions and directions, as well as the wavelength number and power. Internally, this will result in temporary SourceRay objects being added to the
+terms of starting positions and directions, as well as the wavelength number and power. Internally, this results in temporary SourceRay objects being added to the
 system for the duration of the ray trace. An example of this is shown below:
 
 .. jupyter-execute::
