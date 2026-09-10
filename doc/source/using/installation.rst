@@ -76,7 +76,7 @@ Development version
 
     pip install -e .
 
-   This will install all the core dependencies of PyZemax and the package itself
+   This installs all the core dependencies of PyZemax and the package itself
    in editable mode (meaning if you make changes to your local source code,
    then these are automatically used without needing to re-install the package).
 

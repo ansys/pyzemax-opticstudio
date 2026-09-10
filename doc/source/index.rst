@@ -12,7 +12,7 @@
 
 
 **Quick Links**:
-`Installation <using/installation.html>`_ |
+`installation <using/installation.html>`_ |
 `Quick Reference <quickref.html>`_ |
 `Source Code <https://github.com/ansys/pyzemax-opticstudio>`_ |
 `Issue Tracker <https://github.com/ansys/pyzemax-opticstudio/issues>`_

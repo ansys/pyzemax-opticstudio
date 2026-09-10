@@ -18,12 +18,12 @@ Visualizing multiple designs
 
     zos = zmx.launch_zos()
 
-PyZemax also provides functions for visualizing multiple designs in a grid layout. This can be useful for comparing different design iterations or
+PyZemax also provides functions for visualizing multiple designs in a grid layout. This is useful for comparing different design iterations or
 configurations side by side. The :func:`.visualize.static_draw_design_files` and :func:`.visualize.draw_design_files` functions allow you to specify
-a directory containing design files, and they will automatically load and visualize each design in a grid layout. The ``static_draw_design_files`` function
-creates a static image plot, while the ``draw_design_files`` function creates an interactive plot. Both functions allow you to specify a file pattern
+a directory containing design files and automatically load and visualize each design in a grid layout. The ``static_draw_design_files`` function
+creates a static image plot, while the ``draw_design_files`` function creates an interactive plot. Both functions let you specify a file pattern
 to match lens files within the given directory, the maximum number of designs to draw, the number of rows in the grid layout, and callback functions for
-customizing titles and actions after each design is loaded.
+customizing titles and actions after each design loads.
 
 As an example, the following code displays the static images of all the "Wide angle" type designs within the Samples/Sequential/Objectives directory:
 
@@ -76,16 +76,16 @@ As an example, the following code displays the static images of all the "Wide an
 Via global search optimization
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The above functions are leveraged in the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` and
+The preceding functions are leveraged in the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` and
 :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_images` methods of the :class:`.GlobalSearchDesignCandidatesViewer` class,
 which is returned by both :meth:`.OpticalSystem.global_search` and :func:`.view_global_search_design_candidates`. These provide
 a convenient way to visualize and compare multiple designs generated during a global search optimization.
 
-The following example demonstrates this for a cell phone camera lens design, starting from a parallel plates design form. First,
+The following example demonstrates this for a phone camera lens design, starting from a parallel plates design form. First,
 a global search is executed with the default settings, and then the top 4 generated candidates are visualized and compared using
 the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` method. By default, the ``link_views`` argument is set to ``True``,
-which links the camera views of all the design models together, allowing for synchronized rotation and zooming. Setting this to
-``False`` will allow for independent camera views for each design model.
+which links the camera views of all the design models together so they move in sync. Setting this to
+``False`` allows for independent camera views for each design model.
 
 .. jupyter-execute::
     :hide-code:

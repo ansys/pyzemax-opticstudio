@@ -342,12 +342,12 @@ you describe the system structure as a sequence of lens elements, gaps, and surf
 
 This approach has several advantages over sequential ``insert`` calls:
 
-* **Readability**: The system topology is evident from the code, resembling an optical prescription
-* **Element reuse**: Multi-surface elements like :class:`.SingletLensElement` and :class:`.DoubletLensElement`
+* **Readability**: the system topology is evident from the code, resembling an optical prescription
+* **Element reuse**: multi-surface elements like :class:`.SingletLensElement` and :class:`.DoubletLensElement`
   can be parameterized and reused across systems
-* **Automatic bookkeeping**: Gap semantics are explicit and local; STOP and global reference surfaces are
+* **Automatic bookkeeping**: gap semantics are explicit and local; STOP and global reference surfaces are
   placed automatically
-* **AI-friendly**: Declarative specs are easier for automated code generation tools to reason about than index-based operations
+* **AI-friendly**: declarative specs are easier for automated code generation tools to reason about than index-based operations
 
 Building a simple telephoto system
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -460,8 +460,8 @@ Appending and inserting without clearing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If you don't want to clear the existing system, use :meth:`.SeqSystem.append_many` to add elements before
-the Image surface, or :meth:`.SeqSystem.insert_many` to insert at a specific location. In the example below
-we also use the :class:`.FlatStopElement` spec to embed a STOP surface in the system.
+the Image surface, or :meth:`.SeqSystem.insert_many` to insert at a specific location. This example also uses
+the :class:`.FlatStopElement` spec to embed a STOP surface in the system.
 
 .. jupyter-execute::
 

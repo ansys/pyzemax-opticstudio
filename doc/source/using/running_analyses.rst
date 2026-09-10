@@ -810,7 +810,7 @@ reset back to its original value.
 
 Several examples of this in action are shown below.
 
-RMS spot size over a scan of surface thickness
+RMS spot size for a scan of surface thickness
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. container:: only-light
