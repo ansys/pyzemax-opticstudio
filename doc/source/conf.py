@@ -89,8 +89,9 @@ numpydoc_validation_checks = {
 
 # Example gallery generation
 sphinx_gallery_conf = {
-    # convert rst to md for ipynb
-    "pypandoc": True,
+    # Use Sphinx-Gallery's built-in conversion for notebook markdown cells.
+    # This avoids a hard dependency on pypandoc for local and CI doc builds.
+    "pypandoc": False,
     # path to your examples scripts
     "examples_dirs": ["../../examples/"],
     # path where to save gallery generated examples
