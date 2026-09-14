@@ -6,6 +6,7 @@ repos:
   - id: add-license-headers
     args:
     - --start_year=2023
+    - --custom_license=Apache-2.0
 
 - repo: https://github.com/psf/black
   rev: 25.9.0
