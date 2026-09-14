@@ -356,6 +356,9 @@ def test_exec_fft_mtf_vs_field(seq_sys_for_slow_analyses, settings, caplog):
 def test_fft_mtf_vs_field_normalizes_negative_scan_axis(seq_sys_for_slow_analyses):
     opsys = seq_sys_for_slow_analyses
 
+    if zmx.get_zos().version <= zmx.versioning.AZOSVersion("26R1.01"):
+        pytest.skip("Skipping test for ZOS version <= 26R1.01 due to bug in underlying analysis")
+
     out = opsys.analyses.run_fft_mtf_vs_field(scan_type="-y", freq_1=20)
     fields = tuple(opsys.system_data.fields)
 
