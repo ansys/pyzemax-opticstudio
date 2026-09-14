@@ -53,6 +53,7 @@ class Tools:
         ToolType.NSCRayTrace: ("nsc_ray_trace.NscRayTraceTool", "nsc_ray_trace"),
         ToolType.RayDatabaseReader: ("zrd_reader.RayDatabaseReaderTool", "zrd_reader"),
         ToolType.QuickFocus: ("seq_quick_focus.SeqQuickFocusTool", "quick_focus"),
+        ToolType.NSCQuickFocus: ("nsc_quick_focus.NscQuickFocusTool", "quick_focus"),
         ToolType.CreateZAR: ("zar.CreateZARTool", "zar_creator"),
         ToolType.RestoreZAR: ("zar.RestoreZARTool", "zar_restorer"),
         ToolType.ShadedModelVisualizationExport: (

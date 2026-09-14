@@ -20,8 +20,13 @@ Visualizing multiple designs
 
 PyZemax also provides functions for visualizing multiple designs in a grid layout. This is useful for comparing different design iterations or
 configurations side by side. The :func:`.visualize.static_draw_design_files` and :func:`.visualize.draw_design_files` functions allow you to specify
+<<<<<<< HEAD
 a directory containing design files and automatically load and visualize each design in a grid layout. The ``static_draw_design_files`` function
 creates a static image plot, while the ``draw_design_files`` function creates an interactive plot. Both functions let you specify a file pattern
+=======
+a directory containing design files - automatically loading and visualizing each design in a grid layout. The ``static_draw_design_files`` function
+creates a static image plot, while the ``draw_design_files`` function creates an interactive plot. Both functions allow you to specify a file pattern
+>>>>>>> main
 to match lens files within the given directory, the maximum number of designs to draw, the number of rows in the grid layout, and callback functions for
 customizing titles and actions after each design loads.
 
@@ -84,8 +89,13 @@ a convenient way to visualize and compare multiple designs generated during a gl
 The following example demonstrates this for a phone camera lens design, starting from a parallel plates design form. First,
 a global search is executed with the default settings, and then the top 4 generated candidates are visualized and compared using
 the :meth:`.GlobalSearchDesignCandidatesViewer.compare_design_models` method. By default, the ``link_views`` argument is set to ``True``,
+<<<<<<< HEAD
 which links the camera views of all the design models together so they move in sync. Setting this to
 ``False`` allows for independent camera views for each design model.
+=======
+which links the camera views of all the design models together, allowing for synchronized rotation and zooming. Setting this to
+``False`` enables independent camera views for each design model.
+>>>>>>> main
 
 .. jupyter-execute::
     :hide-code:

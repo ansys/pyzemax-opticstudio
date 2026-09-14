@@ -415,7 +415,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         if self.TheSystem.IsProjectDirectory:
             return self.filepath.parent
 
-    def convert_to_project_directory(self, folder_path: Path):
+    def convert_to_project_directory(self, folder_path: Path | str):
         """Convert the system to project directory mode, using the given folder as the project directory.
 
         Parameters
@@ -436,12 +436,14 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 f"with project directory: {quoted(self.project_directory)}"
             )
 
+        folder_path = Path(folder_path).expanduser().resolve()
         folder_path.mkdir(parents=True, exist_ok=True)
 
         if not self.TheSystem.ConvertToProjectDirectory(str(folder_path)):
             raise RuntimeError(
-                f"Failed to convert system '{self.name}' to project directory mode using folder: {folder_path}"
+                f"Failed to convert system '{self.name}' to project directory mode using folder: '{folder_path}'"
             )
+        logger.info("Converted system '%s' to project directory mode using folder: '%s'", self.name, folder_path)
 
     @property
     def system_data(self) -> T_SysData:

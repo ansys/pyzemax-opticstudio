@@ -34,6 +34,8 @@ from .mtf import (
     HuygensMtfVsFieldAnalysis,
     HuygensThroughFocusAnalysis,
 )
+from .nscmtf import NscGeometricMtfAnalysis
+from .nscspot import NscSpotAnalysis
 from .nscsurf import NscSurfaceSagAnalysis
 from .psf import FftPsfAnalysis, FftPsfLineEdgeSpreadAnalysis, HuygensPsfAnalysis
 from .ri import RelativeIlluminationAnalysis
@@ -95,6 +97,10 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return LongitudinalAberrationAnalysis
         case AnalysisType.NSCSurfaceSag:
             return NscSurfaceSagAnalysis
+        case AnalysisType.NSCGeometricMtf:
+            return NscGeometricMtfAnalysis
+        case AnalysisType.NSCSpotStandardNative:
+            return NscSpotAnalysis
         case AnalysisType.OpticalPathFan:
             return OpticalPathFanAnalysis
         case AnalysisType.PupilAberrationFan:

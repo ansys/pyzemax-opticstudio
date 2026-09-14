@@ -18,6 +18,7 @@
 
 from dataclasses import dataclass
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union, overload
 
 import numpy as np
@@ -38,6 +39,7 @@ from ....utilities._type_aliases import (
 from ....utilities.misc import batched
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ....utilities.reqs import requires_package
+from ....utilities.strings import quoted
 from ....utilities.units import to_quantity
 from ..base import BaseExecMetadata
 from .generic import AnalysisOutput
@@ -54,7 +56,7 @@ logger = logging.getLogger(__name__)
 class BaseMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
-    fields: dict[str, FieldData]
+    fields: dict[str, FieldData | BasicEditorRowInfo]
     waves: dict[str, WavelengthData]
     used_pol: bool
     mtf_units: PlainUnit
@@ -185,7 +187,10 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         if getattr(self.metadata, "includes_diff_lim", False):
             labels.append("Diff. Lim." + own_label)
         for field_data in self.metadata.fields.values():
-            labels.append(field_data.description + own_label)
+            if isinstance(field_data, FieldData):
+                labels.append(field_data.description + own_label)
+            else:
+                labels.append(field_data.name + own_label)
         return labels
 
     @property
@@ -1685,6 +1690,54 @@ class GeometricMtfOutput(BaseMtfOutput[GeometricMtfExecMetadata]):
         if self.metadata.mult_by_diff_lim:
             pre = "Diff. Lim. Scaled "
         return pre + f"{'Poly' if self.is_polychromatic else 'Mono'}chromatic Geometric MTF"
+
+
+@dataclass(frozen=True, eq=False)
+class NscGeometricMtfExecMetadata(BaseMtfExecMetadata):
+    """NSC Geometric MTF analysis execution metadata."""
+
+    detector_info: BasicEditorRowInfo
+    zrd_file: Optional[Path]
+    ray_filter: str
+
+    _name_formatter = {
+        **BaseMtfExecMetadata._name_formatter,
+        "detector_info": "Detector",
+        "zrd_file": "Ray Database File",
+        "ray_filter": "Ray Filter",
+    }
+
+    _value_formatter = {
+        **BaseMtfExecMetadata._value_formatter,
+        "zrd_file": quoted,
+    }
+
+    _exclude_from_title = (
+        *BaseMtfExecMetadata._exclude_from_title,
+        "zrd_file",
+        "ray_filter",
+    )
+
+    _title_base_levels: ClassVar[int] = 1
+
+
+class NscGeometricMtfOutput(BaseMtfOutput[NscGeometricMtfExecMetadata]):
+    """Analysis results class for NSC Geometric MTF analysis executions."""
+
+    def __init__(self, TheResults, metadata: NscGeometricMtfExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.NSCGeometricMtf,
+            metadata=metadata,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this NSC Geometric MTF output represents."""
+        return "NSC Geometric MTF"
 
 
 @dataclass(frozen=True, eq=False)

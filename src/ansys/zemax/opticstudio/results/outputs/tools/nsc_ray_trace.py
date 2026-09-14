@@ -20,7 +20,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 import weakref
 
 from ...._typing import TypeVar
@@ -32,7 +32,7 @@ from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 if TYPE_CHECKING:
-    from ....results.outputs.tools.zrd import _Ty_StructuredZRDRayData
+    from ....results.outputs.tools.zrd import StructuredZRDFullRayData, _Ty_StructuredZRDRayData
 
 logger = logging.getLogger(__name__)
 
@@ -261,6 +261,50 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
         """
         with self.open_zrd() as zrd_handler:
             return zrd_handler.read_all(show_progress=show_progress)
+
+
+@dataclass(frozen=True, eq=False)
+class NscRayTraceExplicitRaysExecMetadata(NscRayTraceExecMetadata):
+    """Non-sequential ray trace, with explicit rays, execution metadata."""
+
+    num_rays: int
+
+    _name_formatter = {
+        **NscRayTraceExecMetadata._name_formatter,
+        "num_rays": "Number of Explicit Rays",
+    }
+
+
+class NscRayTraceExplicitRaysOutput(NscRayTraceOutput[NscRayTraceExplicitRaysExecMetadata]):
+    """Specialization of :class:`.NscRayTraceOutput` when the ray trace used explicit rays."""
+
+    def __init__(self, metadata: NscRayTraceExplicitRaysExecMetadata, opsys, tmp_zrd: Path, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(metadata, *args, **kwargs)
+
+        self._opsys = weakref.ref(opsys)
+        self._tmp_zrd = tmp_zrd
+
+        self.__rays: Optional["StructuredZRDFullRayData"] = None
+
+    @property
+    def rays(self) -> "StructuredZRDFullRayData":
+        """The rays which were traced, as a :class:`.StructuredZRDFullRayData` object.
+
+        This is lazily loaded from the temporary ZRD file generated during the ray trace execution.
+        """
+        self._read_rays()
+        return self.__rays  # pyright: ignore[reportReturnType]
+
+    def _read_rays(self):
+        from ....launcher import get_zos
+
+        if self.__rays is None:
+            with get_zos().tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
+                zrd_reader.zrd_file = self._tmp_zrd
+                zrd_reader._zrd_format = ZRDFormatType.UncompressedFullData
+
+                self.__rays = zrd_reader.run().read_all(show_progress=False)  # type: ignore
 
 
 @dataclass(frozen=True, eq=False)

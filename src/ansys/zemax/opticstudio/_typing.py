@@ -27,3 +27,5 @@ try:
     from typing_extensions import TypeVar
 except ImportError:
     from typing import TypeVar
+
+__all__ = ["Self", "TypeVar"]

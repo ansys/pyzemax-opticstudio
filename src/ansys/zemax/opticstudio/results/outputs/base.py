@@ -215,7 +215,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         meta = self.metadata
         levels = getattr(meta, "_title_base_levels", 0)
-        exclude = getattr(meta, "_exclude_from_title", ())
+        exclude = meta._exclude_from_auto_str + getattr(meta, "_exclude_from_title", ())
         s = ""
         for f in meta.only_class_fields(levels=levels):
             if f.name in exclude:

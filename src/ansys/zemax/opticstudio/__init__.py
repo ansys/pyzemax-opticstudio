@@ -68,7 +68,7 @@ from .enums.tools import ToolType
 from .enums.tracing import RayStatus
 from .env import auto_configure, configure, suppress_logs, temp_log_level
 from .launcher import close_zos, get_zos, launch_zos, link_zos, where_zos_versions
-from .opsys.nsc import NscDrawRayTraceOptions
+from .opsys.nsc import NscDrawExplicitRayTraceOptions, NscDrawRayTraceOptions
 from .opsys.seq import (
     SeqDrawGridRayTraceOptions,
     SeqDrawHexapolarRayTraceOptions,
@@ -79,7 +79,7 @@ from .opsys.seq import (
     SeqDrawXYFanRayTraceOptions,
     SeqDrawYFanRayTraceOptions,
 )
-from .tools.arghelpers import SourceFileOption, ZRDFileOption
+from .tools.arghelpers import ExplicitNscRays, SourceFileOption, ZRDFileOption
 from .utilities.net import get_zosapi_module, get_zosapi_symbol
 from .utilities.units import value_magnitude
 from .versioning import (

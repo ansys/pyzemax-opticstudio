@@ -17,6 +17,7 @@
 """Non-sequential stop object types."""
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from .. import Quantity
 from ..enums import NscObjectType
@@ -30,6 +31,9 @@ from ..parameter.sdia import (
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import lens_quantity
 from .nscobj import NscObject, NscObjectData
+
+if TYPE_CHECKING:
+    from .faces import NscObjectFace
 
 
 @dataclass(init=False, frozen=True)
@@ -95,6 +99,16 @@ class StopEllipticalObject(NscObject[StopEllipticalObjectData]):
         "mech_sdia_x": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterXCell", axis="x"),
         "mech_sdia_y": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterYCell", axis="y"),
     }
+
+    @property
+    def clear_face(self) -> "NscObjectFace":
+        """The clear aperture face of the stop."""
+        return self.faces[0]
+
+    @property
+    def mech_face(self) -> "NscObjectFace":
+        """The mechanical face of the stop."""
+        return self.faces[1]
 
     @property
     def clear_sdia_x(self) -> ClearSDIAParameter:
@@ -188,6 +202,16 @@ class StopRectangularObject(NscObject[StopRectangularObjectData]):
         "mech_half_width_x": _ParameterInfo(MechHalfWidthParameter, "TheData.MechanicalHalfWidthXCell", axis="x"),
         "mech_half_width_y": _ParameterInfo(MechHalfWidthParameter, "TheData.MechanicalHalfWidthYCell", axis="y"),
     }
+
+    @property
+    def clear_face(self) -> "NscObjectFace":
+        """The clear aperture face of the stop."""
+        return self.faces[0]
+
+    @property
+    def mech_face(self) -> "NscObjectFace":
+        """The mechanical face of the stop."""
+        return self.faces[1]
 
     @property
     def clear_half_width_x(self) -> ClearHalfWidthParameter:

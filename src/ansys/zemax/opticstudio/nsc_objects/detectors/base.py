@@ -46,6 +46,8 @@ if TYPE_CHECKING:
     from matplotlib.colors import Colormap
     from matplotlib.figure import Figure
 
+    from ..faces import NscObjectFace
+
 logger = logging.getLogger(__name__)
 
 _Ty_FluxDataType = Literal["flux", "flux / area", "flux / solid angle", "absorbed flux", "absorbed flux / area"]
@@ -73,6 +75,11 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
     def is_source(self):
         """Return false as this NSC object is not of source type."""
         return False
+
+    @property
+    def face(self) -> "NscObjectFace":
+        """The face of the detector."""
+        return self.faces[0]
 
     @property
     def num_incident_rays(self) -> int:

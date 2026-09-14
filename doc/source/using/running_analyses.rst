@@ -810,8 +810,16 @@ reset back to its original value.
 
 Several examples of this in action are shown below.
 
+<<<<<<< HEAD
 RMS spot size for a scan of surface thickness
+=======
+.. vale off
+
+RMS spot size over a scan of surface thickness
+>>>>>>> main
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. vale on
 
 .. container:: only-light
 

@@ -19,17 +19,33 @@
 import logging
 from pathlib import Path
 import tempfile
-from typing import Literal, overload
+from typing import Literal, Mapping, overload
 
 from ...enums.tools import ToolType
+from ...nsc_objects import NscObject
 from ...opsys import NscSystem
+from ...sysdata.wavelength import Wavelength
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
 from ...versioning import AZOSVersion
-from ..arghelpers import SourceFileOption, ZRDFileOption
+from ..arghelpers import ExplicitNscRays, SourceFileOption, ZRDFileOption
 from ..layout_export_common import _TY_LINE_THICK_TYPE
 from ..nsc_3dview_export import Nsc3DViewExportOutput, Nsc3DViewExportTool
 from ..nsc_layout_export_common import _TY_NSC_RAYS_COLOR_BY
-from ..nsc_ray_trace import NscRayTraceOutput, NscRayTraceSourceOutput, NscRayTraceTool, NscRayTraceZRDOutput
+from ..nsc_quick_focus import (
+    NscQuickFocusOutput,
+    NscQuickFocusTool,
+)
+from ..nsc_quick_focus import _TY_CRITERION_TYPE as _TY_QF_CRITERION_TYPE
+from ..nsc_quick_focus import _TY_SAMPLING_TYPE as _TY_QF_SAMPLING_TYPE
+from ..nsc_quick_focus import _TY_SEQUENCE_TYPE as _TY_QF_SEQUENCE_TYPE
+from ..nsc_quick_focus import _TY_SNAP_TO_SEQUENCE_TYPE as _TY_QF_SNAP_TO_SEQUENCE_TYPE
+from ..nsc_ray_trace import (
+    NscRayTraceExplicitRaysOutput,
+    NscRayTraceOutput,
+    NscRayTraceSourceOutput,
+    NscRayTraceTool,
+    NscRayTraceZRDOutput,
+)
 from ..nsc_sequence_selector import (
     NscSequenceGenerationOutput,
     NscSequenceGeneratorStraightThroughPathsTool,
@@ -416,6 +432,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -435,6 +453,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -454,6 +474,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -473,6 +495,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -492,6 +516,29 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceExplicitRaysOutput: ...
+    @overload # noqa: E301
+    @classmethod
+    def run_nsc_ray_trace(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -501,7 +548,7 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput: ...
     # fmt: on
 
     @classmethod
@@ -512,6 +559,8 @@ class NscTools(Tools):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -521,7 +570,7 @@ class NscTools(Tools):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -543,6 +592,31 @@ class NscTools(Tools):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        num_rays_per_source : int | Mapping[str, int] | None
+            Optional override for the number of rays to use per source object defined in the system. If given
+            as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
+            dict) then this is interpreted as the source name to number of rays for each source - any sources
+            left out from the mapping will default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
+            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+
+            Note that if `explicit_rays` is provided, then this argument will default to 0, such that all other
+            sources are switched off by default and only the explicitly provided rays will be traced.
+
+            Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
+
+        explicit_rays : :class:`.ExplicitNscRays` | None
+            Optional ray starting coordinates and direction cosines to include in the ray trace.
+
+            .. warning::
+
+                Use of this argument is recommended only for investigating a few specific rays, rather than for
+                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
+                from its own temporary source ray object which is created for the purpose of the ray trace, and so
+                performance will be significantly worse than using the standard source objects defined in the system.
+
+            Default: None
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
@@ -631,11 +705,16 @@ class NscTools(Tools):
                         rayfile.filename,
                     )
 
+        if num_rays_per_source is None and explicit_rays is not None:
+            num_rays_per_source = 0  # switch off all other sources by default if explicit rays are provided
+
         with cls.open_nsc_ray_trace(opsys) as tool:
             out = tool.run(
                 name=name,
                 show_progress=show_progress,
                 clear_detectors=clear_detectors,
+                num_rays_per_source=num_rays_per_source,
+                explicit_rays=explicit_rays,
                 num_cores=num_cores,
                 use_pol=use_pol,
                 ignore_err=ignore_err,
@@ -659,6 +738,11 @@ class NscTools(Tools):
             )
             if delete_rayfile_after:
                 out.delete_zrd()
+
+        if isinstance(out, NscRayTraceExplicitRaysOutput):
+            out._read_rays()
+            if out._tmp_zrd.is_file():
+                out._tmp_zrd.unlink()
 
         return out
 
@@ -875,6 +959,106 @@ class NscTools(Tools):
                 enable_auto_grouping=enable_auto_grouping,
                 add_to_group=add_to_group,
                 **kwargs,
+            )
+
+    @staticmethod
+    def open_quick_focus(opsys: NscSystem | str | None = None) -> NscQuickFocusTool:
+        """Open a new NSC quick focus tool.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the tool on. If not given then this will default to the primary system as
+            given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        tool : :class:`.NscQuickFocusTool`
+            The newly instantiated NSC quick focus tool object.
+        """
+        return NscQuickFocusTool(opsys)
+
+    @classmethod
+    def run_quick_focus(
+        cls,
+        opsys: NscSystem | str | None = None,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        detector: NscObject | int | str | None = None,
+        sequence: _TY_QF_SEQUENCE_TYPE | None = None,
+        snap_to_sequence: _TY_QF_SNAP_TO_SEQUENCE_TYPE | None = None,
+        enable_first_ray_snapping: bool = False,
+        criterion: _TY_QF_CRITERION_TYPE = "spot",
+        wavelength: Wavelength | str | int | Literal["all"] = "all",
+        sampling: _TY_QF_SAMPLING_TYPE | str = 257,
+    ) -> NscQuickFocusOutput:
+        """Execute a new NSC quick focus tool with the specified settings.
+
+        Parameters
+        ----------
+        detector : :class:`NscObject` | int | str | None
+            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
+            integer (corresponding to the object number in the NCE), or the detector name as a str.
+
+            Default: None, such that the tool automatically selects the first suitable detector in the system.
+
+        sequence : str | None
+            The sequence, or sequence group, to use for the quick focus.
+
+            Default: None, such that the tool automatically selects the first suitable sequence group or sequence
+            for the selected detector.
+
+        snap_to_sequence : bool | None
+            Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
+            single sequence is selected, then this will automatically snap to that sequence.
+
+            Default: None, such that the tool automatically selects the appropriate sequence within the group.
+
+        enable_first_ray_snapping : bool
+            Whether to enable first ray snapping during the quick focus.
+
+            Default: False
+
+        criterion : {"spot", "xspot", "yspot"}
+            The optimization criterion.
+
+            Options are:
+
+            - "spot": Spot size radial (default)
+            - "xspot": Spot size X only
+            - "yspot": Spot size Y only
+
+            Default: "spot" (the radial spot size).
+
+        wavelength : :class:`Wavelength` | str | int
+            The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+
+            Default: "all", indicating all wavelengths will be used.
+
+        sampling : int | str
+            The sampling to use for the quick focus.
+
+            Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
+
+            Default: 257
+
+        Returns
+        -------
+        out : :class:`NscQuickFocusOutput`
+            The result of the quick focus operation.
+        """
+        with cls.open_quick_focus(opsys) as tool:
+            return tool.run(
+                name=name,
+                show_progress=show_progress,
+                detector=detector,
+                sequence=sequence,
+                snap_to_sequence=snap_to_sequence,
+                enable_first_ray_snapping=enable_first_ray_snapping,
+                criterion=criterion,
+                wavelength=wavelength,
+                sampling=sampling,
             )
 
 
@@ -1205,6 +1389,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1222,6 +1408,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1239,6 +1427,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1256,6 +1446,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1273,6 +1465,27 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays,
+        generate_sequences: bool | Literal["auto-grouped"] = False,
+        num_cores: int | Literal["auto"] = "auto",
+        use_pol: bool = False,
+        ignore_err: bool = True,
+        split_rays: bool = False,
+        scatter_rays: bool = False,
+        rayfile: Literal[False] = False,
+        pathfile: str | bool = False,
+        ray_filter: str | None = None,
+    ) -> NscRayTraceExplicitRaysOutput: ...
+    @overload # noqa: E301
+    def run_nsc_ray_trace(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool | Literal["auto"] = "auto",
+        clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = ...,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1282,7 +1495,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput: ...
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput: ...
     # fmt: on
 
     def run_nsc_ray_trace(
@@ -1291,6 +1504,8 @@ class NscSystemTools(SystemTools[NscSystem]):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         generate_sequences: bool | Literal["auto-grouped"] = False,
         num_cores: int | Literal["auto"] = "auto",
         use_pol: bool = False,
@@ -1300,7 +1515,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         rayfile: str | bool | ZRDFileOption | SourceFileOption | Literal["default"] = False,
         pathfile: str | bool = False,
         ray_filter: str | None = None,
-    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput:
+    ) -> NscRayTraceOutput | NscRayTraceZRDOutput | NscRayTraceSourceOutput | NscRayTraceExplicitRaysOutput:
         """Execute a new NSC Ray Trace with the specified settings.
 
         Parameters
@@ -1315,6 +1530,31 @@ class NscSystemTools(SystemTools[NscSystem]):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        num_rays_per_source : int | Mapping[str, int] | None
+            Optional override for the number of rays to use per source object defined in the system. If given
+            as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
+            dict) then this is interpreted as the source name to number of rays for each source - any sources
+            left out from the mapping will default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
+            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+
+            Note that if `explicit_rays` is provided, then this argument will default to 0, such that all other
+            sources are switched off by default and only the explicitly provided rays will be traced.
+
+            Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
+
+        explicit_rays : :class:`.ExplicitNscRays` | None
+            Optional ray starting coordinates and direction cosines to include in the ray trace.
+
+            .. warning::
+
+                Use of this argument is recommended only for investigating a few specific rays, rather than for
+                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
+                from its own temporary source ray object which is created for the purpose of the ray trace, and so
+                performance will be significantly worse than using the standard source objects defined in the system.
+
+            Default: None
 
         generate_sequences : bool | "auto-grouped"
             Whether to automatically run the sequence generator tool after ray tracing to generate sequences based on
@@ -1381,6 +1621,8 @@ class NscSystemTools(SystemTools[NscSystem]):
             name=name,
             show_progress=show_progress,
             clear_detectors=clear_detectors,
+            num_rays_per_source=num_rays_per_source,
+            explicit_rays=explicit_rays,
             generate_sequences=generate_sequences,
             num_cores=num_cores,
             use_pol=use_pol,
@@ -1537,4 +1779,95 @@ class NscSystemTools(SystemTools[NscSystem]):
             enable_auto_grouping=enable_auto_grouping,
             add_to_group=add_to_group,
             **kwargs,
+        )
+
+    def open_quick_focus(self) -> NscQuickFocusTool:
+        """Open a new NSC quick focus tool.
+
+        Returns
+        -------
+        tool : :class:`.NscQuickFocusTool`
+            The newly instantiated NSC quick focus tool object.
+        """
+        return NscQuickFocusTool(self.opsys)
+
+    def run_quick_focus(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        detector: NscObject | int | str | None = None,
+        sequence: _TY_QF_SEQUENCE_TYPE | None = None,
+        snap_to_sequence: _TY_QF_SNAP_TO_SEQUENCE_TYPE | None = None,
+        enable_first_ray_snapping: bool = False,
+        criterion: _TY_QF_CRITERION_TYPE = "spot",
+        wavelength: Wavelength | str | int | Literal["all"] = "all",
+        sampling: _TY_QF_SAMPLING_TYPE | str = 257,
+    ) -> NscQuickFocusOutput:
+        """Execute a new NSC quick focus tool with the specified settings.
+
+        Parameters
+        ----------
+        detector : :class:`NscObject` | int | str | None
+            The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
+            integer (corresponding to the object number in the NCE), or the detector name as a str.
+
+            Default: None, such that the tool automatically selects the first suitable detector in the system.
+
+        sequence : str | None
+            The sequence, or sequence group, to use for the quick focus.
+
+            Default: None, such that the tool automatically selects the first suitable sequence group or sequence
+            for the selected detector.
+
+        snap_to_sequence : bool | None
+            Which sequence within the selected group (if a group is selected) to snap the detector rotation to. If a
+            single sequence is selected, then this will automatically snap to that sequence.
+
+            Default: None, such that the tool automatically selects the appropriate sequence within the group.
+
+        enable_first_ray_snapping : bool
+            Whether to enable first ray snapping during the quick focus.
+
+            Default: False
+
+        criterion : {"spot", "xspot", "yspot"}
+            The optimization criterion.
+
+            Options are:
+
+            - "spot": Spot size radial (default)
+            - "xspot": Spot size X only
+            - "yspot": Spot size Y only
+
+            Default: "spot" (the radial spot size).
+
+        wavelength : :class:`Wavelength` | str | int
+            The wavelength to use for the quick focus. Use "all" to indicate all wavelengths.
+
+            Default: "all", indicating all wavelengths will be used.
+
+        sampling : int | str
+            The sampling to use for the quick focus.
+
+            Can be any of: 257, 513, 1025, 2049, 4097, 8193, 16385, 32769, 65537, 131073.
+
+            Default: 257
+
+        Returns
+        -------
+        out : :class:`NscQuickFocusOutput`
+            The result of the quick focus operation.
+        """
+        return NscTools.run_quick_focus(
+            self.opsys,
+            name=name,
+            show_progress=show_progress,
+            detector=detector,
+            sequence=sequence,
+            snap_to_sequence=snap_to_sequence,
+            enable_first_ray_snapping=enable_first_ray_snapping,
+            criterion=criterion,
+            wavelength=wavelength,
+            sampling=sampling,
         )

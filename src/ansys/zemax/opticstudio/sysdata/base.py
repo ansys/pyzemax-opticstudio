@@ -23,6 +23,7 @@ import weakref
 from ..utilities.misc import PrintableBase
 from ..utilities.net import raise_if_disconnected, raise_if_owner_destroyed
 from .environment import SystemEnvironment
+from .files import SystemFiles
 from .materials import MaterialCatalogs
 from .notes import SystemNotes
 from .polarization import BaseSystemPolarization
@@ -47,6 +48,7 @@ class SystemData(abc.ABC, PrintableBase):
         self._polarization = BaseSystemPolarization(self.TheData.Polarization, self)
         self.__wavelengths = SystemWavelengths(self.TheData.Wavelengths, self)
         self.__units = SystemUnits(self.TheData.Units, self)
+        self.__files = SystemFiles(self.TheData.Files, self)
 
     def __str__(self) -> str:
         """Make a string representation of the system explorer data."""
@@ -58,6 +60,7 @@ class SystemData(abc.ABC, PrintableBase):
             self.material_catalogs,
             self.wavelengths,
             self.polarization,
+            self.files,
         )
         s += "\n\n".join((str(d) for d in data))
         return s
@@ -97,6 +100,11 @@ class SystemData(abc.ABC, PrintableBase):
     def units(self) -> SystemUnits:
         """Get the system units object."""
         return self.__units
+
+    @property
+    def files(self) -> SystemFiles:
+        """Get the system files object."""
+        return self.__files
 
     @property
     @raise_if_disconnected

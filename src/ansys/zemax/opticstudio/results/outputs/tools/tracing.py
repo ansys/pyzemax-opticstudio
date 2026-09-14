@@ -42,6 +42,7 @@ from ....utilities._type_aliases import (
     Int64ArrayTy,
     StructArrayTy,
 )
+from ....utilities.arrays import rich_tabulate_array
 from ....utilities.data import BaseFrozenData
 from ....utilities.units import to_quantity
 
@@ -235,6 +236,26 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
             Units of the entry, or None if it has no units.
         """
         return self._units_map.get(key)
+
+    def tabulate(self, title: Optional[str] = None, **kwargs):
+        """Create a rich table from the structured array.
+
+        Parameters
+        ----------
+        title : str, optional
+            Title for the table.
+
+            Default: None
+
+        kwargs
+            Additional keyword arguments to pass to :func:`rich_tabulate_array`.
+
+        Returns
+        -------
+        table : :class:`rich.table.Table`
+            The generated rich table object.
+        """
+        return rich_tabulate_array(self, title=title, **kwargs)
 
 
 T_SegmentArray = TypeVar("T_SegmentArray", bound=StructuredRaySegmentArray)

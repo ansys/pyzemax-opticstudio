@@ -35,7 +35,7 @@ from ..nsc_objects.detectors import DetectorObject
 from ..nsc_objects.detectors.rectangle import BaseDetectorRectangleObjectData
 from ..nsc_objects.sources import SourceObject, SourceObjectData
 from ..sysdata import NscSystemData
-from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
+from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, DoubleArrayTy, RealQuantityTy
 from ..utilities.data import BaseFrozenData
 from ..utilities.net import get_zosapi_symbol, make_dotnet_list, raise_if_disconnected, raise_if_owner_destroyed
 from ..utilities.reqs import requires_zos
@@ -73,6 +73,7 @@ if TYPE_CHECKING:
     )
     from ..nsc_objects.sources.ellipse import SourceEllipseObject, SourceEllipseObjectData
     from ..nsc_objects.sources.point import SourcePointObject, SourcePointObjectData
+    from ..nsc_objects.sources.ray import SourceRayObject, SourceRayObjectData
     from ..nsc_objects.sources.volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData
     from ..nsc_objects.standard import (
         StandardLensObject,
@@ -88,6 +89,7 @@ if TYPE_CHECKING:
     )
     from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
     from ..tools import NscSystemTools
+    from ..tools.arghelpers import ExplicitNscRays
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +103,37 @@ class NscDrawRayTraceOptions(BaseFrozenData):
     enable_splitting: bool = False
     enable_scattering: bool = False
     ray_filter: str | None = None
+
+
+@dataclass(frozen=True, init=False)
+class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
+    """Options for the automatic ray trace visualization in :meth:`.NscSystem.draw` when using explicit rays."""
+
+    explicit_rays: "ExplicitNscRays"
+
+    def __init__(
+        self,
+        explicit_rays: Union["ExplicitNscRays", DoubleArrayTy],
+        *,
+        use_polarization: bool = False,
+        enable_splitting: bool = False,
+        enable_scattering: bool = False,
+        ray_filter: str | None = None,
+    ):
+        """Initialize the options for ray trace visualization with explicit rays."""
+        from ..tools.arghelpers import ExplicitNscRays
+
+        super().__init__(
+            num_rays_per_source=0,  # switch off all other sources, since we are using explicit rays
+            use_polarization=use_polarization,
+            enable_splitting=enable_splitting,
+            enable_scattering=enable_scattering,
+            ray_filter=ray_filter,
+        )
+
+        if not isinstance(explicit_rays, ExplicitNscRays):
+            explicit_rays = ExplicitNscRays.from_array(explicit_rays)
+        object.__setattr__(self, "explicit_rays", explicit_rays)
 
 
 class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
@@ -231,6 +264,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRayObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
@@ -265,6 +300,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def append(self, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceRayObjectData", key: str | None = ..., **kwargs) -> "SourceRayObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
@@ -413,6 +450,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
@@ -485,6 +524,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> Generator["SourceRayObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> Generator["DetectorRectangleObject", None, None]: ... # noqa: E501
@@ -551,6 +592,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRayObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DetectorRectangleObject": ...  # noqa: E501
@@ -585,6 +628,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceRayObjectData", key: str | None = ..., **kwargs) -> "SourceRayObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceVolumeEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
@@ -1005,42 +1050,66 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
                 if rays is True:
                     rays = NscDrawRayTraceOptions()
 
-                # If rays are not given, perform an automatic ray trace (using the number of layout rays
-                # for each source) to obtain rays for visualization.
-                with self.temp_params():
-                    from ..tools.arghelpers import ZRDFileOption
+                if isinstance(rays, NscDrawExplicitRayTraceOptions):
+                    trace_out = self.tools.run_nsc_ray_trace(
+                        show_progress=False,
+                        explicit_rays=rays.explicit_rays,
+                        num_rays_per_source=rays.num_rays_per_source,
+                        use_pol=rays.use_polarization,
+                        split_rays=rays.enable_splitting,
+                        scatter_rays=rays.enable_scattering,
+                        ray_filter=rays.ray_filter,
+                    )
+                    rays = trace_out.rays
+                else:
+                    # If rays are not given, perform an automatic ray trace (using the number of layout rays
+                    # for each source) to obtain rays for visualization.
 
-                    for source in self.filter_sources():
-                        if rays.num_rays_per_source is not None:
-                            if isinstance(rays.num_rays_per_source, dict):
-                                source.num_analysis_rays = rays.num_rays_per_source.get(
-                                    source.name, rays.num_rays_per_source.get("*", source.num_layout_rays.value)
-                                )
+                    sources = list(self.filter_sources())
+                    # Note: we do this manually here instead of using self.temp_params() context as the
+                    #       caller may already be using that context when this function is called and
+                    #       the current implementation would interfere with that context.
+                    initial_source_rays = {
+                        source.num_analysis_rays: source.num_analysis_rays.value for source in sources
+                    }
+
+                    try:
+                        for source in sources:
+                            if rays.num_rays_per_source is not None:
+                                if isinstance(rays.num_rays_per_source, dict):
+                                    source.num_analysis_rays = rays.num_rays_per_source.get(
+                                        source.name, rays.num_rays_per_source.get("*", source.num_layout_rays.value)
+                                    )
+                                else:
+                                    source.num_analysis_rays = rays.num_rays_per_source
                             else:
-                                source.num_analysis_rays = rays.num_rays_per_source
-                        else:
-                            source.num_analysis_rays = source.num_layout_rays.value
+                                source.num_analysis_rays = source.num_layout_rays.value
 
-                    if sum(source.num_analysis_rays.value for source in self.filter_sources()) > 0:
-                        with tempfile.NamedTemporaryFile(suffix=".zrd") as tmp_f:
-                            rayfile_name = Path(tmp_f.name).name
+                        if sum(source.num_analysis_rays.value for source in sources) > 0:
+                            from ..tools.arghelpers import ZRDFileOption
 
-                        trace_out = self.tools.run_nsc_ray_trace(
-                            show_progress=False,
-                            rayfile=ZRDFileOption(rayfile_name),
-                            use_pol=rays.use_polarization,
-                            split_rays=rays.enable_splitting,
-                            scatter_rays=rays.enable_scattering,
-                            ray_filter=rays.ray_filter,
-                        )
-                        if ray_max is None:
-                            rays = trace_out.read_all_rays(show_progress=show_ray_read_progress)
+                            with tempfile.NamedTemporaryFile(suffix=".zrd") as tmp_f:
+                                rayfile_name = Path(tmp_f.name).name
+
+                            trace_out = self.tools.run_nsc_ray_trace(
+                                show_progress=False,
+                                rayfile=ZRDFileOption(rayfile_name),
+                                use_pol=rays.use_polarization,
+                                split_rays=rays.enable_splitting,
+                                scatter_rays=rays.enable_scattering,
+                                ray_filter=rays.ray_filter,
+                            )
+                            if ray_max is None:
+                                rays = trace_out.read_all_rays(show_progress=show_ray_read_progress)
+                            else:
+                                with trace_out.open_zrd() as reader:
+                                    rays = reader.read(ray_max, show_progress=show_ray_read_progress)
+                            trace_out.delete_zrd()
                         else:
-                            with trace_out.open_zrd() as reader:
-                                rays = reader.read(ray_max, show_progress=show_ray_read_progress)
-                        trace_out.delete_zrd()
-                    else:
-                        rays = None
+                            rays = None
+                    finally:
+                        for p, init_num_rays in initial_source_rays.items():
+                            p.value = init_num_rays
 
             if isinstance(rays, (str, Path)):
                 zrd_file = Path(rays)
@@ -1595,6 +1664,13 @@ class NscSequence:
     def tir_order(self) -> int:
         """TIR order of the sequence (or -1 when unresolved)."""
         return int(self._snapshot().TIROrder)
+
+    @property
+    def requires_splitting(self) -> bool:
+        """Whether the sequence requires ray splitting to be enabled for correct ray tracing."""
+        return (
+            self.is_resolved and (self.ghost_order > 0 or self.num_diffractive_events > 0)
+        ) or self.num_diffractive_elements > 0
 
     @property
     def are_all_elements_unique(self) -> bool:

@@ -17,6 +17,7 @@
 """Non-sequential object wrappers and tools."""
 
 from . import detectors, sources
+from .faces import NscObjectFace, NscObjectFaces
 from .nscobj import NscObject, NscObjectData
 from .nullobj import NullObject, NullObjectData
 from .plane_geometries import (
