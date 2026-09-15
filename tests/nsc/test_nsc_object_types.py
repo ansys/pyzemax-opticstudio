@@ -65,6 +65,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.StandardSurfaceObjectData, zmx.typing.StandardSurfaceObject),
         (zmx.NscObjectType.SourceDiffractive, zmx.typing.SourceDiffractiveObject),
         (zmx.nsc_objects.sources.SourceDiffractiveObjectData, zmx.typing.SourceDiffractiveObject),
+        (zmx.NscObjectType.SourceDLL, zmx.typing.SourceDLLObject),
+        (zmx.nsc_objects.sources.SourceDLLObjectData, zmx.typing.SourceDLLObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceRay, zmx.typing.SourceRayObject),
@@ -133,7 +135,7 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         if isinstance(p, str) and p.casefold() == "none":
             p = ""
 
-        if obj_type == zmx.NscObjectType.SourceFile and field.name == "filepath":
+        if obj_type in (zmx.NscObjectType.SourceDLL, zmx.NscObjectType.SourceFile) and field.name == "filepath":
             assert isinstance(p, Path)
             assert p.is_file()
         else:
@@ -226,6 +228,46 @@ def test_source_file_filename_property(default_nsc_sys, tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="Source file filename 'missing.dat' is invalid"):
         obj.filename = "missing.dat"
+
+
+def test_source_dll_filename_property(default_nsc_sys, tmp_path, monkeypatch):
+    opsys = default_nsc_sys
+    dll_dir = tmp_path / "DLL" / "Sources"
+    dll_dir.mkdir(parents=True)
+    source_dll = dll_dir / "test_source.dll"
+    source_dll.write_text("", encoding="utf-8")
+    (dll_dir / "not_a_source.txt").write_text("", encoding="utf-8")
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceDLL)
+    reload_count = 0
+
+    def reload():
+        nonlocal reload_count
+        reload_count += 1
+        return True
+
+    monkeypatch.setattr(obj, "_SourceDLLObject__get_source_dll_directories", lambda: [dll_dir])
+    monkeypatch.setattr(obj, "reload", reload)
+
+    assert list(obj.get_available_filenames()) == [source_dll.name]
+
+    obj.filename = source_dll.name
+
+    assert obj.filename == source_dll.name
+    assert obj.comment == source_dll.name
+    assert obj.filepath == source_dll
+    assert reload_count == 1
+
+    obj.filepath = source_dll
+    assert obj.filename == source_dll.name
+    assert reload_count == 2
+
+    obj.filename = None
+    assert obj.filename == source_dll.name
+    assert reload_count == 3
+
+    with pytest.raises(ValueError, match="Source DLL filename 'missing.dll' is invalid"):
+        obj.filename = "missing.dll"
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):

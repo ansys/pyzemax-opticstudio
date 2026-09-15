@@ -80,6 +80,55 @@ class SourceFileObjectData(SourceObjectData):
         object.__setattr__(self, "filepath", Path(filepath) if filepath else None)
 
 
+@dataclass(init=False, frozen=True)
+class SourceDLLObjectData(SourceObjectData):
+    """Data associated with a non-sequential source DLL object."""
+
+    filepath: Path | None = None
+
+    _obj_type = NscObjectType.SourceDLL
+
+    _name_formatter = {
+        **SourceObjectData._name_formatter,
+        "filepath": "Source DLL",
+    }
+
+    _value_formatter = {
+        **SourceObjectData._value_formatter,
+        "filepath": quoted,
+    }
+
+    def __init__(
+        self,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
+        filepath: Path | str | None = None,
+    ):
+        """Construct the source DLL data."""
+        super().__init__(
+            x=x,
+            y=y,
+            z=z,
+            tx=tx,
+            ty=ty,
+            tz=tz,
+            num_analysis_rays=num_analysis_rays,
+            num_layout_rays=num_layout_rays,
+            power=power,
+            wave_number=wave_number,
+        )
+
+        object.__setattr__(self, "filepath", Path(filepath) if filepath else None)
+
+
 class SourceFileObject(SourceObject[SourceFileObjectData]):
     """A source file non-sequential object type."""
 
@@ -225,3 +274,113 @@ class SourceFileObject(SourceObject[SourceFileObjectData]):
                 return min_wavelength, max_wavelength
             finally:
                 self.num_analysis_rays = initial_num_rays
+
+
+class SourceDLLObject(SourceObject[SourceDLLObjectData]):
+    """A source DLL non-sequential object type."""
+
+    data_class_type = SourceDLLObjectData
+
+    _api_data_name = "IObjectSourceDLL"
+
+    def _on_add(self):
+        super()._on_add()
+        logdetail(
+            logger,
+            "Available Source DLL names for '%s': %s",
+            self.name,
+            ", ".join(quoted(f) for f in self.get_available_filenames()),
+        )
+
+    def _on_type_change(self):
+        super()._on_type_change()
+        logdetail(
+            logger,
+            "Available Source DLL names for '%s': %s",
+            self.name,
+            ", ".join(quoted(f) for f in self.get_available_filenames()),
+        )
+
+    def __get_source_dll_directories(self) -> list[Path]:
+        from ...launcher import get_zos
+
+        directories: list[Path] = []
+        if proj_dir := self.opsys.project_directory:
+            directories.append(proj_dir / "DLL" / "Sources")
+
+        zos = get_zos()
+        directories.append(zos.metadata.data_dir / "DLL" / "Sources")
+
+        return [d for d in directories if d.is_dir()]
+
+    def __set_filename(self, value: str):
+        value = str(value)
+        available = list(self.get_available_filenames())
+        if value not in available:
+            msg = f"Source DLL filename '{value}' is invalid."
+            if close_matches := suggest_matches(value, available):
+                msg += " " + close_matches
+            msg += "\n\nAvailable source DLLs are: " + ", ".join(quoted(f) for f in available)
+            raise ValueError(msg)
+
+        self.comment = value
+        logdetail(logger, "Set source DLL, on object '%s', to: %s", self.name, quoted(self.filepath))
+        self.reload()
+        self.opsys._auto_check_status("MajorValueChanges")
+
+    @property
+    def filename(self) -> str | None:
+        """Get and set the source DLL file name."""
+        name = self.comment
+        return name if name and name.casefold() != "none" else None
+
+    @filename.setter
+    def filename(self, value: str | None):
+        if not value:
+            value = next(self.get_available_filenames())
+            logger.warning("No source DLL specified, defaulting to: '%s'", value)
+        self.__set_filename(value)
+
+    @property
+    def filepath(self) -> Path | None:
+        """Get and set the source DLL file path."""
+        if name := self.filename:
+            poss_paths = [d / name for d in self.__get_source_dll_directories()]
+            return next((p for p in poss_paths if p.is_file()), None)
+
+        return None
+
+    @filepath.setter
+    def filepath(self, value: Path | str | None):
+        if value is None:
+            self.filename = None
+        else:
+            self.__set_filename(Path(value).name)
+
+    def get_available_filenames(self) -> Generator[str, None, None]:
+        """Get available source DLL file names in the current OpticStudio installation.
+
+        Yields
+        ------
+        filename : str
+             The name of an available source DLL file.
+        """
+        seen: set[str] = set()
+        for p in self.get_available_filepaths():
+            seen.add(p.name)
+
+        for filename in seen:
+            yield filename
+
+    def get_available_filepaths(self) -> Generator[Path, None, None]:
+        """Get available source DLL file paths in the current OpticStudio installation.
+
+        Yields
+        ------
+        filepath : Path
+             The path to an available source DLL file.
+        """
+        for d in self.__get_source_dll_directories():
+            for filepath in d.iterdir():
+                if filepath.is_file() and filepath.suffix.lower() == ".dll":
+                    yield filepath

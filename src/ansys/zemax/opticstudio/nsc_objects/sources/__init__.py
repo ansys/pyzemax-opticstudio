@@ -19,7 +19,7 @@
 from .base import SourceObject, SourceObjectData
 from .diffractive import SourceDiffractiveObject, SourceDiffractiveObjectData
 from .ellipse import SourceEllipseObject, SourceEllipseObjectData
-from .file import SourceFileObject, SourceFileObjectData
+from .file import SourceDLLObject, SourceDLLObjectData, SourceFileObject, SourceFileObjectData
 from .point import SourcePointObject, SourcePointObjectData
 from .ray import SourceRayObject, SourceRayObjectData
 from .volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData
