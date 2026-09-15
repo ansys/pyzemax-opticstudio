@@ -54,7 +54,7 @@ if TYPE_CHECKING:
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
     from .sources.diffractive import SourceDiffractiveObject
     from .sources.ellipse import SourceEllipseObject
-    from .sources.file import SourceDLLObject, SourceEULUMDATFileObject, SourceFileObject
+    from .sources.file import SourceDLLObject, SourceEULUMDATFileObject, SourceFileObject, SourceIESNAFileObject
     from .sources.point import SourcePointObject
     from .sources.ray import SourceRayObject
     from .sources.volume import SourceVolumeEllipseObject
@@ -378,6 +378,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> "SourceIESNAFileObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
@@ -444,6 +446,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> "SourceEULUMDATFileObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> "SourceIESNAFileObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
@@ -549,6 +553,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> Generator["SourceFileObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceIESNAFile, "SourceIESNAFile"]) -> Generator["SourceIESNAFileObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ...  # noqa: E501

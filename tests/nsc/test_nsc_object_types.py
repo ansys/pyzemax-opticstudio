@@ -77,6 +77,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceEULUMDATFileObjectData, zmx.typing.SourceEULUMDATFileObject),
         (zmx.NscObjectType.SourceFile, zmx.typing.SourceFileObject),
         (zmx.nsc_objects.sources.SourceFileObjectData, zmx.typing.SourceFileObject),
+        (zmx.NscObjectType.SourceIESNAFile, zmx.typing.SourceIESNAFileObject),
+        (zmx.nsc_objects.sources.SourceIESNAFileObjectData, zmx.typing.SourceIESNAFileObject),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
         (
             zmx.nsc_objects.sources.SourceVolumeEllipseObjectData,
@@ -139,7 +141,12 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
 
         if (
             obj_type
-            in (zmx.NscObjectType.SourceDLL, zmx.NscObjectType.SourceEULUMDATFile, zmx.NscObjectType.SourceFile)
+            in (
+                zmx.NscObjectType.SourceDLL,
+                zmx.NscObjectType.SourceEULUMDATFile,
+                zmx.NscObjectType.SourceFile,
+                zmx.NscObjectType.SourceIESNAFile,
+            )
             and field.name == "filepath"
         ):
             assert isinstance(p, Path)
@@ -318,6 +325,50 @@ def test_source_eulumdat_file_properties(default_nsc_sys, tmp_path, monkeypatch)
 
     with pytest.raises(ValueError, match="EULUMDAT source file filename 'missing.ldt' is invalid"):
         obj.filename = "missing.ldt"
+
+
+def test_source_iesna_file_properties(default_nsc_sys, tmp_path, monkeypatch):
+    opsys = default_nsc_sys
+    iesna_dir = tmp_path / "Objects" / "Sources" / "IESNA"
+    iesna_dir.mkdir(parents=True)
+    source_file = iesna_dir / "test_source.ies"
+    source_file.write_text("", encoding="utf-8")
+    (iesna_dir / "not_a_source.txt").write_text("", encoding="utf-8")
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceIESNAFile)
+    reload_count = 0
+
+    def reload():
+        nonlocal reload_count
+        reload_count += 1
+        return True
+
+    monkeypatch.setattr(obj, "_SourceIESNAFileObject__get_iesna_file_directories", lambda: [iesna_dir])
+    monkeypatch.setattr(obj, "reload", reload)
+
+    assert list(obj.get_available_filenames()) == [source_file.name]
+
+    obj.filename = source_file.name
+
+    assert obj.filename == source_file.name
+    assert obj.comment.casefold() == source_file.name.casefold()
+    assert obj.filepath == source_file
+    assert reload_count == 1
+
+    obj.filepath = source_file
+    assert obj.filename == source_file.name
+    assert reload_count == 2
+
+    obj.filename = None
+    assert obj.filename == source_file.name
+    assert reload_count == 3
+
+    assert not isinstance(obj.lumens_in_file, Parameter)
+    assert isinstance(obj.lumens_in_file, zmx.Quantity)
+    assert str(obj.lumens_in_file.units) == "lumen"
+
+    with pytest.raises(ValueError, match="IESNA source file filename 'missing.ies' is invalid"):
+        obj.filename = "missing.ies"
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):

@@ -258,7 +258,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.SourceDiode, "SourceDiode",
     NscObjectType.SourceFilament, "SourceFilament",
     NscObjectType.SourceGaussian, "SourceGaussian",
-    NscObjectType.SourceIESNAFile, "SourceIESNAFile",
     NscObjectType.SourceImported, "SourceImported",
     NscObjectType.SourceObject, "SourceObject",
     NscObjectType.SourceRadial, "SourceRadial",
