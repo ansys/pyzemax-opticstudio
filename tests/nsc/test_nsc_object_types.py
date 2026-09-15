@@ -18,6 +18,7 @@
 
 from dataclasses import fields
 import math
+from pathlib import Path
 
 import pytest
 
@@ -68,6 +69,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
+        (zmx.NscObjectType.SourceFile, zmx.typing.SourceFileObject),
+        (zmx.nsc_objects.sources.SourceFileObjectData, zmx.typing.SourceFileObject),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
         (
             zmx.nsc_objects.sources.SourceVolumeEllipseObjectData,
@@ -128,7 +131,11 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         if isinstance(p, str) and p.casefold() == "none":
             p = ""
 
-        assert p == expect
+        if obj_type == zmx.NscObjectType.SourceFile and field.name == "filepath":
+            assert isinstance(p, Path)
+            assert p.is_file()
+        else:
+            assert p == expect
 
     if obj.obj_type == zmx.NscObjectType.StopElliptical or obj.obj_type == zmx.NscObjectType.StopRectangular:
         assert obj.is_stop_object
@@ -163,6 +170,70 @@ def test_source_ray_random_seed_property(default_nsc_sys):
 
     obj = opsys.append(data=zmx.nsc_objects.sources.SourceRayObjectData(random_seed=True))
     assert obj.random_seed is True
+
+
+def test_source_file_randomize_property(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceFile)
+
+    assert not isinstance(obj.randomize, Parameter)
+    assert obj.randomize is False
+
+    obj.randomize = True
+    assert obj.randomize is True
+
+    obj.randomize = False
+    assert obj.randomize is False
+
+
+def test_source_file_filename_property(default_nsc_sys, tmp_path, monkeypatch):
+    opsys = default_nsc_sys
+    source_dir = tmp_path / "Objects" / "Sources" / "Source Files"
+    source_dir.mkdir(parents=True)
+    source_file = source_dir / "test_source.dat"
+    source_file.write_text("", encoding="utf-8")
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceFile)
+    reload_count = 0
+
+    def reload():
+        nonlocal reload_count
+        reload_count += 1
+        return True
+
+    monkeypatch.setattr(obj, "_SourceFileObject__get_source_file_directories", lambda: [source_dir])
+    monkeypatch.setattr(obj, "reload", reload)
+
+    obj.filename = source_file.name
+
+    assert obj.filename == source_file.name
+    assert obj.comment == source_file.name
+    assert obj.filepath == source_file
+    assert reload_count == 1
+
+    obj.filepath = source_file
+    assert obj.filename == source_file.name
+    assert reload_count == 2
+
+    obj.filename = None
+    # Setting the filename to None should default to the first available source file.
+    assert obj.filename == source_file.name
+    assert obj.filepath == source_file
+    assert reload_count == 3
+
+    with pytest.raises(ValueError, match="Source file filename 'missing.dat' is invalid"):
+        obj.filename = "missing.dat"
+
+
+def test_source_file_wavelength_range(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append("SourceFile")
+    obj.filename = "CREE_XTE_1M.SDF"
+
+    min_wavelength, max_wavelength = obj.wavelength_range(num_rays=1000)
+    assert min_wavelength < max_wavelength
 
 
 def test_nsc_object_faces(default_nsc_sys):

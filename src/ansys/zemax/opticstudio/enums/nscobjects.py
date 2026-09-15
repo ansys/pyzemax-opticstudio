@@ -260,7 +260,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.SourceDLL, "SourceDLL",
     NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile",
     NscObjectType.SourceFilament, "SourceFilament",
-    NscObjectType.SourceFile, "SourceFile",
     NscObjectType.SourceGaussian, "SourceGaussian",
     NscObjectType.SourceIESNAFile, "SourceIESNAFile",
     NscObjectType.SourceImported, "SourceImported",

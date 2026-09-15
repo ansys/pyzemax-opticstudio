@@ -18,6 +18,7 @@
 
 from .base import SourceObject, SourceObjectData
 from .ellipse import SourceEllipseObject, SourceEllipseObjectData
+from .file import SourceFileObject, SourceFileObjectData
 from .point import SourcePointObject, SourcePointObjectData
 from .ray import SourceRayObject, SourceRayObjectData
 from .volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData

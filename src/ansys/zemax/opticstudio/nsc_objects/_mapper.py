@@ -26,6 +26,7 @@ from .nscobj import ProxyNscObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.ellipse import SourceEllipseObject
+from .sources.file import SourceFileObject
 from .sources.point import SourcePointObject
 from .sources.ray import SourceRayObject
 from .sources.volume import SourceVolumeEllipseObject
@@ -54,6 +55,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return RectangleObject
         case NscObjectType.SourceEllipse:
             return SourceEllipseObject
+        case NscObjectType.SourceFile:
+            return SourceFileObject
         case NscObjectType.SourcePoint:
             return SourcePointObject
         case NscObjectType.SourceRay:
