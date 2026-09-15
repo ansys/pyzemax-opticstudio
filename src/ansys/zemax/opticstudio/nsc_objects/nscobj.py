@@ -54,7 +54,7 @@ if TYPE_CHECKING:
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
     from .sources.diffractive import SourceDiffractiveObject
     from .sources.ellipse import SourceEllipseObject
-    from .sources.file import SourceDLLObject, SourceFileObject
+    from .sources.file import SourceDLLObject, SourceEULUMDATFileObject, SourceFileObject
     from .sources.point import SourcePointObject
     from .sources.ray import SourceRayObject
     from .sources.volume import SourceVolumeEllipseObject
@@ -374,6 +374,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
@@ -438,6 +440,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> "SourceDLLObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> "SourceEULUMDATFileObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
     @overload
@@ -539,6 +543,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> Generator["SourceEllipseObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> Generator["SourceEULUMDATFileObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> Generator["SourceFileObject", None, None]: ...  # noqa: E501

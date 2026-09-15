@@ -129,6 +129,55 @@ class SourceDLLObjectData(SourceObjectData):
         object.__setattr__(self, "filepath", Path(filepath) if filepath else None)
 
 
+@dataclass(init=False, frozen=True)
+class SourceEULUMDATFileObjectData(SourceObjectData):
+    """Data associated with a non-sequential EULUMDAT source file object."""
+
+    filepath: Path | None = None
+
+    _obj_type = NscObjectType.SourceEULUMDATFile
+
+    _name_formatter = {
+        **SourceObjectData._name_formatter,
+        "filepath": "EULUMDAT File",
+    }
+
+    _value_formatter = {
+        **SourceObjectData._value_formatter,
+        "filepath": quoted,
+    }
+
+    def __init__(
+        self,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
+        filepath: Path | str | None = None,
+    ):
+        """Construct the EULUMDAT source file data."""
+        super().__init__(
+            x=x,
+            y=y,
+            z=z,
+            tx=tx,
+            ty=ty,
+            tz=tz,
+            num_analysis_rays=num_analysis_rays,
+            num_layout_rays=num_layout_rays,
+            power=power,
+            wave_number=wave_number,
+        )
+
+        object.__setattr__(self, "filepath", Path(filepath) if filepath else None)
+
+
 class SourceFileObject(SourceObject[SourceFileObjectData]):
     """A source file non-sequential object type."""
 
@@ -383,4 +432,124 @@ class SourceDLLObject(SourceObject[SourceDLLObjectData]):
         for d in self.__get_source_dll_directories():
             for filepath in d.iterdir():
                 if filepath.is_file() and filepath.suffix.lower() == ".dll":
+                    yield filepath
+
+
+class SourceEULUMDATFileObject(SourceObject[SourceEULUMDATFileObjectData]):
+    """A EULUMDAT source file non-sequential object type."""
+
+    data_class_type = SourceEULUMDATFileObjectData
+
+    _api_data_name = "IObjectSourceEULUMDATFile"
+
+    def _on_add(self):
+        super()._on_add()
+        logdetail(
+            logger,
+            "Available EULUMDAT Source File names for '%s': %s",
+            self.name,
+            ", ".join(quoted(f) for f in self.get_available_filenames()),
+        )
+
+    def _on_type_change(self):
+        super()._on_type_change()
+        logdetail(
+            logger,
+            "Available EULUMDAT Source File names for '%s': %s",
+            self.name,
+            ", ".join(quoted(f) for f in self.get_available_filenames()),
+        )
+
+    def __get_eulumdat_file_directories(self) -> list[Path]:
+        from ...launcher import get_zos
+
+        directories: list[Path] = []
+        if proj_dir := self.opsys.project_directory:
+            directories.append(proj_dir / "Objects" / "Sources" / "EULUMDAT")
+
+        zos = get_zos()
+        directories.append(zos.metadata.data_dir / "Objects" / "Sources" / "EULUMDAT")
+
+        return [d for d in directories if d.is_dir()]
+
+    def __set_filename(self, value: str):
+        value = str(value)
+        available = list(self.get_available_filenames())
+        if value not in available:
+            msg = f"EULUMDAT source file filename '{value}' is invalid."
+            if close_matches := suggest_matches(value, available):
+                msg += " " + close_matches
+            msg += "\n\nAvailable EULUMDAT source files are: " + ", ".join(quoted(f) for f in available)
+            raise ValueError(msg)
+
+        self.comment = value
+        logdetail(logger, "Set EULUMDAT source file, on object '%s', to: %s", self.name, quoted(self.filepath))
+        self.reload()
+        self.opsys._auto_check_status("MajorValueChanges")
+
+    @property
+    def filename(self) -> str | None:
+        """Get and set the EULUMDAT source file name."""
+        name = self.comment
+        if not name or name.casefold() == "none":
+            return None
+
+        return next(
+            (filename for filename in self.get_available_filenames() if filename.casefold() == name.casefold()), name
+        )
+
+    @filename.setter
+    def filename(self, value: str | None):
+        if not value:
+            value = next(self.get_available_filenames())
+            logger.warning("No EULUMDAT source file specified, defaulting to: '%s'", value)
+        self.__set_filename(value)
+
+    @property
+    def filepath(self) -> Path | None:
+        """Get and set the EULUMDAT source file path."""
+        if name := self.filename:
+            poss_paths = [d / name for d in self.__get_eulumdat_file_directories()]
+            return next((p for p in poss_paths if p.is_file()), None)
+
+        return None
+
+    @filepath.setter
+    def filepath(self, value: Path | str | None):
+        if value is None:
+            self.filename = None
+        else:
+            self.__set_filename(Path(value).name)
+
+    @property
+    def lumens_in_file(self) -> RealQuantityTy:
+        """Total lumens specified in the EULUMDAT source file."""
+        return to_quantity(float(self.TheData.LumensInFile), "lm")
+
+    def get_available_filenames(self) -> Generator[str, None, None]:
+        """Get available EULUMDAT source file names in the current OpticStudio installation.
+
+        Yields
+        ------
+        filename : str
+             The name of an available EULUMDAT source file.
+        """
+        seen: set[str] = set()
+        for p in self.get_available_filepaths():
+            seen.add(p.name)
+
+        for filename in seen:
+            yield filename
+
+    def get_available_filepaths(self) -> Generator[Path, None, None]:
+        """Get available EULUMDAT source file paths in the current OpticStudio installation.
+
+        Yields
+        ------
+        filepath : Path
+             The path to an available EULUMDAT source file.
+        """
+        for d in self.__get_eulumdat_file_directories():
+            for filepath in d.iterdir():
+                if filepath.is_file() and filepath.suffix.lower() == ".ldt":
                     yield filepath

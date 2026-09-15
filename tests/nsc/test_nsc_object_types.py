@@ -73,6 +73,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
+        (zmx.NscObjectType.SourceEULUMDATFile, zmx.typing.SourceEULUMDATFileObject),
+        (zmx.nsc_objects.sources.SourceEULUMDATFileObjectData, zmx.typing.SourceEULUMDATFileObject),
         (zmx.NscObjectType.SourceFile, zmx.typing.SourceFileObject),
         (zmx.nsc_objects.sources.SourceFileObjectData, zmx.typing.SourceFileObject),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
@@ -135,7 +137,11 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         if isinstance(p, str) and p.casefold() == "none":
             p = ""
 
-        if obj_type in (zmx.NscObjectType.SourceDLL, zmx.NscObjectType.SourceFile) and field.name == "filepath":
+        if (
+            obj_type
+            in (zmx.NscObjectType.SourceDLL, zmx.NscObjectType.SourceEULUMDATFile, zmx.NscObjectType.SourceFile)
+            and field.name == "filepath"
+        ):
             assert isinstance(p, Path)
             assert p.is_file()
         else:
@@ -268,6 +274,50 @@ def test_source_dll_filename_property(default_nsc_sys, tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="Source DLL filename 'missing.dll' is invalid"):
         obj.filename = "missing.dll"
+
+
+def test_source_eulumdat_file_properties(default_nsc_sys, tmp_path, monkeypatch):
+    opsys = default_nsc_sys
+    eulumdat_dir = tmp_path / "Objects" / "Sources" / "EULUMDAT"
+    eulumdat_dir.mkdir(parents=True)
+    source_file = eulumdat_dir / "test_source.ldt"
+    source_file.write_text("", encoding="utf-8")
+    (eulumdat_dir / "not_a_source.txt").write_text("", encoding="utf-8")
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceEULUMDATFile)
+    reload_count = 0
+
+    def reload():
+        nonlocal reload_count
+        reload_count += 1
+        return True
+
+    monkeypatch.setattr(obj, "_SourceEULUMDATFileObject__get_eulumdat_file_directories", lambda: [eulumdat_dir])
+    monkeypatch.setattr(obj, "reload", reload)
+
+    assert list(obj.get_available_filenames()) == [source_file.name]
+
+    obj.filename = source_file.name
+
+    assert obj.filename == source_file.name
+    assert obj.comment.casefold() == source_file.name.casefold()
+    assert obj.filepath == source_file
+    assert reload_count == 1
+
+    obj.filepath = source_file
+    assert obj.filename == source_file.name
+    assert reload_count == 2
+
+    obj.filename = None
+    assert obj.filename == source_file.name
+    assert reload_count == 3
+
+    assert not isinstance(obj.lumens_in_file, Parameter)
+    assert isinstance(obj.lumens_in_file, zmx.Quantity)
+    assert str(obj.lumens_in_file.units) == "lumen"
+
+    with pytest.raises(ValueError, match="EULUMDAT source file filename 'missing.ldt' is invalid"):
+        obj.filename = "missing.ldt"
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):
