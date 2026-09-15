@@ -73,6 +73,12 @@ with zmx.launch_zos() as zos:
             design = design.infer_as("seq")
 
             fig.sca(ax)
-            design.analyses.run_wavefront_map().plot(fig=fig, header=False, title=f"Design {i+1}", show=False)
+            design.analyses.run_wavefront_map().plot(
+                fig=fig,
+                header=False,
+                title=f"Design {i+1}",
+                show=False,
+            )
 
-    plt.show()
+    # Don’t block gallery execution
+    plt.close(fig)

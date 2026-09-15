@@ -84,4 +84,5 @@ with zmx.launch_zos() as zos:
     w, h = fig_spot.get_size_inches()
     fig_spot.set_size_inches(1.1 * w * len(detectors), h)
 
-plt.show()
+# Don’t block gallery execution
+plt.close(fig_spot)

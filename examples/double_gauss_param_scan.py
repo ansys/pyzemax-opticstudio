@@ -142,5 +142,5 @@ out_mat.plot(show=False)
 out_wave.plot(show=False, cmap="cet_rainbow")
 out_cfs.plot(show=False)
 
-# ... and show all figures at once.
-plt.show()
+# Don’t block gallery execution
+plt.close("all")
