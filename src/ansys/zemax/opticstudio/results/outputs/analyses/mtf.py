@@ -977,6 +977,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     lens_units: PlainUnit
     freqs: dict[str, RealQuantityTy]
     field_units: PlainUnit
+    max_field_r: RealQuantityTy
     max_field_x: RealQuantityTy
     max_field_y: RealQuantityTy
     field_normalization_type: Literal["radial", "rectangular"]
@@ -991,6 +992,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "freqs": "Frequencies",
         "lens_units": "Lens Units",
         "field_units": "Field Units",
+        "max_field_r": "Max Field R",
         "max_field_x": "Max Field X",
         "max_field_y": "Max Field Y",
         "field_normalization_type": "Field Normalization Type",
@@ -1008,6 +1010,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "field_units",
         "max_field_x",
         "max_field_y",
+        "max_field_r",
         "field_normalization_type",
     )
 
@@ -1164,17 +1167,28 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The field values."""
-        res = self._x.m
+        scan_type = self.metadata.scan_type
         if self.metadata.field_normalization_type == "radial":
-            max_field = (self.metadata.max_field_x.m**2 + self.metadata.max_field_y.m**2) ** 0.5
-            res = self._x.m * max_field
+            if scan_type in ("+x", "-x", "+y", "-y", "+Elevation", "-Elevation", "+Azimuth", "-Azimuth"):
+                field_scale = self.metadata.max_field_r.m
+                reverse = scan_type in ("-x", "-y", "-Azimuth", "-Elevation")
+            else:
+                raise ValueError(f"Invalid scan type: '{scan_type}'")
         elif self.metadata.field_normalization_type == "rectangular":
-            if self.metadata.scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
-                res = self._x.m * self.metadata.max_field_x.m
-            elif self.metadata.scan_type in ("+y", "-y", "+Elevation", "-Elevation"):
-                res = self._x.m * self.metadata.max_field_y.m
+            if scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
+                field_scale = self.metadata.max_field_x.m
+                reverse = scan_type in ("-x", "-Azimuth")
+            elif scan_type in ("+y", "-y", "+Elevation", "-Elevation"):
+                field_scale = self.metadata.max_field_y.m
+                reverse = scan_type in ("-y", "-Elevation")
+            else:
+                raise ValueError(f"Invalid scan type: '{scan_type}'")
         else:
             raise ValueError(f"Invalid field normalization type: '{self.metadata.field_normalization_type}'")
+
+        res = self._x.m * field_scale
+        if reverse:
+            res = -res
         return to_quantity(res, self.units_x)
 
     @property
@@ -1418,6 +1432,8 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         ax.autoscale(enable=True, tight=tight_autoscale)
         ax.set_ylim(bottom=0, top=1)
+        if self.metadata.scan_type in ("-x", "-y", "-Elevation", "-Azimuth"):
+            ax.set_xlim(left=self.x.m[0], right=self.x.m[-1])
 
         return fig, ax
 
