@@ -167,10 +167,15 @@ class SettingsView(PrintableBase):
         com_name = info.name
         info.raise_if_unsupported(name)
 
-        if com_name not in self.__COMNames:
-            raise AttributeError(f"No setting named '{name}' exists!")
+        if "/" in com_name:
+            getter, _ = [s.strip() for s in com_name.split("/")]
+            value = getattr(task._TheSettingsInterface, getter)()
+        else:
+            if com_name not in self.__COMNames:
+                raise AttributeError(f"No setting named '{name}' exists!")
 
-        value = getattr(task._TheSettingsInterface, com_name)
+            value = getattr(task._TheSettingsInterface, com_name)
+
         # Convert .NET Enum objects into strings of their name
         if COMTypeMethod := getattr(value, "GetType", None):
             if getattr(COMTypeMethod(), "IsEnum", False):
@@ -310,6 +315,25 @@ class SettingsView(PrintableBase):
             # For unreadable settings, set the value directly on the task object
             # using its property setter, not on the Settings interface
             setattr(task, name, value)
+            return
+
+        if "/" in com_name:
+            _, setter = [s.strip() for s in com_name.split("/")]
+            logtrace(
+                logger,
+                "Calling setter '%s' for setting '%s' with value '%s'",
+                setter,
+                name,
+                value,
+            )
+            status = str(getattr(Settings, setter)(value))
+            if status and status != "True":
+                logger.warning(
+                    "Setting '%s' with value '%s' returned unexpected status: '%s'",
+                    name,
+                    value,
+                    status,
+                )
             return
 
         if com_name not in self.__COMNames:
