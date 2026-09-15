@@ -1,24 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Test MTF analyses."""
 
@@ -351,6 +345,27 @@ def test_exec_fft_mtf_vs_field(seq_sys_for_slow_analyses, settings, caplog):
         assert_no_nan_or_inf(fsag)
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_fft_mtf_vs_field_normalizes_negative_scan_axis(seq_sys_for_slow_analyses):
+    opsys = seq_sys_for_slow_analyses
+
+    if zmx.get_zos().version <= zmx.versioning.AZOSVersion("26R1.01"):
+        pytest.skip("Skipping test for ZOS version <= 26R1.01 due to bug in underlying analysis")
+
+    out = opsys.analyses.run_fft_mtf_vs_field(scan_type="-y", freq_1=20)
+    fields = tuple(opsys.system_data.fields)
+
+    expected_max_field_r = max(np.hypot(field.x.value.m, field.y.value.m) for field in fields)
+
+    assert out.metadata.max_field_r.m == pytest.approx(expected_max_field_r)
+
+    if out.metadata.field_normalization_type == "radial":
+        expected_x = out._x.m * out.metadata.max_field_r.m
+    else:
+        expected_x = out._x.m * out.metadata.max_field_y.m
+
+    assert_array_almost_equal(out.x.m, -expected_x)
 
 
 def test_verify_geometric_mtf_default_settings(seq_sys_for_analyses, caplog):

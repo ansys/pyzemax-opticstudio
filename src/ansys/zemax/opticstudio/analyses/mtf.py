@@ -1,31 +1,24 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
-
-# pyright: reportReturnType=false
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """MTF analysis classes."""
 
 from contextlib import contextmanager
 import logging
+import math
 from typing import Iterable, Literal
 
 from .._setting_info import (
@@ -1362,6 +1355,10 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
 
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+        max_field_r = to_quantity(
+            max(math.hypot(fld.x.value.m, fld.y.value.m) for fld in opsys.system_data.fields),
+            opsys.system_data.fields.units,
+        )
 
         if opsys.system_data.fields.norm == FieldNormType.Radial:
             field_normalization_type = "radial"
@@ -1389,6 +1386,7 @@ class FftMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_density=settings_cache["field_density"],
             lens_units=opsys.system_data.units.lens_units,
             field_units=opsys.system_data.fields.units,
+            max_field_r=max_field_r,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
             field_normalization_type=field_normalization_type,
@@ -2479,6 +2477,10 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+        max_field_r = to_quantity(
+            max(math.hypot(fld.x.value.m, fld.y.value.m) for fld in opsys.system_data.fields),
+            opsys.system_data.fields.units,
+        )
 
         if opsys.system_data.fields.norm == FieldNormType.Radial:
             field_normalization_type = "radial"
@@ -2506,6 +2508,7 @@ class HuygensMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_density=settings_cache["field_density"],
             lens_units=opsys.system_data.units.lens_units,
             field_units=opsys.system_data.fields.units,
+            max_field_r=max_field_r,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
             field_normalization_type=field_normalization_type,
@@ -3256,6 +3259,10 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
         opsys: SeqSystem = self.opsys  # pyright: ignore[reportAssignmentType]
         max_field_x = max([abs(fld.x.value) for fld in opsys.system_data.fields])
         max_field_y = max([abs(fld.y.value) for fld in opsys.system_data.fields])
+        max_field_r = to_quantity(
+            max(math.hypot(fld.x.value.m, fld.y.value.m) for fld in opsys.system_data.fields),
+            opsys.system_data.fields.units,
+        )
 
         if opsys.system_data.fields.norm == FieldNormType.Radial:
             field_normalization_type = "radial"
@@ -3285,6 +3292,7 @@ class GeometricMtfVsFieldAnalysis(BaseMtfVsFieldAnalysis):
             field_units=opsys.system_data.fields.units,
             max_field_x=max_field_x,
             max_field_y=max_field_y,
+            max_field_r=max_field_r,
             field_normalization_type=field_normalization_type,
             mult_by_diff_lim=settings_cache["multiply_by_diff_lim"],
             scattered_rays=settings_cache["scatter_rays"],

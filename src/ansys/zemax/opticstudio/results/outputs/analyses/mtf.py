@@ -1,24 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """MTF output classes."""
 
@@ -983,6 +977,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     lens_units: PlainUnit
     freqs: dict[str, RealQuantityTy]
     field_units: PlainUnit
+    max_field_r: RealQuantityTy
     max_field_x: RealQuantityTy
     max_field_y: RealQuantityTy
     field_normalization_type: Literal["radial", "rectangular"]
@@ -997,6 +992,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "freqs": "Frequencies",
         "lens_units": "Lens Units",
         "field_units": "Field Units",
+        "max_field_r": "Max Field R",
         "max_field_x": "Max Field X",
         "max_field_y": "Max Field Y",
         "field_normalization_type": "Field Normalization Type",
@@ -1014,6 +1010,7 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
         "field_units",
         "max_field_x",
         "max_field_y",
+        "max_field_r",
         "field_normalization_type",
     )
 
@@ -1170,17 +1167,28 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
     @property
     def x(self) -> DoubleArrayQuantityTy:
         """The field values."""
-        res = self._x.m
+        scan_type = self.metadata.scan_type
         if self.metadata.field_normalization_type == "radial":
-            max_field = (self.metadata.max_field_x.m**2 + self.metadata.max_field_y.m**2) ** 0.5
-            res = self._x.m * max_field
+            if scan_type in ("+x", "-x", "+y", "-y", "+Elevation", "-Elevation", "+Azimuth", "-Azimuth"):
+                field_scale = self.metadata.max_field_r.m
+                reverse = scan_type in ("-x", "-y", "-Azimuth", "-Elevation")
+            else:
+                raise ValueError(f"Invalid scan type: '{scan_type}'")
         elif self.metadata.field_normalization_type == "rectangular":
-            if self.metadata.scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
-                res = self._x.m * self.metadata.max_field_x.m
-            elif self.metadata.scan_type in ("+y", "-y", "+Elevation", "-Elevation"):
-                res = self._x.m * self.metadata.max_field_y.m
+            if scan_type in ("+x", "-x", "+Azimuth", "-Azimuth"):
+                field_scale = self.metadata.max_field_x.m
+                reverse = scan_type in ("-x", "-Azimuth")
+            elif scan_type in ("+y", "-y", "+Elevation", "-Elevation"):
+                field_scale = self.metadata.max_field_y.m
+                reverse = scan_type in ("-y", "-Elevation")
+            else:
+                raise ValueError(f"Invalid scan type: '{scan_type}'")
         else:
             raise ValueError(f"Invalid field normalization type: '{self.metadata.field_normalization_type}'")
+
+        res = self._x.m * field_scale
+        if reverse:
+            res = -res
         return to_quantity(res, self.units_x)
 
     @property
@@ -1424,6 +1432,8 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         ax.autoscale(enable=True, tight=tight_autoscale)
         ax.set_ylim(bottom=0, top=1)
+        if self.metadata.scan_type in ("-x", "-y", "-Elevation", "-Azimuth"):
+            ax.set_xlim(left=self.x.m[0], right=self.x.m[-1])
 
         return fig, ax
 
