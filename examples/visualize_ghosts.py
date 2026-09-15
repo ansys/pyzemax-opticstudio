@@ -1,24 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """
 Example of how to visualize second order ghosts in a wide angle lens system.
@@ -28,7 +22,7 @@ Steps:
 - Load the 210 degree field wide angle lens sample system
 - Convert the system to NSC, specifying a sensible mechanical stop extent
 - Combine the detectors into a single large detector
-- Run a ray trace with 100 rays per source and splitting enabled, and automatically
+- Run a ray trace with 250 rays per source and splitting enabled, and automatically
   generate sequences and groups based on the resulting ray paths
 - Draw the system using a ray trace with only second order ghosts filtered, and mark
   the ray intercepts at each surface with a dot colored by source
@@ -58,13 +52,9 @@ with zmx.launch_zos() as zos:
         else:
             nsc_sys.remove(det)
 
-    # Now run a ray trace with 100 rays per source and splitting enabled, and automatically
+    # Now run a ray trace with 250 rays per source and splitting enabled, and automatically
     # generate sequences and groups based on the resulting ray paths
-    with nsc_sys.temp_params():
-        for source in nsc_sys.filter_sources():
-            source.num_analysis_rays = 250
-
-        nsc_sys.tools.run_nsc_ray_trace(split_rays=True, generate_sequences="auto-grouped")
+    nsc_sys.tools.run_nsc_ray_trace(num_rays_per_source=250, split_rays=True, generate_sequences="auto-grouped")
 
     # Finally, draw the system using a ray trace with only second order ghosts filtered, and mark
     # the ray intercepts at each surface with a dot colored by source

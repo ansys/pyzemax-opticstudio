@@ -1,24 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Test NSC Ray Trace generating then reading ZRD file."""
 
@@ -217,13 +211,53 @@ def test_run_nsc_trace_generate_default_zrd_read_all_process_segment_data(
 
         assert segments.num_segments == rays.num_segs_per_ray.sum()
         assert (
-            segments[segments.hit_obj == det.number].size == segments[segments.status == zmx.RayStatus.Terminated].size
+            segments[segments.hit_obj == det.number].size
+            == segments[(segments.status & zmx.RayStatus.Terminated) != 0].size
         )
-        assert not ((segments.status == zmx.RayStatus.TIR) | (segments.status == zmx.RayStatus.OrdinaryRay)).any()
+        assert not (
+            (segments.status & zmx.RayStatus.TIR).astype(bool)
+            | (segments.status & zmx.RayStatus.OrdinaryRay).astype(bool)
+        ).any()
 
         assert_allclose(segments.intensity.m, segments.intensity.m[0], atol=1e-10)
 
         assert rays.indices_where(lambda d: d.hit_obj == det.number).size == expect_num
+
+
+def test_run_nsc_trace_generate_default_zrd_use_explicit_rays(nsc_data_sys, remove_default_generated_zrd):
+    opsys = nsc_data_sys
+
+    out = opsys.tools.run_nsc_ray_trace(
+        rayfile=True,
+        explicit_rays=zmx.ExplicitNscRays(
+            x0=0, y0=0, z0=0, l0=0, m0=0, n0=1, wavenumber=opsys.primary_wavelength.number, power=1.0
+        ),
+    )
+
+    assert out.metadata.zrd_file.is_file()
+    assert out.metadata.zrd_file == opsys.filepath.with_suffix(".ZRD")
+
+    if zmx.get_zos().version.epoch < 2024:
+        with pytest.raises(RuntimeError, match="minimum.*version.*24.*required"):
+            out.read_all_rays()
+    else:
+        rays = out.read_all_rays()
+
+        assert rays
+
+        expect_num = 1
+
+        assert rays.num_rays == expect_num
+        assert rays.wavelengths.size == expect_num
+        assert rays.num_segs_per_ray.size == expect_num
+
+        segments = rays.data
+
+        assert segments.num_segments == rays.num_segs_per_ray.sum()
+
+        term_seg = segments[(segments.status & zmx.RayStatus.Terminated) != 0]
+        assert term_seg.x.m == 0.0
+        assert term_seg.y.m == 0.0
 
 
 @pytest.mark.parametrize(

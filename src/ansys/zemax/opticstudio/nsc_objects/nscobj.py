@@ -1,26 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
-
-# pyright: reportOptionalSubscript=false
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Base NSC object type and associated logic."""
 
@@ -57,10 +49,12 @@ if TYPE_CHECKING:
     from ..opsys.nsc import NscSystem
     from .detectors.polar import DetectorPolarObject
     from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
+    from .faces import NscObjectFaces
     from .nullobj import NullObject
     from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
     from .sources.ellipse import SourceEllipseObject
     from .sources.point import SourcePointObject
+    from .sources.ray import SourceRayObject
     from .sources.volume import SourceVolumeEllipseObject
     from .standard import StandardLensObject, StandardSurfaceObject
     from .stops import StopEllipticalObject, StopRectangularObject
@@ -166,12 +160,23 @@ class NscObject(Component[T_NscObjData], abc.ABC):
             nominal += "\n" + indent(f"Local Rotation   : {self.local_rotation.tolist()}")
         if inside_obj := self.inside_object:
             nominal += "\n\n" + indent(f"Inside Object    : {inside_obj.description}")
+        if faces := self.faces:
+            nominal += "\n\n" + indent(f"Faces            : {'; '.join(f.name for f in faces)}")
         return nominal
 
     @property
     def data_type(self) -> NscObjectType:
         """The :class:`.NscObjectType` literal corresponding to this NSC object."""
         return NscObjectType(int(self.TheNCERow.Type))
+
+    @property
+    def faces(self) -> "NscObjectFaces":
+        """The faces of the object."""
+        from .faces import NscObjectFaces
+
+        if not hasattr(self, "_faces"):
+            self._faces = NscObjectFaces(self)
+        return self._faces
 
     @property
     def has_material(self) -> bool:
@@ -365,6 +370,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
@@ -421,6 +428,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
@@ -484,6 +493,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
                 self._init_params(old_param_names=old_param_names)
                 logdetail(logger, "Changed type of object '%s' from %s -> %s", self.name, old_type.name, new_type.name)
                 self._on_type_change()
+                if hasattr(self, "_faces"):
+                    self._faces.refresh()
             else:
                 raise RuntimeError(f"Failed to change object '{self.name}' to type {new_type.name}!")
 
@@ -511,6 +522,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> Generator["SourceRayObject", None, None]: ...  # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501

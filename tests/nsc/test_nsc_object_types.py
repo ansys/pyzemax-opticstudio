@@ -1,24 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Test basic properties and functionality of different nsc object types."""
 
@@ -70,6 +64,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.StandardSurfaceObjectData, zmx.typing.StandardSurfaceObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
+        (zmx.NscObjectType.SourceRay, zmx.typing.SourceRayObject),
+        (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
@@ -149,3 +145,49 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         assert obj.length_between_vertices(2, 3) == zmx.Quantity(math.sqrt(2), opsys.lens_units)
 
     assert_entries_in_data_str(str(obj), expect_cls.data_class_type)
+
+
+def test_source_ray_random_seed_property(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceRay)
+
+    assert not isinstance(obj.random_seed, Parameter)
+    assert obj.random_seed is False
+
+    obj.random_seed = True
+    assert obj.random_seed is True
+
+    obj.random_seed = False
+    assert obj.random_seed is False
+
+    obj = opsys.append(data=zmx.nsc_objects.sources.SourceRayObjectData(random_seed=True))
+    assert obj.random_seed is True
+
+
+def test_nsc_object_faces(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.StandardLens)
+
+    assert isinstance(obj.faces, zmx.typing.NscObjectFaces)
+    assert len(obj.faces) > 0
+    assert obj.faces.names == tuple(face.name for face in obj.faces)
+
+    face = obj.faces[0]
+    assert isinstance(face, zmx.typing.NscObjectFace)
+    assert face.face_number == 0
+    assert face.number == 0
+    assert str(face) == face.name
+    assert face == face.name
+    assert face in obj.faces
+    assert face.name in obj.faces
+    assert obj.faces.index(face) == 0
+    assert obj.faces[face.name] is face
+    assert obj.faces[face.name.casefold()] is face
+
+    with pytest.raises(ValueError, match="Face index 999 is out of range"):
+        obj.faces[999]
+
+    with pytest.raises(KeyError, match="Face 'nonexistent' not found"):
+        obj.faces["nonexistent"]

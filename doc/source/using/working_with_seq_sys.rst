@@ -460,8 +460,8 @@ Appending and inserting without clearing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If you don't want to clear the existing system, use :meth:`.SeqSystem.append_many` to add elements before
-the Image surface, or :meth:`.SeqSystem.insert_many` to insert at a specific location. In the example below
-we also use the :class:`.FlatStopElement` spec to embed a STOP surface in the system.
+the Image surface, or :meth:`.SeqSystem.insert_many` to insert at a specific location. In the example below,
+the :class:`.FlatStopElement` spec is also used to embed a STOP surface in the system.
 
 .. jupyter-execute::
 

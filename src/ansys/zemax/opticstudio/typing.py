@@ -1,24 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Common types exposed by PyZemax, to be used for type hinting to enhance API usage."""
 
@@ -28,6 +22,7 @@ from .nsc_objects.detectors.rectangle import (
     DetectorColorObject,
     DetectorRectangleObject,
 )
+from .nsc_objects.faces import NscObjectFace, NscObjectFaces
 from .nsc_objects.nscobj import NscObject
 from .nsc_objects.nullobj import NullObject
 from .nsc_objects.plane_geometries import (
@@ -39,10 +34,12 @@ from .nsc_objects.plane_geometries import (
 from .nsc_objects.sources.base import SourceObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
 from .nsc_objects.sources.point import SourcePointObject
+from .nsc_objects.sources.ray import SourceRayObject
 from .nsc_objects.sources.volume import SourceVolumeEllipseObject
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, OpticalSystem, SeqSystem
+from .opsys.nsc import NscSequence
 from .results.outputs.analyses.fans import (
     FullFieldAberrationOutput,
     OpticalPathFanOutput,
@@ -50,7 +47,8 @@ from .results.outputs.analyses.fans import (
     RayFanOutput,
 )
 from .results.outputs.analyses.image_simulation import ImageSimulationOutput
-from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput
+from .results.outputs.analyses.mtf import FftMtfOutput, GeometricMtfOutput, HuygensMtfOutput, NscGeometricMtfOutput
+from .results.outputs.analyses.nscspot import NscSpotOutput
 from .results.outputs.analyses.psf import FftPsfOutput, HuygensPsfOutput
 from .results.outputs.analyses.rms import RmsFieldOutput, RmsFocusOutput, RmsWavelengthOutput
 from .results.outputs.analyses.spot import StandardSpotOutput

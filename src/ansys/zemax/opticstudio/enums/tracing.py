@@ -1,32 +1,26 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Enums associated with ray tracing data."""
 
-from enum import Enum, IntEnum, auto
+from enum import Enum, IntFlag, auto
 from typing import Literal
 
 
-class RayStatus(IntEnum):
+class RayStatus(IntFlag):
     """Status of the ray segment from a NSC Ray Trace."""
 
     Parent = 0x00000000
@@ -45,23 +39,6 @@ class RayStatus(IntEnum):
     OrdinaryRay = 0x00010000
     ExtraordinaryRay = 0x00020000
     WaveShiftPL = 0x00040000
-
-    @classmethod
-    def from_value(cls, value: int):
-        """Get the appropriate :class:`.RayStatus` literal by integer value.
-
-        Parameters
-        ----------
-        value : int
-            Integer value. If this is greater than the maximum literal in
-            this enum, then ``None`` will be returned.
-
-        Returns
-        -------
-        status : :class:`.RayStatus`
-            The first status literal with integer value at least as large as `value`.
-        """
-        return next((x for x in cls if x >= value), None)
 
 
 class BatchRayTraceMode(Enum):

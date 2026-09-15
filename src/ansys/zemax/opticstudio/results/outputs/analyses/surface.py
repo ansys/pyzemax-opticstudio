@@ -1,24 +1,18 @@
 # Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 #
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# http://www.apache.org/licenses/LICENSE-2.0
 #
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """Surface output classes."""
 
@@ -86,8 +80,9 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
         "surf_info": "Surface",
-        "lens_units": "Lens Units",
     }
+
+    _exclude_from_auto_str = (*BaseExecMetadata._exclude_from_auto_str, "lens_units")
 
 
 T_SurfaceExecMetaData = TypeVar("T_SurfaceExecMetaData", bound=BaseSurfaceExecMetadata, default=BaseSurfaceExecMetadata)
@@ -291,7 +286,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         cmap: Optional[Union[str, "Colormap"]] = None,
         **_,
     ):
-        """Plot the surface phase map output results on a single figure.
+        """Plot the surface data map output results on a single figure.
 
         Parameters
         ----------
@@ -483,6 +478,8 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
         TheResults,
         analysis_type: AnalysisType,
         metadata: T_SurfaceCrossExecMetaData,
+        y_index: int = 0,
+        sag_index: int = 1,
         *args,
         **kwargs,
     ):
@@ -502,8 +499,8 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
         val = np.zeros(num_points, dtype=np.float64)
 
         ydata = np.array(Series.YData.Data)
-        y[:] = ydata[:, 0]
-        val[:] = ydata[:, 1]
+        y[:] = ydata[:, y_index]
+        val[:] = ydata[:, sag_index]
 
         self._y_coor: DoubleArrayQuantityTy = Quantity(y, metadata.lens_units)
         self._val: DoubleArrayTy = np.array(val)
@@ -688,7 +685,6 @@ class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     _title_base_levels: ClassVar[int] = 1
     _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
-        "lens_units",
         "remove_option",
         "criterion",
         "reversed",
@@ -713,7 +709,7 @@ class SurfaceSagOutput(BaseSurfaceOutput[SurfaceSagExecMetadata]):
         reverse = f"Reversed: {self.metadata.reversed}"
 
         if self.metadata.remove_option == "bfs":
-            if self.metadata.criterion == "minimum_volume":
+            if self.metadata.criterion == "min_volume":
                 res = f"{surf}\n{removed_option}\n{criterion}\n{reverse}"
             else:
                 res = f"{surf}\n{removed_option}\n{criterion}"
@@ -721,6 +717,56 @@ class SurfaceSagOutput(BaseSurfaceOutput[SurfaceSagExecMetadata]):
             res = f"{surf}\n{removed_option}"
 
         return res
+
+    @property
+    def zlabel(self) -> str:
+        """Label for the z-axis."""
+        return f"{self.__zlabel} [{self.units_z}]"
+
+    @property
+    def units_z(self) -> PlainUnit:
+        """Units of the surface sag data."""
+        return self.metadata.lens_units
+
+
+@dataclass(frozen=True, eq=False)
+class NscSurfaceSagExecMetadata(BaseSurfaceExecMetadata):
+    """The surface sag analysis metadata."""
+
+    face: str
+    remove_option: Literal["base", "bfs", "average", "min"] | None
+    criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    reversed: bool
+
+    _name_formatter = {
+        **BaseSurfaceExecMetadata._name_formatter,
+        "remove_option": "Remove",
+        "reversed": "Reversed Direction",
+    }
+
+    _title_base_levels: ClassVar[int] = 1
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
+        "surf_info",
+        "face",
+        "remove_option",
+        "criterion",
+        "reversed",
+    )
+
+
+class NscSurfaceSagOutput(BaseSurfaceOutput[NscSurfaceSagExecMetadata]):
+    """Surface sag analysis output class."""
+
+    __zlabel = "Surface Sag"
+
+    def __init__(self, TheResults, metadata: NscSurfaceSagExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, analysis_type=AnalysisType.NSCSurfaceSag, metadata=metadata, *args, **kwargs)
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface sag output represents."""
+        return f"Surface sag at Object: {self.metadata.surf_info.label}, Face: {self.metadata.face}"
 
     @property
     def zlabel(self) -> str:
@@ -805,6 +851,70 @@ class SurfaceSagCrossOutput(BaseCrossOutput[SurfaceSagCrossExecMetadata]):
             res = f"{surf}\n{removed_option}"
 
         return res
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return f"{self.__ylabel} [{self.units_y}]"
+
+    @property
+    def units_y(self) -> PlainUnit:
+        """Units of the surface sag data."""
+        return self.metadata.lens_units
+
+
+@dataclass(frozen=True, eq=False)
+class NscSurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
+    """The surface sag analysis metadata."""
+
+    face: str
+    axis: Literal["x", "y"]
+    remove_option: Literal["base", "bfs", "average", "min"] | None
+    criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    reversed: bool
+
+    _name_formatter = {
+        **BaseCrossExecMetadata._name_formatter,
+        "remove_option": "Remove",
+        "reversed": "Reversed Direction",
+    }
+
+    _title_base_levels: ClassVar[int] = 1
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
+        "surf_info",
+        "face",
+        "remove_option",
+        "criterion",
+        "reversed",
+    )
+
+
+class NscSurfaceSagCrossOutput(BaseCrossOutput[NscSurfaceSagCrossExecMetadata]):
+    """Surface sag analysis output class."""
+
+    __ylabel = "Surface Sag"
+
+    def __init__(self, TheResults, metadata: NscSurfaceSagCrossExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.NSCSurfaceSag,
+            metadata=metadata,
+            y_index=1,
+            sag_index=0,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface sag output represents."""
+        return f"Surface sag at Object: {self.metadata.surf_info.label}, Face: {self.metadata.face}"
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The surface sag cross section as a :class:`numpy.ndarray`."""
+        return Quantity(self._val, self.units_y)
 
     @property
     def ylabel(self) -> str:
