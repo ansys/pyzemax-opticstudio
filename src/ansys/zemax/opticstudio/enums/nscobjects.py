@@ -255,7 +255,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.ReverseRadianceDetector, "ReverseRadianceDetector",
     NscObjectType.ReverseRadianceTarget, "ReverseRadianceTarget",
     NscObjectType.Slide, "Slide",
-    NscObjectType.SourceDiffractive, "SourceDiffractive",
     NscObjectType.SourceDiode, "SourceDiode",
     NscObjectType.SourceDLL, "SourceDLL",
     NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile",

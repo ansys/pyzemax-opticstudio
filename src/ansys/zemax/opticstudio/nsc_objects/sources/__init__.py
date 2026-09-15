@@ -17,6 +17,7 @@
 """Non-sequential source object wrappers and tools."""
 
 from .base import SourceObject, SourceObjectData
+from .diffractive import SourceDiffractiveObject, SourceDiffractiveObjectData
 from .ellipse import SourceEllipseObject, SourceEllipseObjectData
 from .file import SourceFileObject, SourceFileObjectData
 from .point import SourcePointObject, SourcePointObjectData

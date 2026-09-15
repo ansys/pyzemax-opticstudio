@@ -25,6 +25,7 @@ from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from .nscobj import ProxyNscObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
+from .sources.diffractive import SourceDiffractiveObject
 from .sources.ellipse import SourceEllipseObject
 from .sources.file import SourceFileObject
 from .sources.point import SourcePointObject
@@ -53,6 +54,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return NullObject
         case NscObjectType.Rectangle:
             return RectangleObject
+        case NscObjectType.SourceDiffractive:
+            return SourceDiffractiveObject
         case NscObjectType.SourceEllipse:
             return SourceEllipseObject
         case NscObjectType.SourceFile:

@@ -32,6 +32,7 @@ from .nsc_objects.plane_geometries import (
     TriangleObject,
 )
 from .nsc_objects.sources.base import SourceObject
+from .nsc_objects.sources.diffractive import SourceDiffractiveObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
 from .nsc_objects.sources.file import SourceFileObject
 from .nsc_objects.sources.point import SourcePointObject

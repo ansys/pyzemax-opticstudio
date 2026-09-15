@@ -63,6 +63,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.StandardLensObjectData, zmx.typing.StandardLensObject),
         (zmx.NscObjectType.StandardSurface, zmx.typing.StandardSurfaceObject),
         (zmx.nsc_objects.StandardSurfaceObjectData, zmx.typing.StandardSurfaceObject),
+        (zmx.NscObjectType.SourceDiffractive, zmx.typing.SourceDiffractiveObject),
+        (zmx.nsc_objects.sources.SourceDiffractiveObjectData, zmx.typing.SourceDiffractiveObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceRay, zmx.typing.SourceRayObject),
@@ -224,6 +226,22 @@ def test_source_file_filename_property(default_nsc_sys, tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="Source file filename 'missing.dat' is invalid"):
         obj.filename = "missing.dat"
+
+
+def test_source_diffractive_sampling_property(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceDiffractive)
+
+    assert not isinstance(obj.sampling, Parameter)
+    assert obj.sampling == "32x32"
+
+    obj.sampling = "64x64"
+
+    assert obj.sampling == "64x64"
+
+    with pytest.raises(ValueError, match="Expected sampling to be one of"):
+        obj.sampling = "bad"  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def test_source_file_wavelength_range(default_nsc_sys):
