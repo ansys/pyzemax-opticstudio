@@ -24,8 +24,16 @@ import pytest
 
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.parameter.base import Parameter
+from ansys.zemax.opticstudio.parameter.coord import PositionParameter
 from ansys.zemax.opticstudio.parameter.radius import NscCurvatureAuxParameter, NscRadiusOfCurvParameter
-from ansys.zemax.opticstudio.parameter.sources import GaussianBeamPositionParameter, GaussianBeamSizeParameter
+from ansys.zemax.opticstudio.parameter.sdia import HalfWidthParameter
+from ansys.zemax.opticstudio.parameter.sources import (
+    CosineExponentParameter,
+    GaussDistributionParameter,
+    GaussianBeamPositionParameter,
+    GaussianBeamSizeParameter,
+    SourceDistanceParameter,
+)
 
 from ..utils import assert_entries_in_data_str
 
@@ -72,6 +80,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceRay, zmx.typing.SourceRayObject),
         (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
+        (zmx.NscObjectType.SourceRectangle, zmx.typing.SourceRectangleObject),
+        (zmx.nsc_objects.sources.SourceRectangleObjectData, zmx.typing.SourceRectangleObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.SourceEULUMDATFile, zmx.typing.SourceEULUMDATFileObject),
@@ -387,6 +397,39 @@ def test_source_gaussian_parameters(default_nsc_sys):
 
     assert obj.beam_size.value == zmx.Quantity(2.5, opsys.lens_units)
     assert obj.beam_position.value == zmx.Quantity(4.0, opsys.lens_units)
+
+
+def test_source_rectangle_parameters(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceRectangle)
+
+    assert isinstance(obj.x_half_width, HalfWidthParameter)
+    assert isinstance(obj.y_half_width, HalfWidthParameter)
+    assert isinstance(obj.distance, SourceDistanceParameter)
+    assert isinstance(obj.cosine_exp, CosineExponentParameter)
+    assert isinstance(obj.gauss_x, GaussDistributionParameter)
+    assert isinstance(obj.gauss_y, GaussDistributionParameter)
+    assert isinstance(obj.source_x, PositionParameter)
+    assert isinstance(obj.source_y, PositionParameter)
+
+    obj.x_half_width = 1.0
+    obj.y_half_width = 2.0
+    obj.distance = 3.0
+    obj.cosine_exp = 4.0
+    obj.gauss_x = 5.0
+    obj.gauss_y = 6.0
+    obj.source_x = 7.0
+    obj.source_y = 8.0
+
+    assert obj.x_half_width.value == zmx.Quantity(1.0, opsys.lens_units)
+    assert obj.y_half_width.value == zmx.Quantity(2.0, opsys.lens_units)
+    assert obj.distance.value == zmx.Quantity(3.0, opsys.lens_units)
+    assert obj.cosine_exp.value == 4.0
+    assert obj.gauss_x.value == 5.0
+    assert obj.gauss_y.value == 6.0
+    assert obj.source_x.value == zmx.Quantity(7.0, opsys.lens_units)
+    assert obj.source_y.value == zmx.Quantity(8.0, opsys.lens_units)
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):

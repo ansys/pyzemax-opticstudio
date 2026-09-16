@@ -32,4 +32,5 @@ from .file import (
 from .gauss import SourceGaussianObject, SourceGaussianObjectData
 from .point import SourcePointObject, SourcePointObjectData
 from .ray import SourceRayObject, SourceRayObjectData
+from .rectangle import SourceRectangleObject, SourceRectangleObjectData
 from .volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData

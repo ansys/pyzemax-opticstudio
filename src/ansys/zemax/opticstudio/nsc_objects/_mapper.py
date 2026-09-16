@@ -31,6 +31,7 @@ from .sources.file import SourceDLLObject, SourceEULUMDATFileObject, SourceFileO
 from .sources.gauss import SourceGaussianObject
 from .sources.point import SourcePointObject
 from .sources.ray import SourceRayObject
+from .sources.rectangle import SourceRectangleObject
 from .sources.volume import SourceVolumeEllipseObject
 from .standard import StandardLensObject, StandardSurfaceObject
 from .stops import StopEllipticalObject, StopRectangularObject
@@ -73,6 +74,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return SourcePointObject
         case NscObjectType.SourceRay:
             return SourceRayObject
+        case NscObjectType.SourceRectangle:
+            return SourceRectangleObject
         case NscObjectType.SourceVolumeElliptical:
             return SourceVolumeEllipseObject
         case NscObjectType.StandardLens:
