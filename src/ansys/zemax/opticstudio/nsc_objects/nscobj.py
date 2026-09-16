@@ -59,6 +59,7 @@ if TYPE_CHECKING:
     from .sources.point import SourcePointObject
     from .sources.ray import SourceRayObject
     from .sources.rectangle import SourceRectangleObject
+    from .sources.tube import SourceTubeObject
     from .sources.volume import SourceVolumeEllipseObject
     from .standard import StandardLensObject, StandardSurfaceObject
     from .stops import StopEllipticalObject, StopRectangularObject
@@ -390,6 +391,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> "SourceRectangleObject": ... # noqa: E501
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> "SourceTubeObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.DetectorRectangle, "DetectorRectangle"]) -> "DetectorRectangleObject": ... # noqa: E501
@@ -462,6 +465,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> "SourceRectangleObject": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> "SourceTubeObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
     @overload
@@ -578,6 +583,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> Generator["SourceRectangleObject", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> Generator["SourceTubeObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501

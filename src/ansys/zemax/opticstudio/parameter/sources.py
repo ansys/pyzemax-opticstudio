@@ -72,6 +72,22 @@ class GaussianBeamPositionParameter(LensQuantityParameter[CommonParameterSolver[
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
+class TubeLengthParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the length of a source tube."""
+
+    _name = "Length"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class TubeRadiusParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the radius of a source tube."""
+
+    _name = "Radius A"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
 class WavenumberParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A wave-number type parameter."""
 

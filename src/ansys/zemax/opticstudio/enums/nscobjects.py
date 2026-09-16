@@ -260,7 +260,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.SourceImported, "SourceImported",
     NscObjectType.SourceObject, "SourceObject",
     NscObjectType.SourceRadial, "SourceRadial",
-    NscObjectType.SourceTube, "SourceTube",
     NscObjectType.SourceTwoAngle, "SourceTwoAngle",
     NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical",
     NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular",

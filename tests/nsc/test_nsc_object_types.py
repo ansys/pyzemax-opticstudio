@@ -33,6 +33,8 @@ from ansys.zemax.opticstudio.parameter.sources import (
     GaussianBeamPositionParameter,
     GaussianBeamSizeParameter,
     SourceDistanceParameter,
+    TubeLengthParameter,
+    TubeRadiusParameter,
 )
 
 from ..utils import assert_entries_in_data_str
@@ -82,6 +84,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
         (zmx.NscObjectType.SourceRectangle, zmx.typing.SourceRectangleObject),
         (zmx.nsc_objects.sources.SourceRectangleObjectData, zmx.typing.SourceRectangleObject),
+        (zmx.NscObjectType.SourceTube, zmx.typing.SourceTubeObject),
+        (zmx.nsc_objects.sources.SourceTubeObjectData, zmx.typing.SourceTubeObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.SourceEULUMDATFile, zmx.typing.SourceEULUMDATFileObject),
@@ -430,6 +434,21 @@ def test_source_rectangle_parameters(default_nsc_sys):
     assert obj.gauss_y.value == 6.0
     assert obj.source_x.value == zmx.Quantity(7.0, opsys.lens_units)
     assert obj.source_y.value == zmx.Quantity(8.0, opsys.lens_units)
+
+
+def test_source_tube_parameters(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceTube)
+
+    assert isinstance(obj.tube_length, TubeLengthParameter)
+    assert isinstance(obj.tube_radius, TubeRadiusParameter)
+
+    obj.tube_length = 2.5
+    obj.tube_radius = 4.0
+
+    assert obj.tube_length.value == zmx.Quantity(2.5, opsys.lens_units)
+    assert obj.tube_radius.value == zmx.Quantity(4.0, opsys.lens_units)
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):
