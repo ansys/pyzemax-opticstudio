@@ -40,6 +40,7 @@ from .nsc_objects.sources.file import (
     SourceFileObject,
     SourceIESNAFileObject,
 )
+from .nsc_objects.sources.gauss import SourceGaussianObject
 from .nsc_objects.sources.point import SourcePointObject
 from .nsc_objects.sources.ray import SourceRayObject
 from .nsc_objects.sources.volume import SourceVolumeEllipseObject

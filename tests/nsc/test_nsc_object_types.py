@@ -25,6 +25,7 @@ import pytest
 import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.parameter.base import Parameter
 from ansys.zemax.opticstudio.parameter.radius import NscCurvatureAuxParameter, NscRadiusOfCurvParameter
+from ansys.zemax.opticstudio.parameter.sources import GaussianBeamPositionParameter, GaussianBeamSizeParameter
 
 from ..utils import assert_entries_in_data_str
 
@@ -77,6 +78,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceEULUMDATFileObjectData, zmx.typing.SourceEULUMDATFileObject),
         (zmx.NscObjectType.SourceFile, zmx.typing.SourceFileObject),
         (zmx.nsc_objects.sources.SourceFileObjectData, zmx.typing.SourceFileObject),
+        (zmx.NscObjectType.SourceGaussian, zmx.typing.SourceGaussianObject),
+        (zmx.nsc_objects.sources.SourceGaussianObjectData, zmx.typing.SourceGaussianObject),
         (zmx.NscObjectType.SourceIESNAFile, zmx.typing.SourceIESNAFileObject),
         (zmx.nsc_objects.sources.SourceIESNAFileObjectData, zmx.typing.SourceIESNAFileObject),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
@@ -369,6 +372,21 @@ def test_source_iesna_file_properties(default_nsc_sys, tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="IESNA source file filename 'missing.ies' is invalid"):
         obj.filename = "missing.ies"
+
+
+def test_source_gaussian_parameters(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceGaussian)
+
+    assert isinstance(obj.beam_size, GaussianBeamSizeParameter)
+    assert isinstance(obj.beam_position, GaussianBeamPositionParameter)
+
+    obj.beam_size = 2.5
+    obj.beam_position = 4.0
+
+    assert obj.beam_size.value == zmx.Quantity(2.5, opsys.lens_units)
+    assert obj.beam_position.value == zmx.Quantity(4.0, opsys.lens_units)
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):

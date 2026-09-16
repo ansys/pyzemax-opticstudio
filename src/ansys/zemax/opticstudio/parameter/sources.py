@@ -56,6 +56,22 @@ class PowerParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float
         super().__init__("W", *args, **kwargs)
 
 
+class GaussianBeamSizeParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the Gaussian beam radius at the 1/e^2 intensity point."""
+
+    _name = "Beam Size"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class GaussianBeamPositionParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the distance from the apparent divergence point to the source plane."""
+
+    _name = "Position"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
 class WavenumberParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A wave-number type parameter."""
 

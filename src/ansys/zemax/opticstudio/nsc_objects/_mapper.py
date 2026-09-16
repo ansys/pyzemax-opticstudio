@@ -28,6 +28,7 @@ from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, Tri
 from .sources.diffractive import SourceDiffractiveObject
 from .sources.ellipse import SourceEllipseObject
 from .sources.file import SourceDLLObject, SourceEULUMDATFileObject, SourceFileObject, SourceIESNAFileObject
+from .sources.gauss import SourceGaussianObject
 from .sources.point import SourcePointObject
 from .sources.ray import SourceRayObject
 from .sources.volume import SourceVolumeEllipseObject
@@ -64,6 +65,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return SourceEULUMDATFileObject
         case NscObjectType.SourceFile:
             return SourceFileObject
+        case NscObjectType.SourceGaussian:
+            return SourceGaussianObject
         case NscObjectType.SourceIESNAFile:
             return SourceIESNAFileObject
         case NscObjectType.SourcePoint:

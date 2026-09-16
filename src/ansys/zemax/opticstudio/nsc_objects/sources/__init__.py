@@ -29,6 +29,7 @@ from .file import (
     SourceIESNAFileObject,
     SourceIESNAFileObjectData,
 )
+from .gauss import SourceGaussianObject, SourceGaussianObjectData
 from .point import SourcePointObject, SourcePointObjectData
 from .ray import SourceRayObject, SourceRayObjectData
 from .volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData
