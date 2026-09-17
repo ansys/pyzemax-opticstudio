@@ -15,6 +15,11 @@
 # limitations under the License.
 
 """
+.. _ref_diffr_grating:
+
+Diffraction grating parameter scan
+==================================
+
 Example demonstrating parameter scan of diffraction grating spacing and effect on geometric MTF.
 
 Steps:

@@ -14,7 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Execute a non-sequential ray trace and process the resulting ZRD file.
+"""
+.. _ref_simple_nsc_trace:
+
+Simple NSC ray trace
+====================
+
+Execute a non-sequential ray trace and process the resulting ZRD file.
 
 Steps:
 

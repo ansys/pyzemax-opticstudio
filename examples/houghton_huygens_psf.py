@@ -14,7 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Run a Huygens PSF analysis on the Houghton telescope sample file.
+"""
+.. _ref_houghton_huygens_psf:
+
+Houghton Huygens PSF
+====================
+
+Run a Huygens PSF analysis on the Houghton telescope sample file.
 
 Steps:
 

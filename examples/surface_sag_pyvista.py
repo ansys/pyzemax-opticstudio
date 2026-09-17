@@ -15,6 +15,12 @@
 # limitations under the License.
 
 """
+
+.. _ref_surface_sag_pyvista:
+
+Surface sag analysis
+====================
+
 Execute a surface sag analysis and use the built-in PyVista plotting method to visualize the results.
 
 Steps:

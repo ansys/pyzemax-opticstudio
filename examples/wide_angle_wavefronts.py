@@ -14,7 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Run wavefront map analyses on all field and wavelength combinations in a system.
+"""
+.. _ref_wide_angle_wavefronts:
+
+Wide angle wavefronts
+=====================
+
+Run wavefront map analyses on all field and wavelength combinations in a system.
 
 Steps:
 

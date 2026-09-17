@@ -15,6 +15,11 @@
 # limitations under the License.
 
 """
+.. _ref_visualize_ghosts:
+
+Visualize second order ghosts
+=============================
+
 Example of how to visualize second order ghosts in a wide angle lens system.
 
 Steps:

@@ -15,6 +15,11 @@
 # limitations under the License.
 
 """
+.. _ref_single_ray_trace:
+
+Single ray trace
+================
+
 Example of running a single ray trace analysis then tabulating and plotting the results.
 
 Steps:

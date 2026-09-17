@@ -14,7 +14,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Scan over parameters of a system to observe impact on specific analysis results.
+"""
+.. _ref_double_gauss_param_scan:
+
+Double Gauss parameter scan
+===========================
+
+Scan over parameters of a system to observe impact on specific analysis results.
 
 Steps:
 

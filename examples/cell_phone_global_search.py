@@ -15,6 +15,11 @@
 # limitations under the License.
 
 """
+.. _ref_cell_phone_global_search:
+
+Cell phone global search
+========================
+
 Example of using Global Search to generate candidate designs for a cell phone camera system.
 
 Steps:
