@@ -73,3 +73,7 @@ with zmx.launch_zos() as zos:
             design.analyses.run_wavefront_map().plot(fig=fig, header=False, title=f"Design {i+1}", show=False)
 
     plt.show()
+
+    # Sphinx-gallery inspects example globals after execution while scraping matplotlib output.
+    # Clear ZOS-backed objects before the context manager closes the underlying system.
+    design = opsys = out = zos = None
