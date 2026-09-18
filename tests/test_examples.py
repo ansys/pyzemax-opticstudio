@@ -6,6 +6,8 @@ import runpy
 import sys
 from types import ModuleType, SimpleNamespace
 
+import pytest
+
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 
@@ -150,5 +152,13 @@ def test_cell_phone_global_search_leaves_no_closed_zos_objects_in_globals(monkey
     class _FakeAnimation:
         pass
 
-    for value in namespace.values():
-        isinstance(value, _FakeAnimation)
+    for name, value in namespace.items():
+        try:
+            isinstance(value, _FakeAnimation)
+        except RuntimeError as exc:  # pragma: no cover - exercised by the broken example behavior
+            pytest.fail(f"Sphinx-gallery inspection hit a closed ZOS-backed global {name!r}: {exc}")
+
+    assert namespace["zos"] is None
+    assert namespace["opsys"] is None
+    assert namespace["out"] is None
+    assert namespace["design"] is None
