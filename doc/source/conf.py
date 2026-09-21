@@ -23,7 +23,7 @@ html_short_title = html_title = "pyzemax-opticstudio"
 # specify the location of your github repo
 html_theme_options = {
     "logo": "pyansys",
-    "github_url": "https://github.com/ansys-internal/pyzemax-opticstudio",
+    "github_url": "https://github.com/ansys/pyzemax-opticstudio",
     "show_prev_next": False,
     "show_breadcrumbs": True,
     "additional_breadcrumbs": [
@@ -106,4 +106,4 @@ suppress_warnings = ["autoapi"]
 # If we are on a release, we have to ignore the "release" URLs, since it is not
 # available until the release is published.
 if switcher_version != "dev":
-    linkcheck_ignore.append(f"https://github.com/ansys-internal/pyzemax-opticstudio/releases/tag/v{__version__}")
+    linkcheck_ignore.append(f"https://github.com/ansys/pyzemax-opticstudio/releases/tag/v{__version__}")

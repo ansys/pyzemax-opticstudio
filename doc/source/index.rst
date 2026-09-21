@@ -15,8 +15,8 @@
 **Quick Links**:
 `Installation <using/installation.html>`_ |
 `Quick Reference <quickref.html>`_ |
-`Source Code <https://github.com/ansys-internal/pyzemax-opticstudio>`_ |
-`Issue Tracker <https://github.com/ansys-internal/pyzemax-opticstudio/issues>`_
+`Source Code <https://github.com/ansys/pyzemax-opticstudio>`_ |
+`Issue Tracker <https://github.com/ansys/pyzemax-opticstudio/issues>`_
 
 PyZemax is an open source package wrapping the Ansys Zemax OpticStudio (AZOS) API (ZOS-API), enhancing
 the API experience via more Pythonic workflows and interoperability with popular Python libraries.
