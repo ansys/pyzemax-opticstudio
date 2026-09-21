@@ -43,3 +43,5 @@ if __name__ == "__main__":
     out.pvplot()
 
     zos.close()
+
+    opsys = out = zos = None

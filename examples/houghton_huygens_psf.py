@@ -48,3 +48,5 @@ with zmx.launch_zos(load="Samples/Sequential/Telescopes/Houghton.zmx") as zos:
 
     fig.sca(ax_psf)
     out.plot(fig=fig, plot_type="surface", log=True)
+
+    opsys = out = zos = None

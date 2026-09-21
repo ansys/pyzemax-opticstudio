@@ -53,3 +53,5 @@ if __name__ == "__main__":
         out.plot()
 
     zos.close()
+
+design = opsys = out = zos = None

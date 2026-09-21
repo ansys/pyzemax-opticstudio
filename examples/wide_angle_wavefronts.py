@@ -85,3 +85,4 @@ with zmx.launch_zos() as zos:
 img_file = EXAMPLE_FILE.with_suffix(".png")
 fig.savefig(img_file, bbox_inches="tight")
 zmx.LOGGER.info("Saved wavefront maps figure to: '%s'", img_file.resolve())
+opsys = out = zos = None

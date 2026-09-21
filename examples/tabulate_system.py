@@ -34,3 +34,5 @@ with zmx.launch_zos() as zos:
 
     nsc_opsys = zos.load_nsc_sample("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx")
     nsc_opsys.tabulate()
+
+    seq_opsys = nsc_opsys = zos = None

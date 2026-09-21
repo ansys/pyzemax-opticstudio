@@ -44,3 +44,5 @@ if __name__ == "__main__":
     out_mtf.plot()
 
     zos.close()
+
+    opsys = out_mtf = zos = None

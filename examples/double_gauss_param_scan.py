@@ -150,3 +150,4 @@ out_cfs.plot(show=False)
 
 # Don’t block gallery execution
 plt.close("all")
+opsys = out_conic = out_radius = out_thick = out_mat = out_wave = out_cfs = zos = None

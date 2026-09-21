@@ -92,3 +92,4 @@ with zmx.launch_zos() as zos:
 
 # Don’t block gallery execution
 plt.close(fig_spot)
+opsys = out = zos = None
