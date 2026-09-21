@@ -28,6 +28,8 @@ from .file import (
     SourceFileObjectData,
     SourceIESNAFileObject,
     SourceIESNAFileObjectData,
+    SourceImportedObject,
+    SourceImportedObjectData,
 )
 from .gauss import SourceGaussianObject, SourceGaussianObjectData
 from .point import SourcePointObject, SourcePointObjectData

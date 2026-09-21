@@ -96,6 +96,14 @@ class ChordToleranceParameter(LensQuantityParameter[CommonParameterSolver[PlainQ
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
+class SourceImportedScaleParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the dimensionless scale factor of an imported source."""
+
+    _name = "Scale"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
 class WavenumberParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A wave-number type parameter."""
 

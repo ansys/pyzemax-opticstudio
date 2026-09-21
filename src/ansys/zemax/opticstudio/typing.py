@@ -45,6 +45,7 @@ from .nsc_objects.sources.file import (
     SourceEULUMDATFileObject,
     SourceFileObject,
     SourceIESNAFileObject,
+    SourceImportedObject,
 )
 from .nsc_objects.sources.gauss import SourceGaussianObject
 from .nsc_objects.sources.point import SourcePointObject

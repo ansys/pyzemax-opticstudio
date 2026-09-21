@@ -23,6 +23,8 @@ from typing import ClassVar, Generator, TypeVar
 
 from ...enums import NscObjectType
 from ...env import logdetail, tighten_log_level
+from ...parameter.base import _ParameterInfo
+from ...parameter.sources import CosineExponentParameter, SourceImportedScaleParameter
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ...utilities.strings import quoted, suggest_matches
 from ...utilities.units import to_quantity
@@ -119,6 +121,57 @@ class SourceIESNAFileObjectData(_FileBackedSourceObjectData):
         **SourceObjectData._name_formatter,
         "filepath": "IESNA File",
     }
+
+
+@dataclass(init=False, frozen=True)
+class SourceImportedObjectData(_FileBackedSourceObjectData):
+    """Data associated with a non-sequential imported source object."""
+
+    scale: float = 1.0
+    cos_factor: float = 1.0
+
+    _obj_type = NscObjectType.SourceImported
+
+    _name_formatter = {
+        **SourceObjectData._name_formatter,
+        "filepath": "CAD File",
+        "scale": "Scale",
+        "cos_factor": "Cosine Factor",
+    }
+
+    def __init__(
+        self,
+        x: ConvertableToRealScalarQuantityTy = 0.0,
+        y: ConvertableToRealScalarQuantityTy = 0.0,
+        z: ConvertableToRealScalarQuantityTy = 0.0,
+        tx: ConvertableToRealScalarQuantityTy = 0.0,
+        ty: ConvertableToRealScalarQuantityTy = 0.0,
+        tz: ConvertableToRealScalarQuantityTy = 0.0,
+        num_analysis_rays: int = 0,
+        num_layout_rays: int = 0,
+        power: ConvertableToRealScalarQuantityTy = 1.0,
+        wave_number: int = 0,
+        filepath: Path | str | None = None,
+        scale: float = 1.0,
+        cos_factor: float = 1.0,
+    ):
+        """Construct the imported source object data."""
+        super().__init__(
+            x=x,
+            y=y,
+            z=z,
+            tx=tx,
+            ty=ty,
+            tz=tz,
+            num_analysis_rays=num_analysis_rays,
+            num_layout_rays=num_layout_rays,
+            power=power,
+            wave_number=wave_number,
+            filepath=filepath,
+        )
+
+        object.__setattr__(self, "scale", scale)
+        object.__setattr__(self, "cos_factor", cos_factor)
 
 
 T_FileBackedSourceObjectData = TypeVar("T_FileBackedSourceObjectData", bound=_FileBackedSourceObjectData)
@@ -388,3 +441,48 @@ class SourceIESNAFileObject(_LumensFileBackedSourceObject[SourceIESNAFileObjectD
 
     def _get_file_directories(self) -> list[Path]:
         return self.__get_iesna_file_directories()
+
+
+class SourceImportedObject(_FileBackedSourceObject[SourceImportedObjectData]):
+    """An imported source non-sequential object type."""
+
+    data_class_type = SourceImportedObjectData
+
+    _api_data_name = "IObjectSourceImported"
+    _availability_log_label = "Imported Source CAD File"
+    _default_warning_label = "imported source CAD file"
+    _error_label = "Imported source CAD file"
+    _available_label = "imported source CAD files"
+    _set_log_label = "imported source CAD file"
+    _directory_parts = ("Objects", "CAD Files")
+    _extensions = (".iges", ".stp", ".sat")
+
+    _param_metadata = {
+        **_FileBackedSourceObject._param_metadata,
+        "scale": _ParameterInfo(SourceImportedScaleParameter, "TheData.ScaleCell"),
+        "cos_factor": _ParameterInfo(CosineExponentParameter, "TheData.CosFactorCell"),
+    }
+
+    def __get_source_imported_directories(self) -> list[Path]:
+        return self._get_default_file_directories()
+
+    def _get_file_directories(self) -> list[Path]:
+        return self.__get_source_imported_directories()
+
+    @property
+    def scale(self) -> SourceImportedScaleParameter:
+        """Dimensionless scale factor for the full imported source geometry."""
+        return self._scale
+
+    @scale.setter
+    def scale(self, value: float):
+        self._scale.value = value
+
+    @property
+    def cos_factor(self) -> CosineExponentParameter:
+        """Cosine factor for the imported source distribution."""
+        return self._cos_factor
+
+    @cos_factor.setter
+    def cos_factor(self, value: float):
+        self._cos_factor.value = value

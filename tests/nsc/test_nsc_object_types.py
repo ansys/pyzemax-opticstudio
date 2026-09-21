@@ -35,6 +35,7 @@ from ansys.zemax.opticstudio.parameter.sources import (
     GaussianBeamPositionParameter,
     GaussianBeamSizeParameter,
     SourceDistanceParameter,
+    SourceImportedScaleParameter,
     TubeLengthParameter,
     TubeRadiusParameter,
 )
@@ -100,6 +101,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceGaussianObjectData, zmx.typing.SourceGaussianObject),
         (zmx.NscObjectType.SourceIESNAFile, zmx.typing.SourceIESNAFileObject),
         (zmx.nsc_objects.sources.SourceIESNAFileObjectData, zmx.typing.SourceIESNAFileObject),
+        (zmx.NscObjectType.SourceImported, zmx.typing.SourceImportedObject),
+        (zmx.nsc_objects.sources.SourceImportedObjectData, zmx.typing.SourceImportedObject),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
         (
             zmx.nsc_objects.sources.SourceVolumeEllipseObjectData,
@@ -167,6 +170,7 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
                 zmx.NscObjectType.SourceEULUMDATFile,
                 zmx.NscObjectType.SourceFile,
                 zmx.NscObjectType.SourceIESNAFile,
+                zmx.NscObjectType.SourceImported,
             )
             and field.name == "filepath"
         ):
@@ -439,6 +443,58 @@ def test_source_iesna_file_properties(default_nsc_sys, tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="IESNA source file filename 'missing.ies' is invalid"):
         obj.filename = "missing.ies"
+
+
+def test_source_imported_file_properties(default_nsc_sys, tmp_path, monkeypatch):
+    opsys = default_nsc_sys
+    cad_dir = tmp_path / "Objects" / "CAD Files"
+    cad_dir.mkdir(parents=True)
+    source_file = cad_dir / "test_source.iges"
+    source_file.write_text("", encoding="utf-8")
+    (cad_dir / "test_source.stp").write_text("", encoding="utf-8")
+    (cad_dir / "test_source.sat").write_text("", encoding="utf-8")
+    (cad_dir / "not_a_source.txt").write_text("", encoding="utf-8")
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceImported)
+    reload_count = 0
+
+    def reload():
+        nonlocal reload_count
+        reload_count += 1
+        return True
+
+    monkeypatch.setattr(obj, "_SourceImportedObject__get_source_imported_directories", lambda: [cad_dir])
+    monkeypatch.setattr(obj, "reload", reload)
+
+    assert set(obj.get_available_filenames()) == {"test_source.iges", "test_source.sat", "test_source.stp"}
+
+    obj.filename = source_file.name
+
+    assert obj.filename == source_file.name
+    assert obj.comment == source_file.name
+    assert obj.filepath == source_file
+    assert reload_count == 1
+
+    obj.filepath = source_file
+    assert obj.filename == source_file.name
+    assert reload_count == 2
+
+    obj.filename = None
+    assert obj.filename in {"test_source.iges", "test_source.sat", "test_source.stp"}
+    assert obj.filepath == cad_dir / obj.filename
+    assert reload_count == 3
+
+    assert isinstance(obj.scale, SourceImportedScaleParameter)
+    assert isinstance(obj.cos_factor, CosineExponentParameter)
+
+    obj.scale = 2.5
+    obj.cos_factor = 4.0
+
+    assert obj.scale.value == 2.5
+    assert obj.cos_factor.value == 4.0
+
+    with pytest.raises(ValueError, match="Imported source CAD file filename 'missing.iges' is invalid"):
+        obj.filename = "missing.iges"
 
 
 def test_source_gaussian_parameters(default_nsc_sys):
