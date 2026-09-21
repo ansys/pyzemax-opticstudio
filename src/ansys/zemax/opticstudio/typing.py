@@ -53,7 +53,11 @@ from .nsc_objects.sources.ray import SourceRayObject
 from .nsc_objects.sources.rectangle import SourceRectangleObject
 from .nsc_objects.sources.reference import SourceReferenceObject
 from .nsc_objects.sources.tube import SourceTubeObject
-from .nsc_objects.sources.volume import SourceVolumeEllipseObject
+from .nsc_objects.sources.volume import (
+    SourceVolumeCylindricalObject,
+    SourceVolumeEllipseObject,
+    SourceVolumeRectangularObject,
+)
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, OpticalSystem, SeqSystem

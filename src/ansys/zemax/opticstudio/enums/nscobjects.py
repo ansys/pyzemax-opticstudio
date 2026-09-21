@@ -268,8 +268,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.SourceFilament, "SourceFilament",
     NscObjectType.SourceRadial, "SourceRadial",
     NscObjectType.SourceTwoAngle, "SourceTwoAngle",
-    NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical",
-    NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular",
     NscObjectType.Sphere, "Sphere",
     NscObjectType.Swept, "Swept",
     NscObjectType.TabulatedFactedRadial, "TabulatedFactedRadial",

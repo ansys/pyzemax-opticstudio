@@ -27,7 +27,7 @@ import ansys.zemax.opticstudio as zmx
 from ansys.zemax.opticstudio.parameter.base import Parameter
 from ansys.zemax.opticstudio.parameter.coord import PositionParameter
 from ansys.zemax.opticstudio.parameter.radius import NscCurvatureAuxParameter, NscRadiusOfCurvParameter
-from ansys.zemax.opticstudio.parameter.sdia import HalfWidthParameter
+from ansys.zemax.opticstudio.parameter.sdia import HalfWidthParameter, ZHalfWidthParameter
 from ansys.zemax.opticstudio.parameter.sources import (
     ChordToleranceParameter,
     CosineExponentParameter,
@@ -103,10 +103,20 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceIESNAFileObjectData, zmx.typing.SourceIESNAFileObject),
         (zmx.NscObjectType.SourceImported, zmx.typing.SourceImportedObject),
         (zmx.nsc_objects.sources.SourceImportedObjectData, zmx.typing.SourceImportedObject),
+        (zmx.NscObjectType.SourceVolumeCylindrical, zmx.typing.SourceVolumeCylindricalObject),
+        (
+            zmx.nsc_objects.sources.SourceVolumeCylindricalObjectData,
+            zmx.typing.SourceVolumeCylindricalObject,
+        ),
         (zmx.NscObjectType.SourceVolumeElliptical, zmx.typing.SourceVolumeEllipseObject),
         (
             zmx.nsc_objects.sources.SourceVolumeEllipseObjectData,
             zmx.typing.SourceVolumeEllipseObject,
+        ),
+        (zmx.NscObjectType.SourceVolumeRectangular, zmx.typing.SourceVolumeRectangularObject),
+        (
+            zmx.nsc_objects.sources.SourceVolumeRectangularObjectData,
+            zmx.typing.SourceVolumeRectangularObject,
         ),
         (zmx.NscObjectType.StopElliptical, zmx.typing.StopEllipticalObject),
         (zmx.nsc_objects.stops.StopEllipticalObjectData, zmx.typing.StopEllipticalObject),
@@ -589,6 +599,32 @@ def test_source_reference_object_parameters(default_nsc_sys):
 
     assert obj.chord_tol.value == zmx.Quantity(2.5, opsys.lens_units)
     assert obj.cos_factor.value == 4.0
+
+
+@pytest.mark.parametrize(
+    "obj_type",
+    (
+        zmx.NscObjectType.SourceVolumeCylindrical,
+        zmx.NscObjectType.SourceVolumeElliptical,
+        zmx.NscObjectType.SourceVolumeRectangular,
+    ),
+)
+def test_source_volume_half_width_parameters(default_nsc_sys, obj_type):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=obj_type)
+
+    assert isinstance(obj.x_half_width, HalfWidthParameter)
+    assert isinstance(obj.y_half_width, HalfWidthParameter)
+    assert isinstance(obj.z_half_width, ZHalfWidthParameter)
+
+    obj.x_half_width = 1.0
+    obj.y_half_width = 2.0
+    obj.z_half_width = 3.0
+
+    assert obj.x_half_width.value == zmx.Quantity(1.0, opsys.lens_units)
+    assert obj.y_half_width.value == zmx.Quantity(2.0, opsys.lens_units)
+    assert obj.z_half_width.value == zmx.Quantity(3.0, opsys.lens_units)
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):
