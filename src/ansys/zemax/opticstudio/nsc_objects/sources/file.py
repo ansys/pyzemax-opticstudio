@@ -19,8 +19,9 @@
 from dataclasses import dataclass
 import logging
 from pathlib import Path
-from typing import ClassVar, Generator, TypeVar
+from typing import ClassVar, Generator
 
+from ..._typing import TypeVar
 from ...enums import NscObjectType
 from ...env import logdetail, tighten_log_level
 from ...parameter.base import _ParameterInfo
