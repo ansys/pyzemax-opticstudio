@@ -179,6 +179,15 @@ class ObjectScatteringTypes(VersionedEnum):
     User = 7
 
 
+class SourceArrayType(VersionedEnum):
+    """Array types available for a source object."""
+
+    Rectangular = 1
+    Circular = 2
+    Hexapolar = 3
+    Hexagonal = 4
+
+
 # fmt: off
 
 # TODO (sjr) Remove corresponding literals here when the NSC object class has been wrapped

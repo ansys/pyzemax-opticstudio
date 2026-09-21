@@ -31,7 +31,13 @@ from .nsc_objects.plane_geometries import (
     RectangleObject,
     TriangleObject,
 )
-from .nsc_objects.sources.base import SourceObject
+from .nsc_objects.sources.base import (
+    CircularSourceArraySettings,
+    HexagonalSourceArraySettings,
+    HexapolarSourceArraySettings,
+    RectangularSourceArraySettings,
+    SourceObject,
+)
 from .nsc_objects.sources.diffractive import SourceDiffractiveObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
 from .nsc_objects.sources.file import (

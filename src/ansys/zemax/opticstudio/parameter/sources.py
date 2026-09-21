@@ -16,7 +16,7 @@
 
 """Parameters associated with non-sequential source objects."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pint.facets.plain import PlainQuantity
 
@@ -170,3 +170,104 @@ class ConeAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[f
     def __init__(self, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__("degrees", *args, **kwargs)
+
+
+class _SourceArrayParameterMixin:
+    """Mixin providing shared source array parameter behaviour.
+
+    This mixin supplies the ``_static_cell_proxy_setter`` implementation
+    and a cooperative ``__init__`` that sets a default *cell* keyword
+    argument.  It is designed to be combined with a concrete parameter
+    base class (e.g. ``LensQuantityParameter``, ``DimensionlessFloatParameter``,
+    ``IntegerParameter``) via multiple inheritance::
+
+        class MyParam(_ApertureParameterMixin, LensQuantityParameter):
+            ...
+
+    Place the mixin **first** in the MRO so that its ``__init__`` can
+    inject the ``cell`` kwarg before the parameter base's ``__init__``
+    runs via ``super()``.
+    """
+
+    _static_cell_proxy_name = "owner.TheSettings"
+
+    # Subclasses should set this to the cell tag that matches the
+    # parameter type (e.g. "<Double>", "<Integer>").
+    _cell_type_tag: ClassVar[str] = "<Double>"
+
+    def __init__(self, *args, **kwargs):
+        """Initialize the source array parameter."""
+        kwargs["cell"] = self._cell_type_tag
+        super().__init__(*args, **kwargs)
+
+    def _static_cell_proxy_setter(self, value):
+        SourcesData = self.owner.owner.TheRow.SourcesData
+        setattr(SourcesData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
+
+
+class SourceArrayNumSourcesParameter(_SourceArrayParameterMixin, IntegerParameter):
+    """Parameter representing the number of sources in a source array."""
+
+    _name = "Number of Sources"
+
+    _cell_type_tag = "<Integer>"
+    _static_cell_proxy_attr = "ArrayNumber"
+
+
+class SourceArrayRectNumXSourcesParameter(_SourceArrayParameterMixin, IntegerParameter):
+    """Parameter representing the number of sources in the X direction of a rectangular source array."""
+
+    _name = "X-Number of Sources"
+
+    _cell_type_tag = "<Integer>"
+    _static_cell_proxy_attr = "ArrayNumberX"
+
+
+class SourceArrayRectNumYSourcesParameter(_SourceArrayParameterMixin, IntegerParameter):
+    """Parameter representing the number of sources in the Y direction of a rectangular source array."""
+
+    _name = "Y-Number of Sources"
+
+    _cell_type_tag = "<Integer>"
+    _static_cell_proxy_attr = "ArrayNumberY"
+
+
+class SourceArrayRectSpacingXParameter(_SourceArrayParameterMixin, LensQuantityParameter):
+    """Parameter representing the spacing of sources in the X direction of a rectangular source array."""
+
+    _name = "X-Spacing of Sources"
+
+    _static_cell_proxy_attr = "ArraySpacingX"
+
+
+class SourceArrayRectSpacingYParameter(_SourceArrayParameterMixin, LensQuantityParameter):
+    """Parameter representing the spacing of sources in the Y direction of a rectangular source array."""
+
+    _name = "Y-Spacing of Sources"
+
+    _static_cell_proxy_attr = "ArraySpacingY"
+
+
+class SourceArrayCircleRadiusParameter(_SourceArrayParameterMixin, LensQuantityParameter):
+    """Parameter representing the radius of a circular source array."""
+
+    _name = "Radius of Circular Array"
+
+    _static_cell_proxy_attr = "ArrayRadius"
+
+
+class SourceArrayNumSourceRingsParameter(_SourceArrayParameterMixin, IntegerParameter):
+    """Parameter representing the number of source rings in a hexapolar or hexagonal source array."""
+
+    _name = "Number of Source Rings"
+
+    _cell_type_tag = "<Integer>"
+    _static_cell_proxy_attr = "ArrayRings"
+
+
+class SourceArrayRingSpacingParameter(_SourceArrayParameterMixin, LensQuantityParameter):
+    """Parameter representing the spacing of adjacent source rings in a hexapolar or hexagonal source array."""
+
+    _name = "Spacing of Adjacent Source Rings"
+
+    _static_cell_proxy_attr = "ArraySpacing"

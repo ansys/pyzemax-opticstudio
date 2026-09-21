@@ -20,6 +20,7 @@ from dataclasses import fields
 import math
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
@@ -186,6 +187,53 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         assert obj.length_between_vertices(2, 3) == zmx.Quantity(math.sqrt(2), opsys.lens_units)
 
     assert_entries_in_data_str(str(obj), expect_cls.data_class_type)
+
+
+@pytest.mark.parametrize(
+    "type_info",
+    (
+        (
+            zmx.enums.nscobjects.SourceArrayType.Rectangular,
+            zmx.typing.RectangularSourceArraySettings,
+            {"nx": 5, "ny": 5, "dx": 0.1, "dy": 0.2},
+        ),
+        (
+            zmx.enums.nscobjects.SourceArrayType.Circular,
+            zmx.typing.CircularSourceArraySettings,
+            {"n": 11, "radius": 12.2},
+        ),
+        (
+            zmx.enums.nscobjects.SourceArrayType.Hexapolar,
+            zmx.typing.HexapolarSourceArraySettings,
+            {"n_rings": 3, "spacing": 0.5},
+        ),
+        (
+            zmx.enums.nscobjects.SourceArrayType.Hexagonal,
+            zmx.typing.HexagonalSourceArraySettings,
+            {"n_rings": 5, "spacing": 2},
+        ),
+    ),
+)
+def test_source_array_settings(default_nsc_sys, type_info):
+    opsys = default_nsc_sys
+    arr_type, expect_cls, init_kwargs = type_info
+
+    source = opsys.append(zmx.NscObjectType.SourceRay)
+    assert not source.is_array
+
+    arr = source.change_array_settings(arr_type, **init_kwargs)
+    assert isinstance(arr, expect_cls)
+    assert source.is_array
+    assert source.array_settings is arr
+
+    for k, v in init_kwargs.items():
+        val = getattr(arr, k)
+        if isinstance(val, Parameter):
+            assert np.isclose(zmx.value_magnitude(val.value), v)
+        else:
+            assert val == v
+
+    assert_entries_in_data_str(str(arr), expect_cls.data_class_type)
 
 
 def test_source_ray_random_seed_property(default_nsc_sys):

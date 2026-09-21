@@ -457,7 +457,7 @@ class NscRayTraceTool(Tool):
                             src.num_analysis_rays = num_rays_per_source
 
             if sources := tuple(src for src in all_sources if src.num_analysis_rays.value > 0):
-                total_rays = sum(src.num_analysis_rays.value for src in sources)
+                total_rays = sum(src.total_num_analysis_rays for src in sources)
                 if show_progress == "auto":
                     show_progress = total_rays >= int(1e6)
 
@@ -469,7 +469,14 @@ class NscRayTraceTool(Tool):
                         "%d total rays will be traced from the following sources:\n  - %s",
                         total_rays,
                         "\n  - ".join(
-                            f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays"
+                            (
+                                f"{src.name} ({src.obj_type.name}): {src.total_num_analysis_rays} rays"
+                                + (
+                                    f" ({src.array_settings.getdata().description})"
+                                    if src.array_settings is not None
+                                    else ""
+                                )
+                            )
                             for src in implicit_sources
                         ),
                     )
