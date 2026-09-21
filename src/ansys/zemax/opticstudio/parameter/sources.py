@@ -88,6 +88,29 @@ class TubeRadiusParameter(LensQuantityParameter[CommonParameterSolver[PlainQuant
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
+class FilamentLengthParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the length of a source filament."""
+
+    _name = "Length"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class FilamentRadiusParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the radius of a source filament."""
+
+    _name = "Radius A"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class FilamentTurnsParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the number of turns in a source filament."""
+
+    _name = "Turns"
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
 class ChordToleranceParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A parameter representing the chord tolerance of a source object."""
 

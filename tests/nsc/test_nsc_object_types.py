@@ -31,6 +31,9 @@ from ansys.zemax.opticstudio.parameter.sdia import HalfWidthParameter, ZHalfWidt
 from ansys.zemax.opticstudio.parameter.sources import (
     ChordToleranceParameter,
     CosineExponentParameter,
+    FilamentLengthParameter,
+    FilamentRadiusParameter,
+    FilamentTurnsParameter,
     GaussDistributionParameter,
     GaussianBeamPositionParameter,
     GaussianBeamSizeParameter,
@@ -95,6 +98,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.SourceEULUMDATFile, zmx.typing.SourceEULUMDATFileObject),
         (zmx.nsc_objects.sources.SourceEULUMDATFileObjectData, zmx.typing.SourceEULUMDATFileObject),
+        (zmx.NscObjectType.SourceFilament, zmx.typing.SourceFilamentObject),
+        (zmx.nsc_objects.sources.SourceFilamentObjectData, zmx.typing.SourceFilamentObject),
         (zmx.NscObjectType.SourceFile, zmx.typing.SourceFileObject),
         (zmx.nsc_objects.sources.SourceFileObjectData, zmx.typing.SourceFileObject),
         (zmx.NscObjectType.SourceGaussian, zmx.typing.SourceGaussianObject),
@@ -568,6 +573,24 @@ def test_source_tube_parameters(default_nsc_sys):
 
     assert obj.tube_length.value == zmx.Quantity(2.5, opsys.lens_units)
     assert obj.tube_radius.value == zmx.Quantity(4.0, opsys.lens_units)
+
+
+def test_source_filament_parameters(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceFilament)
+
+    assert isinstance(obj.filament_length, FilamentLengthParameter)
+    assert isinstance(obj.filament_radius, FilamentRadiusParameter)
+    assert isinstance(obj.turns, FilamentTurnsParameter)
+
+    obj.filament_length = 2.5
+    obj.filament_radius = 4.0
+    obj.turns = 6.0
+
+    assert obj.filament_length.value == zmx.Quantity(2.5, opsys.lens_units)
+    assert obj.filament_radius.value == zmx.Quantity(4.0, opsys.lens_units)
+    assert obj.turns.value == 6.0
 
 
 def test_source_reference_object_parameters(default_nsc_sys):

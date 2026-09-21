@@ -73,6 +73,7 @@ if TYPE_CHECKING:
     )
     from ..nsc_objects.sources.diffractive import SourceDiffractiveObject, SourceDiffractiveObjectData
     from ..nsc_objects.sources.ellipse import SourceEllipseObject, SourceEllipseObjectData
+    from ..nsc_objects.sources.filament import SourceFilamentObject, SourceFilamentObjectData
     from ..nsc_objects.sources.file import (
         SourceDLLObject,
         SourceDLLObjectData,
@@ -292,6 +293,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFilamentObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFileObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceGaussianObject": ...  # noqa: E501
@@ -352,6 +355,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def append(self, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceEULUMDATFileObjectData", key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceFilamentObjectData", key: str | None = ..., **kwargs) -> "SourceFilamentObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceFileObjectData", key: str | None = ..., **kwargs) -> "SourceFileObject": ... # noqa: E501
     @overload
@@ -526,6 +531,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> "SourceEULUMDATFileObject": ... # noqa: E501
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"]) -> "SourceFilamentObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> "SourceFileObject": ...
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"]) -> "SourceGaussianObject": ... # noqa: E501
@@ -624,6 +631,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"]) -> Generator["SourceEULUMDATFileObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"]) -> Generator["SourceFilamentObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"]) -> Generator["SourceFileObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"]) -> Generator["SourceGaussianObject", None, None]: ... # noqa: E501
@@ -716,6 +725,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceFilament, "SourceFilament"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFilamentObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceFile, "SourceFile"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceFileObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceGaussian, "SourceGaussian"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceGaussianObject": ...  # noqa: E501
@@ -776,6 +787,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, *, data: "SourceEllipseObjectData", key: str | None = ..., **kwargs) -> "SourceEllipseObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceEULUMDATFileObjectData", key: str | None = ..., **kwargs) -> "SourceEULUMDATFileObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceFilamentObjectData", key: str | None = ..., **kwargs) -> "SourceFilamentObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceFileObjectData", key: str | None = ..., **kwargs) -> "SourceFileObject": ... # noqa: E501
     @overload

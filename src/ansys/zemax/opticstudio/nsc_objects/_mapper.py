@@ -27,6 +27,7 @@ from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.diffractive import SourceDiffractiveObject
 from .sources.ellipse import SourceEllipseObject
+from .sources.filament import SourceFilamentObject
 from .sources.file import (
     SourceDLLObject,
     SourceEULUMDATFileObject,
@@ -72,6 +73,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return SourceEllipseObject
         case NscObjectType.SourceEULUMDATFile:
             return SourceEULUMDATFileObject
+        case NscObjectType.SourceFilament:
+            return SourceFilamentObject
         case NscObjectType.SourceFile:
             return SourceFileObject
         case NscObjectType.SourceGaussian:

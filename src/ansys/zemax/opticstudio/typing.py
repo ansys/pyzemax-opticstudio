@@ -40,6 +40,7 @@ from .nsc_objects.sources.base import (
 )
 from .nsc_objects.sources.diffractive import SourceDiffractiveObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
+from .nsc_objects.sources.filament import SourceFilamentObject
 from .nsc_objects.sources.file import (
     SourceDLLObject,
     SourceEULUMDATFileObject,
