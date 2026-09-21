@@ -33,5 +33,6 @@ from .gauss import SourceGaussianObject, SourceGaussianObjectData
 from .point import SourcePointObject, SourcePointObjectData
 from .ray import SourceRayObject, SourceRayObjectData
 from .rectangle import SourceRectangleObject, SourceRectangleObjectData
+from .reference import SourceReferenceObject, SourceReferenceObjectData
 from .tube import SourceTubeObject, SourceTubeObjectData
 from .volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData

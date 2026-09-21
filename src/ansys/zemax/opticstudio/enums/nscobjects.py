@@ -267,7 +267,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.SourceDiode, "SourceDiode",
     NscObjectType.SourceFilament, "SourceFilament",
     NscObjectType.SourceImported, "SourceImported",
-    NscObjectType.SourceObject, "SourceObject",
     NscObjectType.SourceRadial, "SourceRadial",
     NscObjectType.SourceTwoAngle, "SourceTwoAngle",
     NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical",

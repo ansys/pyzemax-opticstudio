@@ -29,6 +29,7 @@ from ansys.zemax.opticstudio.parameter.coord import PositionParameter
 from ansys.zemax.opticstudio.parameter.radius import NscCurvatureAuxParameter, NscRadiusOfCurvParameter
 from ansys.zemax.opticstudio.parameter.sdia import HalfWidthParameter
 from ansys.zemax.opticstudio.parameter.sources import (
+    ChordToleranceParameter,
     CosineExponentParameter,
     GaussDistributionParameter,
     GaussianBeamPositionParameter,
@@ -83,6 +84,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
         (zmx.NscObjectType.SourceRay, zmx.typing.SourceRayObject),
         (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
+        (zmx.NscObjectType.SourceObject, zmx.typing.SourceReferenceObject),
+        (zmx.nsc_objects.sources.SourceReferenceObjectData, zmx.typing.SourceReferenceObject),
         (zmx.NscObjectType.SourceRectangle, zmx.typing.SourceRectangleObject),
         (zmx.nsc_objects.sources.SourceRectangleObjectData, zmx.typing.SourceRectangleObject),
         (zmx.NscObjectType.SourceTube, zmx.typing.SourceTubeObject),
@@ -169,6 +172,8 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         ):
             assert isinstance(p, Path)
             assert p.is_file()
+        elif obj_type == zmx.NscObjectType.SourceObject and field.name == "parent_obj" and p is not None:
+            assert p.number == expect
         else:
             assert p == expect
 
@@ -497,6 +502,37 @@ def test_source_tube_parameters(default_nsc_sys):
 
     assert obj.tube_length.value == zmx.Quantity(2.5, opsys.lens_units)
     assert obj.tube_radius.value == zmx.Quantity(4.0, opsys.lens_units)
+
+
+def test_source_reference_object_parameters(default_nsc_sys):
+    opsys = default_nsc_sys
+    parent_obj = opsys.append(obj_type=zmx.NscObjectType.Rectangle)
+    parent_obj.name = "parent"
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceObject)
+
+    assert not isinstance(obj.parent_obj, Parameter)
+    assert obj.parent_obj is None
+    assert isinstance(obj.chord_tol, ChordToleranceParameter)
+    assert isinstance(obj.cos_factor, CosineExponentParameter)
+
+    obj.parent_obj = None
+    assert obj.parent_obj is None
+
+    obj.parent_obj = parent_obj
+    assert obj.parent_obj is parent_obj
+
+    obj.parent_obj = parent_obj.number
+    assert obj.parent_obj is parent_obj
+
+    obj.parent_obj = "parent"
+    assert obj.parent_obj is parent_obj
+
+    obj.chord_tol = 2.5
+    obj.cos_factor = 4.0
+
+    assert obj.chord_tol.value == zmx.Quantity(2.5, opsys.lens_units)
+    assert obj.cos_factor.value == 4.0
 
 
 def test_source_diffractive_sampling_property(default_nsc_sys):

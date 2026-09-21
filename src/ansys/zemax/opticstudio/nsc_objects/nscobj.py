@@ -59,6 +59,7 @@ if TYPE_CHECKING:
     from .sources.point import SourcePointObject
     from .sources.ray import SourceRayObject
     from .sources.rectangle import SourceRectangleObject
+    from .sources.reference import SourceReferenceObject
     from .sources.tube import SourceTubeObject
     from .sources.volume import SourceVolumeEllipseObject
     from .standard import StandardLensObject, StandardSurfaceObject
@@ -389,6 +390,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
     @overload
+    def infer_as(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> "SourceReferenceObject": ... # noqa: E501
+    @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> "SourceRectangleObject": ... # noqa: E501
     @overload
     def infer_as(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> "SourceTubeObject": ... # noqa: E501
@@ -463,6 +466,8 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def change_type(self, new_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
+    @overload
+    def change_type(self, new_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> "SourceReferenceObject": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> "SourceRectangleObject": ... # noqa: E501
     @overload
@@ -580,6 +585,9 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> Generator["SourceRayObject", None, None]: ...  # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> Generator["SourceReferenceObject", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[NscObjectType.SourceRectangle, "SourceRectangle"]) -> Generator["SourceRectangleObject", None, None]: ... # noqa: E501

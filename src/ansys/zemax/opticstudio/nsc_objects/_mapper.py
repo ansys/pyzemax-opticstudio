@@ -32,6 +32,7 @@ from .sources.gauss import SourceGaussianObject
 from .sources.point import SourcePointObject
 from .sources.ray import SourceRayObject
 from .sources.rectangle import SourceRectangleObject
+from .sources.reference import SourceReferenceObject
 from .sources.tube import SourceTubeObject
 from .sources.volume import SourceVolumeEllipseObject
 from .standard import StandardLensObject, StandardSurfaceObject
@@ -75,6 +76,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return SourcePointObject
         case NscObjectType.SourceRay:
             return SourceRayObject
+        case NscObjectType.SourceObject:
+            return SourceReferenceObject
         case NscObjectType.SourceRectangle:
             return SourceRectangleObject
         case NscObjectType.SourceTube:

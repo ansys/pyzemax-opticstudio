@@ -88,6 +88,14 @@ class TubeRadiusParameter(LensQuantityParameter[CommonParameterSolver[PlainQuant
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
+class ChordToleranceParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the chord tolerance of a source object."""
+
+    _name = "Chord Tol"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
 class WavenumberParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A wave-number type parameter."""
 
