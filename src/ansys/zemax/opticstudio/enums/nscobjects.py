@@ -264,7 +264,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.ReverseRadianceDetector, "ReverseRadianceDetector",
     NscObjectType.ReverseRadianceTarget, "ReverseRadianceTarget",
     NscObjectType.Slide, "Slide",
-    NscObjectType.SourceRadial, "SourceRadial",
     NscObjectType.Sphere, "Sphere",
     NscObjectType.Swept, "Swept",
     NscObjectType.TabulatedFactedRadial, "TabulatedFactedRadial",

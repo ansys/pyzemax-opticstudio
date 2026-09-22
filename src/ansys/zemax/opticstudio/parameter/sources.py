@@ -372,6 +372,54 @@ class SourceTwoAngleHalfAngleParameter(QuantityParameter[CommonParameterSolver[P
         return self.__axis
 
 
+class SourceRadialAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """An angle type parameter for a source radial object."""
+
+    _name = "Angle"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, angle_type: Literal["min", "max"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__("degrees", *args, **kwargs)
+        self.__angle_type: Literal["min", "max"] = angle_type
+        self._name_suffix = f" {self.angle_type}"
+
+    @property
+    def angle_type(self) -> Literal["min", "max"]:
+        """The angle type, either 'min' or 'max'."""
+        return self.__angle_type
+
+
+class SourceRadialNumPointsParameter(IntegerParameter[CommonParameterSolver[int]]):
+    """A parameter representing the number of source radial intensity points."""
+
+    _name = "Number of Points"
+    _solver_class_type = CommonParameterSolver[int]
+
+    def __init__(self, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(vmin=5, vmax=181, *args, **kwargs)
+
+
+class SourceRadialIntensityParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A relative intensity type parameter for a source radial object."""
+
+    _name = "Relative Intensity"
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, index: int, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__index = index
+        self._name_suffix = f" {self.index}"
+
+    @property
+    def index(self) -> int:
+        """The 1-based source radial intensity point index."""
+        return self.__index
+
+
 class _SourceArrayParameterMixin:
     """Mixin providing shared source array parameter behaviour.
 

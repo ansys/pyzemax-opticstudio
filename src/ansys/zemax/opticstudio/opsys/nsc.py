@@ -89,6 +89,7 @@ if TYPE_CHECKING:
     )
     from ..nsc_objects.sources.gauss import SourceGaussianObject, SourceGaussianObjectData
     from ..nsc_objects.sources.point import SourcePointObject, SourcePointObjectData
+    from ..nsc_objects.sources.radial import SourceRadialObject, SourceRadialObjectData
     from ..nsc_objects.sources.ray import SourceRayObject, SourceRayObjectData
     from ..nsc_objects.sources.rectangle import SourceRectangleObject, SourceRectangleObjectData
     from ..nsc_objects.sources.reference import SourceReferenceObject, SourceReferenceObjectData
@@ -309,6 +310,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRadialObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRayObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceReferenceObject": ...  # noqa: E501
@@ -375,6 +378,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def append(self, *, data: "SourceImportedObjectData", key: str | None = ..., **kwargs) -> "SourceImportedObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceRadialObjectData", key: str | None = ..., **kwargs) -> "SourceRadialObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceRayObjectData", key: str | None = ..., **kwargs) -> "SourceRayObject": ... # noqa: E501
     @overload
@@ -555,6 +560,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> "SourcePointObject": ...
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"]) -> "SourceRadialObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> "SourceRayObject": ...
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> "SourceReferenceObject": ... # noqa: E501
@@ -659,6 +666,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"]) -> Generator["SourcePointObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"]) -> Generator["SourceRadialObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"]) -> Generator["SourceRayObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"]) -> Generator["SourceReferenceObject", None, None]: ... # noqa: E501
@@ -757,6 +766,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourcePoint, "SourcePoint"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourcePointObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceRadial, "SourceRadial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRadialObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceRay, "SourceRay"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceRayObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceObject, "SourceObject"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceReferenceObject": ...  # noqa: E501
@@ -823,6 +834,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, *, data: "SourceImportedObjectData", key: str | None = ..., **kwargs) -> "SourceImportedObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourcePointObjectData", key: str | None = ..., **kwargs) -> "SourcePointObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceRadialObjectData", key: str | None = ..., **kwargs) -> "SourceRadialObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceRayObjectData", key: str | None = ..., **kwargs) -> "SourceRayObject": ... # noqa: E501
     @overload

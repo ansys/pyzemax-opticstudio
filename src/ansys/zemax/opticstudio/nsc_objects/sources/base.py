@@ -485,6 +485,10 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
     def _refresh_array_settings(self):
         self.__array_settings = _wrap_array_settings(self)
 
+    def _on_type_change(self):
+        super()._on_type_change()
+        self._refresh_array_settings()
+
     def __str__(self) -> str:
         """Make a string representation of the source object."""
         s = super().__str__()

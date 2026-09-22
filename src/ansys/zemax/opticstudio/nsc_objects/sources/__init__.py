@@ -35,6 +35,7 @@ from .file import (
 )
 from .gauss import SourceGaussianObject, SourceGaussianObjectData
 from .point import SourcePointObject, SourcePointObjectData
+from .radial import SourceRadialObject, SourceRadialObjectData
 from .ray import SourceRayObject, SourceRayObjectData
 from .rectangle import SourceRectangleObject, SourceRectangleObjectData
 from .reference import SourceReferenceObject, SourceReferenceObjectData

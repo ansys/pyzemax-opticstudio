@@ -47,6 +47,9 @@ from ansys.zemax.opticstudio.parameter.sources import (
     GaussianBeamSizeParameter,
     SourceDistanceParameter,
     SourceImportedScaleParameter,
+    SourceRadialAngleParameter,
+    SourceRadialIntensityParameter,
+    SourceRadialNumPointsParameter,
     SourceTwoAngleHalfAngleParameter,
     TubeLengthParameter,
     TubeRadiusParameter,
@@ -97,6 +100,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceDLLObjectData, zmx.typing.SourceDLLObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
         (zmx.nsc_objects.sources.SourcePointObjectData, zmx.typing.SourcePointObject),
+        (zmx.NscObjectType.SourceRadial, zmx.typing.SourceRadialObject),
+        (zmx.nsc_objects.sources.SourceRadialObjectData, zmx.typing.SourceRadialObject),
         (zmx.NscObjectType.SourceRay, zmx.typing.SourceRayObject),
         (zmx.nsc_objects.sources.SourceRayObjectData, zmx.typing.SourceRayObject),
         (zmx.NscObjectType.SourceObject, zmx.typing.SourceReferenceObject),
@@ -191,6 +196,12 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
         if isinstance(p, str) and p.casefold() == "none":
             p = ""
 
+        if isinstance(p, np.ndarray) and p.size > 0 and all(isinstance(param, Parameter) for param in p):
+            if isinstance(p[0].value, zmx.Quantity):
+                p = zmx.Quantity(np.array([param.value.m for param in p]), p[0].value.u)
+            else:
+                p = np.array([param.value for param in p])
+
         if (
             obj_type
             in (
@@ -206,6 +217,9 @@ def test_nsc_object_type_objects(default_nsc_sys, type_info):
             assert p.is_file()
         elif obj_type == zmx.NscObjectType.SourceObject and field.name == "parent_obj" and p is not None:
             assert p.number == expect
+        elif isinstance(p, zmx.Quantity) and isinstance(p.m, np.ndarray):
+            assert p.u == expect.u
+            np.testing.assert_array_equal(p.m, expect.m)
         else:
             assert p == expect
 
@@ -625,6 +639,47 @@ def test_source_two_angle_properties(default_nsc_sys):
 
     with pytest.raises(ValueError, match="Expected uniform angle to be one of"):
         obj.uniform_angle = "uniform"  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def test_source_radial_parameters(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceRadial)
+
+    assert isinstance(obj.x_half_width, HalfWidthParameter)
+    assert isinstance(obj.y_half_width, HalfWidthParameter)
+    assert isinstance(obj.min_angle, SourceRadialAngleParameter)
+    assert isinstance(obj.max_angle, SourceRadialAngleParameter)
+    assert isinstance(obj.number_of_points, SourceRadialNumPointsParameter)
+    assert isinstance(obj.intensity(1), SourceRadialIntensityParameter)
+    assert len(obj.intensities) == 5
+
+    obj.x_half_width = 1.0
+    obj.y_half_width = 2.0
+    obj.min_angle = 3.0
+    obj.max_angle = 45.0
+    obj.intensity(1, 0.25)
+    obj.intensities = {3: 0.75}
+
+    assert obj.x_half_width.value == zmx.Quantity(1.0, opsys.lens_units)
+    assert obj.y_half_width.value == zmx.Quantity(2.0, opsys.lens_units)
+    assert obj.min_angle.value == zmx.Quantity(3.0, "degrees")
+    assert obj.max_angle.value == zmx.Quantity(45.0, "degrees")
+    assert obj.intensity(1).value == zmx.Quantity(0.25, "")
+    assert obj.intensity(3).value == zmx.Quantity(0.75, "")
+
+    obj.number_of_points = 7
+    assert len(obj.intensities) == 7
+    assert isinstance(obj.intensity(7), SourceRadialIntensityParameter)
+    obj.intensities = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+    assert obj.intensity(7).value == zmx.Quantity(0.7, "")
+    assert zmx.NscObjectType.SourceRadial in opsys.tabulate(show=False)
+
+    with pytest.raises(ValueError, match="must be >= 5"):
+        obj.number_of_points = 4
+
+    with pytest.raises(ValueError, match="Intensity index must be between"):
+        obj.intensity(8)
 
 
 def test_source_filament_parameters(default_nsc_sys):

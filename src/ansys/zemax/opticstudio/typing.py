@@ -51,6 +51,7 @@ from .nsc_objects.sources.file import (
 )
 from .nsc_objects.sources.gauss import SourceGaussianObject
 from .nsc_objects.sources.point import SourcePointObject
+from .nsc_objects.sources.radial import SourceRadialObject
 from .nsc_objects.sources.ray import SourceRayObject
 from .nsc_objects.sources.rectangle import SourceRectangleObject
 from .nsc_objects.sources.reference import SourceReferenceObject

@@ -38,6 +38,7 @@ from .sources.file import (
 )
 from .sources.gauss import SourceGaussianObject
 from .sources.point import SourcePointObject
+from .sources.radial import SourceRadialObject
 from .sources.ray import SourceRayObject
 from .sources.rectangle import SourceRectangleObject
 from .sources.reference import SourceReferenceObject
@@ -89,6 +90,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return SourceImportedObject
         case NscObjectType.SourcePoint:
             return SourcePointObject
+        case NscObjectType.SourceRadial:
+            return SourceRadialObject
         case NscObjectType.SourceRay:
             return SourceRayObject
         case NscObjectType.SourceObject:
