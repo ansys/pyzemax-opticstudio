@@ -93,6 +93,7 @@ if TYPE_CHECKING:
     from ..nsc_objects.sources.rectangle import SourceRectangleObject, SourceRectangleObjectData
     from ..nsc_objects.sources.reference import SourceReferenceObject, SourceReferenceObjectData
     from ..nsc_objects.sources.tube import SourceTubeObject, SourceTubeObjectData
+    from ..nsc_objects.sources.two_angle import SourceTwoAngleObject, SourceTwoAngleObjectData
     from ..nsc_objects.sources.volume import (
         SourceVolumeCylindricalObject,
         SourceVolumeCylindricalObjectData,
@@ -316,6 +317,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTubeObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
@@ -380,6 +383,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def append(self, *, data: "SourceRectangleObjectData", key: str | None = ..., **kwargs) -> "SourceRectangleObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceTubeObjectData", key: str | None = ..., **kwargs) -> "SourceTubeObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceTwoAngleObjectData", key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceVolumeCylindricalObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ... # noqa: E501
     @overload
@@ -558,6 +563,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> "SourceTubeObject": ... # noqa: E501
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"]) -> "SourceTwoAngleObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"]) -> "SourceVolumeCylindricalObject": ... # noqa: E501
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> "SourceVolumeEllipseObject": ... # noqa: E501
@@ -660,6 +667,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"]) -> Generator["SourceTubeObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"]) -> Generator["SourceTwoAngleObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"]) -> Generator["SourceVolumeCylindricalObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"]) -> Generator["SourceVolumeEllipseObject", None, None]: ... # noqa: E501
@@ -756,6 +765,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceTube, "SourceTube"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTubeObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceTwoAngle, "SourceTwoAngle"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceVolumeElliptical, "SourceVolumeElliptical"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceVolumeEllipseObject": ...  # noqa: E501
@@ -820,6 +831,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, *, data: "SourceRectangleObjectData", key: str | None = ..., **kwargs) -> "SourceRectangleObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceTubeObjectData", key: str | None = ..., **kwargs) -> "SourceTubeObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceTwoAngleObjectData", key: str | None = ..., **kwargs) -> "SourceTwoAngleObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceVolumeCylindricalObjectData", key: str | None = ..., **kwargs) -> "SourceVolumeCylindricalObject": ... # noqa: E501
     @overload

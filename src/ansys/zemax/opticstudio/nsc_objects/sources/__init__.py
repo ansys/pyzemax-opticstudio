@@ -39,6 +39,7 @@ from .ray import SourceRayObject, SourceRayObjectData
 from .rectangle import SourceRectangleObject, SourceRectangleObjectData
 from .reference import SourceReferenceObject, SourceReferenceObjectData
 from .tube import SourceTubeObject, SourceTubeObjectData
+from .two_angle import SourceTwoAngleObject, SourceTwoAngleObjectData
 from .volume import (
     SourceVolumeCylindricalObject,
     SourceVolumeCylindricalObjectData,

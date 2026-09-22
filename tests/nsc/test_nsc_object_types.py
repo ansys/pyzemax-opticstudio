@@ -47,6 +47,7 @@ from ansys.zemax.opticstudio.parameter.sources import (
     GaussianBeamSizeParameter,
     SourceDistanceParameter,
     SourceImportedScaleParameter,
+    SourceTwoAngleHalfAngleParameter,
     TubeLengthParameter,
     TubeRadiusParameter,
 )
@@ -104,6 +105,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.sources.SourceRectangleObjectData, zmx.typing.SourceRectangleObject),
         (zmx.NscObjectType.SourceTube, zmx.typing.SourceTubeObject),
         (zmx.nsc_objects.sources.SourceTubeObjectData, zmx.typing.SourceTubeObject),
+        (zmx.NscObjectType.SourceTwoAngle, zmx.typing.SourceTwoAngleObject),
+        (zmx.nsc_objects.sources.SourceTwoAngleObjectData, zmx.typing.SourceTwoAngleObject),
         (zmx.NscObjectType.SourceEllipse, zmx.typing.SourceEllipseObject),
         (zmx.nsc_objects.sources.SourceEllipseObjectData, zmx.typing.SourceEllipseObject),
         (zmx.NscObjectType.SourceEULUMDATFile, zmx.typing.SourceEULUMDATFileObject),
@@ -583,6 +586,45 @@ def test_source_tube_parameters(default_nsc_sys):
 
     assert obj.tube_length.value == zmx.Quantity(2.5, opsys.lens_units)
     assert obj.tube_radius.value == zmx.Quantity(4.0, opsys.lens_units)
+
+
+def test_source_two_angle_properties(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceTwoAngle)
+
+    assert isinstance(obj.x_half_width, HalfWidthParameter)
+    assert isinstance(obj.y_half_width, HalfWidthParameter)
+    assert isinstance(obj.x_half_angle, SourceTwoAngleHalfAngleParameter)
+    assert isinstance(obj.y_half_angle, SourceTwoAngleHalfAngleParameter)
+    assert not isinstance(obj.spatial_shape, Parameter)
+    assert not isinstance(obj.angular_shape, Parameter)
+    assert not isinstance(obj.uniform_angle, Parameter)
+
+    obj.x_half_width = 1.0
+    obj.y_half_width = 2.0
+    obj.x_half_angle = 3.0
+    obj.y_half_angle = 4.0
+    obj.spatial_shape = "elliptical"
+    obj.angular_shape = "elliptical"
+    obj.uniform_angle = "uniform_in_angle_space"
+
+    assert obj.x_half_width.value == zmx.Quantity(1.0, opsys.lens_units)
+    assert obj.y_half_width.value == zmx.Quantity(2.0, opsys.lens_units)
+    assert obj.x_half_angle.value == zmx.Quantity(3.0, "degrees")
+    assert obj.y_half_angle.value == zmx.Quantity(4.0, "degrees")
+    assert obj.spatial_shape == "elliptical"
+    assert obj.angular_shape == "elliptical"
+    assert obj.uniform_angle == "uniform_in_angle_space"
+
+    obj.x_half_angle = 90.0
+    assert obj.x_half_angle.value == zmx.Quantity(89.0, "degrees")
+
+    with pytest.raises(ValueError, match="Expected shape to be one of"):
+        obj.spatial_shape = "square"  # pyright: ignore[reportAttributeAccessIssue]
+
+    with pytest.raises(ValueError, match="Expected uniform angle to be one of"):
+        obj.uniform_angle = "uniform"  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def test_source_filament_parameters(default_nsc_sys):

@@ -42,6 +42,7 @@ from .sources.ray import SourceRayObject
 from .sources.rectangle import SourceRectangleObject
 from .sources.reference import SourceReferenceObject
 from .sources.tube import SourceTubeObject
+from .sources.two_angle import SourceTwoAngleObject
 from .sources.volume import SourceVolumeCylindricalObject, SourceVolumeEllipseObject, SourceVolumeRectangularObject
 from .standard import StandardLensObject, StandardSurfaceObject
 from .stops import StopEllipticalObject, StopRectangularObject
@@ -96,6 +97,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return SourceRectangleObject
         case NscObjectType.SourceTube:
             return SourceTubeObject
+        case NscObjectType.SourceTwoAngle:
+            return SourceTwoAngleObject
         case NscObjectType.SourceVolumeCylindrical:
             return SourceVolumeCylindricalObject
         case NscObjectType.SourceVolumeElliptical:

@@ -352,6 +352,26 @@ class ConeAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[f
         super().__init__("degrees", *args, **kwargs)
 
 
+class SourceTwoAngleHalfAngleParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A half-angle type parameter for a source two angle object."""
+
+    _name = "Half Angle"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        kwargs.setdefault("validator", _BoundsValidator(0.0, 89.0))
+        super().__init__("degrees", *args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
 class _SourceArrayParameterMixin:
     """Mixin providing shared source array parameter behaviour.
 

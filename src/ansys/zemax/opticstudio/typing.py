@@ -55,6 +55,7 @@ from .nsc_objects.sources.ray import SourceRayObject
 from .nsc_objects.sources.rectangle import SourceRectangleObject
 from .nsc_objects.sources.reference import SourceReferenceObject
 from .nsc_objects.sources.tube import SourceTubeObject
+from .nsc_objects.sources.two_angle import SourceTwoAngleObject
 from .nsc_objects.sources.volume import (
     SourceVolumeCylindricalObject,
     SourceVolumeEllipseObject,
