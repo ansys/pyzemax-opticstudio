@@ -794,6 +794,138 @@ class SourceObject(NscObject[T_SourceObjData], abc.ABC):
 
         return self.array_settings
 
+    def make_rectangular_array(
+        self,
+        nx: int = 3,
+        ny: int = 3,
+        dx: ConvertableToRealScalarQuantityTy = 1.0,
+        dy: ConvertableToRealScalarQuantityTy = 1.0,
+    ) -> RectangularSourceArraySettings:
+        """Create a rectangular array for the source.
+
+        .. note::
+
+            This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Rectangular`.
+
+        Parameters
+        ----------
+        nx : int, optional
+            Number of elements in the x-direction.
+
+            Default: 3
+
+        ny : int, optional
+            Number of elements in the y-direction.
+
+            Default: 3
+
+        dx : float | Quantity | str, optional
+            Spacing between elements in the x-direction.
+
+            Default: 1.0 (in lens units)
+
+        dy : float | Quantity | str, optional
+            Spacing between elements in the y-direction.
+
+            Default: 1.0 (in lens units)
+
+        Returns
+        -------
+        arr_settings : :class:`RectangularSourceArraySettings`
+            The settings of the created rectangular array.
+        """
+        return self.change_array_settings(SourceArrayType.Rectangular, nx=nx, ny=ny, dx=dx, dy=dy)
+
+    def make_circular_array(
+        self,
+        n: int = 6,
+        radius: ConvertableToRealScalarQuantityTy = 1.0,
+    ) -> CircularSourceArraySettings:
+        """Create a circular array for the source.
+
+        .. note::
+
+            This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Circular`.
+
+        Parameters
+        ----------
+        n : int, optional
+            Number of elements in the circular array.
+
+            Default: 6
+
+        radius : float | Quantity | str, optional
+            Radius of the circular array.
+
+            Default: 1.0 (in lens units)
+
+        Returns
+        -------
+        arr_settings : :class:`CircularSourceArraySettings`
+            The settings of the created circular array.
+        """
+        return self.change_array_settings(SourceArrayType.Circular, n=n, radius=radius)
+
+    def make_hexapolar_array(
+        self,
+        n_rings: int = 6,
+        spacing: ConvertableToRealScalarQuantityTy = 1.0,
+    ) -> HexapolarSourceArraySettings:
+        """Create a hexapolar array for the source.
+
+        .. note::
+
+            This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Hexapolar`.
+
+        Parameters
+        ----------
+        n_rings : int, optional
+            Number of rings in the hexapolar array.
+
+            Default: 6
+
+        spacing : float | Quantity | str, optional
+            Spacing between rings in the hexapolar array.
+
+            Default: 1.0 (in lens units)
+
+        Returns
+        -------
+        arr_settings : :class:`HexapolarSourceArraySettings`
+            The settings of the created hexapolar array.
+        """
+        return self.change_array_settings(SourceArrayType.Hexapolar, n_rings=n_rings, spacing=spacing)
+
+    def make_hexagonal_array(
+        self,
+        n_rings: int = 6,
+        spacing: ConvertableToRealScalarQuantityTy = 1.0,
+    ) -> HexagonalSourceArraySettings:
+        """Create a hexagonal array for the source.
+
+        .. note::
+
+            This is equivalent to calling :meth:`.change_array_settings` with :obj:`SourceArrayType.Hexagonal`.
+
+        Parameters
+        ----------
+        n_rings : int, optional
+            Number of rings in the hexagonal array.
+
+            Default: 6
+
+        spacing : float | Quantity | str, optional
+            Spacing between rings in the hexagonal array.
+
+            Default: 1.0 (in lens units)
+
+        Returns
+        -------
+        arr_settings : :class:`HexagonalSourceArraySettings`
+            The settings of the created hexagonal array.
+        """
+        return self.change_array_settings(SourceArrayType.Hexagonal, n_rings=n_rings, spacing=spacing)
+
     def remove_array(self) -> None:
         """Remove the array settings from the source."""
         self.change_array_settings(None)
