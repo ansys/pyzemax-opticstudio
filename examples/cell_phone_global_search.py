@@ -66,7 +66,11 @@ with zmx.launch_zos() as zos:
 
     # Produce a grid of interactive 3D models of generated candidate designs (max_designs=6
     # by default), with XY fan ray traces and rays colored by field.
-    out.compare_design_models(rays=zmx.SeqDrawXYFanRayTraceOptions(), ray_color_by="field")
+    plotter = out.compare_design_models(
+        rays=zmx.SeqDrawXYFanRayTraceOptions(),
+        ray_color_by="field",
+        show=False,
+    )
 
     # Produce a grid of wavefront maps for the generated candidate designs
     fig, axes = plt.subplots(nrows=2, ncols=len(out) // 2, constrained_layout=True)
@@ -86,6 +90,7 @@ with zmx.launch_zos() as zos:
             )
 
     # Don’t block gallery execution
+    plotter.close()
     plt.close(fig)
 
-    design = opsys = out = zos = None
+    design = opsys = out = plotter = zos = None
