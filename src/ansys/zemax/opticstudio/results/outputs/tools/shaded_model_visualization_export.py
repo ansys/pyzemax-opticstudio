@@ -223,7 +223,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         smooth_shading: bool = True,
         show_scalar_bar: bool = True,
         lighting: bool = True,
-        off_screen: bool = False,
+        off_screen: bool | None = None,
         show: bool = True,
         jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
@@ -358,10 +358,11 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
 
             Default: True
 
-        off_screen : bool
-            Whether to render off-screen.
+        off_screen : bool | None
+            Whether to render off-screen. If ``None``, uses PyVista's global off-screen
+            setting (for example, set via the ``PYVISTA_OFF_SCREEN`` environment variable).
 
-            Default: False
+            Default: None
 
         show : bool
             Whether to show the plot.

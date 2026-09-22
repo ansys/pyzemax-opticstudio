@@ -361,7 +361,7 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
         show_edges: bool = False,
         show_scalar_bar: bool = True,
         lighting: bool = True,
-        off_screen: bool = False,
+        off_screen: bool | None = None,
         show: bool = True,
         jupyter_backend: Optional["JupyterBackendOptions"] = None,
         **kwargs,
@@ -401,10 +401,12 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
 
             Default: True
 
-        off_screen : bool
-            Whether to create the plotter in off-screen mode.
+        off_screen : bool | None
+            Whether to create the plotter in off-screen mode. If ``None``, uses PyVista's
+            global off-screen setting (for example, set via the ``PYVISTA_OFF_SCREEN``
+            environment variable).
 
-            Default: False
+            Default: None
 
         show : bool
             Whether to display the plotter window. Set to ``False`` if you want to

@@ -1007,7 +1007,7 @@ class FullFieldAberrationOutput(AnalysisOutput[FullFieldAberrationExecMetadata])
         show_edges: bool = False,
         show_scalar_bar: bool = True,
         lighting: bool = True,
-        off_screen: bool = False,
+        off_screen: bool | None = None,
         show: bool = True,
         add_logo: bool = True,
         jupyter_backend: Optional["JupyterBackendOptions"] = None,
