@@ -72,6 +72,7 @@ if TYPE_CHECKING:
         TriangleObjectData,
     )
     from ..nsc_objects.sources.diffractive import SourceDiffractiveObject, SourceDiffractiveObjectData
+    from ..nsc_objects.sources.diode import SourceDiodeObject, SourceDiodeObjectData
     from ..nsc_objects.sources.ellipse import SourceEllipseObject, SourceEllipseObjectData
     from ..nsc_objects.sources.filament import SourceFilamentObject, SourceFilamentObjectData
     from ..nsc_objects.sources.file import (
@@ -287,6 +288,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ...  # noqa: E501
     @overload
+    def append(self, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiodeObject": ...  # noqa: E501
+    @overload
     def append(self, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDLLObject": ...  # noqa: E501
     @overload
     def append(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEllipseObject": ...  # noqa: E501
@@ -349,6 +352,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def append(self, *, data: "StopRectangularObjectData", key: str | None = ..., **kwargs) -> "StopRectangularObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceDiffractiveObjectData", key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ... # noqa: E501
+    @overload
+    def append(self, *, data: "SourceDiodeObjectData", key: str | None = ..., **kwargs) -> "SourceDiodeObject": ... # noqa: E501
     @overload
     def append(self, *, data: "SourceDLLObjectData", key: str | None = ..., **kwargs) -> "SourceDLLObject": ... # noqa: E501
     @overload
@@ -525,6 +530,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"]) -> "SourceDiffractiveObject": ... # noqa: E501
     @overload
+    def find_type(self, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"]) -> "SourceDiodeObject": ... # noqa: E501
+    @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> "SourceDLLObject": ...
     @overload
     def find_type(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> "SourceEllipseObject": ... # noqa: E501
@@ -625,6 +632,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"]) -> Generator["SourceDiffractiveObject", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"]) -> Generator["SourceDiodeObject", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"]) -> Generator["SourceDLLObject", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"]) -> Generator["SourceEllipseObject", None, None]: ... # noqa: E501
@@ -719,6 +728,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceDiffractive, "SourceDiffractive"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ...  # noqa: E501
     @overload
+    def insert(self, index: int, obj_type: Literal[NscObjectType.SourceDiode, "SourceDiode"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDiodeObject": ...  # noqa: E501
+    @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceDLL, "SourceDLL"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceDLLObject": ...  # noqa: E501
     @overload
     def insert(self, index: int, obj_type: Literal[NscObjectType.SourceEllipse, "SourceEllipse"], *, data: None = ..., key: str | None = ..., **kwargs) -> "SourceEllipseObject": ...  # noqa: E501
@@ -781,6 +792,8 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     def insert(self, index: int, *, data: "StopRectangularObjectData", key: str | None = ..., **kwargs) -> "StopRectangularObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceDiffractiveObjectData", key: str | None = ..., **kwargs) -> "SourceDiffractiveObject": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "SourceDiodeObjectData", key: str | None = ..., **kwargs) -> "SourceDiodeObject": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "SourceDLLObjectData", key: str | None = ..., **kwargs) -> "SourceDLLObject": ... # noqa: E501
     @overload

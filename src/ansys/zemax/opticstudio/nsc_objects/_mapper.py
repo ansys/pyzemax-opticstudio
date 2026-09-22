@@ -26,6 +26,7 @@ from .nscobj import ProxyNscObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
 from .sources.diffractive import SourceDiffractiveObject
+from .sources.diode import SourceDiodeObject
 from .sources.ellipse import SourceEllipseObject
 from .sources.filament import SourceFilamentObject
 from .sources.file import (
@@ -67,6 +68,8 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return RectangleObject
         case NscObjectType.SourceDiffractive:
             return SourceDiffractiveObject
+        case NscObjectType.SourceDiode:
+            return SourceDiodeObject
         case NscObjectType.SourceDLL:
             return SourceDLLObject
         case NscObjectType.SourceEllipse:

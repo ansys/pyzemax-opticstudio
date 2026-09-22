@@ -127,6 +127,147 @@ class SourceImportedScaleParameter(DimensionlessFloatParameter[CommonParameterSo
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
+class DiodeAstigmatismParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the astigmatism offset of a source diode."""
+
+    _name = "Astigmatism"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+
+class DiodeDivergenceParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the angular divergence of a source diode."""
+
+    _name = "Divergence"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__("degrees", *args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
+class DiodeSuperGaussParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the angular super-Gaussian factor of a source diode."""
+
+    _name = "Super Gauss"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
+class DiodeNumberParameter(IntegerParameter[CommonParameterSolver[int]]):
+    """A parameter representing the number of source diodes along an axis."""
+
+    _name = "Number"
+
+    _solver_class_type = CommonParameterSolver[int]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(vmin=1, *args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
+class DiodeDeltaParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing source diode spacing along an axis."""
+
+    _name = "Delta"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
+class DiodeSigmaParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the Gaussian width of a source diode spatial distribution."""
+
+    _name = "Sigma"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
+class DiodeWidthParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the half-width of a source diode emitting region."""
+
+    _name = "Width"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
+class DiodeWidthSuperGaussParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A parameter representing the spatial super-Gaussian factor of a source diode."""
+
+    _name = "Width H"
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"], *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__axis: Literal["x", "y"] = axis
+        self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"]:
+        """The axis, either 'x' or 'y'."""
+        return self.__axis
+
+
 class WavenumberParameter(IntegerParameter[CommonParameterSolver[int]]):
     """A wave-number type parameter."""
 

@@ -18,6 +18,7 @@
 
 from .base import SourceObject, SourceObjectData
 from .diffractive import SourceDiffractiveObject, SourceDiffractiveObjectData
+from .diode import SourceDiodeObject, SourceDiodeObjectData
 from .ellipse import SourceEllipseObject, SourceEllipseObjectData
 from .filament import SourceFilamentObject, SourceFilamentObjectData
 from .file import (

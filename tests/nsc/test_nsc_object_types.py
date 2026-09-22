@@ -31,6 +31,14 @@ from ansys.zemax.opticstudio.parameter.sdia import HalfWidthParameter, ZHalfWidt
 from ansys.zemax.opticstudio.parameter.sources import (
     ChordToleranceParameter,
     CosineExponentParameter,
+    DiodeAstigmatismParameter,
+    DiodeDeltaParameter,
+    DiodeDivergenceParameter,
+    DiodeNumberParameter,
+    DiodeSigmaParameter,
+    DiodeSuperGaussParameter,
+    DiodeWidthParameter,
+    DiodeWidthSuperGaussParameter,
     FilamentLengthParameter,
     FilamentRadiusParameter,
     FilamentTurnsParameter,
@@ -82,6 +90,8 @@ def reset_to_default(zos_conn, default_nsc_sys):
         (zmx.nsc_objects.StandardSurfaceObjectData, zmx.typing.StandardSurfaceObject),
         (zmx.NscObjectType.SourceDiffractive, zmx.typing.SourceDiffractiveObject),
         (zmx.nsc_objects.sources.SourceDiffractiveObjectData, zmx.typing.SourceDiffractiveObject),
+        (zmx.NscObjectType.SourceDiode, zmx.typing.SourceDiodeObject),
+        (zmx.nsc_objects.sources.SourceDiodeObjectData, zmx.typing.SourceDiodeObject),
         (zmx.NscObjectType.SourceDLL, zmx.typing.SourceDLLObject),
         (zmx.nsc_objects.sources.SourceDLLObjectData, zmx.typing.SourceDLLObject),
         (zmx.NscObjectType.SourcePoint, zmx.typing.SourcePointObject),
@@ -591,6 +601,60 @@ def test_source_filament_parameters(default_nsc_sys):
     assert obj.filament_length.value == zmx.Quantity(2.5, opsys.lens_units)
     assert obj.filament_radius.value == zmx.Quantity(4.0, opsys.lens_units)
     assert obj.turns.value == 6.0
+
+
+def test_source_diode_parameters(default_nsc_sys):
+    opsys = default_nsc_sys
+
+    obj = opsys.append(obj_type=zmx.NscObjectType.SourceDiode)
+
+    assert isinstance(obj.astigmatism, DiodeAstigmatismParameter)
+    assert isinstance(obj.x_divergence, DiodeDivergenceParameter)
+    assert isinstance(obj.y_divergence, DiodeDivergenceParameter)
+    assert isinstance(obj.x_super_gauss, DiodeSuperGaussParameter)
+    assert isinstance(obj.y_super_gauss, DiodeSuperGaussParameter)
+    assert isinstance(obj.number_x, DiodeNumberParameter)
+    assert isinstance(obj.number_y, DiodeNumberParameter)
+    assert isinstance(obj.delta_x, DiodeDeltaParameter)
+    assert isinstance(obj.delta_y, DiodeDeltaParameter)
+    assert isinstance(obj.x_sigma, DiodeSigmaParameter)
+    assert isinstance(obj.y_sigma, DiodeSigmaParameter)
+    assert isinstance(obj.x_width, DiodeWidthParameter)
+    assert isinstance(obj.y_width, DiodeWidthParameter)
+    assert isinstance(obj.x_width_hx, DiodeWidthSuperGaussParameter)
+    assert isinstance(obj.y_width_hy, DiodeWidthSuperGaussParameter)
+
+    obj.astigmatism = 0.5
+    obj.x_divergence = 1.0
+    obj.y_divergence = 2.0
+    obj.x_super_gauss = 3.0
+    obj.y_super_gauss = 4.0
+    obj.number_x = 5
+    obj.number_y = 6
+    obj.delta_x = 7.0
+    obj.delta_y = 8.0
+    obj.x_sigma = 9.0
+    obj.y_sigma = 10.0
+    obj.x_width = 11.0
+    obj.y_width = 12.0
+    obj.x_width_hx = 13.0
+    obj.y_width_hy = 14.0
+
+    assert obj.astigmatism.value == zmx.Quantity(0.5, opsys.lens_units)
+    assert obj.x_divergence.value == zmx.Quantity(1.0, "degrees")
+    assert obj.y_divergence.value == zmx.Quantity(2.0, "degrees")
+    assert obj.x_super_gauss.value == 3.0
+    assert obj.y_super_gauss.value == 4.0
+    assert obj.number_x.value == 5
+    assert obj.number_y.value == 6
+    assert obj.delta_x.value == zmx.Quantity(7.0, opsys.lens_units)
+    assert obj.delta_y.value == zmx.Quantity(8.0, opsys.lens_units)
+    assert obj.x_sigma.value == zmx.Quantity(9.0, opsys.lens_units)
+    assert obj.y_sigma.value == zmx.Quantity(10.0, opsys.lens_units)
+    assert obj.x_width.value == zmx.Quantity(11.0, opsys.lens_units)
+    assert obj.y_width.value == zmx.Quantity(12.0, opsys.lens_units)
+    assert obj.x_width_hx.value == 13.0
+    assert obj.y_width_hy.value == 14.0
 
 
 def test_source_reference_object_parameters(default_nsc_sys):
