@@ -3,6 +3,8 @@
 from datetime import datetime
 import os
 
+os.environ["PYVISTA_OFF_SCREEN"] = "true"
+
 from ansys_sphinx_theme import ansys_favicon, get_version_match
 from sphinx_gallery.sorting import FileNameSortKey
 
