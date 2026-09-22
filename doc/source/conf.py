@@ -69,10 +69,15 @@ intersphinx_mapping = {
 # numpydoc configuration
 numpydoc_show_class_members = False
 numpydoc_xref_param_type = True
+# "placeholder" is emitted by AutoAPI for generic/inherited attributes with no resolvable type.
+numpydoc_xref_ignore = {"placeholder"}
 
 # Consider enabling numpydoc validation. See:
 # https://numpydoc.readthedocs.io/en/latest/validation.html#
 numpydoc_validate = True
+# Dunder methods are documented once per inheriting subclass by AutoAPI, which strips their
+# docstring and trips SS01 (no summary found); skip validation for them.
+numpydoc_validation_exclude = {r"\.__\w+__$"}
 numpydoc_validation_checks = {
     "GL06",  # Found unknown section
     "GL07",  # Sections are in the wrong order.
