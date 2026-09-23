@@ -105,7 +105,7 @@ jobs:
       matrix:
         # Include ubuntu-latest once a ZOS-API wrapper is available for Linux
         os: [windows-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.12', '3.13', '3.14']
     permissions:
       contents: read
     steps:
@@ -126,7 +126,7 @@ jobs:
       matrix:
         # Include ubuntu-latest once a ZOS-API wrapper is available for Linux
         os: [windows-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.12', '3.13', '3.14']
         should-release:
           - ${{ github.event_name == 'push' && contains(github.ref, 'refs/tags') }}
     permissions:
@@ -148,7 +148,7 @@ jobs:
   #   needs: [smoke-tests]
   #   strategy:
   #     matrix:
-  #      python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+  #      python-version: ['3.12', '3.13', '3.14']
   #     fail-fast: false
   #   permissions:
   #     contents: read
@@ -182,7 +182,7 @@ jobs:
     needs: [smoke-tests]
     strategy:
       matrix:
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.12', '3.13', '3.14']
       fail-fast: false
     permissions:
       contents: read

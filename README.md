@@ -6,7 +6,7 @@ A prototype Python package wrapping the existing (.NET based) ZOS-API.
 
 ### Pre-requisites
 
-- A Python version: `>= 3.10`, `< 3.15`
+- A Python version: `>= 3.12`, `< 3.15`
 - Ansys Zemax OpticStudio with a license that supports ZOS-API usage
 
 ### Quick install
@@ -45,7 +45,7 @@ These steps are intended for users who do not have much familiarity with Git and
 
 0. Open the terminal application of your choice (for example, PowerShell, Command Prompt, etc.). You can do this by searching for "terminal" in the Windows Start menu.
 
-1. Ensure that you have Python installed, and that it is added to your system PATH. You can check this by running `python --version` in the terminal, which should print the version of Python that is installed. If you do not have Python installed, you can download it from the [official Python website](https://www.python.org/downloads/). Also ensure that you have a Python version which is compatible with the package, i.e. `>= 3.10` and `< 3.15`.
+1. Ensure that you have Python installed, and that it is added to your system PATH. You can check this by running `python --version` in the terminal, which should print the version of Python that is installed. If you do not have Python installed, you can download it from the [official Python website](https://www.python.org/downloads/). Also ensure that you have a Python version which is compatible with the package, i.e. `>= 3.12` and `< 3.15`.
 
 2. Ensure that you have Git installed, and that it is added to your system PATH. You can check this by running `git --version` in the terminal, which should print the version of Git that is installed. If you do not have Git installed, you can download it from the [Git for Windows website](https://gitforwindows.org/).
 
@@ -117,7 +117,7 @@ These instructions are intended for users who are familiar with Git and Python, 
     pip install -e .
     ```
 
-    This will install all the core dependencies of PyZemax and the package itself in editable mode (meaning
+    This installs all of the core dependencies of PyZemax and the package itself in editable mode (meaning
     if you make changes to your local source code, then these will automatically be used without needing
     to re-install the package).
 
