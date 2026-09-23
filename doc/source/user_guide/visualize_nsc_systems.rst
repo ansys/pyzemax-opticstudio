@@ -1,7 +1,7 @@
 .. _visualize_nsc_systems:
 
-Drawing non-sequential systems
-------------------------------
+Draw non-sequential systems
+---------------------------
 
 .. jupyter-execute::
     :hide-code:
@@ -18,7 +18,8 @@ Drawing non-sequential systems
 
     zos = zmx.launch_zos()
 
-The examples on this page use an extreme Wide Angle lens system, which is first converted to a non-sequential system as shown below.
+The following examples use an extreme wide-angle lens system that PyZemax
+converts to a non-sequential system.
 
 .. jupyter-execute::
 
@@ -26,8 +27,8 @@ The examples on this page use an extreme Wide Angle lens system, which is first 
         seq_sys = zos.load_seq_sample("Sequential/Objectives/Wide angle lens 210 degree field.zmx")
         seq_sys.convert_semi_diameters("floating");
 
-        # Before converting to a non-sequential system, we can run a random ray trace on the sequential system to generate some rays
-        # to overlay on the non-sequential system later (see the "Overlaying custom rays" section below)
+        # Before converting to a non-sequential system, you can run a random ray trace on the sequential system to generate rays
+        # to overlay on the non-sequential system later. (See the following "Overlay custom rays" section.)
 
         seq_rand_ray_opt = zmx.SeqDrawRandomRayTraceOptions(num_rays=33, field=seq_sys.fields.maximum_y)
         px, py = seq_rand_ray_opt.generate_pupil_arrays()
@@ -76,8 +77,8 @@ The examples on this page use an extreme Wide Angle lens system, which is first 
 
         nsc_sys.tabulate();
 
-To better represent a realistic system, the individual detectors in the non-sequential system are now combined into a single large detector,
-and the other detectors are removed.
+To represent a more realistic system, the following code combines the individual
+detectors into one large detector and removes the others.
 
 .. jupyter-execute::
 
@@ -93,32 +94,38 @@ and the other detectors are removed.
         else:
             nsc_sys.remove(det)
 
-The visualization process is similar to sequential systems, with a consistent API and near-identical parameters for customization.
+This workflow follows the sequential workflow, with a consistent API and nearly
+identical customization parameters.
 
-With sensible defaults
-~~~~~~~~~~~~~~~~~~~~~~
+Use default settings
+~~~~~~~~~~~~~~~~~~~~
 
-Again, the simplest way to visualize the system is to use the :meth:`.NscSystem.draw` method with default settings. This exports the shaded model
-triangles from Zemax and creates an interactive PyVista plot of the system layout. The default rays are generated using a NSC Ray Trace
-where each source emits a number of rays defined by its number of layout rays property.
+Use the :meth:`.NscSystem.draw` method with its default settings to visualize the
+system. PyZemax exports the shaded model triangles from Zemax and creates an
+interactive PyVista plot of the system layout. The default ray tracing uses an
+NSC ray trace, in which each source emits the number of rays configured for its
+layout rays.
 
-Note that throughout this page, the ``show_ray_read_progress`` parameter is set to ``False`` to avoid cluttering the output with progress bars. In a normal workflow,
-it is recommended to leave this parameter at its default value of ``True`` so that you can see the progress of ray reading in the output.
+For these examples, set the ``show_ray_read_progress`` parameter to ``False`` to
+keep progress bars out of the output. In a normal workflow, leave this parameter
+at its default value of ``True`` to see ray-reading progress.
 
 .. jupyter-execute::
 
     nsc_sys.draw(show_ray_read_progress=False);
 
-Defining the ray trace
-~~~~~~~~~~~~~~~~~~~~~~
+Specify ray patterns
+~~~~~~~~~~~~~~~~~~~~
 
-The ``rays`` argument of the :meth:`.NscSystem.draw` accepts the same custom, pre-computed ray paths as for sequential systems, but the built-in ray trace options
-are different since non-sequential systems do not have fields or a well-defined pupil. The ray trace options for non-sequential systems are defined by the
-:class:`.NscDrawRayTraceOptions` class, which allows you to specify the number of rays to be traced from each source in the system, as well enabling splitting,
-scattering, polarization, and ray filtering.
+The ``rays`` parameter of the :meth:`.NscSystem.draw` method accepts the same custom,
+precomputed ray paths as the sequential workflow. The built-in ray-trace options
+differ because non-sequential systems do not have fields or a defined pupil. Use
+the :class:`.NscDrawRayTraceOptions` class to specify the number of rays from
+each source and configure splitting, scattering, polarization, and ray filtering.
 
-For example, the following traces 20 rays from each source with splitting enabled, and filters only for the rays which hit the mechanical edge of the STOP object.
-Rays are colored by source, and ray intercepts are marked on the surfaces.
+For example, the following code traces 20 rays from each source with splitting
+enabled, filters for rays that hit the mechanical edge of the STOP object, colors
+the rays by source, and marks their surface intercepts.
 
 .. jupyter-execute::
 
@@ -139,9 +146,10 @@ Rays are colored by source, and ray intercepts are marked on the surfaces.
         show_ray_read_progress=False,
     );
 
-The :class:`.NscDrawExplicitRayTraceOptions` class (which subclasses :class:`.NscDrawRayTraceOptions`) allows you to explicitly specify the exact rays to be traced in
-terms of starting positions and directions, as well as the wavelength number and power. Internally, this results in temporary SourceRay objects being added to the
-system for the duration of the ray trace. An example of this is shown below:
+Use the :class:`.NscDrawExplicitRayTraceOptions` class, which subclasses the
+:class:`.NscDrawRayTraceOptions` class, to specify exact ray start positions,
+directions, wavelength numbers, and power. PyZemax adds temporary SourceRay
+objects to the system for the duration of the ray trace. For example:
 
 .. jupyter-execute::
 
@@ -151,8 +159,9 @@ system for the duration of the ray trace. An example of this is shown below:
         show_ray_read_progress=False,
     );
 
-A more complex non-sequential system drawing example is shown below, performing an initial ray trace and using the Sequence Selector tool to generate
-sequences and sequence groups, then using those groups to filter rays for visualization:
+The following example performs an initial ray trace, uses the Sequence Selector
+tool to generate sequences and sequence groups, and uses those groups to filter
+rays for visualization:
 
 .. jupyter-execute::
 
@@ -173,21 +182,24 @@ sequences and sequence groups, then using those groups to filter rays for visual
         show_ray_read_progress=False,
     );
 
-Overlaying custom rays
-~~~~~~~~~~~~~~~~~~~~~~
+Overlay custom rays
+~~~~~~~~~~~~~~~~~~~
 
-Just like for sequential systems, the ``rays`` parameter of the :meth:`.NscSystem.draw` method can also accept pre-computed ray paths in
-a number of formats. Most ray data objects returned by PyZemax ray tracing tools are "system-agnostic" and so can be visualized on either
-sequential or non-sequential system layouts. For example, the random set of rays traced for the sequential system earlier in this page can
-be visualized on the non-sequential system layout:
+As in the sequential workflow, the ``rays`` parameter of the
+:meth:`.NscSystem.draw` method accepts precomputed ray paths in several formats.
+PyZemax ray-tracing tools return most ray data objects in a system-agnostic
+format, so you can visualize them on either sequential or non-sequential layouts.
+For example, you can visualize the random rays traced earlier on the
+non-sequential system layout:
 
 .. jupyter-execute::
 
     nsc_sys.draw(mark_ray_intercepts=True, rays=seq_rand_rays.data, surface_opacity=0.75);
 
-Another example is shown below, where a new ray trace is performed and the resulting rays are filtered to only include "marginal ray rings" (measured,
-in this case, as rays which pass through the STOP object but are outside of 99% of the clear aperture). These rays are then visualized on the
-non-sequential system layout:
+The following example runs another ray trace and filters the results to include
+only "marginal ray rings." In this example, these rays pass through the STOP
+object but fall outside 99% of the clear aperture. The code then visualizes the
+filtered rays on the non-sequential layout:
 
 .. jupyter-execute::
 

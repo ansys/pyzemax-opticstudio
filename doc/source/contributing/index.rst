@@ -1,10 +1,11 @@
 .. _contribute:
 
-Contributing
-============
+Contribute
+==========
 
-Submitting a bug report
------------------------
+Submit a bug report
+-------------------
 
-If you encounter a bug in the code or documentation, please submit an issue to
-the `Issue Tracker <https://github.com/ansys/pyzemax-opticstudio/issues>`_.
+If you encounter a bug in the code or documentation, create an issue on
+the repository's `Issues <https://github.com/ansys/pyzemax-opticstudio/issues>`_
+page.
