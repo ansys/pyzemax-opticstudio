@@ -1111,7 +1111,7 @@ Wavefront error map versus field angle
 Cycle through discrete parameter values
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can also scan nonnumeric parameters with the cycle-parameter action functions.
+You can also scan non-numeric parameters with the cycle-parameter action functions.
 These functions cycle through an iterable of discrete values. For example, the
 following example cycles through glass materials for the front surface and
 analyzes the resulting changes in the OPD fan.

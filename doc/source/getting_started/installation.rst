@@ -19,8 +19,8 @@ Install PyZemax in user mode
     PyZemax is in the early stages of development, so a release is not yet
     available. Follow these instructions when a release becomes available.
 
-To install PyZemax in user mode, open a terminal, such as PowerShell or Command Prompt
-on Windows, and perform the following steps.
+To install PyZemax in user mode, open a terminal (such as PowerShell or Command Prompt
+on Windows) and perform the following steps.
 
 1. Create a virtual environment. For example:
 
