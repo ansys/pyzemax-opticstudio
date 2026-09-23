@@ -13,7 +13,7 @@ on:
 env:
   PACKAGE_NAME: ansys-zemax-opticstudio
   DOCUMENTATION_CNAME: opticstudio.zemax.docs.pyansys.com
-  MAIN_PYTHON_VERSION: '3.13'
+  MAIN_PYTHON_VERSION: '3.14'
   ANSYSLMD_LICENSE_FILE: ${{ format('1055@{0}', secrets.LICENSE_SERVER) }}
 
 concurrency:
@@ -105,7 +105,7 @@ jobs:
       matrix:
         # Include ubuntu-latest once a ZOS-API wrapper is available for Linux
         os: [windows-latest]
-        python-version: ['3.12', '3.13', '3.14']
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.14"]' || '["3.12", "3.13", "3.14"]') }}
     permissions:
       contents: read
     steps:
@@ -126,7 +126,7 @@ jobs:
       matrix:
         # Include ubuntu-latest once a ZOS-API wrapper is available for Linux
         os: [windows-latest]
-        python-version: ['3.12', '3.13', '3.14']
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.14"]' || '["3.12", "3.13", "3.14"]') }}
         should-release:
           - ${{ github.event_name == 'push' && contains(github.ref, 'refs/tags') }}
     permissions:
@@ -148,7 +148,7 @@ jobs:
   #   needs: [smoke-tests]
   #   strategy:
   #     matrix:
-  #      python-version: ['3.12', '3.13', '3.14']
+  #      python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.14"]' || '["3.12", "3.13", "3.14"]') }}
   #     fail-fast: false
   #   permissions:
   #     contents: read
@@ -182,7 +182,7 @@ jobs:
     needs: [smoke-tests]
     strategy:
       matrix:
-        python-version: ['3.12', '3.13', '3.14']
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.14"]' || '["3.12", "3.13", "3.14"]') }}
       fail-fast: false
     permissions:
       contents: read
