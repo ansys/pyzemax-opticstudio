@@ -229,7 +229,9 @@ class _ZOSSession:
             # Make the ZOS instance
             self.__zos = ZOS(app, rversion)
             if not is_supported_opticstudio_version(self.__zos.version):
-                warnings.warn(get_unsupported_opticstudio_version_warning(self.__zos.version), stacklevel=2)
+                msg = get_unsupported_opticstudio_version_warning(self.__zos.version)
+                warnings.warn(msg, stacklevel=2)
+                logger.warning(msg, stacklevel=2)
             self.__zos._post_init()
         finally:
             self.__attempting_connection = False
