@@ -69,6 +69,9 @@ def test_append_many_supports_gaps_and_element_specs(default_seq_sys):
     assert created[2].material.value == ""
     assert created[2].thickness.value.m == 7
 
+    assert all(s.clear_sdia.solver.solve_type == zmx.ParameterSolveType.Automatic for s in created)
+    assert all(s.mech_sdia.solver.solve_type == zmx.ParameterSolveType.Automatic for s in created)
+
 
 def test_insert_singlet_element_inserts_two_surfaces(default_seq_sys):
     opsys = default_seq_sys
@@ -145,6 +148,9 @@ def test_construct_rebuilds_system(default_seq_sys):
     assert opsys.object_surface.thickness.value.m == 8
     assert not opsys.has_infinite_conjugate
     assert rebuilt[2].thickness.value.m == 11
+
+    assert all(s.clear_sdia.solver.solve_type == zmx.ParameterSolveType.Automatic for s in rebuilt)
+    assert all(s.mech_sdia.solver.solve_type == zmx.ParameterSolveType.Automatic for s in rebuilt)
 
 
 def test_construct_with_explicit_stop_and_global_ref(default_seq_sys):
