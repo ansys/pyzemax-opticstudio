@@ -21,6 +21,7 @@ namespace
 param
 paraxial
 plot_type
+pytest
 Pythonic
 PyZemax
 Seidel

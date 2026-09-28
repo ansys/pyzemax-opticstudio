@@ -94,7 +94,7 @@ detectors into one large detector and removes the others.
         else:
             nsc_sys.remove(det)
 
-This workflow follows the sequential workflow, with a consistent API and nearly
+This workflow follows the sequential workflow with a consistent API and nearly
 identical customization parameters.
 
 Use default settings

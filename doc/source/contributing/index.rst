@@ -52,7 +52,7 @@ Build the documentation
 
 .. note::
 
-   To build the documentation you will need to install the dependencies specified in the
+   To build the documentation you need to install the dependencies specified in the
    `doc` group. These are automatically installed when you run::
 
       pip install -e ".[all-dev]"
@@ -82,7 +82,7 @@ PyZemax uses `pytest <https://docs.pytest.org/en/stable/>`_ for testing.
 
 .. note::
 
-   To run the tests you will need to install the dependencies specified in the
+   To run the tests you need to install the dependencies specified in the
    `tests` group. These are automatically installed when you run::
 
       pip install -e ".[all-dev]"
@@ -108,7 +108,7 @@ If you want a coverage report, run:
 The command generates coverage reports in the terminal, XML format in ``.cov/xml`` and HTML
 format in ``.cov/html``.
 
-``tox`` creates a virtual environment and reinstalls the package each time it runs, which can be slow. For
+``tox`` creates a virtual environment each time it runs, which can be slow. For
 quick local checks during development, run:
 
 .. code:: bash
