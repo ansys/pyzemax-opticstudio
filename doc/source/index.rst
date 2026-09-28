@@ -11,7 +11,7 @@
    :class: only-light
 
 **Quick links**:
-`Installation <getting_started/installation.html>`_ |
+`Installation <using/installation.html>`_ |
 `Quick reference <quickref.html>`_ |
 `Source code <https://github.com/ansys/pyzemax-opticstudio>`_ |
 `Issues <https://github.com/ansys/pyzemax-opticstudio/issues>`_
@@ -19,33 +19,7 @@
 PyZemax wraps the Ansys Zemax OpticStudio (AZOS) API (ZOS-API) so that you can
 use more Pythonic workflows and integrate with popular Python libraries.
 
-Key features:
-
-* **Easy to use:** Connect to AZOS with one-line function calls, follow Pythonic
-   patterns, and avoid boilerplate code.
-* **Compact:** Reduce code duplication, use well-tested features, and reduce bugs
-   in your code.
-* **Intuitive:** Use autocomplete, documentation, IPython integration for
-   Jupyter Notebooks, and typing support for static analysis.
-* **Interoperable:** Store results with `NumPy <https://numpy.org/>`_, create
-   automated plots with `Matplotlib <https://matplotlib.org/>`_ and `PyVista
-   <https://docs.pyvista.org/>`_, add unit support with `Pint
-   <https://pint.readthedocs.io/en/stable/index.html>`_, and expand your analyses
-   with `SciPy <https://scipy.org/>`_.
-* **Automated resource management:** Use context managers to close objects and
-   reset values automatically.
-* **Smart references:** Insert and remove editor rows while PyZemax maintains
-   object references for you.
-* **Informative error handling:** Get complete error messages and built-in logging
-   support.
-* **Lightweight:** Use simple, self-contained examples to launch AZOS, run an
-   analysis, and plot the results in three lines of code.
-* **Scalable:** Expand your scripts and programs as your workflows become
-   more complex, with minimal code changes.
-* **Open source:** Share workflows and scripts with the community and identify,
-   report, and fix issues.
-
-.. grid:: 2
+.. grid:: 3
 
    .. grid-item-card:: Getting started
       :padding: 2 2 2 2
@@ -66,7 +40,7 @@ Key features:
 
       :bdg-primary-line:`Analyses` :bdg-primary-line:`Optical systems` :bdg-primary-line:`ZOS-API`
 
-   .. grid-item-card:: Example workflows
+   .. grid-item-card:: Examples
       :padding: 2 2 2 2
       :link: examples/index
       :link-type: doc

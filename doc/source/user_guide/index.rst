@@ -5,6 +5,19 @@ User guide
 
 This section explains how to analyze and visualize optical systems with PyZemax.
 
+Unless a page specifies otherwise, its code snippets use the following import
+aliases:
+
+.. code:: python
+
+    import ansys.zemax.opticstudio as zmx
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    # Launch an OpticStudio application instance once and reuse it in the examples
+    # on each page.
+    zos = zmx.launch_zos()
+
 .. grid:: 3
 
     .. grid-item-card:: Run analyses
