@@ -1,6 +1,6 @@
 .. pyzemax documentation master file
 
-.. title:: PyZemax Documentation
+.. title:: PyZemax documentation
 
 .. image:: _static/pyzos_logo_light.svg
    :align: center
@@ -10,78 +10,81 @@
    :align: center
    :class: only-light
 
-.. vale off
-
-**Quick Links**:
+**Quick links**:
 `Installation <using/installation.html>`_ |
-`Quick Reference <quickref.html>`_ |
-`Source Code <https://github.com/ansys/pyzemax-opticstudio>`_ |
-`Issue Tracker <https://github.com/ansys/pyzemax-opticstudio/issues>`_
+`Quick reference <quickref.html>`_ |
+`Source code <https://github.com/ansys/pyzemax-opticstudio>`_ |
+`Issues <https://github.com/ansys/pyzemax-opticstudio/issues>`_
 
-PyZemax is an open source package wrapping the Ansys Zemax OpticStudio (AZOS) API (ZOS-API), enhancing
-the API experience via more Pythonic workflows and interoperability with popular Python libraries.
+PyZemax wraps the Ansys Zemax OpticStudio (AZOS) API (ZOS-API) so that you can
+use more Pythonic workflows and integrate with popular Python libraries.
 
-Key features:
+.. grid:: 3
 
-* **Easy to use**: Simple one-liner function calls to connect to AZOS. No more boilerplate. Intuitive design reflecting underlying API with Pythonic patterns.
-* **Compact**: Minimize code duplication. Use well-tested features. Fewer user-code bugs.
-* **Intuitive to code**: Extensive auto-complete and documentation. Integration with IPython for enhanced usage in, for example, Jupyter Notebooks. Typing support for static analysis.
-* **Interoperability**: Results stored via `NumPy <https://numpy.org/>`_. Automated plots with `matplotlib <https://matplotlib.org/>`_ and `PyVista <https://docs.pyvista.org/>`_. Units support through `Pint <https://pint.readthedocs.io/en/stable/index.html>`_. Expand analysis via `SciPy <https://scipy.org/>`_.
-* **Automated resource management**: Extensive context-manager methods. No need to worry about manually closing objects / resetting values.
-* **Smart references**: Automatic maintenance of object references when inserting and removing editor rows. Enables more complicated workflows with no added user complexity.
-* **Informative error handling**: Complete error messages. Built-in logging support.
-* **Start off small**: Incredibly simple, self-contained examples. Launching AZOS, executing, then plotting an analysis requires only 3 lines of code.
-* **then add complexity**: Expand scripts and user-programs as far as you need. Reliable features provided to facilitate greater workflow complexity, with minimal code changes.
-* **Contribute via open source model**: Share useful workflows and scripts with the community. Identify, report, and fix issues freely.
-
-.. vale on
-
-.. grid:: 2
-
-   .. grid-item-card:: Getting Started
+   .. grid-item-card:: Getting started
       :padding: 2 2 2 2
-      :link: using/index
+      :link: getting_started/index
       :link-type: doc
 
-      Here is where you can learn how to use PyZemax. It contains an installation guide, tutorials
-      for beginners, and an overview of the core features and design patterns used in PyZemax.
+      Install PyZemax and launch an Ansys Zemax OpticStudio instance.
 
-      :bdg-primary-line:`Install` :bdg-primary-line:`Tutorials` :bdg-primary-line:`Examples`
+      :bdg-primary-line:`Install` :bdg-primary-line:`Launch`
 
-   .. grid-item-card:: Example Workflows
+   .. grid-item-card:: User guide
+      :padding: 2 2 2 2
+      :link: user_guide/index
+      :link-type: doc
+
+      Run analyses, work with sequential and non-sequential optical systems,
+      visualize ray paths, and access ZOS-API functionality.
+
+      :bdg-primary-line:`Analyses` :bdg-primary-line:`Optical systems` :bdg-primary-line:`ZOS-API`
+
+   .. grid-item-card:: Examples
       :padding: 2 2 2 2
       :link: examples/index
       :link-type: doc
 
-      A collection of example workflows and scripts which demonstrate how to use PyZemax to accomplish a variety of tasks.
+      Explore example workflows and scripts that show you how to use PyZemax for
+      a variety of tasks.
 
-      :bdg-primary-line:`Workflows` :bdg-primary-line:`Example Gallery`
+      :bdg-primary-line:`Workflows` :bdg-primary-line:`Example gallery`
 
-   .. grid-item-card:: API Reference
+   .. grid-item-card:: Quick reference
+      :padding: 2 2 2 2
+      :link: quickref
+      :link-type: doc
+
+      Browse first-class analysis and tool wrappers with dedicated ``run_*`` executors.
+
+      :bdg-primary-line:`Analyses` :bdg-primary-line:`Tools` :bdg-primary-line:`Executors`
+
+   .. grid-item-card:: API reference
       :padding: 2 2 2 2
       :link: api/index
       :link-type: doc
 
-      The API reference contains detailed descriptions of the modules, objects, and functions
-      defined in PyZemax.
+      Use the API reference to find detailed descriptions of the modules, objects,
+      and functions that PyZemax provides.
 
-      :bdg-primary-line:`Classes` :bdg-primary-line:`Functions` :bdg-primary-line:`Type Hints`
+      :bdg-primary-line:`Classes` :bdg-primary-line:`Functions` :bdg-primary-line:`Type hints`
 
-   .. grid-item-card:: Contribution Guide
+   .. grid-item-card:: Contribute
       :padding: 2 2 2 2
       :link: contributing/index
       :link-type: doc
 
-      Pages outlining guidelines for reporting bugs, and rules for contributing to PyZemax development.
+      Learn how to report bugs and contribute to PyZemax development.
 
-      :bdg-primary-line:`Bug Reporting` :bdg-primary-line:`Tests` :bdg-primary-line:`Development`
+      :bdg-primary-line:`Bug reporting` :bdg-primary-line:`Tests` :bdg-primary-line:`Development`
 
 
 .. toctree::
    :maxdepth: 1
    :hidden:
 
-   using/index
+   getting_started/index
+   user_guide/index
    examples/index
    quickref
    api/index

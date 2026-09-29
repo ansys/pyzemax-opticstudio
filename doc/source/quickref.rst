@@ -1,28 +1,32 @@
 .. _ref_quickref:
 
 Quick reference
-===============
+-----------------------
 
 .. vale off
 
-This page lists the first-class analysis and tool wrappers that provide dedicated "executor" ``run_*`` helpers. These methods are the
-fastest and most convenient path when you know which analysis or tool you need: they open the analysis / tool, apply settings, run it, return
-the output object, and close the analysis / tool.
+This page lists the first-class analysis and tool wrappers that provide dedicated
+``run_*`` executor methods. Use these methods when you know which analysis or
+tool you need. Each method opens the analysis or tool, applies your settings,
+runs it, returns the results, and closes it.
 
-For analysis or tool types that are not listed here, use the generic dispatch APIs: :meth:`.SystemAnalyses.run`, :meth:`.SystemAnalyses.open`,
-:meth:`.SystemTools.run`, and :meth:`.SystemTools.open` with the corresponding :class:`.AnalysisType` or :class:`.ToolType` value.
+For an analysis or tool type that is not listed here, use the generic dispatch
+APIs: :meth:`.SystemAnalyses.run`, :meth:`.SystemAnalyses.open`,
+:meth:`.SystemTools.run`, or :meth:`.SystemTools.open` with the corresponding
+:class:`.AnalysisType` or :class:`.ToolType` value.
 
 Analyses (sequential)
 ---------------------
 
-To use the executor methods listed below, simply call the method via the :attr:`.SeqSystem.analyses` interface. For example, to run a standard spot analysis:
+Call an executor method through the :attr:`.SeqSystem.analyses` interface. For
+example, run a standard spot analysis as follows:
 
 .. code:: python
 
     opsys = zos.primary_system
     out_spot = opsys.analyses.run_standard_spot()
 
-See :ref:`running_analyses` for examples of how to work with analyses in PyZemax.
+See :ref:`running_analyses` for more examples of working with analyses in PyZemax.
 
 Spot, rays, and aberrations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,7 +161,8 @@ Surface
 Analyses (non-sequential)
 -------------------------
 
-To use the executor methods listed below, simply call the method via the :attr:`.NscSystem.analyses` interface. For example, to run a NSC surface sag analysis:
+Call an executor method through the :attr:`.NscSystem.analyses` interface. For
+example, run an NSC surface sag analysis as follows:
 
 .. code:: python
 
@@ -179,9 +184,11 @@ Spot, rays, and aberrations
 
 .. hint::
 
-    The :class:`.NscRayTraceExplicitRaysOutput` object returned by :meth:`.run_nsc_ray_trace` with ``explicit_rays`` set contains a
-    :attr:`.NscRayTraceExplicitRaysOutput.rays` property that returns a :class:`.StructuredZRDFullRayData` object, which provides access to the
-    ray trace results in a structured format.
+    The :class:`.NscRayTraceExplicitRaysOutput` object returned by the
+    :meth:`.run_nsc_ray_trace` method with ``explicit_rays`` set contains an
+    :attr:`.NscRayTraceExplicitRaysOutput.rays` property. This property returns
+    a :class:`.StructuredZRDFullRayData` object, which provides access to the ray
+    trace results in a structured format.
 
     .. code:: python
 
@@ -268,7 +275,8 @@ Optimization
 | Global Optimization | Recommended: :meth:`.OpticalSystem.global_search` | :class:`.GlobalSearchOptimizationTool` | :class:`.GlobalSearchOptimizationOutput` |
 +---------------------+---------------------------------------------------+----------------------------------------+------------------------------------------+
 
-For example, to run a local optimization with default settings followed by a hammer optimization for 5 minutes:
+For example, run a local optimization with default settings followed by a
+hammer optimization for five minutes:
 
 .. code:: python
 
@@ -278,13 +286,15 @@ For example, to run a local optimization with default settings followed by a ham
 
 .. hint::
 
-    To access a convenient "viewer" interface for designs saved during a previous global search optimization, use the
-    :func:`.view_global_search_design_candidates` function, which returns a :class:`.GlobalSearchDesignCandidatesViewer` object.
+    To access a viewer for designs saved during a previous global search
+    optimization, use the :func:`.view_global_search_design_candidates`
+    function. It returns a :class:`.GlobalSearchDesignCandidatesViewer` object.
 
 Tools (sequential)
 ------------------
 
-To use the executor methods listed below, simply call the method via the :attr:`.SeqSystem.tools` interface. For example, to run a batch ray trace:
+Call an executor method through the :attr:`.SeqSystem.tools` interface. For
+example, run a batch ray trace as follows:
 
 .. code:: python
 
@@ -341,7 +351,8 @@ Conversion
 Tools (non-sequential)
 ----------------------
 
-To use the executor methods listed below, simply call the method via the :attr:`.NscSystem.tools` interface. For example, to run a NSC ray trace:
+Call an executor method through the :attr:`.NscSystem.tools` interface. For
+example, run an NSC ray trace as follows:
 
 .. code:: python
 
@@ -398,17 +409,18 @@ Access to the underlying sequences is provided via the :attr:`.NscSystem.sequenc
 
 .. hint::
 
-    Sequences can be automatically generated immediately after a NSC ray trace by setting the ``generate_sequences`` argument to ``True`` in a
-    call to :meth:`.run_nsc_ray_trace`. Or, going even further, sequences can be generated and grouped automatically by setting the
-    ``generate_sequences`` argument to the special value ``"auto-grouped"``.
+    Sequences can be generated automatically immediately after an NSC ray trace
+    by setting the ``generate_sequences`` argument to ``True`` in a call to the
+    :meth:`.run_nsc_ray_trace` method. To also group the sequences automatically, set
+    the ``generate_sequences`` argument to the special value ``"auto-grouped"``.
 
     For example:
 
     .. code:: python
 
         opsys = zos.primary_system
-        # Execute a ray trace with splitting enabled, then automatically generate
-        # and group sequences based on the ray trace results
+        # Run a ray trace with splitting enabled, and then generate and group
+        # sequences based on the ray trace results
         out_trace = opsys.tools.run_nsc_ray_trace(split_rays=True, generate_sequences="auto-grouped")
 
 .. vale on
