@@ -1,13 +1,13 @@
 .. _working_with_nonseq_sys:
 
-Working with non-sequential optical systems
-===========================================
+Work with non-sequential optical systems
+========================================
 
-This page introduces useful patterns for working with a :class:`.NscSystem` in a Pythonic way.
+This page explains patterns for working with the :class:`.NscSystem` class in Python.
 
-Like any :class:`.OpticalSystem`, a non-sequential system behaves like a native Python
-container: it supports indexing, iteration, filtering, context managers, and rich
-helper methods for safely editing and exploring model data.
+Like any :class:`.OpticalSystem` class, a non-sequential system behaves like a native Python
+container. You can index, iterate, and filter it, use it as a context manager, and
+use helper methods to edit and explore model data safely.
 
 .. jupyter-execute::
     :hide-code:
@@ -48,19 +48,17 @@ helper methods for safely editing and exploring model data.
 
         opsys = zos.load_nsc_sample("Short course/Illumination & Stray Light/Double Gauss for Sun Shield.zmx")
 
-Drawing the system layout
--------------------------
+Draw the system layout
+----------------------
 
-Static layout diagrams
-~~~~~~~~~~~~~~~~~~~~~~
+See the :ref:`visualizing_optical_systems` page for examples and tips on
+visualizing sequential and non-sequential systems with PyZemax tools and PyVista.
 
-See the :ref:`visualizing_optical_systems` page for in-depth examples and tips on visualizing both
-sequential and non-sequential systems with built-in PyZemax tools via PyVista.
+Use the :meth:`.NscSystem.static_draw` method to generate a fixed layout diagram.
+Choose one of the following modes:
 
-The :meth:`.NscSystem.static_draw` method provides a quick way to generate a fixed layout diagram of the system. It accepts one of two modes:
-
-* ``"3d layout"`` draws a 3D layout of the system, showing objects and ray paths, using the 3D Layout exporter
-* ``"shaded model"`` draws a 3D layout of the system, showing objects and ray paths, using the Shaded Model exporter
+* ``"3d layout"``: Draws a 3D layout that shows objects and ray paths.
+* ``"shaded model"``: Draws a shaded 3D layout that shows objects and ray paths.
 
 .. container:: only-light
 

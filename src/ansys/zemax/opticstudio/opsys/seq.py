@@ -888,6 +888,22 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         self._change_LDERow_type(LDERow, surf_type)
 
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
+        if data is not None:
+            with tighten_log_level("WARNING"):
+                clear_sdia = surf.clear_sdia
+                if clear_sdia.is_enabled and clear_sdia.value.m == 0.0 and clear_sdia.is_solvable:
+                    try:
+                        clear_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve clear SDIA: %s", e)
+
+                mech_sdia = surf.mech_sdia
+                if mech_sdia.is_enabled and mech_sdia.value.m == 0.0 and mech_sdia.is_solvable:
+                    try:
+                        mech_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve mech SDIA: %s", e)
+
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
 
@@ -1477,6 +1493,22 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         self._change_LDERow_type(LDERow, surf_type)
 
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
+        if data is not None:
+            with tighten_log_level("WARNING"):
+                clear_sdia = surf.clear_sdia
+                if clear_sdia.is_enabled and clear_sdia.value.m == 0.0 and clear_sdia.is_solvable:
+                    try:
+                        clear_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve clear SDIA: %s", e)
+
+                mech_sdia = surf.mech_sdia
+                if mech_sdia.is_enabled and mech_sdia.value.m == 0.0 and mech_sdia.is_solvable:
+                    try:
+                        mech_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve mech SDIA: %s", e)
+
         logger.info("Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name)
         return self._insert_component(surf, key=key)
 
