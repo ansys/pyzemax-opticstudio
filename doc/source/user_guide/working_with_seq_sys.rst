@@ -1,13 +1,13 @@
 .. _working_with_seq_sys:
 
-Working with sequential optical systems
-=======================================
+Work with sequential optical systems
+====================================
 
-This page introduces useful patterns for working with a :class:`.SeqSystem` in a Pythonic way.
+This page explains patterns for working with the :class:`.SeqSystem` class in Python.
 
-Like any :class:`.OpticalSystem`, a sequential system behaves like a native Python
-container: it supports indexing, iteration, filtering, context managers, and rich
-helper methods for safely editing and exploring model data.
+Like any :class:`.OpticalSystem` class, a sequential system behaves like a native Python
+container. You can index, iterate, and filter it, use it as a context manager, and
+use helper methods to edit and explore model data safely.
 
 .. jupyter-execute::
     :hide-code:
@@ -48,20 +48,18 @@ helper methods for safely editing and exploring model data.
 
         opsys = zos.load_seq_sample("Sequential/Objectives/Cooke 40 degree field.zmx")
 
-Drawing the system layout
--------------------------
+Draw the system layout
+----------------------
 
-Static layout diagrams
-~~~~~~~~~~~~~~~~~~~~~~
+See the :ref:`visualizing_optical_systems` page for examples and tips on
+visualizing sequential and non-sequential systems with PyZemax tools and PyVista.
 
-See the :ref:`visualizing_optical_systems` page for in-depth examples and tips on visualizing both
-sequential and non-sequential systems with built-in PyZemax tools via PyVista.
+Use the :meth:`.SeqSystem.static_draw` method to generate a fixed layout diagram.
+Choose one of the following modes:
 
-The :meth:`.SeqSystem.static_draw` method provides a quick way to generate a fixed layout diagram of the system. It accepts one of three modes:
-
-* ``"cross-section"`` draws a side-on view of the system, showing surface Y profiles and ray paths, using the Cross-Section exporter
-* ``"3d layout"`` draws a 3D layout of the system, showing surface shapes and ray paths, using the 3D Layout exporter
-* ``"shaded model"`` draws a 3D layout of the system, showing surface shapes and ray paths, using the Shaded Model exporter
+* ``"cross-section"``: Draws a side view that shows surface Y profiles and ray paths.
+* ``"3d layout"``: Draws a 3D layout that shows surface shapes and ray paths.
+* ``"shaded model"``: Draws a shaded 3D layout that shows surface shapes and ray paths.
 
 .. container:: only-light
 
@@ -90,18 +88,18 @@ The :meth:`.SeqSystem.static_draw` method provides a quick way to generate a fix
 Container-style access and iteration
 ------------------------------------
 
-Sequential systems support native container protocols directly:
+You can use the following native Python container operations with sequential systems:
 
-* ``len(opsys)`` returns number of surfaces
-* ``opsys[i]`` gets a surface by index
-* ``opsys["alias"]`` gets a surface by alias (or comment)
-* ``for surf in opsys`` iterates in LDE order
-* ``reversed(opsys)`` iterates from IMAGE backwards
-* ``max(opsys, key=func)`` finds surface with max value of ``func(surf)``
-* ``sorted(opsys, key=func)`` sorts surfaces by value of ``func(surf)``
+* ``len(opsys)``: Returns the number of surfaces.
+* ``opsys[i]``: Gets a surface by index.
+* ``opsys["alias"]``: Gets a surface by alias or comment.
+* ``for surf in opsys``: Iterates through surfaces in LDE order.
+* ``reversed(opsys)``: Iterates backward from IMAGE.
+* ``max(opsys, key=func)``: Finds the surface with the maximum ``func(surf)`` value.
+* ``sorted(opsys, key=func)``: Sorts surfaces by their ``func(surf)`` values.
 
-Some simple examples of these patterns are shown below. Note that the surfaces returned by indexing and iteration are full-featured :class:`.Surface` objects, with
-all their properties and methods available.
+The following examples show these patterns. Indexing and iteration return full-featured
+objects of the :class:`.Surface` class with all their properties and methods available.
 
 .. jupyter-execute::
 
@@ -136,10 +134,11 @@ all their properties and methods available.
         "\n  - ".join(s.description for s in sorted_by_diameter),
     )
 
-Finding and filtering surfaces
-------------------------------
+Find and filter surfaces
+------------------------
 
-Alongside native Python filtering, :class:`.SeqSystem` provides convenience helpers for common lookups.
+In addition to native Python filtering, the :class:`.SeqSystem` class provides convenience
+helpers for common lookups.
 
 .. jupyter-execute::
 
@@ -157,11 +156,11 @@ Alongside native Python filtering, :class:`.SeqSystem` provides convenience help
     first_standard = opsys.find_type("Standard")
     print("\nFirst Standard surface:", first_standard.description)
 
-Temporary parameter edits with automatic rollback
--------------------------------------------------
+Edit parameters temporarily with automatic rollback
+---------------------------------------------------
 
-The :meth:`.OpticalSystem.temp_params` context manager is one of the most useful
-tools for exploratory work. Any changed parameter values are restored on scope exit.
+Use the :meth:`.OpticalSystem.temp_params` method as a context manager for exploratory work.
+PyZemax restores changed parameter values when you exit the context.
 
 .. container:: only-light
 
@@ -173,7 +172,7 @@ tools for exploratory work. Any changed parameter values are restored on scope e
 
     .. jupyter-execute::
 
-        # Use temp_log_level to temporarily change the log level within a scope. Here we change it
+        # Use temp_log_level to temporarily change the log level within a scope. Here you change it
         # to INFO (from the default DETAIL) to suppress some noise in the output.
         with zmx.temp_log_level("INFO"):
             opsys.analyses.run_standard_spot(field=1).plot();
@@ -198,7 +197,7 @@ tools for exploratory work. Any changed parameter values are restored on scope e
 
     .. jupyter-execute::
 
-        # Use temp_log_level to temporarily change the log level within a scope. Here we change it
+        # Use temp_log_level to temporarily change the log level within a scope. Here you change it
         # to INFO (from the default DETAIL) to suppress some noise in the output.
         with zmx.temp_log_level("INFO"):
             opsys.analyses.run_standard_spot(field=1).plot();
@@ -213,11 +212,11 @@ tools for exploratory work. Any changed parameter values are restored on scope e
 
         # ... which have been automatically rolled back on scope exit
 
-Working with surface types
---------------------------
+Work with surface types
+-----------------------
 
-Surfaces can be converted between types with :meth:`.Surface.change_type`, and can
-also be changed temporarily with :meth:`.Surface.temp_change_type`.
+Use the :meth:`.Surface.change_type` method to convert a surface between types.
+Use the :meth:`.Surface.temp_change_type` method to change a surface temporarily.
 
 .. container:: only-light
 
@@ -234,9 +233,9 @@ also be changed temporarily with :meth:`.Surface.temp_change_type`.
         # Enter a temporary scope in which the front surface is changed to an Even Aspheric. The original
         # surface type and parameters will be automatically restored on scope exit.
         with opsys.front_surface.temp_change_type("EvenAspheric") as asph:
-            # Aspheric-specific coefficients become available in this scope (i.e., when using an
-            # editor / IDE which supports type inference, you will get autocompletion for these
-            # properties within this block)
+            # Aspheric-specific coefficients become available in this scope. (When using an
+            # editor/IDE that supports type inference, you get autocompletion for these
+            # properties within this block.)
             asph.a2 = 2e-4
             asph.a3 = 1e-6
             asph.a4 = -4e-9
@@ -260,9 +259,9 @@ also be changed temporarily with :meth:`.Surface.temp_change_type`.
         # Enter a temporary scope in which the front surface is changed to an Even Aspheric. The original
         # surface type and parameters will be automatically restored on scope exit.
         with opsys.front_surface.temp_change_type("EvenAspheric") as asph:
-            # Aspheric-specific coefficients become available in this scope (i.e., when using an
-            # editor / IDE which supports type inference, you will get autocompletion for these
-            # properties within this block)
+            # Aspheric-specific coefficients become available in this scope. (When using an
+            # editor/IDE that supports type inference, you get autocompletion for these
+            # properties within this block.)
             asph.a2 = 2e-4
             asph.a3 = 1e-6
             asph.a4 = -4e-9
@@ -271,11 +270,11 @@ also be changed temporarily with :meth:`.Surface.temp_change_type`.
 
             opsys.front_surface.plot_sag(plotter=pv_plotter, cmap="Reds_r")
 
-Editing system structure
-------------------------
+Edit system structure
+---------------------
 
-For structural edits (append/insert/remove), using a temporary system copy keeps your
-original system unchanged while you prototype changes.
+For structural edits such as appending, inserting, or removing surfaces, use a
+temporary system copy to keep the original system unchanged while you prototype.
 
 .. container:: only-light
 
@@ -333,26 +332,30 @@ original system unchanged while you prototype changes.
                 title="Sandbox system with obscuration defect",
             )
 
-Building systems declaratively with construction specs
-------------------------------------------------------
+Build systems declaratively with construction specifications
+------------------------------------------------------------
 
-The :meth:`.SeqSystem.construct` method provides a high-level, declarative way to build optical systems
-from named specifications. Instead of manually inserting surfaces one-by-one and tracking indices,
-you describe the system structure as a sequence of lens elements, gaps, and surfaces.
+Use the :meth:`.SeqSystem.construct` method to build optical systems from named
+specifications. Instead of inserting surfaces one by one and tracking indices,
+describe the system as a sequence of lens elements, gaps, and surfaces.
 
-This approach has several advantages over sequential ``insert`` calls:
+This approach has the following advantages over sequential ``insert`` calls:
 
-* **Readability**: The system topology is evident from the code, resembling an optical prescription
-* **Element reuse**: Multi-surface elements like :class:`.SingletLensElement` and :class:`.DoubletLensElement`
-  can be parameterized and reused across systems
-* **Automatic bookkeeping**: Gap semantics are explicit and local; STOP and global reference surfaces are
-  placed automatically
-* **AI-friendly**: Declarative specs are easier for automated code generation tools to reason about than index-based operations
+* **Readability:** The code shows the system topology and resembles an optical
+  prescription.
+* **Element reuse:** You can parameterize and reuse multi-surface elements such as
+  instances of the :class:`.SingletLensElement` class and the
+  :class:`.DoubletLensElement` class across systems.
+* **Automatic bookkeeping:** Gap semantics are explicit and local, and PyZemax
+  places STOP and global reference surfaces automatically.
+* **AI-friendly:** Automated code generation tools can reason about declarative
+  specifications more easily than index-based operations.
 
-Building a simple telephoto system
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Build a simple telephoto system
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Here is a complete example building a simple telephoto system from scratch using construction specs:
+The following example builds a telephoto system from scratch by using construction
+specifications:
 
 .. jupyter-execute::
 
@@ -408,10 +411,11 @@ Here is a complete example building a simple telephoto system from scratch using
         tpsys.tabulate(strip_zero_columns=True)
         tpsys.draw();
 
-Adding cemented doublet elements
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Add cemented doublet elements
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The :class:`.DoubletLensElement` spec lets you construct multi-surface cemented groups as single named units:
+Use the :class:`.DoubletLensElement` class to construct a multi-surface cemented
+group as a single named unit:
 
 .. jupyter-execute::
 
@@ -456,12 +460,13 @@ The :class:`.DoubletLensElement` spec lets you construct multi-surface cemented 
 
         multi_element_sys.tabulate(strip_zero_columns=True);
 
-Appending and inserting without clearing
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Append and insert without clearing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-If you don't want to clear the existing system, use :meth:`.SeqSystem.append_many` to add elements before
-the Image surface, or :meth:`.SeqSystem.insert_many` to insert at a specific location. In the example below,
-the :class:`.FlatStopElement` spec is also used to embed a STOP surface in the system.
+If you want to preserve the existing system, use the :meth:`.SeqSystem.append_many`
+method to add elements before the image surface, or the
+:meth:`.SeqSystem.insert_many` method to insert elements at a specific location.
+The following example uses the :class:`.FlatStopElement` class to add a STOP surface.
 
 .. jupyter-execute::
 
