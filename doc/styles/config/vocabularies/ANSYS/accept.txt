@@ -1,4 +1,4 @@
-ANSYS
+Ansys
 ansys
 Ansys
 aspheric
@@ -6,8 +6,8 @@ Colorcet
 colormap
 cmap
 declaratively
-Enum
-Enums
+[Ee]num
+[Ee]nums
 FFT-MTF
 hexapolar
 Huygens PSF
@@ -16,12 +16,12 @@ iterable
 jupyter
 Jupyter
 lookups
-Matplotlib
-matplotlib
+[Mm]atplotlib
 namespace
 param
 paraxial
 plot_type
+pytest
 Pythonic
 PyZemax
 Seidel
