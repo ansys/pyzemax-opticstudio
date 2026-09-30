@@ -260,8 +260,13 @@ class ZOS(PrintableBase):
                 logger.info("Closing the OpticStudio application instance.")
                 self.TheApplication.CloseApplication()
                 logger.info("Successfully closed the OpticStudio application instance.")
-            self.__TheApplication = None
+        elif conn_type == ZOSConnectionType.Interactive:
+            if self.TheApplication is not None:
+                logger.info("Closing the interactive OpticStudio application link.")
+                self.TheApplication.CloseApplication()
+                logger.info("Successfully closed the interactive OpticStudio application link.")
 
+        self.__TheApplication = None
         self._systems.clear()
         self._open_tasks.clear()
 
