@@ -49,7 +49,7 @@ flags set.
 # The minimum and maximum supported OpticStudio versions for this release of PyZemax. These should be updated
 # as needed when new versions of OpticStudio / PyZemax are released.
 _SUPPORTED_AZOS_MIN_VERSION_STR = "25R1"
-_SUPPORTED_AZOS_MAX_VERSION_STR = "26R1.03"
+_SUPPORTED_AZOS_MAX_VERSION_STR = "27R1"
 
 
 @dataclass(frozen=True, order=True)
@@ -274,7 +274,7 @@ def get_unsupported_opticstudio_version_warning(version: AZOSVersion) -> str:
     min_version, max_version = get_supported_opticstudio_version_range()
     msg = (
         f"This PyZemax release ({__version__}) officially supports Ansys Zemax OpticStudio versions from "
-        f"'{min_version.info}' to '{max_version.info}' inclusive. The connected application version "
+        f"'{min_version.info}' to '{max_version.info}', inclusive. The connected application version "
         f"is '{version.info}', which lies outside this supported window. The connection will remain "
         "open, but some features may not work as expected and official support will not be provided "
         "for any issues that may arise from using this version of OpticStudio with this release of PyZemax."
