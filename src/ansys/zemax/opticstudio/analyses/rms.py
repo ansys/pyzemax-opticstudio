@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .._setting_info import (
     _FIELD_SETTING_INFO,
@@ -296,16 +296,16 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the RMS vs Field analysis."""
+        """Initialize the RMS vs Field analysis."""
         super().__init__(AnalysisType.RMSField, opsys, **kwargs)
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength used in the calculation."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
@@ -350,7 +350,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         field_density: _TY_FLD_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -366,12 +366,21 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.wave` is used.
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
@@ -379,13 +388,13 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
             primary wavelength of the system.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.data_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         field_density : int
             An integer multiple of 5 in [5, 100], representing the number of points between zero degrees
             and the maximum field angle.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.field_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
@@ -395,7 +404,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.ray_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
@@ -403,33 +412,33 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
             mode also subtracts out the tilt of the wavefront.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.refer_to` is used.
+            Default: None, such that the current value of this setting is used.
 
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.method` is used.
+            Default: None, such that the current value of this setting is used.
 
         orientation : {"-x", "+x", "-y", "+y"}
             Field direction. Note the data will only be computed to the limits of the defined system fields
             in the selected direction.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.orientation` is used.
+            Default: None, such that the current value of this setting is used.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited response.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.show_diff_lim` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         remove_vign : bool
             Whether to remove vignetting factors.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.remove_vign` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -473,7 +482,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         field_density: _TY_FLD_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -492,10 +501,14 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -562,19 +575,22 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                wave=wave,
-                data_type=data_type,
-                method=method,
-                field_density=field_density,
-                ray_density=ray_density,
-                refer_to=refer_to,
-                orientation=orientation,
-                show_diff_lim=show_diff_lim,
-                use_pol=use_pol,
-                remove_vign=remove_vign,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    wave=wave,
+                    data_type=data_type,
+                    method=method,
+                    field_density=field_density,
+                    ray_density=ray_density,
+                    refer_to=refer_to,
+                    orientation=orientation,
+                    show_diff_lim=show_diff_lim,
+                    use_pol=use_pol,
+                    remove_vign=remove_vign,
+                ),
             ),
         )
 
@@ -582,7 +598,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         field_density: _TY_FLD_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -593,7 +609,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         use_pol: bool | None = None,
         remove_vign: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -601,10 +617,14 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -665,6 +685,11 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
             Whether to remove vignetting factors.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -681,7 +706,7 @@ class RmsFieldAnalysis(BaseRmsAnalysis[RmsFieldOutput]):
                 remove_vign=remove_vign,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### RMS vs Wavelength #####
@@ -710,16 +735,16 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the RMS vs Wavelength analysis."""
+        """Initialize the RMS vs Wavelength analysis."""
         super().__init__(AnalysisType.RMSLambdaDiagram, opsys, **kwargs)
 
     @property
-    def field(self) -> Field:
+    def field(self) -> Field | Literal["all"]:
         """Field used in the calculation."""
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int | Literal["all"]):
         self.settings_view.field = value
 
     @property
@@ -746,7 +771,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         wave_density: _TY_WAVE_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -756,16 +781,25 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         use_pol: bool | None = None,
         **_,
     ) -> RmsWavelengthOutput:
-        """Execute the RMS vs Field analysis with the specified settings.
+        """Execute the RMS vs Wavelength analysis with the specified settings.
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.field` is used.
+            Default: None
+
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
+
+            Default: None, such that the current value of this setting is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
@@ -773,14 +807,14 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
             primary wavelength of the system.
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.data_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         wave_density : int
             An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
             maximum defined system wavelengths (see :attr:`.SystemWavelengths.minimum` and
             :attr:`.SystemWavelengths.maximum`).
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.wave_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
@@ -790,7 +824,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.ray_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
@@ -798,22 +832,22 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
             mode also subtracts out the tilt of the wavefront.
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.refer_to` is used.
+            Default: None, such that the current value of this setting is used.
 
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.method` is used.
+            Default: None, such that the current value of this setting is used.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited response.
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.show_diff_lim` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.RmsWavelengthAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -857,7 +891,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         wave_density: _TY_WAVE_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -874,10 +908,14 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -934,17 +972,20 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                field=field,
-                data_type=data_type,
-                method=method,
-                wave_density=wave_density,
-                ray_density=ray_density,
-                refer_to=refer_to,
-                show_diff_lim=show_diff_lim,
-                use_pol=use_pol,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    field=field,
+                    data_type=data_type,
+                    method=method,
+                    wave_density=wave_density,
+                    ray_density=ray_density,
+                    refer_to=refer_to,
+                    show_diff_lim=show_diff_lim,
+                    use_pol=use_pol,
+                ),
             ),
         )
 
@@ -952,7 +993,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         wave_density: _TY_WAVE_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -961,18 +1002,22 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
         show_diff_lim: bool | None = None,
         use_pol: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.settings`.
+            See :meth:`.Task.temp_settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int | {"all"}
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+                - the string "all" to indicate all fields should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -1023,6 +1068,11 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
             Whether to enable polarization considerations in the calculations.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -1037,7 +1087,7 @@ class RmsWavelengthAnalysis(BaseRmsAnalysis[RmsWavelengthOutput]):
                 use_pol=use_pol,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### RMS vs Focus #####
@@ -1084,16 +1134,16 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the RMS vs Focus analysis."""
+        """Initialize the RMS vs Focus analysis."""
         super().__init__(AnalysisType.RMSFocus, opsys, **kwargs)
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength used in the calculation."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
@@ -1138,7 +1188,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         focus_density: _TY_FOCUS_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -1154,12 +1204,21 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.wave` is used.
+            Default: None
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
@@ -1167,13 +1226,13 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
             primary wavelength of the system.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.data_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         focus_density : int
             An integer multiple of 5 in [5, 100], representing the number of points between the minimum and
             maximum defocus.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.focus_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
@@ -1183,7 +1242,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.ray_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
@@ -1191,32 +1250,32 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
             mode also subtracts out the tilt of the wavefront.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.refer_to` is used.
+            Default: None, such that the current value of this setting is used.
 
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.method` is used.
+            Default: None, such that the current value of this setting is used.
 
-        min_defocus : :class:`pint.Quantity` | float | str
+        min_defocus : :class:`pint.Quantity` | float | int | str
             Minimum value by which to defocus.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.min_defocus` is used.
+            Default: None, such that the current value of this setting is used.
 
-        max_defocus : :class:`pint.Quantity` | float | str
+        max_defocus : :class:`pint.Quantity` | float | int | str
             Maximum value by which to defocus.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.max_defocus` is used.
+            Default: None, such that the current value of this setting is used.
 
         show_diff_lim : bool
             Whether to also compute the diffraction-limited response.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.show_diff_lim` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.RmsFocusAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -1264,7 +1323,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         focus_density: _TY_FOCUS_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -1283,10 +1342,14 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -1327,12 +1390,12 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        min_defocus : :class:`pint.Quantity` | float | str
+        min_defocus : :class:`pint.Quantity` | float | int | str
             Minimum value by which to defocus.
 
             Default: None, meaning this setting will not be updated.
 
-        max_defocus : :class:`pint.Quantity` | float | str
+        max_defocus : :class:`pint.Quantity` | float | int | str
             Maximum value by which to defocus.
 
             Default: None, meaning this setting will not be updated.
@@ -1352,19 +1415,22 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                wave=wave,
-                data_type=data_type,
-                method=method,
-                focus_density=focus_density,
-                ray_density=ray_density,
-                min_defocus=min_defocus,
-                max_defocus=max_defocus,
-                refer_to=refer_to,
-                show_diff_lim=show_diff_lim,
-                use_pol=use_pol,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    wave=wave,
+                    data_type=data_type,
+                    method=method,
+                    focus_density=focus_density,
+                    ray_density=ray_density,
+                    min_defocus=min_defocus,
+                    max_defocus=max_defocus,
+                    refer_to=refer_to,
+                    show_diff_lim=show_diff_lim,
+                    use_pol=use_pol,
+                ),
             ),
         )
 
@@ -1372,7 +1438,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         focus_density: _TY_FOCUS_DENS | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
@@ -1383,7 +1449,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         show_diff_lim: bool | None = None,
         use_pol: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -1391,10 +1457,14 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -1435,12 +1505,12 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        min_defocus : :class:`pint.Quantity` | float | str
+        min_defocus : :class:`pint.Quantity` | float | int | str
             Minimum value by which to defocus.
 
             Default: None, meaning this setting will not be updated.
 
-        max_defocus : :class:`pint.Quantity` | float | str
+        max_defocus : :class:`pint.Quantity` | float | int | str
             Maximum value by which to defocus.
 
             Default: None, meaning this setting will not be updated.
@@ -1454,6 +1524,11 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
             Whether to enable polarization considerations in the calculations.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -1470,7 +1545,7 @@ class RmsFocusAnalysis(BaseRmsAnalysis[RmsFocusOutput]):
                 use_pol=use_pol,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### RMS vs Field #####
@@ -1501,16 +1576,16 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the RMS vs Field Map analysis."""
+        """Initialize the RMS vs Field Map analysis."""
         super().__init__(AnalysisType.RMSFieldMap, opsys, **kwargs)
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength used in the calculation."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
@@ -1519,7 +1594,7 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         return self.settings_view.ref_field
 
     @ref_field.setter
-    def ref_field(self, value: Field | int | str):
+    def ref_field(self, value: Field | str | int):
         self.settings_view.ref_field = value
 
     @property
@@ -1528,7 +1603,7 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @property
@@ -1582,9 +1657,9 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str | None = None,
-        ref_field: Field | int | str | None = None,
-        surf: Surface | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
+        ref_field: Field | str | int | None = None,
+        surf: Surface | str | int | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
         x_field_size: ConvertableToRealScalarQuantityTy | None = None,
@@ -1601,25 +1676,41 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.wave` is used.
+            Default: None
 
-        ref_field : :class:`.Field` | int | str
-            Field number to be used as the reference field in the calculation. This can be a
-            :class:`.Field` instance, an integer corresponding to the field number, or a string
-            corresponding to a field alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.ref_field` is used.
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
-        surf : :class:`.Surface` | int | str
-            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
-            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.surf` is used.
+        ref_field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the RMS metric is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
             Type of RMS data to compute.
@@ -1627,7 +1718,7 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
             If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
             primary wavelength of the system.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.data_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_density : str | int
             If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
@@ -1637,27 +1728,27 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
             "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
             "16384x16384".
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.ray_density` is used.
+            Default: None, such that the current value of this setting is used.
 
-        x_field_size : :class:`pint.Quantity` | float | str
+        x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.x_field_size` is used.
+            Default: None, such that the current value of this setting is used.
 
-        y_field_size : :class:`pint.Quantity` | float | str
+        y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.y_field_size` is used.
+            Default: None, such that the current value of this setting is used.
 
         x_field_sampling : int
             Number of field samples in the X direction.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.x_field_sampling` is used.
+            Default: None, such that the current value of this setting is used.
 
         y_field_sampling : int
             Number of field samples in the Y direction.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.y_field_sampling` is used.
+            Default: None, such that the current value of this setting is used.
 
         refer_to : {"chief", "centroid"}
             Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
@@ -1665,22 +1756,22 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
             used for reference. Both reference methods subtract out wavefront piston. The centroid reference
             mode also subtracts out the tilt of the wavefront.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.refer_to` is used.
+            Default: None, such that the current value of this setting is used.
 
         method : {"gauss_quad", "rect_array"}
             Either Gaussian Quadrature or Rectangular Array.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.method` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         remove_vign : bool
             Whether to remove vignetting factors.
 
-            Default: None, such that the current value as given by :attr:`.RmsFieldAnalysis.remove_vign` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -1728,9 +1819,9 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
-        ref_field: Field | int | str | None = None,
-        surf: Surface | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
+        ref_field: Field | str | int | None = None,
+        surf: Surface | str | int | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
         x_field_size: ConvertableToRealScalarQuantityTy | None = None,
@@ -1750,23 +1841,34 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
-        ref_field : :class:`.Field` | int | str
-            Field number to be used as the reference field in the calculation. This can be a
-            :class:`.Field` instance, an integer corresponding to the field number, or a string
-            corresponding to a field alias / name.
+        ref_field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        surf : :class:`.Surface` | int | str
-            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
-            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the RMS metric is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1788,12 +1890,12 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        x_field_size : :class:`pint.Quantity` | float | str
+        x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
             Default: None, meaning this setting will not be updated.
 
-        y_field_size : :class:`pint.Quantity` | float | str
+        y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
             Default: None, meaning this setting will not be updated.
@@ -1836,22 +1938,25 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                wave=wave,
-                ref_field=ref_field,
-                data_type=data_type,
-                method=method,
-                ray_density=ray_density,
-                refer_to=refer_to,
-                use_pol=use_pol,
-                remove_vign=remove_vign,
-                surf=surf,
-                x_field_size=x_field_size,
-                y_field_size=y_field_size,
-                x_field_sampling=x_field_sampling,
-                y_field_sampling=y_field_sampling,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    wave=wave,
+                    ref_field=ref_field,
+                    data_type=data_type,
+                    method=method,
+                    ray_density=ray_density,
+                    refer_to=refer_to,
+                    use_pol=use_pol,
+                    remove_vign=remove_vign,
+                    surf=surf,
+                    x_field_size=x_field_size,
+                    y_field_size=y_field_size,
+                    x_field_sampling=x_field_sampling,
+                    y_field_sampling=y_field_sampling,
+                ),
             ),
         )
 
@@ -1859,9 +1964,9 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
-        ref_field: Field | int | str | None = None,
-        surf: Surface | int | str | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
+        ref_field: Field | str | int | None = None,
+        surf: Surface | str | int | None = None,
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] | None = None,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA | None = None,
         refer_to: Literal["chief", "centroid"] | None = None,
@@ -1873,7 +1978,7 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         x_field_sampling: int | None = None,
         y_field_sampling: int | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -1881,23 +1986,34 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
-        ref_field : :class:`.Field` | int | str
-            Field number to be used as the reference field in the calculation. This can be a
-            :class:`.Field` instance, an integer corresponding to the field number, or a string
-            corresponding to a field alias / name.
+        ref_field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        surf : :class:`.Surface` | int | str
-            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
-            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the RMS metric is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1919,12 +2035,12 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        x_field_size : :class:`pint.Quantity` | float | str
+        x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
             Default: None, meaning this setting will not be updated.
 
-        y_field_size : :class:`pint.Quantity` | float | str
+        y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
             Default: None, meaning this setting will not be updated.
@@ -1961,6 +2077,11 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
             Whether to remove vignetting factors.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -1980,4 +2101,4 @@ class RmsFieldMapAnalysis(BaseRmsAnalysis[RmsFieldMapOutput]):
                 y_field_sampling=y_field_sampling,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

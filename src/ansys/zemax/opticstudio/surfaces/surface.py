@@ -1237,7 +1237,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
         Parameters
         ----------
-        other : :class:`.Surface` | int | str
+        other : :class:`.Surface` | str | int
             The surface to copy the import data settings from, specified as a surface object or a
             surface index or name.
 
@@ -1349,7 +1349,7 @@ class Surface(Component[T_SurfData], abc.ABC):
 
             Default: (257, 257)
 
-        offset : :class:`pint.Quantity` | float | str
+        offset : :class:`pint.Quantity` | float | int | str
             An offset to apply to the sag values, as a quantity in lens units or a value that can be converted to
             such a quantity.
 

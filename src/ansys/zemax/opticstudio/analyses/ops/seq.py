@@ -173,8 +173,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str | Literal["arbitrary"] | None = None,
-        wave: Wavelength | int | str | None = "primary",
+        field: Field | str | int | Literal["arbitrary"] | None = None,
+        wave: Wavelength | str | int | None = "primary",
         use_global: bool = False,
         ray_trace_type: _TY_SINGLE_RAY_TRACE_TYPE = "DirectionCosines",
         hx: float | None = 0.0,
@@ -193,7 +193,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str | "arbitrary"
+        field : :class:`.Field` | str | int | "arbitrary"
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, a string corresponding
             to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
@@ -201,7 +201,7 @@ class SeqAnalyses(Analyses):
 
             Default: None, such that an arbitrary field point specification is used via hx and hy.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -278,7 +278,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
+        wave: Wavelength | str | int = "primary",
     ) -> SeidelCoefficientsOutput:
         """Execute a new Seidel coefficients analysis with the specified settings.
 
@@ -291,7 +291,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength to use for the calculation.
 
             Default: "primary", such that the primary wavelength setting is used.
@@ -332,9 +332,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         ray_density: int = 6,
         pattern: _TY_SPOT_PATTERN = "hexapolar",
         refer_to: _TY_SPOT_REFER_TO = "chief",
@@ -353,21 +353,21 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -451,9 +451,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
@@ -469,21 +469,21 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -547,8 +547,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
@@ -564,14 +564,14 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -631,8 +631,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
         x_field_width: ConvertableToRealScalarQuantityTy = "auto",
         y_field_width: ConvertableToRealScalarQuantityTy = "auto",
@@ -702,9 +702,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
@@ -722,21 +722,21 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -816,19 +816,19 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
         distortion_type: _TY_DISTORTION_TYPE = "ftan-theta",
         use_relative_distortion: bool = True,
         ignore_vignetting: bool = True,
-        reference_field: Field | int | str | None = None,
+        reference_field: Field | str | int | None = None,
         field_aspect_ratio: RealValueOrQuantityTy = 1.0,
     ) -> FieldCurvatureAndDistortionOutput:
         """Execute a new field curvature and distortion analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str | "all"
+        wave : :class:`.Wavelength` | str | int | "all"
             Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
             to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
             all wavelengths defined in the system will be analyzed.
@@ -857,7 +857,7 @@ class SeqAnalyses(Analyses):
 
             Default: True
 
-        reference_field : :class:`.Field` | int | str | None
+        reference_field : :class:`.Field` | str | int | None
             The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
             an integer corresponding to the field number, or a string corresponding to a field alias / name.
 
@@ -1111,9 +1111,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
@@ -1131,21 +1131,21 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -1172,7 +1172,7 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
+        max_freq : :class:`pint.Quantity` | float | int | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -1239,8 +1239,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         use_pol: bool = False,
@@ -1259,7 +1259,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -1288,13 +1288,13 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
+        freq : :class:`pint.Quantity` | float | int | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -1353,7 +1353,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
         use_pol: bool = False,
@@ -1382,7 +1382,7 @@ class SeqAnalyses(Analyses):
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1416,37 +1416,37 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
+        freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
+        freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
+        freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
+        freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
+        freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
+        freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
@@ -1500,8 +1500,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
@@ -1519,14 +1519,14 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1543,7 +1543,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -1556,7 +1556,7 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
+        max_freq : :class:`pint.Quantity` | float | int | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -1606,8 +1606,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
@@ -1627,7 +1627,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -1651,7 +1651,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -1664,13 +1664,13 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
+        freq : :class:`pint.Quantity` | float | int | str
             The frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -1730,7 +1730,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "64x64",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
@@ -1760,7 +1760,7 @@ class SeqAnalyses(Analyses):
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1773,7 +1773,7 @@ class SeqAnalyses(Analyses):
 
             Default: "64x64"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -1802,37 +1802,37 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
+        freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
+        freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
+        freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
+        freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
+        freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
+        freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
@@ -1887,7 +1887,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "64x64",
         multiply_by_diff_lim: bool = True,
         scatter_rays: bool = False,
@@ -1918,7 +1918,7 @@ class SeqAnalyses(Analyses):
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -1961,37 +1961,37 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
+        freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
+        freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
+        freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
+        freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
+        freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
+        freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
@@ -2047,8 +2047,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
@@ -2066,14 +2066,14 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -2100,7 +2100,7 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
+        max_freq : :class:`pint.Quantity` | float | int | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -2150,8 +2150,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
@@ -2171,7 +2171,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -2205,13 +2205,13 @@ class SeqAnalyses(Analyses):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
+        freq : :class:`pint.Quantity` | float | int | str
             The frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
@@ -2273,9 +2273,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
@@ -2294,21 +2294,21 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -2325,7 +2325,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -2388,8 +2388,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         spread: Literal["line", "edge"] = "line",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
@@ -2407,14 +2407,14 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -2469,8 +2469,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
@@ -2498,8 +2498,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
@@ -2547,8 +2547,8 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         image_sampling: _TY_PSF_SAMPLING = "128x128",
         pupil_sampling: _TY_PSF_SAMPLING = "128x128",
@@ -2569,14 +2569,14 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -2598,7 +2598,7 @@ class SeqAnalyses(Analyses):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -2669,7 +2669,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -2691,7 +2691,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -2802,7 +2802,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         focus_density: _TY_FOCUS_DENS = 15,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -2824,7 +2824,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -2868,12 +2868,12 @@ class SeqAnalyses(Analyses):
 
             Default: "gauss_quad"
 
-        min_defocus : :class:`pint.Quantity` | float | str
+        min_defocus : :class:`pint.Quantity` | float | int | str
             Minimum value by which to defocus.
 
             Default: -0.01 in :attr:`.OpticalSystem.lens_units`.
 
-        max_defocus : :class:`pint.Quantity` | float | str
+        max_defocus : :class:`pint.Quantity` | float | int | str
             Maximum value by which to defocus.
 
             Default: +0.01 in :attr:`.OpticalSystem.lens_units`.
@@ -2934,7 +2934,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
+        field: Field | str | int = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         wave_density: _TY_WAVE_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -2954,7 +2954,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -3053,9 +3053,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
-        ref_field: Field | int | str = 1,
-        surf: Surface | int | str = "image",
+        wave: Wavelength | str | int = "all",
+        ref_field: Field | str | int = 1,
+        surf: Surface | str | int = "image",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         x_field_size: ConvertableToRealScalarQuantityTy = "auto",
@@ -3079,21 +3079,21 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
             Default: "all", such that polychromatic calculations are performed.
 
-        ref_field : :class:`.Field` | int | str
+        ref_field : :class:`.Field` | str | int
             Field number to be used as the reference field in the calculation. This can be a
             :class:`.Field` instance, an integer corresponding to the field number, or a string
             corresponding to a field alias / name.
 
             Default: 1, meaning the first field will be used as the reference.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
             an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
 
@@ -3117,12 +3117,12 @@ class SeqAnalyses(Analyses):
 
             Default: 10
 
-        x_field_size : :class:`pint.Quantity` | float | str
+        x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
             Default: "auto", meaning this setting will be automatically determined.
 
-        y_field_size : :class:`pint.Quantity` | float | str
+        y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
             Default: "auto", meaning this setting will be automatically determined.
@@ -3212,9 +3212,9 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         sampling: _TY_WM_SAMPLING = "128x128",
         polarization: _TY_WM_POLARIZATION | None = None,
         ref_to_primary: bool = False,
@@ -3235,21 +3235,21 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -3345,7 +3345,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
@@ -3363,7 +3363,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -3373,7 +3373,7 @@ class SeqAnalyses(Analyses):
         sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193", "16385x16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceSagAnalysis.sampling` is used.
+            Default: "129x129"
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
             The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
@@ -3464,7 +3464,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
@@ -3483,7 +3483,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -3495,7 +3495,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -3590,7 +3590,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
@@ -3609,7 +3609,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -3717,7 +3717,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -3737,7 +3737,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -3755,7 +3755,7 @@ class SeqAnalyses(Analyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -3851,7 +3851,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
@@ -3870,7 +3870,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -3913,15 +3913,14 @@ class SeqAnalyses(Analyses):
             Default: None, such that the current value as given by
             :attr:`.SurfaceCurvatureAnalysis.remove_option` is used.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
             The Criterion selection appears when Remove "bfs is selected and gives the option to select
             "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
             a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
             sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
             sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
 
-            Default: None, such that the current value as given by :attr:`.SurfaceCurvatureAnalysis.criterion`
-            is used.
+            Default: "minimum_volume"
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -3979,7 +3978,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -3999,7 +3998,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -4017,7 +4016,7 @@ class SeqAnalyses(Analyses):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4113,7 +4112,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
@@ -4131,7 +4130,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -4205,7 +4204,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_piston: bool = False,
@@ -4224,7 +4223,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -4236,7 +4235,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4304,7 +4303,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_piston: bool = False,
@@ -4323,7 +4322,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -4403,7 +4402,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         data: _TY_DATA = "tangential",
@@ -4423,7 +4422,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -4435,7 +4434,7 @@ class SeqAnalyses(Analyses):
 
             Default: "129x129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -4509,7 +4508,7 @@ class SeqAnalyses(Analyses):
         opsys: SeqSystem | str | None = None,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
+        wave: Wavelength | str | int = "primary",
         scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
@@ -4527,7 +4526,7 @@ class SeqAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
             to the wave number, or a string corresponding to a wavelength alias / name.
 
@@ -4601,8 +4600,8 @@ class SeqAnalyses(Analyses):
         *,
         cache_image_data: bool = True,
         input_file: str | Path = "GRID_OF_LINES.BMP",
-        wavelength: Wavelength | int | str = "rgb",
-        field: Field | int | str = 1,
+        wavelength: Wavelength | str | int = "rgb",
+        field: Field | str | int = 1,
         field_height: ConvertableToRealScalarQuantityTy = "auto",
         flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
         rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
@@ -4651,13 +4650,13 @@ class SeqAnalyses(Analyses):
 
             Default: ``"GRID_OF_LINES.BMP"``.
 
-        wavelength : :class:`.Wavelength` | int | str
+        wavelength : :class:`.Wavelength` | str | int
             Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
             object.
 
             Default: ``"rgb"``.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field to use in the calculation.
 
             Default: 1.
@@ -4827,8 +4826,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str | Literal["arbitrary"] | None = None,
-        wave: Wavelength | int | str | None = "primary",
+        field: Field | str | int | Literal["arbitrary"] | None = None,
+        wave: Wavelength | str | int | None = "primary",
         use_global: bool = False,
         ray_trace_type: _TY_SINGLE_RAY_TRACE_TYPE = "DirectionCosines",
         hx: float | None = 0.0,
@@ -4840,7 +4839,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str | "arbitrary"
+        field : :class:`.Field` | str | int | "arbitrary"
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, a string corresponding
             to a field alias / name, or the literal string "arbitrary" to specify an arbitrary
@@ -4848,7 +4847,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: None, such that an arbitrary field point specification is used via hx and hy.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -4911,13 +4910,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
+        wave: Wavelength | str | int = "primary",
     ) -> SeidelCoefficientsOutput:
         """Execute a new Seidel coefficients analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength to use for the calculation.
 
             Default: "primary", such that the primary wavelength setting is used.
@@ -4945,9 +4944,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         ray_density: int = 6,
         pattern: _TY_SPOT_PATTERN = "hexapolar",
         refer_to: _TY_SPOT_REFER_TO = "chief",
@@ -4959,21 +4958,21 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the spot is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -5045,9 +5044,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
@@ -5056,21 +5055,21 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -5122,8 +5121,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
@@ -5132,14 +5131,14 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -5190,8 +5189,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
         x_field_width: ConvertableToRealScalarQuantityTy = "auto",
         y_field_width: ConvertableToRealScalarQuantityTy = "auto",
@@ -5243,9 +5242,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         num_rays: int = 20,
         vignette_pupil: bool = True,
         check_aper: bool = True,
@@ -5256,21 +5255,21 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the OPD is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -5336,19 +5335,19 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         orientation: Literal["-x", "+x", "-y", "+y"] = "+y",
         distortion_type: _TY_DISTORTION_TYPE = "ftan-theta",
         use_relative_distortion: bool = True,
         ignore_vignetting: bool = True,
-        reference_field: Field | int | str | None = None,
+        reference_field: Field | str | int | None = None,
         field_aspect_ratio: RealValueOrQuantityTy = 1.0,
     ) -> FieldCurvatureAndDistortionOutput:
         """Execute a new field curvature and distortion analysis with the specified settings.
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str | "all"
+        wave : :class:`.Wavelength` | str | int | "all"
             Wavelength(s) to use. This can be a :class:`.Wavelength` instance, an integer corresponding
             to the wave number, or a string corresponding to a wavelength alias / name. If "all", then
             all wavelengths defined in the system will be analyzed.
@@ -5377,7 +5376,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: True
 
-        reference_field : :class:`.Field` | int | str | None
+        reference_field : :class:`.Field` | str | int | None
             The reference field to use for SMIA-TV distortion analysis. This can be a :class:`.Field` instance,
             an integer corresponding to the field number, or a string corresponding to a field alias / name.
 
@@ -5542,9 +5541,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         show_diff_lim: bool = False,
@@ -5555,21 +5554,21 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the MTF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding to
             a wavelength alias / name.
@@ -5596,7 +5595,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
+        max_freq : :class:`pint.Quantity` | float | int | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -5635,8 +5634,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         mtf_type: Literal["modulation", "real", "imag", "phase", "square"] = "modulation",
         sampling: _TY_MTF_SAMPLING = "128x128",
         use_pol: bool = True,
@@ -5648,7 +5647,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -5730,7 +5729,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
         use_pol: bool = False,
@@ -5752,7 +5751,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -5786,37 +5785,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
+        freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
+        freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
+        freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
+        freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
+        freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
+        freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
@@ -5858,8 +5857,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
@@ -5870,14 +5869,14 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -5894,7 +5893,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -5907,7 +5906,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
+        max_freq : :class:`pint.Quantity` | float | int | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -5945,8 +5944,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         image_sampling: _TY_MTF_SAMPLING = "128x128",
         pupil_sampling: _TY_MTF_SAMPLING = "128x128",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
@@ -5959,7 +5958,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -5983,7 +5982,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -5996,13 +5995,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
+        freq : :class:`pint.Quantity` | float | int | str
             The frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -6050,7 +6049,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "64x64",
         image_delta: ConvertableToRealScalarQuantityTy = 0,
         scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
@@ -6073,7 +6072,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -6086,7 +6085,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "64x64"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -6115,37 +6114,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
+        freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
+        freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
+        freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
+        freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
+        freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
+        freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
@@ -6188,7 +6187,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "64x64",
         multiply_by_diff_lim: bool = True,
         scatter_rays: bool = False,
@@ -6212,7 +6211,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: None
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -6256,37 +6255,37 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        freq_1 : :class:`pint.Quantity` | float | str
+        freq_1 : :class:`pint.Quantity` | float | int | str
             The first frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 10.0
 
-        freq_2 : :class:`pint.Quantity` | float | str
+        freq_2 : :class:`pint.Quantity` | float | int | str
             The second frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 20.0
 
-        freq_3 : :class:`pint.Quantity` | float | str
+        freq_3 : :class:`pint.Quantity` | float | int | str
             The third frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 30.0
 
-        freq_4 : :class:`pint.Quantity` | float | str
+        freq_4 : :class:`pint.Quantity` | float | int | str
             The fourth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 40.0
 
-        freq_5 : :class:`pint.Quantity` | float | str
+        freq_5 : :class:`pint.Quantity` | float | int | str
             The fifth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
             Default: 50.0
 
-        freq_6 : :class:`pint.Quantity` | float | str
+        freq_6 : :class:`pint.Quantity` | float | int | str
             The sixth frequency to analyze. Value will be automatically converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
 
@@ -6330,8 +6329,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
@@ -6342,14 +6341,14 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: "all", such that all fields in the system are considered.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -6376,7 +6375,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        max_freq : :class:`pint.Quantity` | float | str
+        max_freq : :class:`pint.Quantity` | float | int | str
             The maximum frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the :attr:`.SystemUnits.mtf_units` of the associated
             optical system.
@@ -6414,8 +6413,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = "all",
+        wave: Wavelength | str | int = "all",
         sampling: _TY_MTF_SAMPLING = "128x128",
         multiply_by_diff_lim: bool = True,
         use_pol: bool = False,
@@ -6428,7 +6427,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -6462,13 +6461,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: False
 
-        delta_focus: :class:`pint.Quantity` | float | str
+        delta_focus: :class:`pint.Quantity` | float | int | str
             For focal systems, delta focus is the ± Z-axis range of the plot in lens units. For afocal
             systems, delta focus is the ± optical power range of the plot in diopters.
 
             Default: 0.1
 
-        freq : :class:`pint.Quantity` | float | str
+        freq : :class:`pint.Quantity` | float | int | str
             The frequency. If not given then this will be determined automatically. If a value is given
             then it will automatically get converted to the
             :attr:`.SystemUnits.mtf_units` of the associated optical system.
@@ -6518,9 +6517,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         sampling: _TY_PSF_SAMPLING = "128x128",
         rotation: Literal[0, 90, 180, 270] = 0,
@@ -6532,21 +6531,21 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -6563,7 +6562,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -6614,8 +6613,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         spread: Literal["line", "edge"] = "line",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
@@ -6626,14 +6625,14 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -6686,8 +6685,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
@@ -6712,8 +6711,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: _TY_AX_PSF_TYPE = "x-intensity",
         sampling: _TY_PSF_SAMPLING = "64x64",
         use_pol: bool = False,
@@ -6748,8 +6747,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "all",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "all",
         psf_type: Literal["intensity", "phase", "real", "imag"] = "intensity",
         image_sampling: _TY_PSF_SAMPLING = "128x128",
         pupil_sampling: _TY_PSF_SAMPLING = "128x128",
@@ -6763,14 +6762,14 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -6792,7 +6791,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "128x128"
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -6851,7 +6850,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         field_density: _TY_FLD_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -6866,7 +6865,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -6965,7 +6964,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
+        wave: Wavelength | str | int = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         focus_density: _TY_FOCUS_DENS = 15,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -6980,7 +6979,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -7024,12 +7023,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "gauss_quad"
 
-        min_defocus : :class:`pint.Quantity` | float | str
+        min_defocus : :class:`pint.Quantity` | float | int | str
             Minimum value by which to defocus.
 
             Default: -0.01 in :attr:`.OpticalSystem.lens_units`.
 
-        max_defocus : :class:`pint.Quantity` | float | str
+        max_defocus : :class:`pint.Quantity` | float | int | str
             Maximum value by which to defocus.
 
             Default: +0.01 in :attr:`.OpticalSystem.lens_units`.
@@ -7078,7 +7077,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        field: Field | int | str = "all",
+        field: Field | str | int = "all",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         wave_density: _TY_WAVE_DENS = 75,
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
@@ -7091,7 +7090,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
@@ -7178,9 +7177,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "all",
-        ref_field: Field | int | str = 1,
-        surf: Surface | int | str = "image",
+        wave: Wavelength | str | int = "all",
+        ref_field: Field | str | int = 1,
+        surf: Surface | str | int = "image",
         data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
         ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
         x_field_size: ConvertableToRealScalarQuantityTy = "auto",
@@ -7197,21 +7196,21 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
             Default: "all", such that polychromatic calculations are performed.
 
-        ref_field : :class:`.Field` | int | str
+        ref_field : :class:`.Field` | str | int
             Field number to be used as the reference field in the calculation. This can be a
             :class:`.Field` instance, an integer corresponding to the field number, or a string
             corresponding to a field alias / name.
 
             Default: 1, meaning the first field will be used as the reference.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
             an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
 
@@ -7235,12 +7234,12 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: 10
 
-        x_field_size : :class:`pint.Quantity` | float | str
+        x_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the X direction.
 
             Default: "auto", meaning this setting will be automatically determined.
 
-        y_field_size : :class:`pint.Quantity` | float | str
+        y_field_size : :class:`pint.Quantity` | float | int | str
             Half-width of the field in the Y direction.
 
             Default: "auto", meaning this setting will be automatically determined.
@@ -7318,9 +7317,9 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
-        wave: Wavelength | int | str = "primary",
+        surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
+        wave: Wavelength | str | int = "primary",
         sampling: _TY_WM_SAMPLING = "128x128",
         polarization: _TY_WM_POLARIZATION | None | None = None,
         ref_to_primary: bool = False,
@@ -7334,21 +7333,21 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
             Default: "image", such that the image surface (:attr:`.SeqSystem.image_surface`) is used.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
             Default: 1, such that the first field defined in the system is used.
 
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
@@ -7432,7 +7431,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
         criterion: Literal["minimum_volume", "minimum_rms", "minimum_rms_with_offset"] = "minimum_volume",
@@ -7443,7 +7442,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -7532,7 +7531,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
@@ -7544,7 +7543,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -7556,7 +7555,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -7639,7 +7638,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
@@ -7651,7 +7650,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -7747,7 +7746,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -7760,7 +7759,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -7778,7 +7777,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -7862,7 +7861,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"] = "none",
@@ -7874,7 +7873,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the curvature is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -7970,7 +7969,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         data: _TY_DATA = "tangential",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
@@ -7983,7 +7982,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -8001,7 +8000,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "tangential"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -8085,7 +8084,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         remove_piston: bool = False,
         remove_tilt_x: bool = False,
@@ -8096,7 +8095,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -8158,7 +8157,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         remove_piston: bool = False,
@@ -8170,7 +8169,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Surface Phase Cross is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -8182,7 +8181,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -8238,7 +8237,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_SF_SAMPLING = "129x129",
         data: _TY_DATA = "tangential",
         remove_piston: bool = False,
@@ -8250,7 +8249,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -8318,7 +8317,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        surf: Surface | int | str = "image",
+        surf: Surface | str | int = "image",
         sampling: _TY_CROSS_SAMPLING = "129",
         angle: ConvertableToRealScalarQuantityTy = 0.0,
         data: _TY_DATA = "tangential",
@@ -8338,7 +8337,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.Surface` | int | str
+        surf : :class:`.Surface` | str | int
             Surface at which the Phase Slope is to be evaluated. This can be a :class:`.Surface`
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
@@ -8350,7 +8349,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: "129"
 
-        angle : :class:`pint.Quantity` | float | str
+        angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
             Default: 0.0
@@ -8412,7 +8411,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         self,
         name: str | None = None,
         *,
-        wave: Wavelength | int | str = "primary",
+        wave: Wavelength | str | int = "primary",
         scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
         ray_density: int = 10,
         field_density: int = 20,
@@ -8423,7 +8422,7 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
+        wave : :class:`.Wavelength` | str | int
             Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
             to the wave number, or a string corresponding to a wavelength alias / name.
 
@@ -8488,8 +8487,8 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
         *,
         cache_image_data: bool = True,
         input_file: str | Path = "GRID_OF_LINES.BMP",
-        wavelength: Wavelength | int | str = "rgb",
-        field: Field | int | str = 1,
+        wavelength: Wavelength | str | int = "rgb",
+        field: Field | str | int = 1,
         field_height: ConvertableToRealScalarQuantityTy = "auto",
         flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
         rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
@@ -8532,13 +8531,13 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
 
             Default: ``"GRID_OF_LINES.BMP"``.
 
-        wavelength : :class:`.Wavelength` | int | str
+        wavelength : :class:`.Wavelength` | str | int
             Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
             object.
 
             Default: ``"rgb"``.
 
-        field : :class:`.Field` | int | str
+        field : :class:`.Field` | str | int
             Field to use in the calculation.
 
             Default: 1.

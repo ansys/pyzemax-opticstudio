@@ -542,7 +542,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         return self[selected_surface_number]
 
     @global_ref_surface.setter
-    def global_ref_surface(self, surface: Surface | int | str):
+    def global_ref_surface(self, surface: Surface | str | int):
         """Set the surface that is currently set as the global reference surface."""
         if isinstance(surface, Surface):
             surf = surface
@@ -1775,7 +1775,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
         Parameters
         ----------
-        focal_length : :class:`pint.Quantity` | float | str
+        focal_length : :class:`pint.Quantity` | float | int | str
             The desired focal length.
 
         Raises
@@ -2229,42 +2229,42 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: False
 
-        dec_x : :class:`pint.Quantity` | float | str
+        dec_x : :class:`pint.Quantity` | float | int | str
             Decenter in x-direction.
 
             Default: 0
 
-        dec_y : :class:`pint.Quantity` | float | str
+        dec_y : :class:`pint.Quantity` | float | int | str
             Decenter in y-direction.
 
             Default: 0
 
-        tilt_x : :class:`pint.Quantity` | float | str
+        tilt_x : :class:`pint.Quantity` | float | int | str
             Tilt angle about the x-axis.
 
             Default: 0
 
-        tilt_y : :class:`pint.Quantity` | float | str
+        tilt_y : :class:`pint.Quantity` | float | int | str
             Tilt angle about the y-axis.
 
             Default: 0
 
-        tilt_z : :class:`pint.Quantity` | float | str
+        tilt_z : :class:`pint.Quantity` | float | int | str
             Tilt angle about the z-axis.
 
             Default: 0
 
-        pivot_x : :class:`pint.Quantity` | float | str
+        pivot_x : :class:`pint.Quantity` | float | int | str
             Point of rotation x-coordinate (either local or global depending on `global_coords`).
 
             Default: 0
 
-        pivot_y : :class:`pint.Quantity` | float | str
+        pivot_y : :class:`pint.Quantity` | float | int | str
             Point of rotation y-coordinate (either local or global depending on `global_coords`).
 
             Default: 0
 
-        pivot_z : :class:`pint.Quantity` | float | str
+        pivot_z : :class:`pint.Quantity` | float | int | str
             Point of rotation z-coordinate (either local or global depending on `global_coords`).
 
             Default: 0
@@ -2729,13 +2729,13 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the layout export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "all"
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the layout export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 

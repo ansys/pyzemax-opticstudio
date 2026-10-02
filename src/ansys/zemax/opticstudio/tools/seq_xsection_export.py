@@ -68,11 +68,11 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
         output_file: Path | str | None = None,
         xpixels: int | None = None,
         ypixels: int | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
         num_rays: int | None = None,
-        wave: Wavelength | int | str | Literal["all"] | None = None,
-        field: Field | int | str | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
         fletch_rays: bool | None = None,
         delete_vignetted: bool | None = None,
         only_marginal_chief: bool | None = None,
@@ -95,63 +95,63 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.output_file`
+            Default: None, such that the current value of this setting
             is used.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.xpixels` is used.
+            Default: None, such that the current value of this setting is used.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.ypixels` is used.
+            Default: None, such that the current value of this setting is used.
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.start_surf`
+            Default: None, such that the current value of this setting
             is used.
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.end_surf`
+            Default: None, such that the current value of this setting
             is used.
 
         num_rays : int
             The number of rays, per field and wavelength, to use for the cross section export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.num_rays`
+            Default: None, such that the current value of this setting
             is used.
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.wave`
+            Default: None, such that the current value of this setting
             is used.
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the cross section export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.field`
+            Default: None, such that the current value of this setting
             is used.
 
         fletch_rays : bool
             Whether to fletch rays in the cross section export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.fletch_rays`
+            Default: None, such that the current value of this setting
             is used.
 
         delete_vignetted : bool
             Whether to delete vignetted rays in the cross section export.
 
-            Default: None, such that the current value as given by :attr:`.SeqCrossSectionExportTool.delete_vignetted`
+            Default: None, such that the current value of this setting
             is used.
 
         only_marginal_chief : bool
@@ -234,11 +234,11 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
         output_file: Path | str | None = None,
         xpixels: int | None = None,
         ypixels: int | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
         num_rays: int | None = None,
-        wave: Wavelength | int | str | Literal["all"] | None = None,
-        field: Field | int | str | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
         fletch_rays: bool | None = None,
         delete_vignetted: bool | None = None,
         only_marginal_chief: bool | None = None,
@@ -271,13 +271,13 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -288,13 +288,13 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the cross section export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
@@ -362,11 +362,11 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
         output_file: Path | str | None = None,
         xpixels: int | None = None,
         ypixels: int | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
         num_rays: int | None = None,
-        wave: Wavelength | int | str | Literal["all"] | None = None,
-        field: Field | int | str | Literal["all"] | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
+        field: Field | str | int | Literal["all"] | None = None,
         fletch_rays: bool | None = None,
         delete_vignetted: bool | None = None,
         only_marginal_chief: bool | None = None,
@@ -399,13 +399,13 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: None, meaning this setting will not be updated.
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -416,13 +416,13 @@ class SeqCrossSectionExportTool(SeqLayoutExportToolBase):
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the cross section export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 

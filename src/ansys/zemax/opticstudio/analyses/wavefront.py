@@ -17,7 +17,7 @@
 """Wavefront analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 import numpy as np
 
@@ -134,7 +134,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @property
@@ -143,7 +143,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Wavelength | int | str):
+    def field(self, value: Wavelength | str | int):
         self.settings_view.field = value
 
     @property
@@ -152,7 +152,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @property
@@ -251,9 +251,9 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         sampling: _TY_SAMPLING | None = None,
         polarization: _TY_POLARIZATION | None = None,
         ref_to_primary: bool | None = None,
@@ -268,66 +268,80 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.surf` is used.
+            Default: None
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the wavefront is to be evaluated.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.field` is used.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.wave` is used.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.sampling` is used.
+            Default: None, such that the current value of this setting is used.
 
         polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.polarization` is used.
+            Default: None, such that the current value of this setting is used.
 
         ref_to_primary : bool
             Whether to use the primary wavelength reference sphere.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.ref_to_primary` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_exit_pupil : bool
             Whether to distort the shape of the pupil to show approximate shape of exit pupil.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.use_exit_pupil` is used.
+            Default: None, such that the current value of this setting is used.
 
         remove_tilt : bool
             Whether to remove linear x and y tilt from the data.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.remove_tilt` is used.
+            Default: None, such that the current value of this setting is used.
 
         subaper_x : float
             The x value of a sub-aperture origin.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.subaper_x` is used.
+            Default: None, such that the current value of this setting is used.
 
         subaper_y : float
             The y value of a sub-aperture origin.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.subaper_y` is used.
+            Default: None, such that the current value of this setting is used.
 
         subaper_r : float
             The normalized radius value of a sub-aperture origin.
 
-            Default: None, such that the current value as given by :attr:`.WavefrontMapAnalysis.subaper_r` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -378,9 +392,9 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         sampling: _TY_SAMPLING | None = None,
         polarization: _TY_POLARIZATION | None = None,
         ref_to_primary: bool | None = None,
@@ -398,86 +412,98 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the wavefront is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+            Default: None, meaning this setting will not be updated.
 
-            Default: None, meaning this setting will not updated.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting will not be updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         ref_to_primary : bool
             Whether to use the primary wavelength reference sphere.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_exit_pupil : bool
             Whether to distort the shape of the pupil to show approximate shape of exit pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove_tilt : bool
             Whether to remove linear x and y tilt from the data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         subaper_x : float
             The x value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         subaper_y : float
             The y value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         subaper_r : float
             The normalized radius value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                field=field,
-                wave=wave,
-                sampling=sampling,
-                polarization=polarization,
-                ref_to_primary=ref_to_primary,
-                use_exit_pupil=use_exit_pupil,
-                remove_tilt=remove_tilt,
-                subaper_x=subaper_x,
-                subaper_y=subaper_y,
-                subaper_r=subaper_r,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    field=field,
+                    wave=wave,
+                    sampling=sampling,
+                    polarization=polarization,
+                    ref_to_primary=ref_to_primary,
+                    use_exit_pupil=use_exit_pupil,
+                    remove_tilt=remove_tilt,
+                    subaper_x=subaper_x,
+                    subaper_y=subaper_y,
+                    subaper_r=subaper_r,
+                ),
             ),
         )
 
@@ -485,9 +511,9 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | None = None,
         sampling: _TY_SAMPLING | None = None,
         polarization: _TY_POLARIZATION | None = None,
         ref_to_primary: bool | None = None,
@@ -497,7 +523,7 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         subaper_y: float | None = None,
         subaper_r: float | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -505,66 +531,80 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the wavefront is to be evaluated.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+            Default: None, meaning this setting will not be updated.
 
-            Default: None, meaning this setting will not updated.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting will not be updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         polarization : {"ex", "ey", "ez"}
             Type of polarization to consider in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         ref_to_primary : bool
             Whether to use the primary wavelength reference sphere.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_exit_pupil : bool
             Whether to distort the shape of the pupil to show approximate shape of exit pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove_tilt : bool
             Whether to remove linear x and y tilt from the data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         subaper_x : float
             The x value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         subaper_y : float
             The y value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         subaper_r : float
             The normalized radius value of a sub-aperture origin.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -582,4 +622,4 @@ class WavefrontMapAnalysis(Analysis[WavefrontMapOutput]):
                 subaper_r=subaper_r,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

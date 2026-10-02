@@ -145,7 +145,7 @@ class SettingsView(PrintableBase):
             s += "\n"
         return s.strip()
 
-    def __getattr__(self, name: str):
+    def __getattr__(self, name: str) -> Any:
         """Get the setting value with given `name`."""
         task = self.owner
 
@@ -1061,7 +1061,7 @@ class Task(abc.ABC):
 
     _only_enabled_for: ClassVar[str | None] = None
 
-    def __init__(self, opsys=None) -> None:
+    def __init__(self, opsys: SeqSystem | NscSystem | str | None = None) -> None:
         """Construct the task."""
         from .launcher import get_zos
 

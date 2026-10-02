@@ -17,7 +17,7 @@
 """Color aberration type analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable
+from typing import Generator, Iterable, cast
 
 from .._setting_info import _SettingInfo
 from ..enums.analyses import AnalysisType
@@ -46,7 +46,7 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Lateral Color analysis."""
+        """Initialize the Lateral Color analysis."""
         super().__init__(AnalysisType.LateralColor, opsys, **kwargs)
 
     @property
@@ -94,29 +94,30 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         all_waves : bool
-            Whether to compute lateral color for all wavelengths.
+            Whether to compute lateral color for all wavelengths. If False, then the difference between the
+            shortest and longest wavelength rays will be used.
 
-            If False, then the difference between the shortest and longest wavelength rays will be used.
-
-            Default: None, such that the current value as given by :attr:`.LateralColorAnalysis.all_waves`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         use_real_rays : bool
             Whether to use real or paraxial rays.
 
-            Default: None, such that the current value as given by :attr:`.LateralColorAnalysis.use_real_rays`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         include_airy_disk : bool
             Whether to include the Airy disk radius in the results data.
 
-            Default: None, such that the current value as given by :attr:`.LateralColorAnalysis.include_airy_disk`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        out : :class:`LateralColorOutput`
+        out : :class:`.LateralColorOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, base_meta = self._base_run(
@@ -168,33 +169,35 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
             See :meth:`.Task.settings`.
 
         all_waves : bool
-            Whether to compute lateral color for all wavelengths.
+            Whether to compute lateral color for all wavelengths. If False, then the difference between the
+            shortest and longest wavelength rays will be used.
 
-            If False, then the difference between the shortest and longest wavelength rays will be used.
-
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_real_rays : bool
             Whether to use real or paraxial rays.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         include_airy_disk : bool
             Whether to include the Airy disk radius in the results data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                all_waves=all_waves,
-                use_real_rays=use_real_rays,
-                include_airy_disk=include_airy_disk,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    all_waves=all_waves,
+                    use_real_rays=use_real_rays,
+                    include_airy_disk=include_airy_disk,
+                ),
             ),
         )
 
@@ -206,7 +209,7 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
         use_real_rays: bool | None = None,
         include_airy_disk: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -215,21 +218,25 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
             See :meth:`.Task.settings`.
 
         all_waves : bool
-            Whether to compute lateral color for all wavelengths.
+            Whether to compute lateral color for all wavelengths. If False, then the difference between the
+            shortest and longest wavelength rays will be used.
 
-            If False, then the difference between the shortest and longest wavelength rays will be used.
-
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_real_rays : bool
             Whether to use real or paraxial rays.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         include_airy_disk : bool
             Whether to include the Airy disk radius in the results data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -239,7 +246,7 @@ class LateralColorAnalysis(Analysis[LateralColorOutput]):
                 include_airy_disk=include_airy_disk,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 def _validate_pupil_zone(value, *_):
@@ -259,7 +266,7 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Chromatic Focal Shift analysis."""
+        """Initialize the Chromatic Focal Shift analysis."""
         super().__init__(AnalysisType.FocalShiftDiagram, opsys, **kwargs)
 
     @property
@@ -285,18 +292,27 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
 
         Parameters
         ----------
-        ref_wave : :class:`.Wavelength` | float | str
-            The reference wavelength to use for the analysis. This can be a :class:`.Wavelength`
-            instance, a float corresponding to the wavelength in nanometers, or a string
-            corresponding to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        ref_wave : :class:`.Wavelength` | :class:`pint.Quantity` | float | int | str
+            The reference wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - a value that converts to a :class:`pint.Quantity` representing a wavelength override, if no
+                  units are specified then microns are assumed.
 
             Default: None, meaning the current primary wavelength value will be used.
 
         pupil_zone : float
-            The normalized radius of the pupil zone to consider for the analysis.
+            The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
 
-            Default: None, such that the current value as given by :attr:`.ChromaticFocalShiftAnalysis.pupil_zone`
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -345,20 +361,21 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
             See :meth:`.Task.settings`.
 
         pupil_zone : float
-            The normalized radius of the pupil zone to consider for the analysis.
+            The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
 
-            Must be in the range [0, 1].
-
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(pupil_zone=pupil_zone),
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(pupil_zone=pupil_zone),
+            ),
         )
 
     @contextmanager
@@ -367,7 +384,7 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
         lock: bool | str | Iterable[str] = False,
         pupil_zone: float | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -376,14 +393,17 @@ class ChromaticFocalShiftAnalysis(Analysis[ChromaticFocalShiftOutput]):
             See :meth:`.Task.settings`.
 
         pupil_zone : float
-            The normalized radius of the pupil zone to consider for the analysis.
+            The normalized radius of the pupil zone to consider for the analysis. Must be in the range [0, 1].
 
-            Must be in the range [0, 1].
+            Default: None, meaning this setting will not be updated.
 
-            Default: None, meaning this setting will not updated.
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
             **filter_none_to_dict(pupil_zone=pupil_zone),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

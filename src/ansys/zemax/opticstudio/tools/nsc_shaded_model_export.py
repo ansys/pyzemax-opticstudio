@@ -141,39 +141,39 @@ class NscShadedModelExportTool(NscLayoutExportToolBase):
             is provided and is "default" (case-insensitive), the output file will be set to the same name and location
             as the currently loaded optical system file, but with a .png extension.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.output_file`
+            Default: None, such that the current value of this setting
             is used.
 
         xpixels : int
             The number of pixels in the x-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.xpixels` is used.
+            Default: None, such that the current value of this setting is used.
 
         ypixels : int
             The number of pixels in the y-direction for the exported image.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.ypixels` is used.
+            Default: None, such that the current value of this setting is used.
 
         zrd_file : Path | str
             The ZRD file to use for the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.zrd_file` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_filter : str
             The setting for the ray filter in the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.ray_filter` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_polarization : bool
             Whether to use polarization in the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.use_polarization`
+            Default: None, such that the current value of this setting
             is used.
 
         fletch_rays : bool
             Whether to fletch rays in the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.fletch_rays`
+            Default: None, such that the current value of this setting
             is used.
 
         surf_line_thickness : {"thinnest", "thin", "standard", "thick", "thickest"}
@@ -197,42 +197,42 @@ class NscShadedModelExportTool(NscLayoutExportToolBase):
         split_nsc_rays : bool
             Whether to split non-sequential component rays in the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.split_nsc_rays`
+            Default: None, such that the current value of this setting
             is used.
 
         scatter_nsc_rays : bool
             Whether to scatter non-sequential component rays in the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.scatter_nsc_rays`
+            Default: None, such that the current value of this setting
             is used.
 
         camera_elev : float | int | :class:`pint.Quantity`
             The camera elevation angle in degrees for the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.camera_elev`
+            Default: None, such that the current value of this setting
             is used.
 
         camera_azim : float | int | :class:`pint.Quantity`
             The camera azimuth angle in degrees for the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.camera_azim`
+            Default: None, such that the current value of this setting
             is used.
 
         camera_roll : float | int | :class:`pint.Quantity`
             The camera roll angle in degrees for the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.camera_roll`
+            Default: None, such that the current value of this setting
             is used.
 
         opacity : {"ignore", "consider", "50%"}
             The opacity setting for the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.opacity` is used.
+            Default: None, such that the current value of this setting is used.
 
         brightness : float | int | :class:`pint.Quantity`
             The brightness setting for the shaded model export.
 
-            Default: None, such that the current value as given by :attr:`.NscShadedModelExportTool.brightness`
+            Default: None, such that the current value of this setting
             is used.
 
         Returns

@@ -14,12 +14,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# pyright: reportReturnType=false
-
 """Non-sequential surface analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, Sequence, cast
 
 from .._setting_info import (
     _convert_lensquantity,
@@ -43,6 +41,7 @@ from ..utilities.net import get_zosapi_symbol
 from ..utilities.units import to_quantity
 from .analysis import Analysis, T_Out
 
+_TY_OBJECT_FACE = NscObjectFace | tuple[NscObject | str | int, NscObjectFace | str | int] | str
 _TY_SAMPLING = Literal[
     "33x33",
     "65x65",
@@ -156,7 +155,7 @@ class BaseNscSurfaceSagAnalysis(Analysis[T_Out]):
     _only_enabled_for = "nsc"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the NSC Surface Sag analysis."""
+        """Initialize the NSC Surface Sag analysis."""
         super().__init__(AnalysisType.NSCSurfaceSag, opsys, **kwargs)
 
     @property
@@ -165,7 +164,7 @@ class BaseNscSurfaceSagAnalysis(Analysis[T_Out]):
         return self.settings_view.obj
 
     @obj.setter
-    def obj(self, value: NscObject | int | str):
+    def obj(self, value: NscObject | str | int):
         self.settings_view.obj = value
 
     @property
@@ -177,22 +176,45 @@ class BaseNscSurfaceSagAnalysis(Analysis[T_Out]):
     def face(self, value: NscObjectFace | int | str):
         self.settings_view.face = value
 
-    @staticmethod
     def _resolve_surf_argument(
-        surf: NscObjectFace | str | None,
-        obj: NscObject | int | str | None,
+        self,
+        surf: _TY_OBJECT_FACE | None,
+        obj: NscObject | str | int | None,
         face: NscObjectFace | int | str | None,
-    ) -> tuple[NscObject | int | str | None, NscObjectFace | int | str | None]:
+    ) -> tuple[NscObject | str | int | None, NscObjectFace | int | str | None]:
         if surf is None:
             return obj, face
+
         if obj is not None or face is not None:
             raise ValueError("Specify either surf, or obj and face, but not both.")
+
         if isinstance(surf, str):
             try:
                 obj, face = tuple(int(x.strip()) for x in surf.split("."))
                 return obj, face
             except ValueError:
                 raise ValueError(f"Expected surf to be a string in the format 'objnum.facenum', got: {surf}")
+        elif isinstance(surf, Sequence):
+            try:
+                p_obj, p_face = surf
+            except ValueError:
+                raise ValueError(f"Expected a sequence of length 2 for NSC object + face, got {len(surf)} elements.")
+
+            if isinstance(p_obj, NscObject):
+                obj = p_obj
+            else:
+                opsys = self.opsys.infer_as("nsc")
+                obj = opsys[int(p_obj)]
+
+            if isinstance(p_face, NscObjectFace):
+                if p_face.owner is not obj:
+                    raise ValueError(f"NSC object face {p_face} does not belong to NSC object {obj.description}.")
+                return obj, p_face
+            else:
+                face_num = int(p_face)
+
+            return obj, obj.faces[face_num]
+
         return surf.owner, surf
 
     @property
@@ -330,9 +352,9 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: NscObjectFace | str | None = None,
-        obj: NscObject | int | str | None = None,
-        face: NscObjectFace | int | str | None = None,
+        surf: _TY_OBJECT_FACE | None = None,
+        obj: NscObject | str | int | None = None,
+        face: NscObjectFace | str | int | None = None,
         sampling: _TY_SAMPLING | None = None,
         offset: ConvertableToRealScalarQuantityTy | None = None,
         width: ConvertableToRealScalarQuantityTy | None = None,
@@ -351,65 +373,85 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
 
         Parameters
         ----------
-        surf : :class:`.NscObjectFace` | str | None
-            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
-            also be specified.
+        name : str
+            Name to assign to the resulting output object.
 
-            If given as a string, the expected format is "objnum.facenum", for example "3.1" for object 3, face 1.
+            Default: None
 
-            Default: None.
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
 
-        obj : :class:`.NscObject` | int | str | None
-            Object number.
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.obj` is used.
+            Default: None, such that the current value of this setting is used.
 
-        face : :class:`.NscObjectFace` | int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.face` is used.
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.sampling` is used.
+        face : :class:`.NscObjectFace` | str | int
+            Face number, or name, of the object to analyse.
 
-        offset : :class:`pint.Quantity` | float
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
+
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None, such that the current value of this setting is used.
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
+
+            Default: None, such that the current value of this setting is used.
+
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.offset` is used.
+            Default: None, such that the current value of this setting is used.
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.width` is used.
+            Default: None, such that the current value of this setting is used.
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.rotation` is used.
+            Default: None, such that the current value of this setting is used.
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.xdec` is used.
+            Default: None, such that the current value of this setting is used.
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.ydec` is used.
+            Default: None, such that the current value of this setting is used.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.keep_tilt` is used.
+            Default: None, such that the current value of this setting is used.
 
         remove : Literal["base", "bfs", "average", "min"] | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -421,7 +463,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.remove` is used.
+            Default: None, such that the current value of this setting is used.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -430,22 +472,22 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.bfs_option` is used.
+            Default: None, such that the current value of this setting is used.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.bfs_reverse` is used.
+            Default: None, such that the current value of this setting is used.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.keep_zrd` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        out : :class:`.SurfaceSagOutput`
+        out : :class:`.NscSurfaceSagOutput`
             An object containing the results from the analysis execution.
         """
         obj, face = self._resolve_surf_argument(surf, obj, face)
@@ -490,7 +532,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        obj: NscObject | int | str | None = None,
+        obj: NscObject | str | int | None = None,
         face: int | str | None = None,
         sampling: _TY_SAMPLING | None = None,
         offset: ConvertableToRealScalarQuantityTy | None = None,
@@ -513,57 +555,70 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        obj : NscObject | int | str | None
-            Object to use, can be specified as an :class:`.NscObject` instance, object number, or object name.
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
-        face : int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+            Default: None, meaning this setting will not be updated.
 
-            Default: None, meaning this setting will not updated.
+        face : :class:`.NscObjectFace` | str | int
+            Face number, or name, of the object to analyse.
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            .. hint::
 
-        offset : :class:`pint.Quantity` | float
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None, meaning this setting will not be updated.
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
+
+            Default: None, meaning this setting will not be updated.
+
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -575,7 +630,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -584,41 +639,44 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                obj=obj,
-                face=face,
-                sampling=sampling,
-                offset=offset,
-                width=width,
-                rotation=rotation,
-                xdec=xdec,
-                ydec=ydec,
-                keep_tilt=keep_tilt,
-                remove=remove,
-                bfs_option=bfs_option,
-                bfs_reverse=bfs_reverse,
-                probe_offset=probe_offset,
-                keep_zrd=keep_zrd,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    obj=obj,
+                    face=face,
+                    sampling=sampling,
+                    offset=offset,
+                    width=width,
+                    rotation=rotation,
+                    xdec=xdec,
+                    ydec=ydec,
+                    keep_tilt=keep_tilt,
+                    remove=remove,
+                    bfs_option=bfs_option,
+                    bfs_reverse=bfs_reverse,
+                    probe_offset=probe_offset,
+                    keep_zrd=keep_zrd,
+                ),
             ),
         )
 
@@ -626,7 +684,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        obj: NscObject | int | str | None = None,
+        obj: NscObject | str | int | None = None,
         face: int | str | None = None,
         sampling: _TY_SAMPLING | None = None,
         offset: ConvertableToRealScalarQuantityTy | None = None,
@@ -641,7 +699,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
         probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -649,57 +707,70 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        obj : int | str
-            Object number.
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
-        face : int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+            Default: None, meaning this setting will not be updated.
 
-            Default: None, meaning this setting will not updated.
+        face : :class:`.NscObjectFace` | str | int
+            Face number, or name, of the object to analyse.
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            .. hint::
 
-        offset : :class:`pint.Quantity` | float
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None, meaning this setting will not be updated.
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
+
+            Default: None, meaning this setting will not be updated.
+
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -711,7 +782,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -720,18 +791,23 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -752,7 +828,7 @@ class NscSurfaceSagAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagOutput]):
                 keep_zrd=keep_zrd,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 def _validate_mode(value, *_):
@@ -783,7 +859,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the NSC Surface Sag Cross analysis."""
+        """Initialize the NSC Surface Sag Cross analysis."""
         super().__init__(opsys=opsys, **kwargs)
         self.mode = "x"  # default to x cross-section
 
@@ -802,8 +878,8 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: NscObjectFace | str | None = None,
-        obj: NscObject | int | str | None = None,
+        surf: _TY_OBJECT_FACE | None = None,
+        obj: NscObject | str | int | None = None,
         face: NscObjectFace | int | str | None = None,
         sampling: _TY_SAMPLING | None = None,
         mode: Literal["x", "y"] | None = None,
@@ -824,70 +900,90 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
 
         Parameters
         ----------
-        surf : :class:`.NscObjectFace` | str | None
-            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
-            also be specified.
+        name : str
+            Name to assign to the resulting output object.
 
-            If given as a string, the expected format is "objnum.facenum", for example "3.1" for object 3, face 1.
+            Default: None
 
-            Default: None.
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
 
-        obj : :class:`.NscObject` | int | str | None
-            Object number or name.
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.obj` is used.
+            Default: None, such that the current value of this setting is used.
 
-        face : :class:`.NscObjectFace` | int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.face` is used.
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.sampling` is used.
+        face : :class:`.NscObjectFace` | str | int
+            Face number, or name, of the object to analyse.
 
-        mode : str
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
+
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None, such that the current value of this setting is used.
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
+
+            Default: None, such that the current value of this setting is used.
+
+        mode : {"x", "y"}
             Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.mode` is used.
+            Default: None, such that the current value of this setting is used.
 
-        offset : :class:`pint.Quantity` | float
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.offset` is used.
+            Default: None, such that the current value of this setting is used.
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.width` is used.
+            Default: None, such that the current value of this setting is used.
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.rotation` is used.
+            Default: None, such that the current value of this setting is used.
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.xdec` is used.
+            Default: None, such that the current value of this setting is used.
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.ydec` is used.
+            Default: None, such that the current value of this setting is used.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.keep_tilt` is used.
+            Default: None, such that the current value of this setting is used.
 
         remove : Literal["base", "bfs", "average", "min"] | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -899,7 +995,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.remove` is used.
+            Default: None, such that the current value of this setting is used.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -908,18 +1004,18 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.bfs_option` is used.
+            Default: None, such that the current value of this setting is used.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.bfs_reverse` is used.
+            Default: None, such that the current value of this setting is used.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, such that the current value as given by :attr:`.NscSurfaceSagAnalysis.keep_zrd` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -971,7 +1067,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        obj: NscObject | int | str | None = None,
+        obj: NscObject | str | int | None = None,
         face: int | str | None = None,
         sampling: _TY_SAMPLING | None = None,
         mode: Literal["x", "y"] | None = None,
@@ -995,63 +1091,75 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        obj : NscObject | int | str | None
-            Object to use, can be specified as an :class:`.NscObject` instance, object number, or object name.
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
-        face : int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+            Default: None, meaning this setting will not be updated.
 
-            Default: None, meaning this setting will not updated.
+        face : :class:`.NscObjectFace` | str | int
+            Face number, or name, of the object to analyse.
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            .. hint::
 
-        mode : str
-            Mode of computation, can be: "surface" for full 2D sag profile, "x" for X cross-section,
-            "y" for Y cross-section.
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        offset : :class:`pint.Quantity` | float
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
+
+            Default: None, meaning this setting will not be updated.
+
+        mode : {"x", "y"}
+            Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
+
+            Default: None, meaning this setting will not be updated.
+
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -1063,7 +1171,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -1072,42 +1180,45 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                obj=obj,
-                face=face,
-                sampling=sampling,
-                mode=mode,
-                offset=offset,
-                width=width,
-                rotation=rotation,
-                xdec=xdec,
-                ydec=ydec,
-                keep_tilt=keep_tilt,
-                remove=remove,
-                bfs_option=bfs_option,
-                bfs_reverse=bfs_reverse,
-                probe_offset=probe_offset,
-                keep_zrd=keep_zrd,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    obj=obj,
+                    face=face,
+                    sampling=sampling,
+                    mode=mode,
+                    offset=offset,
+                    width=width,
+                    rotation=rotation,
+                    xdec=xdec,
+                    ydec=ydec,
+                    keep_tilt=keep_tilt,
+                    remove=remove,
+                    bfs_option=bfs_option,
+                    bfs_reverse=bfs_reverse,
+                    probe_offset=probe_offset,
+                    keep_zrd=keep_zrd,
+                ),
             ),
         )
 
@@ -1115,7 +1226,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        obj: NscObject | int | str | None = None,
+        obj: NscObject | str | int | None = None,
         face: int | str | None = None,
         sampling: _TY_SAMPLING | None = None,
         mode: Literal["x", "y"] | None = None,
@@ -1131,7 +1242,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
         probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -1139,63 +1250,75 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        obj : int | str
-            Object number.
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
-        face : int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+            Default: None, meaning this setting will not be updated.
 
-            Default: None, meaning this setting will not updated.
+        face : :class:`.NscObjectFace` | str | int
+            Face number, or name, of the object to analyse.
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
 
-            Default: None, meaning this setting will not updated.
+            .. hint::
 
-        mode : str
-            Mode of computation, can be: "surface" for full 2D sag profile, "x" for X cross-section,
-            "y" for Y cross-section.
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        offset : :class:`pint.Quantity` | float
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
+
+            Default: None, meaning this setting will not be updated.
+
+        mode : {"x", "y"}
+            Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
+
+            Default: None, meaning this setting will not be updated.
+
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        width : :class:`pint.Quantity` | float
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        rotation : :class:`pint.Quantity` | float
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        xdec : :class:`pint.Quantity` | float
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        ydec : :class:`pint.Quantity` | float
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_tilt : bool
             Whether to preserve the object's original x and y tilts. When unchecked (default behavior), the probe
             ray is in the same orientation as the object.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove : str | bool
             Option for removing some type of value from the sag data. This can be any of:
@@ -1207,7 +1330,7 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "average" / "mean": removes the mean sag value of the selected object face from all sag data.
             - "minimum" / "min": removes the minimum sag value of the selected object face from all sag data.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_option : str
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
@@ -1216,18 +1339,23 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
             - "rms": minimum rms best-fit-sphere removal.
             - "rms + offset": minimum rms with variable offset best-fit-sphere removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         bfs_reverse : bool
             Whether to flip the sign on the radius of the best fit sphere when doing minimum volume removal.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         keep_zrd : bool
             Whether to keep the ZRD file generated when tracing the probe rays. The default behavior is for this to
             be switched off, such that this file gets auto-deleted on completion of the analysis execution.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -1249,4 +1377,4 @@ class NscSurfaceSagCrossAnalysis(BaseNscSurfaceSagAnalysis[NscSurfaceSagCrossOut
                 keep_zrd=keep_zrd,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

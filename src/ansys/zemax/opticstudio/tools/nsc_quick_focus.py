@@ -231,7 +231,7 @@ class NscQuickFocusTool(Tool):
         return self.settings_view.detector
 
     @detector.setter
-    def detector(self, value: NscObject | int | str):
+    def detector(self, value: NscObject | str | int):
         self.settings_view.detector = value
 
     @property
@@ -294,7 +294,7 @@ class NscQuickFocusTool(Tool):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool | None = None,
@@ -307,7 +307,7 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
+        detector : class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 
@@ -409,7 +409,7 @@ class NscQuickFocusTool(Tool):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool | None = None,
@@ -422,7 +422,7 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
+        detector : class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 
@@ -489,7 +489,7 @@ class NscQuickFocusTool(Tool):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool | None = None,
@@ -502,7 +502,7 @@ class NscQuickFocusTool(Tool):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
+        detector : class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 

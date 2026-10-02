@@ -132,12 +132,12 @@ class SeqQuickFocusTool(Tool):
             - "yspot": Spot size Y only
             - "wavefront": RMS wavefront
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickFocus.criterion` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_centroid : bool
             Whether to use centroid in spot size calculation.
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickFocus.use_centroid` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------

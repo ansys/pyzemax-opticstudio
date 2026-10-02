@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterable, cast
+from typing import Generator, Iterable, cast
 
 from .._setting_info import _NscDetectorSettingInfo, _SettingInfo
 from ..enums.analyses import AnalysisType
@@ -75,7 +75,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
     _only_enabled_for = "nsc"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the NSC Geometric MTF analysis."""
+        """Initialize the NSC Geometric MTF analysis."""
         super().__init__(AnalysisType.NSCGeometricMtf, opsys, **kwargs)
 
     @property
@@ -84,7 +84,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
         return cast(NscObject, self.settings_view.detector)
 
     @detector.setter
-    def detector(self, value: NscObject | int | str):
+    def detector(self, value: NscObject | str | int):
         self.settings_view.detector = value
 
     @property
@@ -120,7 +120,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         zrd_file: str | Path | None = None,
         ray_filter: str | None = None,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
@@ -130,29 +130,39 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None, optional
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        detector : class:`.NscObject` | str | int
             Detector to use in the calculation.
 
-            Default: None, such that the current setting is used.
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
 
-        zrd_file : str | Path | None, optional
+            Default: None, such that the current value of this setting is used.
+
+        zrd_file : str | pathlib.Path
             ZRD ray database file to use.
 
-            Default: None, such that the current setting is used.
+            Default: None, such that the current value of this setting is used.
 
-        ray_filter : str | None, optional
+        ray_filter : str
             Ray filter to apply when reading the `zrd_file`.
 
-            Default: None, such that the current setting is used.
+            Default: None, such that the current value of this setting is used.
 
-        max_freq : ConvertableToRealScalarQuantityTy | None, optional
+        max_freq : :class:`pint.Quantity` | float | int | str
             Maximum frequency for the analysis.
 
-            Default: None, such that the current setting is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
-        out : :class:`NscGeometricMtfOutput`
+        out : :class:`.NscGeometricMtfOutput`
             An object containing the results from the analysis execution.
         """
         from ..opsys.nsc import NscSystem
@@ -187,7 +197,7 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         zrd_file: str | Path | None = None,
         ray_filter: str | None = None,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
@@ -197,29 +207,37 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None, optional
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        detector : class:`.NscObject` | str | int
             Detector to use in the calculation.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        zrd_file : str | Path | None, optional
+        zrd_file : str | pathlib.Path
             ZRD ray database file to use.
 
             Default: None, meaning this setting will not be updated.
 
-        ray_filter : str | None, optional
+        ray_filter : str
             Ray filter to apply when reading the `zrd_file`.
 
             Default: None, meaning this setting will not be updated.
 
-        max_freq : ConvertableToRealScalarQuantityTy | None, optional
+        max_freq : :class:`pint.Quantity` | float | int | str
             Maximum frequency for the analysis.
 
             Default: None, meaning this setting will not be updated.
 
         Returns
         -------
-        settings : :class:`ConfigSettingsView`
+        settings : :class:`.ConfigSettingsView`
             A view of the current settings for the NSC Geometric MTF analysis.
         """
         return cast(
@@ -239,38 +257,48 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         zrd_file: str | Path | None = None,
         ray_filter: str | None = None,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
         ----------
         lock : bool | str | Iterable[str]
-            See :meth:`.Task.settings`.
+            See :meth:`.Task.temp_settings`.
 
-        detector : :class:`NscObject` | int | str | None, optional
+        detector : class:`.NscObject` | str | int
             Detector to use in the calculation.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        zrd_file : str | Path | None, optional
+        zrd_file : str | pathlib.Path
             ZRD ray database file to use.
 
             Default: None, meaning this setting will not be updated.
 
-        ray_filter : str | None, optional
+        ray_filter : str
             Ray filter to apply when reading the `zrd_file`.
 
             Default: None, meaning this setting will not be updated.
 
-        max_freq : ConvertableToRealScalarQuantityTy | None, optional
+        max_freq : :class:`pint.Quantity` | float | int | str
             Maximum frequency for the analysis.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -281,4 +309,4 @@ class NscGeometricMtfAnalysis(Analysis[NscGeometricMtfOutput]):
                 max_freq=max_freq,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

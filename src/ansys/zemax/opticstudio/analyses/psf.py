@@ -17,7 +17,7 @@
 """PSF analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _FieldSettingInfo, _SettingInfo
 from ..enums.analyses import AnalysisType
@@ -131,16 +131,16 @@ class BasePsfAnalysis(Analysis[T_Out]):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int):
         self.settings_view.field = value
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength used in the calculation."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
@@ -218,7 +218,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the FFT-PSF analysis."""
+        """Initialize the FFT-PSF analysis."""
         super().__init__(AnalysisType.FftPsf, opsys, **kwargs)
 
     @property
@@ -227,7 +227,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
         return self.settings_view.surf
 
     @surf.setter
-    def surf(self, value: Surface | int | str):
+    def surf(self, value: Surface | str | int):
         self.settings_view.surf = value
 
     @property
@@ -245,9 +245,9 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         psf_type: _TY_PSF_TYPE | None = None,
         sampling: _TY_SAMPLING | None = None,
         rotation: _TY_ROTATION | None = None,
@@ -260,54 +260,69 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
 
         Parameters
         ----------
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.surf` is used.
+            Default: None
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the PSF is to be evaluated.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.field` is used.
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+            Default: None, such that the current value of this setting is used.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.wave` is used.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.psf_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.sampling` is used.
+            Default: None, such that the current value of this setting is used.
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.image_delta` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         normalize : bool
             Whether peak intensity will be normalized to unity.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfAnalysis.normalize` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -352,9 +367,9 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         psf_type: _TY_PSF_TYPE | None = None,
         sampling: _TY_SAMPLING | None = None,
         rotation: _TY_ROTATION | None = None,
@@ -370,24 +385,34 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the PSF is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -401,7 +426,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -424,18 +449,21 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                field=field,
-                wave=wave,
-                psf_type=psf_type,
-                sampling=sampling,
-                rotation=rotation,
-                image_delta=image_delta,
-                use_pol=use_pol,
-                normalize=normalize,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    field=field,
+                    wave=wave,
+                    psf_type=psf_type,
+                    sampling=sampling,
+                    rotation=rotation,
+                    image_delta=image_delta,
+                    use_pol=use_pol,
+                    normalize=normalize,
+                ),
             ),
         )
 
@@ -443,9 +471,9 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         psf_type: _TY_PSF_TYPE | None = None,
         sampling: _TY_SAMPLING | None = None,
         rotation: _TY_ROTATION | None = None,
@@ -453,7 +481,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
         use_pol: bool | None = None,
         normalize: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -461,24 +489,34 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        surf : :class:`.Surface` | int | str
-            Surface at which the PSF is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        surf : :class:`.Surface` | str | int
+            Surface at which the PSF is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys.image_surface``)
+                - a string representing the surface name (for example, "image")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -492,7 +530,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -509,6 +547,11 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             Whether peak intensity will be normalized to unity.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -524,7 +567,7 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
                 normalize=normalize,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Huygens PSF #####
@@ -551,7 +594,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Huygens PSF analysis."""
+        """Initialize the Huygens PSF analysis."""
         super().__init__(AnalysisType.HuygensPsf, opsys, **kwargs)
 
     @property
@@ -587,8 +630,8 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         psf_type: _TY_PSF_TYPE | None = None,
         image_sampling: _TY_SAMPLING | None = None,
         pupil_sampling: _TY_SAMPLING | None = None,
@@ -603,57 +646,69 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.field` is used.
+            Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.wave` is used.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.psf_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the grid on which diffraction image intensity is computed.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.image_sampling` is used.
+            Default: None, such that the current value of this setting is used.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.pupil_sampling` is used.
+            Default: None, such that the current value of this setting is used.
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.image_delta` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         normalize : bool
             Whether peak intensity will be normalized to unity.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.normalize` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_centroid : bool
             Whether to center on the geometric image centroid, or the chief ray.
 
-            Default: None, such that the current value as given by :attr:`.HuygensPsfAnalysis.use_centroid` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -697,8 +752,8 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         psf_type: _TY_PSF_TYPE | None = None,
         image_sampling: _TY_SAMPLING | None = None,
         pupil_sampling: _TY_SAMPLING | None = None,
@@ -716,17 +771,24 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -745,7 +807,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -773,19 +835,22 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                field=field,
-                wave=wave,
-                psf_type=psf_type,
-                image_sampling=image_sampling,
-                pupil_sampling=pupil_sampling,
-                rotation=rotation,
-                image_delta=image_delta,
-                use_pol=use_pol,
-                normalize=normalize,
-                use_centroid=use_centroid,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    field=field,
+                    wave=wave,
+                    psf_type=psf_type,
+                    image_sampling=image_sampling,
+                    pupil_sampling=pupil_sampling,
+                    rotation=rotation,
+                    image_delta=image_delta,
+                    use_pol=use_pol,
+                    normalize=normalize,
+                    use_centroid=use_centroid,
+                ),
             ),
         )
 
@@ -793,8 +858,8 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         psf_type: _TY_PSF_TYPE | None = None,
         image_sampling: _TY_SAMPLING | None = None,
         pupil_sampling: _TY_SAMPLING | None = None,
@@ -804,7 +869,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
         normalize: bool | None = None,
         use_centroid: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -812,17 +877,24 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -841,7 +913,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
 
             Default: None, meaning this setting will not be updated.
 
-        image_delta : :class:`pint.Quantity` | float | str
+        image_delta : :class:`pint.Quantity` | float | int | str
             Distance between points in image space.
 
             If zero, a default spacing is used. If negative, the image delta is set to the
@@ -863,6 +935,11 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             Whether to center on the geometric image centroid, or the chief ray.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -879,7 +956,7 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
                 use_centroid=use_centroid,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 _TY_AX_PSF_TYPE = Literal["x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"]
@@ -963,7 +1040,7 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the FFT-PSF line edge spread analysis."""
+        """Initialize the FFT-PSF line edge spread analysis."""
         super().__init__(AnalysisType.FftPsfLineEdgeSpread, opsys, **kwargs)
 
     @property
@@ -972,16 +1049,16 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
         return self.settings_view.field
 
     @field.setter
-    def field(self, value: Field | int | str):
+    def field(self, value: Field | str | int):
         self.settings_view.field = value
 
     @property
-    def wave(self) -> Wavelength:
+    def wave(self) -> Wavelength | Literal["all"]:
         """Wavelength used in the calculation."""
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.settings_view.wave = value
 
     @property
@@ -1035,8 +1112,8 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         spread: Literal["line", "edge"] | None = None,
         psf_type: _TY_AX_PSF_TYPE | None = None,
         sampling: _TY_SAMPLING | None = None,
@@ -1048,44 +1125,56 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
 
         Parameters
         ----------
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.field` is used.
+            Default: None
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.wave` is used.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
+
+            Default: None, such that the current value of this setting is used.
 
         spread : {"line", "edge"}
             Whether to compute the line spread function or edge spread function.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.spread` is used.
+            Default: None, such that the current value of this setting is used.
 
         psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
             Type of data computed.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.psf_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.sampling` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.use_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         use_coherence : bool
             Whether coherent PSF is used in the calculation.
 
-            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.use_coherence` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -1127,8 +1216,8 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         spread: Literal["line", "edge"] | None = None,
         psf_type: _TY_AX_PSF_TYPE | None = None,
         sampling: _TY_SAMPLING | None = None,
@@ -1143,17 +1232,24 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -1187,16 +1283,19 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                field=field,
-                wave=wave,
-                spread=spread,
-                psf_type=psf_type,
-                sampling=sampling,
-                use_pol=use_pol,
-                use_coherence=use_coherence,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    field=field,
+                    wave=wave,
+                    spread=spread,
+                    psf_type=psf_type,
+                    sampling=sampling,
+                    use_pol=use_pol,
+                    use_coherence=use_coherence,
+                ),
             ),
         )
 
@@ -1204,15 +1303,15 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        field: Field | int | str | None = None,
-        wave: Wavelength | int | str | None = None,
+        field: Field | str | int | None = None,
+        wave: Wavelength | str | int | Literal["all"] | None = None,
         spread: Literal["line", "edge"] | None = None,
         psf_type: _TY_AX_PSF_TYPE | None = None,
         sampling: _TY_SAMPLING | None = None,
         use_pol: bool | None = None,
         use_coherence: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -1220,17 +1319,24 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        field : :class:`.Field` | int | str
-            Field number to be used in the calculation. This can be a :class:`.Field`
-            instance, an integer corresponding to the field number, or a string corresponding
-            to a field alias / name.
+        field : :class:`.Field` | str | int
+            The field to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - an integer field number (1-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
-            instance, an integer corresponding to the wave number, or a string corresponding
-            to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int | {"all"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+                - the string "all" to indicate all wavelengths should be used
 
             Default: None, meaning this setting will not be updated.
 
@@ -1258,6 +1364,11 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
             Whether coherent PSF is used in the calculation.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock=lock,
@@ -1271,4 +1382,4 @@ class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
                 use_coherence=use_coherence,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

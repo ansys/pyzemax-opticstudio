@@ -50,7 +50,7 @@ _TY_RAY_PATTERN = Literal[
 ]
 _TY_CONFIGURATION_MODE = Literal["current", "single", "all-by-file", "all-by-layer", "all-at-once"]
 _TY_ANGULAR_TOLERANCE = Literal["low", "medium", "high", "presentation"]
-_TY_COMP = Surface | NscObject | int | str | Literal["auto"]
+_TY_COMP = Surface | NscObject | str | int | Literal["auto"]
 
 
 def _file_type_to_ext(file_type: str) -> str:
@@ -500,7 +500,7 @@ class ExportToCADTool(Tool):
         return self.first_comp
 
     @first_surface.setter
-    def first_surface(self, value: Surface | int | str):
+    def first_surface(self, value: Surface | str | int):
         if self.opsys.is_nsc:
             raise ValueError("first_surface is only available for sequential systems.")
         self.first_comp = value
@@ -513,7 +513,7 @@ class ExportToCADTool(Tool):
         return self.last_comp
 
     @last_surface.setter
-    def last_surface(self, value: Surface | int | str):
+    def last_surface(self, value: Surface | str | int):
         if self.opsys.is_nsc:
             raise ValueError("last_surface is only available for sequential systems.")
         self.last_comp = value
@@ -526,7 +526,7 @@ class ExportToCADTool(Tool):
         return self._component_index(self.first_comp)
 
     @first_object.setter
-    def first_object(self, value: NscObject | int | str):
+    def first_object(self, value: NscObject | str | int):
         if self.opsys.is_seq:
             raise ValueError("first_object is only available for non-sequential systems.")
         self.first_comp = value
@@ -539,7 +539,7 @@ class ExportToCADTool(Tool):
         return self._component_index(self.last_comp)
 
     @last_object.setter
-    def last_object(self, value: NscObject | int | str):
+    def last_object(self, value: NscObject | str | int):
         if self.opsys.is_seq:
             raise ValueError("last_object is only available for non-sequential systems.")
         self.last_comp = value
@@ -776,8 +776,8 @@ class ExportToCADTool(Tool):
         self,
         first_comp: _TY_COMP | None,
         last_comp: _TY_COMP | None,
-        first_surface: Surface | int | str | None,
-        last_surface: Surface | int | str | None,
+        first_surface: Surface | str | int | None,
+        last_surface: Surface | str | int | None,
         first_object: int | None,
         last_object: int | None,
     ) -> tuple[_TY_COMP | None, _TY_COMP | None]:
@@ -846,8 +846,8 @@ class ExportToCADTool(Tool):
         configuration: int | None = None,
         first_comp: _TY_COMP | None = None,
         last_comp: _TY_COMP | None = None,
-        first_surface: Surface | int | str | None = None,
-        last_surface: Surface | int | str | None = None,
+        first_surface: Surface | str | int | None = None,
+        last_surface: Surface | str | int | None = None,
         first_object: int | None = None,
         last_object: int | None = None,
         wavelength: int | Literal["all"] | None = None,
@@ -951,8 +951,8 @@ class ExportToCADTool(Tool):
         file_type: _TY_CAD_FILE_TYPE | None = None,
         first_comp: _TY_COMP | None = None,
         last_comp: _TY_COMP | None = None,
-        first_surface: Surface | int | str | None = None,
-        last_surface: Surface | int | str | None = None,
+        first_surface: Surface | str | int | None = None,
+        last_surface: Surface | str | int | None = None,
         first_object: int | None = None,
         last_object: int | None = None,
         num_rays: int | None = None,
@@ -1029,8 +1029,8 @@ class ExportToCADTool(Tool):
         file_type: _TY_CAD_FILE_TYPE | None = None,
         first_comp: _TY_COMP | None = None,
         last_comp: _TY_COMP | None = None,
-        first_surface: Surface | int | str | None = None,
-        last_surface: Surface | int | str | None = None,
+        first_surface: Surface | str | int | None = None,
+        last_surface: Surface | str | int | None = None,
         first_object: int | None = None,
         last_object: int | None = None,
         num_rays: int | None = None,

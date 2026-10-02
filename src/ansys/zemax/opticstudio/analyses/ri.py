@@ -17,7 +17,7 @@
 """Relative Illumination analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .._setting_info import _SettingInfo, _WavelengthSettingInfo
 from ..enums.analyses import AnalysisType
@@ -102,14 +102,14 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         "scan_type": _SettingInfo("ScanType", validator=_validate_scan_type, converter=_convert_scan_type),
         "ray_density": _SettingInfo("RayDensity", validator=_validate_ray_density),
         "field_density": _SettingInfo("FieldDensity", validator=_validate_field_density),
-        "used_pol": _SettingInfo("UsePolarization"),
+        "use_pol": _SettingInfo("UsePolarization"),
         "remove_vignetting": _SettingInfo("RemoveVignettingFactors"),
     }
 
     _only_enabled_for = "seq"
 
     def __init__(self, opsys=None, **kwargs):
-        """Initialize the analysis."""
+        """Initialize the Relative Illumination analysis."""
         super().__init__(AnalysisType.RelativeIllumination, opsys=opsys, defer_sview_init=True, **kwargs)
 
         # We handle this in the plot() function of the output object, so always set to False in the analysis itself.
@@ -122,16 +122,16 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         return self.settings_view.wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str):
+    def wave(self, value: Wavelength | str | int):
         self.settings_view.wave = value
 
     @property
-    def scan_type(self) -> str:
+    def scan_type(self) -> _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE:
         """Scan type settings."""
         return self.settings_view.scan_type
 
     @scan_type.setter
-    def scan_type(self, value: str):
+    def scan_type(self, value: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE):
         self.settings_view.scan_type = value
 
     @property
@@ -153,13 +153,13 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         self.settings_view.field_density = value
 
     @property
-    def used_pol(self) -> bool:
+    def use_pol(self) -> bool:
         """Whether polarization is considered in the calculation."""
-        return self.settings_view.used_pol
+        return self.settings_view.use_pol
 
-    @used_pol.setter
-    def used_pol(self, value: bool):
-        self.settings_view.used_pol = value
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
 
     @property
     def remove_vignetting(self) -> bool:
@@ -176,11 +176,11 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        wave: Wavelength | int | str | None = None,
-        scan_type: str | None = None,
+        wave: Wavelength | str | int | None = None,
+        scan_type: _TY_SCAN_TYPE | _TY_SCAN_TYPE_THEODOLITE | None = None,
         ray_density: int | None = None,
         field_density: int | None = None,
-        used_pol: bool | None = None,
+        use_pol: bool | None = None,
         remove_vignetting: bool | None = None,
         **_,
     ) -> RelativeIlluminationOutput:
@@ -188,43 +188,46 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
 
         Parameters
         ----------
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value as given by
-            :attr:`.RelativeIlluminationAnalysis.wave` is used.
+            Default: None
 
-        scan_type : {"+y", "+x", "-y", "-x"}
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
-            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
 
-            Default: None, such that the current value as given by
-            :attr:`.RelativeIlluminationAnalysis.scan_type` is used.
+            Default: None, such that the current value of this setting is used.
 
         ray_density : int
             Number of rays traced per field point. Must be an integer in the range [5, 99].
 
-            Default: None, such that the current value as given by
-            :attr:`.RelativeIlluminationAnalysis.ray_density` is used.
+            Default: None, such that the current value of this setting is used.
 
         field_density : int
             Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
 
-            Default: None, such that the current value as given by
-            :attr:`.RelativeIlluminationAnalysis.field_density` is used.
+            Default: None, such that the current value of this setting is used.
 
-        used_pol : bool
+        use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, such that the current value as given by
-            :attr:`.RelativeIlluminationAnalysis.used_pol` is used.
+            Default: None, such that the current value of this setting is used.
 
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
-            Default: None, such that the current value as given by
-            :attr:`.RelativeIlluminationAnalysis.remove_vignetting` is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -240,7 +243,7 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
                 scan_type=scan_type,
                 ray_density=ray_density,
                 field_density=field_density,
-                used_pol=used_pol,
+                use_pol=use_pol,
                 remove_vignetting=remove_vignetting,
             ),
         )
@@ -260,7 +263,7 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
             scan_type=settings_cache["scan_type"],
             ray_density=settings_cache["ray_density"],
             field_density=settings_cache["field_density"],
-            used_pol=settings_cache["used_pol"],
+            used_pol=settings_cache["use_pol"],
             remove_vignetting=settings_cache["remove_vignetting"],
             field_units=opsys.fields.units,
             max_field_x=to_quantity(opsys.fields.maximum_x.x.value, opsys.fields.units),
@@ -273,11 +276,11 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
     def settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
         scan_type: str | None = None,
         ray_density: int | None = None,
         field_density: int | None = None,
-        used_pol: bool | None = None,
+        use_pol: bool | None = None,
         remove_vignetting: bool | None = None,
         **_,
     ) -> ConfigSettingsView:
@@ -288,52 +291,59 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
-        scan_type : {"+y", "+x", "-y", "-x"}
+            Default: None, meaning this setting will not be updated.
+
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
-            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         ray_density : int
             Number of rays traced per field point. Must be an integer in the range [5, 99].
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         field_density : int
             Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        used_pol : bool
+        use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                wave=wave,
-                scan_type=scan_type,
-                ray_density=ray_density,
-                field_density=field_density,
-                used_pol=used_pol,
-                remove_vignetting=remove_vignetting,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    wave=wave,
+                    scan_type=scan_type,
+                    ray_density=ray_density,
+                    field_density=field_density,
+                    use_pol=use_pol,
+                    remove_vignetting=remove_vignetting,
+                ),
             ),
         )
 
@@ -341,14 +351,14 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
     def temp_settings(
         self,
         lock: bool | str | Iterable[str] = False,
-        wave: Wavelength | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
         scan_type: str | None = None,
         ray_density: int | None = None,
         field_density: int | None = None,
-        used_pol: bool | None = None,
+        use_pol: bool | None = None,
         remove_vignetting: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -356,37 +366,46 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
         lock : bool | str | Iterable[str]
             See :meth:`.Task.temp_settings`.
 
-        wave : :class:`.Wavelength` | int | str
-            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
-            to the wave number, or a string corresponding to a wavelength alias / name.
+        wave : :class:`.Wavelength` | str | int
+            The wavelength to use for the analysis.
 
-            Default: None, meaning this setting will not updated.
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
-        scan_type : {"+y", "+x", "-y", "-x"}
+            Default: None, meaning this setting will not be updated.
+
+        scan_type : {"+y", "+x", "-y", "-x"} | {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
             Direction of field scan. For theodolite angle field types, use
-            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         ray_density : int
             Number of rays traced per field point. Must be an integer in the range [5, 99].
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         field_density : int
             Number of field points sampled along the scan direction. Must be an integer in the range [5, 100].
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
-        used_pol : bool
+        use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         remove_vignetting : bool
             Whether to remove the vignetting factor from the calculation.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -395,8 +414,8 @@ class RelativeIlluminationAnalysis(Analysis[RelativeIlluminationOutput]):
                 scan_type=scan_type,
                 ray_density=ray_density,
                 field_density=field_density,
-                used_pol=used_pol,
+                use_pol=use_pol,
                 remove_vignetting=remove_vignetting,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

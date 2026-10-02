@@ -89,7 +89,7 @@ class BatchRayTraceBase(Tool):
         return self.__wave
 
     @wave.setter
-    def wave(self, value: Wavelength | int | str | Literal["all"]):
+    def wave(self, value: Wavelength | str | int | Literal["all"]):
         self.__wave = _WavelengthSettingInfo("Wave")._validate_wave(value, self.opsys)
 
 
@@ -117,7 +117,7 @@ class BatchRayTracePupilBase(BatchRayTraceBase):
         return self.__field
 
     @field.setter
-    def field(self, value: Field | int | str | None):
+    def field(self, value: Field | str | int | None):
         if value is None or (isinstance(value, int) and value == -1):
             self.__field = None
         else:
@@ -234,9 +234,9 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy | None = None,
@@ -254,15 +254,15 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
             The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
             property of the tool instance.
 
-        wave : Wavelength | int | str | None
+        wave : Wavelength | str | int | None
             The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
             corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
 
-        end_surf : Surface | int | str | None
+        end_surf : Surface | str | int | None
             The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
             corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
 
-        field : Field | int | str | None
+        field : Field | str | int | None
             The field for which the ray trace will be performed. Can be given as a Field object or as an integer or
             string corresponding to a field defined in the system. If None, will use the value of the `field` property.
 
@@ -311,7 +311,7 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
 
         _ray_trace_type = _get_setting("ray_trace_type").capitalize()
         TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
-        to_surf: Surface | int | str = _get_setting("end_surf")
+        to_surf: Surface | str | int = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
 
@@ -453,9 +453,9 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
-        field: Field | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
+        field: Field | str | int | None = None,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy | None = None,
@@ -478,15 +478,15 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
             The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
             property of the tool instance.
 
-        wave : Wavelength | int | str | None
+        wave : Wavelength | str | int | None
             The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
             corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
 
-        end_surf : Surface | int | str | None
+        end_surf : Surface | str | int | None
             The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
             corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
 
-        field : Field | int | str | None
+        field : Field | str | int | None
             The field for which the ray trace will be performed. Can be given as a Field object or as an integer or
             string corresponding to a field defined in the system. If None, will use the value of the `field` property.
 
@@ -560,7 +560,7 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
 
         _ray_trace_type = _get_setting("ray_trace_type").capitalize()
         TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
-        to_surf: Surface | int | str = _get_setting("end_surf")
+        to_surf: Surface | str | int = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
 
@@ -734,9 +734,9 @@ class BatchRayTraceDirectUnpolarized(BatchRayTraceDirectBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
         x: RealFlexTy | None = None,
         y: RealFlexTy | None = None,
         z: RealFlexTy | None = None,
@@ -756,15 +756,15 @@ class BatchRayTraceDirectUnpolarized(BatchRayTraceDirectBase):
             The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
             property of the tool instance.
 
-        wave : Wavelength | int | str | None
+        wave : Wavelength | str | int | None
             The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
             corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
 
-        start_surf : Surface | int | str | None
+        start_surf : Surface | str | int | None
             The starting surface for the batch ray trace. Can be given as a Surface object or as an integer or string
             corresponding to a surface defined in the system. If None, will use the value of the `start_surf` property.
 
-        end_surf : Surface | int | str | None
+        end_surf : Surface | str | int | None
             The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
             corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
 
@@ -913,9 +913,9 @@ class BatchRayTraceDirectPolarized(BatchRayTraceDirectBase):
         *,
         show_progress: bool = False,
         ray_trace_type: Literal["real", "paraxial"] | None = None,
-        wave: Wavelength | int | str | None = None,
-        start_surf: Surface | int | str | None = None,
-        end_surf: Surface | int | str | None = None,
+        wave: Wavelength | str | int | None = None,
+        start_surf: Surface | str | int | None = None,
+        end_surf: Surface | str | int | None = None,
         x: RealFlexTy | None = None,
         y: RealFlexTy | None = None,
         z: RealFlexTy | None = None,
@@ -937,15 +937,15 @@ class BatchRayTraceDirectPolarized(BatchRayTraceDirectBase):
             The type of rays to trace for the batch ray trace. If None, will use the value of the `ray_trace_type`
             property of the tool instance.
 
-        wave : Wavelength | int | str | None
+        wave : Wavelength | str | int | None
             The wavelength for the batch ray trace. Can be given as a Wavelength object or as an integer or string
             corresponding to a wavelength defined in the system. If None, will use the value of the `wave` property.
 
-        start_surf : Surface | int | str | None
+        start_surf : Surface | str | int | None
             The starting surface for the batch ray trace. Can be given as a Surface object or as an integer or string
             corresponding to a surface defined in the system. If None, will use the value of the `start_surf` property.
 
-        end_surf : Surface | int | str | None
+        end_surf : Surface | str | int | None
             The ending surface for the batch ray trace. Can be given as a Surface object or as an integer or string
             corresponding to a surface defined in the system. If None, will use the value of the `end_surf` property.
 

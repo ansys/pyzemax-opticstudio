@@ -18,7 +18,7 @@
 
 from contextlib import contextmanager
 import logging
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .._setting_info import (
     _WAVE_SETTING_INFO,
@@ -38,9 +38,9 @@ from .analysis import Analysis
 
 _TY_PATTERN = Literal["dithered"]
 _TY_REFER_TO = Literal["centroid", "middle", "vertex"]
-_TY_WAVELENGTH = Wavelength | int | str | Literal["all", "source"]
-_TY_SEQUENCE = NscSequence | int | str | Literal["all"]
-_TY_OBJECT_FACE = NscObjectFace | tuple[NscObject | int | str, NscObjectFace | int | str] | str
+_TY_WAVELENGTH = Wavelength | str | int | Literal["all", "source"]
+_TY_SEQUENCE = NscSequence | str | int | Literal["all"]
+_TY_OBJECT_FACE = NscObjectFace | tuple[NscObject | str | int, NscObjectFace | str | int] | str
 
 _PATTERN_VALUES = ("dithered",)
 _REFER_TO_VALUES = ("centroid", "middle", "vertex")
@@ -119,7 +119,7 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
     _only_enabled_for = "nsc"
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the NSC Spot analysis."""
+        """Initialize the NSC Spot analysis."""
         super().__init__(AnalysisType.NSCSpotStandardNative, opsys, **kwargs)
         self.TheSettings.ShowAiryDisk = True
 
@@ -280,7 +280,98 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
         split_rays: bool | Literal["auto"] | None = None,
         **_,
     ) -> NscSpotOutput:
-        """Execute the NSC Spot analysis with the specified settings."""
+        """Execute the NSC Spot analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+
+            Default: None, such that the current value of this setting is used.
+
+        group : :class:`.NscSequenceGroup` | str | int | {"all"}
+            The sequence group to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+                - a string representing the group name (for example, "Direct")
+                - an integer group number (1-based indexing)
+
+            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+
+            Default: None, such that the current value of this setting is used.
+
+        sequence : :class:`.NscSequence` | str | int | {"all"}
+            The sequence to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+                - a string representing the sequence name (for example, "SEQ1")
+                - an integer sequence number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        wavelength : :class:`.Wavelength` | str | int | {"all", "source"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, such that the current value of this setting is used.
+
+        ray_density : int
+            The number of rays to trace per source for the analysis.
+
+            Default: None, such that the current value of this setting is used.
+
+        pattern : {"dithered"}
+            The ray pattern to use for the analysis.
+
+            Default: None, such that the current value of this setting is used.
+
+        refer_to : {"centroid", "middle", "vertex"}
+            The reference point to use for the analysis.
+
+            Default: None, such that the current value of this setting is used.
+
+        use_direction_cosines : bool
+            Whether to use direction cosines for the analysis.
+
+            Default: None, such that the current value of this setting is used.
+
+        use_pol : bool
+            Whether to enable polarization for the analysis.
+
+            Default: None, such that the current value of this setting is used.
+
+        scatter_rays : bool
+            Whether to scatter rays for the analysis.
+
+            Default: None, such that the current value of this setting is used.
+
+        split_rays : bool | {"auto"}
+            Whether to split rays for the analysis. If "auto" is specified, then splitting
+            will be automatically enabled if the selected sequence(s) requires splitting.
+
+            Default: None, such that the current value of this setting is used.
+
+        Returns
+        -------
+        out : :class:`.NscSpotOutput`
+            An object containing the results from the analysis execution.
+        """
         opsys = self.opsys.infer_as("nsc")
 
         with opsys.sequences.open_session():
@@ -371,21 +462,113 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
         split_rays: bool | None = None,
         **_,
     ) -> ConfigSettingsView:
-        """Specify / retrieve values for the NSC Spot analysis settings."""
-        return super().settings(
-            lock=lock,
-            **filter_none_to_dict(
-                surf=surf,
-                group=group,
-                sequence=sequence,
-                wavelength=wavelength,
-                ray_density=ray_density,
-                pattern=pattern,
-                refer_to=refer_to,
-                use_direction_cosines=use_direction_cosines,
-                use_pol=use_pol,
-                scatter_rays=scatter_rays,
-                split_rays=split_rays,
+        """Specify / retrieve values for the NSC Spot analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+
+            Default: None, meaning this setting will not be updated.
+
+        group : :class:`.NscSequenceGroup` | str | int | {"all"}
+            The sequence group to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+                - a string representing the group name (for example, "Direct")
+                - an integer group number (1-based indexing)
+
+            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+
+            Default: None, meaning this setting will not be updated.
+
+        sequence : :class:`.NscSequence` | str | int | {"all"}
+            The sequence to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+                - a string representing the sequence name (for example, "SEQ1")
+                - an integer sequence number (1-based indexing)
+
+            Default: None, meaning this setting will not be updated.
+
+        wavelength : :class:`.Wavelength` | str | int | {"all", "source"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_density : int
+            The number of rays to trace per source for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        pattern : {"dithered"}
+            The ray pattern to use for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        refer_to : {"centroid", "middle", "vertex"}
+            The reference point to use for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_direction_cosines : bool
+            Whether to use direction cosines for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_pol : bool
+            Whether to enable polarization for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_rays : bool
+            Whether to scatter rays for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        split_rays : bool | {"auto"}
+            Whether to split rays for the analysis. If "auto" is specified, then splitting
+            will be automatically enabled if the selected sequence(s) requires splitting.
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock=lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    group=group,
+                    sequence=sequence,
+                    wavelength=wavelength,
+                    ray_density=ray_density,
+                    pattern=pattern,
+                    refer_to=refer_to,
+                    use_direction_cosines=use_direction_cosines,
+                    use_pol=use_pol,
+                    scatter_rays=scatter_rays,
+                    split_rays=split_rays,
+                ),
             ),
         )
 
@@ -405,8 +588,97 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
         scatter_rays: bool | None = None,
         split_rays: bool | None = None,
         **_,
-    ):
-        """Use temporary settings in a context-managed scope."""
+    ) -> Generator[ConfigSettingsView, None, None]:
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+
+            Default: None, meaning this setting will not be updated.
+
+        group : :class:`.NscSequenceGroup` | str | int | {"all"}
+            The sequence group to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+                - a string representing the group name (for example, "Direct")
+                - an integer group number (1-based indexing)
+
+            If specified as "all" then all sequences in the system will be used, regardless of their group membership.
+
+            Default: None, meaning this setting will not be updated.
+
+        sequence : :class:`.NscSequence` | str | int | {"all"}
+            The sequence to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+                - a string representing the sequence name (for example, "SEQ1")
+                - an integer sequence number (1-based indexing)
+
+            Default: None, meaning this setting will not be updated.
+
+        wavelength : :class:`.Wavelength` | str | int | {"all", "source"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
+
+            Default: None, meaning this setting will not be updated.
+
+        ray_density : int
+            The number of rays to trace per source for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        pattern : {"dithered"}
+            The ray pattern to use for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        refer_to : {"centroid", "middle", "vertex"}
+            The reference point to use for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_direction_cosines : bool
+            Whether to use direction cosines for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_pol : bool
+            Whether to enable polarization for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        scatter_rays : bool
+            Whether to scatter rays for the analysis.
+
+            Default: None, meaning this setting will not be updated.
+
+        split_rays : bool | {"auto"}
+            Whether to split rays for the analysis. If "auto" is specified, then splitting
+            will be automatically enabled if the selected sequence(s) requires splitting.
+
+            Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
         with super().temp_settings(
             lock=lock,
             **filter_none_to_dict(
@@ -423,4 +695,4 @@ class NscSpotAnalysis(Analysis[NscSpotOutput]):
                 split_rays=split_rays,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)

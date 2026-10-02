@@ -41,7 +41,7 @@ from .tool import Tool
 logger = logging.getLogger(__name__)
 
 
-_TY_SURFACE_FILTER = Surface | int | str | Literal["all"]
+_TY_SURFACE_FILTER = Surface | str | int | Literal["all"]
 _TY_OBJECT_FILTER = int | str | Literal["all"]
 
 
@@ -242,12 +242,12 @@ class ShadedModelVisualizationExportTool(Tool):
 
             Default: False
 
-        start_surface : :class:`.Surface` | int | str | "all"
+        start_surface : :class:`.Surface` | str | int | "all"
             The first surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
 
             Default: None, meaning this setting will not be updated.
 
-        end_surface : :class:`.Surface` | int | str | "all"
+        end_surface : :class:`.Surface` | str | int | "all"
             The last surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
 
             Default: None, meaning this setting will not be updated.
@@ -325,12 +325,12 @@ class ShadedModelVisualizationExportTool(Tool):
         lock : bool | str | Iterable[str], optional
             See :meth:`.Task.temp_settings`.
 
-        start_surface : :class:`.Surface` | int | str | "all"
+        start_surface : :class:`.Surface` | str | int | "all"
             The first surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
 
             Default: None, meaning this setting will not be updated.
 
-        end_surface : :class:`.Surface` | int | str | "all"
+        end_surface : :class:`.Surface` | str | int | "all"
             The last surface to include in the output triangles. Use ``"all"`` for sentinel ``-1``.
 
             Default: None, meaning this setting will not be updated.

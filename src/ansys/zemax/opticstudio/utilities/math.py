@@ -30,7 +30,7 @@ def curv_from_radius(radius: ConvertableToRealScalarQuantityTy | str, opsys=None
 
     Parameters
     ----------
-    radius : :class:`pint.Quantity` | float | str
+    radius : :class:`pint.Quantity` | float | int | str
         The radius value to compute the curvature from.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`
@@ -53,7 +53,7 @@ def radius_from_curv(curv: ConvertableToRealScalarQuantityTy | str, opsys=None) 
 
     Parameters
     ----------
-    curv : :class:`pint.Quantity` | float | str
+    curv : :class:`pint.Quantity` | float | int | str
         The curvature value to compute the radius from.
 
     opsys : :class:`.SeqSystem` | :class:`.NscSystem`

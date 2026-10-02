@@ -153,7 +153,7 @@ class SeqQuickAdjustTool(Tool):
         return self.settings_view.evaluation_surface
 
     @evaluation_surface.setter
-    def evaluation_surface(self, value: Surface | int | str):
+    def evaluation_surface(self, value: Surface | str | int):
         self.settings_view.evaluation_surface = value
 
     @Task._wraps_run
@@ -164,7 +164,7 @@ class SeqQuickAdjustTool(Tool):
         show_progress: bool = False,
         parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
-        evaluation_surface: Surface | int | str | None = None,
+        evaluation_surface: Surface | str | int | None = None,
         **_,
     ) -> SeqQuickAdjustOutput:
         """Execute the Quick Adjust with the specified settings.
@@ -179,7 +179,7 @@ class SeqQuickAdjustTool(Tool):
         parameter : :class:`.SeqRadiusOfCurvParameter` | :class:`.ThicknessParameter`
             The parameter to be adjusted.
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickAdjustTool.parameter` is used.
+            Default: None, such that the current value of this setting is used.
 
         criterion : {'spot', 'xspot', 'yspot', 'angular', 'xangular', 'yangular'}
             The optimization criterion.
@@ -192,12 +192,12 @@ class SeqQuickAdjustTool(Tool):
               - "xangular": Angular size X only
               - "yangular": Angular size Y only
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickAdjustTool.criterion` is used.
+            Default: None, such that the current value of this setting is used.
 
-        evaluation_surface : :class:`.Surface` | int | str
+        evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
 
-            Default: None, such that the current value as given by :attr:`.SeqQuickAdjustTool.evaluation_surface`
+            Default: None, such that the current value of this setting
             is used.
 
         Returns
@@ -232,7 +232,7 @@ class SeqQuickAdjustTool(Tool):
         lock: bool | str | Iterable[str] = False,
         parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
-        evaluation_surface: Surface | int | str | None = None,
+        evaluation_surface: Surface | str | int | None = None,
         **_,
     ) -> SettingsView:
         """Specify / retrieve values for the Quick Adjust settings.
@@ -260,7 +260,7 @@ class SeqQuickAdjustTool(Tool):
 
             Default: None, meaning this setting will not be updated.
 
-        evaluation_surface : :class:`.Surface` | int | str, optional
+        evaluation_surface : :class:`.Surface` | str | int, optional
             The evaluation surface for the quick adjust calculation.
 
             Default: None, meaning this setting will not be updated.
@@ -285,7 +285,7 @@ class SeqQuickAdjustTool(Tool):
         lock: bool | str | Iterable[str] = False,
         parameter: SeqRadiusOfCurvParameter | ThicknessParameter | None = None,
         criterion: _TY_CRITERION_TYPE | None = None,
-        evaluation_surface: Surface | int | str | None = None,
+        evaluation_surface: Surface | str | int | None = None,
         **_,
     ):
         """Use temporary settings in a context-managed scope.
@@ -313,7 +313,7 @@ class SeqQuickAdjustTool(Tool):
 
             Default: None, meaning this setting will not be updated.
 
-        evaluation_surface : :class:`.Surface` | int | str, optional
+        evaluation_surface : :class:`.Surface` | str | int, optional
             The evaluation surface for the quick adjust calculation.
 
             Default: None, meaning this setting will not be updated.

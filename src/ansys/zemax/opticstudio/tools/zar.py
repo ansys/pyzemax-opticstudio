@@ -187,17 +187,17 @@ class CreateZARTool(Tool):
         zar_file : str | Path, optional
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_data_compression : bool, optional
             Whether to use data compression in the Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         overwrite : bool, optional
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
@@ -229,17 +229,17 @@ class CreateZARTool(Tool):
         zar_file : str | Path, optional
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_data_compression : bool, optional
             Whether to use data compression in the Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         overwrite : bool, optional
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
@@ -478,22 +478,22 @@ class RestoreZARTool(Tool):
         zar_file : str | Path, optional
             The Zemax Archive file path.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         file_status : list[ArchivedFileOverwriteStatus], optional
             The overwrite status for archived files.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         to_project_directory : bool, optional
             Whether to overwrite the existing Zemax Archive file.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         output_folder : str | Path, optional
             The output folder for restored files.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------

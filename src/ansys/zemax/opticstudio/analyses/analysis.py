@@ -17,7 +17,7 @@
 """Base analysis object and associated logic."""
 
 import logging
-from typing import Generic, cast
+from typing import TYPE_CHECKING, Generic, Optional, Union, cast
 
 from .._typing import TypeVar
 from ..enums.analyses import AnalysisType
@@ -29,6 +29,9 @@ from ..task import ConfigSettingsView, Task
 from ..utilities import net
 from ..utilities.misc import timed_op
 from ..utilities.strings import indent
+
+if TYPE_CHECKING:
+    from ..opsys import NscSystem, SeqSystem
 
 logger = logging.getLogger(__name__)
 
@@ -44,19 +47,37 @@ class Analysis(Task, Generic[T_Out]):
     settings, including temporarily via context managed scopes, and for executing
     the analysis --- returning :class:`.Output` objects which contain the results
     from the execution.
-
-    Each analysis has a pre-defined set of setting name aliases for convenience; see
-    :attr:`.Analysis.settings_aliases`.
     """
 
     def __init__(
         self,
         analysis_type: AnalysisType,
-        opsys=None,
+        opsys: Optional[Union["SeqSystem", "NscSystem", str]] = None,
         defer_sview_init=False,
         existing_analysis_handle=None,
     ):
-        """Construct the analysis."""
+        """Initialize the analysis.
+
+        Parameters
+        ----------
+        analysis_type : :class:`.AnalysisType`
+            The type of analysis to initialize.
+
+        opsys : :class:`.SeqSystem` | :class:`.NscSystem` | str
+            The optical system to associate with this analysis.
+
+            Default: None, such that the :attr:`.ZOS.primary_system` is used.
+
+        defer_sview_init : bool
+            Whether to defer the initialization of the settings view.
+
+            Default: False
+
+        existing_analysis_handle : Any
+            An existing analysis handle to wrap.
+
+            Default: None
+        """
         analysis_type.verify_version()
         super().__init__(opsys=opsys)
 
@@ -224,12 +245,12 @@ class Analysis(Task, Generic[T_Out]):
         """Execute the analysis using settings specified via keyword arguments.
 
         Any settings specified here will be reset to their values prior to this method call
-        on completion. To keep setting values, use the :meth:`.Task.settings` method.
+        on completion.
 
         Parameters
         ----------
         name : str | None
-            Optional name to assign to the :class:`.Output` object returned by this method.
+            Optional name to assign to the output object returned by this method.
 
             Default: None
 
@@ -238,7 +259,7 @@ class Analysis(Task, Generic[T_Out]):
 
         Returns
         -------
-        out : :class:`.Output`
+        out : :class:`.AnalysisOutput`
             An object containing the results from the analysis execution.
         """
         TheResults, meta = self._base_run(show_progress=show_progress, **kwargs)

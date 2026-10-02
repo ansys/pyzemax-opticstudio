@@ -985,7 +985,7 @@ class NscTools(Tools):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_QF_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_QF_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool = False,
@@ -997,7 +997,7 @@ class NscTools(Tools):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
+        detector : class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 
@@ -1796,7 +1796,7 @@ class NscSystemTools(SystemTools[NscSystem]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        detector: NscObject | int | str | None = None,
+        detector: NscObject | str | int | None = None,
         sequence: _TY_QF_SEQUENCE_TYPE | None = None,
         snap_to_sequence: _TY_QF_SNAP_TO_SEQUENCE_TYPE | None = None,
         enable_first_ray_snapping: bool = False,
@@ -1808,7 +1808,7 @@ class NscSystemTools(SystemTools[NscSystem]):
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str | None
+        detector : class:`.NscObject` | str | int | None
             The detector to optimize. This can be given as an :class:`NscObject` instance, the detector number as an
             integer (corresponding to the object number in the NCE), or the detector name as a str.
 

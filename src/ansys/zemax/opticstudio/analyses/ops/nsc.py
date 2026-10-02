@@ -17,13 +17,13 @@
 """Non-sequential analysis launchers and executors."""
 
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from ...nsc_objects import NscObject, NscObjectFace
 from ...opsys import NscSystem
 from ...opsys.nsc import NscSequenceGroup
 from ...utilities._type_aliases import ConvertableToRealScalarQuantityTy
-from ..nscmtf import NscGeometricMtfAnalysis, NscGeometricMtfOutput
+from ..nscmtf import NscGeometricMtfAnalysis
 from ..nscspot import (
     _TY_OBJECT_FACE,
     _TY_PATTERN,
@@ -31,10 +31,14 @@ from ..nscspot import (
     _TY_SEQUENCE,
     _TY_WAVELENGTH,
     NscSpotAnalysis,
-    NscSpotOutput,
 )
 from ..nscsurf import _TY_SAMPLING, NscSurfaceSagAnalysis, NscSurfaceSagCrossAnalysis
 from .base import Analyses, SystemAnalyses
+
+if TYPE_CHECKING:
+    from ...results.outputs.analyses.mtf import NscGeometricMtfOutput
+    from ...results.outputs.analyses.nscspot import NscSpotOutput
+    from ...results.outputs.analyses.surface import NscSurfaceSagCrossOutput, NscSurfaceSagOutput
 
 
 class NscAnalyses(Analyses):
@@ -42,7 +46,22 @@ class NscAnalyses(Analyses):
 
     @staticmethod
     def open_nsc_geometric_mtf(opsys: NscSystem | str | None = None) -> NscGeometricMtfAnalysis:
-        """Open a new NSC Geometric MTF analysis."""
+        """Open a new NSC Geometric MTF analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.NscGeometricMtfAnalysis`
+            The newly instantiated analysis object.
+        """
         return NscGeometricMtfAnalysis(opsys)
 
     @classmethod
@@ -51,11 +70,11 @@ class NscAnalyses(Analyses):
         opsys: NscSystem | str | None = None,
         name: str | None = None,
         *,
-        detector: NscObject | int | str = "auto",
+        detector: NscObject | str | int = "auto",
         zrd_file: str | Path | None = None,
         ray_filter: str | None = None,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> NscGeometricMtfOutput:
+    ) -> "NscGeometricMtfOutput":
         """Execute a new NSC Geometric MTF analysis with the specified settings.
 
         Parameters
@@ -67,29 +86,40 @@ class NscAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        detector : :class:`NscObject` | int | str, optional
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        detector : class:`.NscObject` | str | int | {"auto"}
             Detector to use in the calculation.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+                - the string "auto" to let the analysis automatically select the appropriate detector
 
             Default: "auto", such that the analysis will automatically select the appropriate detector.
 
-        zrd_file : str | Path | None, optional
+        zrd_file : str | pathlib.Path | None
             ZRD ray database file to use.
 
             Default: None, which uses the current detector data cached from the last ray trace execution.
 
-        ray_filter : str | None, optional
+        ray_filter : str | None
             Ray filter to apply when reading the `zrd_file`.
 
             Default: None
 
-        max_freq : ConvertableToRealScalarQuantityTy | None, optional
+        max_freq : :class:`pint.Quantity` | float | int | str | None
             Maximum frequency for the analysis.
 
             Default: None, such that the analysis determines a suitable maximum frequency automatically.
 
         Returns
         -------
-        out : :class:`NscGeometricMtfOutput`
+        out : :class:`.NscGeometricMtfOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_nsc_geometric_mtf(opsys) as an:
@@ -107,9 +137,12 @@ class NscAnalyses(Analyses):
 
         Parameters
         ----------
-        opsys : :class:`.NscSystem`
+        opsys : :class:`.NscSystem` | str
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
 
         Returns
         -------
@@ -135,7 +168,7 @@ class NscAnalyses(Analyses):
         use_pol: bool = False,
         scatter_rays: bool = False,
         split_rays: bool | Literal["auto"] = "auto",
-    ) -> NscSpotOutput:
+    ) -> "NscSpotOutput":
         """Execute a new NSC Spot analysis with the specified settings.
 
         Parameters
@@ -147,30 +180,52 @@ class NscAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        surf : :class:`.NscObjectFace` | str | int
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
             Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
             Default: "auto", such that the analysis will automatically select a suitable face.
 
-        group : :class:`.NscSequenceGroup` | str | int
-            The sequence group to use for the analysis. Can be given as an :class:`.NscSequenceGroup` instance,
-            an integer group number, or a string group name.
+        group : :class:`.NscSequenceGroup` | str | int | {"all"}
+            The sequence group to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+                - a string representing the group name (for example, "Direct")
+                - an integer group number (1-based indexing)
 
             If specified as "all" then all sequences in the system will be used, regardless of their group membership.
 
             Default: 1, such that the first sequence group (which will typically be the group with the highest
             average flux if automatic grouping was applied) in the system is used.
 
-        sequence : :class:`.NscSequence` | str | int
-            The sequence to use for the analysis. Can be given as an :class:`.NscSequence` instance,
-            an integer sequence number, or a string sequence name.
+        sequence : :class:`.NscSequence` | str | int | {"all"}
+            The sequence to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+                - a string representing the sequence name (for example, "SEQ1")
+                - an integer sequence number (1-based indexing)
 
             Default: "all", such that all sequences in the group are used (or all sequences in the system
             if group is "all").
 
-        wavelength : :class:`.Wavelength` | str | int
-            The wavelength to use for the analysis. Can be given as a :class:`.Wavelength` instance,
-            an integer wavelength number, or a string wavelength name.
+        wavelength : :class:`.Wavelength` | str | int | {"all", "source"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
             Default: "all", such that all wavelengths in the system are used.
 
@@ -179,7 +234,7 @@ class NscAnalyses(Analyses):
 
             Default: 500
 
-        pattern : str
+        pattern : {"dithered"}
             The ray pattern to use for the analysis.
 
             Default: "dithered"
@@ -232,7 +287,7 @@ class NscAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_nsc_surface_sag(opsys: NscSystem | str | None = None):
+    def open_nsc_surface_sag(opsys: NscSystem | str | None = None) -> NscSurfaceSagAnalysis:
         """Open a new NSC Surface Sag analysis.
 
         Parameters
@@ -240,6 +295,9 @@ class NscAnalyses(Analyses):
         opsys : :class:`.NscSystem`
             The optical system to open the analysis on. If not given then this will
             default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
 
         Returns
         -------
@@ -254,9 +312,9 @@ class NscAnalyses(Analyses):
         opsys: NscSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: NscObjectFace | None = None,
-        obj: NscObject | int | str | None = None,
-        face: NscObjectFace | int | str | None = None,
+        surf: _TY_OBJECT_FACE | None = None,
+        obj: NscObject | str | int | None = None,
+        face: NscObjectFace | str | int | None = None,
         sampling: _TY_SAMPLING = "129x129",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         width: ConvertableToRealScalarQuantityTy = 0.0,
@@ -269,7 +327,7 @@ class NscAnalyses(Analyses):
         bfs_reverse: bool | None = None,
         probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool = False,
-    ):
+    ) -> "NscSurfaceSagOutput":
         """Execute a new NSC Surface Sag analysis with the specified settings.
 
         Parameters
@@ -281,60 +339,77 @@ class NscAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        obj : :class:`.NscObject` | int | str
-            The object to analyse. Can be given as an :class:`.NscObject` instance, an integer object number,
-            or a string object name. If not given then this will default to the first valid NSC object in the system.
+        name : str
+            Name to assign to the resulting output object.
 
             Default: None
 
-        surf : :class:`.NscObjectFace`
-            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
-            also be specified.
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+
+            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+
+            Default: None, such that the first valid object face in the system is used.
+
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
             Default: None
 
-        face : :class:`.NscObjectFace` | int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+        face : :class:`.NscObjectFace` | str | int | None
+            Face number, or name, of the object to analyse.
 
-            Default: None, such that the first valid face of `obj` is used.
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
 
             Default: "129x129"
 
-        mode : Literal["surface", "x", "y"]
-            Mode of computation, can be: "surface" for full 2D sag profile, "x" for X cross-section,
-            "y" for Y cross-section.
-
-            Default: "surface"
-
-        offset : :class:`pint.Quantity` | float | str
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
             Default: 0.0
 
-        width : :class:`pint.Quantity` | float | str
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
             Default: 0.0
 
-        rotation : :class:`pint.Quantity` | float | str
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
             Default: 0.0
 
-        xdec : :class:`pint.Quantity` | float | str
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
             Default: 0.0
 
-        ydec : :class:`pint.Quantity` | float | str
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
@@ -346,7 +421,7 @@ class NscAnalyses(Analyses):
 
             Default: False
 
-        remove : Literal["base", "bfs", "average", "min"]
+        remove : {"base", "bfs", "average", "min"}
             Option for removing some type of value from the sag data. This can be any of:
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
@@ -357,7 +432,7 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        bfs_option : Literal["vol", "rms", "rms + offset"]
+        bfs_option : {"vol", "rms", "rms + offset"}
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
 
             - "vol": minimum volume best-fit-sphere removal.
@@ -379,7 +454,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.BaseOutput`
+        out : :class:`.NscSurfaceSagOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_nsc_surface_sag(opsys) as an:
@@ -403,7 +478,7 @@ class NscAnalyses(Analyses):
             )
 
     @staticmethod
-    def open_nsc_surface_sag_cross(opsys: NscSystem | str | None = None):
+    def open_nsc_surface_sag_cross(opsys: NscSystem | str | None = None) -> NscSurfaceSagCrossAnalysis:
         """Open a new NSC Surface Sag Cross analysis.
 
         Parameters
@@ -425,9 +500,9 @@ class NscAnalyses(Analyses):
         opsys: NscSystem | str | None = None,
         name: str | None = None,
         *,
-        surf: NscObjectFace | None = None,
-        obj: NscObject | int | str | None = None,
-        face: NscObjectFace | int | str | None = None,
+        surf: _TY_OBJECT_FACE | None = None,
+        obj: NscObject | str | int | None = None,
+        face: NscObjectFace | str | int | None = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["x", "y"] = "x",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
@@ -441,7 +516,7 @@ class NscAnalyses(Analyses):
         bfs_reverse: bool | None = None,
         probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool = False,
-    ):
+    ) -> "NscSurfaceSagCrossOutput":
         """Execute a new NSC Surface Sag Cross analysis with the specified settings.
 
         Parameters
@@ -453,59 +528,82 @@ class NscAnalyses(Analyses):
             If a string is given, then the system will be looked-up via the
             method :meth:`.ZOS.get_system`.
 
-        obj : :class:`.NscObject` | int | str
-            The object to analyse. Can be given as an :class:`.NscObject` instance, an integer object number,
-            or a string object name. If not given then this will default to the first valid NSC object in the system.
+        name : str
+            Name to assign to the resulting output object.
 
             Default: None
 
-        surf : :class:`.NscObjectFace`
-            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
-            also be specified.
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+
+            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+
+            Default: None, such that the first valid object face in the system is used.
+
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
             Default: None
 
-        face : :class:`.NscObjectFace` | int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+        face : :class:`.NscObjectFace` | str | int | None
+            Face number, or name, of the object to analyse.
 
-            Default: None, such that the first valid face of `obj` is used.
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
 
             Default: "129x129"
 
-        mode : Literal["x", "y"]
-            Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
+        mode : {"x", "y"}
+            Axis along which to sample the surface sag.
 
-            Default: "x "
+            Default: "x"
 
-        offset : :class:`pint.Quantity` | float | str
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
             Default: 0.0
 
-        width : :class:`pint.Quantity` | float | str
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
             Default: 0.0
 
-        rotation : :class:`pint.Quantity` | float | str
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
             Default: 0.0
 
-        xdec : :class:`pint.Quantity` | float | str
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
             Default: 0.0
 
-        ydec : :class:`pint.Quantity` | float | str
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
@@ -517,7 +615,7 @@ class NscAnalyses(Analyses):
 
             Default: False
 
-        remove : Literal["base", "bfs", "average", "min"]
+        remove : {"base", "bfs", "average", "min"}
             Option for removing some type of value from the sag data. This can be any of:
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
@@ -528,7 +626,7 @@ class NscAnalyses(Analyses):
 
             Default: None
 
-        bfs_option : Literal["vol", "rms", "rms + offset"]
+        bfs_option : {"vol", "rms", "rms + offset"}
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
 
             - "vol": minimum volume best-fit-sphere removal.
@@ -550,7 +648,7 @@ class NscAnalyses(Analyses):
 
         Returns
         -------
-        out : :class:`.BaseOutput`
+        out : :class:`.NscSurfaceSagCrossOutput`
             An object containing the results from the analysis execution.
         """
         with cls.open_nsc_surface_sag_cross(opsys) as an:
@@ -579,49 +677,72 @@ class NscSystemAnalyses(SystemAnalyses):
     """An interface through which to open and run non-sequential mode analyses on a specific system."""
 
     def __init__(self, opsys: NscSystem):
-        """Construct an interface instance for a specific optical system."""
+        """Initialize an interface instance for a specific non-sequential optical system.
+
+        Parameters
+        ----------
+        opsys : :class:`.NscSystem`
+            The non-sequential optical system to associate with this analyses interface.
+        """
         super().__init__(opsys)
 
     def open_nsc_geometric_mtf(self) -> NscGeometricMtfAnalysis:
-        """Open a new NSC Geometric MTF analysis."""
+        """Open a new NSC Geometric MTF analysis.
+
+        Returns
+        -------
+        analysis : :class:`.NscGeometricMtfAnalysis`
+            The newly instantiated analysis object.
+        """
         return NscAnalyses.open_nsc_geometric_mtf(self.opsys)
 
     def run_nsc_geometric_mtf(
         self,
         name: str | None = None,
         *,
-        detector: NscObject | int | str = "auto",
+        detector: NscObject | str | int = "auto",
         zrd_file: str | Path | None = None,
         ray_filter: str | None = None,
         max_freq: ConvertableToRealScalarQuantityTy | None = None,
-    ) -> NscGeometricMtfOutput:
+    ) -> "NscGeometricMtfOutput":
         """Execute a new NSC Geometric MTF analysis with the specified settings.
 
         Parameters
         ----------
-        detector : :class:`NscObject` | int | str, optional
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        detector : class:`.NscObject` | str | int | {"auto"}
             Detector to use in the calculation.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Sensor")
+                - an integer object number (1-based indexing)
+                - the string "auto" to let the analysis automatically select the appropriate detector
 
             Default: "auto", such that the analysis will automatically select the appropriate detector.
 
-        zrd_file : str | Path | None, optional
+        zrd_file : str | pathlib.Path | None
             ZRD ray database file to use.
 
             Default: None, which uses the current detector data cached from the last ray trace execution.
 
-        ray_filter : str | None, optional
+        ray_filter : str | None
             Ray filter to apply when reading the `zrd_file`.
 
             Default: None
 
-        max_freq : ConvertableToRealScalarQuantityTy | None, optional
+        max_freq : :class:`pint.Quantity` | float | int | str | None
             Maximum frequency for the analysis.
 
             Default: None, such that the analysis determines a suitable maximum frequency automatically.
 
         Returns
         -------
-        out : :class:`NscGeometricMtfOutput`
+        out : :class:`.NscGeometricMtfOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_nsc_geometric_mtf(
@@ -658,35 +779,57 @@ class NscSystemAnalyses(SystemAnalyses):
         use_pol: bool = False,
         scatter_rays: bool = False,
         split_rays: bool | Literal["auto"] = "auto",
-    ) -> NscSpotOutput:
+    ) -> "NscSpotOutput":
         """Execute a new NSC Spot analysis with the specified settings.
 
         Parameters
         ----------
-        surf : :class:`.NscObjectFace` | str | int
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
             Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
             Default: "auto", such that the analysis will automatically select a suitable face.
 
-        group : :class:`.NscSequenceGroup` | str | int
-            The sequence group to use for the analysis. Can be given as an :class:`.NscSequenceGroup` instance,
-            an integer group number, or a string group name.
+        group : :class:`.NscSequenceGroup` | str | int | {"all"}
+            The sequence group to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequenceGroup` instance directly (for example, ``opsys.sequences.get_group("Direct")``)
+                - a string representing the group name (for example, "Direct")
+                - an integer group number (1-based indexing)
 
             If specified as "all" then all sequences in the system will be used, regardless of their group membership.
 
             Default: 1, such that the first sequence group (which will typically be the group with the highest
             average flux if automatic grouping was applied) in the system is used.
 
-        sequence : :class:`.NscSequence` | str | int
-            The sequence to use for the analysis. Can be given as an :class:`.NscSequence` instance,
-            an integer sequence number, or a string sequence name.
+        sequence : :class:`.NscSequence` | str | int | {"all"}
+            The sequence to use for the analysis.
+
+            This can be given as:
+                - a :class:`.NscSequence` instance directly (for example, ``opsys.sequences[1]``)
+                - a string representing the sequence name (for example, "SEQ1")
+                - an integer sequence number (1-based indexing)
 
             Default: "all", such that all sequences in the group are used (or all sequences in the system
             if group is "all").
 
-        wavelength : :class:`.Wavelength` | str | int
-            The wavelength to use for the analysis. Can be given as a :class:`.Wavelength` instance,
-            an integer wavelength number, or a string wavelength name.
+        wavelength : :class:`.Wavelength` | str | int | {"all", "source"}
+            The wavelength to use for the analysis.
+
+            This can be given as:
+                - a :class:`.Wavelength` instance directly (for example, ``opsys.wavelengths.primary``)
+                - a string representing the wavelength name (for example, "primary")
+                - an integer wavelength number (1-based indexing)
 
             Default: "all", such that all wavelengths in the system are used.
 
@@ -695,7 +838,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: 500
 
-        pattern : str
+        pattern : {"dithered"}
             The ray pattern to use for the analysis.
 
             Default: "dithered"
@@ -747,7 +890,7 @@ class NscSystemAnalyses(SystemAnalyses):
             split_rays=split_rays,
         )
 
-    def open_nsc_surface_sag(self):
+    def open_nsc_surface_sag(self) -> NscSurfaceSagAnalysis:
         """Open a new NSC Surface Sag analysis.
 
         Returns
@@ -761,9 +904,9 @@ class NscSystemAnalyses(SystemAnalyses):
         self,
         name: str | None = None,
         *,
-        surf: NscObjectFace | None = None,
-        obj: NscObject | int | str | None = None,
-        face: NscObjectFace | int | str | None = None,
+        surf: _TY_OBJECT_FACE | None = None,
+        obj: NscObject | str | int | None = None,
+        face: NscObjectFace | str | int | None = None,
         sampling: _TY_SAMPLING = "129x129",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
         width: ConvertableToRealScalarQuantityTy = 0.0,
@@ -776,65 +919,82 @@ class NscSystemAnalyses(SystemAnalyses):
         bfs_reverse: bool | None = None,
         probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool = False,
-    ):
+    ) -> "NscSurfaceSagOutput":
         """Execute a new NSC Surface Sag analysis with the specified settings.
 
         Parameters
         ----------
-        obj : :class:`.NscObject` | int | str
-            The object to analyse. Can be given as an :class:`.NscObject` instance, an integer object number,
-            or a string object name. If not given then this will default to the first valid NSC object in the system.
-
-            Default: None, such that the first valid NSC object in the system is used.
-
-        surf : :class:`.NscObjectFace`
-            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
-            also be specified.
+        name : str
+            Name to assign to the resulting output object.
 
             Default: None
 
-        face : :class:`.NscObjectFace` | int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
 
-            Default: None, such that the first valid face of `obj` is used.
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+
+            Default: None, such that the first valid object face in the system is used.
+
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
+
+            Default: None
+
+        face : :class:`.NscObjectFace` | str | int | None
+            Face number, or name, of the object to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
+
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
 
             Default: "129x129"
 
-        mode : Literal["surface", "x", "y"]
-            Mode of computation, can be: "surface" for full 2D sag profile, "x" for X cross-section,
-            "y" for Y cross-section.
-
-            Default: "surface"
-
-        offset : :class:`pint.Quantity` | float | str
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
             Default: 0.0
 
-        width : :class:`pint.Quantity` | float | str
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
             Default: 0.0
 
-        rotation : :class:`pint.Quantity` | float | str
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
             Default: 0.0
 
-        xdec : :class:`pint.Quantity` | float | str
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
             Default: 0.0
 
-        ydec : :class:`pint.Quantity` | float | str
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
@@ -846,7 +1006,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: False
 
-        remove : Literal["base", "bfs", "average", "min"]
+        remove : {"base", "bfs", "average", "min"}
             Option for removing some type of value from the sag data. This can be any of:
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
@@ -857,7 +1017,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None
 
-        bfs_option : Literal["vol", "rms", "rms + offset"]
+        bfs_option : {"vol", "rms", "rms + offset"}
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
 
             - "vol": minimum volume best-fit-sphere removal.
@@ -879,7 +1039,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.BaseOutput`
+        out : :class:`.NscSurfaceSagOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_nsc_surface_sag(
@@ -902,7 +1062,7 @@ class NscSystemAnalyses(SystemAnalyses):
             keep_zrd=keep_zrd,
         )
 
-    def open_nsc_surface_sag_cross(self):
+    def open_nsc_surface_sag_cross(self) -> NscSurfaceSagCrossAnalysis:
         """Open a new NSC Surface Sag Cross analysis.
 
         Returns
@@ -916,9 +1076,9 @@ class NscSystemAnalyses(SystemAnalyses):
         self,
         name: str | None = None,
         *,
-        surf: NscObjectFace | None = None,
-        obj: NscObject | int | str | None = None,
-        face: NscObjectFace | int | str | None = None,
+        surf: _TY_OBJECT_FACE | None = None,
+        obj: NscObject | str | int | None = None,
+        face: NscObjectFace | str | int | None = None,
         sampling: _TY_SAMPLING = "129x129",
         mode: Literal["x", "y"] = "x",
         offset: ConvertableToRealScalarQuantityTy = 0.0,
@@ -932,64 +1092,87 @@ class NscSystemAnalyses(SystemAnalyses):
         bfs_reverse: bool | None = None,
         probe_offset: ConvertableToRealScalarQuantityTy | None = None,
         keep_zrd: bool = False,
-    ):
+    ) -> "NscSurfaceSagCrossOutput":
         """Execute a new NSC Surface Sag Cross analysis with the specified settings.
 
         Parameters
         ----------
-        obj : :class:`.NscObject` | int | str
-            The object to analyse. Can be given as an :class:`.NscObject` instance, an integer object number,
-            or a string object name. If not given then this will default to the first valid NSC object in the system.
+        name : str
+            Name to assign to the resulting output object.
 
             Default: None
 
-        surf : :class:`.NscObjectFace`
-            Object face to analyse. If specified, `obj` and `face` are set automatically from this face and must not
-            also be specified.
+        surf : :class:`.NscObjectFace` | str | tuple[class:`.NscObject` | str | int, int | str]
+            Object face to analyse.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys.stop_object.clear_face``)
+                - a string representing the object-face (for example, "5.1" - meaning object 5, face 1)
+                - a tuple of the object and face (for example, ``(5, 1)`` - meaning object 5, face 1)
+
+            If specified, `obj` and `face` are set automatically from this face and must not also be specified.
+
+            Default: None, such that the first valid object face in the system is used.
+
+        obj : :class:`.NscObject` | str | int
+            The object to analyse.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
             Default: None
 
-        face : :class:`.NscObjectFace` | int | str | None
-            Face number, or name, of the object to analyse. When a string is given, the face will be looked-up on the
-            object using a regular expression search with caseless matching - for example, if the object has a face
-            named "1, Front Face" then `face="front"` will match this face.
+        face : :class:`.NscObjectFace` | str | int | None
+            Face number, or name, of the object to analyse.
 
-            Default: None, such that the first valid face of `obj` is used.
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
 
-        sampling : str
-            Size of the ray grid used to sample the surface sag. Can be any of: "33x33", "65x65", "129x129",
-            "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193".
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+            Default: None
+
+        sampling : {"33x33", "65x65", "129x129", "257x257", "513x513", "1025x1025", "2049x2049", "4097x4097", "8193x8193"}
+            Size of the ray grid used to sample the surface sag.
 
             Default: "129x129"
 
-        mode : Literal["x", "y"]
-            Mode of computation, can be: "x" for X cross-section, "y" for Y cross-section.
+        mode : {"x", "y"}
+            Axis along which to sample the surface sag.
 
-            Default: "x "
+            Default: "x"
 
-        offset : :class:`pint.Quantity` | float | str
+        offset : :class:`pint.Quantity` | float | int | str
             Offset to apply to all sag data values. Given value will be converted to lens units.
 
             Default: 0.0
 
-        width : :class:`pint.Quantity` | float | str
+        width : :class:`pint.Quantity` | float | int | str
             Width of the sampling grid. This will typically be determined automatically from the selected object face.
             Given value will be converted to lens units.
 
             Default: 0.0
 
-        rotation : :class:`pint.Quantity` | float | str
+        rotation : :class:`pint.Quantity` | float | int | str
             Rotation angle about local z-axis to apply to probe ray grid. Given value will be converted to degrees.
 
             Default: 0.0
 
-        xdec : :class:`pint.Quantity` | float | str
+        xdec : :class:`pint.Quantity` | float | int | str
             Decenter value in x-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
             Default: 0.0
 
-        ydec : :class:`pint.Quantity` | float | str
+        ydec : :class:`pint.Quantity` | float | int | str
             Decenter value in y-directon of probe ray grid. Value represents decenter from the vertex of the
             selected object face. Given value will be converted to lens units.
 
@@ -1001,7 +1184,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: False
 
-        remove : Literal["base", "bfs", "average", "min"]
+        remove : {"base", "bfs", "average", "min"}
             Option for removing some type of value from the sag data. This can be any of:
 
             - "base": removes the sag values of a sphere with a radius equal to the radius of the selected object face.
@@ -1012,7 +1195,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
             Default: None
 
-        bfs_option : Literal["vol", "rms", "rms + offset"]
+        bfs_option : {"vol", "rms", "rms + offset"}
             Criterion for BFS fitting, only used when `remove == "bfs"`. This can be any of:
 
             - "vol": minimum volume best-fit-sphere removal.
@@ -1034,7 +1217,7 @@ class NscSystemAnalyses(SystemAnalyses):
 
         Returns
         -------
-        out : :class:`.BaseOutput`
+        out : :class:`.NscSurfaceSagCrossOutput`
             An object containing the results from the analysis execution.
         """
         return NscAnalyses.run_nsc_surface_sag_cross(

@@ -371,11 +371,11 @@ class SystemRayAimingSettings(PrintableBase):
             The mode to switch to. If None, the mode will not be changed; unless ray aiming
             is currently switched off in which case it will be set to "paraxial".
 
-        pupil_shift_x : :class:`pint.Quantity` | float | str | None
+        pupil_shift_x : :class:`pint.Quantity` | float | int | str | None
             The pupil shift in the X direction.
-        pupil_shift_y : :class:`pint.Quantity` | float | str | None
+        pupil_shift_y : :class:`pint.Quantity` | float | int | str | None
             The pupil shift in the Y direction.
-        pupil_shift_z : :class:`pint.Quantity` | float | str | None
+        pupil_shift_z : :class:`pint.Quantity` | float | int | str | None
             The pupil shift in the Z direction.
 
         pupil_compress_x : float | None
@@ -423,11 +423,11 @@ class SystemRayAimingSettings(PrintableBase):
             The mode to switch to. If None, the mode will not be changed; unless ray aiming
             is currently switched off in which case it will be set to "paraxial".
 
-        pupil_shift_x : :class:`pint.Quantity` | float | str | None
+        pupil_shift_x : :class:`pint.Quantity` | float | int | str | None
             The pupil shift in the X direction.
-        pupil_shift_y : :class:`pint.Quantity` | float | str | None
+        pupil_shift_y : :class:`pint.Quantity` | float | int | str | None
             The pupil shift in the Y direction.
-        pupil_shift_z : :class:`pint.Quantity` | float | str | None
+        pupil_shift_z : :class:`pint.Quantity` | float | int | str | None
             The pupil shift in the Z direction.
 
         pupil_compress_x : float | None

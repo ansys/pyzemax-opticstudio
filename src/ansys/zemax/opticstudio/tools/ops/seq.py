@@ -106,11 +106,11 @@ class SeqTools(Tools):
         output_file: Path | str = "default",
         xpixels: int = 1920,
         ypixels: int = 1080,
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         num_rays: int = 7,
-        wave: Wavelength | int | str | Literal["all"] = "primary",
-        field: Field | int | str | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "primary",
+        field: Field | str | int | Literal["all"] = "all",
         fletch_rays: bool = False,
         delete_vignetted: bool = False,
         only_marginal_chief: bool = False,
@@ -144,13 +144,13 @@ class SeqTools(Tools):
 
             Default: 1080
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: "object"
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -161,13 +161,13 @@ class SeqTools(Tools):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "primary"
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the cross section export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
@@ -259,11 +259,11 @@ class SeqTools(Tools):
         output_file: Path | str = "default",
         xpixels: int = 1920,
         ypixels: int = 1080,
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         num_rays: int = 7,
-        wave: Wavelength | int | str | Literal["all"] = "primary",
-        field: Field | int | str | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "primary",
+        field: Field | str | int | Literal["all"] = "all",
         ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
         hide_faces: bool = False,
         hide_edges: bool = False,
@@ -308,13 +308,13 @@ class SeqTools(Tools):
 
             Default: 1080
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: "object"
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -325,13 +325,13 @@ class SeqTools(Tools):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "primary"
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the 3D view export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
@@ -479,11 +479,11 @@ class SeqTools(Tools):
         output_file: Path | str = "default",
         xpixels: int = 1920,
         ypixels: int = 1080,
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         num_rays: int = 7,
-        wave: Wavelength | int | str | Literal["all"] = "primary",
-        field: Field | int | str | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "primary",
+        field: Field | str | int | Literal["all"] = "all",
         ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
         fletch_rays: bool = False,
         delete_vignetted: bool = False,
@@ -527,13 +527,13 @@ class SeqTools(Tools):
 
             Default: 1080
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: "object"
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -544,13 +544,13 @@ class SeqTools(Tools):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "primary"
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the cross section export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
@@ -821,8 +821,8 @@ class SeqTools(Tools):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        first_surf: Surface | int | str = "object",
-        last_surf: Surface | int | str = "image",
+        first_surf: Surface | str | int = "object",
+        last_surf: Surface | str | int = "image",
         ignore_err: bool = True,
         convert_system: bool = True,
         create_sources_detectors: bool = True,
@@ -847,12 +847,12 @@ class SeqTools(Tools):
 
             Default: False
 
-        first_surf : Surface | int | str
+        first_surf : Surface | str | int
             The first surface of the lens group the be converted.
 
             Default "object"
 
-        last_surf : Surface | int | str
+        last_surf : Surface | str | int
             The last surface of the lens group the be converted.
 
             Default "image"
@@ -946,7 +946,7 @@ class SeqTools(Tools):
             SeqRadiusOfCurvParameter | ThicknessParameter
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
-        evaluation_surface: Surface | int | str = "image",
+        evaluation_surface: Surface | str | int = "image",
     ) -> SeqQuickAdjustOutput:
         """Execute a new sequential quick adjust tool with the specified settings.
 
@@ -983,7 +983,7 @@ class SeqTools(Tools):
 
             Default: "spot"
 
-        evaluation_surface : :class:`.Surface` | int | str
+        evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
 
             Default: "image"
@@ -1165,9 +1165,9 @@ class SeqTools(Tools):
         pupil: Literal[True],
         polarization: Literal[False],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
+        wave: Wavelength | str | int = "all",
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy = 0.0,
@@ -1184,9 +1184,9 @@ class SeqTools(Tools):
         pupil: Literal[True],
         polarization: Literal[True],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
+        wave: Wavelength | str | int = "all",
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy = 0.0,
@@ -1208,9 +1208,9 @@ class SeqTools(Tools):
         pupil: Literal[False],
         polarization: Literal[False],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        wave: Wavelength | str | int = "all",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         x: RealFlexTy = 0.0,
         y: RealFlexTy = 0.0,
         z: RealFlexTy = 0.0,
@@ -1229,9 +1229,9 @@ class SeqTools(Tools):
         pupil: Literal[False],
         polarization: Literal[True],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        wave: Wavelength | str | int = "all",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         x: RealFlexTy = 0.0,
         y: RealFlexTy = 0.0,
         z: RealFlexTy = 0.0,
@@ -1339,7 +1339,7 @@ class SeqTools(Tools):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        end_surf: Surface | int | str = "image",
+        end_surf: Surface | str | int = "image",
         pupil: bool = True,
         polarization: bool = False,
         **kwargs,
@@ -1359,7 +1359,7 @@ class SeqTools(Tools):
         show_progress : bool
             Whether to show progress for each underlying batch run.
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             Final surface in the stitched path (inclusive). Tracing starts at
             the object surface for pupil traces, or at ``start_surf`` (from
             ``kwargs``) for direct traces.
@@ -1467,11 +1467,11 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         output_file: Path | str = "default",
         xpixels: int = 1920,
         ypixels: int = 1080,
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         num_rays: int = 7,
-        wave: Wavelength | int | str | Literal["all"] = "primary",
-        field: Field | int | str | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "primary",
+        field: Field | str | int | Literal["all"] = "all",
         fletch_rays: bool = False,
         delete_vignetted: bool = False,
         only_marginal_chief: bool = False,
@@ -1505,13 +1505,13 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 1080
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: "object"
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -1522,13 +1522,13 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "primary"
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the cross section export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
@@ -1608,11 +1608,11 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         output_file: Path | str = "default",
         xpixels: int = 1920,
         ypixels: int = 1080,
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         num_rays: int = 7,
-        wave: Wavelength | int | str | Literal["all"] = "primary",
-        field: Field | int | str | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "primary",
+        field: Field | str | int | Literal["all"] = "all",
         ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
         hide_faces: bool = False,
         hide_edges: bool = False,
@@ -1657,13 +1657,13 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 1080
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: "object"
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the 3D view export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -1674,13 +1674,13 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the 3D view export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "primary"
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the 3D view export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
@@ -1816,11 +1816,11 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         output_file: Path | str = "default",
         xpixels: int = 1920,
         ypixels: int = 1080,
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         num_rays: int = 7,
-        wave: Wavelength | int | str | Literal["all"] = "primary",
-        field: Field | int | str | Literal["all"] = "all",
+        wave: Wavelength | str | int | Literal["all"] = "primary",
+        field: Field | str | int | Literal["all"] = "all",
         ray_pattern: _TY_RAY_PATTERN_TYPE = "xy-fan",
         fletch_rays: bool = False,
         delete_vignetted: bool = False,
@@ -1864,13 +1864,13 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 1080
 
-        start_surf : :class:`.Surface` | int | str
+        start_surf : :class:`.Surface` | str | int
             The starting surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
             Default: "object"
 
-        end_surf : :class:`.Surface` | int | str
+        end_surf : :class:`.Surface` | str | int
             The ending surface for the cross section export. Can be given as a surface object, surface number,
             or surface name.
 
@@ -1881,13 +1881,13 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: 7
 
-        wave : :class:`.Wavelength` | int | str | Literal["all"]
+        wave : :class:`.Wavelength` | str | int | Literal["all"]
             The wavelength to use for the cross section export. Can be given as a wavelength object, wavelength number,
             or wavelength name. If "all" (case-insensitive) is given, rays for all wavelengths will be included.
 
             Default: "primary"
 
-        field : :class:`.Field` | int | str | Literal["all"]
+        field : :class:`.Field` | str | int | Literal["all"]
             The field to use for the cross section export. Can be given as a field object, field number, or field name.
             If "all" (case-insensitive) is given, rays for all fields will be included.
 
@@ -2132,8 +2132,8 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        first_surf: Surface | int | str = "object",
-        last_surf: Surface | int | str = "image",
+        first_surf: Surface | str | int = "object",
+        last_surf: Surface | str | int = "image",
         ignore_err: bool = True,
         convert_system: bool = True,
         create_sources_detectors: bool = True,
@@ -2158,12 +2158,12 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: False
 
-        first_surf : Surface | int | str
+        first_surf : Surface | str | int
             The first surface of the lens group the be converted.
 
             Default "object"
 
-        last_surf : Surface | int | str
+        last_surf : Surface | str | int
             The last surface of the lens group the be converted.
 
             Default "image"
@@ -2243,7 +2243,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
             SeqRadiusOfCurvParameter | ThicknessParameter
         ) = "opsys.front_surface.radius",  # pyright: ignore[reportArgumentType]
         criterion: _TY_QA_CRITERION_TYPE = "spot",
-        evaluation_surface: Surface | int | str = "image",
+        evaluation_surface: Surface | str | int = "image",
     ) -> SeqQuickAdjustOutput:
         """Execute a new sequential quick adjust tool with the specified settings.
 
@@ -2273,7 +2273,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
 
             Default: "spot"
 
-        evaluation_surface : :class:`.Surface` | int | str
+        evaluation_surface : :class:`.Surface` | str | int
             The evaluation surface for the quick adjust calculation.
 
             Default: "image"
@@ -2407,9 +2407,9 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         pupil: Literal[True],
         polarization: Literal[False],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
+        wave: Wavelength | str | int = "all",
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy = 0.0,
@@ -2424,9 +2424,9 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         pupil: Literal[True],
         polarization: Literal[True],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        end_surf: Surface | int | str = "image",
-        field: Field | int | str = 1,
+        wave: Wavelength | str | int = "all",
+        end_surf: Surface | str | int = "image",
+        field: Field | str | int = 1,
         hx: RealMaybeArrayTy | None = None,
         hy: RealMaybeArrayTy | None = None,
         px: RealMaybeArrayTy = 0.0,
@@ -2446,9 +2446,9 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         pupil: Literal[False],
         polarization: Literal[False],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        wave: Wavelength | str | int = "all",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         x: RealFlexTy = 0.0,
         y: RealFlexTy = 0.0,
         z: RealFlexTy = 0.0,
@@ -2465,9 +2465,9 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         pupil: Literal[False],
         polarization: Literal[True],
         ray_trace_type: Literal["real", "paraxial"] = "real",
-        wave: Wavelength | int | str = "all",
-        start_surf: Surface | int | str = "object",
-        end_surf: Surface | int | str = "image",
+        wave: Wavelength | str | int = "all",
+        start_surf: Surface | str | int = "object",
+        end_surf: Surface | str | int = "image",
         x: RealFlexTy = 0.0,
         y: RealFlexTy = 0.0,
         z: RealFlexTy = 0.0,
@@ -2546,7 +2546,7 @@ class SeqSystemTools(SystemTools[SeqSystem]):
         name: str | None = None,
         *,
         show_progress: bool = False,
-        end_surf: Surface | int | str = "image",
+        end_surf: Surface | str | int = "image",
         pupil: bool = True,
         polarization: bool = False,
         **kwargs,
