@@ -42,6 +42,8 @@ graphics = [
     "matplotlib>=3.7.1,<4.0.0",
     "colorcet>=3.2.1",
     "pyvista[all]>=0.47.1,<1.0.0",
+    "trame-pyvista>=0.1.7,<0.2.0",
+    "trame-vtk>=2.11.16,<2.12.0",
 ]
 
 jupyter = [
