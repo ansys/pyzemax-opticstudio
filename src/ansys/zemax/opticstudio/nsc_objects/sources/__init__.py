@@ -17,7 +17,35 @@
 """Non-sequential source object wrappers and tools."""
 
 from .base import SourceObject, SourceObjectData
+from .diffractive import SourceDiffractiveObject, SourceDiffractiveObjectData
+from .diode import SourceDiodeObject, SourceDiodeObjectData
 from .ellipse import SourceEllipseObject, SourceEllipseObjectData
+from .filament import SourceFilamentObject, SourceFilamentObjectData
+from .file import (
+    SourceDLLObject,
+    SourceDLLObjectData,
+    SourceEULUMDATFileObject,
+    SourceEULUMDATFileObjectData,
+    SourceFileObject,
+    SourceFileObjectData,
+    SourceIESNAFileObject,
+    SourceIESNAFileObjectData,
+    SourceImportedObject,
+    SourceImportedObjectData,
+)
+from .gauss import SourceGaussianObject, SourceGaussianObjectData
 from .point import SourcePointObject, SourcePointObjectData
+from .radial import SourceRadialObject, SourceRadialObjectData
 from .ray import SourceRayObject, SourceRayObjectData
-from .volume import SourceVolumeEllipseObject, SourceVolumeEllipseObjectData
+from .rectangle import SourceRectangleObject, SourceRectangleObjectData
+from .reference import SourceReferenceObject, SourceReferenceObjectData
+from .tube import SourceTubeObject, SourceTubeObjectData
+from .two_angle import SourceTwoAngleObject, SourceTwoAngleObjectData
+from .volume import (
+    SourceVolumeCylindricalObject,
+    SourceVolumeCylindricalObjectData,
+    SourceVolumeEllipseObject,
+    SourceVolumeEllipseObjectData,
+    SourceVolumeRectangularObject,
+    SourceVolumeRectangularObjectData,
+)

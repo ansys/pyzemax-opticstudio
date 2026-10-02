@@ -31,11 +31,37 @@ from .nsc_objects.plane_geometries import (
     RectangleObject,
     TriangleObject,
 )
-from .nsc_objects.sources.base import SourceObject
+from .nsc_objects.sources.base import (
+    CircularSourceArraySettings,
+    HexagonalSourceArraySettings,
+    HexapolarSourceArraySettings,
+    RectangularSourceArraySettings,
+    SourceObject,
+)
+from .nsc_objects.sources.diffractive import SourceDiffractiveObject
+from .nsc_objects.sources.diode import SourceDiodeObject
 from .nsc_objects.sources.ellipse import SourceEllipseObject
+from .nsc_objects.sources.filament import SourceFilamentObject
+from .nsc_objects.sources.file import (
+    SourceDLLObject,
+    SourceEULUMDATFileObject,
+    SourceFileObject,
+    SourceIESNAFileObject,
+    SourceImportedObject,
+)
+from .nsc_objects.sources.gauss import SourceGaussianObject
 from .nsc_objects.sources.point import SourcePointObject
+from .nsc_objects.sources.radial import SourceRadialObject
 from .nsc_objects.sources.ray import SourceRayObject
-from .nsc_objects.sources.volume import SourceVolumeEllipseObject
+from .nsc_objects.sources.rectangle import SourceRectangleObject
+from .nsc_objects.sources.reference import SourceReferenceObject
+from .nsc_objects.sources.tube import SourceTubeObject
+from .nsc_objects.sources.two_angle import SourceTwoAngleObject
+from .nsc_objects.sources.volume import (
+    SourceVolumeCylindricalObject,
+    SourceVolumeEllipseObject,
+    SourceVolumeRectangularObject,
+)
 from .nsc_objects.standard import StandardLensObject, StandardSurfaceObject
 from .nsc_objects.stops import StopEllipticalObject, StopRectangularObject
 from .opsys import NscSystem, OpticalSystem, SeqSystem
