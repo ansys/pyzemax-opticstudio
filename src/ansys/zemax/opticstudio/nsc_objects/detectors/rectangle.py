@@ -68,17 +68,29 @@ class BaseDetectorRectangleObjectData(DetectorObjectData):
     """Data associated with a non-sequential flat detector rectangle."""
 
     x_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    """Half-width of the detector rectangle along the X-axis."""
     y_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    """Half-width of the detector rectangle along the Y-axis."""
     num_x_pixels: int = 0
+    """Number of pixels along the X-axis of the detector rectangle."""
     num_y_pixels: int = 0
+    """Number of pixels along the Y-axis of the detector rectangle."""
     min_x_angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Minimum transverse angle along the X-axis of the detector rectangle."""
     max_x_angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Maximum transverse angle along the X-axis of the detector rectangle."""
     min_y_angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Minimum transverse angle along the Y-axis of the detector rectangle."""
     max_y_angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Maximum transverse angle along the Y-axis of the detector rectangle."""
     polarization: PolMode = PolMode.IGNORE
+    """Polarization mode of the detector rectangle."""
     mirroring: MirrMode = MirrMode.OFF
+    """Mirroring mode of the detector rectangle."""
     mirroring_conserve_energy: bool = True
+    """Whether mirroring conserves energy."""
     front_only: bool = False
+    """Whether the detector only captures light from the front side."""
 
     _name_formatter = {
         **DetectorObjectData._name_formatter,
@@ -114,7 +126,134 @@ class BaseDetectorRectangleObjectData(DetectorObjectData):
         mirroring_conserve_energy: bool = True,
         front_only: bool = False,
     ):
-        """Construct the detector rectangle data."""
+        """Initialize the detector rectangle data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        x_half_width : :class:`pint.Quantity` | float | int | str
+            Half width of the detector in the local x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        y_half_width : :class:`pint.Quantity` | float | int | str
+            Half width of the detector in the local y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        num_x_pixels : int
+            Number of pixels in the local x direction.
+
+            Default: 1.
+
+        num_y_pixels : int
+            Number of pixels in the local y direction.
+
+            Default: 1.
+
+        min_x_angle : :class:`pint.Quantity` | float | int | str
+            Minimum acceptance angle in the local x direction.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: -90.0.
+
+        max_x_angle : :class:`pint.Quantity` | float | int | str
+            Maximum acceptance angle in the local x direction.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 90.0.
+
+        min_y_angle : :class:`pint.Quantity` | float | int | str
+            Minimum acceptance angle in the local y direction.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: -90.0.
+
+        max_y_angle : :class:`pint.Quantity` | float | int | str
+            Maximum acceptance angle in the local y direction.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 90.0.
+
+        polarization : str | :class:`.DetectorPolarizationMode`
+            Polarization mode of the detector.
+
+            Default: :attr:`.DetectorPolarizationMode.IGNORE`.
+
+        mirroring : str | :class:`.DetectorMirroringMode`
+            Mirroring mode of the detector.
+
+            Default: :attr:`.DetectorMirroringMode.OFF`.
+
+        mirroring_conserve_energy : bool
+            Whether to conserve energy when mirroring is applied.
+
+            Default: True.
+
+        front_only : bool
+            Whether the detector only detects light from the front side.
+
+            Default: False.
+        """
         super().__init__(material=material, x=x, y=y, z=z, tx=tx, ty=ty, tz=tz)
 
         if not isinstance(num_x_pixels, numbers.Integral) or num_x_pixels <= 0:
@@ -472,7 +611,7 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
 
             Default: False
 
-        from_file : str or Path, optional
+        from_file : str | pathlib.Path | None
             A file containing detector data to temporarily load before extracting the color data. This allows
             for the extraction of color data from a file on disk without permanently altering the state of the
             detector object.
@@ -583,7 +722,7 @@ class DetectorColorObject(BaseDetectorRectangleObject[DetectorColorObjectData]):
 
             Default: "power"
 
-        from_file : str or Path, optional
+        from_file : str | pathlib.Path | None
             A file containing detector data to temporarily load before extracting and plotting the color
             data. This allows for the plotting of color data from a file on disk without permanently altering
             the state of the detector object.

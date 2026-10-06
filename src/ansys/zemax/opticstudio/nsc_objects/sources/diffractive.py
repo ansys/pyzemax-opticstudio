@@ -54,6 +54,11 @@ class SourceDiffractiveObjectData(SourceObjectData):
     """Data associated with a non-sequential diffractive source object."""
 
     sampling: _TY_SOURCE_DIFFRACTIVE_SAMPLING = "32x32"
+    """The sampling density used by the diffractive source.
+
+    Valid values are: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+    "4096x4096", "8192x8192", "16384x16384".
+    """
 
     _obj_type = NscObjectType.SourceDiffractive
 
@@ -71,7 +76,86 @@ class SourceDiffractiveObjectData(SourceObjectData):
         wave_number: int = 1,
         sampling: _TY_SOURCE_DIFFRACTIVE_SAMPLING = "32x32",
     ):
-        """Construct the diffractive source data."""
+        """Initialize the diffractive source data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096",
+        "8192x8192", "16384x16384"}
+            Sampling density of the diffractive source.
+
+            Default: "32x32".
+        """
         super().__init__(
             x=x,
             y=y,
@@ -97,7 +181,11 @@ class SourceDiffractiveObject(SourceObject[SourceDiffractiveObjectData]):
 
     @property
     def sampling(self) -> _TY_SOURCE_DIFFRACTIVE_SAMPLING:
-        """The sampling density used by the diffractive source."""
+        """The sampling density used by the diffractive source.
+
+        Valid values are: "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048",
+        "4096x4096", "8192x8192", "16384x16384".
+        """
         return _convert_sampling(self.TheData.Sampling)
 
     @sampling.setter

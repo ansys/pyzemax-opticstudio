@@ -76,12 +76,28 @@ class SourceTwoAngleObjectData(SourceObjectData):
     """Data associated with a non-sequential source two angle object."""
 
     x_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    """Half-width of the source in the x direction."""
     y_half_width: RealQuantityTy = Quantity(0.0, "mm")
+    """Half-width of the source in the y direction."""
     x_half_angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Half-angle of the cone of rays in the x-z plane."""
     y_half_angle: RealQuantityTy = Quantity(0.0, "degrees")
+    """Half-angle of the cone of rays in the y-z plane."""
     spatial_shape: _TY_SOURCE_TWO_ANGLE_SHAPE = "rectangular"
+    """Spatial shape of the source distribution.
+
+    This can be either "rectangular" or "elliptical".
+    """
     angular_shape: _TY_SOURCE_TWO_ANGLE_SHAPE = "rectangular"
+    """Angular shape of the source distribution.
+
+    This can be either "rectangular" or "elliptical".
+    """
     uniform_angle: _TY_SOURCE_TWO_ANGLE_UNIFORM_ANGLE = "uniform_irradiance"
+    """Uniform angle type of the source distribution.
+
+    This can be either "uniform_irradiance" or "uniform_in_angle_space".
+    """
 
     _obj_type = NscObjectType.SourceTwoAngle
 
@@ -105,7 +121,131 @@ class SourceTwoAngleObjectData(SourceObjectData):
         angular_shape: _TY_SOURCE_TWO_ANGLE_SHAPE = "rectangular",
         uniform_angle: _TY_SOURCE_TWO_ANGLE_UNIFORM_ANGLE = "uniform_irradiance",
     ):
-        """Construct the source two angle data."""
+        """Initialize the source two angle data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        x_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y_half_width : :class:`pint.Quantity` | float | int | str
+            Half-width in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x_half_angle : :class:`pint.Quantity` | float | int | str
+            Half-angle of the cone of rays in the x-z plane.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        y_half_angle : :class:`pint.Quantity` | float | int | str
+            Half-angle of the cone of rays in the y-z plane.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        spatial_shape : str
+            Spatial shape of the source.
+
+            This can be either "rectangular" or "elliptical".
+
+            Default: "rectangular".
+
+        angular_shape : str
+            Angular shape of the source.
+
+            This can be either "rectangular" or "elliptical".
+
+            Default: "rectangular".
+
+        uniform_angle : bool
+            Whether the angular distribution is uniform.
+
+            This can be either "uniform_irradiance" or "uniform_in_angle_space".
+
+            Default: "uniform_irradiance".
+        """
         super().__init__(
             x=x,
             y=y,
@@ -189,7 +329,10 @@ class SourceTwoAngleObject(SourceObject[SourceTwoAngleObjectData]):
 
     @property
     def spatial_shape(self) -> _TY_SOURCE_TWO_ANGLE_SHAPE:
-        """Spatial shape of the source distribution."""
+        """Spatial shape of the source distribution.
+
+        This can be either "rectangular" or "elliptical".
+        """
         return _convert_shape(self.TheData.SpatialShape)
 
     @spatial_shape.setter
@@ -199,7 +342,10 @@ class SourceTwoAngleObject(SourceObject[SourceTwoAngleObjectData]):
 
     @property
     def angular_shape(self) -> _TY_SOURCE_TWO_ANGLE_SHAPE:
-        """Angular shape of the source distribution."""
+        """Angular shape of the source distribution.
+
+        This can be either "rectangular" or "elliptical".
+        """
         return _convert_shape(self.TheData.AngularShape)
 
     @angular_shape.setter
@@ -209,7 +355,10 @@ class SourceTwoAngleObject(SourceObject[SourceTwoAngleObjectData]):
 
     @property
     def uniform_angle(self) -> _TY_SOURCE_TWO_ANGLE_UNIFORM_ANGLE:
-        """Uniform angle distribution type."""
+        """Uniform angle distribution type.
+
+        This can be either "uniform_irradiance" or "uniform_in_angle_space".
+        """
         return _convert_uniform_angle(self.TheData.UniformAngle)
 
     @uniform_angle.setter

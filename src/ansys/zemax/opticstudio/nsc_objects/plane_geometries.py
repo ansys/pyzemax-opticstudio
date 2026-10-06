@@ -18,6 +18,7 @@
 
 from dataclasses import dataclass
 from math import isclose, sqrt
+from typing import cast
 
 from .. import Quantity
 from ..enums import NscObjectType
@@ -38,9 +39,13 @@ class AnnulusObjectData(NscObjectData):
     """Data for an annulus geometry object."""
 
     min_half_width_x: RealQuantityTy = Quantity(0.0, "mm")
+    """Minimum half-width in the X direction."""
     min_half_width_y: RealQuantityTy = Quantity(0.0, "mm")
+    """Minimum half-width in the Y direction."""
     max_half_width_x: RealQuantityTy = Quantity(1.0, "mm")
+    """Maximum half-width in the X direction."""
     max_half_width_y: RealQuantityTy = Quantity(1.0, "mm")
+    """Maximum half-width in the Y direction."""
 
     _obj_type = NscObjectType.Annulus
 
@@ -58,7 +63,92 @@ class AnnulusObjectData(NscObjectData):
         max_half_width_x: ConvertableToRealScalarQuantityTy = 1.0,
         max_half_width_y: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the annulus geometry object data."""
+        """Initialize the annulus geometry object data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        min_half_width_x : :class:`pint.Quantity` | float | int | str
+            Minimum half-width in the X direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        min_half_width_y : :class:`pint.Quantity` | float | int | str
+            Minimum half-width in the Y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        max_half_width_x : :class:`pint.Quantity` | float | int | str
+            Maximum half-width in the X direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        max_half_width_y : :class:`pint.Quantity` | float | int | str
+            Maximum half-width in the Y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+        """
         super().__init__(
             material=material,
             x=x,
@@ -131,7 +221,9 @@ class EllipseObjectData(NscObjectData):
     """Data for an ellipse geometry object."""
 
     half_width_x: RealQuantityTy = Quantity(1.0, "mm")
+    """Half-width in the X direction."""
     half_width_y: RealQuantityTy = Quantity(1.0, "mm")
+    """Half-width in the Y direction."""
 
     _obj_type = NscObjectType.Ellipse
 
@@ -147,7 +239,76 @@ class EllipseObjectData(NscObjectData):
         half_width_x: ConvertableToRealScalarQuantityTy = 1.0,
         half_width_y: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the ellipse geometry object data."""
+        """Initialize the ellipse geometry object data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        half_width_x : :class:`pint.Quantity` | float | int | str
+            Half-width in the X direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        half_width_y : :class:`pint.Quantity` | float | int | str
+            Half-width in the Y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+        """
         super().__init__(
             material=material,
             x=x,
@@ -195,7 +356,7 @@ class EllipseObject(NscObject[EllipseObjectData]):
     @property
     def is_circle(self) -> bool:
         """Whether the ellipse is a circle (i.e., half-widths are equal)."""
-        return self.half_width_x.value == self.half_width_y.value
+        return cast(bool, self.half_width_x.value == self.half_width_y.value)
 
 
 @dataclass(init=False, frozen=True)
@@ -203,7 +364,9 @@ class RectangleObjectData(NscObjectData):
     """Data for a rectangle geometry object."""
 
     half_width_x: RealQuantityTy = Quantity(1.0, "mm")
+    """The half-width in the X direction."""
     half_width_y: RealQuantityTy = Quantity(1.0, "mm")
+    """The half-width in the Y direction."""
 
     _obj_type = NscObjectType.Rectangle
 
@@ -219,7 +382,76 @@ class RectangleObjectData(NscObjectData):
         half_width_x: ConvertableToRealScalarQuantityTy = 1.0,
         half_width_y: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the rectangle geometry object data."""
+        """Initialize the rectangle geometry object data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        half_width_x : :class:`pint.Quantity` | float | int | str
+            Half-width of the rectangle in the x direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        half_width_y : :class:`pint.Quantity` | float | int | str
+            Half-width of the rectangle in the y direction.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+        """
         super().__init__(
             material=material,
             x=x,
@@ -267,7 +499,7 @@ class RectangleObject(NscObject[RectangleObjectData]):
     @property
     def is_square(self) -> bool:
         """Whether the rectangle is a square (i.e., half-widths are equal)."""
-        return self.half_width_x.value == self.half_width_y.value
+        return cast(bool, self.half_width_x.value == self.half_width_y.value)
 
 
 @dataclass(init=False, frozen=True)
@@ -275,11 +507,17 @@ class TriangleObjectData(NscObjectData):
     """Data for a triangle geometry object."""
 
     x1: RealQuantityTy = Quantity(1.0, "mm")
+    """The X coordinate of the first vertex of the triangle."""
     y1: RealQuantityTy = Quantity(1.0, "mm")
+    """The Y coordinate of the first vertex of the triangle."""
     x2: RealQuantityTy = Quantity(1.0, "mm")
+    """The X coordinate of the second vertex of the triangle."""
     y2: RealQuantityTy = Quantity(1.0, "mm")
+    """The Y coordinate of the second vertex of the triangle."""
     x3: RealQuantityTy = Quantity(1.0, "mm")
+    """The X coordinate of the third vertex of the triangle."""
     y3: RealQuantityTy = Quantity(1.0, "mm")
+    """The Y coordinate of the third vertex of the triangle."""
 
     _obj_type = NscObjectType.Triangle
 
@@ -299,7 +537,108 @@ class TriangleObjectData(NscObjectData):
         x3: ConvertableToRealScalarQuantityTy = 0.0,
         y3: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the triangle geometry object data."""
+        """Initialize the triangle geometry object data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        x1 : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the first vertex of the triangle.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y1 : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the first vertex of the triangle.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x2 : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the second vertex of the triangle.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y2 : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the second vertex of the triangle.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x3 : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the third vertex of the triangle.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y3 : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the third vertex of the triangle.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+        """
         super().__init__(
             material=material,
             x=x,
@@ -422,7 +761,7 @@ class TriangleObject(NscObject[TriangleObjectData]):
 
         Returns
         -------
-        length : :class:`pint.Quantity`
+        length : :class:`pint.Quantity`[float]
             The length between the two vertices.
         """
         if vertex_a not in (1, 2, 3) or vertex_b not in (1, 2, 3):

@@ -41,20 +41,35 @@ class SourceDiodeObjectData(SourceObjectData):
     """Data associated with a non-sequential source diode object."""
 
     astigmatism: RealQuantityTy = Quantity(0.0, "mm")
+    """Astigmatism of the diode source."""
     x_divergence: RealQuantityTy = Quantity(0.0, "degrees")
+    """X-axis divergence of the diode source."""
     y_divergence: RealQuantityTy = Quantity(0.0, "degrees")
+    """Y-axis divergence of the diode source."""
     x_super_gauss: float = 0.01
+    """X-axis super-Gauss parameter of the diode source."""
     y_super_gauss: float = 0.01
+    """Y-axis super-Gauss parameter of the diode source."""
     number_x: int = 1
+    """Number of emitters along the X-axis of the diode source."""
     number_y: int = 1
+    """Number of emitters along the Y-axis of the diode source."""
     delta_x: RealQuantityTy = Quantity(0.0, "mm")
+    """X-axis spacing between emitters of the diode source."""
     delta_y: RealQuantityTy = Quantity(0.0, "mm")
+    """Y-axis spacing between emitters of the diode source."""
     x_sigma: RealQuantityTy = Quantity(0.0, "mm")
+    """X-axis standard deviation of the diode source."""
     y_sigma: RealQuantityTy = Quantity(0.0, "mm")
+    """Y-axis standard deviation of the diode source."""
     x_width: RealQuantityTy = Quantity(0.0, "mm")
+    """X-axis width of the diode source."""
     y_width: RealQuantityTy = Quantity(0.0, "mm")
+    """Y-axis width of the diode source."""
     x_width_hx: float = 0.01
+    """X-axis spatial super-Gaussian parameter of the diode source."""
     y_width_hy: float = 0.01
+    """Y-axis spatial super-Gaussian parameter of the diode source."""
 
     _obj_type = NscObjectType.SourceDiode
 
@@ -86,7 +101,180 @@ class SourceDiodeObjectData(SourceObjectData):
         x_width_hx: float = 0.01,
         y_width_hy: float = 0.01,
     ):
-        """Construct the source diode data."""
+        """Construct the source diode data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        num_analysis_rays : int
+            Number of analysis rays for the source.
+
+            Default: 0.
+
+        num_layout_rays : int
+            Number of layout rays for the source.
+
+            Default: 0.
+
+        power : :class:`pint.Quantity` | float | int | str
+            Optical power of the source.
+
+            If a value is specified without units, it is assumed to be in watts.
+
+            Default: 1.0.
+
+        wave_number : int
+            Wavelength number of the source.
+
+            This corresponds to the number (1-based indexing) of the system wavelength. A value of 0
+            indicates randomized wavelength selection for each ray.
+
+            Default: 0.
+
+        astigmatism : :class:`pint.Quantity` | float | int | str
+            Astigmatism of the diode source.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x_divergence : :class:`pint.Quantity` | float | int | str
+            Divergence angle in the x direction.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        y_divergence : :class:`pint.Quantity` | float | int | str
+            Divergence angle in the y direction.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        x_super_gauss : float
+            X-axis spatial super-Gaussian parameter of the diode source.
+
+            Default: 0.01.
+
+        y_super_gauss : float
+            Y-axis spatial super-Gaussian parameter of the diode source.
+
+            Default: 0.01.
+
+        number_x : int
+            Number of emitters in the x direction.
+
+            Default: 1.
+
+        number_y : int
+            Number of emitters in the y direction.
+
+            Default: 1.
+
+        delta_x : :class:`pint.Quantity` | float | int | str
+            X-axis emitter pitch.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        delta_y : :class:`pint.Quantity` | float | int | str
+            Y-axis emitter pitch.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x_sigma : :class:`pint.Quantity` | float | int | str
+            X-axis standard deviation of the emitter distribution.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y_sigma : :class:`pint.Quantity` | float | int | str
+            Y-axis standard deviation of the emitter distribution.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x_width : :class:`pint.Quantity` | float | int | str
+            X-axis width of the emitter distribution.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y_width : :class:`pint.Quantity` | float | int | str
+            Y-axis width of the emitter distribution.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        x_width_hx : float
+            X-axis spatial super-Gaussian width half-maximum of the diode source.
+
+            Default: 0.01.
+
+        y_width_hy : float
+            Y-axis spatial super-Gaussian width half-maximum of the diode source.
+
+            Default: 0.01.
+        """
         super().__init__(
             x=x,
             y=y,

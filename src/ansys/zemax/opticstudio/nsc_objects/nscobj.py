@@ -83,12 +83,19 @@ class NscObjectData(ComponentData, abc.ABC):
     """Data common to all non-sequential objects."""
 
     x: RealQuantityTy = Quantity(0.0, "mm")
+    """Local x coordinate of the object vertex."""
     y: RealQuantityTy = Quantity(0.0, "mm")
+    """Local y coordinate of the object vertex."""
     z: RealQuantityTy = Quantity(0.0, "mm")
+    """Local z coordinate of the object vertex."""
     tx: RealQuantityTy = Quantity(0.0, "deg")
+    """Tilt angle about the local x axis."""
     ty: RealQuantityTy = Quantity(0.0, "deg")
+    """Tilt angle about the local y axis."""
     tz: RealQuantityTy = Quantity(0.0, "deg")
+    """Tilt angle about the local z axis."""
     material: str = ""
+    """Material name applied to the object."""
 
     _obj_type: ClassVar[Optional[NscObjectType]] = None
 
@@ -109,7 +116,60 @@ class NscObjectData(ComponentData, abc.ABC):
         ty: ConvertableToRealScalarQuantityTy = 0.0,
         tz: ConvertableToRealScalarQuantityTy = 0.0,
     ):
-        """Construct the object data."""
+        """Initialize the object data.
+
+        Parameters
+        ----------
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+        """
         # Note: have to use use object.__setattr__ here to bypass immutability
         #       otherwise enforced by using frozen=True in dataclass declaration
         object.__setattr__(self, "x", lens_quantity(x))
@@ -168,7 +228,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
     def _attr_name(cls):
         return "Object"
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Make a string representation of the NSC object."""
         nominal = super().__str__()
         if ref_obj := self.ref_object:
@@ -254,7 +314,13 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def ref_object(self) -> Union["NscObject", None]:
-        """The :class:`.NscObject` that this NSC object references, if any."""
+        """The :class:`.NscObject` that this NSC object references, if any.
+
+        When setting this property, the value can be given as:
+            - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+            - a string representing the object name (for example, "Front Lens")
+            - an integer object number (1-based indexing)
+        """
         ref_objnum = int(self.TheNCERow.RefObject)
         if ref_objnum < 0:
             ref_objnum = self.number + ref_objnum
@@ -282,7 +348,13 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
     @property
     def inside_object(self) -> Union["NscObject", None]:
-        """The :class:`.NscObject` that this NSC object is inside of, if any."""
+        """The :class:`.NscObject` that this NSC object is inside of, if any.
+
+        When setting this property, the value can be given as:
+            - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+            - a string representing the object name (for example, "Front Lens")
+            - an integer object number (1-based indexing)
+        """
         ref_objnum = int(self.TheNCERow.InsideOf)
         if ref_objnum < 0:
             ref_objnum = self.number + ref_objnum
@@ -731,6 +803,11 @@ class NscObject(Component[T_NscObjData], abc.ABC):
         ----------
         other : :class:`.NscObject` | str | int
             The other NSC object, or its name or number, to which to colocate this object.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
         """
         if isinstance(other, NscObject):
             other_obj = other
@@ -778,7 +855,7 @@ class NscObject(Component[T_NscObjData], abc.ABC):
 
         Parameters
         ----------
-        R : array_like
+        R : :class:`~numpy.ndarray`
             A 3x3 rotation matrix, e.g., as returned by :attr:`.Component.global_rotation`.
 
         Returns
@@ -807,10 +884,24 @@ class ProxyNscObjectData(NscObjectData):
     """Data associated with a not-yet-implemented NSC object class."""
 
     data_type: NscObjectType
+    """The type of the NSC object."""
     proxy_data: dict[str, Any] = field(default_factory=dict)
+    """Dictionary of data specific to this NSC object type."""
 
     def __init__(self, data_type: NscObjectType, proxy_data: dict[str, Any], **kwargs):
-        """Construct the proxy NSC object data."""
+        """Initialize the proxy NSC object data.
+
+        Parameters
+        ----------
+        data_type : :class:`.NscObjectType`
+            The type of the NSC object.
+
+        proxy_data : dict[str, Any]
+            Dictionary of data specific to this NSC object type.
+
+        **kwargs
+            Additional keyword arguments passed to the base class initializer.
+        """
         super().__init__(**kwargs)
         object.__setattr__(self, "data_type", data_type)
         object.__setattr__(self, "proxy_data", proxy_data)

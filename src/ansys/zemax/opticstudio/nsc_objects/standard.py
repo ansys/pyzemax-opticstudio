@@ -49,10 +49,15 @@ class StandardSurfaceObjectData(NscObjectData):
     """Data associated with a standard surface non-sequential object."""
 
     radius: RealQuantityTy = Quantity(math.inf, "mm")
+    """The radius of curvature of the surface."""
     curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    """The curvature (reciprocal of the radius of curvature) of the surface."""
     conic: RealQuantityTy = Quantity(0.0)
+    """The conic constant of the surface."""
     min_aper: RealQuantityTy = Quantity(0.0, "mm")
+    """The minimum aperture of the surface."""
     max_aper: RealQuantityTy = Quantity(0.0, "mm")
+    """The maximum aperture of the surface."""
 
     _obj_type = NscObjectType.StandardSurface
 
@@ -78,7 +83,97 @@ class StandardSurfaceObjectData(NscObjectData):
         min_aper: ConvertableToRealScalarQuantityTy = 0.0,
         max_aper: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the surface data."""
+        """Initialize the surface data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the standard surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        curv : :class:`pint.Quantity` | float | int | str
+            Curvature (reciprocal of radius of curvature) of the standard surface.
+
+            If a value is specified without units, it is assumed to be in 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0, meaning a flat surface.
+
+        conic : float
+            Conic constant of the standard surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        min_aper : :class:`pint.Quantity` | float | int | str
+            Minimum aperture of the standard surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        max_aper : :class:`pint.Quantity` | float | int | str
+            Maximum aperture of the standard surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+        """
         super().__init__(
             material=material,
             x=x,
@@ -125,7 +220,7 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
 
     @property
     def conic(self) -> ConicParameter:
-        """Conic constant value."""
+        """Conic constant parameter."""
         return self._conic
 
     @conic.setter
@@ -155,12 +250,12 @@ class StandardSurfaceObject(NscObject[StandardSurfaceObjectData]):
         self._curv.value = value
 
     @property
-    def has_hole(self):
+    def has_hole(self) -> bool:
         """Whether the surface has a hole (i.e., min aperture > 0)."""
         return self.min_aper.value.m > 0
 
     @property
-    def is_flat(self):
+    def is_flat(self) -> bool:
         """Whether the surface is flat (i.e., has infinite-valued radius)."""
         return not self.radius.is_enabled or math.isinf(self.radius)
 
@@ -201,16 +296,27 @@ class StandardLensObjectData(NscObjectData):
     """Data associated with a standard lens non-sequential object."""
 
     front_radius: RealQuantityTy = Quantity(math.inf, "mm")
+    """Radius of curvature of the front surface."""
     front_curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    """Curvature (reciprocal of radius of curvature) of the front surface."""
     front_conic: RealQuantityTy = Quantity(0.0)
+    """Conic constant of the front surface."""
     front_clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    """Clear semi-diameter of the front surface."""
     front_mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    """Mechanical semi-diameter of the front surface."""
     back_radius: RealQuantityTy = Quantity(math.inf, "mm")
+    """Radius of curvature of the back surface."""
     back_curv: RealQuantityTy = Quantity(0.0, "1/mm")
+    """Curvature (reciprocal of radius of curvature) of the back surface."""
     back_conic: RealQuantityTy = Quantity(0.0)
+    """Conic constant of the back surface."""
     back_clear_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    """Clear semi-diameter of the back surface."""
     back_mech_sdia: RealQuantityTy = Quantity(0.0, "mm")
+    """Mechanical semi-diameter of the back surface."""
     thickness: RealQuantityTy = Quantity(0.0, "mm")
+    """Thickness of the lens."""
 
     _obj_type = NscObjectType.StandardLens
 
@@ -245,7 +351,142 @@ class StandardLensObjectData(NscObjectData):
         back_mech_sdia: ConvertableToRealScalarQuantityTy = 1.0,
         thickness: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the standard lens data."""
+        """Initialize the standard lens data.
+
+        Parameters
+        ----------
+        x : :class:`pint.Quantity` | float | int | str
+            Local x coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        y : :class:`pint.Quantity` | float | int | str
+            Local y coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        z : :class:`pint.Quantity` | float | int | str
+            Local z coordinate of the object vertex.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0.
+
+        tx : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local x axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        ty : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local y axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        tz : :class:`pint.Quantity` | float | int | str
+            Tilt angle about the local z axis.
+
+            If a value is specified without units, it is assumed to be in degrees.
+
+            Default: 0.0.
+
+        material : str
+            Material name applied to the object.
+
+            Default: "", meaning no material is applied.
+
+        front_radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the front surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        front_curv : :class:`pint.Quantity` | float | int | str
+            Curvature of the front surface.
+
+            If a value is specified without units, it is assumed to be in the 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0, meaning a flat surface.
+
+        front_conic : :class:`pint.Quantity` | float | int | str
+            Conic constant of the front surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        front_clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the front surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        front_mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the front surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        back_radius : :class:`pint.Quantity` | float | int | str
+            Radius of curvature of the back surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: infinity, meaning a flat surface.
+
+        back_curv : :class:`pint.Quantity` | float | int | str
+            Curvature of the back surface.
+
+            If a value is specified without units, it is assumed to be in the 1 / :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 0.0, meaning a flat surface.
+
+        back_conic : :class:`pint.Quantity` | float | int | str
+            Conic constant of the back surface.
+
+            Default: 0.0, meaning a spherical surface.
+
+        back_clear_sdia : :class:`pint.Quantity` | float | int | str
+            Clear semi-diameter of the back surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        back_mech_sdia : :class:`pint.Quantity` | float | int | str
+            Mechanical semi-diameter of the back surface.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+
+        thickness : :class:`pint.Quantity` | float | int | str
+            Thickness of the lens.
+
+            If a value is specified without units, it is assumed to be in the :attr:`.OpticalSystem.lens_units`
+            of the :attr:`.ZOS.primary_system`.
+
+            Default: 1.0.
+        """
         super().__init__(
             material=material,
             x=x,
@@ -418,17 +659,17 @@ class StandardLensObject(NscObject[StandardLensObjectData]):
         self._back_curv.value = value
 
     @property
-    def is_front_flat(self):
+    def is_front_flat(self) -> bool:
         """Whether the front surface is flat."""
         return not self.front_radius.is_enabled or math.isinf(self.front_radius)
 
     @property
-    def is_back_flat(self):
+    def is_back_flat(self) -> bool:
         """Whether the back surface is flat."""
         return not self.back_radius.is_enabled or math.isinf(self.back_radius)
 
     @property
-    def is_flat(self):
+    def is_flat(self) -> bool:
         """Whether the surface is flat (i.e., both sides have infinite-valued radius)."""
         return self.is_front_flat and self.is_back_flat
 

@@ -40,7 +40,16 @@ class NscObjectFace(PrintableBase):
     """A wrapper around coat/scatter settings for one non-sequential object face."""
 
     def __init__(self, owner: "NscObject", face_number: int):
-        """Construct a face wrapper."""
+        """Initialize a face wrapper.
+
+        Parameters
+        ----------
+        owner : :class:`.NscObject`
+            The NSC object that owns this face.
+
+        face_number : int
+            The 0-based index of the face within the owning object.
+        """
         self.__owner = weakref.ref(owner)
         self.__face_number = int(face_number)
 
@@ -127,7 +136,10 @@ class NscObjectFace(PrintableBase):
 
     @property
     def face_is(self) -> FaceIsType:
-        """The behavior of this face."""
+        """The behavior of this face.
+
+        This can be set to any of: "ObjectDefault", "Reflective", "Absorbing".
+        """
         return FaceIsType(int(self.TheFaceData.FaceIs))
 
     @face_is.setter
@@ -168,8 +180,8 @@ class NscObjectFace(PrintableBase):
         return ObjectScatteringTypes(csm)
 
     @property
-    def current_scatter_model_settings(self):
-        """The current scatter model settings object for this face.
+    def TheScatterModelSettings(self):
+        """The current underlying scatter model settings object for this face.
 
         Type: ``ZOSAPI.Editors.NCE.IObjectScatteringSettings``
         """
@@ -219,7 +231,13 @@ class NscObjectFace(PrintableBase):
         get_owning_opsys(self)._auto_check_status("MajorValueChanges")
 
     def use_profile(self, profile: str):
-        """Use a saved coat/scatter profile for this face."""
+        """Use a saved coat/scatter profile for this face.
+
+        Parameters
+        ----------
+        profile : str
+            The name of the saved coat/scatter profile to use.
+        """
         self._raise_if_read_only()
 
         opsys = get_owning_opsys(self)
@@ -249,7 +267,13 @@ class NscObjectFace(PrintableBase):
         opsys._auto_check_status("MajorValueChanges")
 
     def save_profile(self, profile_name: str):
-        """Save this face's coat/scatter settings as a profile."""
+        """Save this face's coat/scatter settings as a profile.
+
+        Parameters
+        ----------
+        profile_name : str
+            The name to save the coat/scatter profile as.
+        """
         was_saved = bool(self.TheFaceData.SaveProfile(str(profile_name)))
         if not was_saved:
             raise RuntimeError(f"Failed to save profile '{profile_name}' for {self.description}.")
@@ -302,7 +326,13 @@ class NscObjectFace(PrintableBase):
         return was_changed
 
     def copy_settings_from(self, from_face: "NscObjectFace"):
-        """Copy coat/scatter settings from another face to this face."""
+        """Copy coat/scatter settings from another face to this face.
+
+        Parameters
+        ----------
+        from_face : :class:`.NscObjectFace`
+            The face from which to copy the coat/scatter settings.
+        """
         self._raise_if_read_only()
         self.TheFaceData.CopySettingsFrom(from_face.TheFaceData)
         logdetail(logger, "Copied coat/scatter settings from %s to %s", from_face.description, self.description)
@@ -333,7 +363,13 @@ class NscObjectFaces(PrintableBase):
     """A container for the faces of a non-sequential object."""
 
     def __init__(self, owner: "NscObject"):
-        """Construct the face container."""
+        """Initialize the face container.
+
+        Parameters
+        ----------
+        owner : :class:`.NscObject`
+            The non-sequential object that owns this face container.
+        """
         self.__owner = weakref.ref(owner)
         self._faces: list[NscObjectFace] = []
         self.refresh()
@@ -362,7 +398,7 @@ class NscObjectFaces(PrintableBase):
         """Get the number of faces."""
         return len(self._faces)
 
-    def __reversed__(self):
+    def __reversed__(self) -> Iterator[NscObjectFace]:
         """Get a reverse iterator over the faces."""
         return reversed(self._faces)
 
@@ -370,7 +406,7 @@ class NscObjectFaces(PrintableBase):
         """Make a string representation of all face data."""
         return f"NSC object faces, {len(self)} faces\n\n" + "\n\n".join(indent(f.description) for f in self)
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return self.names
 
     @property
@@ -400,14 +436,63 @@ class NscObjectFaces(PrintableBase):
         return tuple(face.name for face in self)
 
     def get(self, key: str | int | NscObjectFace, default: Any = None) -> NscObjectFace | Any:
-        """Get a face by key, returning a default if not found."""
+        """Get a face by key, returning a default if not found.
+
+        Parameters
+        ----------
+        key : str | int | :class:`.NscObjectFace`
+            The key identifying the face.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
+
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+        default : Any
+            The value to return if the face is not found.
+
+            Default: ``None``
+
+        Returns
+        -------
+        face : :class:`.NscObjectFace` | Any
+            The resolved face if found, otherwise the default value.
+        """
         try:
             return self[key] if not isinstance(key, NscObjectFace) else self[key.face_number]
         except (KeyError, TypeError, ValueError):
             return default
 
     def index(self, key: str | int | NscObjectFace) -> int:
-        """Resolve a face key to a 0-based face number."""
+        """Resolve a face key to a 0-based face number.
+
+        Parameters
+        ----------
+        key : str | int | :class:`.NscObjectFace`
+            The key identifying the face.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
+
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+
+        Returns
+        -------
+        index : int
+            The 0-based face number corresponding to the given key.
+        """
         if isinstance(key, NscObjectFace):
             if key.owner is not self.owner:
                 raise ValueError(f"Face {key.description} belongs to a different NSC object.")
@@ -436,7 +521,24 @@ class NscObjectFaces(PrintableBase):
             self._faces.append(NscObjectFace(self.owner, face_number))
 
     def copy_settings_to_all(self, from_face: str | int | NscObjectFace):
-        """Copy one face's coat/scatter settings to all faces on the owning object."""
+        """Copy one face's coat/scatter settings to all faces on the owning object.
+
+        Parameters
+        ----------
+        from_face : str | int | :class:`.NscObjectFace`
+            The key identifying the face.
+
+            This can be given as:
+                - a :class:`.NscObjectFace` instance directly (for example, ``opsys[5].faces[1]``)
+                - a string representing the face name (for example, "1, Front Face")
+                - an integer face number (0-based indexing)
+
+            .. hint::
+
+                When a string is given, the face will be looked-up on the object using a regular expression search
+                with caseless matching - for example, if the object has a face named "1, Front Face" then
+                `face="front"` will match this face.
+        """
         face = self[from_face] if not isinstance(from_face, NscObjectFace) else from_face
         self.TheCoatScatterData.CopySettingsToAllFaces(face.TheFaceData)
         logdetail(

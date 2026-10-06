@@ -67,12 +67,12 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
     data_class_type = DetectorObjectData
 
     @property
-    def is_detector(self):
+    def is_detector(self) -> Literal[True]:
         """Return true as this NSC object is of detector type."""
         return True
 
     @property
-    def is_source(self):
+    def is_source(self) -> Literal[False]:
         """Return false as this NSC object is not of source type."""
         return False
 
@@ -131,7 +131,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
     # fmt: on
 
     def extract_coherent_data(self, data_type, from_file: str | Path | None = None):
-        """Return the coherent data from the detector as a 2D numpy array.
+        """Return the coherent data from the detector as a quantity-wrapped 2D numpy array.
 
         Parameters
         ----------
@@ -139,7 +139,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
             The type of coherent data to return. Must be one of "complex", "real", "imaginary", "amplitude",
             "power", or "phase".
 
-        from_file : str or Path, optional
+        from_file : str | pathlib.Path | None
             A file containing detector data to temporarily load before extracting the coherent data. This allows
             for the extraction of coherent data from a file on disk without permanently altering the state of the
             detector object.
@@ -149,7 +149,8 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         Returns
         -------
         out : :class:`numpy.ndarray` | :class:`pint.Quantity`[:class:`numpy.ndarray`]
-            A 2D numpy array containing the requested coherent data from the detector.
+            A 2D numpy array containing the requested coherent data from the detector. If `data_type` is one of
+            "amplitude", "power", or "phase", the array will be wrapped as a :class:`pint.Quantity`.
         """
 
         def func():
@@ -183,7 +184,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
     def extract_flux_data(
         self, data_type: _Ty_FluxDataType = "flux", from_file: str | Path | None = None
     ) -> DoubleArrayQuantityTy:
-        """Return the flux data from the detector as a 2D numpy array.
+        """Return the flux data from the detector as a quantity-wrapped 2D numpy array.
 
         Parameters
         ----------
@@ -193,7 +194,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
             Default: "flux"
 
-        from_file : str or Path, optional
+        from_file : str | pathlib.Path | None
             A file containing detector data to temporarily load before extracting the flux data. This allows
             for the extraction of flux data from a file on disk without permanently altering the state of the
             detector object.
@@ -203,7 +204,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
         Returns
         -------
         out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
-            A 2D numpy array containing the requested flux data from the detector, with appropriate units.
+            A 2D numpy array, wrapped as a :class:`pint.Quantity`, containing the flux data from the detector.
         """
 
         def func():
@@ -279,7 +280,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
             Default: "power"
 
-        from_file : str or Path, optional
+        from_file : str | pathlib.Path | None
             A file containing detector data to temporarily load before extracting and plotting the coherent
             data. This allows for the plotting of coherent data from a file on disk without permanently altering
             the state of the detector.
@@ -394,7 +395,7 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
             Default: "flux"
 
-        from_file : str or Path, optional
+        from_file : str | pathlib.Path | None
             A file containing detector data to temporarily load before extracting and plotting the flux
             data. This allows for the plotting of flux data from a file on disk without permanently altering
             the state of the detector object.
@@ -478,12 +479,14 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Parameters
         ----------
-        filename : str or Path
+        filename : str | pathlib.Path
             The path to the file containing the detector data to load.
 
-        append : bool, optional
+        append : bool
             If True, the data from the file will be appended to the existing detector data. If
             False (the default), the existing detector data will be cleared before loading the new data.
+
+            Default: False
 
         Raises
         ------
@@ -524,12 +527,14 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Parameters
         ----------
-        filename : str or Path
+        filename : str | pathlib.Path
             The path to the file containing the detector data to load.
 
-        append : bool, optional
+        append : bool
             If True, the data from the file will be appended to the existing detector data. If
             False (the default), the existing detector data will be cleared before loading the new data.
+
+            Default: False
 
         Yields
         ------
@@ -583,20 +588,22 @@ class DetectorObject(NscObject[T_DetectorObjData], abc.ABC):
 
         Parameters
         ----------
-        filename : str or Path, optional
+        filename : str | pathlib.Path | None
             The path to the file where the detector data should be saved.
 
             Default: None, such that the data will be saved to a file in the lens file directory
             with an automatically generated name.
 
-        on_overwrite : {"pass", "warn", "raise"}, optional
+        on_overwrite : {"pass", "warn", "raise"}
             The behavior when the specified filename already exists. If "pass", the existing file will be
             silently overwritten. If "warn", a warning will be logged and the file will be overwritten. If
             "raise", a FileExistsError will be raised.
 
+            Default: "warn"
+
         Returns
         -------
-        out : Path
+        out : pathlib.Path
             The path to the file where the detector data was saved.
 
         Raises
