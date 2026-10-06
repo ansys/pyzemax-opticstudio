@@ -270,8 +270,7 @@ class StandardSpotAnalysis(Analysis[StandardSpotOutput]):
         use_direction_cosines : bool
             Whether to compute ray direction cosines instead of spatial coordinates.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.

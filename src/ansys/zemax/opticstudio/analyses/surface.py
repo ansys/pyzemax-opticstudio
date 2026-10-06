@@ -17,7 +17,7 @@
 """Surface analysis classes."""
 
 from contextlib import contextmanager
-from typing import Iterable, Literal
+from typing import Generator, Iterable, Literal, cast
 
 from .._setting_info import _SURF_SETTING_INFO, _SettingInfo
 from ..enums.analyses import AnalysisType
@@ -448,7 +448,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Sag analysis."""
+        """Initialize the Surface Sag analysis."""
         super().__init__(AnalysisType.SurfaceSag, opsys, **kwargs)
 
     @Task._wraps_run
@@ -469,10 +469,18 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -482,7 +490,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             Default: None, such that the current value of this setting is used.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -505,12 +513,13 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, such that the current value of this setting is used.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
@@ -520,8 +529,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSagAnalysis.consider_off_axis_aperture` is used.
+            Default: None, such that the current value of this setting is used.
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
@@ -579,9 +587,12 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -591,7 +602,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -614,12 +625,13 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -641,15 +653,18 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                remove_option=remove_option,
-                criterion=criterion,
-                consider_off_axis_aperture=consider_off_axis_aperture,
-                reversed=reversed,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    remove_option=remove_option,
+                    criterion=criterion,
+                    consider_off_axis_aperture=consider_off_axis_aperture,
+                    reversed=reversed,
+                ),
             ),
         )
 
@@ -664,7 +679,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -673,9 +688,12 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -685,7 +703,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -708,12 +726,13 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -729,6 +748,11 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -741,7 +765,7 @@ class SurfaceSagAnalysis(BaseSurfaceAnalysis[SurfaceSagOutput], BaseSurfaceSagAn
                 reversed=reversed,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Surface Sag Cross #####
@@ -758,7 +782,7 @@ class SurfaceSagCrossAnalysis(
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Sag Cross analysis."""
+        """Initialize the Surface Sag Cross analysis."""
         super().__init__(AnalysisType.SurfaceSagCross, opsys, **kwargs)
 
     @Task._wraps_run
@@ -780,10 +804,18 @@ class SurfaceSagCrossAnalysis(
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -798,7 +830,7 @@ class SurfaceSagCrossAnalysis(
             Default: None, such that the current value of this setting is used.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -819,15 +851,15 @@ class SurfaceSagCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
@@ -837,8 +869,7 @@ class SurfaceSagCrossAnalysis(
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSagCrossAnalysis.consider_off_axis_aperture` is used.
+            Default: None, such that the current value of this setting is used.
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
@@ -899,9 +930,12 @@ class SurfaceSagCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -916,7 +950,7 @@ class SurfaceSagCrossAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -939,12 +973,13 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -966,16 +1001,19 @@ class SurfaceSagCrossAnalysis(
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                angle=angle,
-                remove_option=remove_option,
-                criterion=criterion,
-                consider_off_axis_aperture=consider_off_axis_aperture,
-                reversed=reversed,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    angle=angle,
+                    remove_option=remove_option,
+                    criterion=criterion,
+                    consider_off_axis_aperture=consider_off_axis_aperture,
+                    reversed=reversed,
+                ),
             ),
         )
 
@@ -991,7 +1029,7 @@ class SurfaceSagCrossAnalysis(
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -1000,9 +1038,12 @@ class SurfaceSagCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Sag is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface sag is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1017,7 +1058,7 @@ class SurfaceSagCrossAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1040,12 +1081,13 @@ class SurfaceSagCrossAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -1061,6 +1103,11 @@ class SurfaceSagCrossAnalysis(
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -1074,7 +1121,7 @@ class SurfaceSagCrossAnalysis(
                 reversed=reversed,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Surface Slope #####
@@ -1090,16 +1137,16 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Slope analysis."""
+        """Initialize the Surface Slope analysis."""
         super().__init__(AnalysisType.SurfaceSlope, opsys, **kwargs)
 
     @property
-    def data(self):
+    def data(self) -> _TY_DATA:
         """Data option used for surface slope analysis."""
         return self.settings_view.data
 
     @data.setter
-    def data(self, value):
+    def data(self, value: _TY_DATA):
         self.settings_view.data = value
 
     @Task._wraps_run
@@ -1121,10 +1168,18 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -1140,7 +1195,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             Default: None, such that the current value of this setting is used.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1163,12 +1218,13 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, such that the current value of this setting is used.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, such that the current value of this setting is used.
 
@@ -1178,8 +1234,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: None, such that the current value of this setting is used.
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
@@ -1240,9 +1295,12 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1258,7 +1316,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1281,12 +1339,13 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -1308,16 +1367,19 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                data=data,
-                remove_option=remove_option,
-                criterion=criterion,
-                consider_off_axis_aperture=consider_off_axis_aperture,
-                reversed=reversed,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    data=data,
+                    remove_option=remove_option,
+                    criterion=criterion,
+                    consider_off_axis_aperture=consider_off_axis_aperture,
+                    reversed=reversed,
+                ),
             ),
         )
 
@@ -1333,7 +1395,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -1342,9 +1404,12 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1360,7 +1425,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1383,12 +1448,13 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -1404,6 +1470,11 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -1417,7 +1488,7 @@ class SurfaceSlopeAnalysis(BaseSurfaceAnalysis[SurfaceSlopeOutput], BaseSurfaceS
                 reversed=reversed,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Surface Slope Cross #####
@@ -1433,16 +1504,16 @@ class SurfaceSlopeCrossAnalysis(
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Slope analysis."""
+        """Initialize the Surface Slope analysis."""
         super().__init__(AnalysisType.SurfaceSlopeCross, opsys, **kwargs)
 
     @property
-    def data(self):
+    def data(self) -> _TY_DATA:
         """Data option used for surface slope cross analysis."""
         return self.settings_view.data
 
     @data.setter
-    def data(self, value):
+    def data(self, value: _TY_DATA):
         self.settings_view.data = value
 
     @Task._wraps_run
@@ -1465,10 +1536,18 @@ class SurfaceSlopeCrossAnalysis(
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -1489,7 +1568,7 @@ class SurfaceSlopeCrossAnalysis(
             Default: None, such that the current value of this setting is used.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1510,18 +1589,17 @@ class SurfaceSlopeCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: None, such that the current value of this setting
-            is used.
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
+
+            Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -1529,15 +1607,12 @@ class SurfaceSlopeCrossAnalysis(
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: None, such that the current value of this setting is used.
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value of this setting
-            is used.
-
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -1596,9 +1671,12 @@ class SurfaceSlopeCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1619,7 +1697,7 @@ class SurfaceSlopeCrossAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1642,12 +1720,13 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -1669,17 +1748,20 @@ class SurfaceSlopeCrossAnalysis(
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                data=data,
-                angle=angle,
-                remove_option=remove_option,
-                criterion=criterion,
-                consider_off_axis_aperture=consider_off_axis_aperture,
-                reversed=reversed,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    data=data,
+                    angle=angle,
+                    remove_option=remove_option,
+                    criterion=criterion,
+                    consider_off_axis_aperture=consider_off_axis_aperture,
+                    reversed=reversed,
+                ),
             ),
         )
 
@@ -1696,7 +1778,7 @@ class SurfaceSlopeCrossAnalysis(
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -1705,9 +1787,12 @@ class SurfaceSlopeCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Slope is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface slope is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1728,7 +1813,7 @@ class SurfaceSlopeCrossAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1751,12 +1836,13 @@ class SurfaceSlopeCrossAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -1772,6 +1858,11 @@ class SurfaceSlopeCrossAnalysis(
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -1786,7 +1877,7 @@ class SurfaceSlopeCrossAnalysis(
                 reversed=reversed,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Surface Curvature #####
@@ -1804,16 +1895,16 @@ class SurfaceCurvatureAnalysis(
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Curvature analysis."""
+        """Initialize the Surface Curvature analysis."""
         super().__init__(AnalysisType.SurfaceCurvature, opsys, **kwargs)
 
     @property
-    def data(self):
+    def data(self) -> _TY_DATA:
         """Data option used for surface curvature analysis."""
         return self.settings_view.data
 
     @data.setter
-    def data(self, value):
+    def data(self, value: _TY_DATA):
         self.settings_view.data = value
 
     @Task._wraps_run
@@ -1835,10 +1926,18 @@ class SurfaceCurvatureAnalysis(
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface curvature is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -1854,7 +1953,7 @@ class SurfaceCurvatureAnalysis(
             Default: None, such that the current value of this setting is used.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1875,18 +1974,17 @@ class SurfaceCurvatureAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: None, such that the current value of this setting
-            is used.
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
+
+            Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -1894,14 +1992,12 @@ class SurfaceCurvatureAnalysis(
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceSlopeAnalysis.consider_off_axis_aperture` is used.
+            Default: None, such that the current value of this setting is used.
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -1957,9 +2053,12 @@ class SurfaceCurvatureAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface curvature is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -1975,7 +2074,7 @@ class SurfaceCurvatureAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -1998,12 +2097,13 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -2025,16 +2125,19 @@ class SurfaceCurvatureAnalysis(
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                data=data,
-                remove_option=remove_option,
-                criterion=criterion,
-                consider_off_axis_aperture=consider_off_axis_aperture,
-                reversed=reversed,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    data=data,
+                    remove_option=remove_option,
+                    criterion=criterion,
+                    consider_off_axis_aperture=consider_off_axis_aperture,
+                    reversed=reversed,
+                ),
             ),
         )
 
@@ -2050,7 +2153,7 @@ class SurfaceCurvatureAnalysis(
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -2059,9 +2162,12 @@ class SurfaceCurvatureAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface curvature is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -2077,7 +2183,7 @@ class SurfaceCurvatureAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -2100,12 +2206,13 @@ class SurfaceCurvatureAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -2121,6 +2228,11 @@ class SurfaceCurvatureAnalysis(
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -2134,7 +2246,7 @@ class SurfaceCurvatureAnalysis(
                 reversed=reversed,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Surface Curvature Cross #####
@@ -2152,16 +2264,16 @@ class SurfaceCurvatureCrossAnalysis(
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Curvature analysis."""
+        """Initialize the Surface Curvature Cross analysis."""
         super().__init__(AnalysisType.SurfaceCurvatureCross, opsys, **kwargs)
 
     @property
-    def data(self):
+    def data(self) -> _TY_DATA:
         """Data option used for surface curvature cross analysis."""
         return self.settings_view.data
 
     @data.setter
-    def data(self, value):
+    def data(self, value: _TY_DATA):
         self.settings_view.data = value
 
     @Task._wraps_run
@@ -2184,35 +2296,39 @@ class SurfaceCurvatureCrossAnalysis(
 
         Parameters
         ----------
-        surf : :class:`.Surface` | str | int
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+        name : str
+            Name to assign to the resulting output object.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None
+
+        surf : :class:`.Surface` | str | int
+            Surface at which the surface curvature is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
+
+            Default: None, such that the current value of this setting is used.
 
         sampling : {"33", "65", "129","257", "513", "1025", "2049", "4097", "8193", "16385"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         data : {"tangential", "sagittal", "x", "y", "modulus"}
             Choose "tangential", "sagittal", "x", "y", or "modulus". Modulus is defined as the maximum length
             of the curvature vector.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         angle : :class:`pint.Quantity` | float | int | str
             Choose the orientation angle in degrees relative to the local x axis for the cross section.
 
-            Default: None, such that the current value of this setting
-            is used.
+            Default: None, such that the current value of this setting is used.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -2233,18 +2349,17 @@ class SurfaceCurvatureCrossAnalysis(
             If "Composite Sag" is selected, the analysis displays the sag profile of the surface being considered,
             ignoring any Composite Add-on surfaces added to it.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureCrossAnalysis.remove_option` is used.
+            Default: None, such that the current value of this setting is used.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
 
-            Default: None, such that the current value of this setting
-            is used.
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
+
+            Default: None, such that the current value of this setting is used.
 
         consider_off_axis_aperture : bool
             If True, the plot will consider any apertures defined in the Surface Properties of the surface.
@@ -2252,15 +2367,12 @@ class SurfaceCurvatureCrossAnalysis(
             Valid apertures for this option will be: Circular Aperture, Rectangular Aperture, Elliptical Aperture,
             User Aperture, and Floating Aperture.
 
-            Default: None, such that the current value as given by
-            :attr:`.SurfaceCurvatureCrossAnalysis.consider_off_axis_aperture` is used.
+            Default: None, such that the current value of this setting is used.
 
         reversed : bool
             This will only be used when the criterion is "minimum_volume".
 
-            Default: None, such that the current value of this setting
-            is used.
-
+            Default: None, such that the current value of this setting is used.
 
         Returns
         -------
@@ -2319,9 +2431,12 @@ class SurfaceCurvatureCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Curvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface curvature is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -2342,7 +2457,7 @@ class SurfaceCurvatureCrossAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -2365,12 +2480,13 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -2392,17 +2508,20 @@ class SurfaceCurvatureCrossAnalysis(
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                data=data,
-                angle=angle,
-                remove_option=remove_option,
-                criterion=criterion,
-                consider_off_axis_aperture=consider_off_axis_aperture,
-                reversed=reversed,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    data=data,
+                    angle=angle,
+                    remove_option=remove_option,
+                    criterion=criterion,
+                    consider_off_axis_aperture=consider_off_axis_aperture,
+                    reversed=reversed,
+                ),
             ),
         )
 
@@ -2419,7 +2538,7 @@ class SurfaceCurvatureCrossAnalysis(
         consider_off_axis_aperture: bool | None = None,
         reversed: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -2428,9 +2547,12 @@ class SurfaceCurvatureCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Cuvature is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface curvature is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -2451,7 +2573,7 @@ class SurfaceCurvatureCrossAnalysis(
             Default: None, meaning this setting will not be updated.
 
         remove_option : {"none", "radius", "bfs", "base_sag", "composite_sag"}
-            The Remove selection gives the option to remove "none", "radius", "bfs", "base_sag" or "composite_sag".
+            The remove selection gives the option to remove specific components of the surface sag.
 
             If "radius" is selected, the base radius of curvature of the surface will be subtracted from the
             current sag, and the difference will be reported.
@@ -2474,12 +2596,13 @@ class SurfaceCurvatureCrossAnalysis(
 
             Default: None, meaning this setting will not be updated.
 
-        criterion : {"minimum_volume","minimum_rms","minimum_rms_with_offset"}
-            The Criterion selection appears when Remove "bfs is selected and gives the option to select
-            "minimum_volume", "minimum_rms", "minimum_rms_with_offset". When "minimum_volume" is selected,
-            a new option "reversed" will be used. It changes the sign on the radius of curvature of the best-fit
-            sphere. This results in fitting, for example, a concave best fit sphere instead of a convex best fit
-            sphere. These selections indicate where the Best Fit Sphere will be subtracted from the surface.
+        criterion : {"minimum_volume", "minimum_rms", "minimum_rms_with_offset"}
+            The criterion selection applies when removing the best-fit sphere from the surface sag.
+
+            When "minimum_volume" is selected, a new option "reversed" will be used. It changes the sign on the
+            radius of curvature of the best-fit sphere. This results in fitting, for example, a concave best fit
+            sphere instead of a convex best fit sphere. These selections indicate where the Best Fit Sphere will
+            be subtracted from the surface.
 
             Default: None, meaning this setting will not be updated.
 
@@ -2495,6 +2618,11 @@ class SurfaceCurvatureCrossAnalysis(
             This will only be used when the criterion is "minimum_volume".
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -2509,7 +2637,7 @@ class SurfaceCurvatureCrossAnalysis(
                 reversed=reversed,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Surface Phase #####
@@ -2524,7 +2652,7 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Phase analysis."""
+        """Initialize the Surface Phase analysis."""
         super().__init__(AnalysisType.SurfacePhase, opsys, **kwargs)
 
     @Task._wraps_run
@@ -2545,10 +2673,18 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -2628,9 +2764,12 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -2664,15 +2803,18 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                remove_piston=remove_piston,
-                remove_tilt_x=remove_tilt_x,
-                remove_tilt_y=remove_tilt_y,
-                remove_power=remove_power,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    remove_piston=remove_piston,
+                    remove_tilt_x=remove_tilt_x,
+                    remove_tilt_y=remove_tilt_y,
+                    remove_power=remove_power,
+                ),
             ),
         )
 
@@ -2687,7 +2829,7 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -2696,9 +2838,12 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -2726,6 +2871,11 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
             Remove the Power, which is calculated using a Zernike decomposition.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -2738,7 +2888,7 @@ class SurfacePhaseAnalysis(BaseSurfaceAnalysis[SurfacePhaseOutput], BaseSurfaceP
                 remove_power=remove_power,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Surface Phase Cross #####
@@ -2755,7 +2905,7 @@ class SurfacePhaseCrossAnalysis(
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Phase Cross analysis."""
+        """Initialize the Surface Phase Cross analysis."""
         super().__init__(AnalysisType.SurfacePhaseCross, opsys, **kwargs)
 
     @Task._wraps_run
@@ -2777,10 +2927,18 @@ class SurfacePhaseCrossAnalysis(
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -2872,9 +3030,12 @@ class SurfacePhaseCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -2913,16 +3074,19 @@ class SurfacePhaseCrossAnalysis(
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                angle=angle,
-                remove_piston=remove_piston,
-                remove_tilt_x=remove_tilt_x,
-                remove_tilt_y=remove_tilt_y,
-                remove_power=remove_power,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    angle=angle,
+                    remove_piston=remove_piston,
+                    remove_tilt_x=remove_tilt_x,
+                    remove_tilt_y=remove_tilt_y,
+                    remove_power=remove_power,
+                ),
             ),
         )
 
@@ -2938,7 +3102,7 @@ class SurfacePhaseCrossAnalysis(
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -2947,9 +3111,12 @@ class SurfacePhaseCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -2982,6 +3149,11 @@ class SurfacePhaseCrossAnalysis(
             Remove the Power, which is calculated using a Zernike decomposition.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -2995,7 +3167,7 @@ class SurfacePhaseCrossAnalysis(
                 remove_power=remove_power,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Phase Slope #####
@@ -3013,16 +3185,16 @@ class SurfacePhaseSlopeAnalysis(
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Phase Slope analysis."""
+        """Initialize the Surface Phase Slope analysis."""
         super().__init__(AnalysisType.SurfacePhaseSlope, opsys, **kwargs)
 
     @property
-    def data(self):
+    def data(self) -> _TY_DATA:
         """Data option used for surface phase slope analysis."""
         return self.settings_view.data
 
     @data.setter
-    def data(self, value):
+    def data(self, value: _TY_DATA):
         self.settings_view.data = value
 
     @Task._wraps_run
@@ -3044,10 +3216,18 @@ class SurfacePhaseSlopeAnalysis(
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -3139,9 +3319,12 @@ class SurfacePhaseSlopeAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -3180,16 +3363,19 @@ class SurfacePhaseSlopeAnalysis(
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                data=data,
-                remove_piston=remove_piston,
-                remove_tilt_x=remove_tilt_x,
-                remove_tilt_y=remove_tilt_y,
-                remove_power=remove_power,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    data=data,
+                    remove_piston=remove_piston,
+                    remove_tilt_x=remove_tilt_x,
+                    remove_tilt_y=remove_tilt_y,
+                    remove_power=remove_power,
+                ),
             ),
         )
 
@@ -3205,7 +3391,7 @@ class SurfacePhaseSlopeAnalysis(
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -3214,9 +3400,12 @@ class SurfacePhaseSlopeAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -3249,6 +3438,11 @@ class SurfacePhaseSlopeAnalysis(
             Remove the Power, which is calculated using a Zernike decomposition.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -3262,7 +3456,7 @@ class SurfacePhaseSlopeAnalysis(
                 remove_power=remove_power,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
 
 
 ##### Phase Slope Cross #####
@@ -3280,16 +3474,16 @@ class SurfacePhaseSlopeCrossAnalysis(
     }
 
     def __init__(self, opsys=None, **kwargs):
-        """Construct the Surface Phase Slope Cross analysis."""
+        """Initialize the Surface Phase Slope Cross analysis."""
         super().__init__(AnalysisType.SurfacePhaseSlopeCross, opsys, **kwargs)
 
     @property
-    def data(self):
+    def data(self) -> _TY_DATA:
         """Data option used for surface phase slope cross analysis."""
         return self.settings_view.data
 
     @data.setter
-    def data(self, value):
+    def data(self, value: _TY_DATA):
         self.settings_view.data = value
 
     @Task._wraps_run
@@ -3312,10 +3506,18 @@ class SurfacePhaseSlopeCrossAnalysis(
 
         Parameters
         ----------
+        name : str
+            Name to assign to the resulting output object.
+
+            Default: None
+
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, such that the current value of this setting is used.
 
@@ -3416,9 +3618,12 @@ class SurfacePhaseSlopeCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -3462,17 +3667,20 @@ class SurfacePhaseSlopeCrossAnalysis(
         settings : :class:`.ConfigSettingsView`
             A view object of the underlying settings.
         """
-        return super().settings(
-            lock,
-            **filter_none_to_dict(
-                surf=surf,
-                sampling=sampling,
-                data=data,
-                angle=angle,
-                remove_piston=remove_piston,
-                remove_tilt_x=remove_tilt_x,
-                remove_tilt_y=remove_tilt_y,
-                remove_power=remove_power,
+        return cast(
+            ConfigSettingsView,
+            super().settings(
+                lock,
+                **filter_none_to_dict(
+                    surf=surf,
+                    sampling=sampling,
+                    data=data,
+                    angle=angle,
+                    remove_piston=remove_piston,
+                    remove_tilt_x=remove_tilt_x,
+                    remove_tilt_y=remove_tilt_y,
+                    remove_power=remove_power,
+                ),
             ),
         )
 
@@ -3489,7 +3697,7 @@ class SurfacePhaseSlopeCrossAnalysis(
         remove_tilt_y: bool | None = None,
         remove_power: bool | None = None,
         **_,
-    ):
+    ) -> Generator[ConfigSettingsView, None, None]:
         """Use temporary settings in a context-managed scope.
 
         Parameters
@@ -3498,9 +3706,12 @@ class SurfacePhaseSlopeCrossAnalysis(
             See :meth:`.Task.settings`.
 
         surf : :class:`.Surface` | str | int
-            Surface at which the Phase is to be evaluated. This can be a :class:`.Surface`
-            instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
-            to the surface number, or a string corresponding to a surface alias / name.
+            Surface at which the surface phase is to be evaluated.
+
+            This can be given as:
+                - a :class:`.Surface` instance directly (for example, ``opsys[1]``)
+                - a string representing the surface name (for example, "Front Surface")
+                - an integer surface number (0-based indexing)
 
             Default: None, meaning this setting will not be updated.
 
@@ -3538,6 +3749,11 @@ class SurfacePhaseSlopeCrossAnalysis(
             Remove the Power, which is calculated using a Zernike decomposition.
 
             Default: None, meaning this setting will not be updated.
+
+        Yields
+        ------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
         """
         with super().temp_settings(
             lock,
@@ -3552,4 +3768,4 @@ class SurfacePhaseSlopeCrossAnalysis(
                 remove_power=remove_power,
             ),
         ) as settings_view:
-            yield settings_view
+            yield cast(ConfigSettingsView, settings_view)
