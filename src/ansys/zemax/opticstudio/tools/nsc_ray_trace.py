@@ -1,4 +1,18 @@
-# pyright: reportReturnType=false
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """NSC ray trace tool related classes."""
 
@@ -6,14 +20,18 @@ from contextlib import contextmanager
 import logging
 import os
 from pathlib import Path
-from typing import Iterable, Literal
+import tempfile
+from typing import TYPE_CHECKING, Iterable, Literal, Mapping
 
 from .. import Quantity
 from .._setting_info import _SettingInfo, _validate_num_cores
 from ..enums.files import ZRDFormatType
 from ..enums.tools import ToolType
+from ..env import logdetail, tighten_log_level
 from ..results.outputs.tools.nsc_ray_trace import (
     NscRayTraceExecMetadata,
+    NscRayTraceExplicitRaysExecMetadata,
+    NscRayTraceExplicitRaysOutput,
     NscRayTraceGenSourceExecMetadata,
     NscRayTraceGenZRDExecMetadata,
     NscRayTraceOutput,
@@ -22,8 +40,12 @@ from ..results.outputs.tools.nsc_ray_trace import (
 )
 from ..task import SettingsView, Task
 from ..utilities.misc import filter_none_to_dict, has_path
-from .arghelpers import SourceFileOption, ZRDFileOption
+from .arghelpers import ExplicitNscRays, SourceFileOption, ZRDFileOption
 from .tool import Tool
+
+if TYPE_CHECKING:
+    from ..nsc_objects.sources.ray import SourceRayObject
+    from ..parameter.base import Parameter
 
 logger = logging.getLogger(__name__)
 
@@ -254,6 +276,8 @@ class NscRayTraceTool(Tool):
         *,
         show_progress: bool | Literal["auto"] = "auto",
         clear_detectors: bool = True,
+        num_rays_per_source: int | Mapping[str, int] | None = None,
+        explicit_rays: ExplicitNscRays | None = None,
         num_cores: int | Literal["auto"] | None = None,
         use_pol: bool | None = None,
         ignore_err: bool | None = None,
@@ -279,6 +303,28 @@ class NscRayTraceTool(Tool):
             Whether to clear detectors before executing the ray trace.
 
             Default: True
+
+        num_rays_per_source : int | Mapping[str, int] | None
+            Optional override for the number of rays to use per source object defined in the system. If given
+            as an integer, all sources with launch this many rays. If specified as a mapping (for example as a
+            dict) then this is interpreted as the source name to number of rays for each source - any sources
+            left out from the mapping will default to using their currently defined
+            :attr:`.SourceObject.num_analysis_rays`. Including the wildcard, ``"*"``, key in the mapping will
+            result in any sources (excluded from the mapping) taking on the corresponding number of rays instead.
+
+            Default: None, such that each source uses its currently defined :attr:`.SourceObject.num_analysis_rays`.
+
+        explicit_rays : :class:`.ExplicitNscRays` | None
+            Optional ray starting coordinates and direction cosines to include in the ray trace.
+
+            .. warning::
+
+                Use of this argument is recommended only for investigating a few specific rays, rather than for
+                tracing a large number of rays in a regular pattern. This is because each explicit ray is traced
+                from its own temporary source ray object which is created for the purpose of the ray trace, and so
+                performance will be significantly worse than using the standard source objects defined in the system.
+
+            Default: None
 
         num_cores : int | "auto"
             Number of CPU cores to use for the ray trace. If set to "auto", then
@@ -340,24 +386,105 @@ class NscRayTraceTool(Tool):
         if clear_detectors:
             self.clear_detectors()
 
-        if all_sources := tuple(self.opsys.filter_sources()):
+        opsys = self.opsys.infer_as("nsc")
+        tmp_source_rays: list["SourceRayObject"] = []
+        create_explicit_rays_output = False
+        if explicit_rays is not None:
+            from ..nsc_objects.sources.ray import SourceRayObjectData
+
+            try:
+                num_explicit_rays = explicit_rays._check_shapes()
+            except ValueError as e:
+                raise ValueError("Error in explicit_rays argument: " + str(e)) from e
+
+            if not rayfile:
+                create_explicit_rays_output = True
+                with tempfile.NamedTemporaryFile(suffix=".zrd") as temp_rayfile:
+                    rayfile = ZRDFileOption(Path(temp_rayfile.name).name, ZRDFormatType.UncompressedFullData)
+                logger.info(
+                    "No rayfile provided for ray trace with explicit rays defined; using temporary "
+                    "rayfile '%s' to save rays to for processing.",
+                    rayfile.filename,
+                )
+
+            logdetail(
+                logger,
+                "Appending %d explicit rays to temporary source ray object(s) for ray trace.",
+                num_explicit_rays,
+            )
+            with tighten_log_level("WARNING"):
+                primary_wavenum = opsys.primary_wavelength.number
+                for x, y, z, l, m, n, wavenum, power in explicit_rays:
+                    tmp_source_rays.append(
+                        opsys.append(
+                            data=SourceRayObjectData(
+                                num_analysis_rays=1,
+                                x=x,
+                                y=y,
+                                z=z,
+                                x_cosine=l,
+                                y_cosine=m,
+                                z_cosine=n,
+                                wave_number=int(wavenum) if wavenum >= 0 else primary_wavenum,
+                                power=power,
+                            )
+                        )
+                    )
+
+            logger.info("%d explicit rays will be traced from temporary source ray object(s).", num_explicit_rays)
+
+        restore_ray_values: dict["Parameter", int] | None = None
+        if all_sources := tuple(opsys.filter_sources()):
+            if num_rays_per_source is not None:
+                if explicit_rays is None and (
+                    (isinstance(num_rays_per_source, Mapping) and sum(num_rays_per_source.values()) == 0)
+                    or num_rays_per_source == 0
+                ):
+                    raise RuntimeError("Number of rays per source override does not define any rays to trace!")
+
+                logger.info("Using temporary number of rays per source override: %s", num_rays_per_source)
+                restore_ray_values = {src.num_analysis_rays: src.num_analysis_rays.value for src in all_sources}
+                with tighten_log_level("WARNING"):
+                    for src in all_sources:
+                        if src in tmp_source_rays:
+                            continue
+
+                        if isinstance(num_rays_per_source, Mapping):
+                            src.num_analysis_rays = num_rays_per_source.get(
+                                src.name, num_rays_per_source.get("*", src.num_analysis_rays.value)
+                            )
+                        else:
+                            src.num_analysis_rays = num_rays_per_source
+
             if sources := tuple(src for src in all_sources if src.num_analysis_rays.value > 0):
-                total_rays = sum(src.num_analysis_rays.value for src in sources)
+                total_rays = sum(src.total_num_analysis_rays for src in sources)
                 if show_progress == "auto":
                     show_progress = total_rays >= int(1e6)
 
-                logger.info(
-                    "%d total rays will be traced from the following sources:\n  - %s",
-                    total_rays,
-                    "\n  - ".join(
-                        f"{src.name} ({src.obj_type.name}): {src.num_analysis_rays.value} rays" for src in sources
-                    ),
+                implicit_sources = tuple(
+                    src for src in all_sources if src not in tmp_source_rays and src.num_analysis_rays.value > 0
                 )
+                if implicit_sources:
+                    logger.info(
+                        "%d total rays will be traced from the following sources:\n  - %s",
+                        total_rays,
+                        "\n  - ".join(
+                            (
+                                f"{src.name} ({src.obj_type.name}): {src.total_num_analysis_rays} rays"
+                                + (
+                                    f" ({src.array_settings.getdata().description})"
+                                    if src.array_settings is not None
+                                    else ""
+                                )
+                            )
+                            for src in implicit_sources
+                        ),
+                    )
             else:
-                msg = f"All source(s) in system '{self.opsys.name}' have zero analysis rays. Cannot perform ray trace."
+                msg = f"All source(s) in system '{opsys.name}' have zero analysis rays. Cannot perform ray trace."
                 raise RuntimeError(msg)
         else:
-            msg = f"No sources defined in system '{self.opsys.name}'. Cannot perform ray trace."
+            msg = f"No sources defined in system '{opsys.name}'. Cannot perform ray trace."
             raise RuntimeError(msg)
 
         base_meta = self._base_run(
@@ -373,8 +500,16 @@ class NscRayTraceTool(Tool):
                 ray_filter=ray_filter,
             ),
         )
+        if restore_ray_values is not None:
+            with tighten_log_level("WARNING"):
+                for param, initial_rays in restore_ray_values.items():
+                    param.value = initial_rays
 
-        source_units = self.opsys.system_data.units.source_units
+        with tighten_log_level("WARNING"):
+            for tmp_source in reversed(tmp_source_rays):
+                opsys.remove(tmp_source)
+
+        source_units = opsys.system_data.units.source_units
 
         settings_cache = self.get_last_settings()
         saving_rays: bool = settings_cache.get("save_rays", False)
@@ -389,11 +524,21 @@ class NscRayTraceTool(Tool):
 
         stg_rayfile: ZRDFileOption | SourceFileOption = settings_cache["rayfile"]
         if isinstance(stg_rayfile, ZRDFileOption):
-            zrd_file = self.opsys.filepath.parent / str(stg_rayfile.filename)
+            zrd_file = opsys.filepath.parent / str(stg_rayfile.filename)
             if zrd_file.is_file():
                 logger.info("ZRD file successfully written to: '%s'", zrd_file)
             else:
                 logger.error("Ray trace completed, but a ZRD file was not written to: '%s'", zrd_file)
+
+            if create_explicit_rays_output and explicit_rays is not None:
+                meta = NscRayTraceExplicitRaysExecMetadata(
+                    **base_meta.asdict(),
+                    total_energy=Quantity(self.TheTool.GetTotalRayEnergy(), source_units),
+                    lost_energy=Quantity(self.TheTool.DeadRayErrors, source_units),
+                    lost_thresh=Quantity(self.TheTool.DeadRayThreshold, source_units),
+                    num_rays=len(explicit_rays),
+                )
+                return NscRayTraceExplicitRaysOutput(meta, opsys, zrd_file, name=name)
 
             meta = NscRayTraceGenZRDExecMetadata(
                 **base_meta.asdict(),
@@ -404,9 +549,9 @@ class NscRayTraceTool(Tool):
                 zrd_file_size=Quantity(zrd_file.stat().st_size if zrd_file.is_file() else 0, "byte"),
                 zrd_format=stg_rayfile.format_type,
             )
-            return NscRayTraceZRDOutput(meta, self.opsys, name=name)
+            return NscRayTraceZRDOutput(meta, opsys, name=name)
 
-        if proj_dir := self.opsys.project_directory:
+        if proj_dir := opsys.project_directory:
             source_files_path = proj_dir / "Objects" / "Sources" / "Source Files"
         else:
             source_files_path = Path(get_zos().TheApplication.ObjectsDir) / "Sources" / "Source Files"

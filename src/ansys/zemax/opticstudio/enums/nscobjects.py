@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Enums for non-sequential objects."""
 
 from enum import auto
@@ -143,6 +159,35 @@ class NscObjectType(VersionedEnum):
         }
 
 
+class FaceIsType(VersionedEnum):
+    """Behavior for a non-sequential object face."""
+
+    ObjectDefault = 0
+    Reflective = 1
+    Absorbing = 2
+
+
+class ObjectScatteringTypes(VersionedEnum):
+    """Scatter models available for a non-sequential object face."""
+
+    Lambertian = 1
+    Gaussian = 2
+    ABg = 3
+    ABgFile = 4
+    BSDF = 5
+    ISScatterCatalog = 6
+    User = 7
+
+
+class SourceArrayType(VersionedEnum):
+    """Array types available for a source object."""
+
+    Rectangular = 1
+    Circular = 2
+    Hexapolar = 3
+    Hexagonal = 4
+
+
 # fmt: off
 
 # TODO (sjr) Remove corresponding literals here when the NSC object class has been wrapped
@@ -180,7 +225,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.CylinderVolume, "CylinderVolume",
     NscObjectType.Cylinder2Pipe, "Cylinder2Pipe",
     NscObjectType.Cylinder2Volume, "Cylinder2Volume",
-    NscObjectType.DetectorPolar, "DetectorPolar",
     NscObjectType.DetectorSurface, "DetectorSurface",
     NscObjectType.DetectorVolume, "DetectorVolume",
     NscObjectType.DiffractionGrating, "DiffractionGrating",
@@ -220,23 +264,6 @@ _Ty_ProxyNscObjectTypes = Literal[
     NscObjectType.ReverseRadianceDetector, "ReverseRadianceDetector",
     NscObjectType.ReverseRadianceTarget, "ReverseRadianceTarget",
     NscObjectType.Slide, "Slide",
-    NscObjectType.SourceDiffractive, "SourceDiffractive",
-    NscObjectType.SourceDiode, "SourceDiode",
-    NscObjectType.SourceDLL, "SourceDLL",
-    NscObjectType.SourceEULUMDATFile, "SourceEULUMDATFile",
-    NscObjectType.SourceFilament, "SourceFilament",
-    NscObjectType.SourceFile, "SourceFile",
-    NscObjectType.SourceGaussian, "SourceGaussian",
-    NscObjectType.SourceIESNAFile, "SourceIESNAFile",
-    NscObjectType.SourceImported, "SourceImported",
-    NscObjectType.SourceObject, "SourceObject",
-    NscObjectType.SourceRadial, "SourceRadial",
-    NscObjectType.SourceRay, "SourceRay",
-    NscObjectType.SourceRectangle, "SourceRectangle",
-    NscObjectType.SourceTube, "SourceTube",
-    NscObjectType.SourceTwoAngle, "SourceTwoAngle",
-    NscObjectType.SourceVolumeCylindrical, "SourceVolumeCylindrical",
-    NscObjectType.SourceVolumeRectangular, "SourceVolumeRectangular",
     NscObjectType.Sphere, "Sphere",
     NscObjectType.Swept, "Swept",
     NscObjectType.TabulatedFactedRadial, "TabulatedFactedRadial",

@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Data-class utilities."""
 
 from collections.abc import Callable
@@ -18,8 +34,28 @@ class BaseFrozenData(PrintableBase):
 
     _name_formatter: ClassVar[dict[str, str]] = {}
     _value_formatter: ClassVar[dict[str, str | Callable[[Any], str | Any | None]]] = {}
+    _short_value_formatter: ClassVar[dict[str, str | Callable[[Any], str | Any | None]]] = {}
 
     _exclude_from_auto_str: ClassVar[tuple[str, ...]] = ()
+
+    def __post_init__(self):
+        """Post-init to set up the instance."""
+        object.__setattr__(self, "_use_compact_str", False)  # add a flag to allow switching to compact str
+
+    def toggle_compact_str(self, use_compact: bool | None = None):
+        """Toggle the use of compact string formatting for this instance.
+
+        Parameters
+        ----------
+        use_compact : bool | None
+            Whether to use compact string formatting. If None, the current state is toggled.
+
+            Default: None
+        """
+        if use_compact is None:
+            use_compact = not getattr(self, "_use_compact_str", False)
+
+        object.__setattr__(self, "_use_compact_str", use_compact)
 
     def __str__(self) -> str:
         """Make a string representation of the execution meta-data."""
@@ -185,6 +221,12 @@ class BaseFrozenData(PrintableBase):
             The formatted value.
         """
         value = getattr(self, name)
+        if getattr(self, "_use_compact_str", False) and (fmt := self._short_value_formatter.get(name)):
+            if callable(fmt):
+                return str(fmt(value))
+            else:
+                return f"{value:{fmt}}"
+
         if fmt := self._value_formatter.get(name):
             if callable(fmt):
                 return str(fmt(value))

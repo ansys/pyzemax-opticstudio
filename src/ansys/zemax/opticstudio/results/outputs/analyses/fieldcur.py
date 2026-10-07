@@ -1,7 +1,22 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Field curvature and distortion output results."""
 
 from dataclasses import dataclass
-from itertools import batched
 from typing import TYPE_CHECKING, ClassVar, Literal, Optional, Union
 
 import numpy as np
@@ -12,6 +27,7 @@ from ....enums.analyses import AnalysisType
 from ....sysdata.wavelength import Wavelength, WavelengthData
 from ....utilities._type_aliases import DoubleArrayQuantityTy, DoubleOrStructArrayQuantityTy, StructArrayQuantityTy
 from ....utilities.arrays import check_arrays_match
+from ....utilities.misc import batched
 from ....utilities.plotting import auto_process_figure, get_fig_ax, has_dark_background
 from ..base import BaseExecMetadata, _StateBasedSerializationMixin
 from .generic import AnalysisOutput

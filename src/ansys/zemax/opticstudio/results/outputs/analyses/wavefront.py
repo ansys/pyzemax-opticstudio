@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Wavefront output classes."""
 
 from dataclasses import dataclass
@@ -213,7 +229,7 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
         """Units of the computed wavefront error data (dimensionless)."""
         return Unit("")  # dimensionless
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolator on the wavefront map grid space.
 
@@ -226,55 +242,6 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
         -------
         interp : :class:`scipy.interpolate.RegularGridInterpolator`
             The grid interpolator object constructed from the wavefront error data.
-
-        Examples
-        --------
-        Run a wavefront map analysis, then construct a regular-grid interpolator on the resulting data:
-
-        .. jupyter-execute::
-
-            import ansys.zemax.opticstudio as zmx
-            import matplotlib.pyplot as plt
-            import numpy as np
-
-            with zmx.launch_zos() as zos:
-                zos.load_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
-
-                # Execute Wavefront Map analysis with very low sampling
-                out = zos.analyses.seq.run_wavefront_map(sampling="32x32")
-
-                fig, (ax_raw, ax_interp) = plt.subplots(ncols=2)
-
-                fig.sca(ax_raw)
-                out.plot(fig=fig, show=False)
-
-                # Define a new coordinate grid with 8x resolution in both x and y
-                X_new, Y_new = np.mgrid[
-                    out.xmin : out.xmax: (out.nx * 8) * 1j,
-                    out.ymin : out.ymax: (out.ny * 8) * 1j
-                ]
-
-                # Construct a regular-grid interpolator on the wavefront data...
-                interp = out.make_grid_interp()
-
-                # ... and evaluate this interpolator at the new grid points
-                Z_new = interp((X_new, Y_new), method="cubic")
-
-                # Ensure any data outside of the pupil remain as NaNs
-                Z_new[X_new**2 + Y_new**2 > 1.0] = np.nan
-
-                surf = ax_interp.imshow(Z_new, extent=out.extent, origin="lower")
-                zmx.utilities.plotting.make_scaled_colorbar(
-                    ax_interp, surf, label=out.zlabel + " (interpolated)"
-                )
-
-                ax_interp.set_xlabel(out.xlabel)
-                ax_interp.set_ylabel(out.ylabel)
-                ax_interp.set_title("Wavefront Error Cubic-Interpolated")
-
-                fig.set_size_inches(1.5 * fig.get_size_inches())
-                fig.tight_layout()
-                fig.subplots_adjust(left=0.15, wspace=0.5)
         """
         from scipy.interpolate import RegularGridInterpolator
 

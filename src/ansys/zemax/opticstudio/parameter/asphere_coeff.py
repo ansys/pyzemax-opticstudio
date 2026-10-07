@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Aspheric coefficient parameter classes."""
 
 from typing import Literal
@@ -43,8 +59,6 @@ class SurfaceRadialPowerCoeffParameter(QuantityParameter[CommonParameterSolver[P
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "cet_CET_CBD1"
-
     def __init__(self, radial_order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         # Asphere coefficients must have units <lens_units>^{1 - n} where
@@ -69,8 +83,6 @@ class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter[CommonPar
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
-    _default_cmap = "cet_CET_CBD1"
-
     def __init__(self, radial_order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
         super().__init__(*args, **kwargs)
@@ -83,6 +95,27 @@ class NormalizedSurfaceRadialPowerCoeffParameter(LensQuantityParameter[CommonPar
         return self.__order
 
 
+class ZernikeStandardCoefficientParameter(LensQuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A Zernike Standard coefficient parameter."""
+
+    _name = "A"
+
+    _category = ParameterCategory.SurfaceProfile
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, term: int, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(*args, **kwargs)
+        self.__term = term
+        self._name_suffix = f"{self.term}"
+
+    @property
+    def term(self) -> int:
+        """The Zernike term index associated with this coefficient."""
+        return self.__term
+
+
 class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """A polynomial term coefficient parameter."""
 
@@ -91,8 +124,6 @@ class SurfacePolynomialCoeffParameter(QuantityParameter[CommonParameterSolver[Pl
     _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBD1"
 
     def __init__(self, axis: Literal["x", "y"], order: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -122,8 +153,6 @@ class NormalizedExtendedSurfacePolynomialCoeffParameter(
     _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBD1"
 
     def __init__(self, order_x: int, order_y: int, *args, **kwargs):
         """Construct from the underlying editor cell object."""

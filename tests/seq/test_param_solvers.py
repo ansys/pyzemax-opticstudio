@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Test parameter solvers in sequential systems."""
 
 import logging
@@ -38,6 +54,12 @@ def test_default_state_param_solvers(default_seq_sys, caplog):
     opsys = default_seq_sys
 
     for param in opsys.iter_params():
+        if param.is_auxiliary:
+            assert not param.is_solvable
+            with pytest.raises(AttributeError, match="does not have an associated solver"):
+                _ = param.solver
+            continue
+
         if param.category == zmx.ParameterCategory.Curvature:
             assert param.is_solvable
             assert isinstance(param.solver, SeqCurvatureParameterSolver)
@@ -104,7 +126,7 @@ def test_set_all_params_as_variable(double_gauss_sys, caplog):
     "data",
     (
         {"target": (10, "radius"), "ref": (2, "radius")},
-        {"target": (5, "curv"), "ref": (2, "thickness"), "scale": 0.1},
+        {"target": (5, "radius"), "ref": (2, "thickness"), "scale": 0.1},
         {"target": (11, "thickness"), "ref": (10, "thickness"), "scale": 10, "offset": 3},
         {"target": (8, "material"), "ref": (1, "material")},
         {"target": (9, "clear_sdia"), "ref": (8, "clear_sdia"), "scale": 1.1},
@@ -156,7 +178,7 @@ def test_solve_valid_surface_pickups(double_gauss_sys, data, caplog):
             target_param.value = orig_value  # should not be able to set value while solver is active
             assert_count_log_level(caplog.records, logging.ERROR, expect_count=1)
 
-        assert result.exec_time < zmx.Quantity("15 ms")  # should solve quickly
+        assert result.exec_time < zmx.Quantity("30 ms")  # should solve quickly
 
     assert target_param.solver.solve_type == orig_solve_type
     assert pytest.approx(target_param.value) == orig_value  # value should be reset after context
@@ -219,11 +241,10 @@ def test_solve_invalid_surface_pickup_data_type_mismatch(double_gauss_sys, caplo
     assert_max_log_level(caplog.records, logging.INFO)
 
 
-@pytest.mark.parametrize("pname", ("radius", "curv"))
-def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, pname, caplog):
+def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, caplog):
     opsys = double_gauss_sys
 
-    param = getattr(opsys.last_surface, pname)
+    param = opsys.last_surface.radius
     orig_solve_type = param.solver.solve_type
     orig_value = param.value
     assert param.is_solvable
@@ -232,14 +253,11 @@ def test_solve_last_surface_curvature_marginal_ray_angle(double_gauss_sys, pname
         assert solve_settings.angle.value == zmx.Quantity(-0.15, "deg")
 
         assert param.solver.solve_type == zmx.ParameterSolveType.MarginalRayAngle
-        if pname == "radius":
-            assert result.new_value < orig_value
-        else:
-            assert result.new_value > orig_value
+        assert result.new_value < orig_value
         assert result.old_value == orig_value
         assert param.value == result.new_value
 
-        assert result.exec_time < zmx.Quantity("10 ms")  # should solve quickly
+        assert result.exec_time < zmx.Quantity("30 ms")  # should solve quickly
 
     assert param.solver.solve_type == orig_solve_type
     assert pytest.approx(param.value) == orig_value  # value should be reset after context

@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Radius of curvature, and related, parameter classes."""
 
 from typing import Literal
@@ -20,8 +36,7 @@ class RadiusOfCurvParameter(LensQuantityParameter[T_SolverType]):
     _name = "Radius"
 
     _category = ParameterCategory.Curvature
-
-    _default_cmap = "cet_CET_CBTD1"
+    _cmap_cutoffs = (0.0,)
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -60,8 +75,7 @@ class CurvatureAuxParameter(QuantityParameter[T_SolverType]):
     _linked_name = "Radius"
 
     _category = ParameterCategory.Curvature
-
-    _default_cmap = "cet_CET_CBTD1"
+    _cmap_cutoffs = (0.0,)
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""
@@ -94,6 +108,28 @@ class NscCurvatureAuxParameter(CurvatureAuxParameter[CommonParameterSolver[Plain
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
 
 
+class CurvatureParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
+    """A non-auxiliary curvature type parameter."""
+
+    _name = "Curvature"
+
+    _category = ParameterCategory.Curvature
+
+    _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
+
+    def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
+        """Construct from the underlying editor cell object."""
+        super().__init__(lambda: get_lens_units(get_owning_opsys(self)) ** -1, *args, **kwargs)
+        self.__axis: Literal["x", "y"] | None = axis
+        if self.axis is not None:
+            self._name_suffix = f" {self.axis}"
+
+    @property
+    def axis(self) -> Literal["x", "y"] | None:
+        """The axis this curvature applies to, if applicable."""
+        return self.__axis
+
+
 class OpticalPowerParameter(QuantityParameter[CommonParameterSolver[PlainQuantity[float]]]):
     """An optical power type parameter."""
 
@@ -122,8 +158,6 @@ class ConicParameter(DimensionlessFloatParameter[CommonParameterSolver[PlainQuan
     _category = ParameterCategory.SurfaceProfile
 
     _solver_class_type = CommonParameterSolver[PlainQuantity[float]]
-
-    _default_cmap = "cet_CET_CBTD1"
 
     def __init__(self, axis: Literal["x", "y"] | None = None, *args, **kwargs):
         """Construct from the underlying editor cell object."""

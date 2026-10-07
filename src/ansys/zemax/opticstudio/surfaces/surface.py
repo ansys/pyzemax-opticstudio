@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Base surface type and associated logic."""
 
 import abc
@@ -5,6 +21,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 import logging
 import math
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Generator, Literal, Optional, Union, cast, overload
 import warnings
 
@@ -33,6 +50,7 @@ from ..utilities._type_aliases import (
     RealValueOrQuantityTy,
 )
 from ..utilities.math import curv_from_radius, radius_from_curv
+from ..utilities.misc import has_path
 from ..utilities.net import get_zosapi_symbol
 from ..utilities.plotting import auto_plot_pv_mesh_data, auto_process_plotter
 from ..utilities.strings import indent, quoted
@@ -59,14 +77,30 @@ if TYPE_CHECKING:
 
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..opsys.seq import SeqSystem
-    from .asphere import EvenAsphere, ExtendedEvenAsphere, ExtendedOddAsphere, FresnelSurface, OddAsphere, QTypeAsphere
+    from .abcd import ABCDSurface
+    from .asphere import (
+        AlternateEvenAsphere,
+        AlternateOddAsphere,
+        EvenAsphere,
+        ExtendedEvenAsphere,
+        ExtendedOddAsphere,
+        OddAsphere,
+        QTypeAsphere,
+    )
+    from .atmospheric import AtmosphericSurface
     from .blackbox import BlackBoxSurface
     from .coordbrk import CoordinateBreak
+    from .fresnel import CylinderFresnelSurface, ExtendedFresnelSurface, FresnelSurface, GeneralizedFresnelSurface
     from .geometries import TiltedSurface
     from .grating import DiffractionGratingSurface
+    from .gridsag import GridSagSurface
+    from .irregular import IrregularSurface
     from .paraxial import ParaxialSurface, ParaxialXYSurface
+    from .polarizers import JonesMatrixSurface, MuellerMatrixSurface
     from .polynomial import ExtendedPolynomialSurface, PolynomialSurface
+    from .spline import CubicSpline, ExtendedCubicSpline
     from .standard import BiconicSurface, Standard
+    from .zernike import ZernikeStandardSag
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +134,8 @@ class SurfaceData(ComponentData, abc.ABC):
         **ComponentData._value_formatter,
         "coating": lambda v: quoted(v) if v and v.casefold() != "none" else None,
     }
+
+    _auxiliary_properties = ComponentData._auxiliary_properties + ("curv",)
 
     def __init__(
         self,
@@ -193,6 +229,45 @@ class Surface(Component[T_SurfData], abc.ABC):
         else:
             aper_str = ""
         return base_str + aper_str
+
+    def _on_add(self):
+        """Perform necessary operations after the component is added to the system."""
+        super()._on_add()
+        try:
+            if avail_import_files := list(self.get_available_import_files()):
+                logdetail(
+                    logger,
+                    "Surface '%s' has the following available import files in directory '%s': %s",
+                    self.name,
+                    self.default_import_directory,
+                    ", ".join(quoted(str(file.name)) for file in avail_import_files),
+                )
+        except Exception as e:
+            logger.warning(
+                "Failed to retrieve available import files for surface '%s' after adding it to the system! "
+                "Error was: %s",
+                self.name,
+                e,
+            )
+
+    def _on_type_change(self):
+        """Perform necessary operations after the component type is changed."""
+        super()._on_type_change()
+        try:
+            if avail_import_files := list(self.get_available_import_files()):
+                logdetail(
+                    logger,
+                    "Surface '%s' has the following available import files in directory '%s': %s",
+                    self.name,
+                    self.default_import_directory,
+                    ", ".join(quoted(str(file.name)) for file in avail_import_files),
+                )
+        except Exception as e:
+            logger.warning(
+                "Failed to retrieve available import files for surface '%s' after changing its type! " "Error was: %s",
+                self.name,
+                e,
+            )
 
     @property
     def _special_str(self):
@@ -324,6 +399,11 @@ class Surface(Component[T_SurfData], abc.ABC):
     def data_type(self) -> SurfaceType:
         """The :class:`.SurfaceType` literal corresponding to this surface."""
         return SurfaceType(int(self.TheLDERow.Type))
+
+    @property
+    def default_import_directory(self) -> Path:
+        """The default directory from which import files will be listed for this surface."""
+        return Path(str(self.TheLDERow.ImportData.DefaultImportDirectory))
 
     @property
     def disable_clear_sdia_margins(self) -> bool:
@@ -480,11 +560,19 @@ class Surface(Component[T_SurfData], abc.ABC):
         """
         return self.TheRow
 
+    # fmt: off
+    @overload
+    def _std_sag(self, x: RealFlexTy | str, y: RealFlexTy | str, return_xy: Literal[True]) -> tuple[RealQuantityMaybeArrayTy, RealQuantityMaybeArrayTy, RealQuantityMaybeArrayTy]: ... # noqa: E501
+    @overload
+    def _std_sag(self, x: RealFlexTy | str, y: RealFlexTy | str, return_xy: Literal[False] = False) -> RealQuantityMaybeArrayTy: ... # noqa: E501
+    # fmt: on
+
     def _std_sag(
         self,
         x: RealFlexTy | str,
         y: RealFlexTy | str,
-    ) -> RealQuantityMaybeArrayTy:
+        return_xy: bool = False,
+    ):
         opsys = self.opsys
         x = lens_quantity(x, opsys=opsys).m
         y = lens_quantity(y, opsys=opsys).m
@@ -492,6 +580,13 @@ class Surface(Component[T_SurfData], abc.ABC):
         R = float(self.radius)
         k = float(self.conic)
         z = r2 / (R * (1 + np.sqrt(1 - (1 + k) * r2 / R**2)))
+
+        if return_xy:
+            return (
+                cast(RealQuantityMaybeArrayTy, lens_quantity(x, opsys=opsys)),
+                cast(RealQuantityMaybeArrayTy, lens_quantity(y, opsys=opsys)),
+                cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys)),
+            )
         return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))
 
     def _std_sag_mask(self, nx: int, ny: int) -> BooleanArrayTy:
@@ -570,6 +665,10 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     # fmt: off
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -578,27 +677,51 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> "AlternateEvenAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> "AlternateOddAsphere": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> "ExtendedFresnelSurface": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> "CylinderFresnelSurface": ... # noqa: E501
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.GridSag, "GridSag"]) -> "GridSagSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> "MuellerMatrixSurface": ...
+    @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
+    def infer_as(self, surf_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> "GeneralizedFresnelSurface": ... # noqa: E501
     @overload
     def infer_as(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
@@ -629,6 +752,10 @@ class Surface(Component[T_SurfData], abc.ABC):
 
     # fmt: off
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -637,27 +764,51 @@ class Surface(Component[T_SurfData], abc.ABC):
     @overload
     def change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> "AlternateEvenAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> "AlternateOddAsphere": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> "ExtendedFresnelSurface": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> "CylinderFresnelSurface": ... # noqa: E501
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.GridSag, "GridSag"]) -> "GridSagSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def change_type(self, new_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> "MuellerMatrixSurface": ...
+    @overload
     def change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
     def change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
+    def change_type(self, new_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> "GeneralizedFresnelSurface": ... # noqa: E501
     @overload
     def change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
@@ -720,6 +871,12 @@ class Surface(Component[T_SurfData], abc.ABC):
     # fmt: off
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ABCD, "ABCD"]) -> Generator["ABCDSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> Generator["AtmosphericSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
     @overload
     @contextmanager
@@ -732,7 +889,16 @@ class Surface(Component[T_SurfData], abc.ABC):
     def temp_change_type(self, new_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> Generator["CubicSpline", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> Generator["ExtendedCubicSpline", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.AlternateEven, "AlternateEvenAsphere"]) -> Generator["AlternateEvenAsphere", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> Generator["ExtendedEvenAsphere", None, None]: ... # noqa: E501
@@ -741,16 +907,34 @@ class Surface(Component[T_SurfData], abc.ABC):
     def temp_change_type(self, new_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> Generator["OddAsphere", None, None]: ... # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.AlternateOdd, "AlternateOddAsphere"]) -> Generator["AlternateOddAsphere", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> Generator["ExtendedOddAsphere", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> Generator["FresnelSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> Generator["ExtendedFresnelSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> Generator["CylinderFresnelSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> Generator["ZernikeStandardSag", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.GridSag, "GridSag"]) -> Generator["GridSagSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.Irregular, "Irregular"]) -> Generator["IrregularSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
@@ -759,10 +943,19 @@ class Surface(Component[T_SurfData], abc.ABC):
     def temp_change_type(self, new_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> Generator["JonesMatrixSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> Generator["MuellerMatrixSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> Generator["PolynomialSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> Generator["ExtendedPolynomialSurface", None, None]: ... # noqa: E501
+    @overload
+    @contextmanager
+    def temp_change_type(self, new_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> Generator["GeneralizedFresnelSurface", None, None]: ... # noqa: E501
     @overload
     @contextmanager
     def temp_change_type(self, new_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
@@ -799,7 +992,8 @@ class Surface(Component[T_SurfData], abc.ABC):
             yield self.change_type(new_type)
         finally:
             self.change_type(orig_type)
-            with warnings.catch_warnings(category=UserWarning, action="ignore"):
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", category=UserWarning)
                 self.setdata(orig_data)
 
     # fmt: off
@@ -973,6 +1167,101 @@ class Surface(Component[T_SurfData], abc.ABC):
             warnings.warn(f"Surface {self.name} is already being ignored")
         else:
             self.TheLDERow.TypeData.IgnoreSurface = True
+
+    def get_available_import_files(self, directory: Path | None = None) -> Generator[Path, None, None]:
+        """Get the available filenames for import for this surface, if any.
+
+        Parameters
+        ----------
+        directory : Path | None
+            An optional directory to filter the available import files by. If provided, only available
+            import files within this directory will be yielded. If ``None``, then the default import
+            file directory for this surface type will be used.
+
+        Yields
+        ------
+        filename : Path
+            The path to an available import file for this surface. The specific files available will depend
+            on the surface type.
+        """
+        ImportData = self.TheLDERow.ImportData
+        if directory is None:
+            directory = Path(str(ImportData.DefaultImportDirectory))
+
+        if not directory.is_dir():
+            raise ValueError(f"Provided directory '{directory}' does not exist or is not a directory!")
+
+        for file in ImportData.GetImportFiles(str(directory)):
+            yield Path(file)
+
+    def import_data_file(self, filename: Path | str):
+        """Import surface data from a file.
+
+        The specific file formats supported will depend on the surface type. Use
+        :meth:`.Surface.get_available_import_files` to query the available import files for this surface.
+
+        Parameters
+        ----------
+        filename : Path | str
+            The path to the file to import. If a string is provided that does not contain any path components, it
+            will be treated as a filename within the :attr:`.Surface.default_import_directory`.
+
+        Raises
+        ------
+        ValueError
+            If the provided filename does not exist or is not a file, or if the provided file is not in the list of
+            available import files for this surface.
+        """
+        ImportData = self.TheLDERow.ImportData
+        filename = Path(filename)
+        if not has_path(filename):
+            filename = Path(str(ImportData.DefaultImportDirectory)) / filename
+
+        if not filename.is_file():
+            raise ValueError(f"Provided filename '{filename}' does not exist or is not a file!")
+
+        available_files = list(self.get_available_import_files(filename.parent))
+        if filename not in available_files:
+            raise ValueError(
+                f"Provided filename '{filename}' is not in the list of available import files for this surface! "
+                f"Available files are: {', '.join(quoted(str(file)) for file in available_files)}"
+            )
+
+        if bool(ImportData.ImportDataFile(str(filename))):
+            logdetail(logger, "Successfully imported data from file '%s' to surface '%s'", filename, self.name)
+        else:
+            raise RuntimeError(f"Failed to import data from file '{filename}' to surface '{self.name}'!")
+
+    def copy_import_data_from(self, other: Union["Surface", int, str]):
+        """Copy import data settings from another surface.
+
+        Parameters
+        ----------
+        other : :class:`.Surface` | int | str
+            The surface to copy the import data settings from, specified as a surface object or a
+            surface index or name.
+
+        Raises
+        ------
+        KeyError
+            If a surface with the specified index or name does not exist in the system.
+        RuntimeError
+            If copying the import data settings fails for any reason.
+        """
+        if isinstance(other, (int, str)):
+            other = self.opsys[other]
+
+        if bool(self.TheLDERow.ImportData.CopyImportDataFrom(other.TheLDERow.ImportData)):
+            logdetail(
+                logger,
+                "Successfully copied import data settings from surface '%s' to surface '%s'",
+                other.name,
+                self.name,
+            )
+        else:
+            raise RuntimeError(
+                f"Failed to copy import data settings from surface '{other.name}' to surface '{self.name}'!"
+            )
 
     def auto_set_composite_off_axis_transforms(self):
         """Automatically set the composite surface off-axis tilt and decenter."""

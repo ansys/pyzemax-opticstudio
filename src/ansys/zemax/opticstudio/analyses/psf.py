@@ -1,4 +1,18 @@
-# pyright: reportReturnType=false
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 """PSF analysis classes."""
 
@@ -9,6 +23,8 @@ from .._setting_info import _SURF_SETTING_INFO, _WAVE_SETTING_INFO, _FieldSettin
 from ..enums.analyses import AnalysisType
 from ..results.outputs.analyses.psf import (
     FftPsfExecMetadata,
+    FftPsfLineEdgeSpreadExecMetadata,
+    FftPsfLineEdgeSpreadOutput,
     FftPsfOutput,
     HuygensPsfExecMetadata,
     HuygensPsfOutput,
@@ -359,31 +375,31 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
@@ -391,17 +407,17 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         normalize : bool
             Whether peak intensity will be normalized to unity.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
@@ -450,31 +466,31 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             instance (as grabbed from the :class:`.SeqSystem`), an integer corresponding
             to the surface number, or a string corresponding to a surface alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         field : :class:`.Field` | int | str
             Field number to be used in the calculation. This can be a :class:`.Field`
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
@@ -482,17 +498,17 @@ class FftPsfAnalysis(BasePsfAnalysis[FftPsfOutput]):
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         normalize : bool
             Whether peak intensity will be normalized to unity.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
         """
         with super().temp_settings(
             lock,
@@ -705,29 +721,29 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the grid on which diffraction image intensity is computed.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
@@ -735,22 +751,22 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         normalize : bool
             Whether peak intensity will be normalized to unity.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_centroid : bool
             Whether to center on the geometric image centroid, or the chief ray.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         Returns
         -------
@@ -801,29 +817,29 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             instance, an integer corresponding to the field number, or a string corresponding
             to a field alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         wave : :class:`.Wavelength` | int | str
             Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
             instance, an integer corresponding to the wave number, or a string corresponding
             to a wavelength alias / name.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         psf_type : {"intensity", "phase", "real", "imag"}
             Type of data computed.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the grid on which diffraction image intensity is computed.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
             Size of the ray grid used to sample the pupil.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         image_delta : :class:`pint.Quantity` | float | str
             Distance between points in image space.
@@ -831,22 +847,22 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
             If zero, a default spacing is used. If negative, the image delta is set to the
             maximum allowed value and the full sampling grid is used.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_pol : bool
             Whether to enable polarization considerations in the calculations.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         normalize : bool
             Whether peak intensity will be normalized to unity.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
 
         use_centroid : bool
             Whether to center on the geometric image centroid, or the chief ray.
 
-            Default: None, meaning this setting will not updated.
+            Default: None, meaning this setting will not be updated.
         """
         with super().temp_settings(
             lock=lock,
@@ -861,6 +877,398 @@ class HuygensPsfAnalysis(BasePsfAnalysis[HuygensPsfOutput]):
                 use_pol=use_pol,
                 normalize=normalize,
                 use_centroid=use_centroid,
+            ),
+        ) as settings_view:
+            yield settings_view
+
+
+_TY_AX_PSF_TYPE = Literal["x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"]
+
+
+def _validate_ax_psf_type(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "x-linear" | "x-log" | "x-intensity":
+                return "X_Linear"
+            case "x-phase":
+                return "X_Phase"
+            case "x-real":
+                return "X_RealPart"
+            case "x-imag" | "x-imaginary":
+                return "X_ImaginaryPart"
+            case "y-linear" | "y-log" | "y-intensity":
+                return "Y_Linear"
+            case "y-phase":
+                return "Y_Phase"
+            case "y-real":
+                return "Y_RealPart"
+            case "y-imag" | "y-imaginary":
+                return "Y_ImaginaryPart"
+
+    raise ValueError(f"Expected data_type to be one of: {_TY_AX_PSF_TYPE.__args__}")
+
+
+def _convert_ax_psf_type(value, *_):
+    match value:
+        case "X_Linear" | "X_Log" | "X_Intensity":
+            return "x-intensity"
+        case "X_Phase":
+            return "x-phase"
+        case "X_RealPart":
+            return "x-real"
+        case "X_ImaginaryPart":
+            return "x-imag"
+        case "Y_Linear" | "Y_Log" | "Y_Intensity":
+            return "y-intensity"
+        case "Y_Phase":
+            return "y-phase"
+        case "Y_RealPart":
+            return "y-real"
+        case "Y_ImaginaryPart":
+            return "y-imag"
+
+
+def _validate_spread(value, *_):
+    if isinstance(value, str):
+        match value.casefold():
+            case "line":
+                return "Line"
+            case "edge":
+                return "Edge"
+
+    raise ValueError("Expected spread to be one of: 'line', 'edge'")
+
+
+def _convert_spread(value, *_):
+    match value:
+        case "Line":
+            return "line"
+        case "Edge":
+            return "edge"
+
+
+class FftPsfLineEdgeSpreadAnalysis(Analysis[FftPsfLineEdgeSpreadOutput]):
+    """A sequential mode FFT-PSF line edge spread analysis."""
+
+    _setting_metadata = {
+        "field": _FieldSettingInfo("Field", allow_all=False),
+        "wave": _WAVE_SETTING_INFO,
+        "spread": _SettingInfo("Spread", validator=_validate_spread, converter=_convert_spread),
+        "psf_type": _SettingInfo("Type", validator=_validate_ax_psf_type, converter=_convert_ax_psf_type),
+        "sampling": _SettingInfo("SampleSize", validator=_validate_sampling, converter=_convert_sampling),
+        "use_pol": _SettingInfo("UsePolarization"),
+        "use_coherence": _SettingInfo("UseCoherentPSF"),
+    }
+
+    _only_enabled_for = "seq"
+
+    def __init__(self, opsys=None, **kwargs):
+        """Construct the FFT-PSF line edge spread analysis."""
+        super().__init__(AnalysisType.FftPsfLineEdgeSpread, opsys, **kwargs)
+
+    @property
+    def field(self) -> Field:
+        """Field used in the calculation."""
+        return self.settings_view.field
+
+    @field.setter
+    def field(self, value: Field | int | str):
+        self.settings_view.field = value
+
+    @property
+    def wave(self) -> Wavelength:
+        """Wavelength used in the calculation."""
+        return self.settings_view.wave
+
+    @wave.setter
+    def wave(self, value: Wavelength | int | str):
+        self.settings_view.wave = value
+
+    @property
+    def spread(self) -> Literal["line", "edge"]:
+        """Whether to compute the line spread or edge spread function."""
+        return self.settings_view.spread
+
+    @spread.setter
+    def spread(self, value: Literal["line", "edge"]):
+        self.settings_view.spread = value
+
+    @property
+    def psf_type(self) -> _TY_AX_PSF_TYPE:
+        """Type of data."""
+        return self.settings_view.psf_type
+
+    @psf_type.setter
+    def psf_type(self, value: _TY_AX_PSF_TYPE):
+        self.settings_view.psf_type = value
+
+    @property
+    def sampling(self) -> _TY_SAMPLING:
+        """Resolution of ray grid used to sample the pupil."""
+        return self.settings_view.sampling
+
+    @sampling.setter
+    def sampling(self, value: _TY_SAMPLING):
+        self.settings_view.sampling = value
+
+    @property
+    def use_pol(self) -> bool:
+        """Whether polarization is considered in the calculation."""
+        return self.settings_view.use_pol
+
+    @use_pol.setter
+    def use_pol(self, value: bool):
+        self.settings_view.use_pol = value
+
+    @property
+    def use_coherence(self) -> bool:
+        """Whether coherent PSF is used in the calculation."""
+        return self.settings_view.use_coherence
+
+    @use_coherence.setter
+    def use_coherence(self, value: bool):
+        self.settings_view.use_coherence = value
+
+    @Task._wraps_run
+    def run(
+        self,
+        name: str | None = None,
+        *,
+        show_progress: bool = False,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        spread: Literal["line", "edge"] | None = None,
+        psf_type: _TY_AX_PSF_TYPE | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        use_pol: bool | None = None,
+        use_coherence: bool | None = None,
+        **_,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute the FFT-PSF line edge spread analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.field` is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.wave` is used.
+
+        spread : {"line", "edge"}
+            Whether to compute the line spread function or edge spread function.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.spread` is used.
+
+        psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+            Type of data computed.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.psf_type` is used.
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.sampling` is used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.use_pol` is used.
+
+        use_coherence : bool
+            Whether coherent PSF is used in the calculation.
+
+            Default: None, such that the current value as given by :attr:`.FftPsfLineEdgeSpreadAnalysis.use_coherence` is used.
+
+        Returns
+        -------
+        out : :class:`.FftPsfLineEdgeSpreadOutput`
+            An object containing the results from the analysis execution.
+        """
+        TheResults, base_meta = self._base_run(
+            show_progress=show_progress,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                spread=spread,
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
+            ),
+        )
+
+        settings_cache = self.get_last_settings()
+        stg_field: Field = settings_cache["field"]
+        stg_wave: Wavelength | Literal["all"] = settings_cache["wave"]
+
+        meta = FftPsfLineEdgeSpreadExecMetadata(
+            **base_meta.asdict(),
+            field={stg_field.name: stg_field.getdata()},
+            waves=(
+                {wav.name: wav.getdata() for wav in self.opsys.system_data.wavelengths}
+                if stg_wave == "all"
+                else {stg_wave.name: stg_wave.getdata()}
+            ),
+            spread=settings_cache["spread"],
+            psf_type=settings_cache["psf_type"],
+            used_pol=settings_cache["use_pol"],
+            use_coherence=settings_cache["use_coherence"],
+        )
+        return FftPsfLineEdgeSpreadOutput(TheResults, meta, name=name)
+
+    def settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        spread: Literal["line", "edge"] | None = None,
+        psf_type: _TY_AX_PSF_TYPE | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        use_pol: bool | None = None,
+        use_coherence: bool | None = None,
+        **_,
+    ) -> ConfigSettingsView:
+        """Specify / retrieve values for the FFT-PSF line edge spread analysis settings.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        spread : {"line", "edge"}
+            Whether to compute the line spread function or edge spread function.
+
+            Default: None, meaning this setting will not be updated.
+
+        psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+            Type of data computed.
+
+            Default: None, meaning this setting will not be updated.
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_coherence : bool
+            Whether coherent PSF is used in the calculation.
+
+            Default: None, meaning this setting will not be updated.
+
+        Returns
+        -------
+        settings : :class:`.ConfigSettingsView`
+            A view object of the underlying settings.
+        """
+        return super().settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                spread=spread,
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
+            ),
+        )
+
+    @contextmanager
+    def temp_settings(
+        self,
+        lock: bool | str | Iterable[str] = False,
+        field: Field | int | str | None = None,
+        wave: Wavelength | int | str | None = None,
+        spread: Literal["line", "edge"] | None = None,
+        psf_type: _TY_AX_PSF_TYPE | None = None,
+        sampling: _TY_SAMPLING | None = None,
+        use_pol: bool | None = None,
+        use_coherence: bool | None = None,
+        **_,
+    ):
+        """Use temporary settings in a context-managed scope.
+
+        Parameters
+        ----------
+        lock : bool | str | Iterable[str]
+            See :meth:`.Task.temp_settings`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: None, meaning this setting will not be updated.
+
+        spread : {"line", "edge"}
+            Whether to compute the line spread function or edge spread function.
+
+            Default: None, meaning this setting will not be updated.
+
+        psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+            Type of data computed.
+
+            Default: None, meaning this setting will not be updated.
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: None, meaning this setting will not be updated.
+
+        use_coherence : bool
+            Whether coherent PSF is used in the calculation.
+
+            Default: None, meaning this setting will not be updated.
+        """
+        with super().temp_settings(
+            lock=lock,
+            **filter_none_to_dict(
+                field=field,
+                wave=wave,
+                spread=spread,
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
             ),
         ) as settings_view:
             yield settings_view

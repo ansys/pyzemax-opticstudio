@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Base output object and associated logic."""
 
 from dataclasses import dataclass
@@ -16,6 +32,7 @@ from ...utilities.data import BaseFrozenData
 from ...utilities.json import dump_with_metadata as _json_dump
 from ...utilities.json import load as _json_load
 from ...utilities.misc import PrintableBase, is_iterable
+from ...utilities.reqs import requires_package
 from ...utilities.strings import indent, quoted
 from ...versioning import AZOSVersion
 
@@ -99,10 +116,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
             if len(sstate) != len(ostate):
                 return False
 
-            for (ks, vs), (ko, vo) in zip(sstate.items(), ostate.items()):
-                if ks != ko:
-                    return False
-
+            def _check_values_match(vs, vo):
                 if type(vs) != type(vo):
                     return False
 
@@ -120,7 +134,27 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
                     if is_iterable(vals_equal):
                         vals_equal = np.array(vals_equal).flatten().all()
 
-                if not vals_equal:
+                return vals_equal
+
+            for (ks, vs), (ko, vo) in zip(sstate.items(), ostate.items()):
+                if ks != ko:
+                    return False
+
+                if type(vs) != type(vo):
+                    return False
+
+                if isinstance(vs, dict):
+                    if len(vs) != len(vo):
+                        return False
+
+                    for (ksub, vsub), (kosub, vosub) in zip(vs.items(), vo.items()):
+                        if ksub != kosub:
+                            return False
+                        if not _check_values_match(vsub, vosub):
+                            return False
+                    continue
+
+                if not _check_values_match(vs, vo):
                     return False
 
             return True
@@ -181,7 +215,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         meta = self.metadata
         levels = getattr(meta, "_title_base_levels", 0)
-        exclude = getattr(meta, "_exclude_from_title", ())
+        exclude = meta._exclude_from_auto_str + getattr(meta, "_exclude_from_title", ())
         s = ""
         for f in meta.only_class_fields(levels=levels):
             if f.name in exclude:
@@ -246,6 +280,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         logger.info("Successfully saved %s to: '%s'", type(self).__name__, filename)
 
+    @requires_package("matplotlib", opt_group="graphics")
     def save_plot(self, filename: str | Path, **kwargs):
         """Save the resulting figure from a :meth:`.Output.plot` call to `filename`.
 
@@ -276,6 +311,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
             logger.info("Saved %s figure to: '%s'", type(self).__name__, Path(filename).resolve())
             plt.close(fig)
 
+    @requires_package("pyvista", opt_group="graphics")
     def save_pvplot(self, filepath: str | Path, **kwargs):
         """Save a PyVista plot of the wavefront map results to a file.
 

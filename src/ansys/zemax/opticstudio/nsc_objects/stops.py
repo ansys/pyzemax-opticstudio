@@ -1,6 +1,23 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Non-sequential stop object types."""
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from .. import Quantity
 from ..enums import NscObjectType
@@ -14,6 +31,9 @@ from ..parameter.sdia import (
 from ..utilities._type_aliases import ConvertableToRealScalarQuantityTy, RealQuantityTy
 from ..utilities.units import lens_quantity
 from .nscobj import NscObject, NscObjectData
+
+if TYPE_CHECKING:
+    from .faces import NscObjectFace
 
 
 @dataclass(init=False, frozen=True)
@@ -79,6 +99,16 @@ class StopEllipticalObject(NscObject[StopEllipticalObjectData]):
         "mech_sdia_x": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterXCell", axis="x"),
         "mech_sdia_y": _ParameterInfo(MechSDIAParameter, "TheData.MechanicalSemiDiameterYCell", axis="y"),
     }
+
+    @property
+    def clear_face(self) -> "NscObjectFace":
+        """The clear aperture face of the stop."""
+        return self.faces[0]
+
+    @property
+    def mech_face(self) -> "NscObjectFace":
+        """The mechanical face of the stop."""
+        return self.faces[1]
 
     @property
     def clear_sdia_x(self) -> ClearSDIAParameter:
@@ -172,6 +202,16 @@ class StopRectangularObject(NscObject[StopRectangularObjectData]):
         "mech_half_width_x": _ParameterInfo(MechHalfWidthParameter, "TheData.MechanicalHalfWidthXCell", axis="x"),
         "mech_half_width_y": _ParameterInfo(MechHalfWidthParameter, "TheData.MechanicalHalfWidthYCell", axis="y"),
     }
+
+    @property
+    def clear_face(self) -> "NscObjectFace":
+        """The clear aperture face of the stop."""
+        return self.faces[0]
+
+    @property
+    def mech_face(self) -> "NscObjectFace":
+        """The mechanical face of the stop."""
+        return self.faces[1]
 
     @property
     def clear_half_width_x(self) -> ClearHalfWidthParameter:

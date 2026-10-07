@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Logic relating to the creation of a connection to the ZOS-API."""
 
 from dataclasses import dataclass
@@ -7,9 +23,10 @@ import os
 from pathlib import Path
 import platform
 from types import ModuleType
-from typing import Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, Optional, cast
 import warnings
 
+from ansys.tools.common.path import get_available_ansys_installations
 from packaging.version import Version
 
 from . import __version__
@@ -21,8 +38,12 @@ from .utilities.data import BaseFrozenData
 from .utilities.misc import is_path_like, timed_op
 from .utilities.net import raise_if_disconnected, suppress_remoting_exception
 from .utilities.strings import indent, quoted
+from .utilities.windows import get_windows_file_property
 from .versioning import AZOSVersion, get_unsupported_opticstudio_version_warning, is_supported_opticstudio_version
 from .zos import ZOS
+
+if TYPE_CHECKING:
+    from pyvista.jupyter import JupyterBackendOptions
 
 # NOTE (sjr) This file must not eagerly import any modules which themselves
 #            eagerly import the SESSION singleton instantiated in __init__.py
@@ -84,8 +105,10 @@ class _ZOSSession:
             pyzemax_version=Version(__version__),
         )
 
+        self.theme: Optional[Literal["dark", "light"]] = None
         self.system_status_log_verbosity = ActionSystemStatusLogVerbosity.Off
         self.enable_not_yet_impl_log_warnings = True
+        self.pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = None
 
     @suppress_remoting_exception
     def __del__(self):
@@ -146,7 +169,7 @@ class _ZOSSession:
         """
         return cast(ModuleType, self.__backend.zosapi if self.__backend else None)
 
-    def _select_backend(self, version: AZOSVersion | datetime.date) -> ZOSConnectionBackend:
+    def _select_backend(self, version: AZOSVersion) -> ZOSConnectionBackend:
         """Select the backend to use for the session."""
         # For now we only have one backend, but this method allows for future expansion and scope
         # for selecting an appropriate backend based on the OpticStudio version specified
@@ -207,7 +230,9 @@ class _ZOSSession:
             # Make the ZOS instance
             self.__zos = ZOS(app, rversion)
             if not is_supported_opticstudio_version(self.__zos.version):
-                warnings.warn(get_unsupported_opticstudio_version_warning(self.__zos.version), stacklevel=2)
+                msg = get_unsupported_opticstudio_version_warning(self.__zos.version)
+                warnings.warn(msg, stacklevel=2)
+                logger.warning(msg, stacklevel=2)
             self.__zos._post_init()
         finally:
             self.__attempting_connection = False
@@ -235,7 +260,7 @@ class _ZOSSession:
         self.__conn_type = ZOSConnectionType.NotConnected
 
     @classmethod
-    def determine_api_path(cls, version: str | Path | AZOSVersion) -> tuple[AZOSVersion | datetime.date, Path]:
+    def determine_api_path(cls, version: str | Path | AZOSVersion) -> tuple[AZOSVersion, Path]:
         if is_path_like(version):  # pyright: ignore[reportArgumentType]
             dll_path = Path(version).expanduser().resolve()  # pyright: ignore[reportArgumentType]
             if not dll_path.exists():
@@ -244,19 +269,31 @@ class _ZOSSession:
                 raise ValueError(f"The specified version path '{dll_path}' is not a directory!")
 
             try:
-                # Attempt to parse the version from the final path component
+                # First, attempt to parse the version from the final path component
                 rversion = AZOSVersion(dll_path.name)
             except:
-                # otherwise just determine the modified date of the ZOSAPI.dll file
-                # in the directory, this will then be used later on in ZOS.__init__
-                # to construct an AZOSVersion object using the app version info
-                zosapi_dll = dll_path / "ZOSAPI.dll"
-                if zosapi_dll.is_file():
-                    rversion = datetime.datetime.fromtimestamp(zosapi_dll.stat().st_mtime).date()
-                else:
-                    raise ValueError(
-                        f"Could not determine version from path '{dll_path}'; " "ZOSAPI.dll not found in directory."
-                    )
+                logger.debug(
+                    "Failed to parse version from path component '%s'; attempting to read from exe.",
+                    dll_path.name,
+                )
+                # If that fails, next try to get the version from the exe file
+                rversion = AZOSVersion(_get_zos_version_str_from_exe(dll_path / "OpticStudio.exe"))
+                logger.debug("Determined version from exe: %s", rversion)
+
+                if _is_zos_path_dev_version(dll_path):
+                    zosapi_dll = dll_path / "ZOSAPI.dll"
+                    if zosapi_dll.is_file():
+                        dll_mod_date = datetime.datetime.fromtimestamp(zosapi_dll.stat().st_mtime).date()
+                        rversion = AZOSVersion(str(rversion) + " ALPHA " + str(dll_mod_date))
+                        logger.debug(
+                            "Version path seems to be a development version, updating version to "
+                            "include pre-release information: %s",
+                            rversion,
+                        )
+                    else:
+                        raise ValueError(
+                            f"Could not determine version from path '{dll_path}'; " "ZOSAPI.dll not found in directory."
+                        )
         else:
             versions = cls.where_zos_versions()
             if not versions:
@@ -311,19 +348,43 @@ class _ZOSSession:
         if not program_files:
             raise RuntimeError("Could not locate Program Files directory!")
 
-        versions = {
-            ver: path
-            for ver, path in sorted(
-                (
-                    (AZOSVersion(sd.name), sd)
-                    for sd in Path(program_files).iterdir()
-                    if sd.is_dir() and sd.name.casefold().startswith("ansys zemax opticstudio")
-                ),
-                # sort versions in descending order
-                key=lambda x: x[0],
-                reverse=True,
-            )
-        }
+        def _parse_version(folder: Path, ver_name: str | None = None) -> tuple[AZOSVersion, Path] | None:
+            try:
+                return AZOSVersion(ver_name or folder.name), folder
+            except ValueError:
+                logger.warning(
+                    "Could not parse version from directory name '%s'; skipping this directory in version detection. "
+                    "To use this version, you will need to specify the full path, e.g.:  zmx.launch_zos('%s')",
+                    folder.name,
+                    folder.as_posix(),
+                )
+                return None
+
+        version_list: list[tuple[AZOSVersion, Path]] = []
+        for sd in Path(program_files).iterdir():
+            if not sd.is_dir():
+                continue
+
+            # Check for standalone OpticStudio installations
+            if sd.name.casefold().startswith("ansys zemax opticstudio"):
+                if parsed := _parse_version(sd):
+                    version_list.append(parsed)
+
+        # Check for OpticStudio versions installed via automated installer
+        try:
+            for vnum, path in get_available_ansys_installations().items():
+                zos_path = Path(path) / "Zemax OpticStudio"
+                if vnum <= 0 or not zos_path.is_dir():
+                    continue
+
+                if parsed := _parse_version(zos_path, _get_zos_version_str_from_exe(zos_path / "OpticStudio.exe")):
+                    version_list.append(parsed)
+        except Exception as e:
+            logger.warning("Could not detect OpticStudio versions installed via the Ansys automated installer: %s", e)
+
+        version_list.sort(key=lambda x: x[0], reverse=True)  # sort versions in descending order
+
+        versions = {ver: path for ver, path in version_list}
         match only:
             case "stable":
                 return {v: p for v, p in versions.items() if v.is_stable}
@@ -331,3 +392,20 @@ class _ZOSSession:
                 return {v: p for v, p in versions.items() if v.is_prerelease}
 
         return versions
+
+
+def _get_zos_version_str_from_exe(path: str | Path) -> str:
+    version_str = get_windows_file_property(path, "ProductVersion")
+    if not version_str:
+        raise RuntimeError(f"Could not determine version from file: '{path}'")
+
+    epoch, major, sp, _ = map(int, version_str.split("."))
+    return f"{epoch}R{major}.{sp:0>2d}"
+
+
+def _is_zos_path_dev_version(path: str | Path) -> bool:
+    path = Path(path).expanduser().resolve()
+    if not path.is_dir():
+        return False
+
+    return (path / "runtimes").is_dir()

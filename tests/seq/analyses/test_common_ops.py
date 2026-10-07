@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Test common analysis operations."""
 
 import logging
@@ -34,6 +50,12 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
                 "field": "opsys.fields.minimum_y",
                 "wave": "opsys.wavelengths.primary",
                 "use_global": True,
+            },
+        ),
+        (
+            "seidel_coefficients",
+            {
+                "wave": "opsys.wavelengths.minimum",
             },
         ),
         (
@@ -195,6 +217,17 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
             },
         ),
         (
+            "fft_psf_line_edge_spread",
+            {
+                "field": 1,
+                "wave": "opsys.primary_wavelength",
+                "spread": "edge",
+                "psf_type": "y-phase",
+                "sampling": "256x256",
+                "use_coherence": True,
+            },
+        ),
+        (
             "rms_field",
             {
                 "data_type": "spot",
@@ -231,6 +264,17 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
             },
         ),
         (
+            "rms_field_map",
+            {
+                "data_type": "spot",
+                "x_field_size": 10,
+                "y_field_size": 10,
+                "x_field_sampling": 11,
+                "y_field_sampling": 11,
+                "ref_field": "opsys.system_data.fields.maximum_mag",
+            },
+        ),
+        (
             "wavefront_map",
             {
                 "field": 1,
@@ -239,6 +283,17 @@ def test_close_all_open_analyses(seq_sys_for_analyses):
                 "polarization": "ey",
                 "ref_to_primary": True,
                 "remove_tilt": True,
+            },
+        ),
+        (
+            "relative_illumination",
+            {
+                "wave": "opsys.primary_wavelength",
+                "scan_type": "+y",
+                "ray_density": 10,
+                "field_density": 20,
+                "used_pol": False,
+                "remove_vignetting": True,
             },
         ),
     ),
@@ -319,10 +374,12 @@ def test_phase_analysis_export_import_settings_json(
     "analysis_name",
     (
         "single_ray_trace",
+        "seidel_coefficients",
         "standard_spot",
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
+        "full_field_aberration",
         "longitudinal_aberration",
         "lateral_color",
         "field_curvature_and_distortion",
@@ -334,9 +391,11 @@ def test_phase_analysis_export_import_settings_json(
         "geometric_tfm",
         "fft_psf",
         "huygens_psf",
+        "fft_psf_line_edge_spread",
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         "surface_sag",
         "surface_sag_cross",
@@ -348,10 +407,11 @@ def test_phase_analysis_export_import_settings_json(
         "surface_phase_cross",
         "surface_phase_slope",
         "surface_phase_slope_cross",
+        "relative_illumination",
     ),
 )
-def test_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
-    opsys = seq_sys_for_analyses
+def test_analysis_output_metadata_str(seq_sys_for_slow_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_slow_analyses
 
     out = getattr(opsys.analyses, f"run_{analysis_name}")()
 
@@ -376,24 +436,47 @@ def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
 @pytest.mark.parametrize(
     "analysis_name",
     (
-        "single_ray_trace",
+        "fft_mtf_vs_field",
+        "huygens_mtf_vs_field",
+        "geometric_mtf_vs_field",
+    ),
+)
+def test_mtf_vs_field_analysis_output_metadata_str(seq_sys_for_analyses, analysis_name, caplog):
+    opsys = seq_sys_for_analyses
+
+    out = getattr(opsys.analyses, f"run_{analysis_name}")(freq_1=20)
+
+    assert_entries_in_data_str(str(out), type(out.metadata))
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "analysis_name",
+    (
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
+        "full_field_aberration",
         "longitudinal_aberration",
         "lateral_color",
         "field_curvature_and_distortion",
         "chromatic_focal_shift",
         "fft_mtf",
+        "fft_mtf_vs_field",
         "huygens_mtf",
+        "huygens_mtf_vs_field",
         "huygens_tfm",
         "geometric_mtf",
+        "geometric_mtf_vs_field",
         "geometric_tfm",
         "fft_psf",
         "huygens_psf",
+        "fft_psf_line_edge_spread",
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         "surface_sag",
         "surface_sag_cross",
@@ -405,6 +488,7 @@ def test_fft_tfm_analysis_output_metadata_str(seq_sys_for_analyses, caplog):
         "surface_phase_cross",
         "surface_phase_slope",
         "surface_phase_slope_cross",
+        "relative_illumination",
     ),
 )
 @pytest.mark.parametrize("ext", (".json", ".pkl"))
@@ -421,6 +505,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
     "analysis_name",
     (
         "single_ray_trace",
+        "seidel_coefficients",
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
@@ -435,9 +520,11 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "geometric_tfm",
         "fft_psf",
         "huygens_psf",
+        "fft_psf_line_edge_spread",
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         "surface_sag",
         "surface_sag_cross",
@@ -449,6 +536,7 @@ def test_analysis_output_serialize(seq_sys_for_analyses, analysis_name, ext, tmp
         "surface_phase_cross",
         "surface_phase_slope",
         "surface_phase_slope_cross",
+        "relative_illumination",
     ),
 )
 def test_analysis_output_retrieve_results_text(seq_sys_for_analyses, analysis_name, caplog):
@@ -483,6 +571,8 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "single_ray_trace",
         ("single_ray_trace", {"plot_type": ("z", "n")}),
         ("single_ray_trace", {"plot_type": ("surf", "angle")}),
+        "seidel_coefficients",
+        ("seidel_coefficients", {"plot_type": "longitudinal"}),
         "standard_spot",
         ("standard_spot", {"split": None}),
         ("standard_spot", {"split": "field + wave"}),
@@ -490,25 +580,39 @@ def test_fft_tfm_analysis_output_serialize(seq_sys_for_analyses, ext, tmp_path, 
         "opd_fan",
         "pupil_aberration_fan",
         "ray_fan",
+        "full_field_aberration",
         "longitudinal_aberration",
         "lateral_color",
         "field_curvature_and_distortion",
         "chromatic_focal_shift",
         "fft_mtf",
         ("fft_mtf", {"logy": True}),
+        "fft_mtf_vs_field",
+        ("fft_mtf_vs_field", {"logy": True}),
         "huygens_mtf",
+        ("huygens_mtf", {"logy": True}),
+        "huygens_mtf_vs_field",
+        ("huygens_mtf_vs_field", {"logy": True}),
         "huygens_tfm",
+        ("huygens_tfm", {"logy": True}),
         "geometric_mtf",
+        ("geometric_mtf", {"logy": True}),
+        "geometric_mtf_vs_field",
+        ("geometric_mtf_vs_field", {"logy": True}),
         "geometric_tfm",
         "fft_psf",
         ("fft_psf", {"plot_type": "surface"}),
         "huygens_psf",
         ("huygens_psf", {"plot_type": "contourf"}),
+        "fft_psf_line_edge_spread",
         "rms_field",
         "rms_focus",
         "rms_wavelength",
+        "rms_field_map",
         "wavefront_map",
         ("wavefront_map", {"plot_type": "contour"}),
+        "relative_illumination",
+        ("relative_illumination", {"logy": True}),
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))
@@ -539,6 +643,7 @@ def test_analysis_output_generate_plot_image(seq_sys_for_analyses, analysis_name
         "surface_curvature",
         "surface_phase",
         "surface_slope",
+        "rms_field_map",
     ),
 )
 @pytest.mark.parametrize("ext", (".png",))

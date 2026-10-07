@@ -1,16 +1,50 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Useful functions related to non-sequential objects."""
 
 import logging
 
 from ..enums import NscObjectType
 from ..env import are_nyi_warnings_enabled
+from .detectors.polar import DetectorPolarObject
 from .detectors.rectangle import DetectorColorObject, DetectorRectangleObject
 from .nscobj import ProxyNscObject
 from .nullobj import NullObject
 from .plane_geometries import AnnulusObject, EllipseObject, RectangleObject, TriangleObject
+from .sources.diffractive import SourceDiffractiveObject
+from .sources.diode import SourceDiodeObject
 from .sources.ellipse import SourceEllipseObject
+from .sources.filament import SourceFilamentObject
+from .sources.file import (
+    SourceDLLObject,
+    SourceEULUMDATFileObject,
+    SourceFileObject,
+    SourceIESNAFileObject,
+    SourceImportedObject,
+)
+from .sources.gauss import SourceGaussianObject
 from .sources.point import SourcePointObject
-from .sources.volume import SourceVolumeEllipseObject
+from .sources.radial import SourceRadialObject
+from .sources.ray import SourceRayObject
+from .sources.rectangle import SourceRectangleObject
+from .sources.reference import SourceReferenceObject
+from .sources.tube import SourceTubeObject
+from .sources.two_angle import SourceTwoAngleObject
+from .sources.volume import SourceVolumeCylindricalObject, SourceVolumeEllipseObject, SourceVolumeRectangularObject
 from .standard import StandardLensObject, StandardSurfaceObject
 from .stops import StopEllipticalObject, StopRectangularObject
 
@@ -26,18 +60,54 @@ def get_nsc_object_class(obj_type: NscObjectType):
             return DetectorRectangleObject
         case NscObjectType.DetectorColor:
             return DetectorColorObject
+        case NscObjectType.DetectorPolar:
+            return DetectorPolarObject
         case NscObjectType.Ellipse:
             return EllipseObject
         case NscObjectType.NullObject:
             return NullObject
         case NscObjectType.Rectangle:
             return RectangleObject
+        case NscObjectType.SourceDiffractive:
+            return SourceDiffractiveObject
+        case NscObjectType.SourceDiode:
+            return SourceDiodeObject
+        case NscObjectType.SourceDLL:
+            return SourceDLLObject
         case NscObjectType.SourceEllipse:
             return SourceEllipseObject
+        case NscObjectType.SourceEULUMDATFile:
+            return SourceEULUMDATFileObject
+        case NscObjectType.SourceFilament:
+            return SourceFilamentObject
+        case NscObjectType.SourceFile:
+            return SourceFileObject
+        case NscObjectType.SourceGaussian:
+            return SourceGaussianObject
+        case NscObjectType.SourceIESNAFile:
+            return SourceIESNAFileObject
+        case NscObjectType.SourceImported:
+            return SourceImportedObject
         case NscObjectType.SourcePoint:
             return SourcePointObject
+        case NscObjectType.SourceRadial:
+            return SourceRadialObject
+        case NscObjectType.SourceRay:
+            return SourceRayObject
+        case NscObjectType.SourceObject:
+            return SourceReferenceObject
+        case NscObjectType.SourceRectangle:
+            return SourceRectangleObject
+        case NscObjectType.SourceTube:
+            return SourceTubeObject
+        case NscObjectType.SourceTwoAngle:
+            return SourceTwoAngleObject
+        case NscObjectType.SourceVolumeCylindrical:
+            return SourceVolumeCylindricalObject
         case NscObjectType.SourceVolumeElliptical:
             return SourceVolumeEllipseObject
+        case NscObjectType.SourceVolumeRectangular:
+            return SourceVolumeRectangularObject
         case NscObjectType.StandardLens:
             return StandardLensObject
         case NscObjectType.StandardSurface:

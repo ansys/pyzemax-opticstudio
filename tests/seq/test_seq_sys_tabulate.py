@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Test tabulation of surface data in sequential systems."""
 
 import logging
@@ -6,6 +22,7 @@ import numpy as np
 import pytest
 
 import ansys.zemax.opticstudio as zmx
+from ansys.zemax.opticstudio.opsys.base import _normalize_cmap_value
 
 from ..utils import assert_max_log_level
 
@@ -15,6 +32,28 @@ def double_gauss_sys(zos_conn):
     zos_conn.load_sample("Sequential/Objectives/Double Gauss 28 degree field.zmx")
     opsys_: zmx.typing.SeqSystem = zos_conn.primary_system
     yield opsys_
+
+
+@pytest.mark.parametrize(
+    ("value", "min_value", "max_value", "cutoffs", "expected"),
+    (
+        (0.0, 0.0, 4.0, (), 0.0),
+        (2.0, 0.0, 4.0, (), 0.5),
+        (-4.0, -4.0, 4.0, (0.0,), 0.0),
+        (-2.0, -4.0, 4.0, (0.0,), 0.25),
+        (0.0, -4.0, 4.0, (0.0,), 0.5),
+        (2.0, -4.0, 4.0, (0.0,), 0.75),
+        (2.0, 1.0, 4.0, (0.0,), 0.75),
+        (-2.0, -4.0, -1.0, (0.0,), 0.25),
+        (0.0, 0.0, 0.0, (0.0,), 0.5),
+    ),
+)
+def test_normalize_cmap_value(value, min_value, max_value, cutoffs, expected):
+    assert _normalize_cmap_value(value, min_value, max_value, cutoffs) == pytest.approx(expected)
+
+
+def test_normalize_cmap_value_degenerate_without_cutoffs():
+    assert _normalize_cmap_value(0.0, 0.0, 0.0) is None
 
 
 @pytest.mark.parametrize(
@@ -60,7 +99,7 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
     assert_max_log_level(caplog.records, logging.INFO)
 
     if fig is not None:
-        fig.clf()
+        plt.close(fig)
     if out_file.is_file():
         out_file.unlink()
 
@@ -73,7 +112,7 @@ def test_static_draw_system(double_gauss_sys, mode_settings, tmp_path, caplog):
         {
             "color": "blue",
             "surface_opacity": {-1: 0.5, 3: 0.8, 5: 0.3},
-            "rays": zmx.SeqDrawHexapolarRayTraceOptions(num_rings=10, wave="all"),
+            "rays": zmx.SeqDrawHexapolarRayTraceOptions(num_rings=4, wave="all"),
             "ray_opacity": 0.7,
             "ray_color_by": "wavelength",
             "ray_cmap": "viridis",
@@ -234,3 +273,26 @@ def test_tabulate_surfaces(double_gauss_sys, front_surface_type_info, strip_zero
     assert len(opsys.tabulate(strip_zero_columns=strip_zero_columns)) == 1
 
     assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_tabulate_extended_cubic_spline_sags_split_into_columns(double_gauss_sys):
+    opsys = double_gauss_sys
+
+    with opsys.front_surface.temp_change_type(zmx.SurfaceType.ExtendedCubicSpline) as surf:
+        surf.setdata(step_size="0.5 mm", sags=[1e-3, 2e-3, 0.0, -4e-3])
+
+        tables = opsys.tabulate(strip_zero_columns=False)
+        detail_table = tables.get(zmx.SurfaceType.ExtendedCubicSpline)
+
+        assert detail_table is not None
+        headers = [column.header for column in detail_table.columns]
+        assert headers == [
+            "#",
+            "Name",
+            "Number of Steps",
+            r"Step Size \[mm]",
+            r"Sag 1 \[mm]",
+            r"Sag 2 \[mm]",
+            r"Sag 3 \[mm]",
+            r"Sag 4 \[mm]",
+        ]

@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Base parameter types."""
 
 import abc
@@ -122,7 +138,9 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
 
     _solver_class_type: ClassVar[Optional[Type[BaseParameterSolver]]] = None
 
-    _default_cmap: ClassVar[str] = "cet_CET_CBD2"
+    _default_cmap_dark: ClassVar[str] = "cet_cwr"
+    _default_cmap_light: ClassVar[str] = "cet_bkr"
+    _cmap_cutoffs: ClassVar[tuple[float, ...]] = ()
 
     def __init__(
         self,
@@ -180,7 +198,9 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         self.__validators: list[_Ty_Param_Validator] = validators
 
         self.__solver: Optional[T_SolverType] = (
-            cast(T_SolverType, self._solver_class_type(self)) if self._solver_class_type is not None else None
+            cast(T_SolverType, self._solver_class_type(self))
+            if self._solver_class_type is not None and not self.is_auxiliary
+            else None
         )
 
         self.__enabled = enabled
@@ -211,9 +231,19 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         return cls._category
 
     @classproperty
-    def default_cmap(cls) -> str:
-        """Get the default colormap name for the parameter."""
-        return cls._default_cmap
+    def default_cmap_dark(cls) -> str:
+        """Get the default dark mode colormap name for the parameter."""
+        return cls._default_cmap_dark
+
+    @classproperty
+    def default_cmap_light(cls) -> str:
+        """Get the default light mode colormap name for the parameter."""
+        return cls._default_cmap_light
+
+    @classproperty
+    def cmap_cutoffs(cls) -> tuple[float, ...]:
+        """Get the colormap cutoff values for this parameter."""
+        return cls._cmap_cutoffs
 
     @property
     def data_type(self) -> ParameterDataType:
@@ -329,19 +359,25 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
 
     @value.setter
     def value(self, value: RealValueOrQuantityTy | str):
+        pname = self.linked_name or self.name
         if self.has_active_solver:
-            aux_info = f" (via auxiliary '{self.linked_name}')" if self.linked_name else ""
             msg = (
-                f"Cannot set value of parameter '{self.name}'{aux_info} to {value} while it has an "
+                f"Cannot set value of parameter '{self.name}' to {value} while it has an "
                 f"active solver. Please clear the solver before setting the value."
             )
             logger.error(msg)
             raise RuntimeError(msg)
 
-        curr_value = self.value
+        curr_value = self._validate_value(self.value) if self.is_auxiliary else self.value
         validated_value = self._validate_value(value)
         if validated_value == curr_value:
-            logtrace(logger, "Parameter '%s' value set to same value: %s, no change made.", self.name, validated_value)
+            logtrace(
+                logger,
+                "Parameter '%s'%s value set to same value: %s, no change made.",
+                pname,
+                f" (via auxiliary '{self.name}')" if self.is_auxiliary else "",
+                validated_value,
+            )
             return
 
         self.unsafe_set_value(validated_value)
@@ -355,8 +391,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         if not was_updated:
             logger.warning(
                 "Failed to set parameter '%s'%s to value: %s. Current value is: %s",
-                self.name,
-                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+                pname,
+                f" (via auxiliary '{self.name}')" if self.is_auxiliary else "",
                 validated_value,
                 new_value,
             )
@@ -366,8 +402,8 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
             logdetail(
                 logger,
                 "Set parameter '%s'%s to value: %s",
-                self.name,
-                f" (via auxiliary '{self.linked_name}')" if self.linked_name else "",
+                pname,
+                f" (via auxiliary '{self.name}')" if self.is_auxiliary else "",
                 (
                     f"{validated_value:~P}"
                     if isinstance(validated_value, Quantity)
@@ -375,16 +411,19 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
                 ),
             )
 
-        self.owner._mark_param_changed(self)
-        opsys = get_owning_opsys(self)
-        opsys._mark_param_changed(self)
-        opsys._auto_check_status(severity=self._value_severity)
+        self._mark_changed()
 
     @property
     def solver(self) -> T_SolverType:
         """The solver associated with this parameter, if applicable."""
         if self.__solver is None:
-            raise AttributeError(f"Parameter '{self.name}' does not have an associated solver.")
+            msg = f"Parameter '{self.name}' does not have an associated solver."
+            if self.is_auxiliary:
+                msg += (
+                    f" Solvers cannot currently be applied to auxiliary parameters - please use the linked "
+                    f"primary parameter '{self.linked_name}' instead to modify the solve type."
+                )
+            raise AttributeError(msg)
         return self.__solver
 
     @property
@@ -421,6 +460,13 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
                     setattr(cell_proxy, self._static_cell_proxy_attr, value)
                 else:
                     cell_proxy = value
+
+    def _mark_changed(self, check_status: bool = True):
+        self.owner._mark_param_changed(self)
+        opsys = get_owning_opsys(self)
+        opsys._mark_param_changed(self)
+        if check_status:
+            opsys._auto_check_status(severity=self._value_severity)
 
     def _reset_cell_handle(self):
         if cell_name := self.__api_cell_name:

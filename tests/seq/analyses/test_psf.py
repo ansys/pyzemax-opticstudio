@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Test PSF analyses."""
 
 import logging
@@ -164,5 +180,131 @@ def test_exec_psf_grid_interp_output(seq_sys_for_analyses, psf_analysis, caplog)
 
     # Check that the grid interpolator evaluates to same as data at reference points
     assert_array_almost_equal(Z_interp_test, Z)
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+def test_fft_psf_line_edge_spread_settings_and_temp_settings(seq_sys_for_analyses, caplog):
+    opsys = seq_sys_for_analyses
+
+    with opsys.analyses.open_fft_psf_line_edge_spread() as an:
+        orig_field = an.field
+        orig_wave = an.wave
+        orig_spread = an.spread
+        orig_psf_type = an.psf_type
+        orig_sampling = an.sampling
+        orig_use_pol = an.use_pol
+        orig_use_coherence = an.use_coherence
+
+        an.settings(
+            field=opsys.get_field(2),
+            wave=opsys.primary_wavelength,
+            spread="edge",
+            psf_type="y-phase",
+            sampling="256x256",
+            use_pol=True,
+            use_coherence=True,
+        )
+
+        assert an.field == opsys.get_field(2)
+        assert an.wave == opsys.primary_wavelength
+        assert an.spread == "edge"
+        assert an.psf_type == "y-phase"
+        assert an.sampling == "256x256"
+        assert an.use_pol
+        assert an.use_coherence
+
+        with an.temp_settings(
+            field=1,
+            wave="all",
+            spread="line",
+            psf_type="x-real",
+            sampling="512x512",
+            use_pol=False,
+            use_coherence=False,
+        ):
+            assert an.field == opsys.get_field(1)
+            assert an.wave == "all"
+            assert an.spread == "line"
+            assert an.psf_type == "x-real"
+            assert an.sampling == "512x512"
+            assert not an.use_pol
+            assert not an.use_coherence
+
+        assert an.field == opsys.get_field(2)
+        assert an.wave == opsys.primary_wavelength
+        assert an.spread == "edge"
+        assert an.psf_type == "y-phase"
+        assert an.sampling == "256x256"
+        assert an.use_pol
+        assert an.use_coherence
+
+        an.settings(
+            field=orig_field,
+            wave=orig_wave,
+            spread=orig_spread,
+            psf_type=orig_psf_type,
+            sampling=orig_sampling,
+            use_pol=orig_use_pol,
+            use_coherence=orig_use_coherence,
+        )
+
+    assert_max_log_level(caplog.records, logging.INFO)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    (
+        {},
+        {
+            "field": 1,
+            "wave": "all",
+            "spread": "line",
+            "psf_type": "x-intensity",
+            "sampling": "128x128",
+            "use_pol": False,
+            "use_coherence": False,
+        },
+        {
+            "field": 2,
+            "wave": "opsys.primary_wavelength",
+            "spread": "edge",
+            "psf_type": "y-phase",
+            "sampling": "256x256",
+            "use_pol": True,
+            "use_coherence": True,
+        },
+    ),
+)
+def test_exec_fft_psf_line_edge_spread(seq_sys_for_analyses, settings, caplog):
+    opsys = seq_sys_for_analyses
+
+    settings = evaluate_lazy_settings(settings, opsys=opsys)
+
+    spread = settings.pop("spread", "line")
+    if spread == "line":
+        out = opsys.analyses.run_fft_psf_line_spread(**settings)
+    else:
+        out = opsys.analyses.run_fft_psf_edge_spread(**settings)
+
+    assert out.analysis_type == zmx.AnalysisType.FftPsfLineEdgeSpread
+    assert out.is_polychromatic == (settings.get("wave", "all") == "all")
+    assert out.metadata.spread == spread
+    assert out.metadata.psf_type == settings.get("psf_type", "x-intensity")
+    assert out.metadata.used_pol == settings.get("use_pol", False)
+    assert out.metadata.use_coherence == settings.get("use_coherence", False)
+    assert len(out.metadata.field) == 1
+    assert out.units_x == zmx.Unit("um")
+
+    if settings.get("psf_type", "x-intensity").endswith("phase"):
+        assert out.units_y == zmx.Unit("degrees")
+    else:
+        assert out.units_y.dimensionless
+
+    assert out.x.shape == out.y.shape
+    assert out.xlabel.startswith(settings.get("psf_type", "x-intensity")[0].upper())
+    assert spread.capitalize() in out.ylabel
+    assert_no_nan_or_inf(out.x.m)
+    assert_no_nan_or_inf(out.y.m)
 
     assert_max_log_level(caplog.records, logging.INFO)

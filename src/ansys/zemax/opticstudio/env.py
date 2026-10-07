@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Control environment settings for PyZemax."""
 
 from contextlib import contextmanager
@@ -6,8 +22,9 @@ import logging
 import os
 from pathlib import Path
 import sys
-from typing import TYPE_CHECKING, Any, Literal, Optional
+from typing import TYPE_CHECKING, Literal, Optional
 
+import ansys.tools.common.report as pyansys_report
 from rich.console import Console
 from rich.default_styles import DEFAULT_STYLES
 from rich.logging import RichHandler
@@ -17,17 +34,18 @@ import rich.themes
 
 from . import LOGGER
 from .enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
+from .utilities.reqs import requires_package
 
 if TYPE_CHECKING:
     from pyvista.jupyter import JupyterBackendOptions
+
+logger = logging.getLogger(__name__)
 
 _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity | _Ty_ActionSystemStatusLogVerbosity
 
 _TY_LOG_LEVELS = Literal["TRACE", "DEBUG", "DETAIL", "INFO", "WARN", "WARNING", "ERROR", "CRITICAL", "FATAL"]
 _TRACE_LOG_LEVEL = 5
 _DETAIL_LOG_LEVEL = 15
-
-_TY_PKG_PLOT_STYLES = Literal["pyzemax-auto", "pyzemax-default", "pyzemax-dark"]
 
 
 def _log_trace(logger: logging.Logger, message: str, *args, **kwargs):
@@ -144,6 +162,66 @@ def get_windows_theme() -> Literal["light", "dark"] | None:
     return "light"
 
 
+def get_current_theme(default: Optional[Literal["light", "dark"]] = None) -> Literal["light", "dark"] | None:
+    """Get the current theme for PyZemax, if set.
+
+    Parameters
+    ----------
+    default : {"light", "dark"} | None
+        The default value to return if the current theme is not set.
+
+        Default: None
+
+    Returns
+    -------
+    theme : {"light", "dark"} | None
+        The current theme for PyZemax, or the default value if not set.
+    """
+    from . import _SESSION
+
+    return _SESSION.theme or default
+
+
+@requires_package("pyvista", opt_group="graphics")
+@requires_package("matplotlib", opt_group="graphics")
+def use_light_theme():
+    """Set the visualization theme to a light theme for both matplotlib and PyVista."""
+    import matplotlib.pyplot as plt
+    import pyvista as pv
+
+    from . import _SESSION
+    from .utilities.plotting import load_style_sheet
+
+    plt.style.use("default")  # reset to default matplotlib style
+    load_style_sheet("pyzemax-default")
+    pv.set_plot_theme("default")
+    _SESSION.theme = "light"
+    if _SESSION.pyvista_jupyter_backend is not None:
+        pv.set_jupyter_backend(_SESSION.pyvista_jupyter_backend)
+
+    logger.info("Set PyZemax visualization theme to 'light' mode.")
+
+
+@requires_package("pyvista", opt_group="graphics")
+@requires_package("matplotlib", opt_group="graphics")
+def use_dark_theme():
+    """Set the visualization theme to a dark theme for both matplotlib and PyVista."""
+    import matplotlib.pyplot as plt
+    import pyvista as pv
+
+    from . import _SESSION
+    from .utilities.plotting import load_style_sheet
+
+    plt.style.use("dark_background")  # reset to default matplotlib dark style
+    load_style_sheet("pyzemax-dark")
+    pv.set_plot_theme("dark")
+    _SESSION.theme = "dark"
+    if _SESSION.pyvista_jupyter_backend is not None:
+        pv.set_jupyter_backend(_SESSION.pyvista_jupyter_backend)
+
+    logger.info("Set PyZemax visualization theme to 'dark' mode.")
+
+
 class SkipRenderableFilter(logging.Filter):
     """Logging filter to skip log records with a 'renderable' attribute set to True."""
 
@@ -192,10 +270,9 @@ def auto_configure(
     log_file_open_mode: Literal["w", "wt", "tw", "a", "at", "ta", "x", "xt", "tx"] = "a",
     log_datefmt: str | None = "[%X]",
     log_showpath: bool = True,
-    log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.MajorValueChanges,
+    log_system_status_verbosity: _Ty_SysStatVerbosity = ActionSystemStatusLogVerbosity.All,
     log_disable_nyi_warnings: bool = False,
-    plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = "pyzemax-auto",
-    pyvista_theme: Literal["auto", "default", "dark"] | None = "auto",
+    theme: Literal["auto", "light", "dark"] | None = "auto",
     pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = "trame",
     rich_tracebacks: bool = True,
 ):
@@ -256,7 +333,7 @@ def auto_configure(
     log_system_status_verbosity : :class:`.ActionSystemStatusLogVerbosity` | str
         The verbosity level for actions which result in logged system status messages.
 
-        Default: "MajorValueChanges"
+        Default: "All", which logs all system status messages for actions that trigger them.
 
     log_disable_nyi_warnings : bool
         Whether to switch off logger warnings indicating not-yet-implemented features.
@@ -265,22 +342,12 @@ def auto_configure(
 
         Default: False
 
-    plot_style : dict[str] | Path | {"pyzemax-auto", "pyzemax-default", "pyzemax-dark"} | None
-        Matplotlib style specification to use when plotting.
+    theme : {"auto", "light", "dark"} | None
+        The theme to use for plotting, which sets both the matplotlib and PyVista themes.
 
-        Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
-        "pyzemax-dark" for a version of this in dark mode.
+        If set to "auto", then the theme is selected based on the current Windows theme (if on Windows).
 
-        Alternatively, set to "pyzemax-auto" to automatically select between the default
-        and dark styles based on the current Windows theme (if on Windows).
-
-        Default: "pyzemax-auto"
-
-    pyvista_theme : {"auto", "default", "dark"} | None
-        The PyVista theme to use for PyVista-based plotting.
-
-        Default: "auto", which selects the dark theme if the Windows theme is dark, and the default
-        theme otherwise.
+        Default: "auto"
 
     pyvista_jupyter_backend : {"static", "client", "server", "trame", "html", "none"} | None
         The PyVista Jupyter backend to use for PyVista-based plotting when in a Jupyter environment. See
@@ -308,8 +375,7 @@ def auto_configure(
         log_showpath=log_showpath,
         log_system_status_verbosity=log_system_status_verbosity,
         log_disable_nyi_warnings=log_disable_nyi_warnings,
-        plot_style=plot_style,
-        pyvista_theme=pyvista_theme,
+        theme=theme,
         pyvista_jupyter_backend=pyvista_jupyter_backend,
         rich_tracebacks=rich_tracebacks,
     )
@@ -325,8 +391,7 @@ def configure(
     log_showpath: bool = False,
     log_system_status_verbosity: _Ty_SysStatVerbosity | None = None,
     log_disable_nyi_warnings: bool = False,
-    plot_style: dict[str, Any] | Path | _TY_PKG_PLOT_STYLES | None = None,
-    pyvista_theme: Literal["auto", "default", "dark"] | None = None,
+    theme: Literal["auto", "light", "dark"] | None = None,
     pyvista_jupyter_backend: Optional["JupyterBackendOptions"] = None,
     rich_tracebacks: bool = False,
 ):
@@ -402,19 +467,10 @@ def configure(
 
         Default: False
 
-    plot_style : dict[str] | Path | {"pyzemax-auto", "pyzemax-default", "pyzemax-dark"} | None
-        Matplotlib style specification to use when plotting.
+    theme : {"auto", "light", "dark"} | None
+        The theme to use for plotting, which sets both the matplotlib and PyVista themes.
 
-        Set to "pyzemax-default" to use the default style sheet included with PyZemax, or
-        "pyzemax-dark" for a version of this in dark mode.
-
-        Alternatively, set to "pyzemax-auto" to automatically select between the default
-        and dark styles based on the current Windows theme (if on Windows).
-
-        Default: None
-
-    pyvista_theme : {"auto", "default", "dark"} | None
-        The PyVista theme to use for PyVista-based plotting.
+        If set to "auto", then the theme is selected based on the current Windows theme (if on Windows).
 
         Default: None
 
@@ -437,6 +493,7 @@ def configure(
         Default: False
     """
     from . import _SESSION
+    from .utilities.plotting import register_cet_colormaps
 
     if log_level is not None:
         LOGGER.setLevel(log_level)
@@ -508,30 +565,62 @@ def configure(
 
     action_system_status_log_verbosity(log_system_status_verbosity)
 
-    if plot_style:
-        from .utilities.plotting import load_style_sheet
+    if theme is not None:
+        try:
+            import matplotlib  # noqa: F401
+            import pyvista  # noqa: F401
+        except ImportError:
+            LOGGER.warning(
+                "Ignoring theme '%s' because matplotlib and/or pyvista is not installed."
+                "\n\nTo install the graphical dependency packages for PyZemax, run:"
+                "\n    pip install ansys-zemax-opticstudio[graphics]",
+                theme,
+            )
+            theme = None
 
-        load_style_sheet(plot_style)
-
-    if pyvista_theme:
-        if pyvista_theme == "auto":
-            pyvista_theme = "dark" if get_windows_theme() == "dark" else "default"
-        if pyvista_theme == "dark":
-            import pyvista as pv
-            from pyvista.plotting.themes import DarkTheme
-
-            LOGGER.info("Using PyVista dark theme.")
-            pv.global_theme.load_theme(DarkTheme())
+        if theme == "auto":
+            theme = get_windows_theme()
+            LOGGER.debug("Auto-detected Windows theme: %s", theme)
+        match theme:
+            case None:
+                pass
+            case "light":
+                use_light_theme()
+            case "dark":
+                use_dark_theme()
+            case _:
+                raise ValueError(f"Invalid value for 'theme': {theme!r}")
 
     if pyvista_jupyter_backend and is_jpy:
-        import pyvista as pv
+        try:
+            import pyvista as pv
 
-        pv.set_jupyter_backend(pyvista_jupyter_backend)
-        LOGGER.info("Set PyVista Jupyter backend to '%s'.", pyvista_jupyter_backend)
+            pv.set_jupyter_backend(pyvista_jupyter_backend)
+            _SESSION.pyvista_jupyter_backend = pyvista_jupyter_backend
+            LOGGER.info("Set PyVista Jupyter backend to '%s'.", pyvista_jupyter_backend)
+        except ImportError:
+            LOGGER.warning(
+                "Ignoring PyVista Jupyter backend '%s' because pyvista is not installed."
+                "\n\nTo install the graphical dependency packages for PyZemax, run:"
+                "\n    pip install ansys-zemax-opticstudio[graphics]",
+                pyvista_jupyter_backend,
+            )
+
+    if not register_cet_colormaps():
+        LOGGER.warning(
+            "Failed to register colorcet colormaps for visualizations because colorcet is not installed."
+            "\n\nTo install the graphical dependency packages for PyZemax, run:"
+            "\n    pip install ansys-zemax-opticstudio[graphics]"
+        )
 
     _SESSION.enable_not_yet_impl_log_warnings = not log_disable_nyi_warnings
 
     LOGGER.debug("%s", _SESSION)
+    try:
+        if LOGGER.isEnabledFor(logging.DEBUG):
+            LOGGER.debug("%s", pyansys_report.Report())
+    except Exception as e:
+        LOGGER.warning("Failed to generate PyAnsys environment report: %s", e)
 
 
 def are_nyi_warnings_enabled(value: bool | None = None) -> bool:

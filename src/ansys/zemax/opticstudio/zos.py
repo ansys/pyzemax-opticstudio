@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Wrappers around the OpticStudio instance."""
 
 from collections import defaultdict
@@ -34,6 +50,7 @@ class ZOSApplicationMetadata(BaseFrozenData):
 
     zos_version: AZOSVersion
     zos_license: LicenseType
+    instance_id: int
     is_subscription: bool
     expiration_date: date
     program_dir: Path
@@ -43,6 +60,7 @@ class ZOSApplicationMetadata(BaseFrozenData):
         **BaseFrozenData._name_formatter,
         "zos_version": "Version",
         "zos_license": "License Status",
+        "instance_id": "Instance ID",
         "is_subscription": "Is Subscription License",
         "program_dir": "Program Directory",
         "data_dir": "Data Directory",
@@ -52,6 +70,7 @@ class ZOSApplicationMetadata(BaseFrozenData):
         **BaseFrozenData._value_formatter,
         "zos_version": lambda v: str(v.info),
         "zos_license": lambda v: v.name.replace("Edition", " Edition"),
+        "instance_id": lambda v: f"{v:0>4d}",
         "is_subscription": lambda v: v,
         "program_dir": quoted,
         "data_dir": quoted,
@@ -65,20 +84,18 @@ class ZOS(PrintableBase):
     instantiation of classes of this type should never be required nor desired.
     """
 
-    def __init__(self, TheApplication: Any, version: AZOSVersion | date):
+    def __init__(self, TheApplication: Any, version: AZOSVersion):
         """Construct the ZOS instance."""
         self.__TheApplication: Any = TheApplication
         App = self.TheApplication
         version_str = f"{App.ZOSMajorVersion}R{App.ZOSMinorVersion}.{App.ZOSSPVersion:0>2d}"
-        if isinstance(version, date):
-            version_str += f"ALPHA {version}"
-        else:
-            if version.is_prerelease:
-                version_str += f"{version.pre_spec} {version.pre_build_date}"
+        if version.is_prerelease:
+            version_str += f"{version.pre_spec} {version.pre_build_date}"
 
         self.__meta = ZOSApplicationMetadata(
             zos_version=AZOSVersion(version_str),
             zos_license=self.license_type,
+            instance_id=int(App.OpticStudioInstance) - 1,
             is_subscription=self.is_subscription_license,
             expiration_date=date(App.ExpirationYear, App.ExpirationMonth, App.ExpirationDay),
             program_dir=Path(App.ProgramDir),
@@ -240,8 +257,13 @@ class ZOS(PrintableBase):
                 logger.info("Closing the OpticStudio application instance.")
                 self.TheApplication.CloseApplication()
                 logger.info("Successfully closed the OpticStudio application instance.")
-            self.__TheApplication = None
+        elif conn_type == ZOSConnectionType.Interactive:
+            if self.TheApplication is not None:
+                logger.info("Closing the interactive OpticStudio application link.")
+                self.TheApplication.CloseApplication()
+                logger.info("Successfully closed the interactive OpticStudio application link.")
 
+        self.__TheApplication = None
         self._systems.clear()
         self._open_tasks.clear()
 
@@ -705,8 +727,10 @@ class ZOS(PrintableBase):
         match mode.casefold():
             case "seq":
                 opsys = SeqSystem(TheApp.CreateNewSystem(ZAPI.SystemType.Sequential), name)
+                logger.info("Created new sequential system with name '%s'", opsys.name)
             case "nsc":
                 opsys = NscSystem(TheApp.CreateNewSystem(ZAPI.SystemType.NonSequential), name)
+                logger.info("Created new non-sequential system with name '%s'", opsys.name)
             case _:
                 raise ValueError(f"Unexpected value for argument mode: {mode}")
 

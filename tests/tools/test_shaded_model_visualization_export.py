@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Test shaded model visualization export tool."""
 
 from pathlib import Path
@@ -357,6 +373,8 @@ class TestShadedModelVisualizationOutput:
             title=False,
             color="tomato",
             color_by=None,
+            add_logo=False,
+            show=False,
         )
 
         assert plotter is not None
@@ -393,12 +411,13 @@ class TestShadedModelVisualizationOutput:
             forwarded.update(kwargs)
             return plotter_obj
 
+        modname = "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export"
         monkeypatch.setattr(
-            "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.auto_plot_pv_triangle_data",
+            f"{modname}.auto_plot_pv_triangle_data",
             _fake_auto_plot_pv_triangle_data,
         )
         monkeypatch.setattr(
-            "ansys.zemax.opticstudio.results.outputs.tools.shaded_model_visualization_export.auto_plot_pv_ray_data",
+            f"{modname}.auto_plot_pv_ray_data",
             _fake_auto_plot_pv_ray_data,
         )
 
@@ -408,6 +427,8 @@ class TestShadedModelVisualizationOutput:
             title=False,
             rays=_make_synthetic_basic_segments(),
             mark_ray_intercepts="only",
+            add_logo=False,
+            show=False,
         )
 
         assert plotter is not None

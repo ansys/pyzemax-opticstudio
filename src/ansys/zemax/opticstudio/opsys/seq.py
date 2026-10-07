@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Sequential optical system wrapper class and associated logic."""
 
 from abc import abstractmethod
@@ -16,7 +32,10 @@ from .._typing import TypeVar
 from ..enums import SurfaceType
 from ..enums.apertures import PupilApodizationType, SurfaceApertureType, SystemApertureType, _Ty_SystemApertureType
 from ..enums.fields import FieldType
-from ..env import logtrace, temp_action_system_status_log_verbosity, tighten_log_level
+from ..env import logdetail, logtrace, temp_action_system_status_log_verbosity, tighten_log_level
+from ..seqspecs import BaseCementedLensElementSpec, DoubletLensElement, FlatStopElement
+from ..seqspecs import Gap as GapSpec
+from ..seqspecs import SingletLensElement
 from ..surfaces import Surface, SurfaceData
 from ..surfaces._mapper import wrap_surface
 from ..sysdata import SeqSystemData
@@ -50,36 +69,77 @@ if TYPE_CHECKING:
     from ..analyses import SeqSystemAnalyses
     from ..enums.surfaces import _Ty_ProxySurfaceTypes
     from ..results.outputs.tools.tracing import StructuredMultiRayCollection, StructuredRaySegmentArray
+    from ..surfaces.abcd import ABCDData, ABCDSurface
     from ..surfaces.asphere import (
+        AlternateEvenAsphere,
+        AlternateEvenAsphereData,
+        AlternateOddAsphere,
+        AlternateOddAsphereData,
         EvenAsphere,
         EvenAsphereData,
         ExtendedEvenAsphere,
         ExtendedEvenAsphereData,
         ExtendedOddAsphere,
         ExtendedOddAsphereData,
-        FresnelSurface,
-        FresnelSurfaceData,
         OddAsphere,
         OddAsphereData,
         QTypeAsphere,
         QTypeAsphereData,
     )
+    from ..surfaces.atmospheric import AtmosphericData, AtmosphericSurface
     from ..surfaces.blackbox import BlackBoxSurface, BlackBoxSurfaceData
     from ..surfaces.coordbrk import CoordinateBreak, CoordinateBreakData
+    from ..surfaces.fresnel import (
+        CylinderFresnelSurface,
+        CylinderFresnelSurfaceData,
+        ExtendedFresnelSurface,
+        ExtendedFresnelSurfaceData,
+        FresnelSurface,
+        FresnelSurfaceData,
+        GeneralizedFresnelSurface,
+        GeneralizedFresnelSurfaceData,
+    )
     from ..surfaces.geometries import TiltedSurface, TiltedSurfaceData
     from ..surfaces.grating import DiffractionGratingData, DiffractionGratingSurface
+    from ..surfaces.gridsag import GridSagData, GridSagSurface
+    from ..surfaces.irregular import IrregularData, IrregularSurface
     from ..surfaces.paraxial import ParaxialData, ParaxialSurface, ParaxialXYData, ParaxialXYSurface
+    from ..surfaces.polarizers import (
+        JonesMatrixSurface,
+        JonesMatrixSurfaceData,
+        MuellerMatrixSurface,
+        MuellerMatrixSurfaceData,
+    )
     from ..surfaces.polynomial import (
         ExtendedPolynomialSurface,
         ExtendedPolynomialSurfaceData,
         PolynomialSurface,
         PolynomialSurfaceData,
     )
+    from ..surfaces.spline import CubicSpline, CubicSplineData, ExtendedCubicSpline, ExtendedCubicSplineData
     from ..surfaces.standard import BiconicData, BiconicSurface, Standard, StandardData
     from ..surfaces.surface import ProxySurface
+    from ..surfaces.zernike import ZernikeStandardSag, ZernikeStandardSagData
     from ..tools import SeqSystemTools
+    from ..tools.convert_to_nsc import _TY_HIGH_FIDELITY_RESOLUTION
+    from .nsc import NscSystem
+
 
 logger = logging.getLogger(__name__)
+
+_Ty_Constructable = (
+    SurfaceData | BaseCementedLensElementSpec | GapSpec | FlatStopElement | ConvertableToRealScalarQuantityTy
+)
+
+
+def _coerce_gap_spec(item: GapSpec | ConvertableToRealScalarQuantityTy) -> GapSpec:
+    """Normalize a gap token into an explicit :class:`.GapSpec`."""
+    if isinstance(item, GapSpec):
+        return item
+    try:
+        return GapSpec(item)
+    except Exception as e:
+        raise TypeError(f"Cannot coerce {item} into a Gap construction spec") from e
 
 
 @dataclass(frozen=True)
@@ -94,11 +154,20 @@ class SeqFirstOrderData(BaseFrozenData):
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
-        "efl": "Estimated Focal Length",
-        "parax_wfnum": "Paraxial Working f#",
-        "real_wfnum": "Real Working f#",
+        "efl": "Effective Focal Length",
+        "parax_wfnum": "Paraxial Working f/#",
+        "real_wfnum": "Real Working f/#",
         "parax_im_height": "Paraxial Image Height",
         "parax_magnif": "Paraxial Magnification",
+    }
+
+    _short_value_formatter = {
+        **BaseFrozenData._short_value_formatter,
+        "efl": ".5f~P",
+        "parax_wfnum": ".5f",
+        "real_wfnum": ".5f",
+        "parax_im_height": ".5f~P",
+        "parax_magnif": ".5f",
     }
 
 
@@ -366,6 +435,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         return SeqSystemAnalyses(self)
 
     @property
+    def is_afocal(self) -> bool:
+        """Whether the system is in afocal imaging mode."""
+        return self.system_data.is_afocal
+
+    @property
     def is_seq(self) -> Literal[True]:
         """Whether the system is in sequential mode."""
         return True
@@ -461,6 +535,29 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         )
 
     @property
+    def global_ref_surface(self) -> Surface:
+        """Get the surface that is currently set as the global reference surface."""
+        GCRS = self.system_data.aperture.TheAperture.GCRS
+        selected_surface_number = int(GCRS.GetSelectedSurface())
+        return self[selected_surface_number]
+
+    @global_ref_surface.setter
+    def global_ref_surface(self, surface: Surface | int | str):
+        """Set the surface that is currently set as the global reference surface."""
+        if isinstance(surface, Surface):
+            surf = surface
+        elif isinstance(surface, (int, str)):
+            surf = self[surface]
+        else:
+            raise TypeError(f"Invalid type for 'surface': {type(surface)}")
+
+        GCRS = self.system_data.aperture.TheAperture.GCRS
+        if bool(GCRS.SetSelectedSurface(surf.number)):
+            logdetail(logger, "Set global reference surface to: %s", surf.description)
+        else:
+            raise RuntimeError(f"Failed to set global reference surface to: {surf.description}")
+
+    @property
     def image_surface(self) -> Surface:
         """Get the Image surface."""
         return self[self.num_surfaces - 1]
@@ -494,6 +591,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def system_data(self) -> SeqSystemData:
         """Get the wrapped system explorer data."""
         return super().system_data
+
+    @property
+    def has_infinite_conjugate(self) -> bool:
+        """Whether the system has an infinite conjugate object surface."""
+        return self.object_surface.is_inf_thick
 
     @property
     def tools(self) -> "SeqSystemTools":
@@ -569,6 +671,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # fmt: off
     # Overloads keyed on specific SurfaceType enums
     @overload
+    def append(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ABCDSurface": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AtmosphericSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
@@ -577,27 +683,51 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "IrregularSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CubicSpline": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "OddAsphere": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "FresnelSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedFresnelSurface": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CylinderFresnelSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "QTypeAsphere": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.GridSag, "GridSag"], *, data: None = ..., key: str | None = ..., **kwargs) -> "GridSagSurface": ... # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialSurface": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
     @overload
+    def append(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"], *, data: None = ..., key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"], *, data: None = ..., key: str | None = ..., **kwargs) -> "MuellerMatrixSurface": ...  # noqa: E501
+    @overload
     def append(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "PolynomialSurface": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
+    @overload
+    def append(self, surf_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "GeneralizedFresnelSurface": ...  # noqa: E501
     @overload
     def append(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
     @overload
@@ -605,6 +735,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
+    @overload
+    def append(self, *, data: "ABCDData", key: str | None = ..., **kwargs) -> "ABCDSurface": ...
+    @overload
+    def append(self, *, data: "AtmosphericData", key: str | None = ..., **kwargs) -> "AtmosphericSurface": ...
     @overload
     def append(self, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
     @overload
@@ -614,27 +748,51 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def append(self, *, data: "DiffractionGratingData", key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
     @overload
+    def append(self, *, data: "IrregularData", key: str | None = ..., **kwargs) -> "IrregularSurface": ...
+    @overload
     def append(self, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ...
     @overload
+    def append(self, *, data: "CubicSplineData", key: str | None = ..., **kwargs) -> "CubicSpline": ...
+    @overload
+    def append(self, *, data: "ExtendedCubicSplineData", key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ...
+    @overload
     def append(self, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
+    @overload
+    def append(self, *, data: "AlternateEvenAsphereData", key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
     @overload
     def append(self, *, data: "ExtendedEvenAsphereData", key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def append(self, *, data: "OddAsphereData", key: str | None = ..., **kwargs) -> "OddAsphere": ...
     @overload
+    def append(self, *, data: "AlternateOddAsphereData", key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
+    @overload
     def append(self, *, data: "ExtendedOddAsphereData", key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
     def append(self, *, data: "FresnelSurfaceData", key: str | None = ..., **kwargs) -> "FresnelSurface": ...  # noqa: E501
     @overload
+    def append(self, *, data: "CylinderFresnelSurfaceData", key: str | None = ..., **kwargs) -> "CylinderFresnelSurface": ... # noqa: E501
+    @overload
+    def append(self, *, data: "ExtendedFresnelSurfaceData", key: str | None = ..., **kwargs) -> "ExtendedFresnelSurface": ... # noqa: E501
+    @overload
     def append(self, *, data: "QTypeAsphereData", key: str | None = ..., **kwargs) -> "QTypeAsphere": ...
+    @overload
+    def append(self, *, data: "ZernikeStandardSagData", key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ...
+    @overload
+    def append(self, *, data: "GridSagData", key: str | None = ..., **kwargs) -> "GridSagSurface": ...
     @overload
     def append(self, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload
     def append(self, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...
     @overload
+    def append(self, *, data: "JonesMatrixSurfaceData", key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ...
+    @overload
+    def append(self, *, data: "MuellerMatrixSurfaceData", key: str | None = ..., **kwargs) -> "MuellerMatrixSurface": ... # noqa: E501
+    @overload
     def append(self, *, data: "PolynomialSurfaceData", key: str | None = ..., **kwargs) -> "PolynomialSurface": ...
     @overload
     def append(self, *, data: "ExtendedPolynomialSurfaceData", key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
+    def append(self, *, data: "GeneralizedFresnelSurfaceData", key: str | None = ..., **kwargs) -> "GeneralizedFresnelSurface": ... # noqa: E501
     @overload
     def append(self, *, data: "TiltedSurfaceData", key: str | None = ..., **kwargs) -> "TiltedSurface": ...
     # fmt: on
@@ -643,6 +801,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         self,
         surf_type: SurfaceType | str | None = None,
         data: SurfaceData | None = None,
+        before_image: bool = True,
         key: str | None = None,
         **kwargs,
     ) -> Surface:
@@ -661,6 +820,12 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
             Optional surface specific data. Specifying this will change the added surface
             type to correspond to the type associated with the surface data. This is an
             alternative to giving `surf_type` and `kwargs`.
+
+        before_image : bool
+            Whether to insert the new surface before the Image surface (default) or after it (such that
+            the appended surface becomes the new Image surface).
+
+            Default: True
 
         key : str, optional
             Optional alias / key to assign to the surface.
@@ -702,6 +867,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         >>> surf = opsys.append("EvenAspheric", curv=0.1, conic=-0.5)
         >>> surf.coeffs = {4: 1e-5, 6: -2e-6}  # sets r^4 and r^6 even aspheric coefficients
         """
+        if before_image:
+            return self.insert(self.image_surface.number, surf_type=surf_type, data=data, key=key, **kwargs)
+
         if surf_type and data:
             raise ValueError("Cannot specify both 'surf_type' and 'data'!")
 
@@ -720,8 +888,105 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         self._change_LDERow_type(LDERow, surf_type)
 
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
+        if data is not None:
+            with tighten_log_level("WARNING"):
+                clear_sdia = surf.clear_sdia
+                if clear_sdia.is_enabled and clear_sdia.value.m == 0.0 and clear_sdia.is_solvable:
+                    try:
+                        clear_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve clear SDIA: %s", e)
+
+                mech_sdia = surf.mech_sdia
+                if mech_sdia.is_enabled and mech_sdia.value.m == 0.0 and mech_sdia.is_solvable:
+                    try:
+                        mech_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve mech SDIA: %s", e)
+
         logger.info("Added a new %s surface at the end of system '%s'", surf_type.name, self.name)
         return self._append_component(surf, key=key)
+
+    def add_fold_mirror(
+        self,
+        surf: Surface | str | int,
+        tilt_about: Literal["x", "y"],
+        reflect_angle: ConvertableToRealScalarQuantityTy,
+    ):
+        """Make the specified surface a fold mirror.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | str | int
+            The surface to be made a fold mirror. This should be a dummy surface already located at the
+            desired fold position in the system. The surface can be specified by its object, name, or number.
+
+        tilt_about : Literal["x", "y"]
+            The axis about which the mirror is tilted.
+
+        reflect_angle : ConvertableToRealScalarQuantityTy
+            The angle between the incident and reflected beam.
+        """
+        if isinstance(surf, Surface):
+            surf = surf.number
+        else:
+            surf = self[surf].number
+
+        match tilt_about:
+            case "x":
+                tilt = get_zosapi_symbol("Editors.LDE.TiltType.XTilt")
+            case "y":
+                tilt = get_zosapi_symbol("Editors.LDE.TiltType.YTilt")
+            case _:
+                raise ValueError(f"Invalid tilt axis '{tilt_about}'. Must be 'x' or 'y'.")
+
+        angle = to_quantity(reflect_angle, "deg")
+
+        status = self.LDE.RunTool_AddFoldMirror(surf, tilt, angle.m)
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Add Fold Mirror tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(
+            f"Added a fold mirror at surface {surf}, in system '{self.name}', "
+            f"tilted about {tilt_about} with reflection angle {angle:~P}"
+        )
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Add Fold Mirror "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
+
+    def remove_fold_mirror(self, surf: Surface | str | int):
+        """Remove the fold mirror from the system.
+
+        Parameters
+        ----------
+        surf : :class:`.Surface` | str | int
+            The surface to remove the fold mirror from. The surface can be specified by its object, name, or number.
+        """
+        if isinstance(surf, Surface):
+            surf = surf.number
+        else:
+            surf = self[surf].number
+
+        status = self.LDE.RunTool_DeleteFoldMirror(surf)
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Delete Fold Mirror tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(f"Removed fold mirror from surface {surf}, in system '{self.name}'")
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Delete Fold Mirror "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
 
     def apply_coating(self, coating_name: str | None) -> list[Surface]:
         """Apply a coating to all surfaces with air-glass boundaries in the system.
@@ -762,7 +1027,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         for surf, prev_coat in zip(self, prev_coatings):
             if surf.coating.value != prev_coat:
                 changed_surfs.append(surf)
-                self._mark_param_changed(surf.coating)
+                surf.coating._mark_changed(check_status=False)
 
         if changed_surfs:
             if coating_name == "None":
@@ -778,6 +1043,8 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                     self.name,
                     ", ".join(quoted(surf.name) for surf in changed_surfs),
                 )
+            self._auto_check_status(severity="MajorValueChanges")
+
         return changed_surfs
 
     def remove_coatings(self) -> list[Surface]:
@@ -792,6 +1059,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
     # fmt: off
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> "ABCDSurface": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> "AtmosphericSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> "Standard": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> "BiconicSurface": ...
@@ -800,27 +1071,51 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> "DiffractionGratingSurface": ... # noqa: E501
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> "IrregularSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> "CoordinateBreak": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> "CubicSpline": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> "EvenAsphere": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"]) -> "AlternateEvenAsphere": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> "ExtendedEvenAsphere": ... # noqa: E501
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> "OddAsphere": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"]) -> "AlternateOddAsphere": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> "ExtendedOddAsphere": ... # noqa: E501
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> "FresnelSurface": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> "ExtendedFresnelSurface": ... # noqa: E501
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> "QTypeAsphere": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.GridSag, "GridSag"]) -> "GridSagSurface": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> "ParaxialSurface": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> "ParaxialXYSurface": ...
     @overload
+    def find_type(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> "JonesMatrixSurface": ...
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> "MuellerMatrixSurface": ...
+    @overload
     def find_type(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> "PolynomialSurface": ...
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> "ExtendedPolynomialSurface": ... # noqa: E501
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> "GeneralizedFresnelSurface": ... # noqa: E501
+    @overload
+    def find_type(self, surf_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> "CylinderFresnelSurface": ... # noqa: E501
     @overload
     def find_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> "TiltedSurface": ...
     @overload
@@ -866,6 +1161,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
     # fmt: off
     @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ABCD, "ABCD"]) -> Generator["ABCDSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"]) -> Generator["AtmosphericSurface", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Standard, "Standard"]) -> Generator["Standard", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Biconic, "Biconic"]) -> Generator["BiconicSurface", None, None]: ... # noqa: E501
@@ -874,27 +1173,51 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"]) -> Generator["DiffractionGratingSurface", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.Irregular, "Irregular"]) -> Generator["IrregularSurface", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"]) -> Generator["CoordinateBreak", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"]) -> Generator["CubicSpline", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"]) -> Generator["ExtendedCubicSpline", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"]) -> Generator["EvenAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"]) -> Generator["AlternateEvenAsphere", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"]) -> Generator["ExtendedEvenAsphere", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"]) -> Generator["OddAsphere", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"]) -> Generator["AlternateOddAsphere", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"]) -> Generator["ExtendedOddAsphere", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"]) -> Generator["FresnelSurface", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"]) -> Generator["ExtendedFresnelSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"]) -> Generator["CylinderFresnelSurface", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"]) -> Generator["QTypeAsphere", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"]) -> Generator["ZernikeStandardSag", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.GridSag, "GridSag"]) -> Generator["GridSagSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"]) -> Generator["ParaxialSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"]) -> Generator["ParaxialXYSurface", None, None]: ... # noqa: E501
     @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"]) -> Generator["JonesMatrixSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"]) -> Generator["MuellerMatrixSurface", None, None]: ... # noqa: E501
+    @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"]) -> Generator["PolynomialSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"]) -> Generator["ExtendedPolynomialSurface", None, None]: ... # noqa: E501
+    @overload
+    def filter_type(self, surf_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"]) -> Generator["GeneralizedFresnelSurface", None, None]: ... # noqa: E501
     @overload
     def filter_type(self, surf_type: Literal[SurfaceType.Tilted, "Tilted"]) -> Generator["TiltedSurface", None, None]: ... # noqa: E501
     @overload
@@ -967,6 +1290,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     # fmt: off
     # Overloads keyed on specific SurfaceType enums
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ABCD, "ABCD"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ABCDSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Atmospheric, "Atmospheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AtmosphericSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Standard, "Standard"], *, data: None = ..., key: str | None = ..., **kwargs) -> "Standard": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Biconic, "Biconic"], *, data: None = ..., key: str | None = ..., **kwargs) -> "BiconicSurface": ...  # noqa: E501
@@ -975,27 +1302,51 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.DiffractionGrating, "DiffractionGrating"], *, data: None = ..., key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.Irregular, "Irregular"], *, data: None = ..., key: str | None = ..., **kwargs) -> "IrregularSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.CoordinateBreak, "CoordinateBreak"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CoordinateBreak": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.CubicSpline, "CubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CubicSpline": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.EvenAspheric, "EvenAspheric"], *, data: None = ..., key: str | None = ..., **kwargs) -> "EvenAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.AlternateEven, "AlternateEven"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedAsphere, "ExtendedAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.OddAsphere, "OddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "OddAsphere": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.AlternateOdd, "AlternateOdd"], *, data: None = ..., key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedOddAsphere, "ExtendedOddAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Fresnel, "Fresnel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "FresnelSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedFresnel, "ExtendedFresnel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedFresnelSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.CylinderFresnel, "CylinderFresnel", "CylinderFrensel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "CylinderFresnelSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.QTypeAsphere, "QTypeAsphere"], *, data: None = ..., key: str | None = ..., **kwargs) -> "QTypeAsphere": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.ZernikeStandardSag, "ZernikeStandardSag"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.GridSag, "GridSag"], *, data: None = ..., key: str | None = ..., **kwargs) -> "GridSagSurface": ... # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Paraxial, "Paraxial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ParaxialXY, "ParaxialXY"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.JonesMatrix, "JonesMatrix"], *, data: None = ..., key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.MuellerMatrix, "MuellerMatrix"], *, data: None = ..., key: str | None = ..., **kwargs) -> "MuellerMatrixSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Polynomial, "Polynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "PolynomialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.ExtendedPolynomial, "ExtendedPolynomial"], *, data: None = ..., key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, surf_type: Literal[SurfaceType.GeneralizedFresnel, "GeneralizedFresnel"], *, data: None = ..., key: str | None = ..., **kwargs) -> "GeneralizedFresnelSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, surf_type: Literal[SurfaceType.Tilted, "Tilted"], *, data: None = ..., key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
     @overload
@@ -1003,6 +1354,10 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, surf_type: SurfaceType | str = ..., *, data: None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # Overloads keyed on specific SurfaceData subclasses
+    @overload
+    def insert(self, index: int, *, data: "ABCDData", key: str | None = ..., **kwargs) -> "ABCDSurface": ...
+    @overload
+    def insert(self, index: int, *, data: "AtmosphericData", key: str | None = ..., **kwargs) -> "AtmosphericSurface": ... # noqa: E501
     @overload
     def insert(self, index: int, *, data: "StandardData", key: str | None = ..., **kwargs) -> "Standard": ...
     @overload
@@ -1012,29 +1367,55 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     @overload
     def insert(self, index: int, *, data: "DiffractionGratingData", key: str | None = ..., **kwargs) -> "DiffractionGratingSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "IrregularData", key: str | None = ..., **kwargs) -> "IrregularSurface": ...
+    @overload
     def insert(self, index: int, *, data: "CoordinateBreakData", key: str | None = ..., **kwargs) -> "CoordinateBreak": ... # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "CubicSplineData", key: str | None = ..., **kwargs) -> "CubicSpline": ...
+    @overload
+    def insert(self, index: int, *, data: "ExtendedCubicSplineData", key: str | None = ..., **kwargs) -> "ExtendedCubicSpline": ... # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "EvenAsphereData", key: str | None = ..., **kwargs) -> "EvenAsphere": ...
+    @overload
+    def insert(self, index: int, *, data: "AlternateEvenAsphereData", key: str | None = ..., **kwargs) -> "AlternateEvenAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "ExtendedEvenAsphereData", key: str | None = ..., **kwargs) -> "ExtendedEvenAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "OddAsphereData", key: str | None = ..., **kwargs) -> "OddAsphere": ...
     @overload
+    def insert(self, index: int, *, data: "AlternateOddAsphereData", key: str | None = ..., **kwargs) -> "AlternateOddAsphere": ...  # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "ExtendedOddAsphereData", key: str | None = ..., **kwargs) -> "ExtendedOddAsphere": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "FresnelSurfaceData", key: str | None = ..., **kwargs) -> "FresnelSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "CylinderFresnelSurfaceData", key: str | None = ..., **kwargs) -> "CylinderFresnelSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "ExtendedFresnelSurfaceData", key: str | None = ..., **kwargs) -> "ExtendedFresnelSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "QTypeAsphereData", key: str | None = ..., **kwargs) -> "QTypeAsphere": ...
+    @overload
+    def insert(self, index: int, *, data: "ZernikeStandardSagData", key: str | None = ..., **kwargs) -> "ZernikeStandardSag": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "GridSagData", key: str | None = ..., **kwargs) -> "GridSagSurface": ...
     @overload
     def insert(self, index: int, *, data: "ParaxialData", key: str | None = ..., **kwargs) -> "ParaxialSurface": ...
     @overload
     def insert(self, index: int, *, data: "ParaxialXYData", key: str | None = ..., **kwargs) -> "ParaxialXYSurface": ... # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "JonesMatrixSurfaceData", key: str | None = ..., **kwargs) -> "JonesMatrixSurface": ... # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: "MuellerMatrixSurfaceData", key: str | None = ..., **kwargs) -> "MuellerMatrixSurface": ... # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "PolynomialSurfaceData", key: str | None = ..., **kwargs) -> "PolynomialSurface": ...  # noqa: E501
     @overload
     def insert(self, index: int, *, data: "ExtendedPolynomialSurfaceData", key: str | None = ..., **kwargs) -> "ExtendedPolynomialSurface": ...  # noqa: E501
     @overload
+    def insert(self, index: int, *, data: "GeneralizedFresnelSurfaceData", key: str | None = ..., **kwargs) -> "GeneralizedFresnelSurface": ...  # noqa: E501
+    @overload
     def insert(self, index: int, *, data: "TiltedSurfaceData", key: str | None = ..., **kwargs) -> "TiltedSurface": ...  # noqa: E501
+    @overload
+    def insert(self, index: int, *, data: SurfaceData | None = ..., key: str | None = ..., **kwargs) -> Surface: ... # noqa: E501
     # fmt: on
 
     def insert(
@@ -1112,8 +1493,282 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         self._change_LDERow_type(LDERow, surf_type)
 
         surf = wrap_surface(LDERow, self).setdata(data, **kwargs)  # pyright: ignore[reportArgumentType]
+        if data is not None:
+            with tighten_log_level("WARNING"):
+                clear_sdia = surf.clear_sdia
+                if clear_sdia.is_enabled and clear_sdia.value.m == 0.0 and clear_sdia.is_solvable:
+                    try:
+                        clear_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve clear SDIA: %s", e)
+
+                mech_sdia = surf.mech_sdia
+                if mech_sdia.is_enabled and mech_sdia.value.m == 0.0 and mech_sdia.is_solvable:
+                    try:
+                        mech_sdia.solver.automatic()
+                    except Exception as e:
+                        logger.warning("Failed to automatically solve mech SDIA: %s", e)
+
         logger.info("Inserted a new %s surface at index %d of system '%s'", surf_type.name, index, self.name)
         return self._insert_component(surf, key=key)
+
+    def _insert_construction_items(
+        self,
+        index: int,
+        items: Sequence[_Ty_Constructable],
+        global_ref: str | int | None = None,
+    ) -> tuple[Surface, ...]:
+        """Insert a mixed stream of construction items at a specific index."""
+        self._check_index(index)
+        if index == 0:
+            raise ValueError("Cannot insert construction items before the Object surface")
+
+        created: list[Surface] = []
+        current_index = index
+        prev_surface = self[index - 1]
+        orig_start_surf_thickness = prev_surface.thickness.value
+        try:
+            stop_surf = self.stop_surface
+            if stop_surf.number <= index:
+                orig_stop_data = stop_surf.getdata()
+            else:
+                orig_stop_data = None
+        except StopIteration:
+            orig_stop_data = None
+
+        stop_explicitly_defined = sum(isinstance(item, FlatStopElement) for item in items)
+        if stop_explicitly_defined > 1:
+            logger.warning(
+                "Multiple stop surfaces are defined in the construction items. Only the last one will be set as the "
+                "stop surface in the system.",
+            )
+
+        with tighten_log_level("WARNING"):
+            try:
+                for item in items:
+                    if isinstance(item, BaseCementedLensElementSpec):
+                        for key, surf_data in item.surfaces.items():
+                            skey = None if key.startswith("__*_") else key
+                            surf = self.insert(current_index, data=surf_data, key=skey)
+                            created.append(surf)
+                            current_index = surf.number + 1
+                            prev_surface = surf
+
+                            if key == item.stop_surface:
+                                if stop_explicitly_defined:
+                                    logger.warning(
+                                        "Stop surface '%s' of lens element '%s' is being overridden by an explicit "
+                                        "stop surface definition in the construction items.",
+                                        key,
+                                        item,
+                                    )
+                                else:
+                                    try:
+                                        surf.set_as_stop()
+                                    except RuntimeError as ex:
+                                        logger.warning(str(ex))
+
+                        prev_surface = self[current_index - 1]
+                        continue
+
+                    if isinstance(item, FlatStopElement):
+                        surf = self.insert(current_index, data=item.data)
+                        try:
+                            surf.set_as_stop()
+                        except RuntimeError as ex:
+                            logger.warning(str(ex))
+                        created.append(surf)
+                        current_index = surf.number + 1
+                        prev_surface = surf
+                        continue
+
+                    if isinstance(item, SurfaceData):
+                        surf = self.insert(current_index, data=item)
+                        created.append(surf)
+                        current_index = surf.number + 1
+                        prev_surface = surf
+                        continue
+
+                    gap = _coerce_gap_spec(item)
+                    prev_surface.thickness.value = gap.thickness
+            except Exception as ex:
+                for surf in reversed(created):
+                    self.remove(surf)
+                self[index - 1].thickness.value = orig_start_surf_thickness
+                if orig_stop_data is not None:
+                    restored_stop = self.insert(self.image_surface.number, data=orig_stop_data)
+                    if not restored_stop.is_stop:
+                        try:
+                            restored_stop.set_as_stop()
+                        except RuntimeError as ex_rs:
+                            logger.warning(str(ex_rs))
+                raise RuntimeError(
+                    f"Failed to construct optical stack at index {index} of system '{self.name}'. All changes "
+                    f"have been rolled back. Original error: {ex}",
+                ) from ex
+
+        if global_ref is not None:
+            if isinstance(global_ref, str):
+                if global_ref == "auto":
+                    if self.has_infinite_conjugate and created:
+                        self.global_ref_surface = created[0]
+                    else:
+                        self.global_ref_surface = self.object_surface
+                else:
+                    self.global_ref_surface = self[global_ref]
+            elif isinstance(global_ref, int):
+                if global_ref < 0 or global_ref >= len(created):
+                    raise ValueError(f"Integer 'global_ref' must be in the range [0, {len(created) - 1}]")
+                self.global_ref_surface = created[global_ref]
+            else:
+                raise TypeError(f"Invalid type for 'global_ref': {type(global_ref)}")
+
+        logdetail(
+            logger,
+            "Constructed optical stack, with %d surfaces, after surface %d:\n%s",
+            len(created),
+            index - 1,
+            "\n\n".join(str(surf) for surf in created),
+        )
+        return tuple(created)
+
+    def append_many(self, *items: _Ty_Constructable) -> tuple[Surface, ...]:
+        """Append a mixed stream of construction items before the Image surface."""
+        return self._insert_construction_items(self.image_surface.number, items)
+
+    def insert_many(self, index: int, *items: _Ty_Constructable) -> tuple[Surface, ...]:
+        """Insert a mixed stream of construction items at a specific index."""
+        return self._insert_construction_items(index, items)
+
+    # fmt: off
+    @overload
+    def append_element(self, element: SingletLensElement) -> tuple[Surface, Surface]: ...
+    @overload
+    def append_element(self, element: DoubletLensElement) -> tuple[Surface, Surface, Surface]: ...
+    @overload
+    def append_element(self, element: BaseCementedLensElementSpec) -> tuple[Surface, ...]: ...
+    # fmt: on
+
+    def append_element(self, element):
+        """Append a multi-surface lens element before the Image surface.
+
+        Parameters
+        ----------
+        element : BaseCementedLensElementSpec
+            The lens element to append.
+
+        Returns
+        -------
+        surfaces : tuple[Surface, ...]
+            The surfaces created for the lens element.
+        """
+        return self.append_many(element)
+
+    # fmt: off
+    @overload
+    def insert_element(self, index: int, element: SingletLensElement) -> tuple[Surface, Surface]: ...
+    @overload
+    def insert_element(self, index: int, element: DoubletLensElement) -> tuple[Surface, Surface, Surface]: ...
+    @overload
+    def insert_element(self, index: int, element: BaseCementedLensElementSpec) -> tuple[Surface, ...]: ...
+    # fmt: on
+
+    def insert_element(self, index, element):
+        """Insert a two-surface lens element at a specific index.
+
+        Parameters
+        ----------
+        index : int
+            The index at which to insert the lens element.
+        element : BaseCementedLensElementSpec
+            The lens element to insert.
+
+        Returns
+        -------
+        surfaces : tuple[Surface, ...]
+            The surfaces created for the lens element.
+        """
+        return self.insert_many(index, element)
+
+    def construct(self, *items: _Ty_Constructable, global_ref: str | int | None = "auto") -> tuple[Surface, ...]:
+        """Construct a sequential surface stack from construction items.
+
+        .. note::
+
+            This method will remove all surfaces between the Object and Image surfaces before
+            constructing the new stack, effectively replacing the existing optical system. The
+            Object and Image surfaces will remain unchanged.
+
+            If you want to construct a stack without removing existing surfaces, use :meth:`insert_many`
+            or :meth:`append_many` instead.
+
+        Parameters
+        ----------
+        items : SurfaceData | BaseCementedLensElementSpec | FlatStopElement | GapSpec | quantity-like
+            Ordered construction items. Gap-like values update the thickness of the
+            previously existing or newly created surface.
+
+        global_ref : str | int | None
+            Optional reference for the global coordinate system. If ``"auto"``, the global
+            coordinate system will be set to the first surface of the stack if the system has
+            an infinite conjugate, or to the Object surface otherwise. If an integer is provided,
+            it will be interpreted as an index into the newly created surfaces. If a string is
+            provided, it will be interpreted as a key for one of the newly created surfaces.
+
+            If ``None``, the global coordinate system will not be changed.
+
+            Default: ``"auto"``
+
+        Returns
+        -------
+        stack : tuple[Surface, ...]
+            The created surfaces.
+        """
+        with tighten_log_level("WARNING"):
+            while self.num_surfaces > 2:
+                self.remove(1)
+
+        created = self._insert_construction_items(1, items, global_ref=global_ref)
+        if created and not any(surf.is_stop for surf in created):
+            try:
+                created[0].set_as_stop()
+            except RuntimeError as ex:
+                logger.warning(str(ex))
+
+        return created
+
+    def make_double_pass(self, mirror_surf: Surface | str | int):
+        """Make the system a double-pass system by adding a mirror at the specified surface.
+
+        Parameters
+        ----------
+        mirror_surf : :class:`.Surface` | str | int
+            The surface to place the mirror at. Can be specified as a surface object, a key, or an index.
+
+        Raises
+        ------
+        RuntimeError
+            If the execution of the Make Double Pass tool failed.
+        """
+        if isinstance(mirror_surf, Surface):
+            mirror_surf = mirror_surf.number
+        else:
+            mirror_surf = self[mirror_surf].number
+
+        dur, status = timed_op(lambda: self.LDE.RunTool_MakeDoublePass(mirror_surf))
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Make Double Pass tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(f"System '{self.name}' made double-pass at surface index {mirror_surf} in {dur:.3f~#P}")
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Make Double Pass "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
 
     def make_focal(self, focal_length: ConvertableToRealScalarQuantityTy):
         """Scale the lens system to the desired focal length.
@@ -1135,6 +1790,79 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                 f"Execution of Make Focal tool, on system '{self.name}', failed with message: {status.Text}"
             )
         logger.info(f"System '{self.name}' scaled to focal length {fl_quantity:~P} in {dur:.3f~#P}")
+
+    def convert_to_nsc(
+        self,
+        *,
+        save_before_convert: bool | Literal["auto"] = "auto",
+        ignore_err: bool = True,
+        to_global_coords: bool = False,
+        stop_mech_hwidth: ConvertableToRealScalarQuantityTy | Literal["auto", "none"] = "auto",
+        overfill_factor: float = 1.0,
+        high_fidelity_resolution: "_TY_HIGH_FIDELITY_RESOLUTION" = "65x65",
+    ) -> "NscSystem":
+        """Convert the full sequential system to a non-sequential system.
+
+        .. note::
+
+            This method will dynamically convert this :class:`.SeqSystem` object to a :class:`.NscSystem` object, as
+            the underlying system will be in non-sequential mode.
+
+        Parameters
+        ----------
+        save_before_convert : bool | "auto", optional
+            Whether to save the system before converting. If ``"auto"``, the system
+            will be saved if it has unsaved changes.
+
+            Default: "auto"
+
+        ignore_err : bool
+            Whether errors generated by the conversion are ignored.
+
+            Default: True
+
+        to_global_coords : bool
+            Whether to convert surface positions to global coordinates.
+
+            Default: False
+
+        stop_mech_hwidth : Quantity | str | 'auto' | 'none'
+            The mechanical half-width of the stop in the NSC system.
+
+            Default: "auto", which sets the stop mechanical half-width to 1.1x the
+            current stop diameter of the sequential system.
+
+        overfill_factor : float
+            The overfill factor for sources in the NSC system.
+
+            Default: 1.0
+
+        high_fidelity_resolution : {'33x33', '65x65', '129x129', '257x257', '513x513', '1025x1025', '2049x2049'}
+            The high fidelity resolution for surface to Grid Sag Surface object conversion.
+
+            Default: '65x65'
+
+        Returns
+        -------
+        opsys : :class:`.NscSystem`
+            The converted non-sequential system.
+        """
+        if save_before_convert == "auto":
+            save_before_convert = self.has_unsaved_changes
+        if save_before_convert:
+            self.save()
+
+        return self.tools.run_convert_to_nsc(
+            first_surf="object",
+            last_surf="image",
+            convert_system=True,
+            create_sources_detectors=True,
+            ignore_err=ignore_err,
+            to_global_coords=to_global_coords,
+            stop_mech_hwidth=stop_mech_hwidth,
+            overfill_factor=overfill_factor,
+            high_fidelity_resolution=high_fidelity_resolution,
+        ).opsys
 
     @overload
     def plot_apodization_map(  # pyright: ignore[reportOverlappingOverload]
@@ -1425,6 +2153,46 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
     def replace_vignetting_with_apertures(self):
         """Switches off vignetting factors for all fields and places apertures on surfaces."""
         self.LDE.RunTool_ReplaceVignettingWithApertures()
+
+    def reverse_elements(self, first: Surface | str | int, last: Surface | str | int):
+        """Reverse the order of a range of surfaces in the system.
+
+        Parameters
+        ----------
+        first : :class:`.Surface` | str | int
+            First surface in range to reverse.
+
+        last : :class:`.Surface` | str | int
+            Last surface in range to reverse.
+
+        Raises
+        ------
+        RuntimeError
+            If the execution of the Reverse Elements tool failed.
+        """
+        if isinstance(first, Surface):
+            first = first.number
+        else:
+            first = self[first].number
+        if isinstance(last, Surface):
+            last = last.number
+        else:
+            last = self[last].number
+
+        dur, status = timed_op(lambda: self.LDE.RunTool_ReverseElements(first, last))
+        if status and status.ErrorCode != get_zosapi_symbol("Analysis.ErrorType.Success"):
+            raise RuntimeError(
+                f"Execution of Reverse Elements tool, on system '{self.name}', failed with message: {status.Text}"
+            )
+        logger.info(f"Reversed surfaces {first} to {last} in system '{self.name}' in {dur:.3f~#P}")
+
+        self._refresh_container()
+        logger.warning(
+            "Any previous Surface references have been invalidated for system '%s'. This is due "
+            "to the LDE potentially being significantly altered by the Reverse Elements "
+            "tool, resulting in a required refresh of the internal Surface list.",
+            self.name,
+        )
 
     def transform_elements(
         self,
@@ -1854,6 +2622,7 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
         color_rays_by: Literal["fields", "wavelength"] = "fields",
         invert: bool | Literal["auto"] = "auto",
         save_path: Optional[Path | str] = None,
+        title: str | bool = True,
         show: bool = True,
     ) -> tuple["Figure", "Axes"]: ...
     @overload # noqa: E301
@@ -2096,6 +2865,9 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
                         brightness=kwargs.get("brightness", "50%"),
                         draw_section=kwargs.get("draw_section", "100%"),
                     )
+
+            if title is True:
+                title = self.title or f"Layout of '{self.filepath.name}'"
             fig, ax = out.plot(fig=fig, invert=invert, show=show, title=title)
             out.delete_image_file()
 
@@ -2165,11 +2937,11 @@ class SeqSystem(OpticalSystem[Surface, SurfaceData, SeqSystemData]):
 
             def _row_styler(surf: Surface) -> str:
                 if surf.is_object:
-                    return "bold on grey23"
+                    return "bold"
                 elif surf.is_image:
-                    return "bold on grey27"
+                    return "bold"
                 elif surf.is_stop:
-                    return "italic on grey46"
+                    return "italic"
                 return ""
 
             row_styler = _row_styler

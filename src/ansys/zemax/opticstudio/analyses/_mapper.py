@@ -1,22 +1,46 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Internal use module to map AnalysisType to Analysis subclasses."""
 
 from ..enums.analyses import AnalysisType
 from .analysis import Analysis
 from .color import ChromaticFocalShiftAnalysis, LateralColorAnalysis
-from .fans import OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
+from .fans import FullFieldAberrationAnalysis, OpticalPathFanAnalysis, PupilAberrationFanAnalysis, RayFanAnalysis
 from .fieldcur import FieldCurvatureAndDistortionAnalysis
+from .image_simulation import ImageSimulationAnalysis
 from .longitudinal import LongitudinalAberrationAnalysis
 from .mtf import (
     FftMtfAnalysis,
+    FftMtfVsFieldAnalysis,
     FftThroughFocusMtfAnalysis,
     GeometricMtfAnalysis,
+    GeometricMtfVsFieldAnalysis,
     GeometricThroughFocusMtfAnalysis,
     HuygensMtfAnalysis,
+    HuygensMtfVsFieldAnalysis,
     HuygensThroughFocusAnalysis,
 )
+from .nscmtf import NscGeometricMtfAnalysis
+from .nscspot import NscSpotAnalysis
 from .nscsurf import NscSurfaceSagAnalysis
-from .psf import FftPsfAnalysis, HuygensPsfAnalysis
+from .psf import FftPsfAnalysis, FftPsfLineEdgeSpreadAnalysis, HuygensPsfAnalysis
+from .ri import RelativeIlluminationAnalysis
 from .rms import RmsFieldAnalysis, RmsFocusAnalysis, RmsWavelengthAnalysis
+from .seidel import SeidelCoefficientsAnalysis
 from .seqsrt import SingleRayTraceAnalysis
 from .spot import StandardSpotAnalysis
 from .surface import (
@@ -41,20 +65,30 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return FftMtfAnalysis
         case AnalysisType.FftThroughFocusMtf:
             return FftThroughFocusMtfAnalysis
+        case AnalysisType.FftMtfvsField:
+            return FftMtfVsFieldAnalysis
         case AnalysisType.FftPsf:
             return FftPsfAnalysis
+        case AnalysisType.FftPsfLineEdgeSpread:
+            return FftPsfLineEdgeSpreadAnalysis
         case AnalysisType.GeometricMtf:
             return GeometricMtfAnalysis
         case AnalysisType.GeometricThroughFocusMtf:
             return GeometricThroughFocusMtfAnalysis
+        case AnalysisType.GeometricMtfvsField:
+            return GeometricMtfVsFieldAnalysis
         case AnalysisType.HuygensMtf:
             return HuygensMtfAnalysis
         case AnalysisType.HuygensThroughFocusMtf:
             return HuygensThroughFocusAnalysis
+        case AnalysisType.HuygensMtfvsField:
+            return HuygensMtfVsFieldAnalysis
         case AnalysisType.HuygensPsf:
             return HuygensPsfAnalysis
         case AnalysisType.FieldCurvatureAndDistortion:
             return FieldCurvatureAndDistortionAnalysis
+        case AnalysisType.FullFieldAberration:
+            return FullFieldAberrationAnalysis
         case AnalysisType.LateralColor:
             return LateralColorAnalysis
         case AnalysisType.FocalShiftDiagram:
@@ -63,6 +97,10 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return LongitudinalAberrationAnalysis
         case AnalysisType.NSCSurfaceSag:
             return NscSurfaceSagAnalysis
+        case AnalysisType.NSCGeometricMtf:
+            return NscGeometricMtfAnalysis
+        case AnalysisType.NSCSpotStandardNative:
+            return NscSpotAnalysis
         case AnalysisType.OpticalPathFan:
             return OpticalPathFanAnalysis
         case AnalysisType.PupilAberrationFan:
@@ -77,6 +115,8 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return RmsWavelengthAnalysis
         case AnalysisType.RayTrace:
             return SingleRayTraceAnalysis
+        case AnalysisType.SeidelCoefficients | AnalysisType.SeidelDiagram:
+            return SeidelCoefficientsAnalysis
         case AnalysisType.StandardSpot:
             return StandardSpotAnalysis
         case AnalysisType.SurfaceCurvature:
@@ -101,5 +141,9 @@ def _get_analysis_cls_from_type(analysis_type: AnalysisType):
             return SurfaceSlopeCrossAnalysis
         case AnalysisType.WavefrontMap:
             return WavefrontMapAnalysis
+        case AnalysisType.ImageSimulation:
+            return ImageSimulationAnalysis
+        case AnalysisType.RelativeIllumination:
+            return RelativeIlluminationAnalysis
         case _:
             return Analysis

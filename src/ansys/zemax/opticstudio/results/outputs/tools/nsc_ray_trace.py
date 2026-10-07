@@ -1,10 +1,26 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Result classes for NSC ray tracing tool executions."""
 
 from contextlib import contextmanager
 from dataclasses import dataclass
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 import weakref
 
 from ...._typing import TypeVar
@@ -16,7 +32,7 @@ from ..base import BaseExecMetadata
 from .generic import ToolOutput
 
 if TYPE_CHECKING:
-    from ....results.outputs.tools.zrd import _Ty_StructuredZRDRayData
+    from ....results.outputs.tools.zrd import StructuredZRDFullRayData, _Ty_StructuredZRDRayData
 
 logger = logging.getLogger(__name__)
 
@@ -243,8 +259,52 @@ class NscRayTraceZRDOutput(NscRayTraceOutput[NscRayTraceGenZRDExecMetadata]):
             plt.show()
 
         """
-        with self.open_zrd(show_progress) as zrd_handler:
-            return zrd_handler.read_all()
+        with self.open_zrd() as zrd_handler:
+            return zrd_handler.read_all(show_progress=show_progress)
+
+
+@dataclass(frozen=True, eq=False)
+class NscRayTraceExplicitRaysExecMetadata(NscRayTraceExecMetadata):
+    """Non-sequential ray trace, with explicit rays, execution metadata."""
+
+    num_rays: int
+
+    _name_formatter = {
+        **NscRayTraceExecMetadata._name_formatter,
+        "num_rays": "Number of Explicit Rays",
+    }
+
+
+class NscRayTraceExplicitRaysOutput(NscRayTraceOutput[NscRayTraceExplicitRaysExecMetadata]):
+    """Specialization of :class:`.NscRayTraceOutput` when the ray trace used explicit rays."""
+
+    def __init__(self, metadata: NscRayTraceExplicitRaysExecMetadata, opsys, tmp_zrd: Path, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(metadata, *args, **kwargs)
+
+        self._opsys = weakref.ref(opsys)
+        self._tmp_zrd = tmp_zrd
+
+        self.__rays: Optional["StructuredZRDFullRayData"] = None
+
+    @property
+    def rays(self) -> "StructuredZRDFullRayData":
+        """The rays which were traced, as a :class:`.StructuredZRDFullRayData` object.
+
+        This is lazily loaded from the temporary ZRD file generated during the ray trace execution.
+        """
+        self._read_rays()
+        return self.__rays  # pyright: ignore[reportReturnType]
+
+    def _read_rays(self):
+        from ....launcher import get_zos
+
+        if self.__rays is None:
+            with get_zos().tools.nsc.open_zrd_reader(self._opsys()) as zrd_reader:
+                zrd_reader.zrd_file = self._tmp_zrd
+                zrd_reader._zrd_format = ZRDFormatType.UncompressedFullData
+
+                self.__rays = zrd_reader.run().read_all(show_progress=False)  # type: ignore
 
 
 @dataclass(frozen=True, eq=False)

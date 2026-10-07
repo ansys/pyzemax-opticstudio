@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Surface output classes."""
 
 from abc import abstractmethod
@@ -64,8 +80,9 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
         "surf_info": "Surface",
-        "lens_units": "Lens Units",
     }
+
+    _exclude_from_auto_str = (*BaseExecMetadata._exclude_from_auto_str, "lens_units")
 
 
 T_SurfaceExecMetaData = TypeVar("T_SurfaceExecMetaData", bound=BaseSurfaceExecMetadata, default=BaseSurfaceExecMetadata)
@@ -213,7 +230,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         """Units of the z axis data."""
         raise NotImplementedError("The property units_z is not implemented because it is a base class.")
 
-    @requires_package("scipy", opt_group="sci-extra")
+    @requires_package("scipy", opt_group="scientific")
     def make_grid_interp(self, **kwargs):
         """Construct an interpolating map grid space for the results.
 
@@ -226,56 +243,6 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         -------
         interp : :class:`scipy.interpolate.RegularGridInterpolator`
             The grid interpolator object constructed from the wavefront error data.
-
-        Examples
-        --------
-        Run a surface phase analysis, then construct a regular-grid interpolator on the resulting data:
-
-        .. jupyter-execute::
-
-            import ansys.zemax.opticstudio as zmx
-            import matplotlib.pyplot as plt
-            import numpy as np
-
-            with zmx.launch_zos() as zos:
-                opsys = zos.load_sample("Sequential/Diffractive components/Achromatic singlet.zmx")
-
-                # Execute Surface Phase analysis with very low sampling
-                out = zos.analyses.seq.run_surface_phase(surf=opsys.image_surface.number - 1, sampling="33x33")
-
-                fig, (ax_raw, ax_interp) = plt.subplots(ncols=2)
-
-                fig.sca(ax_raw)
-                out.plot(fig=fig, show=False)
-
-                # Define a new coordinate grid with 8x resolution in both x and y
-                X_new, Y_new = np.mgrid[
-                    out.xmin : out.xmax: (out.nx * 8) * 1j,
-                    out.ymin : out.ymax: (out.ny * 8) * 1j
-                ]
-
-                # Construct a regular-grid interpolator on the surface phase data...
-                interp = out.make_grid_interp()
-
-                # ... and evaluate this interpolator at the new grid points
-                Z_new = interp((X_new, Y_new), method="cubic")
-
-                # Ensure any data outside of the surface extent remain as NaNs
-                r_max = max(abs(out.xmin.m), abs(out.xmax.m), abs(out.ymin.m), abs(out.ymax.m))
-                Z_new[X_new**2 + Y_new**2 > r_max**2] = np.nan
-
-                surf = ax_interp.imshow(Z_new, extent=out.extent.m, origin="lower")
-                zmx.utilities.plotting.make_scaled_colorbar(
-                    ax_interp, surf, label=out.zlabel + " (interpolated)"
-                )
-
-                ax_interp.set_xlabel(out.xlabel)
-                ax_interp.set_ylabel(out.ylabel)
-                ax_interp.set_title("Wavefront Error Cubic-Interpolated")
-
-                fig.set_size_inches(1.5 * fig.get_size_inches())
-                fig.tight_layout()
-                fig.subplots_adjust(left=0.15, wspace=0.5)
         """
         from scipy.interpolate import RegularGridInterpolator
 
@@ -319,7 +286,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         cmap: Optional[Union[str, "Colormap"]] = None,
         **_,
     ):
-        """Plot the surface phase map output results on a single figure.
+        """Plot the surface data map output results on a single figure.
 
         Parameters
         ----------
@@ -511,6 +478,8 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
         TheResults,
         analysis_type: AnalysisType,
         metadata: T_SurfaceCrossExecMetaData,
+        y_index: int = 0,
+        sag_index: int = 1,
         *args,
         **kwargs,
     ):
@@ -530,8 +499,8 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
         val = np.zeros(num_points, dtype=np.float64)
 
         ydata = np.array(Series.YData.Data)
-        y[:] = ydata[:, 0]
-        val[:] = ydata[:, 1]
+        y[:] = ydata[:, y_index]
+        val[:] = ydata[:, sag_index]
 
         self._y_coor: DoubleArrayQuantityTy = Quantity(y, metadata.lens_units)
         self._val: DoubleArrayTy = np.array(val)
@@ -716,7 +685,6 @@ class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     _title_base_levels: ClassVar[int] = 1
     _exclude_from_title: ClassVar[tuple[str, ...]] = (
         "surf_info",
-        "lens_units",
         "remove_option",
         "criterion",
         "reversed",
@@ -741,7 +709,7 @@ class SurfaceSagOutput(BaseSurfaceOutput[SurfaceSagExecMetadata]):
         reverse = f"Reversed: {self.metadata.reversed}"
 
         if self.metadata.remove_option == "bfs":
-            if self.metadata.criterion == "minimum_volume":
+            if self.metadata.criterion == "min_volume":
                 res = f"{surf}\n{removed_option}\n{criterion}\n{reverse}"
             else:
                 res = f"{surf}\n{removed_option}\n{criterion}"
@@ -749,6 +717,56 @@ class SurfaceSagOutput(BaseSurfaceOutput[SurfaceSagExecMetadata]):
             res = f"{surf}\n{removed_option}"
 
         return res
+
+    @property
+    def zlabel(self) -> str:
+        """Label for the z-axis."""
+        return f"{self.__zlabel} [{self.units_z}]"
+
+    @property
+    def units_z(self) -> PlainUnit:
+        """Units of the surface sag data."""
+        return self.metadata.lens_units
+
+
+@dataclass(frozen=True, eq=False)
+class NscSurfaceSagExecMetadata(BaseSurfaceExecMetadata):
+    """The surface sag analysis metadata."""
+
+    face: str
+    remove_option: Literal["base", "bfs", "average", "min"] | None
+    criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    reversed: bool
+
+    _name_formatter = {
+        **BaseSurfaceExecMetadata._name_formatter,
+        "remove_option": "Remove",
+        "reversed": "Reversed Direction",
+    }
+
+    _title_base_levels: ClassVar[int] = 1
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
+        "surf_info",
+        "face",
+        "remove_option",
+        "criterion",
+        "reversed",
+    )
+
+
+class NscSurfaceSagOutput(BaseSurfaceOutput[NscSurfaceSagExecMetadata]):
+    """Surface sag analysis output class."""
+
+    __zlabel = "Surface Sag"
+
+    def __init__(self, TheResults, metadata: NscSurfaceSagExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(TheResults, analysis_type=AnalysisType.NSCSurfaceSag, metadata=metadata, *args, **kwargs)
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface sag output represents."""
+        return f"Surface sag at Object: {self.metadata.surf_info.label}, Face: {self.metadata.face}"
 
     @property
     def zlabel(self) -> str:
@@ -833,6 +851,70 @@ class SurfaceSagCrossOutput(BaseCrossOutput[SurfaceSagCrossExecMetadata]):
             res = f"{surf}\n{removed_option}"
 
         return res
+
+    @property
+    def ylabel(self) -> str:
+        """Label for the y-axis."""
+        return f"{self.__ylabel} [{self.units_y}]"
+
+    @property
+    def units_y(self) -> PlainUnit:
+        """Units of the surface sag data."""
+        return self.metadata.lens_units
+
+
+@dataclass(frozen=True, eq=False)
+class NscSurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
+    """The surface sag analysis metadata."""
+
+    face: str
+    axis: Literal["x", "y"]
+    remove_option: Literal["base", "bfs", "average", "min"] | None
+    criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    reversed: bool
+
+    _name_formatter = {
+        **BaseCrossExecMetadata._name_formatter,
+        "remove_option": "Remove",
+        "reversed": "Reversed Direction",
+    }
+
+    _title_base_levels: ClassVar[int] = 1
+    _exclude_from_title: ClassVar[tuple[str, ...]] = (
+        "surf_info",
+        "face",
+        "remove_option",
+        "criterion",
+        "reversed",
+    )
+
+
+class NscSurfaceSagCrossOutput(BaseCrossOutput[NscSurfaceSagCrossExecMetadata]):
+    """Surface sag analysis output class."""
+
+    __ylabel = "Surface Sag"
+
+    def __init__(self, TheResults, metadata: NscSurfaceSagCrossExecMetadata, *args, **kwargs):
+        """Construct the output."""
+        super().__init__(
+            TheResults,
+            analysis_type=AnalysisType.NSCSurfaceSag,
+            metadata=metadata,
+            y_index=1,
+            sag_index=0,
+            *args,
+            **kwargs,
+        )
+
+    @property
+    def description(self) -> str:
+        """A brief description of what this surface sag output represents."""
+        return f"Surface sag at Object: {self.metadata.surf_info.label}, Face: {self.metadata.face}"
+
+    @property
+    def y(self) -> DoubleArrayQuantityTy:
+        """The surface sag cross section as a :class:`numpy.ndarray`."""
+        return Quantity(self._val, self.units_y)
 
     @property
     def ylabel(self) -> str:

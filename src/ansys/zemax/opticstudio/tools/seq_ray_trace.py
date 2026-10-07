@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """NSC ray trace tool related classes."""
 
 import logging
@@ -102,7 +118,7 @@ class BatchRayTracePupilBase(BatchRayTraceBase):
 
     @field.setter
     def field(self, value: Field | int | str | None):
-        if value is None:
+        if value is None or (isinstance(value, int) and value == -1):
             self.__field = None
         else:
             fsi = _FieldSettingInfo("Field", allow_all=False)
@@ -172,7 +188,7 @@ class BatchRayTracePupilBase(BatchRayTraceBase):
 
         stg_field: Field | str | int | None = _get_setting("field")
         if isinstance(stg_field, (str, int)):
-            stg_field = opsys.fields[stg_field]
+            stg_field = opsys.fields[stg_field] if stg_field != -1 else None
         hx_: RealMaybeArrayTy | None = _get_setting("hx")
         hy_: RealMaybeArrayTy | None = _get_setting("hy")
         if stg_field is None and (hx_ is None or hy_ is None):
@@ -293,7 +309,8 @@ class BatchRayTracePupilUnpolarized(BatchRayTracePupilBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         to_surf: Surface | int | str = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
@@ -541,7 +558,8 @@ class BatchRayTracePupilPolarized(BatchRayTracePupilBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         to_surf: Surface | int | str = _get_setting("end_surf")
         if isinstance(to_surf, (str, int)):
             to_surf = opsys[to_surf]
@@ -803,7 +821,8 @@ class BatchRayTraceDirectUnpolarized(BatchRayTraceDirectBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         from_surf: Surface = _get_setting("start_surf")
         if isinstance(from_surf, (str, int)):
             from_surf = opsys[from_surf]
@@ -993,7 +1012,8 @@ class BatchRayTraceDirectPolarized(BatchRayTraceDirectBase):
                 stg_wave = opsys.wavelengths[stg_wave]
             wave_nums = [stg_wave.number]
 
-        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_get_setting("ray_trace_type").capitalize()}")
+        _ray_trace_type = _get_setting("ray_trace_type").capitalize()
+        TraceType = get_zosapi_symbol(f"Tools.RayTrace.RaysType.{_ray_trace_type}")
         from_surf: Surface = _get_setting("start_surf")
         if isinstance(from_surf, (str, int)):
             from_surf = opsys[from_surf]

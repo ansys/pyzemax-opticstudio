@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """System field data classes."""
 
 from collections.abc import Callable
@@ -718,12 +734,13 @@ class SystemFields(PrintableBase):
 
         return field
 
-    def make_equal_area(self, num: int, maximum: float) -> bool:
+    def make_equal_area(self, num: int, maximum: ConvertableToRealScalarQuantityTy) -> bool:
         """Replace the existing system fields with new fields spread over an equal area."""
         if num < 1:
             raise ValueError("num argument must be a positive integer")
 
-        success = bool(self.TheFields.MakeEqualAreaFields(num, maximum))
+        max_quantity = float(to_quantity(maximum, self.units).m)
+        success = bool(self.TheFields.MakeEqualAreaFields(num, max_quantity))
         if success:
             opsys = get_owning_opsys(self)
             self._refresh_container()

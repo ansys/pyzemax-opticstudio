@@ -1,13 +1,32 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Miscellaneous utility functions and classes."""
 
 from abc import ABCMeta
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
+import itertools
 import logging
 import os
 from pathlib import Path
 import sys
 import time
 from typing import IO, TYPE_CHECKING, Any, Literal, Optional
+from typing import TypeVar as _TypeVar
+import uuid
 
 import rich
 
@@ -16,9 +35,23 @@ from .._typing import TypeVar
 from ._type_aliases import RealQuantityTy
 
 if TYPE_CHECKING:
-    _T = TypeVar("_T")
+    _CheckT = TypeVar("_CheckT")
 
 logger = logging.getLogger(__name__)
+
+_T = _TypeVar("_T")
+
+if sys.version_info >= (3, 12):
+    from itertools import batched
+else:
+
+    def batched(iterable: "Iterable[_T]", n: int) -> "Iterator[tuple[_T, ...]]":
+        """Backport of itertools.batched for Python < 3.12."""
+        if n < 1:
+            raise ValueError("n must be at least one")
+        it = iter(iterable)
+        while chunk := tuple(itertools.islice(it, n)):
+            yield chunk
 
 
 class classproperty(property):
@@ -215,6 +248,17 @@ def has_path(file: str | Path) -> bool:
     """
     head, _ = os.path.split(file)
     return head != ""
+
+
+def random_system_name() -> str:
+    """Generate a random system name.
+
+    Returns
+    -------
+    name : str
+        A random system name.
+    """
+    return f"__pyzemax_internal_tmp{uuid.uuid4().hex[:8]}__"
 
 
 T_FuncReturn = TypeVar("T_FuncReturn")

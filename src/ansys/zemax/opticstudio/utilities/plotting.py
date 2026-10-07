@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Plotting utility functions."""
 
 from functools import wraps
@@ -11,7 +27,7 @@ import numpy as np
 from .. import Quantity
 from ..env import get_windows_theme, is_jupyter
 from ..utilities._type_aliases import AnyArrayTy
-from .misc import is_path_like
+from .reqs import requires_package
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -65,11 +81,13 @@ def add_logo_to_figure(fig: "Figure", **kwargs: Any) -> Optional["FigureImage"]:
 
 def auto_process_figure(show: bool = True, add_header: bool = True, add_logo: bool = True):
     """Decorate automated plotting functions."""
-    import matplotlib.pyplot as plt
 
     def decorator(plot_func):
+        @requires_package("matplotlib", opt_group="graphics", feature_name="automated plotting")
         @wraps(plot_func)
         def wrapper(self, *args, **kwargs):
+            import matplotlib.pyplot as plt
+
             fig, ax = plot_func(self, *args, **kwargs)
             add_logo_ = kwargs.pop("add_logo", add_logo)
             if add_logo_:
@@ -121,6 +139,7 @@ def auto_process_plotter(
     """
 
     def decorator(plot_func):
+        @requires_package("pyvista", opt_group="graphics", feature_name="3D visualization")
         @wraps(plot_func)
         def wrapper(self, *args, **kwargs):
             plotter: "Plotter" = plot_func(self, *args, **kwargs)
@@ -161,7 +180,7 @@ def add_logo_to_plotter(plotter: "Plotter", avoid_duplicate: bool = True) -> Non
         file = assets_root / "pyzemax_logo_dark.png"
 
     try:
-        plotter.add_logo_widget(str(file), position=(0.005, 0.005), size=(0.15, 0.05), opacity=0.8)
+        plotter.add_logo_widget(str(file), position=(0.005, 0.005), size=(0.15, 0.05), opacity=0.8)  # type: ignore
     except Exception:
         logger.debug("Could not add logo widget to PyVista plotter.", exc_info=True)
 
@@ -1112,6 +1131,7 @@ def has_dark_background(color: tuple[float, float, float] | str | None = None, l
     return luminance < lum_thresh
 
 
+@requires_package("matplotlib", opt_group="graphics")
 def load_style_sheet(style: str | dict[str, Any] | Path):
     """Load a matplotlib style sheet via :func:`matplotlib.style.use`.
 
@@ -1138,8 +1158,6 @@ def load_style_sheet(style: str | dict[str, Any] | Path):
                 break
 
     plt.style.use(style)
-    if isinstance(style, (str, Path)):
-        logger.info("Using matplotlib style: '%s'", Path(style).name if is_path_like(style) else style)
 
 
 def make_scaled_colorbar(
@@ -1171,6 +1189,36 @@ def replace_with_3d_ax(ax: "Axes") -> "Axes3D":
     fig.delaxes(ax)
 
     return fig.add_subplot(row, col, start + 1, projection="3d")
+
+
+def register_cet_colormaps():
+    """Register the colorcet colormaps necessary for visualizations."""
+    try:
+        # Need to import colorcet to register the cet_* colormaps with matplotlib,
+        # which are used as default colormaps for numeric parameters.
+        # This is an optional dependency, so if it's not installed we can just skip
+        # it and the default colormaps will not be available.
+        import colorcet  # noqa: F401 -- registers cet_* colormaps with matplotlib
+    except ImportError:
+        return False
+    return True
+
+
+def _init_graphics_for_rich_tabulation() -> bool:
+    try:
+        import matplotlib  # noqa: F401
+    except ImportError:
+        logger.warning(
+            "Application of colormaps to columns in rich tabulation output requires matplotlib, which is "
+            "not currently installed. Skipping colormap application to the tabular output."
+            "\n\nTo install the graphical dependency packages for PyZemax, run:"
+            "\n    pip install ansys-zemax-opticstudio[graphics]"
+        )
+        return False
+
+    register_cet_colormaps()
+
+    return True
 
 
 def default_header_text(opsys=None) -> str:

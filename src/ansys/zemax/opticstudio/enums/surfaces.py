@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Enums for sequential surfaces."""
 
 from enum import Enum, auto
@@ -27,8 +43,7 @@ class SurfaceType(VersionedEnum):
     Conjugate = auto()
     CoordinateBreak = auto()
     CubicSpline = auto()
-    CylinderFrensel = auto()
-    CylinderFresnel = CylinderFrensel
+    CylinderFresnel = auto()
     Data = auto()
     DiffractionGrating = auto()
     EllipticalGrating1 = auto()
@@ -91,17 +106,19 @@ class SurfaceType(VersionedEnum):
     ZernikeStandardSag = auto()
     ZonePlate = auto()
     Freeform = auto()
+    MuellerMatrix = auto()
+
+    @staticmethod
+    def get_version_constraints():
+        """Retrieve a map of enum member names to their minimum required AZOS versions."""
+        return {"MuellerMatrix": ("26R1", None)}
 
 
 # fmt: off
 
 # TODO (sjr) Remove corresponding literals here when the surface class has been wrapped
 _Ty_ProxySurfaceTypes = Literal[
-    SurfaceType.ABCD, "ABCD",
-    SurfaceType.AlternateEven, "AlternateEven",
-    SurfaceType.AlternateOdd, "AlternateOdd",
     SurfaceType.AnnularZernikeSag, "AnnularZernikeSag",
-    SurfaceType.Atmospheric, "Atmospheric",
     SurfaceType.BiconicZernike, "BiconicZernike",
     SurfaceType.Binary1, "Binary1",
     SurfaceType.Binary2, "Binary2",
@@ -111,15 +128,10 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.BirefringentOut, "BirefringentOut",
     SurfaceType.ChebyShv, "ChebyShv",
     SurfaceType.Conjugate, "Conjugate",
-    SurfaceType.CubicSpline, "CubicSpline",
-    SurfaceType.CylinderFrensel, "CylinderFrensel",
     SurfaceType.Data, "Data",
     SurfaceType.EllipticalGrating1, "EllipticalGrating1",
     SurfaceType.EllipticalGrating2, "EllipticalGrating2",
     SurfaceType.ExtendedToroidalGrating, "ExtendedToroidalGrating",
-    SurfaceType.ExtendedCubicSpline, "ExtendedCubicSpline",
-    SurfaceType.ExtendedFresnel, "ExtendedFresnel",
-    SurfaceType.GeneralizedFresnel, "GeneralizedFresnel",
     SurfaceType.Gradient1, "Gradient1",
     SurfaceType.Gradient2, "Gradient2",
     SurfaceType.Gradient3, "Gradient3",
@@ -133,11 +145,8 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.Gradium, "Gradium",
     SurfaceType.GridGradient, "GridGradient",
     SurfaceType.GridPhase, "GridPhase",
-    SurfaceType.GridSag, "GridSag",
     SurfaceType.Hologram1, "Hologram1",
     SurfaceType.Hologram2, "Hologram2",
-    SurfaceType.Irregular, "Irregular",
-    SurfaceType.JonesMatrix, "JonesMatrix",
     SurfaceType.NonSequential, "NonSequential",
     SurfaceType.OffAxisConicFreeform, "OffAxisConicFreeform",
     SurfaceType.OpticallyFabricatedHologram, "OpticallyFabricatedHologram",
@@ -158,7 +167,6 @@ _Ty_ProxySurfaceTypes = Literal[
     SurfaceType.ZernikeFringePhase, "ZernikeFringePhase",
     SurfaceType.ZernikeFringeSag, "ZernikeFringeSag",
     SurfaceType.ZernikeStandardPhase, "ZernikeStandardPhase",
-    SurfaceType.ZernikeStandardSag, "ZernikeStandardSag",
     SurfaceType.ZonePlate, "ZonePlate",
     SurfaceType.Freeform, "Freeform",
 ]

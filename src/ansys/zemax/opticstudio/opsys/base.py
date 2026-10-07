@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Common optical system wrapper logic for both sequential and non-sequential systems."""
 
 import abc
@@ -10,7 +26,20 @@ import math
 import numbers
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Generator, Generic, Iterator, Literal, Optional, Type, cast, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ClassVar,
+    Generator,
+    Generic,
+    Iterator,
+    Literal,
+    Optional,
+    Sequence,
+    Type,
+    cast,
+    overload,
+)
 
 import numpy as np
 from pint.facets.plain import PlainUnit
@@ -25,13 +54,14 @@ from ..component import Component, ComponentData
 from ..enums.analyses import AnalysisType
 from ..enums.logs import ActionSystemStatusLogVerbosity, _Ty_ActionSystemStatusLogVerbosity
 from ..enums.nscobjects import NscObjectType
-from ..enums.parameters import ParameterSolveType
+from ..enums.parameters import ParameterCategory, ParameterSolveType
 from ..enums.surfaces import SurfaceType
 from ..enums.tools import ToolType
 from ..env import (
     _TRACE_LOG_LEVEL,
     action_system_status_log_verbosity,
     are_nyi_warnings_enabled,
+    get_current_theme,
     logdetail,
     logtrace,
     tighten_log_level,
@@ -43,9 +73,15 @@ from ..surfaces._mapper import get_surface_class
 from ..surfaces.surface import SurfaceData
 from ..sysdata import NscSystemData, SeqSystemData
 from ..sysdata.wavelength import SystemWavelengths, Wavelength
-from ..utilities._type_aliases import DoubleArrayQuantityTy, DoubleArrayTy, ParameterValueTy
+from ..utilities._type_aliases import (
+    ConvertableToRealScalarQuantityTy,
+    DoubleArrayQuantityTy,
+    DoubleArrayTy,
+    ParameterValueTy,
+)
 from ..utilities.misc import PrintableBase, classproperty, timed_op
 from ..utilities.net import raise_if_disconnected
+from ..utilities.plotting import _init_graphics_for_rich_tabulation
 from ..utilities.strings import indent, quoted
 from ..utilities.units import lens_quantity, value_magnitude
 
@@ -53,6 +89,11 @@ if TYPE_CHECKING:
     from rich.console import OverflowMethod as _rich_OverflowMethod
 
     from ..analyses.analysis import Analysis
+    from ..analyses.ops.base import SystemAnalyses
+    from ..tools.ops.base import SystemTools
+    from ..tools.optimize.global_search import _TY_FILTERING_LEVEL, GlobalSearchOptimizationOutput
+    from ..tools.optimize.hammer import HammerOptimizationOutput
+    from ..tools.optimize.local import _TY_OPT_ALG_TYPE, LocalOptimizationOutput
     from ..tools.tool import Tool
     from .nsc import NscSystem
     from .seq import SeqSystem
@@ -63,6 +104,41 @@ logger = logging.getLogger(__name__)
 T_Component = TypeVar("T_Component", bound=Component)
 T_CompData = TypeVar("T_CompData", bound=ComponentData)
 T_SysData = TypeVar("T_SysData", SeqSystemData, NscSystemData)
+
+
+def _normalize_cmap_value(
+    value: float, min_value: float, max_value: float, cutoffs: tuple[float, ...] = ()
+) -> float | None:
+    if not math.isfinite(value):
+        return None
+
+    cutoffs = tuple(sorted(set(cutoff for cutoff in cutoffs if math.isfinite(cutoff))))
+    if not cutoffs:
+        if max_value <= min_value:
+            return None
+        return min(max((value - min_value) / (max_value - min_value), 0.0), 1.0)
+
+    segment_count = len(cutoffs) + 1
+    for index, cutoff in enumerate(cutoffs):
+        if value == cutoff:
+            return (index + 1) / segment_count
+        if value < cutoff:
+            segment_index = index
+            segment_min = min_value if index == 0 else cutoffs[index - 1]
+            segment_max = cutoff
+            break
+    else:
+        segment_index = len(cutoffs)
+        segment_min = cutoffs[-1]
+        segment_max = max_value
+
+    segment_start = segment_index / segment_count
+    segment_end = (segment_index + 1) / segment_count
+    if segment_max <= segment_min:
+        return segment_start
+
+    norm = segment_start + ((value - segment_min) / (segment_max - segment_min)) * (segment_end - segment_start)
+    return min(max(norm, 0.0), 1.0)
 
 
 class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, PrintableBase):
@@ -231,7 +307,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def analyses(self) -> Any:
+    def analyses(self) -> "SystemAnalyses":
         """An interface to open and run analyses on the optical system."""
         pass
 
@@ -276,6 +352,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def filepath(self) -> Path:
         """Path to the current file associated with the optical system."""
         return Path(self.TheSystem.SystemFile)
+
+    @property
+    def has_unsaved_changes(self) -> bool:
+        """Whether the system has unsaved changes."""
+        return bool(self.TheSystem.NeedsSave)
 
     @property
     @abc.abstractmethod
@@ -334,6 +415,36 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         if self.TheSystem.IsProjectDirectory:
             return self.filepath.parent
 
+    def convert_to_project_directory(self, folder_path: Path | str):
+        """Convert the system to project directory mode, using the given folder as the project directory.
+
+        Parameters
+        ----------
+        folder_path : Path
+            The path to the folder to use as the project directory. If the folder is not already a
+            directory, it will be created. If the system is already in project directory mode, an
+            error will be raised.
+
+        Raises
+        ------
+        RuntimeError
+            If the conversion to project directory mode fails.
+        """
+        if self.project_directory:
+            raise RuntimeError(
+                f"System '{self.name}' is already in project directory mode, "
+                f"with project directory: {quoted(self.project_directory)}"
+            )
+
+        folder_path = Path(folder_path).expanduser().resolve()
+        folder_path.mkdir(parents=True, exist_ok=True)
+
+        if not self.TheSystem.ConvertToProjectDirectory(str(folder_path)):
+            raise RuntimeError(
+                f"Failed to convert system '{self.name}' to project directory mode using folder: '{folder_path}'"
+            )
+        logger.info("Converted system '%s' to project directory mode using folder: '%s'", self.name, folder_path)
+
     @property
     def system_data(self) -> T_SysData:
         """Get the wrapped system explorer data."""
@@ -341,7 +452,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     @abc.abstractmethod
-    def tools(self) -> Any:
+    def tools(self) -> "SystemTools":
         """An interface to open and run tools on the optical system."""
         pass
 
@@ -493,6 +604,19 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def append(self, *args, **kwargs) -> T_Component:
         """Append a new component to the end of the optical system."""
         pass
+
+    def calculate_merit_function(self) -> float:
+        """Calculate the merit function value for the system.
+
+        Returns
+        -------
+        mf_value : float
+            The merit function value for the system.
+        """
+        with tighten_log_level("WARNING"):
+            with self.tools.open(ToolType.MeritFunctionCalculator) as mftool:
+                mftool.run()
+                return float(mftool.TheTool.MeritFunctionCalculation)
 
     def check_current_status(self) -> str | None:
         """Check the current status of the optical system.
@@ -838,6 +962,210 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         copy_sys = deepcopy(self, memo)  # pyright: ignore[reportArgumentType]
         return copy_sys
 
+    # fmt: off
+    @overload
+    def optimize(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = ...,
+        cycles: Literal["auto", "1", "5", "10", "50"] | int = "auto",
+        num_cores: int | Literal["auto"] = ...,
+        show_variable_changes: bool = ...,
+    ) -> "LocalOptimizationOutput": ...
+    @overload  # noqa: E301
+    def optimize(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = ...,
+        duration: ConvertableToRealScalarQuantityTy = ...,
+        num_cores: int | Literal["auto"] = ...,
+        show_variable_changes: bool = ...,
+    ) -> "LocalOptimizationOutput": ...
+    # fmt: on
+
+    def optimize(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        show_variable_changes: bool = True,
+        **kwargs,
+    ) -> "LocalOptimizationOutput":
+        """Optimize the optical system with a local optimization algorithm.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        cycles : {"auto", "1", "5", "10", "50", "inf", "infinite"} | int
+            The number of optimization cycles to perform.
+
+            Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
+            are given, then ``cycles`` will be ignored.
+
+            Default: None
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        show_variable_changes : bool
+            If True, then the changes in variable parameters will be tabulated and printed to the console
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.LocalOptimizationOutput`
+            The output of the local optimization execution.
+        """
+        out = self.tools.run_local_optimization(algorithm=algorithm, num_cores=num_cores, **kwargs)
+        if show_variable_changes:
+            out.tabulate()
+        return out
+
+    def hammer(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        duration: ConvertableToRealScalarQuantityTy = "10 s",
+        show_variable_changes: bool = True,
+        show_progress: bool = True,
+    ) -> "HammerOptimizationOutput":
+        """Execute a hammer optimization on the optical system.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "10 s"
+
+        show_variable_changes : bool
+            If True, then the changes in variable parameters will be tabulated and printed to the console
+            after the optimization is complete.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.HammerOptimizationOutput`
+            The output of the hammer optimization execution.
+        """
+        out = self.tools.run_hammer_optimization(
+            algorithm=algorithm, num_cores=num_cores, duration=duration, show_progress=show_progress
+        )
+        if show_variable_changes:
+            out.tabulate()
+        return out
+
+    def global_search(
+        self,
+        *,
+        algorithm: "_TY_OPT_ALG_TYPE" = "damped least squares",
+        num_cores: int | Literal["auto"] = "auto",
+        num_designs: int = 10,
+        filtering: "_TY_FILTERING_LEVEL" = "medium",
+        output_path: Path | str = "default",
+        duration: ConvertableToRealScalarQuantityTy = "1 min",
+        load_best_design: bool = True,
+        show_designs_summary: bool | int = True,
+        show_progress: bool = True,
+    ) -> "GlobalSearchOptimizationOutput":
+        """Execute a global search optimization on the optical system.
+
+        Parameters
+        ----------
+        algorithm : {"damped least squares", "orthogonal descent"}
+            The optimization algorithm to use.
+
+            Default: "damped least squares"
+
+        num_cores : int | "auto"
+            The number of CPU cores to use for the optimization. If "auto", then the tool
+            will automatically determine the optimal number of cores to use.
+
+            Default: "auto"
+
+        num_designs : int
+            The number of designs to save during the global search.
+
+            Default: 10
+
+        filtering : {"off", "low", "medium", "high", "very high"}
+            The filtering level to use during the global search.
+
+            Default: "medium"
+
+        output_path : Path | str
+            The folder to save the generated designs to.
+
+            Default: "default", such that the designs will be saved to the same folder as the lens file.
+
+        duration : ConvertableToRealScalarQuantityTy
+            The maximum duration of the optimization as a value convertible to a real scalar
+            quantity in units of time.
+
+            Default: "1 min"
+
+        load_best_design : bool
+            Whether to load the best design found during the optimization into the optical system
+            after the optimization is complete.
+
+            Default: True
+
+        show_designs_summary : bool | int
+            If True, then a summary of all the designs found during the global search will be tabulated
+            and printed to the console after the optimization is complete. If an integer is provided,
+            then a summary of that many designs will be tabulated and printed.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.GlobalSearchOptimizationOutput`
+            The output of the global search optimization execution.
+        """
+        out = self.tools.run_global_optimization(
+            algorithm=algorithm,
+            num_cores=num_cores,
+            num_designs=num_designs,
+            duration=duration,
+            filtering=filtering,
+            output_path=output_path,
+            load_best_design=load_best_design,
+            show_progress=show_progress,
+        )
+        if show_designs_summary:
+            num_designs = len(out) if show_designs_summary is True else min(show_designs_summary, len(out))
+            if num_designs > 0:
+                logger.info(f"Producing summary of {num_designs} designs saved during global search optimization:")
+                out.process(num=num_designs).tabulate()
+        return out
+
     @abc.abstractmethod
     def remove(self, comp: T_Component | str | int) -> T_CompData:
         """Remove a component from the optical system."""
@@ -893,7 +1221,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         return self
 
-    def save(self, filename: str | Path | None = None):
+    def save(self, filename: str | Path | None = None) -> Path:
         """Save the current system.
 
         Parameters
@@ -903,6 +1231,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             to.
 
             Default: None, such that the current :attr:`.OpticalSystem.filepath` will be used.
+
+        Returns
+        -------
+        path : Path
+            The path to the file the system was saved to.
         """
         if filename:
             filename = Path(filename).with_suffix(".zmx").resolve()
@@ -927,20 +1260,52 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         else:
             logger.error("Save on system '%s' was unsuccessful!", self.name)
 
-    def set_all_params_variable(self):
+        return filename
+
+    def set_all_params_variable(
+        self,
+        clear_existing: bool = False,
+        exclude_comps: Sequence[T_Component] | T_Component | None = None,
+        exclude_categories: Sequence[ParameterCategory] | ParameterCategory | None = None,
+    ) -> int:
         """Set all parameters as variable via their solvers, if they can be set as variable.
 
         The solve type of any parameters which cannot be set as variable will be left unchanged.
+
+        Parameters
+        ----------
+        clear_existing : bool
+            If True, any existing variable parameters will be cleared before setting parameters as variable.
+
+            Default: False
+
+        exclude_comps : Sequence[:class:`.Component`] | :class:`.Component` | None
+            If given, any parameters associated with these components will be excluded from being set as variable.
+
+        exclude_categories : Sequence[:class:`.ParameterCategory`] | :class:`.ParameterCategory` | None
+            If given, any parameters of these categories will be excluded from being set as variable.
 
         Returns
         -------
         num : int
             The number of parameters successfully set as variable.
         """
+        if not isinstance(exclude_comps, Sequence):
+            exclude_comps = (exclude_comps,) if exclude_comps is not None else ()
+        if not isinstance(exclude_categories, Sequence):
+            exclude_categories = (exclude_categories,) if exclude_categories is not None else ()
+
+        if clear_existing:
+            self.clear_variable_params()
+
         num_set = 0
         with tighten_log_level("WARNING"):
             for param in self.iter_params():
-                if param.can_be_variable:
+                if (
+                    param.can_be_variable
+                    and param.owner not in exclude_comps
+                    and param.category not in exclude_categories
+                ):
                     param.solver.solve(ParameterSolveType.Variable)
                     num_set += 1
         logger.info("Set %d parameters as variable in system '%s'.", num_set, self.name)
@@ -1037,8 +1402,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         double_fmt: str = ".5g",
         **kwargs,
     ) -> dict[SurfaceType | str, _rich_Table] | dict[NscObjectType | str, _rich_Table]:
-        from matplotlib.colors import LinearSegmentedColormap
-        import matplotlib.pyplot as plt
+        if enable_cmaps:
+            enable_cmaps = _init_graphics_for_rich_tabulation()
+        curr_theme = get_current_theme(default="dark")
 
         def _format_rich_table_header(header: str, value: Any) -> str:
             if isinstance(value, Quantity) and value.units != Unit(""):
@@ -1106,31 +1472,37 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 return _rich_Text(value.name)
             if isinstance(value, bool):
                 return _rich_Text("Yes" if value else "No", style="green" if value else "red")
+            if isinstance(value, complex):
+                return _rich_Text(f"{value.real:{double_fmt}} + {value.imag:{double_fmt}}j")
             if isinstance(value, (Quantity, numbers.Number)):
                 val = float(value_magnitude(value))  # type: ignore
                 if math.isinf(val):
                     return _rich_Text("\u221e")  # infinity symbol
 
                 style = ""
-                if param is not None and name in var_limits:
-                    min_v, max_v = var_limits[name]
-                    if max_v > min_v:
-                        norm_v = (val - min_v) / (max_v - min_v)
+                if enable_cmaps and param is not None and name in var_limits:
+                    from matplotlib.colors import LinearSegmentedColormap
+                    import matplotlib.pyplot as plt
 
+                    min_v, max_v = var_limits[name]
+                    norm_v = _normalize_cmap_value(val, min_v, max_v, param.cmap_cutoffs)
+                    if norm_v is not None:
+
+                        default_cmap = param.default_cmap_dark if curr_theme == "dark" else param.default_cmap_light
                         try:
-                            full_cmap = plt.get_cmap(param.default_cmap)
+                            full_cmap = plt.get_cmap(default_cmap)
                         except ValueError:
                             full_cmap = plt.get_cmap()
                             logger.warning(
                                 "Colormap '%s' specified for parameter '%s' is not recognized by matplotlib, "
                                 "falling back to default colormap instead.",
-                                param.default_cmap,
+                                default_cmap,
                                 param.name,
                             )
                         # Truncate the colormap to avoid very light or dark colors
                         # which may be hard to read on the table
                         cmap = LinearSegmentedColormap.from_list(
-                            f"norm_{param.default_cmap}",
+                            f"norm_{default_cmap}",
                             full_cmap(np.linspace(0.1, 0.9, full_cmap.N)),
                         )
 
@@ -1148,6 +1520,9 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         base_table.add_column("#", justify="right", no_wrap=True, overflow=overflow)
         base_table.add_column("Name", justify="right", no_wrap=True, overflow=overflow)
         base_table.add_column("Type", overflow=overflow)
+        if not self.is_seq and not _skip_column("ref_object"):
+            base_table.add_column("Ref Object", overflow=overflow)
+
         dummy_comp_data = next(iter(self)).getdata()
         for field in base_data_fields:
             if _skip_column(field.name):
@@ -1213,6 +1588,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
                 comp.name,
             ]
             base_row_values = common_row_values + [comp_type.name]
+            if not self.is_seq and not _skip_column("ref_object"):
+                if ref_obj := comp.ref_object:
+                    base_row_values.append(ref_obj.name if ref_obj.has_alias else str(ref_obj.number))
+                else:
+                    base_row_values.append("-")
             comp_data = comp.getdata()
             for field in base_data_fields:
                 if _skip_column(field.name):

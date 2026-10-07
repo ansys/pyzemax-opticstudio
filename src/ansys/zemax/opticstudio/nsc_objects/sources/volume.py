@@ -1,8 +1,25 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Volumetric source object types and associated logic."""
 
 from dataclasses import dataclass
 
 from ... import Quantity
+from ..._typing import TypeVar
 from ...enums import NscObjectType
 from ...parameter.base import _ParameterInfo
 from ...parameter.sdia import HalfWidthParameter, ZHalfWidthParameter
@@ -12,14 +29,12 @@ from .base import SourceObject, SourceObjectData
 
 
 @dataclass(init=False, frozen=True)
-class SourceVolumeEllipseObjectData(SourceObjectData):
-    """Data associated with a non-sequential volumetric source ellipse object."""
+class _SourceVolumeHalfWidthObjectData(SourceObjectData):
+    """Base data associated with a non-sequential volumetric source object."""
 
     x_half_width: RealQuantityTy = Quantity(0.0, "mm")
     y_half_width: RealQuantityTy = Quantity(0.0, "mm")
     z_half_width: RealQuantityTy = Quantity(0.0, "mm")
-
-    _obj_type = NscObjectType.SourceVolumeElliptical
 
     def __init__(
         self,
@@ -37,7 +52,7 @@ class SourceVolumeEllipseObjectData(SourceObjectData):
         y_half_width: ConvertableToRealScalarQuantityTy = 1.0,
         z_half_width: ConvertableToRealScalarQuantityTy = 1.0,
     ):
-        """Construct the source volume ellipse data."""
+        """Construct the source volume object data."""
         super().__init__(
             x=x,
             y=y,
@@ -56,12 +71,32 @@ class SourceVolumeEllipseObjectData(SourceObjectData):
         object.__setattr__(self, "z_half_width", lens_quantity(z_half_width))
 
 
-class SourceVolumeEllipseObject(SourceObject[SourceVolumeEllipseObjectData]):
-    """A volumetric source ellipse non-sequential object type."""
+@dataclass(init=False, frozen=True)
+class SourceVolumeCylindricalObjectData(_SourceVolumeHalfWidthObjectData):
+    """Data associated with a non-sequential volumetric source cylindrical object."""
 
-    data_class_type = SourceVolumeEllipseObjectData
+    _obj_type = NscObjectType.SourceVolumeCylindrical
 
-    _api_data_name = "IObjectSourceVolumeElliptical"
+
+@dataclass(init=False, frozen=True)
+class SourceVolumeEllipseObjectData(_SourceVolumeHalfWidthObjectData):
+    """Data associated with a non-sequential volumetric source ellipse object."""
+
+    _obj_type = NscObjectType.SourceVolumeElliptical
+
+
+@dataclass(init=False, frozen=True)
+class SourceVolumeRectangularObjectData(_SourceVolumeHalfWidthObjectData):
+    """Data associated with a non-sequential volumetric source rectangular object."""
+
+    _obj_type = NscObjectType.SourceVolumeRectangular
+
+
+T_SourceVolumeHalfWidthObjectData = TypeVar("T_SourceVolumeHalfWidthObjectData", bound=_SourceVolumeHalfWidthObjectData)
+
+
+class _SourceVolumeHalfWidthObject(SourceObject[T_SourceVolumeHalfWidthObjectData]):
+    """Base class for volumetric source object types with half-width parameters."""
 
     _param_metadata = {
         **SourceObject._param_metadata,
@@ -96,3 +131,27 @@ class SourceVolumeEllipseObject(SourceObject[SourceVolumeEllipseObjectData]):
     @z_half_width.setter
     def z_half_width(self, value: ConvertableToRealScalarQuantityTy):
         self._z_half_width.value = value
+
+
+class SourceVolumeCylindricalObject(_SourceVolumeHalfWidthObject[SourceVolumeCylindricalObjectData]):
+    """A volumetric source cylindrical non-sequential object type."""
+
+    data_class_type = SourceVolumeCylindricalObjectData
+
+    _api_data_name = "IObjectSourceVolumeCylindrical"
+
+
+class SourceVolumeEllipseObject(_SourceVolumeHalfWidthObject[SourceVolumeEllipseObjectData]):
+    """A volumetric source ellipse non-sequential object type."""
+
+    data_class_type = SourceVolumeEllipseObjectData
+
+    _api_data_name = "IObjectSourceVolumeElliptical"
+
+
+class SourceVolumeRectangularObject(_SourceVolumeHalfWidthObject[SourceVolumeRectangularObjectData]):
+    """A volumetric source rectangular non-sequential object type."""
+
+    data_class_type = SourceVolumeRectangularObjectData
+
+    _api_data_name = "IObjectSourceVolumeRectangular"

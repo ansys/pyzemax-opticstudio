@@ -1,5 +1,22 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Sequential analysis launchers and executors."""
 
+from pathlib import Path
 from typing import Literal
 
 from ...opsys import SeqSystem
@@ -23,6 +40,13 @@ from ..coatings import (
 )
 from ..color import ChromaticFocalShiftAnalysis, ChromaticFocalShiftOutput, LateralColorAnalysis, LateralColorOutput
 from ..fans import (
+    _TY_FFA_ABERRATION_TYPE,
+    _TY_FFA_DECOMPOSITION,
+    _TY_FFA_DISPLAY,
+    _TY_FFA_FIELD_SHAPE,
+    _TY_FFA_PUPIL_SAMPLING,
+    FullFieldAberrationAnalysis,
+    FullFieldAberrationOutput,
     OpticalPathFanAnalysis,
     OpticalPathFanOutput,
     PupilAberrationFanAnalysis,
@@ -35,24 +59,49 @@ from ..fieldcur import (
     FieldCurvatureAndDistortionAnalysis,
     FieldCurvatureAndDistortionOutput,
 )
+from ..image_simulation import ImageSimulationAnalysis, ImageSimulationOutput
+from ..image_simulation import _TY_ABERRATIONS as _TY_IMAGE_SIMULATION_ABERRATIONS
+from ..image_simulation import _TY_FLIP as _TY_IMAGE_SIMULATION_FLIP
+from ..image_simulation import _TY_IS_SAMPLING as _TY_IMAGE_SIMULATION_IS_SAMPLING
+from ..image_simulation import _TY_REFERENCE as _TY_IMAGE_SIMULATION_REFERENCE
+from ..image_simulation import _TY_ROTATION as _TY_IMAGE_SIMULATION_ROTATION
+from ..image_simulation import _TY_SAMPLING as _TY_IMAGE_SIMULATION_SAMPLING
 from ..longitudinal import LongitudinalAberrationAnalysis, LongitudinalAberrationOutput
 from ..mtf import (
     FftMtfAnalysis,
     FftMtfOutput,
+    FftMtfVsFieldAnalysis,
     FftThroughFocusMtfAnalysis,
     FftThroughFocusMtfOutput,
     GeometricMtfAnalysis,
     GeometricMtfOutput,
+    GeometricMtfVsFieldAnalysis,
     GeometricThroughFocusMtfAnalysis,
     GeometricThroughFocusMtfOutput,
     HuygensMtfAnalysis,
     HuygensMtfOutput,
+    HuygensMtfVsFieldAnalysis,
     HuygensThroughFocusAnalysis,
     HuygensThroughFocusMtfOutput,
 )
 from ..mtf import _TY_SAMPLING as _TY_MTF_SAMPLING
-from ..psf import FftPsfAnalysis, FftPsfOutput, HuygensPsfAnalysis, HuygensPsfOutput
+from ..mtf import _TY_SCAN_TYPE as _TY_MTF_SCAN_TYPE
+from ..mtf import _TY_SCAN_TYPE_THEODOLITE as _TY_MTF_SCAN_TYPE_THEODOLITE
+from ..psf import (
+    FftPsfAnalysis,
+    FftPsfLineEdgeSpreadAnalysis,
+    FftPsfLineEdgeSpreadOutput,
+    FftPsfOutput,
+    HuygensPsfAnalysis,
+    HuygensPsfOutput,
+)
+from ..psf import (
+    _TY_AX_PSF_TYPE,
+)
 from ..psf import _TY_SAMPLING as _TY_PSF_SAMPLING
+from ..ri import RelativeIlluminationAnalysis, RelativeIlluminationOutput
+from ..ri import _TY_SCAN_TYPE as _TY_RI_SCAN_TYPE
+from ..ri import _TY_SCAN_TYPE_THEODOLITE as _TY_RI_SCAN_TYPE_THEODOLITE
 from ..rms import (
     _TY_FLD_DENS,
     _TY_FOCUS_DENS,
@@ -60,12 +109,15 @@ from ..rms import (
     _TY_RAY_DENS_RA,
     _TY_WAVE_DENS,
     RmsFieldAnalysis,
+    RmsFieldMapAnalysis,
+    RmsFieldMapOutput,
     RmsFieldOutput,
     RmsFocusAnalysis,
     RmsFocusOutput,
     RmsWavelengthAnalysis,
     RmsWavelengthOutput,
 )
+from ..seidel import SeidelCoefficientsAnalysis, SeidelCoefficientsOutput
 from ..seqsrt import SingleRayTraceAnalysis, SingleRayTraceOutput
 from ..seqsrt import _TY_RAY_TRACE_TYPE as _TY_SINGLE_RAY_TRACE_TYPE
 from ..spot import StandardSpotAnalysis, StandardSpotOutput
@@ -752,6 +804,60 @@ class SeqAnalyses(Analyses):
                 py=py,
             )
 
+    ##### Seidel Coefficients #####
+
+    @staticmethod
+    def open_seidel_coefficients(opsys: SeqSystem | str | None = None) -> SeidelCoefficientsAnalysis:
+        """Open a new Seidel coefficients analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.SeidelCoefficientsAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeidelCoefficientsAnalysis(opsys)
+
+    @classmethod
+    def run_seidel_coefficients(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "primary",
+    ) -> SeidelCoefficientsOutput:
+        """Execute a new Seidel coefficients analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use for the calculation.
+
+            Default: "primary", such that the primary wavelength setting is used.
+
+        Returns
+        -------
+        out : :class:`.SeidelCoefficientsOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_seidel_coefficients(opsys) as an:
+            return an.run(name=name, wave=wave)
+
     ##### Spot #####
 
     @staticmethod
@@ -1054,6 +1160,74 @@ class SeqAnalyses(Analyses):
                 num_rays=num_rays,
                 vignette_pupil=vignette_pupil,
                 check_aper=check_aper,
+            )
+
+    @staticmethod
+    def open_full_field_aberration(opsys: SeqSystem | str | None = None) -> FullFieldAberrationAnalysis:
+        """Open a new Full Field Aberration analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        analysis : :class:`.FullFieldAberrationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return FullFieldAberrationAnalysis(opsys)
+
+    @classmethod
+    def run_full_field_aberration(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
+        x_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 11,
+        y_field_sampling: int = 11,
+        pupil_sampling: _TY_FFA_PUPIL_SAMPLING = "32x32",
+        display: _TY_FFA_DISPLAY = "absolute",
+        decomposition: _TY_FFA_DECOMPOSITION = "zernike_terms",
+        maximum_term: int = 37,
+        aberration_type: _TY_FFA_ABERRATION_TYPE = "defocus",
+        aberration_number: int = 0,
+    ) -> FullFieldAberrationOutput:
+        """Execute a new Full Field Aberration analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        out : :class:`.FullFieldAberrationOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_full_field_aberration(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                field_shape=field_shape,
+                x_field_width=None if x_field_width == "auto" else x_field_width,
+                y_field_width=None if y_field_width == "auto" else y_field_width,
+                x_field_sampling=x_field_sampling,
+                y_field_sampling=y_field_sampling,
+                pupil_sampling=pupil_sampling,
+                display=display,
+                decomposition=decomposition,
+                maximum_term=maximum_term,
+                aberration_type=aberration_type,
+                aberration_number=aberration_number,
             )
 
     @staticmethod
@@ -1708,6 +1882,153 @@ class SeqAnalyses(Analyses):
             )
 
     @staticmethod
+    def open_fft_mtf_vs_field(opsys: SeqSystem | str | None = None) -> FftMtfVsFieldAnalysis:
+        """Open a new FFT-MTF vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.FftMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return FftMtfVsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_fft_mtf_vs_field(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = False,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ):
+        """Execute a new FFT-MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+            "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: False
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.FftMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_fft_mtf_vs_field(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                sampling=sampling,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+            )
+
+    @staticmethod
     def open_huygens_mtf(opsys: SeqSystem | str | None = None) -> HuygensMtfAnalysis:
         """Open a new Huygens MTF analysis.
 
@@ -1935,6 +2256,323 @@ class SeqAnalyses(Analyses):
                 delta_focus=delta_focus,
                 freq=freq,
                 num_of_steps=num_of_steps,
+            )
+
+    @staticmethod
+    def open_huygens_mtf_vs_field(opsys: SeqSystem | str | None = None) -> HuygensMtfVsFieldAnalysis:
+        """Open a new Huygens MTF vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return HuygensMtfVsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_huygens_mtf_vs_field(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ):
+        """Execute a new Huygens MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "64x64"
+
+        image_delta : :class:`pint.Quantity` | float | str
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", "-y", or "-x" for standard systems, or
+            "+elevation", "+azimuth", "-elevation", or "-azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_huygens_mtf_vs_field(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                sampling=sampling,
+                image_delta=image_delta,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
+            )
+
+    @staticmethod
+    def open_geometric_mtf_vs_field(opsys: SeqSystem | str | None = None) -> GeometricMtfVsFieldAnalysis:
+        """Open a new Geometric MTF vs Field analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.GeometricMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return GeometricMtfVsFieldAnalysis(opsys)
+
+    @classmethod
+    def run_geometric_mtf_vs_field(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        multiply_by_diff_lim: bool = True,
+        scatter_rays: bool = False,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ):
+        """Execute a new Geometric MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+            Default: "64x64"
+
+        multiply_by_diff_lim : bool
+            Whether to multiply the MTF by the diffraction limit.
+
+            Default: True
+
+        scatter_rays : bool
+            Whether to scatter rays in the calculation.
+
+            Default: False
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", or "star" for standard systems, or
+            "theodolite_+x" or "theodolite_+y" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_geometric_mtf_vs_field(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                sampling=sampling,
+                multiply_by_diff_lim=multiply_by_diff_lim,
+                scatter_rays=scatter_rays,
+                scan_type=scan_type,
+                use_pol=use_pol,
+                remove_vignetting=remove_vignetting,
+                field_density=field_density,
+                freq_1=freq_1,
+                freq_2=freq_2,
+                freq_3=freq_3,
+                freq_4=freq_4,
+                freq_5=freq_5,
+                freq_6=freq_6,
             )
 
     @staticmethod
@@ -2276,6 +2914,165 @@ class SeqAnalyses(Analyses):
                 image_delta=image_delta,
                 use_pol=use_pol,
                 normalize=normalize,
+            )
+
+    @staticmethod
+    def open_fft_psf_line_edge_spread(opsys: SeqSystem | str | None = None) -> FftPsfLineEdgeSpreadAnalysis:
+        """Open a new FFT-PSF line edge spread analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.FftPsfLineEdgeSpreadAnalysis`
+            The newly instantiated analysis object.
+        """
+        return FftPsfLineEdgeSpreadAnalysis(opsys)
+
+    @classmethod
+    def run_fft_psf_line_edge_spread(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        spread: Literal["line", "edge"] = "line",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line edge spread analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        spread : {"line", "edge"}
+            Whether to compute the line spread function or edge spread function.
+
+            Default: "line"
+
+        psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+            Type of data computed.
+
+            Default: "x-intensity"
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: "64x64"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        use_coherence : bool
+            Whether coherent PSF is used in the calculation.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.FftPsfLineEdgeSpreadOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_fft_psf_line_edge_spread(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                spread=spread,
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
+            )
+
+    @classmethod
+    def run_fft_psf_line_spread(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter and return value descriptions.
+        """
+        with cls.open_fft_psf_line_edge_spread(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                spread="line",
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
+            )
+
+    @classmethod
+    def run_fft_psf_edge_spread(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF edge spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter and return value descriptions.
+        """
+        with cls.open_fft_psf_line_edge_spread(opsys) as an:
+            return an.run(
+                name=name,
+                field=field,
+                wave=wave,
+                spread="edge",
+                psf_type=psf_type,
+                sampling=sampling,
+                use_pol=use_pol,
+                use_coherence=use_coherence,
             )
 
     @staticmethod
@@ -2782,6 +3579,163 @@ class SeqAnalyses(Analyses):
                 method=method,
                 show_diff_lim=show_diff_lim,
                 use_pol=use_pol,
+            )
+
+    @staticmethod
+    def open_rms_field_map(opsys: SeqSystem | str | None = None) -> RmsFieldMapAnalysis:
+        """Open a new RMS vs Field Map analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFieldMapAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RmsFieldMapAnalysis(opsys)
+
+    @classmethod
+    def run_rms_field_map(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        ref_field: Field | int | str = 1,
+        surf: Surface | int | str = "image",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        x_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 33,
+        y_field_sampling: int = 33,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+        remove_vign: bool = True,
+    ) -> RmsFieldMapOutput:
+        """Execute a new RMS vs Field Map analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that polychromatic calculations are performed.
+
+        ref_field : :class:`.Field` | int | str
+            Field number to be used as the reference field in the calculation. This can be a
+            :class:`.Field` instance, an integer corresponding to the field number, or a string
+            corresponding to a field alias / name.
+
+            Default: 1, meaning the first field will be used as the reference.
+
+        surf : :class:`.Surface` | int | str
+            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
+            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", meaning the image surface will be used.
+
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        x_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the X direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        y_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the Y direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        x_field_sampling : int
+            Number of field samples in the X direction.
+
+            Default: 33
+
+        y_field_sampling : int
+            Number of field samples in the Y direction.
+
+            Default: 33
+
+        refer_to : {"chief", "centroid"}
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : {"gauss_quad", "rect_array"}
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RmsFieldMapOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_rms_field_map(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                ref_field=ref_field,
+                surf=surf,
+                data_type=data_type,
+                ray_density=ray_density,
+                x_field_size=x_field_size if x_field_size != "auto" else None,
+                y_field_size=y_field_size if y_field_size != "auto" else None,
+                x_field_sampling=x_field_sampling,
+                y_field_sampling=y_field_sampling,
+                refer_to=refer_to,
+                method=method,
+                show_diff_lim=show_diff_lim,
+                use_pol=use_pol,
+                remove_vign=remove_vign,
             )
 
     ##### Wavefront #####
@@ -4083,6 +5037,326 @@ class SeqAnalyses(Analyses):
                 remove_power=remove_power,
             )
 
+    @staticmethod
+    def open_relative_illumination(opsys: SeqSystem | str | None = None) -> RelativeIlluminationAnalysis:
+        """Open a new Relative Illumination analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        Returns
+        -------
+        analysis : :class:`.RelativeIlluminationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return RelativeIlluminationAnalysis(opsys)
+
+    @classmethod
+    def run_relative_illumination(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "primary",
+        scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
+        ray_density: int = 10,
+        field_density: int = 20,
+        used_pol: bool = False,
+        remove_vignetting: bool = True,
+    ) -> RelativeIlluminationOutput:
+        """Execute a new Relative Illumination analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+            If a string is given, then the system will be looked-up via the
+            method :meth:`.ZOS.get_system`.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
+            to the wave number, or a string corresponding to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength defined in the system is used.
+
+        scan_type : {"+y", "+x", "-y", "-x", "+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+            Direction of field scan. For theodolite angle field types, use
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+
+            Default: "+y", such that the positive Y field direction is scanned.
+
+        ray_density : int
+            Number of rays traced per field point. Must be an integer in the range [5, 99].
+
+            Default: 10
+
+        field_density : int
+            Number of field points sampled along the scan direction. Must be an integer in the
+            range [5, 100].
+
+            Default: 20
+
+        used_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether to remove the vignetting factor from the calculation.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RelativeIlluminationOutput`
+            An object containing the results from the analysis execution.
+        """
+        with cls.open_relative_illumination(opsys) as an:
+            return an.run(
+                name=name,
+                wave=wave,
+                scan_type=scan_type,
+                ray_density=ray_density,
+                field_density=field_density,
+                used_pol=used_pol,
+                remove_vignetting=remove_vignetting,
+            )
+
+    @staticmethod
+    def open_image_simulation(opsys: SeqSystem | str | None = None) -> ImageSimulationAnalysis:
+        """Open a new Image Simulation analysis.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will
+            default to the primary system as given by :attr:`.ZOS.primary_system`.
+
+        Returns
+        -------
+        analysis : :class:`.ImageSimulationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return ImageSimulationAnalysis(opsys)
+
+    @classmethod
+    def run_image_simulation(
+        cls,
+        opsys: SeqSystem | str | None = None,
+        name: str | None = None,
+        *,
+        cache_image_data: bool = True,
+        input_file: str | Path = "GRID_OF_LINES.BMP",
+        wavelength: Wavelength | int | str = "rgb",
+        field: Field | int | str = 1,
+        field_height: ConvertableToRealScalarQuantityTy = "auto",
+        flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
+        rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
+        oversampling: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        guard_band: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        pupil_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        image_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        aberrations: _TY_IMAGE_SIMULATION_ABERRATIONS = "geometric",
+        psf_x_points: int = 3,
+        psf_y_points: int = 3,
+        use_polarization: bool = False,
+        apply_fixed_apertures: bool = True,
+        use_relative_illumination: bool = True,
+        reference: _TY_IMAGE_SIMULATION_REFERENCE = "chief_ray",
+        flip_image: _TY_IMAGE_SIMULATION_FLIP = "none",
+        pixel_size: ConvertableToRealScalarQuantityTy = 0.0,
+        xpixels: int = 0,
+        ypixels: int = 0,
+        suppress_frame: bool = False,
+        output_file: Path | str = "temp",
+    ) -> ImageSimulationOutput:
+        """Execute a new Image Simulation analysis with the specified settings.
+
+        Parameters
+        ----------
+        opsys : :class:`.SeqSystem` | str
+            The optical system to open the analysis on. If not given then this will default to the primary system as
+            given by :attr:`.ZOS.primary_system`.
+
+            Default: None.
+
+        name : str | None
+            Optional name to assign to the returned output object.
+
+            Default: None.
+
+        cache_image_data : bool
+            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            from the output file each time it is accessed.
+
+            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
+            be deleted after the analysis is complete.
+
+        input_file : str | pathlib.Path
+            Input image file name or path.
+
+            Default: ``"GRID_OF_LINES.BMP"``.
+
+        wavelength : :class:`.Wavelength` | int | str
+            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
+            object.
+
+            Default: ``"rgb"``.
+
+        field : :class:`.Field` | int | str
+            Field to use in the calculation.
+
+            Default: 1.
+
+        field_height : float | int | str | :class:`.Quantity`
+            Field height for the source image, interpreted in the system field units when no units are supplied. Use
+            ``"auto"`` to keep the current OpticStudio default for the opened analysis.
+
+            Default: ``"auto"``.
+
+        flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the source image.
+
+            Default: ``"none"``.
+
+        rotation_source : {0, 90, 180, 270}
+            Source image rotation in degrees.
+
+            Default: 0.
+
+        oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image oversampling factor.
+
+            Default: ``"none"``.
+
+        guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image guard-band factor.
+
+            Default: ``"none"``.
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of ray grid used to sample the pupil.
+
+            Default: ``"32x32"``.
+
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution used to sample the image.
+
+            Default: ``"32x32"``.
+
+        aberrations : {"none", "geometric", "diffraction"}
+            Aberration model used in the calculation.
+
+            Default: ``"geometric"``.
+
+        psf_x_points : int
+            Number of PSF points in the x direction.
+
+            Default: 3.
+
+        psf_y_points : int
+            Number of PSF points in the y direction.
+
+            Default: 3.
+
+        use_polarization : bool
+            Whether polarization is considered in the calculation.
+
+            Default: False.
+
+        apply_fixed_apertures : bool
+            Whether fixed apertures are applied in the calculation.
+
+            Default: True.
+
+        use_relative_illumination : bool
+            Whether relative illumination is applied in the calculation.
+
+            Default: True.
+
+        reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
+            Reference point for the calculation.
+
+            Default: ``"chief_ray"``.
+
+        flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the simulated image.
+
+            Default: ``"none"``.
+
+        pixel_size : float
+            Image pixel size.
+
+            Default: 0.0, such that this is determined automatically.
+
+        xpixels : int
+            Number of pixels in the x direction.
+
+            Default: 0, which will fallback to the number of x pixels in the input image file.
+
+        ypixels : int
+            Number of pixels in the y direction.
+
+            Default: 0, which will fallback to the number of y pixels in the input image file.
+
+        suppress_frame : bool
+            Whether to suppress the image frame.
+
+            Default: False.
+
+        output_file : pathlib.Path | str
+            Final output image file path.
+
+            Use:
+
+            - ``"default"`` to save the image to the default output file path based on current project file name.
+            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            is deleted.
+
+            Default: ``"temp"``.
+
+        Returns
+        -------
+        out : :class:`.ImageSimulationOutput`
+            Output object containing the generated image file path and image data.
+        """
+        with cls.open_image_simulation(opsys) as an:
+            return an.run(
+                name=name,
+                cache_image_data=cache_image_data,
+                input_file=input_file,
+                wavelength=wavelength,
+                field=field,
+                field_height=None if field_height == "auto" else field_height,
+                flip_source=flip_source,
+                rotation_source=rotation_source,
+                oversampling=oversampling,
+                guard_band=guard_band,
+                pupil_sampling=pupil_sampling,
+                image_sampling=image_sampling,
+                aberrations=aberrations,
+                psf_x_points=psf_x_points,
+                psf_y_points=psf_y_points,
+                use_polarization=use_polarization,
+                apply_fixed_apertures=apply_fixed_apertures,
+                use_relative_illumination=use_relative_illumination,
+                reference=reference,
+                flip_image=flip_image,
+                pixel_size=pixel_size,
+                xpixels=xpixels,
+                ypixels=ypixels,
+                suppress_frame=suppress_frame,
+                output_file=output_file,
+            )
+
 
 class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
     """An interface through which to open and run sequential mode analyses on a specific system."""
@@ -4614,6 +5888,40 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             py=py,
         )
 
+    ##### Seidel Coefficients #####
+
+    def open_seidel_coefficients(self) -> SeidelCoefficientsAnalysis:
+        """Open a new Seidel coefficients analysis.
+
+        Returns
+        -------
+        analysis : :class:`.SeidelCoefficientsAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_seidel_coefficients(self.opsys)
+
+    def run_seidel_coefficients(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "primary",
+    ) -> SeidelCoefficientsOutput:
+        """Execute a new Seidel coefficients analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use for the calculation.
+
+            Default: "primary", such that the primary wavelength setting is used.
+
+        Returns
+        -------
+        out : :class:`.SeidelCoefficientsOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_seidel_coefficients(self.opsys, name=name, wave=wave)
+
     ##### Spot #####
 
     def open_standard_spot(self) -> StandardSpotAnalysis:
@@ -4859,6 +6167,59 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             num_rays=num_rays,
             vignette_pupil=vignette_pupil,
             check_aper=check_aper,
+        )
+
+    def open_full_field_aberration(self) -> FullFieldAberrationAnalysis:
+        """Open a new Full Field Aberration analysis.
+
+        Returns
+        -------
+        analysis : :class:`.FullFieldAberrationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_full_field_aberration(self.opsys)
+
+    def run_full_field_aberration(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "primary",
+        field_shape: _TY_FFA_FIELD_SHAPE = "elliptical",
+        x_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_width: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 11,
+        y_field_sampling: int = 11,
+        pupil_sampling: _TY_FFA_PUPIL_SAMPLING = "32x32",
+        display: _TY_FFA_DISPLAY = "absolute",
+        decomposition: _TY_FFA_DECOMPOSITION = "zernike_terms",
+        maximum_term: int = 37,
+        aberration_type: _TY_FFA_ABERRATION_TYPE = "defocus",
+        aberration_number: int = 0,
+    ) -> FullFieldAberrationOutput:
+        """Execute the Full Field Aberration analysis with the specified settings.
+
+        Returns
+        -------
+        out : :class:`.FullFieldAberrationOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_full_field_aberration(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            field_shape=field_shape,
+            x_field_width=x_field_width,
+            y_field_width=y_field_width,
+            x_field_sampling=x_field_sampling,
+            y_field_sampling=y_field_sampling,
+            pupil_sampling=pupil_sampling,
+            display=display,
+            decomposition=decomposition,
+            maximum_term=maximum_term,
+            aberration_type=aberration_type,
+            aberration_number=aberration_number,
         )
 
     def open_ray_fan(self) -> RayFanAnalysis:
@@ -5348,6 +6709,134 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             num_of_steps=num_of_steps,
         )
 
+    def open_fft_mtf_vs_field(self) -> FftMtfVsFieldAnalysis:
+        """Open a new FFT MTF vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.FftMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_fft_mtf_vs_field(self.opsys)
+
+    def run_fft_mtf_vs_field(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "128x128",
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = False,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ):
+        """Execute a new FFT-MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "128x128"
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", "-y", "-x" for standard systems, or
+            "+Elevation", "+Azimuth", "-Elevation", "-Azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: False
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.FftMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_fft_mtf_vs_field(
+            self.opsys,
+            name=name,
+            wave=wave,
+            sampling=sampling,
+            scan_type=scan_type,
+            use_pol=use_pol,
+            remove_vignetting=remove_vignetting,
+            field_density=field_density,
+            freq_1=freq_1,
+            freq_2=freq_2,
+            freq_3=freq_3,
+            freq_4=freq_4,
+            freq_5=freq_5,
+            freq_6=freq_6,
+        )
+
     def open_huygens_mtf(self) -> HuygensMtfAnalysis:
         """Open a new Huygens MTF analysis.
 
@@ -5538,6 +7027,286 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             delta_focus=delta_focus,
             freq=freq,
             num_of_steps=num_of_steps,
+        )
+
+    def open_huygens_mtf_vs_field(self) -> HuygensMtfVsFieldAnalysis:
+        """Open a new Huygens MTF vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.HuygensMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_huygens_mtf_vs_field(self.opsys)
+
+    def run_huygens_mtf_vs_field(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        image_delta: ConvertableToRealScalarQuantityTy = 0,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ):
+        """Execute a new Huygens MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "64x64"
+
+        image_delta : :class:`pint.Quantity` | float | str
+            Distance between points in image space.
+
+            If zero, a default spacing is used. If negative, the image delta is set to the
+            maximum allowed value and the full sampling grid is used.
+
+            Default: 0
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", "-y", or "-x" for standard systems, or
+            "+elevation", "+azimuth", "-elevation", or "-azimuth" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.HuygensMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_huygens_mtf_vs_field(
+            self.opsys,
+            name=name,
+            wave=wave,
+            sampling=sampling,
+            image_delta=image_delta,
+            scan_type=scan_type,
+            use_pol=use_pol,
+            remove_vignetting=remove_vignetting,
+            field_density=field_density,
+            freq_1=freq_1,
+            freq_2=freq_2,
+            freq_3=freq_3,
+            freq_4=freq_4,
+            freq_5=freq_5,
+            freq_6=freq_6,
+        )
+
+    def open_geometric_mtf_vs_field(self) -> GeometricMtfVsFieldAnalysis:
+        """Open a new Geometric MTF vs Field analysis.
+
+        Returns
+        -------
+        analysis : :class:`.GeometricMtfVsFieldAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_geometric_mtf_vs_field(self.opsys)
+
+    def run_geometric_mtf_vs_field(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        sampling: _TY_MTF_SAMPLING = "64x64",
+        multiply_by_diff_lim: bool = True,
+        scatter_rays: bool = False,
+        scan_type: _TY_MTF_SCAN_TYPE | _TY_MTF_SCAN_TYPE_THEODOLITE = "+y",
+        use_pol: bool = False,
+        remove_vignetting: bool = True,
+        field_density: int = 10,
+        freq_1: ConvertableToRealScalarQuantityTy = 10.0,
+        freq_2: ConvertableToRealScalarQuantityTy = 20.0,
+        freq_3: ConvertableToRealScalarQuantityTy = 30.0,
+        freq_4: ConvertableToRealScalarQuantityTy = 40.0,
+        freq_5: ConvertableToRealScalarQuantityTy = 50.0,
+        freq_6: ConvertableToRealScalarQuantityTy = 60.0,
+    ):
+        """Execute a new Geometric MTF vs Field analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str
+            Name to assign to the output.
+
+            Default: None
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        sampling : str
+            Size of the ray grid used to sample the pupil. Can be any of: "32x32", "64x64", "128x128",
+            "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384".
+
+            Default: "64x64"
+
+        multiply_by_diff_lim : bool
+            Whether to multiply the MTF by the diffraction limit.
+
+            Default: True
+
+        scatter_rays : bool
+            Whether to scatter rays in the calculation.
+
+            Default: False
+
+        scan_type : str
+            The scan type to use. Can be "+y", "+x", or "star" for standard systems, or
+            "theodolite_+x" or "theodolite_+y" for theodolite systems.
+
+            Default: "+y"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether vignetting is removed in the calculation.
+
+            Default: True
+
+        field_density : int
+            The field density, controlling the number of field points sampled.
+
+            Default: 10
+
+        freq_1 : :class:`pint.Quantity` | float | str
+            The first frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 10.0
+
+        freq_2 : :class:`pint.Quantity` | float | str
+            The second frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 20.0
+
+        freq_3 : :class:`pint.Quantity` | float | str
+            The third frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 30.0
+
+        freq_4 : :class:`pint.Quantity` | float | str
+            The fourth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 40.0
+
+        freq_5 : :class:`pint.Quantity` | float | str
+            The fifth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 50.0
+
+        freq_6 : :class:`pint.Quantity` | float | str
+            The sixth frequency to analyze. Value will be automatically converted to the
+            :attr:`.SystemUnits.mtf_units` of the associated optical system.
+
+            Default: 60.0
+
+        Returns
+        -------
+        out : :class:`.GeometricMtfVsFieldOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_geometric_mtf_vs_field(
+            self.opsys,
+            name=name,
+            wave=wave,
+            sampling=sampling,
+            multiply_by_diff_lim=multiply_by_diff_lim,
+            scatter_rays=scatter_rays,
+            scan_type=scan_type,
+            use_pol=use_pol,
+            remove_vignetting=remove_vignetting,
+            field_density=field_density,
+            freq_1=freq_1,
+            freq_2=freq_2,
+            freq_3=freq_3,
+            freq_4=freq_4,
+            freq_5=freq_5,
+            freq_6=freq_6,
         )
 
     def open_geometric_mtf(self) -> GeometricMtfAnalysis:
@@ -5822,6 +7591,140 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             image_delta=image_delta,
             use_pol=use_pol,
             normalize=normalize,
+        )
+
+    def open_fft_psf_line_edge_spread(self) -> FftPsfLineEdgeSpreadAnalysis:
+        """Open a new FFT-PSF line edge spread analysis.
+
+        Returns
+        -------
+        analysis : :class:`.FftPsfLineEdgeSpreadAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_fft_psf_line_edge_spread(self.opsys)
+
+    def run_fft_psf_line_edge_spread(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        spread: Literal["line", "edge"] = "line",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line edge spread analysis with the specified settings.
+
+        Parameters
+        ----------
+        field : :class:`.Field` | int | str
+            Field number to be used in the calculation. This can be a :class:`.Field`
+            instance, an integer corresponding to the field number, or a string corresponding
+            to a field alias / name.
+
+            Default: 1, such that the first field defined in the system is used.
+
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that all wavelengths in the system are considered.
+
+        spread : {"line", "edge"}
+            Whether to compute the line spread function or edge spread function.
+
+            Default: "line"
+
+        psf_type : {"x-intensity", "x-phase", "x-real", "x-imag", "y-intensity", "y-phase", "y-real", "y-imag"}
+            Type of data computed.
+
+            Default: "x-intensity"
+
+        sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Size of the ray grid used to sample the pupil.
+
+            Default: "64x64"
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        use_coherence : bool
+            Whether coherent PSF is used in the calculation.
+
+            Default: False
+
+        Returns
+        -------
+        out : :class:`.FftPsfLineEdgeSpreadOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_fft_psf_line_edge_spread(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            spread=spread,
+            psf_type=psf_type,
+            sampling=sampling,
+            use_pol=use_pol,
+            use_coherence=use_coherence,
+        )
+
+    def run_fft_psf_line_spread(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF line spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter descriptions.
+        """
+        return SeqAnalyses.run_fft_psf_line_spread(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            psf_type=psf_type,
+            sampling=sampling,
+            use_pol=use_pol,
+            use_coherence=use_coherence,
+        )
+
+    def run_fft_psf_edge_spread(
+        self,
+        name: str | None = None,
+        *,
+        field: Field | int | str = 1,
+        wave: Wavelength | int | str = "all",
+        psf_type: _TY_AX_PSF_TYPE = "x-intensity",
+        sampling: _TY_PSF_SAMPLING = "64x64",
+        use_pol: bool = False,
+        use_coherence: bool = False,
+    ) -> FftPsfLineEdgeSpreadOutput:
+        """Execute a new FFT-PSF edge spread analysis with the specified settings.
+
+        See :meth:`.run_fft_psf_line_edge_spread` for parameter descriptions.
+        """
+        return SeqAnalyses.run_fft_psf_edge_spread(
+            self.opsys,
+            name=name,
+            field=field,
+            wave=wave,
+            psf_type=psf_type,
+            sampling=sampling,
+            use_pol=use_pol,
+            use_coherence=use_coherence,
         )
 
     def open_huygens_psf(self) -> HuygensPsfAnalysis:
@@ -6252,6 +8155,144 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             method=method,
             show_diff_lim=show_diff_lim,
             use_pol=use_pol,
+        )
+
+    def open_rms_field_map(self) -> RmsFieldMapAnalysis:
+        """Open a new RMS vs Field Map analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RmsFieldMapAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_rms_field_map(self.opsys)
+
+    def run_rms_field_map(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "all",
+        ref_field: Field | int | str = 1,
+        surf: Surface | int | str = "image",
+        data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"] = "wavefront",
+        ray_density: _TY_RAY_DENS_GQ | _TY_RAY_DENS_RA = 10,
+        x_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        y_field_size: ConvertableToRealScalarQuantityTy = "auto",
+        x_field_sampling: int = 33,
+        y_field_sampling: int = 33,
+        refer_to: Literal["chief", "centroid"] = "centroid",
+        method: Literal["gauss_quad", "rect_array"] = "gauss_quad",
+        show_diff_lim: bool = False,
+        use_pol: bool = False,
+        remove_vign: bool = True,
+    ) -> RmsFieldMapOutput:
+        """Execute a new RMS vs Field Map analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength number to be used in the calculation. This can be a :class:`.Wavelength`
+            instance, an integer corresponding to the wave number, or a string corresponding
+            to a wavelength alias / name.
+
+            Default: "all", such that polychromatic calculations are performed.
+
+        ref_field : :class:`.Field` | int | str
+            Field number to be used as the reference field in the calculation. This can be a
+            :class:`.Field` instance, an integer corresponding to the field number, or a string
+            corresponding to a field alias / name.
+
+            Default: 1, meaning the first field will be used as the reference.
+
+        surf : :class:`.Surface` | int | str
+            Surface number at which RMS data are evaluated. This can be a :class:`.Surface` instance,
+            an integer corresponding to the surface number, or a string corresponding to a surface alias / name.
+
+            Default: "image", meaning the image surface will be used.
+
+        data_type : {"wavefront", "spot", "xspot", "yspot", "strehl"}
+            Type of RMS data to compute.
+
+            If "strehl" is specified, and `wave` is "all", `wave` will be automatically set to the
+            primary wavelength of the system.
+
+            Default: "wavefront"
+
+        ray_density : str | int
+            If the `method` is Gaussian Quadrature, then the ray density specifies the number of radial rays
+            to be traced. Can be any integer value in [1, 20].
+
+            If the `method` is Rectangular Array, then the ray density indicates the grid size. Can be any of:
+            "32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192",
+            "16384x16384".
+
+            Default: 10
+
+        x_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the X direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        y_field_size : :class:`pint.Quantity` | float | str
+            Half-width of the field in the Y direction.
+
+            Default: "auto", meaning this setting will be automatically determined.
+
+        x_field_sampling : int
+            Number of field samples in the X direction.
+
+            Default: 33
+
+        y_field_sampling : int
+            Number of field samples in the Y direction.
+
+            Default: 33
+
+        refer_to : {"chief", "centroid"}
+            Either chief ray or centroid reference. For monochromatic calculations, the specified wavelength
+            is used for reference. For polychromatic calculations, the primary wavelength of the system is
+            used for reference. Both reference methods subtract out wavefront piston. The centroid reference
+            mode also subtracts out the tilt of the wavefront.
+
+            Default: "centroid"
+
+        method : {"gauss_quad", "rect_array"}
+            Either Gaussian Quadrature or Rectangular Array.
+
+            Default: "gauss_quad", meaning Gaussian Quadrature will be used.
+
+        use_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vign : bool
+            Whether to remove vignetting factors.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RmsFieldMapOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_rms_field_map(
+            self.opsys,
+            name=name,
+            wave=wave,
+            ref_field=ref_field,
+            surf=surf,
+            data_type=data_type,
+            ray_density=ray_density,
+            x_field_size=x_field_size,
+            y_field_size=y_field_size,
+            x_field_sampling=x_field_sampling,
+            y_field_sampling=y_field_sampling,
+            refer_to=refer_to,
+            method=method,
+            show_diff_lim=show_diff_lim,
+            use_pol=use_pol,
+            remove_vign=remove_vign,
         )
 
     ##### Wavefront #####
@@ -7348,4 +9389,290 @@ class SeqSystemAnalyses(SystemAnalyses[SeqSystem]):
             remove_tilt_x=remove_tilt_x,
             remove_tilt_y=remove_tilt_y,
             remove_power=remove_power,
+        )
+
+    def open_relative_illumination(self) -> RelativeIlluminationAnalysis:
+        """Open a new Relative Illumination analysis.
+
+        Returns
+        -------
+        analysis : :class:`.RelativeIlluminationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_relative_illumination(self.opsys)
+
+    def run_relative_illumination(
+        self,
+        name: str | None = None,
+        *,
+        wave: Wavelength | int | str = "primary",
+        scan_type: _TY_RI_SCAN_TYPE | _TY_RI_SCAN_TYPE_THEODOLITE = "+y",
+        ray_density: int = 10,
+        field_density: int = 20,
+        used_pol: bool = False,
+        remove_vignetting: bool = True,
+    ) -> RelativeIlluminationOutput:
+        """Execute a new Relative Illumination analysis with the specified settings.
+
+        Parameters
+        ----------
+        wave : :class:`.Wavelength` | int | str
+            Wavelength to use. This can be a :class:`.Wavelength` instance, an integer corresponding
+            to the wave number, or a string corresponding to a wavelength alias / name.
+
+            Default: "primary", such that the primary wavelength defined in the system is used.
+
+        scan_type : {"+y", "+x", "-y", "-x", "+Elevation", "+Azimuth", "-Elevation", "-Azimuth"}
+            Direction of field scan. For theodolite angle field types, use
+            {"+Elevation", "+Azimuth", "-Elevation", "-Azimuth"} instead.
+
+            Default: "+y", such that the positive Y field direction is scanned.
+
+        ray_density : int
+            Number of rays traced per field point. Must be an integer in the range [5, 99].
+
+            Default: 10
+
+        field_density : int
+            Number of field points sampled along the scan direction. Must be an integer in the
+            range [5, 100].
+
+            Default: 20
+
+        used_pol : bool
+            Whether to enable polarization considerations in the calculations.
+
+            Default: False
+
+        remove_vignetting : bool
+            Whether to remove the vignetting factor from the calculation.
+
+            Default: True
+
+        Returns
+        -------
+        out : :class:`.RelativeIlluminationOutput`
+            An object containing the results from the analysis execution.
+        """
+        return SeqAnalyses.run_relative_illumination(
+            self.opsys,
+            name=name,
+            wave=wave,
+            scan_type=scan_type,
+            ray_density=ray_density,
+            field_density=field_density,
+            used_pol=used_pol,
+            remove_vignetting=remove_vignetting,
+        )
+
+    def open_image_simulation(self) -> ImageSimulationAnalysis:
+        """Open a new Image Simulation analysis.
+
+        Returns
+        -------
+        analysis : :class:`.ImageSimulationAnalysis`
+            The newly instantiated analysis object.
+        """
+        return SeqAnalyses.open_image_simulation(self.opsys)
+
+    def run_image_simulation(
+        self,
+        name: str | None = None,
+        *,
+        cache_image_data: bool = True,
+        input_file: str | Path = "GRID_OF_LINES.BMP",
+        wavelength: Wavelength | int | str = "rgb",
+        field: Field | int | str = 1,
+        field_height: ConvertableToRealScalarQuantityTy = "auto",
+        flip_source: _TY_IMAGE_SIMULATION_FLIP = "none",
+        rotation_source: _TY_IMAGE_SIMULATION_ROTATION = 0,
+        oversampling: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        guard_band: _TY_IMAGE_SIMULATION_IS_SAMPLING = "none",
+        pupil_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        image_sampling: _TY_IMAGE_SIMULATION_SAMPLING = "32x32",
+        aberrations: _TY_IMAGE_SIMULATION_ABERRATIONS = "geometric",
+        psf_x_points: int = 3,
+        psf_y_points: int = 3,
+        use_polarization: bool = False,
+        apply_fixed_apertures: bool = True,
+        use_relative_illumination: bool = True,
+        reference: _TY_IMAGE_SIMULATION_REFERENCE = "chief_ray",
+        flip_image: _TY_IMAGE_SIMULATION_FLIP = "none",
+        pixel_size: ConvertableToRealScalarQuantityTy = 0.0,
+        xpixels: int = 0,
+        ypixels: int = 0,
+        suppress_frame: bool = False,
+        output_file: Path | str = "temp",
+    ) -> ImageSimulationOutput:
+        """Execute a new Image Simulation analysis with the specified settings.
+
+        Parameters
+        ----------
+        name : str | None
+            Optional name to assign to the returned output object.
+
+            Default: None.
+
+        cache_image_data : bool
+            Whether to cache the image data in memory. If False, the image data will not be cached and will be read
+            from the output file each time it is accessed.
+
+            If output_file is set to "temp", then this will be automatically set to True as the temporary file will
+            be deleted after the analysis is complete.
+
+        input_file : str | pathlib.Path
+            Input image file name or path.
+
+            Default: ``"GRID_OF_LINES.BMP"``.
+
+        wavelength : :class:`.Wavelength` | int | str
+            Wavelength mode or wavelength to use. Use ``"rgb"``, ``"123"``, or a single wavelength number, alias, or
+            object.
+
+            Default: ``"rgb"``.
+
+        field : :class:`.Field` | int | str
+            Field to use in the calculation.
+
+            Default: 1.
+
+        field_height : float | int | str | :class:`.Quantity`
+            Field height for the source image, interpreted in the system field units when no units are supplied. Use
+            ``"auto"`` to keep the current OpticStudio default for the opened analysis.
+
+            Default: ``"auto"``.
+
+        flip_source : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the source image.
+
+            Default: ``"none"``.
+
+        rotation_source : {0, 90, 180, 270}
+            Source image rotation in degrees.
+
+            Default: 0.
+
+        oversampling : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image oversampling factor.
+
+            Default: ``"none"``.
+
+        guard_band : {"none", "2x", "4x", "8x", "16x", "32x", "64x"}
+            Source image guard-band factor.
+
+            Default: ``"none"``.
+
+        pupil_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution of ray grid used to sample the pupil.
+
+            Default: ``"32x32"``.
+
+        image_sampling : {"32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024", "2048x2048", "4096x4096", "8192x8192", "16384x16384"}
+            Resolution used to sample the image.
+
+            Default: ``"32x32"``.
+
+        aberrations : {"none", "geometric", "diffraction"}
+            Aberration model used in the calculation.
+
+            Default: ``"geometric"``.
+
+        psf_x_points : int
+            Number of PSF points in the x direction.
+
+            Default: 3.
+
+        psf_y_points : int
+            Number of PSF points in the y direction.
+
+            Default: 3.
+
+        use_polarization : bool
+            Whether polarization is considered in the calculation.
+
+            Default: False.
+
+        apply_fixed_apertures : bool
+            Whether fixed apertures are applied in the calculation.
+
+            Default: True.
+
+        use_relative_illumination : bool
+            Whether relative illumination is applied in the calculation.
+
+            Default: True.
+
+        reference : {"chief_ray", "vertex", "primary_chief", "centroid"}
+            Reference point for the calculation.
+
+            Default: ``"chief_ray"``.
+
+        flip_image : {"none", "top_bottom", "left_right", "top_bottom_left_right"}
+            How to flip the simulated image.
+
+            Default: ``"none"``.
+
+        pixel_size : float
+            Image pixel size.
+
+            Default: 0.0, such that this is determined automatically.
+
+        xpixels : int
+            Number of pixels in the x direction.
+
+            Default: 0, which will fallback to the number of x pixels in the input image file.
+
+        ypixels : int
+            Number of pixels in the y direction.
+
+            Default: 0, which will fallback to the number of y pixels in the input image file.
+
+        suppress_frame : bool
+            Whether to suppress the image frame.
+
+            Default: False.
+
+        output_file : pathlib.Path | str
+            Final output image file path.
+
+            Use:
+
+            - ``"default"`` to save the image to the default output file path based on current project file name.
+            - ``"temp"`` to save the image to a temporary file, which will be deleted when the output object
+            is deleted.
+
+            Default: ``"temp"``.
+
+        Returns
+        -------
+        out : :class:`.ImageSimulationOutput`
+            Output object containing the generated image file path and image data.
+        """
+        return SeqAnalyses.run_image_simulation(
+            self.opsys,
+            name=name,
+            cache_image_data=cache_image_data,
+            input_file=input_file,
+            wavelength=wavelength,
+            field=field,
+            field_height=field_height,
+            flip_source=flip_source,
+            rotation_source=rotation_source,
+            oversampling=oversampling,
+            guard_band=guard_band,
+            pupil_sampling=pupil_sampling,
+            image_sampling=image_sampling,
+            aberrations=aberrations,
+            psf_x_points=psf_x_points,
+            psf_y_points=psf_y_points,
+            use_polarization=use_polarization,
+            apply_fixed_apertures=apply_fixed_apertures,
+            use_relative_illumination=use_relative_illumination,
+            reference=reference,
+            flip_image=flip_image,
+            pixel_size=pixel_size,
+            xpixels=xpixels,
+            ypixels=ypixels,
+            suppress_frame=suppress_frame,
+            output_file=output_file,
         )

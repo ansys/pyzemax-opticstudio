@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Polynomial surface types and associated logic."""
 
 from dataclasses import dataclass
@@ -354,69 +370,46 @@ class PolynomialSurface(Surface[PolynomialSurfaceData]):
             coeff_param.value = 0.0
 
 
-def _format_ext_poly_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
-    s = ""
-    num_terms = coeffs.m.size
+def _iter_ext_poly_terms(num_terms: int):
     term_index = 1
     for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
         for order_x in range(power, -1, -1):
             order_y = power - order_x
             if term_index > num_terms:
-                break
+                return
 
-            coeff = coeffs[term_index - 1]  # pyright: ignore[reportIndexIssue]
-            if coeff.m != 0:
-                if order_y == 0:
-                    if order_x == 1:
-                        s += f"A(x) = {coeff:~P}, "
-                    else:
-                        s += f"A(x{power_superscript(order_x)}) = {coeff:~P}, "
-                elif order_x == 0:
-                    if order_y == 1:
-                        s += f"A(y) = {coeff:~P}, "
-                    else:
-                        s += f"A(y{power_superscript(order_y)}) = {coeff:~P}, "
-                else:
-                    x_part = f"x{power_superscript(order_x)}" if order_x > 1 else "x"
-                    y_part = f"y{power_superscript(order_y)}" if order_y > 1 else "y"
-                    s += f"A({x_part}{y_part}) = {coeff:~P}, "
+            yield term_index, order_x, order_y
             term_index += 1
 
-            if term_index > num_terms:
-                break
+
+def _format_ext_poly_term_header(order_x: int, order_y: int) -> str:
+    if order_y == 0:
+        if order_x == 1:
+            return "A(x)"
+        return f"A(x{power_superscript(order_x)})"
+    elif order_x == 0:
+        if order_y == 1:
+            return "A(y)"
+        return f"A(y{power_superscript(order_y)})"
+    else:
+        x_part = "x" if order_x == 1 else f"x{power_superscript(order_x)}"
+        y_part = "y" if order_y == 1 else f"y{power_superscript(order_y)}"
+        return f"A({x_part}{y_part})"
+
+
+def _format_ext_poly_coeffs(coeffs: DoubleArrayQuantityTy) -> str:
+    s = ""
+    for term_index, order_x, order_y in _iter_ext_poly_terms(coeffs.m.size):
+        coeff = coeffs[term_index - 1]  # pyright: ignore[reportIndexIssue]
+        if coeff.m != 0:
+            s += f"{_format_ext_poly_term_header(order_x, order_y)} = {coeff:~P}, "
     return s.strip(", ") if s else "All coefficients are zero."
 
 
 def _split_ext_poly_coeff_columns(coeffs: DoubleArrayQuantityTy) -> tuple[tuple[str, str], ...]:
     columns: list[tuple[str, str]] = []
-    num_terms = coeffs.m.size
-    term_index = 1
-    for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
-        for order_x in range(power, -1, -1):
-            order_y = power - order_x
-            if term_index > num_terms:
-                break
-
-            pname = f"a{term_index}"
-            if order_y == 0:
-                if order_x == 1:
-                    header = "A(x)"
-                else:
-                    header = f"A(x{power_superscript(order_x)})"
-            elif order_x == 0:
-                if order_y == 1:
-                    header = "A(y)"
-                else:
-                    header = f"A(y{power_superscript(order_y)})"
-            else:
-                x_part = "x" if order_x == 1 else f"x{power_superscript(order_x)}"
-                y_part = "y" if order_y == 1 else f"y{power_superscript(order_y)}"
-                header = f"A({x_part}{y_part})"
-            columns.append((pname, header))
-            term_index += 1
-
-            if term_index > num_terms:
-                break
+    for term_index, order_x, order_y in _iter_ext_poly_terms(coeffs.m.size):
+        columns.append((f"a{term_index}", _format_ext_poly_term_header(order_x, order_y)))
     return tuple(columns)
 
 
@@ -518,24 +511,13 @@ class ExtendedPolynomialSurface(Surface[ExtendedPolynomialSurfaceData]):
 
     def _reset_dynamic_param_metadata(self):
         super()._reset_dynamic_param_metadata()
-        num_terms = self.num_terms.value
-        term_index = 1
-        for power in range(1, int(math.ceil(math.sqrt(2 * num_terms + 1))) + 1):
-            for order_x in range(power, -1, -1):
-                order_y = power - order_x
-                if term_index > num_terms:
-                    break
-
-                self._dynamic_param_metadata[f"a{term_index}"] = _ParameterInfo(
-                    NormalizedExtendedSurfacePolynomialCoeffParameter,
-                    f"TheData.X{order_x}Y{order_y}Cell",
-                    order_x=order_x,
-                    order_y=order_y,
-                )
-
-                term_index += 1
-                if term_index > num_terms:
-                    break
+        for term_index, order_x, order_y in _iter_ext_poly_terms(self.num_terms.value):
+            self._dynamic_param_metadata[f"a{term_index}"] = _ParameterInfo(
+                NormalizedExtendedSurfacePolynomialCoeffParameter,
+                f"TheData.X{order_x}Y{order_y}Cell",
+                order_x=order_x,
+                order_y=order_y,
+            )
 
     @property
     def coeffs(self) -> AnyArrayTy:
@@ -652,18 +634,8 @@ class ExtendedPolynomialSurface(Surface[ExtendedPolynomialSurfaceData]):
         y = lens_quantity(y, opsys=opsys).m
 
         z = super()._std_sag(x, y).m
-        term_index = 1
-        for power in range(1, int(math.ceil(math.sqrt(2 * self.num_terms.value + 1))) + 1):
-            for order_x in range(power, -1, -1):
-                order_y = power - order_x
-                if term_index > self.num_terms.value:
-                    break
-
-                coeff = getattr(self, f"_a{term_index}").value.m
-                z += coeff * x**order_x * y**order_y
-
-                term_index += 1
-                if term_index > self.num_terms.value:
-                    break
+        for term_index, order_x, order_y in _iter_ext_poly_terms(self.num_terms.value):
+            coeff = getattr(self, f"_a{term_index}").value.m
+            z += coeff * x**order_x * y**order_y
 
         return cast(RealQuantityMaybeArrayTy, lens_quantity(z, opsys=opsys))

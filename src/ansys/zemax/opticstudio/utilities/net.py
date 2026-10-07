@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Helper functions for dealing with conversions to / from Dot Net API types and objects."""
 
 from functools import reduce, wraps
@@ -161,6 +177,9 @@ def getsettingsinterface(analysis_type: AnalysisType) -> Any:
                 interface_name = "RTA_Wavelength"
         case AT.NSCSurfaceSag:
             namespace_name += ".NSCSurface"
+        case AT.NSCSpotStandardNative:
+            namespace_name += ".NSCSpot"
+            interface_name = "NSCSpot"
         case AT.DetectorViewer | AT.NSCSingleRayTrace:
             namespace_name += ".RayTracing"
         case AT.PhysicalOpticsPropagation:
@@ -249,7 +268,7 @@ def raise_if_owner_destroyed(owner_type_name: str, self_type_name: str):
             if owner is None:
                 raise RuntimeError(
                     f"The {owner_type_name} which owns this {self_type_name} has been deleted! "
-                    f"This may be a bug, open a report at: https://github.com/ansys-internal/pyzemax-opticstudio/issues"
+                    f"This may be a bug, open a report at: https://github.com/ansys/pyzemax-opticstudio/issues"
                 )
             return owner
 

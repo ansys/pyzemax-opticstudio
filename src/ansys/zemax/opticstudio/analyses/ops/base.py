@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Generic analysis launchers and executors."""
 
 import importlib
@@ -18,12 +34,16 @@ class Analyses:
     """An interface through which to open and run analyses on any open optical system."""
 
     __specialized: ClassVar[dict[AnalysisType, tuple[str, str]]] = {
+        AnalysisType.RayTrace: ("seqsrt.SingleRayTraceAnalysis", "single_ray_trace"),
+        AnalysisType.SeidelCoefficients: ("seidel.SeidelCoefficientsAnalysis", "seidel_coefficients"),
+        AnalysisType.SeidelDiagram: ("seidel.SeidelCoefficientsAnalysis", "seidel_coefficients"),
         AnalysisType.StandardSpot: ("spot.StandardSpotAnalysis", "standard_spot"),
         AnalysisType.OpticalPathFan: ("fans.OpticalPathFanAnalysis", "opd_fan"),
         AnalysisType.PupilAberrationFan: (
             "fans.PupilAberrationFanAnalysis",
             "pupil_aberration_fan",
         ),
+        AnalysisType.FullFieldAberration: ("fans.FullFieldAberrationAnalysis", "full_field_aberration"),
         AnalysisType.RayFan: ("fans.RayFanAnalysis", "ray_fan"),
         AnalysisType.FieldCurvatureAndDistortion: (
             "fieldcur.FieldCurvatureAndDistortionAnalysis",
@@ -39,14 +59,25 @@ class Analyses:
             "chromatic_focal_shift",
         ),
         AnalysisType.FftMtf: ("mtf.FftMtfAnalysis", "fft_mtf"),
+        AnalysisType.FftThroughFocusMtf: ("mtf.FftThroughFocusMtfAnalysis", "fft_tfm"),
+        AnalysisType.FftMtfvsField: ("mtf.FftMtfVsFieldAnalysis", "fft_mtf_vs_field"),
         AnalysisType.HuygensMtf: ("mtf.HuygensMtfAnalysis", "huygens_mtf"),
+        AnalysisType.HuygensThroughFocusMtf: ("mtf.HuygensThroughFocusMtfAnalysis", "huygens_tfm"),
+        AnalysisType.HuygensMtfvsField: ("mtf.HuygensMtfVsFieldAnalysis", "huygens_mtf_vs_field"),
         AnalysisType.GeometricMtf: ("mtf.GeometricMtfAnalysis", "geometric_mtf"),
+        AnalysisType.GeometricMtfvsField: ("mtf.GeometricMtfVsFieldAnalysis", "geometric_mtf_vs_field"),
+        AnalysisType.GeometricThroughFocusMtf: ("mtf.GeometricThroughFocusMtfAnalysis", "geometric_tfm"),
         AnalysisType.FftPsf: ("psf.FftPsfAnalysis", "fft_psf"),
+        AnalysisType.FftPsfLineEdgeSpread: ("psf.FftPsfLineEdgeSpreadAnalysis", "fft_psf_line_edge_spread"),
         AnalysisType.RMSField: ("rms.RmsFieldAnalysis", "rms_field"),
         AnalysisType.RMSFocus: ("rms.RmsFocusAnalysis", "rms_focus"),
         AnalysisType.RMSLambdaDiagram: ("rms.RmsWavelengthAnalysis", "rms_wavelength"),
         AnalysisType.RayTrace: ("seqsrt.SingleRayTraceAnalysis", "single_ray_trace"),
+        AnalysisType.ImageSimulation: ("image_simulation.ImageSimulationAnalysis", "image_simulation"),
+        AnalysisType.RelativeIllumination: ("ri.RelativeIlluminationAnalysis", "relative_illumination"),
         AnalysisType.WavefrontMap: ("wavefront.WavefrontMapAnalysis", "wavefront_map"),
+        AnalysisType.NSCGeometricMtf: ("nscmtf.NscGeometricMtfAnalysis", "nsc_geometric_mtf"),
+        AnalysisType.NSCSpotStandardNative: ("nscspot.NscSpotAnalysis", "nsc_spot"),
         AnalysisType.NSCSurfaceSag: ("nscsurf.NscSurfaceSagAnalysis", "nsc_surface_sag"),
         AnalysisType.SurfaceSag: ("surface.SurfaceSagAnalysis", "surface_sag"),
         AnalysisType.SurfaceSagCross: ("surface.SurfaceSagCrossAnalysis", "surface_sag_cross"),

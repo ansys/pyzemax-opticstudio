@@ -12,6 +12,7 @@ project = "ansys-zemax-opticstudio"
 copyright = f"(c) {datetime.now().year} ANSYS, Inc. All rights reserved"
 author = "ANSYS, Inc."
 release = version = __version__
+switcher_version = get_version_match(version)
 cname = os.getenv("DOCUMENTATION_CNAME", "docs.pyansys.com")
 
 # Select desired logo, theme, and declare the html title
@@ -22,7 +23,7 @@ html_short_title = html_title = "pyzemax-opticstudio"
 # specify the location of your github repo
 html_theme_options = {
     "logo": "pyansys",
-    "github_url": "https://github.com/ansys-internal/pyzemax-opticstudio",
+    "github_url": "https://github.com/ansys/pyzemax-opticstudio",
     "show_prev_next": False,
     "show_breadcrumbs": True,
     "additional_breadcrumbs": [
@@ -30,7 +31,7 @@ html_theme_options = {
     ],
     "switcher": {
         "json_url": f"https://{cname}/versions.json",
-        "version_match": get_version_match(__version__),
+        "version_match": switcher_version,
     },
     "check_switcher": False,
     "ansys_sphinx_theme_autoapi": {
@@ -101,3 +102,8 @@ suppress_warnings = ["autoapi"]
 # Note: Uncomment the following line to exclude type-hints from the signatures
 #       of documented symbols.
 # autodoc_typehints = "description"
+
+# If we are on a release, we have to ignore the "release" URLs, since it is not
+# available until the release is published.
+if switcher_version != "dev":
+    linkcheck_ignore.append(f"https://github.com/ansys/pyzemax-opticstudio/releases/tag/v{__version__}")

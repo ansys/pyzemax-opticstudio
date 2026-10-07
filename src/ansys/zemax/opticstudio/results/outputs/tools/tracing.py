@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Common results containers for ray tracing results."""
 
 from dataclasses import dataclass, fields
@@ -26,6 +42,7 @@ from ....utilities._type_aliases import (
     Int64ArrayTy,
     StructArrayTy,
 )
+from ....utilities.arrays import rich_tabulate_array
 from ....utilities.data import BaseFrozenData
 from ....utilities.units import to_quantity
 
@@ -219,6 +236,26 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
             Units of the entry, or None if it has no units.
         """
         return self._units_map.get(key)
+
+    def tabulate(self, title: Optional[str] = None, **kwargs):
+        """Create a rich table from the structured array.
+
+        Parameters
+        ----------
+        title : str, optional
+            Title for the table.
+
+            Default: None
+
+        kwargs
+            Additional keyword arguments to pass to :func:`rich_tabulate_array`.
+
+        Returns
+        -------
+        table : :class:`rich.table.Table`
+            The generated rich table object.
+        """
+        return rich_tabulate_array(self, title=title, **kwargs)
 
 
 T_SegmentArray = TypeVar("T_SegmentArray", bound=StructuredRaySegmentArray)

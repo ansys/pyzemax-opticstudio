@@ -1,13 +1,12 @@
 repos:
 
-# TODO (sjr) Remove this at some point in the future (when project is further along) and use
-#            something like dependabot / renovate, via GitHub Actions, to update dependencies
-#            regularly as part of CI instead
-- repo: https://github.com/python-poetry/poetry
-  rev: 2.2.1
+- repo: https://github.com/ansys/pre-commit-hooks
+  rev: 55c5b6a5439abd847613579c6924da750e8b78b2  # frozen: v0.8.0
   hooks:
-    - id: poetry-check
-    - id: poetry-lock
+  - id: add-license-headers
+    args:
+    - --start_year=2023
+    - --custom_license=Apache-2.0
 
 - repo: https://github.com/psf/black
   rev: 25.9.0
