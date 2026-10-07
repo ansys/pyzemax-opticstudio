@@ -58,16 +58,39 @@ class TCEParameterSolver(BaseParameterSolver[PlainQuantity[float]]):
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Make the parameter fixed."""
+        """Make the parameter fixed.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of making the parameter fixed.
+        """
         return self.solve(ParameterSolveType.Fixed)
 
     def make_variable(self) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Make the parameter variable."""
+        """Make the parameter variable.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of making the parameter variable.
+        """
         return self.solve(ParameterSolveType.Variable)
 
     def pickup_from(
         self,
         from_param: "NumericParameter",
     ) -> ParameterSolveResults[PlainQuantity[float]]:
-        """Pickup the TCE parameter value from another numeric parameter."""
+        """Pickup the TCE parameter value from another numeric parameter.
+
+        Parameters
+        ----------
+        from_param : :class:`.NumericParameter`
+            The numeric parameter to pickup the value from.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of picking up the TCE parameter value from the specified parameter.
+        """
         return self.solve("pickup", pickup_param=from_param)

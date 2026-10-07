@@ -89,11 +89,28 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
         return super().solve(solve_type, **kwargs)
 
     def make_fixed(self) -> ParameterSolveResults[str]:
-        """Make the parameter fixed."""
+        """Make the parameter fixed.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of making the parameter fixed.
+        """
         return self.solve(ParameterSolveType.Fixed)
 
     def pickup_from(self, from_param: "MaterialParameter") -> ParameterSolveResults[str]:
-        """Pickup the material parameter value from another material parameter."""
+        """Pickup the material parameter value from another material parameter.
+
+        Parameters
+        ----------
+        from_param : :class:`.MaterialParameter`
+            The material parameter to pickup the value from.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of picking up the material parameter value from the specified parameter.
+        """
         return self.solve("Pickup", pickup_param=from_param)
 
     def model(
@@ -102,14 +119,42 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
         vd: float | None = None,
         dpgf: float | None = None,
     ) -> ParameterSolveResults[str]:
-        """Solve the material parameter with a model glass."""
+        """Solve the material parameter with a model glass.
+
+        Parameters
+        ----------
+        nd : float | None
+            The desired refractive index at the d-line for the model glass.
+
+        vd : float | None
+            The desired Abbe number at the d-line for the model glass.
+
+        dpgf : float | None
+            The desired partial dispersion for the model glass.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the model glass with the specified parameters.
+        """
         return self.solve(ParameterSolveType.MaterialModel, nd=nd, vd=vd, dpgf=dpgf)
 
     def substitute(
         self,
         catalog: Optional[Union["MaterialCatalog", str]] = None,
     ) -> ParameterSolveResults[str]:
-        """Solve the material parameter by substituting a different catalog material."""
+        """Solve the material parameter by substituting a different catalog material.
+
+        Parameters
+        ----------
+        catalog : :class:`.MaterialCatalog` | str | None
+            The catalog, or name of the catalog, to use for the substitution.
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the substituted catalog material.
+        """
         return self.solve(ParameterSolveType.MaterialSubstitute, catalog=catalog)
 
     def offset(
@@ -117,5 +162,23 @@ class MaterialParameterSolver(BaseParameterSolver[str]):
         nd_offset: float = 0.0,
         vd_offset: float = 0.0,
     ) -> ParameterSolveResults[str]:
-        """Solve the material parameter by applying an offset to the current nd and vd."""
+        """Solve the material parameter by applying an offset to the current nd and vd.
+
+        Parameters
+        ----------
+        nd_offset : float
+            The offset to apply to the current refractive index at the d-line.
+
+            Default: 0.0
+
+        vd_offset : float
+            The offset to apply to the current Abbe number at the d-line.
+
+            Default: 0.0
+
+        Returns
+        -------
+        results : :class:`.ParameterSolveResults`
+            The results of solving for the material parameter with the specified offsets.
+        """
         return self.solve(ParameterSolveType.MaterialOffset, nd_offset=nd_offset, vd_offset=vd_offset)

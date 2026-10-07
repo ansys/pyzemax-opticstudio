@@ -356,10 +356,10 @@ def scan_param(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
+    a : :class:`pint.Quantity` | float | int | str
         Start value for `param`.
 
-    b : float | :class:`pint.Quantity` | str
+    b : :class:`pint.Quantity` | float | int | str
         Final value for `param` (inclusive).
 
     num : int
@@ -503,10 +503,10 @@ def scan_param_analysis(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
+    a : :class:`pint.Quantity` | float | int | str
         Start value for `param`.
 
-    b : float | :class:`pint.Quantity` | str
+    b : :class:`pint.Quantity` | float | int | str
         Final value for `param` (inclusive).
 
     num : int
@@ -587,11 +587,11 @@ def scan_param_delta(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
+    a : :class:`pint.Quantity` | float | int | str
         Value subtracted from the initial `param` value to give the minimum scan value.
 
-    b : float | :class:`pint.Quantity` | str, optional
-        Optional value added to the initial `param` value to give the minimum scan value. If not
+    b : :class:`pint.Quantity` | float | int | str | None
+        Optional value added to the initial `param` value to give the maximum scan value. If not
         given this will default to `a`, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.
@@ -680,11 +680,11 @@ def scan_param_delta_analysis(
     param : :class:`.NumericParameter`
         A parameter of the system to vary.
 
-    a : float | :class:`pint.Quantity` | str
+    a : :class:`pint.Quantity` | float | int | str
         Value subtracted from the initial `param` value to give the minimum scan value.
 
-    b : float | :class:`pint.Quantity` | str, optional
-        Optional value added to the initial `param` value to give the minimum scan value. If not
+    b : :class:`pint.Quantity` | float | int | str | None
+        Optional value added to the initial `param` value to give the maximum scan value. If not
         given this will default to `a`, such that a symmetric scan is performed.
 
         Default: None, such that a symmetric scan (``[x - a, x + a]``) is performed.

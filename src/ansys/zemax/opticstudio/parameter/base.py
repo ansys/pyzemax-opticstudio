@@ -25,7 +25,7 @@ from functools import reduce, wraps
 import logging
 import math
 import numbers
-from typing import TYPE_CHECKING, Any, ClassVar, Generic, Optional, Type, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Generator, Generic, Optional, Type, cast
 import warnings
 import weakref
 
@@ -514,7 +514,9 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
         return value
 
     @contextmanager
-    def temp_value(self, value: ConvertableToRealScalarQuantityTy | None = None, fractional: bool = False):
+    def temp_value(
+        self, value: ConvertableToRealScalarQuantityTy | None = None, fractional: bool = False
+    ) -> Generator["Parameter", None, None]:
         """Use temporary values for the parameter in a context-managed scope.
 
         Any changes to the parameter inside the context block will be reversed (to its initial
@@ -523,7 +525,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
 
         Parameters
         ----------
-        value : :class:`pint.Quantity` | str | float
+        value : :class:`pint.Quantity` | float | int | str | None
             New value to set the parameter to temporarily. You can also just modify the parameter
             inside the context block as usual, so you don't have to specify a value on calling
             this method.
@@ -537,7 +539,7 @@ class Parameter(Generic[T_ValueType, T_SolverType], PrintableBase, metaclass=_Ch
 
         Yields
         ------
-        self : :class:`Parameter`
+        self : :class:`.Parameter`
             The parameter with the temporary value applied.
 
         Raises

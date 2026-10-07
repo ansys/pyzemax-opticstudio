@@ -34,10 +34,15 @@ class GlassData(BaseFrozenData):
     """Data associated with a glass material."""
 
     name: str
+    """The name of the glass material."""
     catalog: str
+    """The catalog in which the glass material is listed."""
     nd: float
+    """The refractive index of the glass material at the d-line."""
     vd: float
+    """The Abbe number of the glass material at the d-line."""
     dpgf: float
+    """The partial dispersion of the glass material (dPgF)."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,

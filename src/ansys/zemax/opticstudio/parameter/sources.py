@@ -449,8 +449,8 @@ class _SourceArrayParameterMixin:
         super().__init__(*args, **kwargs)
 
     def _static_cell_proxy_setter(self, value):
-        SourcesData = self.owner.owner.TheRow.SourcesData
-        setattr(SourcesData, self._static_cell_proxy_attr, value)  # pyright: ignore[reportArgumentType]
+        SourcesData = self.owner.owner.TheRow.SourcesData  # type: ignore
+        setattr(SourcesData, self._static_cell_proxy_attr, value)  # type: ignore
 
 
 class SourceArrayNumSourcesParameter(_SourceArrayParameterMixin, IntegerParameter):
