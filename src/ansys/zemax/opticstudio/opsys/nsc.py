@@ -127,10 +127,26 @@ class NscDrawRayTraceOptions(BaseFrozenData):
     """Options for the automatic ray trace visualization in :meth:`.NscSystem.draw`."""
 
     num_rays_per_source: int | dict[str, int] | None = None
+    """Number of rays to trace per source.
+
+    If specified as an integer, all sources will trace that number of rays.
+
+    If specified as a dictionary, the keys should be source names and the values the number of rays for
+    each source. Include a wildcard key, "*", to specify the number of rays for all other sources not
+    explicitly listed in this dictionary. If the wildcard is not included, those excluded sources will
+    trace the number of rays given by their :attr:`.SourceObject.num_layout_rays` attribute.
+
+    If set to ``None``, the default behavior is to use the :attr:`.SourceObject.num_layout_rays`
+    attribute for each source.
+    """
     use_polarization: bool = False
+    """Whether to use polarization in the ray trace."""
     enable_splitting: bool = False
+    """Whether to enable ray splitting in the ray trace."""
     enable_scattering: bool = False
+    """Whether to enable ray scattering in the ray trace."""
     ray_filter: str | None = None
+    """A filter to apply to the rays during the ray trace."""
 
 
 @dataclass(frozen=True, init=False)
@@ -138,6 +154,7 @@ class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
     """Options for the automatic ray trace visualization in :meth:`.NscSystem.draw` when using explicit rays."""
 
     explicit_rays: "ExplicitNscRays"
+    """The explicit rays to use in the ray trace."""
 
     def __init__(
         self,
@@ -148,7 +165,39 @@ class NscDrawExplicitRayTraceOptions(NscDrawRayTraceOptions):
         enable_scattering: bool = False,
         ray_filter: str | None = None,
     ):
-        """Initialize the options for ray trace visualization with explicit rays."""
+        """Initialize the options for ray trace visualization with explicit rays.
+
+        Parameters
+        ----------
+        explicit_rays : :class:`.ExplicitNscRays` | :class:`~numpy.ndarray`[float]
+            The explicit rays to use in the ray trace.
+
+            This can be given as either:
+                - an instance of :class:`.ExplicitNscRays` directly
+                - a :class:`~numpy.ndarray` of shape ``(N, M)``, where ``N`` is the number of rays and ``M`` is the
+                  number of parameters per ray. The method :meth:`.ExplicitNscRays.from_array` is then used to
+                  convert this array into an instance of :class:`.ExplicitNscRays`.
+
+        use_polarization : bool
+            Whether to use polarization in the ray trace.
+
+            Default: False
+
+        enable_splitting : bool
+            Whether to enable ray splitting in the ray trace.
+
+            Default: False
+
+        enable_scattering : bool
+            Whether to enable ray scattering in the ray trace.
+
+            Default: False
+
+        ray_filter : str | None
+            A filter to apply to the rays during the ray trace.
+
+            Default: None
+        """
         from ..tools.arghelpers import ExplicitNscRays
 
         super().__init__(
@@ -426,17 +475,23 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         Parameters
         ----------
-        obj_type : :class:`.NscObjectType` | str
+        obj_type : :class:`.NscObjectType` | str | None
             Optional type of object to add. Use this alongside the relevant `kwargs` to
             add a specific object type.
 
-        data : :class:`.NscObjectData`
+            Default: None, which will result in a :class:`.NullObject` being added if `data` is also None.
+
+        data : :class:`.NscObjectData` | None
             Optional object specific data. Specifying this will change the added object
             type to correspond to the type associated with the object data. This is an
             alternative to giving `obj_type` and `kwargs`.
 
-        key : str, optional
+            Default: None
+
+        key : str | None
             Optional alias / key to assign to the object.
+
+            Default: None
 
         kwargs : Keyword Arguments
             Keyword arguments to use alongside the specified `obj_type` for setting
@@ -886,16 +941,22 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         index : int
             Object number at which to insert the new object.
 
-        obj_type : :class:`.NscObjectType` | str
+        obj_type : :class:`.NscObjectType` | str | None
             Optional type of object to add. Use this alongside the relevant `kwargs` to
             add a specific object.
 
-        data : :class:`.NscObjectData`
+            Default: None, which will result in a :class:`.NullObject` being added if `data` is also None.
+
+        data : :class:`.NscObjectData` | None
             Optional object specific data. Specifying this will change the inserted object
             type to correspond to the type associated with the object data.
 
-        key : str, optional
+            Default: None
+
+        key : str | None
             Optional alias / key to assign to the object.
+
+            Default: None
 
         kwargs : Keyword Arguments
             Keyword arguments to use alongside the specified `obj_type` for setting
@@ -954,13 +1015,29 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
         Parameters
         ----------
         first : :class:`.NscObject` | str | int
-            The first object in the range to modify. Can be an object, its name, or its number.
+            The first object in the range to modify.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Front Lens")
+                - an integer object number (1-based indexing)
 
         last : :class:`.NscObject` | str | int
-            The last object in the range to modify. Can be an object, its name, or its number.
+            The last object in the range to modify.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Back Lens")
+                - an integer object number (1-based indexing)
 
         reference : :class:`.NscObject` | str | int
-            The reference object to set for the range of objects. Can be an object, its name, or its number.
+            The reference object to set for the range of objects.
+
+            This can be given as:
+                - a :class:`.NscObject` instance directly (for example, ``opsys[5]``)
+                - a string representing the object name (for example, "Coord Ref Obj")
+                - an integer object number (1-based indexing)
+                - 0, representing the global coordinate system
 
             Default: 0, such that the objects will be referenced to the global coordinate system.
 
@@ -1109,9 +1186,13 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
     ) -> "Plotter":
         """Visualize the optical system using a mesh export of the shaded model triangles.
 
+        .. hint::
+
+            See :ref:`visualize_nsc_systems` for more details and examples on using this method.
+
         Parameters
         ----------
-        plotter : :class:`pyvista.Plotter`, optional
+        plotter : :class:`pyvista.Plotter` | None
             The plotter instance to use for visualization. If None, a new plotter will be created.
 
             Default: None
@@ -1135,7 +1216,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             The colormap to use for surface mesh coloring. Ignored if `color_by` is None. The default
             colormap is defined by the underlying plotting library.
 
-            Default: None
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         surface_opacity : float | dict[int, float] | None
             The opacity of the surfaces.
@@ -1147,7 +1228,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: 0.85
 
         rays : ray-like data or str or Path or ray trace options
-            The rays to visualize. This can be either:
+            The rays to visualize. This can be any of the following:
 
             - A single :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray`.
             - A sequence of :class:`StructuredMultiRayCollection` or :class:`StructuredRaySegmentArray` objects, for
@@ -1158,6 +1239,10 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             - A boolean, where True means to perform an automatic ray trace with default options (equivalent to
               using a :class:`NscDrawRayTraceOptions` object with default values) and False means to not visualize
               any rays.
+
+            .. hint::
+
+                See section "Specify ray patterns" in :ref:`visualize_nsc_systems` for more details and examples.
 
             Default: True, which means to perform an automatic ray trace with default options.
 
@@ -1176,7 +1261,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             The colormap to use for rays. Ignored if `ray_color_by` is None. The default colormap is defined
             by the underlying plotting library.
 
-            Default: None
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
         ray_opacity : float
             The opacity of the rays.
@@ -1453,7 +1538,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
         Parameters
         ----------
-        fig : :class:`matplotlib.figure.Figure`, optional
+        fig : :class:`matplotlib.figure.Figure` | None
             The figure in which to plot the layout. If ``None``, a new figure will be created.
 
             Default: None
@@ -1463,7 +1548,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
             Default: (1280, 720)
 
-        zrd_file : Path | str | None
+        zrd_file : pathlib.Path | str | None
             The ZRD file to use for the export.
 
             Default: None
@@ -1513,22 +1598,22 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
             Default: False
 
-        camera_elev : float | int | :class:`pint.Quantity`
+        camera_elev : :class:`pint.Quantity` | float | int | str
             The camera elevation angle in degrees for the export.
 
             Default: 45
 
-        camera_azim : float | int | :class:`pint.Quantity`
+        camera_azim : :class:`pint.Quantity` | float | int | str
             The camera azimuth angle in degrees for the export.
 
             Default: 35
 
-        camera_roll : float | int | :class:`pint.Quantity`
+        camera_roll : :class:`pint.Quantity` | float | int | str
             The camera roll angle in degrees for the export.
 
             Default: -30
 
-        invert : bool | Literal["auto"]
+        invert : bool | "auto"
             Whether to automatically invert the layout image colors. If "auto", the image will
             be inverted if the plotting mode is set to "dark" in matplotlib.
 
@@ -1541,7 +1626,9 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: None
 
         show : bool
-            Whether to display the generated plot immediately.
+            Whether to display the generated plot immediately. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
 
             Default: True
 
@@ -1625,7 +1712,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
             Default: True
 
         strip_zero_columns : bool
-            Whether to remove columns which contain only zero values from the tables.
+            Whether to remove columns which contain only zero values, across all rows, from the tables.
 
             Default: False
 
@@ -1634,7 +1721,7 @@ class NscSystem(OpticalSystem[NscObject, NscObjectData, NscSystemData]):
 
             Default: "fold"
 
-        row_styler : Callable[[:class:`.NscObject`], str], optional
+        row_styler : Callable[[:class:`.NscObject`], str] | None
             An optional function which, given an NSC object, returns a string representing
             the style to apply to the corresponding row in each table.
 
@@ -1693,9 +1780,13 @@ class NscSequenceElement(BaseFrozenData):
     """Immutable wrapper around one sequence element."""
 
     object_number: int
+    """The object number of the sequence element."""
     face_number: int
+    """The face number of the sequence element."""
     diffraction_order_x: int | None = None
+    """The x diffraction order of the sequence element."""
     diffraction_order_y: int | None = None
+    """The y diffraction order of the sequence element."""
 
     @property
     def has_diffraction(self) -> bool:
@@ -1822,17 +1913,17 @@ class NscSequence:
 
     @property
     def is_valid(self) -> bool:
-        """Snapshot validity flag from :class:`ISequence`."""
+        """Whether the sequence is currently valid."""
         return bool(self._snapshot().IsValid)
 
     @property
     def is_complete(self) -> bool:
-        """Snapshot completeness flag from :class:`ISequence`."""
+        """Whether the sequence is complete, meaning it ends at a detector."""
         return bool(self._snapshot().IsComplete)
 
     @property
     def is_resolved(self) -> bool:
-        """Snapshot resolved-state flag from :class:`ISequence`."""
+        """Whether the sequence has been resolved, such that the physical data are available."""
         return bool(self._snapshot().IsResolved)
 
     @property

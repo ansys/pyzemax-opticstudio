@@ -147,7 +147,16 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     _reserved_comp_names: ClassVar[dict[str, str]] = {}
 
     def __init__(self, TheSystem, name: str):
-        """Construct the system."""
+        """Initialize the system.
+
+        Parameters
+        ----------
+        TheSystem : Any
+            The underlying ZOS-API ``IOpticalSystem`` object.
+
+        name : str
+            The name of the optical system.
+        """
         self.__TheSystem = TheSystem
         self.__name = name
         self.__descr: str | None = None
@@ -215,7 +224,13 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         return self._comps[self._check_index(key)]
 
     def __delitem__(self, key: T_Component | str | int):
-        """Remove a component from the system."""
+        """Remove a component from the system.
+
+        Parameters
+        ----------
+        key : :class:`.Component` | str | int
+            The component object, name, comment, or index of the component to remove.
+        """
         self.remove(key)
 
     def __iter__(self) -> Iterator[T_Component]:
@@ -411,7 +426,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
     @property
     def project_directory(self) -> Path | None:
-        """The project directory if the system is in project directory mode, otherwise None."""
+        """The project directory if the system is in project directory mode, otherwise ``None``."""
         if self.TheSystem.IsProjectDirectory:
             return self.filepath.parent
 
@@ -420,7 +435,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        folder_path : Path
+        folder_path : pathlib.Path | str
             The path to the folder to use as the project directory. If the folder is not already a
             directory, it will be created. If the system is already in project directory mode, an
             error will be raised.
@@ -519,7 +534,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
     def _refresh_container(self):
         self._clear_container()
 
-    def _append_component(self, comp: T_Component, key: str | None = None):
+    def _append_component(self, comp: T_Component, key: str | None = None) -> T_Component:
         from .. import _SESSION
 
         self._comps.append(comp)
@@ -532,7 +547,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         self._auto_check_status(ActionSystemStatusLogVerbosity.StructuralChanges)
         return comp
 
-    def _insert_component(self, comp: T_Component, key: str | None = None):
+    def _insert_component(self, comp: T_Component, key: str | None = None) -> T_Component:
         index = self._check_index(comp.number)
         for comp_ in self._comps[index:]:  # increment subsequent Row handles
             comp_._reset_row_handle(off=1)
@@ -640,7 +655,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         logger.info("System '%s' has no current warning or error status messages.", self.name)
         return None
 
-    def clear_variable_params(self):
+    def clear_variable_params(self) -> int:
         """Clear all variable parameters in the system, clearing their solvers.
 
         Returns
@@ -948,10 +963,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        name : str
+        name : str | None
             Optional name to assign to the copy. If not given, then this will default
             to ``"<opsys.name> Copy <N>"`` where ``opsys`` is this system and ``N`` is
             1 + the number of copies of ``opsys`` already made so far.
+
+            Default: None
 
         Returns
         -------
@@ -1005,7 +1022,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
             Default: "auto"
 
-        duration : ConvertableToRealScalarQuantityTy
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time. Only one of ``cycles`` or ``duration`` may be specified; if both
             are given, then ``cycles`` will be ignored.
@@ -1058,7 +1075,7 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
             Default: "auto"
 
-        duration : ConvertableToRealScalarQuantityTy
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
@@ -1120,12 +1137,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
             Default: "medium"
 
-        output_path : Path | str
+        output_path : pathlib.Path | str
             The folder to save the generated designs to.
 
             Default: "default", such that the designs will be saved to the same folder as the lens file.
 
-        duration : ConvertableToRealScalarQuantityTy
+        duration : :class:`pint.Quantity` | float | int | str
             The maximum duration of the optimization as a value convertible to a real scalar
             quantity in units of time.
 
@@ -1192,6 +1209,11 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
             current mode.
 
             Default: None
+
+        Returns
+        -------
+        out : Self
+            The reset system.
         """
         nmode = mode
         if nmode is not None:
@@ -1226,15 +1248,15 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
 
         Parameters
         ----------
-        filename : str | Path | None
-            The name of the file (if in current working directory), or path to it, to save the system
-            to.
+        filename : str | pathlib.Path | None
+            The name of the file (if in current working directory), or path to it, to save the system to. If any
+            of the parent directories of `filename` do not exist, they will be created automatically.
 
             Default: None, such that the current :attr:`.OpticalSystem.filepath` will be used.
 
         Returns
         -------
-        path : Path
+        path : pathlib.Path
             The path to the file the system was saved to.
         """
         if filename:
@@ -1282,8 +1304,12 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         exclude_comps : Sequence[:class:`.Component`] | :class:`.Component` | None
             If given, any parameters associated with these components will be excluded from being set as variable.
 
+            Default: None
+
         exclude_categories : Sequence[:class:`.ParameterCategory`] | :class:`.ParameterCategory` | None
             If given, any parameters of these categories will be excluded from being set as variable.
+
+            Default: None
 
         Returns
         -------
@@ -1312,11 +1338,16 @@ class OpticalSystem(Generic[T_Component, T_CompData, T_SysData], abc.ABC, Printa
         return num_set
 
     @contextmanager
-    def temp_params(self):
+    def temp_params(self) -> Generator[None, None, None]:
         """Use temporary parameter values in a context-managed scope.
 
         Any changes to :class:`.Parameter` values, associated with this system, inside the
         context block will be reversed (to their initial values) on exit from the scope.
+
+        Yields
+        ------
+        None
+            Nothing is yielded, but the context ensures that any changes to parameter values are temporary.
 
         Examples
         --------
