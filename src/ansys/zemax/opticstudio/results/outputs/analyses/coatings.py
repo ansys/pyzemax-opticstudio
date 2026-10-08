@@ -1,3 +1,19 @@
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Coating RTA analysis output classes."""
 
 from dataclasses import dataclass
@@ -70,60 +86,15 @@ T_SEQRTAWavelengthExecMetadata = TypeVar(
 )
 
 
-@dataclass(frozen=True, eq=False)
-class NSCRTAAngleExecMetadata(BaseExecMetadata):
-    """Metadata for RTAAngle analysis in NSC mode."""
-
-    object_id: int
-    face_id: int
-    wave: WavelengthData
-
-    _name_formatter = {
-        **BaseExecMetadata._name_formatter,
-        "object_id": "Object",
-        "face_id": "Face",
-        "wave": "Wavelength",
-    }
-
-
-T_NSCRTAAngleExecMetadata = TypeVar(
-    "T_NSCRTAAngleExecMetadata", bound=NSCRTAAngleExecMetadata, default=NSCRTAAngleExecMetadata
-)
-
-
-@dataclass(frozen=True, eq=False)
-class NSCRTAWavelengthExecMetadata(BaseExecMetadata):
-    """Metadata for RTAWavelength analysis in NSC mode."""
-
-    object_id: int
-    face_id: int
-    angle: float
-
-    _name_formatter = {
-        **BaseExecMetadata._name_formatter,
-        "object_id": "Object",
-        "face_id": "Face",
-        "angle": "Angle",
-    }
-
-
-T_NSCRTAWavelengthExecMetadata = TypeVar(
-    "T_NSCRTAWavelengthExecMetadata", bound=NSCRTAWavelengthExecMetadata, default=NSCRTAWavelengthExecMetadata
-)
-
 T_BaseExecMetadata = TypeVar(
     "T_BaseExecMetadata",
     bound=Union[
         SEQRTAAngleExecMetadata,
         SEQRTAWavelengthExecMetadata,
-        NSCRTAAngleExecMetadata,
-        NSCRTAWavelengthExecMetadata,
     ],
     default=Union[
         SEQRTAAngleExecMetadata,
         SEQRTAWavelengthExecMetadata,
-        NSCRTAAngleExecMetadata,
-        NSCRTAWavelengthExecMetadata,
     ],
 )
 
@@ -372,27 +343,11 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
 
 
 T_RTAAngleExecMetadata = TypeVar(
-    "T_RTAAngleExecMetadata",
-    bound=Union[
-        SEQRTAAngleExecMetadata,
-        NSCRTAAngleExecMetadata,
-    ],
-    default=Union[
-        SEQRTAAngleExecMetadata,
-        NSCRTAAngleExecMetadata,
-    ],
+    "T_RTAAngleExecMetadata", bound=SEQRTAAngleExecMetadata, default=SEQRTAAngleExecMetadata
 )
 
 T_RTAWavelengthExecMetadata = TypeVar(
-    "T_RTAWavelengthExecMetadata",
-    bound=Union[
-        SEQRTAWavelengthExecMetadata,
-        NSCRTAWavelengthExecMetadata,
-    ],
-    default=Union[
-        SEQRTAWavelengthExecMetadata,
-        NSCRTAWavelengthExecMetadata,
-    ],
+    "T_RTAWavelengthExecMetadata", bound=SEQRTAWavelengthExecMetadata, default=SEQRTAWavelengthExecMetadata
 )
 
 
@@ -428,12 +383,6 @@ class SEQReflectionVsAngleOutput(ReflectionVsAngleOutput[SEQRTAAngleExecMetadata
     pass
 
 
-class NSCReflectionVsAngleOutput(ReflectionVsAngleOutput[NSCRTAAngleExecMetadata]):
-    """Output class for NSC Reflection vs Angle analysis."""
-
-    pass
-
-
 class TransmissionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     """Output class for SEQ Transmission vs Angle analysis."""
 
@@ -455,12 +404,6 @@ class SEQTransmissionVsAngleOutput(TransmissionVsAngleOutput[SEQRTAAngleExecMeta
     pass
 
 
-class NSCTransmissionVsAngleOutput(TransmissionVsAngleOutput[NSCRTAAngleExecMetadata]):
-    """Output class for NSC Transmission vs Angle analysis."""
-
-    pass
-
-
 class AbsorptionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
     """Output class for SEQ Absorption vs Angle analysis."""
 
@@ -478,12 +421,6 @@ class AbsorptionVsAngleOutput(BaseRTAAngleOutput[T_RTAAngleExecMetadata]):
 
 class SEQAbsorptionVsAngleOutput(AbsorptionVsAngleOutput[SEQRTAAngleExecMetadata]):
     """Output class for SEQ Absorption vs Angle analysis."""
-
-    pass
-
-
-class NSCAbsorptionVsAngleOutput(AbsorptionVsAngleOutput[NSCRTAAngleExecMetadata]):
-    """Output class for NSC Absorption vs Angle analysis."""
 
     pass
 
@@ -520,12 +457,6 @@ class SEQReflectionVsWavelengthOutput(ReflectionVsWavelengthOutput[SEQRTAWavelen
     pass
 
 
-class NSCReflectionVsWavelengthOutput(ReflectionVsWavelengthOutput[NSCRTAWavelengthExecMetadata]):
-    """Output class for NSC Reflection vs Wavelength analysis."""
-
-    pass
-
-
 class TransmissionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
     """Output class for Transmission vs Wavelength analysis."""
 
@@ -547,12 +478,6 @@ class SEQTransmissionVsWavelengthOutput(TransmissionVsWavelengthOutput[SEQRTAWav
     pass
 
 
-class NSCTransmissionVsWavelengthOutput(TransmissionVsWavelengthOutput[NSCRTAWavelengthExecMetadata]):
-    """Output class for NSC Transmission vs Wavelength analysis."""
-
-    pass
-
-
 class AbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
     """Output class for Absorption vs Wavelength analysis."""
 
@@ -570,11 +495,5 @@ class AbsorptionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMe
 
 class SEQAbsorptionVsWavelengthOutput(AbsorptionVsWavelengthOutput[SEQRTAWavelengthExecMetadata]):
     """Output class for SEQ Absorption vs Wavelength analysis."""
-
-    pass
-
-
-class NSCAbsorptionVsWavelengthOutput(AbsorptionVsWavelengthOutput[NSCRTAWavelengthExecMetadata]):
-    """Output class for NSC Absorption vs Wavelength analysis."""
 
     pass
