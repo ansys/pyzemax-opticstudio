@@ -199,7 +199,7 @@ class BaseRTAOutput(AnalysisOutput[T_BaseExecMetadata]):
             return None
 
     def keys(self) -> tuple[str, ...]:
-        """Retrieve the entry names of the structured array :attr:`.BaseSEQRTAAngleOutput.y`."""
+        """Retrieve the entry names of the structured array :attr:`.BaseRTAOutput.y`."""
         return self._y.m.dtype.names or ()
 
     @requires_package("scipy", opt_group="sci-extra")
