@@ -59,12 +59,19 @@ class BaseExecMetadata(BaseFrozenData):
     """Base class for task execution meta-data."""
 
     zos_version: AZOSVersion
+    """The version of OpticStudio used for the execution."""
     zos_license: str
+    """The OpticStudio license used for the execution."""
     lens_file: Path
+    """The path to the lens file used for the execution."""
     system_title: str
+    """The title of the optical system."""
     system_author: str
+    """The author of the optical system."""
     system_descr: str
+    """The description of the optical system."""
     exec_time: RealQuantityTy
+    """The time taken to execute the task."""
 
     _name_formatter = {
         **BaseFrozenData._name_formatter,
@@ -93,7 +100,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
     """Base class for storing any kind of results."""
 
     def __init__(self, meta: T_ExecMetaData, name: str | None = None):
-        """Construct the output."""
+        """Initialize the output."""
         self._meta = meta
         self.__name = str(name) if name else None
 
@@ -248,7 +255,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             Name, optionally including path, of file to save to. The extension
             of this filename will be used to determine the format in which the
             output will be saved (see above).
@@ -289,7 +296,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             File to save the generated figure image to.
 
         kwargs : Keyword Arguments
@@ -317,7 +324,7 @@ class Output(Generic[T_ExecMetaData], _StateBasedSerializationMixin, PrintableBa
 
         Parameters
         ----------
-        filepath : Path
+        filepath : pathlib.Path
             The file path to save the plot to. The file format is inferred from the file extension.
 
         kwargs : Keyword Arguments
@@ -396,7 +403,7 @@ def export_json_outputs(
 
     Parameters
     ----------
-    filename : str | Path
+    filename : str | pathlib.Path
         Name, optionally including path, of file to save to. If the filename
         does not have the extension ".json", then this will automatically be
         added to it.
@@ -442,7 +449,7 @@ def import_json_outputs(filename: str | Path) -> list[Output]:
 
     Parameters
     ----------
-    filename : str | Path
+    filename : str | pathlib.Path
         Name, optionally including path, of file to load from. If the filename
         does not have the extension ".json", then this will automatically be
         added to it.
@@ -479,7 +486,7 @@ def load_output(filename: str | Path, searchname: str | None = None) -> Output:
 
     Parameters
     ----------
-    filename : str | Path
+    filename : str | pathlib.Path
         Name, optionally including path, of file to load from.
 
     searchname : str | None

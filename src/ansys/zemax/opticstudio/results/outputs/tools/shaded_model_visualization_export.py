@@ -50,11 +50,17 @@ class ShadedModelVisualizationExportExecMetadata(BaseExecMetadata):
     """Execution metadata for shaded model visualization export tool executions."""
 
     start_surface: int
+    """The starting surface for the shaded model visualization export."""
     end_surface: int
+    """The ending surface for the shaded model visualization export."""
     object_number: int
+    """The object number for the shaded model visualization export."""
     number_of_triangles: int
+    """The number of triangles in the shaded model visualization export."""
     number_of_surfaces: int
+    """The number of surfaces in the shaded model visualization export."""
     total_number_of_objects: int
+    """The total number of objects in the shaded model visualization export."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -87,7 +93,7 @@ class ShadedModelVisualizationExportOutput(ToolOutput[ShadedModelVisualizationEx
         *args,
         **kwargs,
     ):
-        """Construct the output from triangle coordinate and normal arrays."""
+        """Initialize the output from triangle coordinate and normal arrays."""
         super().__init__(ToolType.ShadedModelVisualizationExport, metadata, *args, **kwargs)
 
         self._validate_arrays(coords.m, normals, surface_index, object_index, metadata)

@@ -33,7 +33,9 @@ class NscLayoutExportExecMetadata(LayoutExportExecMetadata):
     """Execution metadata for non-sequential layout export tool executions."""
 
     zrd_file: Path | None
+    """Path to the ZRD file associated with the non-sequential layout export (if applicable)."""
     ray_filter: str | None
+    """Ray filter applied during the non-sequential layout export (if applicable)."""
 
     _name_formatter = {
         **LayoutExportExecMetadata._name_formatter,

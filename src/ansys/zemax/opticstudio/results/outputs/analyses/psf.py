@@ -54,10 +54,15 @@ class BasePsfExecMetadata(BaseExecMetadata):
     """Base metadata for PSF analysis executions."""
 
     field: dict[str, FieldData]
+    """The field used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     psf_type: Literal["intensity", "phase", "real", "imag"]
+    """The type of the PSF."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     normalized: bool
+    """Whether the PSF data is normalized."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -88,7 +93,7 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
@@ -315,7 +320,7 @@ class BasePsfOutput(AnalysisOutput[T_PsfExecMetaData]):
 
             Default: True
 
-        plot_type : Literal["image", "surface", "contour", "contourf"]
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
@@ -459,6 +464,7 @@ class FftPsfExecMetadata(BasePsfExecMetadata):
     """FFT-PSF analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the PSF was evaluated."""
 
     _name_formatter = {
         **BasePsfExecMetadata._name_formatter,
@@ -477,7 +483,7 @@ class FftPsfOutput(BasePsfOutput[FftPsfExecMetadata]):
     """Analysis results class for FFT-PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftPsfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.FftPsf,
@@ -492,21 +498,6 @@ class FftPsfOutput(BasePsfOutput[FftPsfExecMetadata]):
         surf = self.metadata.surf_info.label
         pre = "Normalized " if self.metadata.normalized else "Unnormalized "
         return pre + f"{'poly' if self.is_polychromatic else 'mono'}chromatic FFT-PSF at Surface: {surf}"
-
-    def make_grid_interp(self, **kwargs):
-        """Construct an interpolator on the PSF grid space.
-
-        Parameters
-        ----------
-        kwargs : Keyword Arguments
-            Optional arguments to forward to :class:`scipy.interpolate.RegularGridInterpolator`.
-
-        Returns
-        -------
-        interp : :class:`scipy.interpolate.RegularGridInterpolator`
-            The grid interpolator object constructed from the PSF data.
-        """
-        return super().make_grid_interp(**kwargs)
 
 
 ##### Huygens PSF #####
@@ -523,7 +514,7 @@ class HuygensPsfOutput(BasePsfOutput[HuygensPsfExecMetadata]):
     """Analysis results class for Huygens PSF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensPsfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.HuygensPsf,
@@ -547,8 +538,11 @@ class FftPsfLineEdgeSpreadExecMetadata(BaseExecMetadata):
     """FFT-PSF line/edge spread analysis execution metadata."""
 
     field: dict[str, FieldData]
+    """The field used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     spread: Literal["line", "edge"]
+    """The type of spread analyzed (line or edge)."""
     psf_type: Literal[
         "x-intensity",
         "x-phase",
@@ -559,8 +553,11 @@ class FftPsfLineEdgeSpreadExecMetadata(BaseExecMetadata):
         "y-real",
         "y-imag",
     ]
+    """The type of the PSF (e.g., x-intensity, y-phase, etc.)."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     use_coherence: bool
+    """Whether the PSF data is coherent."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -584,7 +581,7 @@ class FftPsfLineEdgeSpreadOutput(AnalysisOutput[FftPsfLineEdgeSpreadExecMetadata
     """Analysis results class for FFT-PSF line/edge spread executions."""
 
     def __init__(self, TheResults, metadata: FftPsfLineEdgeSpreadExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             AnalysisType.FftPsfLineEdgeSpread,

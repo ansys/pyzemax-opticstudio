@@ -40,7 +40,9 @@ class LongitudinalAberrationExecMetadata(BaseExecMetadata):
     """Metadata for Longitudinal Aberration analysis executions."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     units: Unit
+    """The units of the results data."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -59,7 +61,7 @@ class LongitudinalAberrationOutput(AnalysisOutput[LongitudinalAberrationExecMeta
     """Analysis results class for Longitudinal Aberration analysis executions."""
 
     def __init__(self, TheResults, metadata: LongitudinalAberrationExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             AnalysisType.LongitudinalAberration,

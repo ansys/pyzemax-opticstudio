@@ -54,17 +54,29 @@ class BatchRayInterceptDataBasic(BaseFrozenData):
     """Basic data for a single ray intercept from a batch ray trace."""
 
     error_code: np.int32
+    """The error code for the ray intercept."""
     vignette_code: np.int32
+    """The vignette code for the ray intercept."""
     x: DoubleQuantityTy
+    """The x-coordinate of the ray intercept."""
     y: DoubleQuantityTy
+    """The y-coordinate of the ray intercept."""
     z: DoubleQuantityTy
+    """The z-coordinate of the ray intercept."""
     l: np.float64
+    """The direction cosine along the x-axis for the ray intercept."""
     m: np.float64
+    """The direction cosine along the y-axis for the ray intercept."""
     n: np.float64
+    """The direction cosine along the z-axis for the ray intercept."""
     l2: np.float64
+    """The second direction cosine along the x-axis for the ray intercept."""
     m2: np.float64
+    """The second direction cosine along the y-axis for the ray intercept."""
     n2: np.float64
+    """The second direction cosine along the z-axis for the ray intercept."""
     intensity: DoubleQuantityTy
+    """The intensity of the ray intercept."""
 
     @classmethod
     def get_dtype(cls, quantity_as_float: bool = False) -> np.dtype:
@@ -99,8 +111,11 @@ class BatchRayInterceptDataPolarized(BatchRayInterceptDataBasic):
     """Data for a single ray intercept from a polarized batch ray trace."""
 
     ex: np.complex128
+    """The x-component of the electric field for the ray intercept."""
     ey: np.complex128
+    """The y-component of the electric field for the ray intercept."""
     ez: np.complex128
+    """The z-component of the electric field for the ray intercept."""
 
 
 T_Intercept = TypeVar("T_Intercept", BatchRayInterceptDataBasic, BatchRayInterceptDataPolarized)
@@ -143,7 +158,19 @@ class StructuredBatchRayTraceData(  # pyright: ignore[reportGeneralTypeIssues]
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Get the data for a given field name or index."""
+        """Get the data for a given field name or index.
+
+        Parameters
+        ----------
+        key : int | slice | {"error_code", "vignette_code", "x", "y", "z", "intensity",
+            "l", "m", "n", "l2", "m2", "n2", "ex", "ey", "ez"}
+            The index, slice, or field name of the data to retrieve.
+
+        Returns
+        -------
+        :class:`.StructuredBatchRayTraceData` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+            The data corresponding to the given key.
+        """
         x = super().__getitem__(key)
 
         if isinstance(key, str):
@@ -249,7 +276,18 @@ class StructuredBatchRayTraceData(  # pyright: ignore[reportGeneralTypeIssues]
         return issubclass(self.intercept_type, BatchRayInterceptDataPolarized)
 
     def get_ray(self, index: int) -> T_Intercept:
-        """Get the ray intercept data for a given ray as a dataclass instance."""
+        """Get the ray intercept data for a given ray as a dataclass instance.
+
+        Parameters
+        ----------
+        index : int
+            The index of the ray to retrieve.
+
+        Returns
+        -------
+        :class:`.BatchRayInterceptDataBasic` | :class:`.BatchRayInterceptDataPolarized`
+            The ray intercept data for the specified ray as a dataclass instance.
+        """
         ray_data = self[index]
         return self.intercept_type(
             *(
@@ -264,9 +302,13 @@ class BatchRayTraceExecMetadata(BaseExecMetadata):
     """Execution metadata for sequential batch ray trace tool runs."""
 
     mode: BatchRayTraceMode
+    """The mode of the batch ray trace tool run."""
     num_rays: int
+    """The number of rays traced in the batch ray trace tool run."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the batch ray trace tool run."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the ray trace was executed on."""
 
     _exclude_from_auto_str = ("lens_units",)
 
@@ -484,7 +526,7 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
 
         Returns
         -------
-        data : :class:`StructuredBatchRayTraceData`
+        data : :class:`.StructuredBatchRayTraceData`
             The ray intercept data for the specified wavelength.
 
         Raises
@@ -522,7 +564,7 @@ class BatchRayTraceResults(Generic[T_Intercept], ToolOutput[BatchRayTraceExecMet
 
         Returns
         -------
-        data : :class:`StructuredBatchRayTraceData`
+        data : :class:`.StructuredBatchRayTraceData`
             The ray intercept data for the specified wavelength. If the specified wavelength is not found in
             the results then None is returned.
         """
@@ -537,8 +579,11 @@ class FullSeqRaySegmentBasic(RaySegmentCommon):
     """Basic segment data held by all sequential ray formats."""
 
     l: np.float64
+    """The segments' direction cosine along the x-axis."""
     m: np.float64
+    """The segments' direction cosine along the y-axis."""
     n: np.float64
+    """The segments' direction cosine along the z-axis."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -546,8 +591,11 @@ class FullSeqRaySegmentPolarized(RaySegmentCommon):
     """Polarized segment data held by sequential ray formats."""
 
     ex: np.complex128
+    """The segments' electric field component along the x-axis."""
     ey: np.complex128
+    """The segments' electric field component along the y-axis."""
     ez: np.complex128
+    """The segments' electric field component along the z-axis."""
 
 
 T_Segment = TypeVar("T_Segment", FullSeqRaySegmentBasic, FullSeqRaySegmentPolarized)
@@ -578,7 +626,19 @@ class StructuredSeqSegmentData(
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        """Get the specific data in a named column, or all segment data at a given row / slice.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"level", "parent", "hit_obj", "x", "y", "z", "intensity",
+            "status", "l", "m", "n", "ex", "ey", "ez"}
+            The index, slice, array of indices, or column name to access.
+
+        Returns
+        -------
+        :class:`.StructuredSeqSegmentData` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+            The data corresponding to the specified key.
+        """
         return super().__getitem__(key)
 
     @property
@@ -691,11 +751,17 @@ class FullSequentialRayPathExecMetadata(BaseExecMetadata):
     """Execution metadata for stitched full sequential ray path construction."""
 
     mode: BatchRayTraceMode
+    """The mode used for the batch ray trace."""
     num_rays: int
+    """The number of rays in the batch ray trace."""
     num_segments: int
+    """The number of segments in the batch ray trace."""
     surfaces: tuple[int, ...]
+    """The surfaces involved in the batch ray trace."""
     waves: dict[str, WavelengthData]
+    """The wavelength data for the batch ray trace."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
 
     _exclude_from_auto_str = ("lens_units",)
 
@@ -912,8 +978,21 @@ class FullSequentialRayPathResults(Generic[T_Intercept], ToolOutput[FullSequenti
 
         return cls(ray_data, per_surface_results, meta, name=name)
 
-    def __getitem__(self, ray_index: int | slice):
-        """Get stitched segment data for a single ray or a slice of rays."""
+    def __getitem__(
+        self, ray_index: int | slice
+    ) -> StructuredSeqSegmentData[FullSeqRaySegmentBasic] | StructuredSeqSegmentData[FullSeqRaySegmentPolarized]:
+        """Get stitched segment data for a single ray or a slice of rays.
+
+        Parameters
+        ----------
+        ray_index : int | slice
+            Index or slice of rays to retrieve.
+
+        Returns
+        -------
+        :class:`.StructuredSeqSegmentData`
+            Stitched segment data for the specified ray(s).
+        """
         return self.__ray_data[ray_index]
 
     @property

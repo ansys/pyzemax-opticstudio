@@ -43,7 +43,9 @@ class LayoutExportExecMetadata(BaseExecMetadata):
     """Execution metadata for layout export tool executions."""
 
     image_file: Path
+    """Path to the exported image file."""
     resolution: tuple[int, int]
+    """Resolution of the exported image as a tuple (width, height)."""
 
     _value_formatter = {
         **BaseExecMetadata._value_formatter,
@@ -69,7 +71,7 @@ class LayoutExportOutput(ToolOutput[T_LayoutExportExecMetadata]):
         Returns
         -------
         success : bool
-            True if the file was successfully deleted, False otherwise.
+            True if the file existed and was successfully deleted, False otherwise.
         """
         if not self.metadata.image_file.is_file():
             logger.error("The image file '%s' does not exist and cannot be deleted.", self.metadata.image_file)

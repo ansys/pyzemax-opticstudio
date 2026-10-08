@@ -47,13 +47,21 @@ class StandardSpotExecMetadata(BaseExecMetadata):
     """Standard spot analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the spot was evaluated."""
     fields: dict[str, FieldData]
+    """The fields used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     refer_to: Literal["chief", "centroid", "middle", "vertex"]
+    """The reference point used for the spot analysis."""
     used_dir_cosines: bool
+    """Whether direction cosines were used in the analysis."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     spatial_units: PlainUnit
+    """The spatial units of the analysis results."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
 
     _exclude_from_auto_str = ("spatial_units", "lens_units")
 
@@ -74,7 +82,6 @@ class StandardSpotExecMetadata(BaseExecMetadata):
     _exclude_from_title: ClassVar[tuple[str, ...]] = _exclude_from_auto_str + ("used_dir_cosines", "surf_info")
 
 
-# TODO (sjr) Change this to dataclass inheriting from BaseFrozenData?
 class SpotResultInfo(PrintableBase):
     """Information about spot analysis results."""
 
@@ -89,7 +96,7 @@ class SpotResultInfo(PrintableBase):
         wave_name: str,
         wave: WavelengthData,
     ):
-        """Construct the info."""
+        """Initialize the info."""
         self.__trace_data = trace_data
         self.__field = field
         self.__field_name = field_name
@@ -167,7 +174,7 @@ class StandardSpotOutput(AnalysisOutput[StandardSpotExecMetadata]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.StandardSpot, metadata, *args, **kwargs)
 
         self.__spot_info: dict[tuple[str, str], SpotResultInfo] = {}

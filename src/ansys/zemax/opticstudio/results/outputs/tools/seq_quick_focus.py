@@ -29,9 +29,13 @@ class SeqQuickFocusExecMetadata(BaseExecMetadata):
     """Sequential quick focus execution metadata."""
 
     criterion: str
+    """Criterion used for the quick focus."""
     use_centroid: bool
+    """Whether the centroid was used for the quick focus."""
     initial_back_thickness: RealQuantityTy
+    """Initial back surface thickness before quick focus."""
     final_back_thickness: RealQuantityTy
+    """Final back surface thickness after quick focus."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -43,7 +47,7 @@ class SeqQuickFocusOutput(ToolOutput[SeqQuickFocusExecMetadata]):
     """Results from the execution of :meth:`.SeqQuickFocus.run`."""
 
     def __init__(self, metadata: SeqQuickFocusExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.QuickFocus, metadata, *args, **kwargs)
 
     @property
@@ -56,7 +60,7 @@ class SeqQuickFocusOutput(ToolOutput[SeqQuickFocusExecMetadata]):
 
         Returns
         -------
-        delta : :class:`pint.Quantity`
+        delta : :class:`pint.Quantity`[float]
             The change in back surface thickness.
         """
         return self.metadata.final_back_thickness - self.metadata.initial_back_thickness

@@ -53,15 +53,25 @@ class RelativeIlluminationExecMetadata(BaseExecMetadata):
     """Relative illumination analysis execution metadata."""
 
     wave: WavelengthData
+    """The wavelength used in the analysis."""
     scan_type: Literal["+y", "+x", "-y", "-x", "+Elevation", "-Elevation", "+Azimuth", "-Azimuth"]
+    """The type of scan performed in the analysis."""
     ray_density: int
+    """The density of rays used in the analysis."""
     field_density: int
+    """The density of the field used in the analysis."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     remove_vignetting: bool
+    """Whether the vignetting factor was removed in the analysis."""
     field_units: PlainUnit
+    """The units of the field used in the analysis."""
     max_field_x: RealQuantityTy
+    """The maximum field value in the x direction."""
     max_field_y: RealQuantityTy
+    """The maximum field value in the y direction."""
     field_normalization_type: Literal["radial", "rectangular"]
+    """The type of field normalization used in the analysis."""
 
     _title_base_levels: ClassVar[int] = 0
 
@@ -110,7 +120,7 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
     __ylabel = "Relative Illumination"
 
     def __init__(self, TheResult, metadata: RelativeIlluminationExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResult, AnalysisType.RelativeIllumination, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataSeries) == 1, "Expected exactly one data series in the results."
@@ -143,13 +153,25 @@ class RelativeIlluminationOutput(AnalysisOutput[RelativeIlluminationExecMetadata
 
         self._y: DoubleOrStructArrayQuantityTy = Quantity(y, self.units_y)
 
-    def __getitem__(self, key: str) -> DoubleOrStructArrayQuantityTy:
-        """Get a specific data series by name."""
+    def __getitem__(self, key: Literal["ri", "effective_fnum"]) -> DoubleOrStructArrayQuantityTy:
+        """Get a specific data series by name.
+
+        Parameters
+        ----------
+        key : {"ri", "effective_fnum"}
+            The name of the data series to retrieve. ``"ri"`` returns the relative
+            illumination data; ``"effective_fnum"`` returns the effective f-number data.
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The requested data series.
+        """
         if isinstance(key, str):
-            key = key.lower()
-            if key == "ri":
+            ckey = key.lower()
+            if ckey == "ri":
                 return self.ri
-            elif key == "effective_fnum":
+            elif ckey == "effective_fnum":
                 return self.effective_fnum
             else:
                 raise KeyError(f"Invalid key '{key}'. Valid keys are: 'ri', 'effective_fnum'.")

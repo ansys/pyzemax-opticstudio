@@ -46,18 +46,31 @@ class NscSpotExecMetadata(BaseExecMetadata):
     """NSC spot analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the object used in the NSC spot analysis."""
     face: str
+    """The face of the object used in the NSC spot analysis."""
     group: str | None
+    """The sequence group on which the spot analysis was performed."""
     sequences: dict[str, str]
+    """The sequences involved in the NSC spot analysis."""
     waves: dict[str, WavelengthData | None]
+    """The wavelengths used in the analysis."""
     wave_numbers: dict[str, int | None]
+    """The wave numbers corresponding to the wavelengths used in the analysis."""
     refer_to: Literal["centroid", "middle", "vertex"]
+    """The reference point used in the NSC spot analysis."""
     used_dir_cosines: bool
+    """Whether direction cosines were used in the NSC spot analysis."""
     used_pol: bool
+    """Whether polarization was used in the NSC spot analysis."""
     scatter_rays: bool
+    """Whether ray scattering was enabled in the NSC spot analysis."""
     split_rays: bool
+    """Whether ray splitting was enabled in the NSC spot analysis."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
     source_units: PlainUnit
+    """The source units of the underlying system that the analysis was executed on."""
 
     _exclude_from_auto_str = ("lens_units", "source_units", "wave_numbers")
 
@@ -93,12 +106,19 @@ class NscSpotRayData:
     """Ray intercept data for one NSC spot result."""
 
     x: DoubleArrayQuantityTy
+    """The x-coordinates of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
     y: DoubleArrayQuantityTy
+    """The y-coordinates of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
     z: DoubleArrayQuantityTy
+    """The z-coordinates of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
     l: DoubleArrayTy
+    """The direction cosines of the ray intercepts along the x-axis, as a :class:`numpy.ndarray`[float]."""
     m: DoubleArrayTy
+    """The direction cosines of the ray intercepts along the y-axis, as a :class:`numpy.ndarray`[float]."""
     n: DoubleArrayTy
+    """The direction cosines of the ray intercepts along the z-axis, as a :class:`numpy.ndarray`[float]."""
     flux: DoubleArrayQuantityTy
+    """The flux of the ray intercepts, as a :class:`pint.Quantity`[:class:`~numpy.ndarray`[float]]."""
 
 
 class NscSpotResultInfo(PrintableBase):
@@ -114,7 +134,7 @@ class NscSpotResultInfo(PrintableBase):
         wave_name: str,
         wave: WavelengthData | None,
     ):
-        """Construct the info."""
+        """Initialize the info."""
         self.__sequence_name = sequence_name
         self.__sequence_description = sequence_description
         self.__wave_name = wave_name
@@ -256,7 +276,7 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
     """Analysis results class for NSC Spot analysis executions."""
 
     def __init__(self, TheResults, metadata: NscSpotExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.NSCSpotStandardNative, metadata, *args, **kwargs)
 
         self.__spot_info: dict[tuple[str, str], NscSpotResultInfo] = {}
@@ -289,7 +309,19 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
     def __getitem__(self, key: Union["NscSequence", Wavelength]) -> tuple[NscSpotResultInfo, ...]: ...
 
     def __getitem__(self, key):
-        """Get spot result info by sequence and / or wavelength."""
+        """Get spot result info by sequence and / or wavelength.
+
+        Parameters
+        ----------
+        key : tuple[:class:`.NscSequence` | str, :class:`.Wavelength` | str]
+            | :class:`.NscSequence` | :class:`.Wavelength`
+            The key specifying the sequence and / or wavelength for which to retrieve the spot result info.
+
+        Returns
+        -------
+        :class:`.NscSpotResultInfo` | tuple[:class:`.NscSpotResultInfo`, ...]
+            The spot result info corresponding to the specified key.
+        """
         from ....opsys.nsc import NscSequence
 
         _make_type_error = lambda: TypeError(
@@ -382,7 +414,19 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
     def get(self, key: Union["NscSequence", Wavelength] | None) -> tuple[NscSpotResultInfo, ...]: ...
 
     def get(self, key):
-        """Retrieve the spot result info for a given sequence and wavelength."""
+        """Retrieve the spot result info for a given sequence and wavelength.
+
+        Parameters
+        ----------
+        key : tuple[:class:`.NscSequence` | str, :class:`.Wavelength` | str]
+            | :class:`.NscSequence` | :class:`.Wavelength`
+            The key specifying the sequence and / or wavelength for which to retrieve the spot result info.
+
+        Returns
+        -------
+        :class:`.NscSpotResultInfo` | tuple[:class:`.NscSpotResultInfo`, ...] | None
+            The spot result info corresponding to the specified key, or ``None`` if not found.
+        """
         try:
             return self[key]
         except (KeyError, TypeError, ValueError):
@@ -404,8 +448,79 @@ class NscSpotOutput(AnalysisOutput[NscSpotExecMetadata]):
         tight_autoscale: bool = True,
         **_,
     ) -> tuple["Figure", Union["Axes", Sequence["Axes"]]]:
-        """Plot the NSC spot diagram results on a single figure."""
-        from matplotlib.axes import Axes
+        """Plot the NSC spot diagram results on a single figure.
+
+        Parameters
+        ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
+            Name of a colormap, or a colormap object itself. This will be sampled from
+            to plot the individual wavelength data traces.
+
+            Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
+
+        split : {"sequence", "sequence + wave", "wave + sequence"} | None
+            The method to split the plots into subplots.
+
+            Default: "sequence", such that one subplot is created for each sequence.
+
+        show_reference : bool
+            Whether to display the reference point(s) on the plot(s).
+
+            Default: False
+
+        show_airy_disk : bool
+            Whether to display the Airy disk(s) on the plot(s).
+
+            Default: False
+
+        marker : str | dict[str, str]
+            Marker style for the plotted points. Can be a single string for all wavelengths
+            or a dictionary mapping each wavelength name to a marker style.
+
+            Default: "."
+
+        markersize : float | dict[str, float]
+            Marker size for the plotted points. Can be a single float for all wavelengths
+            or a dictionary mapping each wavelength name to a marker size.
+
+            Default: 1.0
+
+        tight_autoscale : bool
+            See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
+
+            Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        axes : :class:`matplotlib.axes.Axes` | Sequence[:class:`matplotlib.axes.Axes`]
+            The corresponding axes object(s).
+        """
         import matplotlib.pyplot as plt
 
         sequence_names = tuple(self.metadata.sequences.keys())

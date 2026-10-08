@@ -52,10 +52,15 @@ class BaseLocalOptimizationExecMetadata(BaseExecMetadata):
     """Local type optimization execution metadata."""
 
     initial_merit_function: float
+    """Value of the merit function before the local optimization."""
     final_merit_function: float
+    """Value of the merit function after the local optimization."""
     algorithm: str
+    """Name of the local optimization algorithm used."""
     num_targets: int
+    """Number of targets considered during the local optimization."""
     num_variables: int
+    """Number of variables considered during the local optimization."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -83,7 +88,7 @@ class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(tool_type, metadata, *args, **kwargs)
         self.__variables = variables
 
@@ -109,28 +114,28 @@ class BaseLocalOptimizationOutput(ToolOutput[T_LocalOptExecMetadata]):
 
         Parameters
         ----------
-        apply_cmap : str or dict, optional
+        apply_cmap : str | :class:`matplotlib.colors.Colormap` | "auto"
             Colormap to apply for showing percentage change in variable values. Set to
             None to disable colormap application.
 
-            Default: "auto"
+            Default: "auto", such that the colormap is automatically chosen based on the current theme.
 
-        overflow : str, optional
+        overflow : {"fold", "crop", "ellipsis", "ignore"}
             The overflow handling method for each table column.
 
             Default: "fold"
 
-        show : bool, optional
+        show : bool
             Whether to display the table(s) immediately.
 
             Default: True
 
-        double_fmt : str, optional
+        double_fmt : str
             Format string for floating-point values.
 
             Default: ".5g"
 
-        **kwargs : dict, optional
+        **kwargs : Keyword Arguments
             Additional keyword arguments passed to the table constructor.
 
         Returns
@@ -237,6 +242,7 @@ class LocalOptimizationExecMetadata(BaseLocalOptimizationExecMetadata):
     """Local optimization execution metadata."""
 
     cycles: str
+    """Number / type of optimization cycles performed during the local optimization."""
 
     _value_formatter = {
         **BaseLocalOptimizationExecMetadata._value_formatter,
@@ -254,7 +260,7 @@ class LocalOptimizationOutput(BaseLocalOptimizationOutput[LocalOptimizationExecM
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.LocalOptimization, metadata, variables=variables, *args, **kwargs)
 
     @property
@@ -268,6 +274,7 @@ class HammerOptimizationExecMetadata(BaseLocalOptimizationExecMetadata):
     """Hammer optimization execution metadata."""
 
     num_systems_evaluated: int
+    """Number of optical systems evaluated during the hammer optimization."""
 
     _name_formatter = {
         **BaseLocalOptimizationExecMetadata._name_formatter,
@@ -285,7 +292,7 @@ class HammerOptimizationOutput(BaseLocalOptimizationOutput[HammerOptimizationExe
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.HammerOptimization, metadata, variables=variables, *args, **kwargs)
 
     @property

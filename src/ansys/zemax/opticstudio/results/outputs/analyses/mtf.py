@@ -57,9 +57,13 @@ class BaseMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
     fields: dict[str, FieldData | BasicEditorRowInfo]
+    """The fields used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     mtf_units: PlainUnit
+    """The units of the MTF spatial frequency."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -88,7 +92,7 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         dtypes = []
@@ -121,8 +125,11 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         Parameters
         ----------
         key : :class:`.Field` | str
-            This can be: a field object, the name of a field, "tan" for tangential
-            data for each field, "sag" for sagittal data for each field.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - "tan" for tangential data for each field
+                - "sag" for sagittal data for each field
 
             If a field or field name is given then this will return a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
@@ -312,8 +319,11 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         Parameters
         ----------
         key : :class:`.Field` | str
-            This can be: a field object, the name of a field, "tan" for tangential
-            data for each field, "sag" for sagittal data for each field.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - "tan" for tangential data for each field
+                - "sag" for sagittal data for each field
 
             If a field or field name is given then this will return a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
@@ -365,8 +375,11 @@ class BaseMtfOutput(AnalysisOutput[T_MtfExecMetaData]):
         Parameters
         ----------
         key : :class:`.Field` | str
-            This can be: a field object, the name of a field, "tan" for tangential
-            data for each field, "sag" for sagittal data for each field.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - "tan" for tangential data for each field
+                - "sag" for sagittal data for each field
 
         kwargs : Keyword Arguments
             Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
@@ -519,11 +532,17 @@ class BaseThroughFocusMtfExecMetadata(BaseExecMetadata):
     """Base metadata for MTF analysis executions."""
 
     fields: dict[str, FieldData]
+    """The fields used in the analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     delta_focus: RealQuantityTy
+    """The focus step size used in the analysis."""
     freq: RealQuantityTy
+    """The spatial frequency used in the analysis."""
     num_of_steps: int
+    """The number of focus steps used in the analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -560,7 +579,7 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         dtypes = []
@@ -594,8 +613,11 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         Parameters
         ----------
         key : :class:`.Field` | str
-            This can be: a field object, the name of a field, "tan" for tangential
-            data for each field, "sag" for sagittal data for each field.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - "tan" for tangential data for each field
+                - "sag" for sagittal data for each field
 
             If a field or field name is given then this will return a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
@@ -768,8 +790,11 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         Parameters
         ----------
         key : :class:`.Field` | str
-            This can be: a field object, the name of a field, "tan" for tangential
-            data for each field, "sag" for sagittal data for each field.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - "tan" for tangential data for each field
+                - "sag" for sagittal data for each field
 
             If a field or field name is given then this will return a tuple consisting
             of two arrays: the first being the tangential data and the second the sagittal
@@ -821,8 +846,11 @@ class BaseThroughFocusMtfOutput(AnalysisOutput[T_TfmExecMetaData]):
         Parameters
         ----------
         key : :class:`.Field` | str
-            This can be: a field object, the name of a field, "tan" for tangential
-            data for each field, "sag" for sagittal data for each field.
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - "tan" for tangential data for each field
+                - "sag" for sagittal data for each field
 
         kwargs : Keyword Arguments
             Optional arguments to forward to :func:`scipy.interpolate.make_interp_spline`.
@@ -970,17 +998,29 @@ class BaseMtfVsFieldExecMetadata(BaseExecMetadata):
     """Base metadata for MTF versus field analysis executions."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     used_pol: bool
+    """Whether polarization was used in the analysis."""
     scan_type: Literal["+y", "+x", "-y", "-x", "+Elevation", "-Elevation", "+Azimuth", "-Azimuth"]
+    """The type of scan performed in the analysis."""
     remove_vignetting: bool
+    """Whether vignetting was removed in the analysis."""
     field_density: int
+    """The density of the field sampling in the analysis."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
     freqs: dict[str, RealQuantityTy]
+    """The spatial frequencies used in the analysis."""
     field_units: PlainUnit
+    """The units used for the field values in the analysis."""
     max_field_r: RealQuantityTy
+    """The maximum radial field value in the analysis."""
     max_field_x: RealQuantityTy
+    """The maximum X field value in the analysis."""
     max_field_y: RealQuantityTy
+    """The maximum Y field value in the analysis."""
     field_normalization_type: Literal["radial", "rectangular"]
+    """The type of field normalization used in the analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -1035,7 +1075,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         dtypes = []
@@ -1078,7 +1118,29 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
     ) -> DoubleArrayQuantityTy: ...
 
     def __getitem__(self, key):
-        """Get MTF data array(s) by field object or identifying name."""
+        """Get MTF data array(s) by field object or identifying name.
+
+        Parameters
+        ----------
+        key : {"freq_1", "freq_2", "freq_3", "freq_4", "freq_5", "freq_6", "tan", "sag"}
+            This can be "freq_1" to "freq_6", "tan" for tangential
+            data for each frequency, "sag" for sagittal data for each frequency.
+
+            If a frequency is given then this will return a tuple consisting
+            of two arrays: the first being the tangential data and the second the sagittal
+            data. If the name is suffixed with "_tan" then a single array is returned, and
+            similarly for "_sag".
+
+            If "tan" or "sag" is given, and this output holds results for multiple frequencies,
+            then a structured array is returned, consisting of the MTF data for each frequency
+            as named entries. Otherwise a single array is returned for outputs holding one
+            frequency.
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array(s) containing the relevant data, as outlined above.
+        """
         if key is None:
             raise ValueError(
                 "Key cannot be None. This likely indicates that you used "
@@ -1232,7 +1294,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
         """Whether the output represents polychromatic MTF data."""
         return len(self.metadata.waves) > 1
 
-    def _ipython_key_completions_(self):
+    def _ipython_key_completions_(self) -> tuple[str, ...]:
         return tuple(self.metadata.fields.keys()) + ("tan", "sag") + self.keys()  # type: ignore[attr-defined]
 
     def _scan_solution_plot_hook(self, fig, colors: tuple[tuple[float, float, float, float]]):
@@ -1273,7 +1335,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         Parameters
         ----------
-        key : str
+        key : {"freq_1", "freq_2", "freq_3", "freq_4", "freq_5", "freq_6", "tan", "sag"}
             This can be "freq_1" to "freq_6", "tan" for tangential
             data for each frequency, "sag" for sagittal data for each frequency.
 
@@ -1289,7 +1351,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         Returns
         -------
-        out : :class:`numpy.ndarray` | None
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`] | None
             The array(s) containing the relevant data, as outlined above. If the output does
             not hold data corresponding to `key`, then `None` will be returned instead.
         """
@@ -1308,7 +1370,7 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
         Parameters
         ----------
-        key : str
+        key : {"freq_1", "freq_2", "freq_3", "freq_4", "freq_5", "freq_6", "tan", "sag"}
             This can be "freq_1" to "freq_6", "tan" for tangential
             data for each frequency, "sag" for sagittal data for each frequency.
 
@@ -1359,13 +1421,31 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
     ) -> tuple["Figure", "Axes"]:
         """Plot the MTF versus spatial frequency output results on a single figure.
 
-        .. note ::
-
-            See :meth:`.Output.plot` for details on the arguments `fig`, `title`, `show`; and
-            on the return values.
-
         Parameters
         ----------
+        fig : :class:`matplotlib.Figure` | None
+            A pre-existing figure to plot the results onto. The current axis of this figure will
+            be used.
+
+            Default: None, such that a new figure is created.
+
+        header : str | bool
+            A custom Figure super-title, or flag indicating whether to use default header.
+
+            Default: True, such that the default header is used.
+
+        title : str | bool
+            A custom Axes title string, or flag indicating whether to use default title.
+
+            Default: True, such that the default title is used.
+
+        show : bool
+            Whether to display the resulting figure. This argument is effectively ignored when
+            in an IPython environment such as a Jupyter Notebook, as plots will automatically
+            be shown anyway after the execution of a cell.
+
+            Default: True
+
         logx : bool
             Whether to use a log-scale on the x-axis.
 
@@ -1376,9 +1456,9 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
 
             Default: False
 
-        cmap : str | :class:`matplotlib.colors.Colormap`
+        cmap : str | :class:`matplotlib.colors.Colormap` | None
             Name of a colormap, or a colormap object itself. This will be sampled from
-            to plot the individual field data traces.
+            to plot the individual wavelength data traces.
 
             Default: None, such that the default in ``matplotlib.rcParams["image.cmap"]`` is used.
 
@@ -1386,6 +1466,14 @@ class BaseMtfVsFieldOutput(AnalysisOutput[T_MtfVsFieldExecMetaData]):
             See the `tight` argument in :meth:`matplotlib.Axes.autoscale`.
 
             Default: True
+
+        Returns
+        -------
+        fig : :class:`matplotlib.Figure`
+            The figure object.
+
+        ax : :class:`matplotlib.Axes`
+            The corresponding axes object(s).
         """
         from matplotlib.axes import Axes
         from matplotlib.lines import Line2D
@@ -1446,8 +1534,11 @@ class FftMtfExecMetadata(BaseMtfExecMetadata):
     """FFT-MTF analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the FFT-MTF was evaluated."""
     mtf_type: Literal["modulation", "real", "imag", "phase", "square"]
+    """The type of MTF response being analyzed."""
     includes_diff_lim: bool
+    """Whether the FFT-MTF analysis results include diffraction limited data."""
 
     _name_formatter = {
         **BaseMtfExecMetadata._name_formatter,
@@ -1474,11 +1565,47 @@ class FftMtfOutput(BaseMtfOutput[FftMtfExecMetadata]):
     """Analysis results class for FFT-MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftMtfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.FftMtf, metadata=metadata, *args, **kwargs)
 
     def __getitem__(self, key):  # pyright: ignore[reportIncompatibleMethodOverride]
-        """Get MTF data array(s) by field object or identifying name."""
+        """Get MTF data array(s) by field object or identifying name.
+
+        Parameters
+        ----------
+        key : :class:`.Field` | str
+            This can be given as:
+                - a :class:`.Field` instance directly (for example, ``opsys.fields.maximum_y``)
+                - a string representing the field name (for example, "custom field name")
+                - "tan" for tangential data for each field
+                - "sag" for sagittal data for each field
+                - "diff_lim" for diffraction limited data
+
+            If a field or field name is given then this will return a tuple consisting
+            of two arrays: the first being the tangential data and the second the sagittal
+            data. If the name is suffixed with "_tan" then a single array is returned, and
+            similarly for "_sag".
+
+            If "tan" or "sag" is given, and this output holds results for multiple fields,
+            then a structured array is returned, consisting of the MTF data for each field
+            as named entries. Otherwise a single array is returned for outputs holding one
+            field.
+
+        Returns
+        -------
+        out : :class:`pint.Quantity`[:class:`numpy.ndarray`]
+            The array(s) containing the relevant data, as outlined above.
+
+        Raises
+        ------
+        KeyError
+            If `key` is a string that does not match any of the expected formats, or if it
+            is a field object whose name does not match any of the fields in this output.
+        TypeError
+            If `key` is not a string or a field object.
+        ValueError
+            If `key` is None. This likely indicates that the 'get_field' method was used with an invalid input.
+        """
         if isinstance(key, str) and key.casefold() == "diff_lim":
             if not self.has_diff_lim_data:
                 raise KeyError("This FFT-MTF output does not contain diffraction limited data.")
@@ -1508,6 +1635,7 @@ class FftThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """FFT Through Focus MTF analysis execution metadata."""
 
     mtf_type: Literal["modulation", "real", "imag", "phase", "square"]
+    """The type of MTF response being analyzed."""
 
     _name_formatter = {
         **BaseThroughFocusMtfExecMetadata._name_formatter,
@@ -1528,7 +1656,7 @@ class FftThroughFocusMtfOutput(BaseThroughFocusMtfOutput[FftThroughFocusMtfExecM
     """Analysis results class for FFT Through Focus MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: FftThroughFocusMtfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.FftThroughFocusMtf,
@@ -1553,7 +1681,7 @@ class FftMtfVsFieldOutput(BaseMtfVsFieldOutput[FftMtfVsFieldExecMetadata]):
     """Analysis results class for FFT MTF versus field analysis executions."""
 
     def __init__(self, TheResults, metadata: FftMtfVsFieldExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.FftMtfvsField,
@@ -1582,7 +1710,7 @@ class HuygensMtfOutput(BaseMtfOutput[HuygensMtfExecMetadata]):
     """Analysis results class for Huygens MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensMtfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.HuygensMtf,
@@ -1610,7 +1738,7 @@ class HuygensThroughFocusMtfOutput(BaseThroughFocusMtfOutput[HuygensThroughFocus
     """Analysis results class for Huygens Through Focus MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensThroughFocusMtfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.HuygensThroughFocusMtf,
@@ -1629,6 +1757,7 @@ class HuygensMtfVsFieldExecMetadata(BaseMtfVsFieldExecMetadata):
     """Huygens MTF versus field analysis execution metadata."""
 
     image_delta: float
+    """The image delta value for the Huygens MTF versus field analysis."""
 
     _name_formatter = {
         **BaseMtfVsFieldExecMetadata._name_formatter,
@@ -1647,7 +1776,7 @@ class HuygensMtfVsFieldOutput(BaseMtfVsFieldOutput[HuygensMtfVsFieldExecMetadata
     """Analysis results class for Huygens MTF versus field analysis executions."""
 
     def __init__(self, TheResults, metadata: HuygensMtfVsFieldExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.HuygensMtfvsField,
@@ -1670,7 +1799,9 @@ class GeometricMtfExecMetadata(BaseMtfExecMetadata):
     """Geometric MTF analysis execution metadata."""
 
     mult_by_diff_lim: bool
+    """Whether the geometric MTF is multiplied by the diffraction limit."""
     scattered_rays: bool
+    """Whether scattered rays are considered in the geometric MTF analysis."""
 
     _name_formatter = {
         **BaseMtfExecMetadata._name_formatter,
@@ -1690,7 +1821,7 @@ class GeometricMtfOutput(BaseMtfOutput[GeometricMtfExecMetadata]):
     """Analysis results class for Geometric MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: GeometricMtfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.GeometricMtf,
@@ -1713,8 +1844,11 @@ class NscGeometricMtfExecMetadata(BaseMtfExecMetadata):
     """NSC Geometric MTF analysis execution metadata."""
 
     detector_info: BasicEditorRowInfo
+    """Information about the detector used in the NSC Geometric MTF analysis."""
     zrd_file: Optional[Path]
+    """Path to the possible ray database file used in the NSC Geometric MTF analysis."""
     ray_filter: str
+    """The ray filter applied in the NSC Geometric MTF analysis."""
 
     _name_formatter = {
         **BaseMtfExecMetadata._name_formatter,
@@ -1741,7 +1875,7 @@ class NscGeometricMtfOutput(BaseMtfOutput[NscGeometricMtfExecMetadata]):
     """Analysis results class for NSC Geometric MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: NscGeometricMtfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.NSCGeometricMtf,
@@ -1761,7 +1895,9 @@ class GeometricThroughFocusMtfExecMetadata(BaseThroughFocusMtfExecMetadata):
     """Geometric Through Focus MTF analysis execution metadata."""
 
     mult_by_diff_lim: bool
+    """Whether the geometric through focus MTF is multiplied by the diffraction limit."""
     scattered_rays: bool
+    """Whether scattered rays are considered in the geometric through focus MTF analysis."""
 
     _name_formatter = {
         **BaseThroughFocusMtfExecMetadata._name_formatter,
@@ -1781,7 +1917,7 @@ class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput[GeometricThroughF
     """Analysis results class for Geometric Through Focus MTF analysis executions."""
 
     def __init__(self, TheResults, metadata: GeometricThroughFocusMtfExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.GeometricThroughFocusMtf,
@@ -1798,18 +1934,12 @@ class GeometricThroughFocusMtfOutput(BaseThroughFocusMtfOutput[GeometricThroughF
 
 @dataclass(frozen=True, eq=False)
 class GeometricMtfVsFieldExecMetadata(BaseMtfVsFieldExecMetadata):
-    """Metadata for Geometric MTF vs Field analysis executions.
-
-    Attributes
-    ----------
-    mult_by_diff_lim : bool
-        Whether the MTF is scaled by the diffraction limit.
-    scattered_rays : bool
-        Whether ray scattering was enabled.
-    """
+    """Metadata for Geometric MTF vs Field analysis executions."""
 
     mult_by_diff_lim: bool
+    """Whether the geometric MTF vs Field is multiplied by the diffraction limit."""
     scattered_rays: bool
+    """Whether scattered rays are considered in the geometric MTF vs Field analysis."""
 
     _name_formatter = {
         **BaseMtfVsFieldExecMetadata._name_formatter,
@@ -1829,7 +1959,7 @@ class GeometricMtfVsFieldOutput(BaseMtfVsFieldOutput[GeometricMtfVsFieldExecMeta
     """Analysis results class for Geometric MTF vs Field analysis executions."""
 
     def __init__(self, TheResults, metadata: GeometricMtfVsFieldExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.GeometricMtfvsField,

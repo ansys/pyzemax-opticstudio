@@ -53,13 +53,21 @@ class WavefrontMapExecMetadata(BaseExecMetadata):
     """Wavefront map analysis execution metadata."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the wavefront was evaluated."""
     field: dict[str, FieldData]
+    """The field used in the analysis."""
     wave: dict[str, WavelengthData]
+    """The wavelength used in the analysis."""
     polarization: Literal["ex", "ey", "ez"]
+    """The polarization type used in the analysis."""
     ref_wave: dict[str, WavelengthData]
+    """The reference wavelength used in the analysis."""
     used_exit_pupil: bool
+    """Whether the exit pupil was used in the analysis."""
     removed_tilt: bool
+    """Whether tilt was removed from the wavefront."""
     subaper_xyr: DoubleArrayTy
+    """The sub-aperture parameters (Sx, Sy, Sr) used in the analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -92,7 +100,7 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
     __zlabel = "Wavefront Error [waves]"
 
     def __init__(self, TheResults, metadata: WavefrontMapExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.WavefrontMap, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
@@ -312,7 +320,7 @@ class WavefrontMapOutput(AnalysisOutput[WavefrontMapExecMetadata]):
 
             Default: True
 
-        plot_type : Literal["image", "surface", "contour", "contourf"]
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.

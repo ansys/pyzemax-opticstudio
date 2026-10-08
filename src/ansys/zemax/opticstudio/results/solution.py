@@ -73,7 +73,7 @@ class OutputSolution(Solution):
     """
 
     def __init__(self, name: str, outputs: Iterable[Output] | None = None):
-        """Construct the solution."""
+        """Initialize the solution."""
         super().__init__(name)
 
         self.__outputs: defaultdict[type, list[Output]] = defaultdict(list)
@@ -209,7 +209,7 @@ class ParamCycleSolution(Solution, Generic[T_ValueType, T_ResultsInnerType]):
         cycle_values: list[T_ValueType],
         cycle_results: list[T_ResultsInnerType],
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         super().__init__(name)
         self.__param: Parameter[T_ValueType] = param
         self.__param_name = self.param.name
@@ -254,7 +254,7 @@ class ParamScanSolution(Solution, Generic[T_NumericValueType, T_ResultsInnerType
         scan_results: list[T_ResultsInnerType],
         delta_mode: bool,
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         super().__init__(name)
         self.__param: NumericParameter[T_NumericValueType] = param
         self.__param_name = self.param.name
@@ -321,7 +321,7 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
         cycle_values: list[T_ValueType],
         outputs: list[T_AnalysisResultsInnerType],
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         dummy_output = next(out for out in outputs if out is not None)
         super().__init__(
             f"{dummy_output.description} across {param.name}",
@@ -342,7 +342,7 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             File to save the generated figure image to.
 
         kwargs : Keyword Arguments
@@ -372,13 +372,17 @@ class AnalysisParamCycleSolution(ParamCycleSolution[T_ValueType, T_AnalysisResul
         ----------
         show : bool
             Whether to show the figure after plotting (ignored in notebooks if inline).
-        kwargs : dict
+
+            Default: True
+
+        kwargs : Keyword Arguments
             Additional keyword arguments forwarded to output-specific plot hooks.
 
         Returns
         -------
         fig : :class:`matplotlib.figure.Figure`
             The figure object containing the plot.
+
         axes : list[:class:`matplotlib.axes.Axes`]
             The list of axes objects in the figure.
 
@@ -487,7 +491,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
         outputs: list[T_AnalysisResultsInnerType],
         delta_mode: bool,
     ):
-        """Construct the solution."""
+        """Initialize the solution."""
         dummy_output = next(out for out in outputs if out is not None)
         super().__init__(
             f"{dummy_output.description} across {param.name}",
@@ -509,7 +513,7 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         Parameters
         ----------
-        filename : str | Path
+        filename : str | pathlib.Path
             File to save the generated figure image to.
 
         kwargs : Keyword Arguments
@@ -650,18 +654,18 @@ class AnalysisParamScanSolution(ParamScanSolution[T_NumericValueType, T_Analysis
 
         Parameters
         ----------
-        filename : str | Path | None
+        filename : str | pathlib.Path | None
             The file path to save the resulting GIF to.
 
             Default: None, such that the GIF will be saved to the current working directory
             with a default name based on the solution name.
 
-        kwargs : dict
+        kwargs : Keyword Arguments
             Additional keyword arguments forwarded to :meth:`pyvista.Plotter.add_mesh`.
 
         Returns
         -------
-        filepath : Path
+        filepath : pathlib.Path
             The path to the saved GIF file.
 
         Raises

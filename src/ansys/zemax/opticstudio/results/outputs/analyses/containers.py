@@ -41,7 +41,7 @@ class DataSeries:
     """
 
     def __init__(self, TheSeries, description: str):
-        """Construct the series."""
+        """Initialize the series."""
         self.__TheSeries = TheSeries
         self.__xdata: DoubleArrayTy = np.array(self.TheSeries.XData.Data)
         self.__ydata: DoubleArrayTy = np.array(self.TheSeries.YData.Data)
@@ -248,7 +248,7 @@ class DataGrid:
     """Data container for grid results."""
 
     def __init__(self, TheGrid, description: str):
-        """Construct the grid."""
+        """Initialize the grid."""
         self.__TheGrid = TheGrid
         self.__values = np.array(self.TheGrid.Values)
 

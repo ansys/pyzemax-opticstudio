@@ -52,13 +52,21 @@ class RaySegmentCommon(BaseFrozenData):
     """Basic segment data held by all rays."""
 
     level: np.int32
+    """The hierarchical level of the ray segment."""
     parent: np.int32
+    """The parent segment index of the ray segment."""
     hit_obj: np.int32
+    """The object number that the ray segment hit."""
     status: RayStatus
+    """The status of the ray segment."""
     x: FloatPQuantityTy
+    """The x-coordinate of the ray segment."""
     y: FloatPQuantityTy
+    """The y-coordinate of the ray segment."""
     z: FloatPQuantityTy
+    """The z-coordinate of the ray segment."""
     intensity: FloatPQuantityTy
+    """The intensity of the ray segment."""
 
     # Whether the float values are single or double precision
     _has_dbl_prec: ClassVar[bool] = True
@@ -139,7 +147,18 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        """Get the specific data in a named column, or all segment data at a given row / slice.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"level", "parent", "hit_obj", "status", "x", "y", "z", "intensity"}
+            The index, slice, array of indices, or column name to access.
+
+        Returns
+        -------
+        :class:`.StructuredRaySegmentArray` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+            The data corresponding to the specified key.
+        """
         x = super().__getitem__(key)
 
         if isinstance(key, str):
@@ -242,7 +261,7 @@ class StructuredRaySegmentArray(  # pyright: ignore[reportGeneralTypeIssues]
 
         Parameters
         ----------
-        title : str, optional
+        title : str | None
             Title for the table.
 
             Default: None
@@ -276,7 +295,7 @@ class StructuredMultiRayCollection(Generic[T_SegmentArray, T_Segment]):
         wavelengths: FloatArrayQuantityTy,
         units_map: dict[str, PlainUnit],
     ):
-        """Construct the ray data object from the segment data array."""
+        """Initialize the ray data object from the segment data array."""
         assert segs_per_ray.size == wavelengths.m.size
 
         self._data: StructArrayTy = data

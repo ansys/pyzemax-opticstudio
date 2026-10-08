@@ -33,8 +33,11 @@ class CreateArchiveExecMetadata(BaseExecMetadata):
     """Create Zemax Archive execution metadata."""
 
     zar_file: Path
+    """The path to the generated Zemax Archive file."""
     use_data_compression: bool
+    """Whether data compression was used for the archive."""
     overwrite: bool
+    """Whether an existing archive file was overwritten."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -54,7 +57,7 @@ class CreateArchiveOutput(ToolOutput[CreateArchiveExecMetadata]):
     """Results from the execution of :meth:`.CreateZARTool.run`."""
 
     def __init__(self, metadata: CreateArchiveExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.CreateZAR, metadata, *args, **kwargs)
 
     @property
@@ -73,7 +76,9 @@ class ArchivedFileOverwriteStatus:
     """Status of a file in a Zemax Archive regarding overwriting."""
 
     filename: str
+    """The name of the file in the Zemax Archive."""
     overwritten: bool
+    """Whether the file was overwritten in the Zemax Archive."""
 
     def to_string(self) -> str:
         """Convert to string representation of the overwrite status."""
@@ -86,9 +91,13 @@ class RestoreArchiveExecMetadata(BaseExecMetadata):
     """Restore Zemax Archive execution metadata."""
 
     zar_file: Path
+    """The Zemax Archive file which is being restored."""
     output_folder: Path
+    """The folder where the restored files will be placed."""
     file_status: list[ArchivedFileOverwriteStatus]
+    """The list of files in the archive along with their overwrite status."""
     to_project_directory: bool
+    """Whether the files are being restored to the project directory."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -111,7 +120,7 @@ class RestoreArchiveOutput(ToolOutput[RestoreArchiveExecMetadata]):
     """Results from the execution of :meth:`.RestoreZARTool.run`."""
 
     def __init__(self, metadata: RestoreArchiveExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.RestoreZAR, metadata, *args, **kwargs)
 
     @property

@@ -35,9 +35,13 @@ class File:
     """A file in the context of the File Manager tool."""
 
     name: str
+    """Name of the file."""
     known_folder: KnownFolder
+    """Known folder where the file is located."""
     relative_path: str
+    """Relative path of the file within the known folder."""
     source: FileSource
+    """Source of the file."""
 
     def __post_init__(self):
         """Convert string inputs to enums."""
@@ -61,6 +65,7 @@ class FileWithOverwrite(File):
     """A file with an overwrite status."""
 
     overwrite: bool
+    """Indicates whether the file should be overwritten."""
 
     def asdict(self) -> dict:
         """Return a JSON-serializable dict representation of this file."""
@@ -108,8 +113,11 @@ class FileManagerExecMetadata(BaseExecMetadata):
     """Metadata for the execution of the File Manager tool."""
 
     files_in_use: list[File]
+    """List of files currently in use."""
     additional_files: list[File]
+    """List of additional files managed by the tool."""
     all_to: str
+    """Destination folder for all files."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -128,7 +136,7 @@ class FileManagerOutput(ToolOutput[FileManagerExecMetadata]):
     """Results from the execution of File Manager tool operations."""
 
     def __init__(self, metadata: FileManagerExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.FileManager, metadata, *args, **kwargs)
 
     @property
@@ -142,7 +150,9 @@ class ConvertProjectToFileExecMetadata(BaseExecMetadata):
     """Metadata for the execution of the Convert Project to File tool."""
 
     output_folder: Path
+    """Path to the output folder."""
     files_in_use: list[FileWithOverwrite]
+    """List of files currently in use, with their overwrite status."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -161,7 +171,7 @@ class ConvertProjectToFileOutput(ToolOutput[ConvertProjectToFileExecMetadata]):
     """Results from the execution of Convert Project to File tool operations."""
 
     def __init__(self, metadata: ConvertProjectToFileExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.ProjectToFileConverter, metadata, *args, **kwargs)
 
     @property

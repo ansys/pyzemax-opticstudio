@@ -75,7 +75,9 @@ class BaseSurfaceExecMetadata(BaseExecMetadata):
     """The base of surface-related analyses."""
 
     surf_info: BasicEditorRowInfo
+    """Information about the surface at which the surface analysis was evaluated."""
     lens_units: PlainUnit
+    """The lens units of the underlying system that the analysis was executed on."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -102,7 +104,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
@@ -313,7 +315,7 @@ class BaseSurfaceOutput(AnalysisOutput[T_SurfaceExecMetaData]):
 
             Default: True
 
-        plot_type : Literal["image", "surface", "contour", "contourf"]
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
@@ -454,6 +456,7 @@ class BaseCrossExecMetadata(BaseSurfaceExecMetadata):
     """Base of surface-cross-related analyses."""
 
     angle: RealQuantityTy
+    """The angle at which the surface-cross analysis was performed."""
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -483,7 +486,7 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataSeries) == 1
@@ -610,7 +613,7 @@ class BaseCrossOutput(AnalysisOutput[T_SurfaceCrossExecMetaData]):
 
             Default: True
 
-        plot_type : Literal["image", "surface", "contour", "contourf"]
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.
@@ -665,9 +668,13 @@ class SurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     """The surface sag analysis metadata."""
 
     remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applied)."""
     consider_off_axis_aperture: bool
+    """Whether off-axis aperture was considered."""
     reversed: bool
+    """Whether the surface sag BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -697,7 +704,7 @@ class SurfaceSagOutput(BaseSurfaceOutput[SurfaceSagExecMetadata]):
     __zlabel = "Surface Sag"
 
     def __init__(self, TheResults, metadata: SurfaceSagExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.SurfaceSag, metadata=metadata, *args, **kwargs)
 
     @property
@@ -734,9 +741,13 @@ class NscSurfaceSagExecMetadata(BaseSurfaceExecMetadata):
     """The surface sag analysis metadata."""
 
     face: str
+    """The face of the object on which the analysis was performed."""
     remove_option: Literal["base", "bfs", "average", "min"] | None
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applied)."""
     reversed: bool
+    """Whether the surface sag BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -760,7 +771,7 @@ class NscSurfaceSagOutput(BaseSurfaceOutput[NscSurfaceSagExecMetadata]):
     __zlabel = "Surface Sag"
 
     def __init__(self, TheResults, metadata: NscSurfaceSagExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.NSCSurfaceSag, metadata=metadata, *args, **kwargs)
 
     @property
@@ -787,9 +798,13 @@ class SurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
     """The surface sag cross analysis metadata."""
 
     remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applied)."""
     consider_off_axis_aperture: bool
+    """Whether off-axis aperture was considered."""
     reversed: bool
+    """Whether the surface sag BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseCrossExecMetadata._name_formatter,
@@ -820,7 +835,7 @@ class SurfaceSagCrossOutput(BaseCrossOutput[SurfaceSagCrossExecMetadata]):
     __ylabel = "Surface Sag"
 
     def __init__(self, TheResults, metadata: SurfaceSagCrossExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.SurfaceSagCross,
@@ -868,10 +883,15 @@ class NscSurfaceSagCrossExecMetadata(BaseCrossExecMetadata):
     """The surface sag analysis metadata."""
 
     face: str
+    """The face of the object on which the analysis was performed."""
     axis: Literal["x", "y"]
+    """The axis along which the surface sag cross section was taken."""
     remove_option: Literal["base", "bfs", "average", "min"] | None
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applied)."""
     reversed: bool
+    """Whether the surface sag BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseCrossExecMetadata._name_formatter,
@@ -895,7 +915,7 @@ class NscSurfaceSagCrossOutput(BaseCrossOutput[NscSurfaceSagCrossExecMetadata]):
     __ylabel = "Surface Sag"
 
     def __init__(self, TheResults, metadata: NscSurfaceSagCrossExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.NSCSurfaceSag,
@@ -935,10 +955,14 @@ class SurfaceSlopeExecMetadata(BaseSurfaceExecMetadata):
     """The surface slope analysis metadata."""
 
     remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applied)."""
     data: Literal["tangential", "sagittal", "x", "y", "modulus"]
     consider_off_axis_aperture: bool
+    """Whether off-axis aperture was considered."""
     reversed: bool
+    """Whether the surface slope BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -970,7 +994,7 @@ class SurfaceSlopeOutput(BaseSurfaceOutput[SurfaceSlopeExecMetadata]):
     __zlabel = "Surface Slope"
 
     def __init__(self, TheResults, metadata: SurfaceSlopeExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.SurfaceSlope, metadata=metadata, *args, **kwargs)
 
     @property
@@ -1010,10 +1034,15 @@ class SurfaceSlopeCrossExecMetadata(BaseCrossExecMetadata):
     """The surface slope cross analysis metadata."""
 
     remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applied)."""
     data: Literal["tangential", "sagittal", "x", "y", "modulus"]
+    """The type of surface slope data."""
     consider_off_axis_aperture: bool
+    """Whether off-axis aperture was considered."""
     reversed: bool
+    """Whether the surface sag BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseCrossExecMetadata._name_formatter,
@@ -1045,7 +1074,7 @@ class SurfaceSlopeCrossOutput(BaseCrossOutput[SurfaceSlopeCrossExecMetadata]):
     __ylabel = "Surface Slope"
 
     def __init__(self, TheResults, metadata: SurfaceSlopeCrossExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.SurfaceSlopeCross,
@@ -1096,10 +1125,15 @@ class SurfaceCurvatureExecMetadata(BaseSurfaceExecMetadata):
     """The surface curvature analysis metadata."""
 
     remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applicable)."""
     data: Literal["tangential", "sagittal", "x", "y", "modulus"]
+    """The type of surface curvature data."""
     consider_off_axis_aperture: bool
+    """Whether off-axis aperture was considered."""
     reversed: bool
+    """Whether the surface sag BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -1131,7 +1165,7 @@ class SurfaceCurvatureOutput(BaseSurfaceOutput[SurfaceCurvatureExecMetadata]):
     __zlabel = "Surface Curvature"
 
     def __init__(self, TheResults, metadata: SurfaceCurvatureExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.SurfaceCurvature,
@@ -1177,10 +1211,15 @@ class SurfaceCurvatureCrossExecMetadata(BaseCrossExecMetadata):
     """The surface curvature cross analysis metadata."""
 
     remove_option: Literal["none", "radius", "bfs", "base_sag", "composite_sag"]
+    """The sag component removed from the surface."""
     criterion: Literal["min_volume", "min_rms", "min_rms_with_offset"]
+    """The criterion used for the BFS removal (if applicable)."""
     data: Literal["tangential", "sagittal", "x", "y", "modulus"]
+    """The type of surface curvature data."""
     consider_off_axis_aperture: bool
+    """Whether off-axis aperture was considered."""
     reversed: bool
+    """Whether the surface sag BFS minimum volume removal was reversed (if applicable)."""
 
     _name_formatter = {
         **BaseCrossExecMetadata._name_formatter,
@@ -1212,7 +1251,7 @@ class SurfaceCurvatureCrossOutput(BaseCrossOutput[SurfaceCurvatureCrossExecMetad
     __ylabel = "Surface Curvature"
 
     def __init__(self, TheResults, metadata: SurfaceCurvatureCrossExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.SurfaceCurvatureCross,
@@ -1263,9 +1302,13 @@ class SurfacePhaseExecMetadata(BaseSurfaceExecMetadata):
     """The Surface Phase analysis metadata."""
 
     remove_piston: bool
+    """Whether the piston component is removed from the surface phase."""
     remove_tilt_x: bool
+    """Whether the tilt in the x-direction is removed from the surface phase."""
     remove_tilt_y: bool
+    """Whether the tilt in the y-direction is removed from the surface phase."""
     remove_power: bool
+    """Whether the power component is removed from the surface phase."""
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -1285,7 +1328,7 @@ class SurfacePhaseOutput(BaseSurfaceOutput[SurfacePhaseExecMetadata]):
     __zlabel = "Surface Phase"
 
     def __init__(self, TheResults, metadata: SurfacePhaseExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.SurfacePhase, metadata=metadata, *args, **kwargs)
 
     @property
@@ -1312,9 +1355,13 @@ class SurfacePhaseCrossExecMetadata(BaseCrossExecMetadata):
     """Surface Phase analysis execution metadata."""
 
     remove_piston: bool
+    """Whether the piston component is removed from the surface phase."""
     remove_tilt_x: bool
+    """Whether the tilt in the x-direction is removed from the surface phase."""
     remove_tilt_y: bool
+    """Whether the tilt in the y-direction is removed from the surface phase."""
     remove_power: bool
+    """Whether the power component is removed from the surface phase."""
 
     _name_formatter = {
         **BaseCrossExecMetadata._name_formatter,
@@ -1333,7 +1380,7 @@ class SurfacePhaseCrossOutput(BaseCrossOutput[SurfacePhaseCrossExecMetadata]):
     __ylabel = "Surface Phase"
 
     def __init__(self, TheResults, metadata: SurfacePhaseCrossExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.SurfacePhaseCross,
@@ -1373,11 +1420,16 @@ class SurfacePhaseSlopeExecMetadata(BaseSurfaceExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
     remove_piston: bool
+    """Whether the piston component is removed from the surface phase."""
     remove_tilt_x: bool
+    """Whether the tilt in the x-direction is removed from the surface phase."""
     remove_tilt_y: bool
+    """Whether the tilt in the y-direction is removed from the surface phase."""
     remove_power: bool
+    """Whether the power component is removed from the surface phase."""
 
     data: str
+    """The type of data represented in the surface phase slope analysis."""
 
     _name_formatter = {
         **BaseSurfaceExecMetadata._name_formatter,
@@ -1402,7 +1454,7 @@ class SurfacePhaseSlopeOutput(BaseSurfaceOutput[SurfacePhaseSlopeExecMetadata]):
     __zlabel = "Surface Phase Slope"
 
     def __init__(self, TheResults, metadata: SurfacePhaseSlopeExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.SurfacePhaseSlope,
@@ -1437,11 +1489,16 @@ class SurfacePhaseSlopeCrossExecMetadata(BaseCrossExecMetadata):
     _title_base_levels: ClassVar[int] = 1
 
     remove_piston: bool
+    """Whether the piston component is removed from the surface phase slope cross."""
     remove_tilt_x: bool
+    """Whether the tilt in the x-direction is removed from the surface phase slope cross."""
     remove_tilt_y: bool
+    """Whether the tilt in the y-direction is removed from the surface phase slope cross."""
     remove_power: bool
+    """Whether the power component is removed from the surface phase slope cross."""
 
     data: str
+    """The type of data represented in the surface phase slope cross analysis."""
 
     _name_formatter = {
         **BaseCrossExecMetadata._name_formatter,
@@ -1466,7 +1523,7 @@ class SurfacePhaseSlopeCrossOutput(BaseCrossOutput[SurfacePhaseSlopeCrossExecMet
     __ylabel = "Surface Phase Slope"
 
     def __init__(self, TheResults, metadata: SurfacePhaseSlopeCrossExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.SurfacePhaseSlopeCross,

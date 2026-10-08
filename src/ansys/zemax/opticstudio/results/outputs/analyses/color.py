@@ -45,9 +45,13 @@ class LateralColorExecMetadata(BaseExecMetadata):
     """Metadata for Lateral Color analysis executions."""
 
     mode: Literal["Shortest-Longest Wavelengths Difference", "Polychromatic"]
+    """The mode of the lateral color analysis."""
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the lateral color analysis."""
     units: PlainUnit
+    """The units of the lateral color analysis results."""
     included_airy: bool
+    """Whether the Airy disk is included in the lateral color analysis results."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -66,7 +70,7 @@ class LateralColorOutput(AnalysisOutput[LateralColorExecMetadata]):
     """Analysis results class for Lateral Color analysis executions."""
 
     def __init__(self, TheResults, metadata: LateralColorExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.LateralColor, metadata, *args, **kwargs)
 
         if self.metadata.mode == "Polychromatic":
@@ -374,8 +378,11 @@ class ChromaticFocalShiftExecMetadata(BaseExecMetadata):
     """Metadata for Chromatic Focal Shift analysis executions."""
 
     ref_wave: WavelengthData
+    """The reference wavelength for the chromatic focal shift analysis."""
     pupil_zone: float
+    """The pupil zone for the chromatic focal shift analysis."""
     units: PlainUnit
+    """The units of the chromatic focal shift analysis results."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -391,7 +398,7 @@ class ChromaticFocalShiftOutput(AnalysisOutput[ChromaticFocalShiftExecMetadata])
     """Analysis results class for Chromatic Focal Shift analysis executions."""
 
     def __init__(self, TheResults, metadata: ChromaticFocalShiftExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.FocalShiftDiagram, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataSeries) == 1

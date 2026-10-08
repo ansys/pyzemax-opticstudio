@@ -43,11 +43,17 @@ class FieldCurvatureAndDistortionExecMetadata(BaseExecMetadata):
     """Execution metadata for field curvature and distortion analyses."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     orientation: Literal["-x", "+x", "-y", "+y"]
+    """The orientation of the field used in the analysis."""
     distortion_type: Literal["ftan-theta", "ftheta", "calibrated-fthan-theta", "calibrated-ftheta", "smia-tv"]
+    """The type of distortion used in the analysis."""
     used_relative_distortion: bool
+    """Whether relative distortion was used in the analysis."""
     curvature_units: PlainUnit
+    """The units used for curvature measurements."""
     distortion_units: PlainUnit
+    """The units used for distortion measurements."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -71,7 +77,7 @@ class FieldCurvatureResults(_StateBasedSerializationMixin):
         self._owner = owner
         self._y = y_curv
 
-    def __eq__(self, other):
+    def __eq__(self, other) -> bool:
         """Check equality of curvature results, ignoring the owner reference."""
         if self is other:
             return True
@@ -284,7 +290,7 @@ class DistortionResults(_StateBasedSerializationMixin):
         self._owner = owner
         self._y = y_dist
 
-    def __eq__(self, other):
+    def __eq__(self, other) -> bool:
         """Check equality of distortion results, ignoring the owner reference."""
         if self is other:
             return True

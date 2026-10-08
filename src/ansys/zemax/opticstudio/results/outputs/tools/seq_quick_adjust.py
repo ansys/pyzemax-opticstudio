@@ -29,16 +29,20 @@ class SeqQuickAdjustExecMetadata(BaseExecMetadata):
     """Sequential quick adjust execution metadata."""
 
     parameter: str
+    """Name of the parameter which was adjusted."""
     criterion: str
+    """Criterion used for the quick adjust."""
     initial_value: RealQuantityTy
+    """Initial value of the parameter before quick adjust."""
     final_value: RealQuantityTy
+    """Final value of the parameter after quick adjust."""
 
 
 class SeqQuickAdjustOutput(ToolOutput[SeqQuickAdjustExecMetadata]):
     """Results from the execution of :meth:`.SeqQuickAdjustTool.run`."""
 
     def __init__(self, metadata: SeqQuickAdjustExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.QuickAdjust, metadata, *args, **kwargs)
 
     @property
@@ -51,7 +55,7 @@ class SeqQuickAdjustOutput(ToolOutput[SeqQuickAdjustExecMetadata]):
 
         Returns
         -------
-        delta : :class:`pint.Quantity`
+        delta : :class:`pint.Quantity`[float]
             The change in the adjusted parameter.
         """
         return self.metadata.final_value - self.metadata.initial_value

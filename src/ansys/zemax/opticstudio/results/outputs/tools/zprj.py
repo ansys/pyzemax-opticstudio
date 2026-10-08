@@ -34,8 +34,11 @@ class CreateProjectArchiveExecMetadata(BaseExecMetadata):
     """Create Zemax Project Archive execution metadata."""
 
     zprj_file: Path
+    """The path to the generated Zemax Project Archive file."""
     use_data_compression: bool
+    """Whether data compression was used for the archive."""
     overwrite: bool
+    """Whether an existing project archive file was overwritten."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -55,7 +58,7 @@ class CreateProjectArchiveOutput(ToolOutput[CreateProjectArchiveExecMetadata]):
     """Results from the execution of :meth:`.CreateZPRJTool.run`."""
 
     def __init__(self, metadata: CreateProjectArchiveExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.CreateProject, metadata, *args, **kwargs)
 
     @property
@@ -74,10 +77,15 @@ class RestoreProjectArchiveExecMetadata(BaseExecMetadata):
     """Restore Zemax Project Archive execution metadata."""
 
     zprj_file: Path
+    """The Zemax Project Archive file which is being restored."""
     output_folder: Path
+    """The folder where the restored files will be placed."""
     files_in_use: list[FileWithOverwrite]
+    """The list of files in the project archive that are currently in use along with their overwrite status."""
     additional_files: list[FileWithOverwrite]
+    """The list of additional files in the project archive along with their overwrite status."""
     all_to: str
+    """The destination folder for all restored files."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -102,7 +110,7 @@ class RestoreProjectArchiveOutput(ToolOutput[RestoreProjectArchiveExecMetadata])
     """Results from the execution of :meth:`.RestoreZPRJTool.run`."""
 
     def __init__(self, metadata: RestoreProjectArchiveExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(ToolType.RestoreProject, metadata, *args, **kwargs)
 
     @property

@@ -54,9 +54,13 @@ class BaseRmsExecMetadata(BaseExecMetadata):
     """Base metadata for RMS analysis executions."""
 
     data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+    """The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl)."""
     refer_to: Literal["chief", "centroid"]
+    """The reference used for the RMS calculation (e.g., chief ray or centroid)."""
     includes_diff_lim: bool
+    """Whether the RMS analysis includes diffraction-limited data."""
     used_pol: bool
+    """Whether polarization was used in the RMS analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -88,7 +92,7 @@ class BaseRmsOutput(AnalysisOutput[T_RmsExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataSeries) == 1
@@ -160,6 +164,7 @@ class BaseRmsWithFieldKeyExecMetadata(BaseRmsExecMetadata):
     """Base execution metadata for RMS analyses with series by fields."""
 
     fields: dict[str, FieldData]
+    """The fields used in the analysis."""
 
     _exclude_from_title = (
         *BaseRmsExecMetadata._exclude_from_title,
@@ -185,7 +190,7 @@ class BaseRmsFieldKeyOutput(BaseRmsOutput[T_RmsFieldKeyExecMetaData]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, metadata, *args, **kwargs)
         has_diff_lim = self.metadata.includes_diff_lim
 
@@ -428,7 +433,9 @@ class RmsFieldExecMetadata(BaseRmsExecMetadata):
     """RMS vs Field analysis execution metadata."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     orientation: Literal["-x", "+x", "-y", "+y"]
+    """The orientation of the field in the analysis."""
 
     _name_formatter = {
         **BaseRmsExecMetadata._name_formatter,
@@ -444,7 +451,7 @@ class RmsFieldOutput(BaseRmsOutput[RmsFieldExecMetadata]):
     """Analysis results class for RMS vs Field analysis executions."""
 
     def __init__(self, TheResults, metadata: RmsFieldExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type=AnalysisType.RMSField, metadata=metadata, *args, **kwargs)
         nwaves = len(self.metadata.waves)
         has_diff_lim = self.metadata.includes_diff_lim
@@ -755,7 +762,7 @@ class RmsWavelengthOutput(BaseRmsFieldKeyOutput[RmsWaveExecMetadata]):
     """Analysis results class for RMS vs Wavelength analysis executions."""
 
     def __init__(self, TheResults, metadata: RmsWaveExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.RMSLambdaDiagram,
@@ -788,7 +795,9 @@ class RmsFocusExecMetadata(BaseRmsWithFieldKeyExecMetadata):
     """RMS vs Focus analysis execution metadata."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     defocus_units: PlainUnit
+    """The units of the defocus values used in the RMS vs Focus analysis."""
 
     _name_formatter = {
         **BaseRmsWithFieldKeyExecMetadata._name_formatter,
@@ -804,7 +813,7 @@ class RmsFocusOutput(BaseRmsFieldKeyOutput[RmsFocusExecMetadata]):
     """Analysis results class for RMS vs Focus analysis executions."""
 
     def __init__(self, TheResults, metadata: RmsFocusExecMetadata, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(
             TheResults,
             analysis_type=AnalysisType.RMSFocus,
@@ -843,11 +852,17 @@ class RmsFieldMapExecMetadata(BaseExecMetadata):
     """Metadata for RMS vs Field Map analysis executions."""
 
     waves: dict[str, WavelengthData]
+    """The wavelengths used in the analysis."""
     ref_field: dict[str, FieldData]
+    """The reference field used in the analysis."""
     data_type: Literal["wavefront", "spot", "xspot", "yspot", "strehl"]
+    """The type of RMS data (e.g., wavefront, spot, xspot, yspot, strehl)."""
     refer_to: Literal["chief", "centroid"]
+    """The reference used for the RMS calculation (e.g., chief ray or centroid)."""
     used_pol: bool
+    """Whether polarization was used in the RMS analysis."""
     field_units: PlainUnit
+    """The units of the field values used in the analysis."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -876,7 +891,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
         *args,
         **kwargs,
     ):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, AnalysisType.RMSFieldMap, metadata, *args, **kwargs)
 
         assert len(self.TheResults.DataGrids) == 1
@@ -1107,7 +1122,7 @@ class RmsFieldMapOutput(AnalysisOutput[RmsFieldMapExecMetadata]):
 
             Default: True
 
-        plot_type : Literal["image", "surface", "contour", "contourf"]
+        plot_type : {"image", "surface", "contour", "contourf"}
             Type of plot to display.
 
             Default: "image", such that :func:`matplotlib.pyplot.imshow` is used.

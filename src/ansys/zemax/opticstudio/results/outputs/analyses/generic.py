@@ -44,7 +44,7 @@ class AnalysisOutput(Output[T_ExecMetaData]):
     """Base class for storing analysis results."""
 
     def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(*args, **kwargs)
 
         self.__TheResults = TheResults
@@ -139,7 +139,7 @@ class AnalysisOutput(Output[T_ExecMetaData]):
 
         Parameters
         ----------
-        file : Path | str
+        file : pathlib.Path | str
             The file path to write the results to.
 
         on_overwrite : {"error", "warn", "silent"}
@@ -149,9 +149,11 @@ class AnalysisOutput(Output[T_ExecMetaData]):
                 - "warn": Log a warning and overwrite the file.
                 - "silent": Overwrite the file without any warning or error.
 
+            Default: "warn"
+
         Returns
         -------
-        file : Path
+        file : pathlib.Path
             The path to the written results file.
         """
         file = Path(file).expanduser().resolve().with_suffix(".txt")
@@ -188,7 +190,7 @@ class MultiSeriesOutput(AnalysisOutput):
     """Output specialization for analysis results holding multiple :class:`.DataSeries`."""
 
     def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, *args, **kwargs)
         self.__series = tuple(DataSeries(series, self.description) for series in self.TheResults.DataSeries)
 
@@ -198,7 +200,18 @@ class MultiSeriesOutput(AnalysisOutput):
         return self.__series
 
     def get(self, index: int) -> DataSeries:
-        """Get the :class:`.DataSeries` for the given `index`."""
+        """Get the :class:`.DataSeries` for the given `index`.
+
+        Parameters
+        ----------
+        index : int
+            The index of the data series to retrieve.
+
+        Returns
+        -------
+        :class:`.DataSeries`
+            The data series corresponding to the specified index.
+        """
         return self.all_series[index]
 
     @auto_process_figure()
@@ -267,7 +280,7 @@ class SingleSeriesOutput(MultiSeriesOutput):
     """Output specialization for analysis results holding a single :class:`.DataSeries`."""
 
     def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, *args, **kwargs)
 
     @property
@@ -284,7 +297,7 @@ class MultiGridOutput(AnalysisOutput):
     """Output specialization for analysis results holding multiple :class:`.DataGrid`."""
 
     def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, *args, **kwargs)
         self.__grids = tuple(DataGrid(grid, self.description) for grid in self.TheResults.DataGrids)
 
@@ -294,7 +307,18 @@ class MultiGridOutput(AnalysisOutput):
         return self.__grids
 
     def get(self, index: int) -> DataGrid:
-        """Get the :class:`.DataGrid` for the given `index`."""
+        """Get the :class:`.DataGrid` for the given `index`.
+
+        Parameters
+        ----------
+        index : int
+            The index of the data grid to retrieve.
+
+        Returns
+        -------
+        :class:`.DataGrid`
+            The data grid corresponding to the specified index.
+        """
         return self.all_grids[index]
 
     @auto_process_figure()
@@ -377,7 +401,7 @@ class SingleGridOutput(MultiGridOutput):
     """Output specialization for analysis results holding a single :class:`.DataGrid`."""
 
     def __init__(self, TheResults, analysis_type: AnalysisType, *args, **kwargs):
-        """Construct the output."""
+        """Initialize the output."""
         super().__init__(TheResults, analysis_type, *args, **kwargs)
 
     @property

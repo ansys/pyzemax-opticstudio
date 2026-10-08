@@ -22,7 +22,7 @@ import logging
 import math
 import numbers
 from pathlib import Path
-from typing import ClassVar, Literal, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, overload
 import weakref
 
 import numpy as np
@@ -64,6 +64,9 @@ from .tracing import (
     T_ComplexArray,
 )
 
+if TYPE_CHECKING:
+    from ....tools.zrd_reader import RayDatabaseReaderTool
+
 logger = logging.getLogger(__name__)
 
 
@@ -72,7 +75,9 @@ class ZRDRaySegmentBasic(RaySegmentCommon):
     """Basic segment data held by all ZRD formats."""
 
     xy_bin: np.int32
+    """The xy bin of the ray segment."""
     lm_bin: np.int32
+    """The lm bin of the ray segment."""
 
     _has_dbl_prec = False
     # Minimum number of bytes each segment can be in the ZRD file
@@ -84,21 +89,37 @@ class ZRDRaySegmentCompressed(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
     hit_face: np.int32
+    """The face number of the object that the ray segment hit."""
     inside_of: np.int32
+    """The object that the ray segment is inside of."""
     l: np.float32
+    """The direction cosine along the x-axis of the ray segment."""
     m: np.float32
+    """The direction cosine along the y-axis of the ray segment."""
     n: np.float32
+    """The direction cosine along the z-axis of the ray segment."""
     ex: np.complex64
+    """The x-component of the electric field of the ray segment."""
     ey: np.complex64
+    """The y-component of the electric field of the ray segment."""
     ez: np.complex64
+    """The z-component of the electric field of the ray segment."""
     path_length: FloatQuantityTy
+    """The path length of the ray segment."""
     xnorm: np.float32
+    """The x-component of the normal at the ray segment's intersection point."""
     ynorm: np.float32
+    """The y-component of the normal at the ray segment's intersection point."""
     znorm: np.float32
+    """The z-component of the normal at the ray segment's intersection point."""
     nr: np.float32
+    """The refractive index at the ray segment's intersection point."""
     phase_init: FloatQuantityTy
+    """The initial phase of the ray segment."""
     phase_of: FloatQuantityTy
+    """The phase of the ray segment after propagation."""
     phase_at: FloatQuantityTy
+    """The phase of the ray segment at the intersection point."""
 
     _has_dbl_prec = False
     _min_nbytes_file = 46
@@ -109,21 +130,37 @@ class ZRDRaySegmentFull(ZRDRaySegmentBasic):
     """A segment of a ZRD file ray."""
 
     hit_face: np.int32
+    """The face number of the object that the ray segment hit."""
     inside_of: np.int32
+    """The object that the ray segment is inside of."""
     l: np.float64
+    """The direction cosine along the x-axis of the ray segment."""
     m: np.float64
+    """The direction cosine along the y-axis of the ray segment."""
     n: np.float64
+    """The direction cosine along the z-axis of the ray segment."""
     ex: np.complex128
+    """The x-component of the electric field of the ray segment."""
     ey: np.complex128
+    """The y-component of the electric field of the ray segment."""
     ez: np.complex128
+    """The z-component of the electric field of the ray segment."""
     path_length: DoubleQuantityTy
+    """The path length of the ray segment."""
     xnorm: np.float64
+    """The x-component of the normal at the ray segment's intersection point."""
     ynorm: np.float64
+    """The y-component of the normal at the ray segment's intersection point."""
     znorm: np.float64
+    """The z-component of the normal at the ray segment's intersection point."""
     nr: np.float64
+    """The refractive index at the ray segment's intersection point."""
     phase_init: DoubleQuantityTy
+    """The initial phase of the ray segment."""
     phase_of: DoubleQuantityTy
+    """The phase of the ray segment after propagation."""
     phase_at: DoubleQuantityTy
+    """The phase of the ray segment at the intersection point."""
 
     _has_dbl_prec = True
     _min_nbytes_file = 232
@@ -160,7 +197,20 @@ class StructuredZRDSegmentData(StructuredRaySegmentArray[T_Segment, T_ArrayQuant
     # fmt: on
 
     def __getitem__(self, key):  # type: ignore
-        """Get the specific data in a named column, or all segment data at a given row / slice."""
+        """Get the specific data in a named column, or all segment data at a given row / slice.
+
+        Parameters
+        ----------
+        key : int | slice | array-like | {"level", "parent", "hit_obj", "status", "x", "y", "z",
+            "intensity", "xy_bin", "lm_bin", "hit_face", "inside_of", "l", "m", "n",
+            "xnorm", "ynorm", "znorm", "nr", "ex", "ey", "ez"}
+            The index, slice, array of indices, or column name to access.
+
+        Returns
+        -------
+        :class:`.StructuredZRDSegmentData` | :class:`pint.Quantity`[:class:`numpy.ndarray`] | :class:`numpy.ndarray`
+            The data corresponding to the specified key.
+        """
         return super().__getitem__(key)
 
     @property
@@ -371,8 +421,11 @@ class ZRDReaderExecMetadata(BaseExecMetadata):
     """ZRD Results Reader tool execution metadata."""
 
     zrd_file: Path
+    """Path to the ZRD file from which rays are being read."""
     zrd_file_size: RealQuantityTy
+    """Size of the ZRD file being read."""
     zrd_format: ZRDFormatType
+    """Format of the ZRD file being read."""
 
     _name_formatter = {
         **BaseExecMetadata._name_formatter,
@@ -399,7 +452,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
         *args,
         **kwargs,
     ):
-        """Construct from the underlying results object."""
+        """Initialize the ZRD results reader from the underlying results object."""
         super().__init__(ToolType.RayDatabaseReader, metadata, *args, **kwargs)
         self.__owner = weakref.ref(owner)
 
@@ -438,9 +491,9 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
     @property
     @raise_if_owner_destroyed("ZRD reader tool", "results reader")
-    def owner(self):
+    def owner(self) -> "RayDatabaseReaderTool":
         """The :class:`.RayDatabaseReaderTool` which owns this ray."""
-        return self.__owner()
+        return self.__owner()  # pyright: ignore[reportReturnType]
 
     @property
     @raise_if_disconnected
@@ -616,13 +669,15 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
 
             The group list will be cleared after the data are concatenated.
 
-        Returns
-        -------
+        Parameters
+        ----------
         group : str
             Name of the group to concatenate.
 
             Default: "*"
 
+        Returns
+        -------
         out : :class:`.StructuredZRDSegmentBasicData` | :class:`.StructuredZRDSegmentData`
             The combined data.
         """
@@ -641,7 +696,7 @@ class ZRDResultsReader(ToolOutput[ZRDReaderExecMetadata]):
     ) -> int:
         """Append the structured ZRD data block `arr` to an internal list of the given `group`.
 
-        This should be used to collect segment data that you are interested in, e.g. after
+        This should be used to collect segment data that you are interested in, for example after
         filtering and processing it, whilst reading a large ZRD file via the pattern described
         in :meth:`.ZRDResultsReader.read`. You can then concatenate these data into single
         structured container via :meth:`.ZRDResultsReader.retrieve_gathered` once done reading.
