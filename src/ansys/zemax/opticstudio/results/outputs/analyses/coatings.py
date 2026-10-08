@@ -435,6 +435,11 @@ class BaseRTAWavelengthOutput(BaseRTAOutput[T_RTAWavelengthExecMetadata]):
         """Label for the x-axis."""
         return self.__xlabel
 
+    @property
+    def unit_x(self) -> str:
+        """Unit for the x-axis."""
+        return "μm"
+
 
 class ReflectionVsWavelengthOutput(BaseRTAWavelengthOutput[T_RTAWavelengthExecMetadata]):
     """Output class for Reflection vs Wavelength analysis."""
